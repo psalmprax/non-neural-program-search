@@ -8,6 +8,14 @@ Every result is on two small languages written for the project, with programs of
 steps. Proposed next step: rebuild the head-to-head comparison on the DeepCoder language, the
 standard benchmark language for this kind of search, with longer programs.
 
+Engineering step that goes with it: port the hot path (interpreter, feature programs, best-first
+search) to Rust as a Python extension (PyO3 with maturin), keeping experiments, learners and analysis
+in Python. Results are counted in candidates, so they would not change; wall-clock would drop by an
+estimated 10-100x where Python is the cost (look-ahead, feature synthesis, hundreds of operations).
+The port can be checked task by task against the stored results, which hold every program found.
+Faster execution also strengthens plain brute-force search, so the learned guide faces a harder
+baseline.
+
 ## 2. Can the 24 operations grow into hundreds?
 
 Analysis only; nothing below the "evidence" column has been measured beyond what it states.
@@ -58,8 +66,43 @@ a learned guide they have not been tested.
 - A tensor network inside the later studies. After study 2 showed the tensor train ties the neural
   net and the trees, the cheaper trees were used.
 
-## 7. A limit that more experiments here cannot remove
+## 7. Making the system fit perception, open-ended language, and problems without a checker
+
+The system needs two things: a vocabulary of operations over the data, and a way to check an answer.
+Where neither exists, it has to be supplied or borrowed.
+
+**Perception (images, audio, signals)**
+
+- Supply a vocabulary of classical operations (images: filters, edge detection, connected
+  components, colour histograms; audio and signals: FFT, band-pass filters, onset detection) and
+  search for pipelines, with labelled examples as the check. Searching for image-processing
+  pipelines this way is decades old (genetic programming of image filters); it works for structured,
+  low-level tasks and does not reach deep networks on natural photos.
+- Carry study 4 over: generate many random small programs over signal operations, keep the
+  informative ones, feed them to boosted trees. Precedent: ROCKET classifies time series with
+  thousands of random, untrained convolution kernels and a linear model, and is competitive with deep
+  networks there.
+- Hybrid: a pretrained network turns pixels or audio into objects or tokens, and this system searches
+  for programs over those. No longer non-neural, but the search and reasoning stay inspectable (the
+  usual neurosymbolic design).
+
+**Open-ended language.** Conversation is out of reach. Realistic: text with structure (extraction,
+parsing and reformatting from examples, as in FlashFill), and pairing with a language model, which
+proposes while this system searches and verifies in domains with checkers (code with tests, math with
+verifiers, data with schemas).
+
+**No way to check an answer.** Build a check, accepting that each is weaker than an exact match:
+held-out examples (does the program generalise?), invariants and round trips (encode then decode,
+conservation rules, unit consistency), simulators (planning and control), agreement among
+independently found programs, and occasional human labels. Statistical checks can be overfitted by
+searching harder, so strict hold-out data is required.
+
+**Proposed test.** Time-series classification with a signal-operation vocabulary: built features plus
+boosted trees, against ROCKET and a neural net on the raw series. The closest measurable step toward
+perception here, and directly relevant to trading and transaction data.
+
+## 8. A limit that more experiments here cannot remove
 
 Building features from the language works because the tasks are programs in a known language.
-Images and audio come with no such vocabulary, and nothing in this project shows the approach
-works there.
+Images and audio come with no such vocabulary unless one is supplied (section 7), and nothing in
+this project yet shows the approach works there.
