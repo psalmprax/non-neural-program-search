@@ -1,0 +1,4 @@
+{"regime": "uniform", "exp": "base:nb:hand", "n_train": 80000, "maxlen": 5, "budget": 1000, "long": null, "solved100": 68.3, "solved1000": 85.3, "len5": 62.0, "median": 22.5, "search_s": 2.9}
+{"regime": "uniform", "exp": "base:aode:hand", "n_train": 80000, "maxlen": 5, "budget": 1000, "long": null, "solved100": 70.3, "solved1000": 88.3, "len5": 69.6, "median": 20.0, "search_s": 3.7}
+{"regime": "uniform", "exp": "base:gbt:hand", "n_train": 80000, "maxlen": 5, "budget": 1000, "long": null, "solved100": 73.3, "solved1000": 93.0, "len5": 77.2, "median": 16.5, "search_s": 9.2}
+{"regime": "uniform", "exp": "base:mlp:hand", "n_train": 80000, "maxlen": 5, "budget": 1000, "long": null, "solved100": 74.3, "solved1000": 93.3, "len5": 79.7, "median": 16.5, "search_s": 2.5}

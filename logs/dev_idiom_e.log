@@ -1,0 +1,3 @@
+regime=idiom n_train=20000 cfgs=1421
+factored born chi=64: 80 sweeps 313s (3.9s/sweep) params 31232 train 10.58 val 10.81 bits(padded)
+  born_tn_factored chi=64 bits  10.83 | solved@[10, 30, 100, 300, 1000, 3000] = [66, 83, 105, 115, 129, 133] of 150 |   2.3s

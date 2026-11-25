@@ -1,0 +1,3 @@
+{"regime": "uniform", "exp": "base:mlp:both", "solved100": 80.7, "solved1000": 94.7, "len5": 81.0, "median": 9.5, "search_s": 4.1}
+{"regime": "uniform", "exp": "step:gbt:both:-0.5", "solved100": 84.3, "solved1000": 96.3, "len5": 87.3, "median": 7.0, "search_s": 13.4}
+{"regime": "uniform", "exp": "base:ll2:both", "solved100": 81.3, "solved1000": 96.3, "len5": 87.3, "median": 9.0, "search_s": 5.1}

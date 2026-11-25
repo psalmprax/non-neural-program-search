@@ -1,0 +1,43 @@
+{"regime": "uniform", "exp": "base:nb:hand", "solved100": 68.3, "solved1000": 84.7, "len5": 60.8, "median": 24.5, "search_s": 2.3}
+{"regime": "uniform", "exp": "base:gbt:hand", "solved100": 70.0, "solved1000": 92.7, "len5": 74.7, "median": 15.5, "search_s": 6.5}
+{"regime": "uniform", "exp": "base:gbt:both", "solved100": 81.7, "solved1000": 96.3, "len5": 87.3, "median": 9.0, "search_s": 10.2}
+{"regime": "uniform", "exp": "base:mlp:hand", "solved100": 73.3, "solved1000": 92.7, "len5": 78.5, "median": 19.0, "search_s": 2.1}
+{"regime": "uniform", "exp": "base:nb:grammar", "solved100": 64.0, "solved1000": 83.3, "len5": 62.0, "median": 31.0, "search_s": 4.6}
+{"regime": "uniform", "exp": "base:ll2:hand", "solved100": 71.7, "solved1000": 91.0, "len5": 70.9, "median": 17.0, "search_s": 2.3}
+{"regime": "uniform", "exp": "base:gbt:grammar", "solved100": 81.7, "solved1000": 94.0, "len5": 81.0, "median": 11.5, "search_s": 10.8}
+{"regime": "uniform", "exp": "step:gbt:hand:-0.5", "solved100": 75.7, "solved1000": 93.3, "len5": 77.2, "median": 11.0, "search_s": 5.2}
+{"regime": "uniform", "exp": "base:mlp:grammar", "solved100": 79.0, "solved1000": 93.3, "len5": 77.2, "median": 14.0, "search_s": 4.0}
+{"regime": "uniform", "exp": "step:gbt:hand:0.5", "solved100": 65.3, "solved1000": 90.0, "len5": 67.1, "median": 26.0, "search_s": 8.0}
+{"regime": "uniform", "exp": "stg:gbt:hand:1.0", "solved100": 70.7, "solved1000": 91.7, "len5": 72.2, "median": 17.0, "search_s": 7.1}
+{"regime": "uniform", "exp": "ens:hand:gbt+ll2", "solved100": 71.7, "solved1000": 91.7, "len5": 73.4, "median": 16.5, "search_s": 6.7}
+{"regime": "uniform", "exp": "base:mlp:both", "solved100": 80.7, "solved1000": 94.7, "len5": 81.0, "median": 9.5, "search_s": 4.1}
+{"regime": "uniform", "exp": "step:gbt:both:-0.5", "solved100": 84.3, "solved1000": 96.3, "len5": 87.3, "median": 7.0, "search_s": 13.4}
+{"regime": "uniform", "exp": "relabel:gbt:hand:2@1", "solved100": 75.0, "solved1000": 92.0, "len5": 75.9, "median": 11.0, "search_s": 3.9}
+{"regime": "uniform", "exp": "relabel:gbt:hand:2@2", "solved100": 74.7, "solved1000": 92.0, "len5": 77.2, "median": 12.0, "search_s": 3.7}
+{"regime": "uniform", "exp": "base:ll2:both", "solved100": 81.3, "solved1000": 96.3, "len5": 87.3, "median": 9.0, "search_s": 5.1}
+{"regime": "uniform", "exp": "base:tt26:hand", "solved100": 70.3, "solved1000": 91.3, "len5": 74.7, "median": 18.0, "search_s": 2.3}
+{"regime": "uniform", "exp": "base:tt32:hand", "solved100": 70.0, "solved1000": 90.7, "len5": 72.2, "median": 18.0, "search_s": 2.4}
+{"regime": "uniform", "exp": "base:tt48:hand", "solved100": 70.3, "solved1000": 91.0, "len5": 73.4, "median": 18.0, "search_s": 2.6}
+{"regime": "uniform", "exp": "base:ttn26:hand", "solved100": 69.3, "solved1000": 90.0, "len5": 69.6, "median": 18.5, "search_s": 5.3}
+{"regime": "uniform", "exp": "base:tt32born:hand", "solved100": 66.7, "solved1000": 88.3, "len5": 62.0, "median": 26.0, "search_s": 2.8}
+{"regime": "uniform", "exp": "base:aode:hand", "solved100": 70.3, "solved1000": 87.0, "len5": 64.6, "median": 23.5, "search_s": 3.9}
+{"regime": "uniform", "exp": "base:aode:both", "solved100": 74.7, "solved1000": 89.0, "len5": 72.2, "median": 10.5, "search_s": 21.4}
+{"regime": "uniform", "exp": "base:blind:hand", "n_train": 20000, "maxlen": 7, "budget": 3000, "long": 2.2, "solved100": 7.7, "solved1000": 19.0, "len5": 9.7, "median": 3000.0, "search_s": 24.2}
+{"regime": "uniform", "exp": "base:nb:hand", "n_train": 20000, "maxlen": 7, "budget": 3000, "long": 57.8, "solved100": 48.7, "solved1000": 71.0, "len5": 61.3, "median": 106.5, "search_s": 11.7}
+{"regime": "uniform", "exp": "base:gbt:hand", "n_train": 20000, "maxlen": 7, "budget": 3000, "long": 64.4, "solved100": 54.0, "solved1000": 76.3, "len5": 66.1, "median": 78.0, "search_s": 19.5}
+{"regime": "uniform", "exp": "base:nb:hand", "n_train": 2500, "maxlen": 5, "budget": 1000, "long": null, "solved100": 67.3, "solved1000": 83.0, "len5": 59.5, "median": 29.5, "search_s": 2.4}
+{"regime": "uniform", "exp": "base:aode:hand", "n_train": 2500, "maxlen": 5, "budget": 1000, "long": null, "solved100": 68.3, "solved1000": 86.7, "len5": 64.6, "median": 26.0, "search_s": 4.2}
+{"regime": "uniform", "exp": "base:gbt:hand", "n_train": 2500, "maxlen": 5, "budget": 1000, "long": null, "solved100": 66.3, "solved1000": 87.3, "len5": 64.6, "median": 24.0, "search_s": 5.0}
+{"regime": "uniform", "exp": "base:mlp:hand", "n_train": 2500, "maxlen": 5, "budget": 1000, "long": null, "solved100": 66.0, "solved1000": 88.0, "len5": 64.6, "median": 24.0, "search_s": 2.9}
+{"regime": "uniform", "exp": "base:mlp:hand", "n_train": 20000, "maxlen": 7, "budget": 3000, "long": 63.3, "solved100": 51.3, "solved1000": 75.3, "len5": 62.9, "median": 92.5, "search_s": 11.3}
+{"regime": "uniform", "exp": "base:tt26:hand", "n_train": 2500, "maxlen": 5, "budget": 1000, "long": null, "solved100": 65.0, "solved1000": 86.0, "len5": 59.5, "median": 27.0, "search_s": 2.8}
+{"regime": "uniform", "exp": "base:gbt:both", "n_train": 20000, "maxlen": 7, "budget": 3000, "long": 73.3, "solved100": 66.3, "solved1000": 84.3, "len5": 82.3, "median": 37.0, "search_s": 47.0}
+{"regime": "uniform", "exp": "base:mlp:both", "n_train": 20000, "maxlen": 7, "budget": 3000, "long": 72.2, "solved100": 62.0, "solved1000": 84.7, "len5": 87.1, "median": 37.5, "search_s": 18.9}
+{"regime": "uniform", "exp": "base:nb:hand", "n_train": 80000, "maxlen": 5, "budget": 1000, "long": null, "solved100": 68.3, "solved1000": 85.3, "len5": 62.0, "median": 22.5, "search_s": 2.9}
+{"regime": "uniform", "exp": "base:aode:hand", "n_train": 80000, "maxlen": 5, "budget": 1000, "long": null, "solved100": 70.3, "solved1000": 88.3, "len5": 69.6, "median": 20.0, "search_s": 3.7}
+{"regime": "uniform", "exp": "base:gbt:hand", "n_train": 80000, "maxlen": 5, "budget": 1000, "long": null, "solved100": 73.3, "solved1000": 93.0, "len5": 77.2, "median": 16.5, "search_s": 9.2}
+{"regime": "uniform", "exp": "base:mlp:hand", "n_train": 80000, "maxlen": 5, "budget": 1000, "long": null, "solved100": 74.3, "solved1000": 93.3, "len5": 79.7, "median": 16.5, "search_s": 2.5}
+{"regime": "uniform", "exp": "base:gbtnum:raw", "n_train": 20000, "maxlen": 5, "budget": 1000, "long": null, "solved100": 58.0, "solved1000": 85.7, "len5": 57.0, "median": 51.5, "search_s": 40.5}
+{"regime": "uniform", "exp": "base:mlp:raw", "n_train": 20000, "maxlen": 5, "budget": 1000, "long": null, "solved100": 48.3, "solved1000": 74.7, "len5": 39.2, "median": 125.0, "search_s": 6.6}
+{"regime": "uniform", "exp": "base:tt32:sel", "n_train": 20000, "maxlen": 5, "budget": 1000, "long": null, "solved100": 77.3, "solved1000": 93.7, "len5": 81.0, "median": 10.5, "search_s": 18.4}
+{"regime": "uniform", "exp": "base:gbt:sel", "n_train": 20000, "maxlen": 5, "budget": 1000, "long": null, "solved100": 76.7, "solved1000": 95.0, "len5": 84.8, "median": 12.0, "search_s": 22.1}

@@ -1,0 +1,6 @@
+# idiom L7 pool 3: round 0 (blind, 300 candidates) solved 257 in 3s
+idiom L7 pool3 blind [257, 305, 335, 346, 360, 381] | 15s
+idiom L7 pool3 hand  [257, 643, 764, 811, 827, 833] | 120s
+idiom L7 pool3 P160  [257, 650, 828, 859, 870, 873] | 231s | extra transforms [0, 0, 0, 0, 0], behave like a hidden idiom [0, 0, 0, 0, 0], features using them [0, 0, 0, 0, 0] of [160, 160, 160, 160, 160]
+idiom L7 pool3 L+    [257, 708, 846, 874, 886, 892] | 296s | extra transforms [12, 24, 24, 24, 24], behave like a hidden idiom [5, 4, 4, 5, 5], features using them [40, 40, 40, 40, 40] of [160, 160, 160, 160, 160]
+idiom L7 pool3 R+    [257, 677, 827, 872, 897, 906] | 307s | extra transforms [12, 24, 24, 24, 24], behave like a hidden idiom [0, 0, 0, 0, 2], features using them [40, 40, 40, 40, 40] of [160, 160, 160, 160, 160]

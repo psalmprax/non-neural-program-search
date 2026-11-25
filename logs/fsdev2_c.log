@@ -1,0 +1,8 @@
+sym:full:1:300:60          transforms   24 pool   523 (pool 8s, select 11s) -> 60 feats | @100 0.783 @1000 0.953 long 0.838 | 210 us/row, search 8.7s (257 us/cand)
+#    top: len(tgt) - len(cur) constant?; sq(tgt) subset of sq(cur); max(sq(tgt)) <=> max(sq(cur)); len(drop1(tgt)) - len(drop1(cur)) constant?; sum(cumsum(tgt)) <=> sum(cumsum(cur)); len(dedup(tgt)) <=> len(dedup(cur)); sort(tgt) == tgt; take2(tgt) == tgt
+sym:full:1:300:30          transforms   24 pool   523 (pool 8s, select 11s) -> 30 feats | @100 0.693 @1000 0.917 long 0.716 | 144 us/row, search 10.2s (200 us/cand)
+#    top: len(tgt) - len(cur) constant?; sq(tgt) subset of sq(cur); max(sq(tgt)) <=> max(sq(cur)); len(drop1(tgt)) - len(drop1(cur)) constant?; sum(cumsum(tgt)) <=> sum(cumsum(cur)); len(dedup(tgt)) <=> len(dedup(cur)); sort(tgt) == tgt; take2(tgt) == tgt
+sym:full:1:523:240         transforms   24 pool   523 (pool 8s, select 11s) -> 240 feats | @100 0.830 @1000 0.957 long 0.838 | 569 us/row, search 17.0s (601 us/cand)
+#    top: len(tgt) - len(cur) constant?; sq(tgt) subset of sq(cur); sort(tgt) == tgt; len(dedup(tgt)) <=> len(dedup(cur)); sum(drop1(tgt)) <=> sum(drop1(cur)); len(drop1(tgt)) - len(drop1(cur)) constant?; max(sq(tgt)) <=> max(sq(cur)); take2(tgt) == tgt
+full:full:1:300:60         transforms   24 pool  1435 (pool 20s, select 13s) -> 60 feats | @100 0.810 @1000 0.967 long 0.865 | 219 us/row, search 10.2s (366 us/cand)
+#    top: sq(tgt) subset of sq(cur); min(mul2(tgt)) <=> min(cur); len(take3(tgt)) - len(take3(cur)) constant?; len(tgt) - len(cur) constant?; sum(mul2(tgt)) <=> sum(cur); len(tgt) - len(drop1(cur)) constant?; len(drop1(tgt)) - len(drop1(cur)) constant?; len(take3(tgt)) <=> len(take3(cur))

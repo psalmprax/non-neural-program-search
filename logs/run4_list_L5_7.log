@@ -1,0 +1,11 @@
+list L5 seed 7 hand             @100 0.830 @1000 0.983 long(5+) 0.949 | 60 feats, rows 143 us/row, fit 27s, search 8s (340 us/cand)
+list L5 seed 7 sym:full:1       @100 0.857 @1000 0.983 long(5+) 0.932 | 120 feats, rows 353 us/row, fit 37s, search 10s (497 us/cand) | pool 523 in 8s + select 10s
+#    top: len(tgt) - len(cur) constant?; max(sq(tgt)) <=> max(sq(cur)); len(take3(tgt)) - len(take3(cur)) constant?; sq(tgt) subset of sq(cur); len(drop1(tgt)) - len(drop1(cur)) constant?; len(dedup(tgt)) <=> len(dedup(cur)); sort(tgt) == tgt; take3(tgt) == tgt
+list L5 seed 7 full:full:1      @100 0.893 @1000 0.987 long(5+) 0.932 | 120 feats, rows 383 us/row, fit 44s, search 9s (615 us/cand) | pool 1435 in 18s + select 12s
+#    top: len(tgt) - len(cur) constant?; sq(tgt) subset of sq(cur); len(take3(tgt)) - len(take3(cur)) constant?; len(tgt) <=> len(take2(cur)); len(tgt) - len(drop1(cur)) constant?; len(take3(tgt)) <=> len(take3(cur)); sum(mul2(tgt)) <=> sum(cur); len(dedup(tgt)) <=> len(dedup(cur))
+list L5 seed 7 sym:minimal:1    @100 0.833 @1000 0.980 long(5+) 0.898 | 120 feats, rows 254 us/row, fit 43s, search 13s (521 us/cand) | pool 223 in 3s + select 5s
+#    top: len(tgt) - len(cur) constant?; first(tgt) - first(cur) constant?; abs(tgt) == tgt; last(sort(tgt)) - last(sort(cur)) constant?; len(dedup(tgt)) <=> len(dedup(cur)); first(sort(tgt)) - first(sort(cur)) constant?; evens(tgt) == tgt; take3(tgt) == tgt
+list L5 seed 7 full:minimal:1   @100 0.907 @1000 0.993 long(5+) 0.966 | 120 feats, rows 295 us/row, fit 34s, search 8s (570 us/cand) | pool 559 in 6s + select 10s
+#    top: len(tgt) - len(cur) constant?; first(tgt) - first(neg(cur)) constant?; first(tgt) - first(sq(cur)) constant?; first(tgt) - first(add1(cur)) constant?; len(tgt) - len(dedup(cur)) constant?; last(tgt) - last(cumsum(cur)) constant?; first(tgt) - first(sub1(cur)) constant?; len(tgt) - len(take3(cur)) constant?
+list L5 seed 7 sym:full:1:60    @100 0.827 @1000 0.977 long(5+) 0.898 | 60 feats, rows 209 us/row, fit 30s, search 9s (389 us/cand) | pool 523 in 8s + select 10s
+#    top: len(tgt) - len(cur) constant?; max(sq(tgt)) <=> max(sq(cur)); len(take3(tgt)) - len(take3(cur)) constant?; sq(tgt) subset of sq(cur); len(drop1(tgt)) - len(drop1(cur)) constant?; len(dedup(tgt)) <=> len(dedup(cur)); sort(tgt) == tgt; take3(tgt) == tgt

@@ -1,0 +1,59 @@
+
+=== idiom regime, programs up to 7 steps: 5 fresh pools of 1,000 tasks (seeds [3, 4, 5, 6, 7]) ===
+   tasks solved after round 0..5, mean over pools (round 0 is blind search in every arm):
+   blind search, same total budget                 244.4  286.6  314.6  326.0  342.2  358.2   final per pool [381, 344, 374, 330, 362]     16s per pool
+   hand-written features (study-2 loop)            244.4  625.8  772.2  817.8  837.2  846.6   final per pool [833, 854, 836, 851, 859]    102s per pool
+   built features (160, primitives only)           244.4  648.6  816.6  859.0  875.8  884.6   final per pool [873, 904, 899, 878, 869]    224s per pool
+   built features + own library (120 + up to 40)   244.4  682.2  840.4  877.0  891.4  898.4   final per pool [892, 906, 893, 903, 898]    284s per pool
+   built features + random compositions (control)  244.4  657.4  822.4  868.4  891.2  903.6   final per pool [906, 917, 904, 891, 900]    294s per pool
+   H-A built features - hand-written [solved after round 5]: per pool [40.0, 50.0, 63.0, 27.0, 10.0], mean +38.0 tasks, ahead in 5 of 5 pools (task-level 95% interval +30.2 to +45.8)
+       built features - hand-written [mean solved over rounds 1-5]: per pool [40.4, 46.8, 51.4, 29.8, 16.6], mean +37.0 tasks, ahead in 5 of 5 pools (task-level 95% interval +31.0 to +43.3)
+   -> H-A in this setting: PASS
+   H-B library as features - built features [mean solved over rounds 1-5]: per pool [25.2, 28.8, 2.8, 19.8, 28.2], mean +21.0 tasks, ahead in 5 of 5 pools (task-level 95% interval +15.7 to +26.1)
+       library as features - built features [solved after round 5]: per pool [19.0, 2.0, -6.0, 25.0, 29.0], mean +13.8 tasks, ahead in 4 of 5 pools (task-level 95% interval +7.2 to +20.6)
+       library as features - built features [solved after round 1]: per pool [58.0, 89.0, 9.0, -23.0, 35.0], mean +33.6 tasks, ahead in 4 of 5 pools (task-level 95% interval +24.8 to +42.0)
+       library as features - built features [solved after round 2]: per pool [18.0, 29.0, 14.0, 34.0, 24.0], mean +23.8 tasks, ahead in 5 of 5 pools (task-level 95% interval +16.4 to +31.2)
+       library - random compositions (control) [mean solved over rounds 1-5]: per pool [5.4, 17.6, 5.0, 6.0, 12.4], mean +9.3 tasks, ahead in 5 of 5 pools (task-level 95% interval +4.4 to +14.1)
+       library - random compositions (control) [solved after round 5]: per pool [-14.0, -11.0, -11.0, 12.0, -2.0], mean -5.2 tasks, ahead in 1 of 5 pools (task-level 95% interval -11.6 to +1.0)
+       random compositions - built features [mean solved over rounds 1-5]: per pool [19.8, 11.2, -2.2, 13.8, 15.8], mean +11.7 tasks, ahead in 4 of 5 pools (task-level 95% interval +7.2 to +16.1)
+   -> H-B in this setting: PASS
+   solved at the end by reference length: 1-3 steps (n=1384): hand 98.7%, P160 99.5%, L+ 99.6%, R+ 99.8%; 4-5 steps (n=2094): hand 88.7%, P160 92.5%, L+ 93.9%, R+ 94.1%; 6-7 steps (n=1522): hand 66.4%, P160 72.9%, L+ 75.4%, R+ 76.6%
+   library features added over all rounds and pools: 1000; library operation applied to the state only 48%, applied to the target only 41%, applied to both sides 11%; of the form 'library operation applied to the state equals the target': 0.1%
+   examples (pool 3, last round): min(tgt) - min([cumsum>sort](cur)) constant?; last([sub1>take2>rev](tgt)) - last(cur) constant?; max(tgt) <=> max([add1>add1>add1](cur)); len([rev>drop1>take3](tgt)) - len([rev>drop1>take3](cur)) constant?; [rev>take2](tgt) subsequence of cur; max(tgt) <=> max([sub1>sub1](cur))
+   library, pool 3, last round: [take2>rev] [sub1>take2] [sub1>take2>rev] [cumsum>sort] [sub1>sub1>take2] [add1>add1] [add1>add1>add1] [mul2>add1] [add1>take2] [sub1>sub1] [mul2>add1>add1] [sort>take2>rev] [sort>take2] [sort>rev] [rev>drop1] [rev>take2>rev] [mul3>mul2>add1] [rev>drop1>take3] [rev>take2] [take3>cummax] [neg>diff] [mul3>mul2] [sub1>rev>take2] [cumsum>sort>cumsum]
+
+=== idiom regime, programs up to 5 steps: 5 fresh pools of 1,000 tasks (seeds [3, 4, 5, 6, 7]) ===
+   tasks solved after round 0..5, mean over pools (round 0 is blind search in every arm):
+   blind search, same total budget                 364.8  425.4  455.8  470.8  496.4  512.4   final per pool [518, 518, 515, 489, 522]     13s per pool
+   hand-written features (study-2 loop)            364.8  793.0  905.2  931.0  938.0  941.6   final per pool [955, 937, 941, 938, 937]     51s per pool
+   built features (160, primitives only)           364.8  799.2  925.0  949.8  956.0  960.0   final per pool [968, 962, 949, 953, 968]    133s per pool
+   built features + own library (120 + up to 40)   364.8  812.6  936.2  955.8  960.2  963.0   final per pool [970, 957, 957, 971, 960]    201s per pool
+   H-A built features - hand-written [solved after round 5]: per pool [13.0, 25.0, 8.0, 15.0, 31.0], mean +18.4 tasks, ahead in 5 of 5 pools (task-level 95% interval +12.6 to +24.4)
+       built features - hand-written [mean solved over rounds 1-5]: per pool [11.6, 18.6, 11.6, 15.6, 23.8], mean +16.2 tasks, ahead in 5 of 5 pools (task-level 95% interval +11.3 to +21.3)
+   -> H-A in this setting: PASS
+   H-B library as features - built features [mean solved over rounds 1-5]: per pool [17.4, -13.8, 8.4, 25.4, 0.4], mean +7.6 tasks, ahead in 4 of 5 pools (task-level 95% interval +3.7 to +11.7)
+       library as features - built features [solved after round 5]: per pool [2.0, -5.0, 8.0, 18.0, -8.0], mean +3.0 tasks, ahead in 3 of 5 pools (task-level 95% interval -1.6 to +8.0)
+       library as features - built features [solved after round 1]: per pool [75.0, -58.0, -3.0, 37.0, 16.0], mean +13.4 tasks, ahead in 3 of 5 pools (task-level 95% interval +4.6 to +22.2)
+       library as features - built features [solved after round 2]: per pool [6.0, 7.0, 9.0, 29.0, 5.0], mean +11.2 tasks, ahead in 5 of 5 pools (task-level 95% interval +5.8 to +16.8)
+   solved at the end by reference length: 1-3 steps (n=2274): hand 99.6%, P160 99.6%, L+ 99.6%; 4-5 steps (n=2726): hand 89.7%, P160 93.0%, L+ 93.6%
+   library features added over all rounds and pools: 1000; library operation applied to the state only 48%, applied to the target only 39%, applied to both sides 13%; of the form 'library operation applied to the state equals the target': 0.1%
+   examples (pool 3, last round): tgt submultiset of [cumsum>sort](cur); last([sub1>take2>rev](tgt)) - last(cur) constant?; min(tgt) - min([cumsum>sort](cur)) constant?; min([cumsum>sort>sub1](tgt)) <=> min(cur); min([mul3>add1>mul2](tgt)) <=> min(cur); max([sub1>sub1>take2](tgt)) <=> max(cur)
+   library, pool 3, last round: [sub1>take2>rev] [sub1>take2] [take2>rev] [cumsum>sort] [add1>take2] [sort>rev] [mul2>add1] [sort>take2] [take3>cummax] [cumsum>sort>cumsum] [cumsum>sort>take2] [sort>cumsum>sort] [cummax>add1>take2] [cumsum>sort>sub1] [cumsum>sort>rev] [mul3>add1>mul2] [sort>take2>rev] [sort>sub1>take2] [add1>mul2] [rev>drop1] [sub1>sub1>take2] [rev>take3] [sort>sub1] [rev>cumsum]
+
+=== uniform regime, programs up to 5 steps: 5 fresh pools of 1,000 tasks (seeds [3, 4, 5, 6, 7]) ===
+   tasks solved after round 0..5, mean over pools (round 0 is blind search in every arm):
+   blind search, same total budget                 256.2  327.0  348.6  364.4  383.0  407.6   final per pool [405, 417, 406, 380, 430]     15s per pool
+   hand-written features (study-2 loop)            256.2  720.6  830.4  853.0  864.4  869.2   final per pool [866, 869, 869, 860, 882]     79s per pool
+   built features (160, primitives only)           256.2  719.8  861.2  890.4  899.4  905.6   final per pool [901, 899, 892, 918, 918]    193s per pool
+   built features + own library (120 + up to 40)   256.2  753.0  874.0  896.0  908.8  914.0   final per pool [915, 913, 899, 907, 936]    231s per pool
+   H-A built features - hand-written [solved after round 5]: per pool [35.0, 30.0, 23.0, 58.0, 36.0], mean +36.4 tasks, ahead in 5 of 5 pools (task-level 95% interval +28.6 to +44.0)
+       built features - hand-written [mean solved over rounds 1-5]: per pool [24.2, 32.0, 13.6, 45.4, 23.6], mean +27.8 tasks, ahead in 5 of 5 pools (task-level 95% interval +21.3 to +34.5)
+   -> H-A in this setting: PASS
+   H-B library as features - built features [mean solved over rounds 1-5]: per pool [19.4, 8.6, 13.8, 3.4, 24.2], mean +13.9 tasks, ahead in 5 of 5 pools (task-level 95% interval +9.4 to +18.8)
+       library as features - built features [solved after round 5]: per pool [14.0, 14.0, 7.0, -11.0, 18.0], mean +8.4 tasks, ahead in 4 of 5 pools (task-level 95% interval +2.8 to +14.0)
+       library as features - built features [solved after round 1]: per pool [36.0, 10.0, 37.0, 29.0, 54.0], mean +33.2 tasks, ahead in 5 of 5 pools (task-level 95% interval +25.0 to +41.4)
+       library as features - built features [solved after round 2]: per pool [22.0, -4.0, 13.0, 10.0, 23.0], mean +12.8 tasks, ahead in 4 of 5 pools (task-level 95% interval +6.4 to +19.4)
+   solved at the end by reference length: 1-3 steps (n=2512): hand 97.8%, P160 98.8%, L+ 98.9%; 4-5 steps (n=2488): hand 76.0%, P160 82.2%, L+ 83.8%
+   library features added over all rounds and pools: 1000; library operation applied to the state only 41%, applied to the target only 30%, applied to both sides 28%; of the form 'library operation applied to the state equals the target': 0.0%
+   examples (pool 3, last round): max(tgt) <=> max([add1>add1](cur)); max([mul2>drop1](tgt)) <=> max(cur); len([take3>cummax](tgt)) - len([take3>cummax](cur)) constant?; min([add1>add1](tgt)) <=> min(cur); [rev>drop1](tgt) subsequence of cur; max(tgt) <=> max([mul2>drop1](cur))
+   library, pool 3, last round: [drop1>init] [diff>neg] [mul2>neg] [drop1>drop1>init] [drop1>take2] [evens>pos] [div2>neg] [sort>rev] [neg>rev] [mul2>drop1] [add1>add1] [drop2>drop1] [take3>cummax] [evens>dedup] [sq>mul3] [neg>drop2] [div2>drop1] [mul3>evens] [rev>drop1] [rev>negs] [rotl>cummax] [drop1>diff]

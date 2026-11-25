@@ -1,0 +1,4 @@
+# list seed 6: raw rows (66268, 92) in 1s
+raw list seed 6 raw/deepsets         solved@100 0.850 @1000 0.970 | fit 85s search 10s epochs 10 params 363064
+raw list seed 6 raw/boosted_trees    solved@100 0.670 @1000 0.867 | fit 159s search 38s epochs 0 params None
+raw list seed 6 raw/onehot_mlp       solved@100 0.527 @1000 0.800 | fit 38s search 9s epochs 0 params None

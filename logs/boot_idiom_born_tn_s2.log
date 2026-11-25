@@ -1,0 +1,6 @@
+idiom born_tn round 0 (blind): 362 | blind with same total budget: [362, 431, 463, 475, 486, 508]
+idiom born_tn round 1: +176 -> 538 solved (train 1s)
+idiom born_tn round 2: +41 -> 579 solved (train 1s)
+idiom born_tn round 3: +46 -> 625 solved (train 2s)
+idiom born_tn round 4: +15 -> 640 solved (train 1s)
+idiom born_tn round 5: +7 -> 647 solved (train 1s)

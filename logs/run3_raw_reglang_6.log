@@ -1,0 +1,3 @@
+# reglang seed 6: raw rows (65910, 323) in 5s
+raw reglang seed 6 raw/deepsets         solved@100 0.680 @1000 0.843 | fit 205s search 44s epochs 9 params 747020
+raw reglang seed 6 raw/boosted_trees    solved@100 0.567 @1000 0.760 | fit 159s search 70s epochs 0 params None

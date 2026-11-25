@@ -1,0 +1,9 @@
+{"regime": "idiom", "proto": "exec", "model": "blind", "variant": "plain", "prof": [20.7, 49.3, 65.3], "by_len345": [48.8, 40.5, 10.8], "train_s": 0.0, "search_s": 8.6, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "blind", "variant": "rules", "prof": [29.3, 49.3, 68.0], "by_len345": [48.8, 40.5, 10.8], "train_s": 0.0, "search_s": 11.8, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "blind", "variant": "canon+rules", "prof": [29.3, 49.3, 68.0], "by_len345": [48.8, 40.5, 10.8], "train_s": 0.0, "search_s": 10.4, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "naive_bayes", "variant": "plain", "prof": [84.0, 97.3, 99.3], "by_len345": [100.0, 94.6, 94.6], "train_s": 0.2, "search_s": 0.6, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "naive_bayes", "variant": "rules", "prof": [70.0, 87.3, 96.0], "by_len345": [97.6, 89.2, 62.2], "train_s": 0.2, "search_s": 2.2, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "naive_bayes", "variant": "canon+rules", "prof": [82.0, 92.0, 98.7], "by_len345": [100.0, 91.9, 75.7], "train_s": 0.2, "search_s": 1.4, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "boosted_trees", "variant": "plain", "prof": [91.3, 98.7, 100.0], "by_len345": [100.0, 97.3, 97.3], "train_s": 30.1, "search_s": 1.7, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "boosted_trees", "variant": "rules", "prof": [78.0, 96.7, 98.7], "by_len345": [100.0, 100.0, 86.5], "train_s": 30.1, "search_s": 4.3, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "boosted_trees", "variant": "canon+rules", "prof": [90.7, 98.7, 99.3], "by_len345": [100.0, 97.3, 97.3], "train_s": 21.0, "search_s": 1.6, "n_train": 20000}

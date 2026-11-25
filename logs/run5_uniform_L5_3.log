@@ -1,0 +1,5 @@
+# uniform L5 pool 3: round 0 (blind, 300 candidates) solved 256 in 3s
+uniform L5 pool3 blind [256, 318, 340, 358, 379, 405] | 15s
+uniform L5 pool3 hand  [256, 725, 841, 858, 864, 866] | 73s
+uniform L5 pool3 P160  [256, 728, 859, 889, 898, 901] | 175s | extra transforms [0, 0, 0, 0, 0], behave like a hidden idiom [0, 0, 0, 0, 0], features using them [0, 0, 0, 0, 0] of [160, 160, 160, 160, 160]
+uniform L5 pool3 L+    [256, 764, 881, 898, 914, 915] | 218s | extra transforms [8, 22, 22, 22, 22], behave like a hidden idiom [0, 2, 2, 2, 2], features using them [40, 40, 40, 40, 40] of [160, 160, 160, 160, 160]

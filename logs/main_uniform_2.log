@@ -1,0 +1,7 @@
+uniform 2 born_tn {'train_s': 24.1488995552063, 'params': 136497, 'sweeps': 32, 'train_bits_padded': np.float64(13.720853523622319), 'val_bits_padded': np.float64(16.82976132613591)}
+uniform 2 nonneg_chain {'train_s': 59.50918197631836, 'params': 136497, 'iters': 620, 'train_bits_padded': np.float64(15.543041969031467), 'val_bits_padded': np.float64(15.824398371863918)}
+uniform 2 neural_mlp {'train_s': 30.031904220581055, 'params': 115481, 'epochs': 17}
+uniform 2 blind         bits  19.30 | solved@100/1000/3000 = 35/114/144 of 300 | 20s
+uniform 2 born_tn       bits  16.27 | solved@100/1000/3000 = 101/181/197 of 300 | 20s
+uniform 2 nonneg_chain  bits  15.52 | solved@100/1000/3000 = 93/164/189 of 300 | 20s
+uniform 2 neural_mlp    bits  10.72 | solved@100/1000/3000 = 175/245/268 of 300 | 13s

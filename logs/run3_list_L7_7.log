@@ -1,0 +1,4 @@
+list L7 seed 7 forward                      solved@100 0.637 @1000 0.823 | long(>=5) 0.608 rows=84380 rows_s=18.1 fit_s=61.9 search_s=38.4
+list L7 seed 7 bidirectional                solved@100 0.630 @1000 0.800 | long(>=5) 0.562 rows=162672 rows_s=28.3 fit_s=145.2 search_s=64.3
+list L7 seed 7 forward_6000                 solved@100 0.637 @1000 0.823 | long(>=5) 0.608 search_s=79.0
+list L7 seed 7 lookahead                    solved@100 0.817 @1000 0.933 | long(>=5) 0.854 rows=528328 rows_s=81.5 fit_s=35.4 search_s=79.4

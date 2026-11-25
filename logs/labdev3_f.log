@@ -1,0 +1,4 @@
+#   tt26 params 46722 fit_s 79 loss history (sweep, train, val): [(-1, np.float64(1.821), np.float64(1.824)), (0, np.float64(1.717), np.float64(1.748)), (1, np.float64(1.677), np.float64(1.725)), (2, np.float64(1.654), np.float64(1.714)), (3, np.float64(1.638), np.float64(1.707)), (4, np.float64(1.624), np.float64(1.703)), (5, np.float64(1.613), np.float64(1.7))]
+{"regime": "uniform", "exp": "base:tt26:hand", "solved100": 70.3, "solved1000": 91.3, "len5": 74.7, "median": 18.0, "search_s": 2.3}
+#   ttn26 params 283738 fit_s 241 loss history (sweep, train, val): [(-1, np.float64(1.809), np.float64(1.81)), (0, np.float64(1.735), np.float64(1.747)), (1, np.float64(1.707), np.float64(1.724)), (2, np.float64(1.69), np.float64(1.71)), (3, np.float64(1.678), np.float64(1.703))]
+{"regime": "uniform", "exp": "base:ttn26:hand", "solved100": 69.3, "solved1000": 90.0, "len5": 69.6, "median": 18.5, "search_s": 5.3}

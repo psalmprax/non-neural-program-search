@@ -1,0 +1,8 @@
+# rows for prefix: (66014, 51) in 0s
+reglang 8 blind                  solved@100 0.057 @1000 0.293 | len3 0.17 len4 0.06 len5 0.00 | nll 3.332 fit 0s search 12s
+reglang 8 prefix/boosted_trees   solved@100 0.643 @1000 0.800 | len3 1.00 len4 0.78 len5 0.21 | nll 2.106 fit 49s search 39s
+reglang 8 prefix/neural_mlp      solved@100 0.607 @1000 0.773 | len3 1.00 len4 0.69 len5 0.19 | nll 2.089 fit 35s search 8s
+# rows for trace: (66014, 228) in 35s
+reglang 8 trace/naive_bayes      solved@100 0.330 @1000 0.517 | len3 0.61 len4 0.32 len5 0.10 | nll 5.205 fit 0s search 53s
+reglang 8 trace/boosted_trees    solved@100 0.707 @1000 0.863 | len3 1.00 len4 0.86 len5 0.44 | nll 1.814 fit 209s search 61s
+reglang 8 trace/neural_mlp       solved@100 0.653 @1000 0.847 | len3 1.00 len4 0.84 len5 0.38 | nll 1.916 fit 72s search 35s

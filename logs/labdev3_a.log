@@ -1,0 +1,6 @@
+{"regime": "uniform", "exp": "base:nb:hand", "solved100": 68.3, "solved1000": 84.7, "len5": 60.8, "median": 24.5, "search_s": 2.3}
+{"regime": "uniform", "exp": "base:gbt:hand", "solved100": 70.0, "solved1000": 92.7, "len5": 74.7, "median": 15.5, "search_s": 6.5}
+{"regime": "uniform", "exp": "base:mlp:hand", "solved100": 73.3, "solved1000": 92.7, "len5": 78.5, "median": 19.0, "search_s": 2.1}
+{"regime": "uniform", "exp": "base:nb:grammar", "solved100": 64.0, "solved1000": 83.3, "len5": 62.0, "median": 31.0, "search_s": 4.6}
+{"regime": "uniform", "exp": "base:gbt:grammar", "solved100": 81.7, "solved1000": 94.0, "len5": 81.0, "median": 11.5, "search_s": 10.8}
+{"regime": "uniform", "exp": "base:mlp:grammar", "solved100": 79.0, "solved1000": 93.3, "len5": 77.2, "median": 14.0, "search_s": 4.0}

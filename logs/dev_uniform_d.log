@@ -1,0 +1,5 @@
+regime=uniform n_train=20000 cfgs=1927
+born chi=32 steps=2 enc=cp: 83 sweeps 71s params 98801 train 13.45 val 16.74 bits(padded)
+  born_tn chi=32         bits  16.65 | solved@[10, 30, 100, 300, 1000, 3000] = [18, 39, 45, 50, 85, 91] of 150 |   9.6s
+born chi=48 steps=2 enc=cp: 77 sweeps 86s params 205489 train 12.41 val 16.31 bits(padded)
+  born_tn chi=48         bits  16.37 | solved@[10, 30, 100, 300, 1000, 3000] = [21, 45, 46, 59, 87, 96] of 150 |   8.5s

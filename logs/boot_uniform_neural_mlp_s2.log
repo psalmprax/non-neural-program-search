@@ -1,0 +1,6 @@
+uniform neural_mlp round 0 (blind): 269 | blind with same total budget: [269, 339, 358, 381, 396, 409]
+uniform neural_mlp round 1: +193 -> 462 solved (train 1s)
+uniform neural_mlp round 2: +84 -> 546 solved (train 1s)
+uniform neural_mlp round 3: +31 -> 577 solved (train 1s)
+uniform neural_mlp round 4: +20 -> 597 solved (train 1s)
+uniform neural_mlp round 5: +8 -> 605 solved (train 1s)

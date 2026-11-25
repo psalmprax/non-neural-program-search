@@ -1,0 +1,8 @@
+regime=idiom n_train=20000 cfgs=1421
+  blind                  bits  19.94 | solved@[10, 30, 100, 300, 1000, 3000] = [3, 23, 31, 58, 74, 98] of 150 |   5.8s
+born chi=32 steps=2: 47 sweeps 22s params 136497 train 8.70 val 9.75 bits(padded)
+  born_tn chi=32         bits   9.72 | solved@[10, 30, 100, 300, 1000, 3000] = [82, 98, 111, 121, 130, 134] of 150 |   2.4s
+born-adam chi=32 lr=0.003: 730 iters 50s train 12.67 val 13.42 bits(padded)
+  born_adam chi=32       bits  13.05 | solved@[10, 30, 100, 300, 1000, 3000] = [66, 81, 93, 107, 114, 128] of 150 |   3.4s
+mlp (256, 256): 21 epochs 24s params 115481
+  neural_mlp (256, 256)  bits   6.34 | solved@[10, 30, 100, 300, 1000, 3000] = [100, 115, 128, 136, 144, 146] of 150 |   1.0s

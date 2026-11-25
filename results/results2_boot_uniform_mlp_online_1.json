@@ -1,0 +1,1 @@
+{"regime": "uniform", "seed": 1, "kind": "mlp_online", "curve": [619, 774, 796, 808, 812, 816], "blind_same_budget_curve": [295, 367, 387, 404, 422, 440], "n_pool": 1000, "macros": [], "total_s": 49.67634081840515}

@@ -1,0 +1,7 @@
+list L7 seed 7 hand             @100 0.637 @1000 0.823 long(5+) 0.608 | 60 feats, rows 153 us/row, fit 34s, search 27s (343 us/cand)
+list L7 seed 7 sym:full:1       @100 0.680 @1000 0.857 long(5+) 0.685 | 120 feats, rows 333 us/row, fit 53s, search 45s (677 us/cand) | pool 523 in 10s + select 12s
+#    top: len(tgt) - len(cur) constant?; sq(tgt) subset of sq(cur); take3(tgt) == tgt; len(drop1(tgt)) - len(drop1(cur)) constant?; len(dedup(tgt)) <=> len(dedup(cur)); sort(tgt) == tgt; sum(cumsum(tgt)) <=> sum(cumsum(cur)); len(tgt) <=> len(cur)
+list L7 seed 7 full:full:1      @100 0.727 @1000 0.873 long(5+) 0.715 | 120 feats, rows 365 us/row, fit 52s, search 35s (593 us/cand) | pool 1435 in 30s + select 16s
+#    top: len(take3(tgt)) - len(take3(cur)) constant?; len(tgt) - len(cur) constant?; len(tgt) <=> len(take2(cur)); sum(mul2(tgt)) <=> sum(cur); len(tgt) <=> len(cur); len(drop1(tgt)) - len(drop1(cur)) constant?; len(dedup(tgt)) <=> len(dedup(cur)); sq(tgt) subset of sq(cur)
+list L7 seed 7 sym:minimal:1    @100 0.637 @1000 0.823 long(5+) 0.608 | 120 feats, rows 234 us/row, fit 44s, search 34s (453 us/cand) | pool 223 in 3s + select 6s
+#    top: len(tgt) - len(cur) constant?; len(dedup(tgt)) <=> len(dedup(cur)); len(tgt) <=> len(cur); last(sort(tgt)) - last(sort(cur)) constant?; len(odds(tgt)) - len(odds(cur)) constant?; sort(tgt) == tgt; first(sub1(tgt)) - first(sub1(cur)) constant?; len(take3(tgt)) <=> len(take3(cur))

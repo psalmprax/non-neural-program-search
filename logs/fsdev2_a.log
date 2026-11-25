@@ -1,0 +1,6 @@
+sym:full:1                 transforms   24 pool   523 (pool 8s, select 12s) -> 120 feats | @100 0.803 @1000 0.950 long 0.824 | 382 us/row, search 13.1s (410 us/cand)
+#    top: len(tgt) - len(cur) constant?; sq(tgt) subset of sq(cur); max(abs(tgt)) <=> max(abs(cur)); len(diff(tgt)) - len(diff(cur)) constant?; sum(cumsum(tgt)) <=> sum(cumsum(cur)); len(dedup(tgt)) <=> len(dedup(cur)); cummax(tgt) == tgt; take2(tgt) == tgt
+sym:minimal:1              transforms   24 pool   223 (pool 3s, select 5s) -> 120 feats | @100 0.743 @1000 0.930 long 0.716 | 274 us/row, search 15.7s (370 us/cand)
+#    top: len(tgt) - len(cur) constant?; evens(tgt) == tgt; len(take3(tgt)) <=> len(take3(cur)); last(cummax(tgt)) - last(cummax(cur)) constant?; cummax(tgt) == tgt; len(dedup(tgt)) <=> len(dedup(cur)); last(cummax(tgt)) <=> last(cummax(cur)); abs(tgt) == tgt
+full:minimal:1             transforms   24 pool   559 (pool 7s, select 12s) -> 120 feats | @100 0.837 @1000 0.963 long 0.865 | 273 us/row, search 10.2s (386 us/cand)
+#    top: len(tgt) - len(cur) constant?; len(init(tgt)) - len(init(cur)) constant?; first(tgt) - first(sub1(cur)) constant?; len(tgt) - len(negs(cur)) constant?; last(tgt) - last(cumsum(cur)) constant?; first(tgt) - first(diff(cur)) constant?; len(tgt) - len(diff(cur)) constant?; len(tgt) - len(take2(cur)) constant?

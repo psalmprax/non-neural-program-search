@@ -1,0 +1,7 @@
+# idiom prefix: 67040 rows, 17882 distinct, 21 inputs
+{"regime": "idiom", "proto": "prefix", "model": "blind", "bits": 15.34, "prof": [20.7, 49.3, 65.3], "train_s": 0.0, "search_s": 4.8, "n_train": 20000}
+{"regime": "idiom", "proto": "prefix", "model": "naive_bayes", "bits": 9.67, "prof": [74.0, 84.0, 90.0], "train_s": 0.2, "search_s": 1.7, "n_train": 20000}
+{"regime": "idiom", "proto": "prefix", "model": "loglinear_pairs", "bits": 4.94, "prof": [88.7, 97.3, 98.7], "train_s": 78.1, "search_s": 0.6, "n_train": 20000}
+{"regime": "idiom", "proto": "prefix", "model": "boosted_trees", "bits": 4.72, "prof": [87.3, 94.7, 98.0], "train_s": 36.0, "search_s": 8.3, "n_train": 20000}
+{"regime": "idiom", "proto": "prefix", "model": "neural_mlp", "bits": 4.89, "prof": [86.7, 95.3, 98.0], "train_s": 30.1, "search_s": 0.9, "n_train": 20000}
+{"regime": "idiom", "proto": "prefix", "model": "tt:32:sweeps=5:inner=6", "bits": 5.52, "prof": [86.0, 93.3, 97.3], "train_s": 114.8, "search_s": 1.1, "n_train": 20000}

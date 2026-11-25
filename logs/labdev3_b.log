@@ -1,0 +1,6 @@
+{"regime": "uniform", "exp": "base:gbt:both", "solved100": 81.7, "solved1000": 96.3, "len5": 87.3, "median": 9.0, "search_s": 10.2}
+{"regime": "uniform", "exp": "base:ll2:hand", "solved100": 71.7, "solved1000": 91.0, "len5": 70.9, "median": 17.0, "search_s": 2.3}
+{"regime": "uniform", "exp": "step:gbt:hand:-0.5", "solved100": 75.7, "solved1000": 93.3, "len5": 77.2, "median": 11.0, "search_s": 5.2}
+{"regime": "uniform", "exp": "step:gbt:hand:0.5", "solved100": 65.3, "solved1000": 90.0, "len5": 67.1, "median": 26.0, "search_s": 8.0}
+{"regime": "uniform", "exp": "stg:gbt:hand:1.0", "solved100": 70.7, "solved1000": 91.7, "len5": 72.2, "median": 17.0, "search_s": 7.1}
+{"regime": "uniform", "exp": "ens:hand:gbt+ll2", "solved100": 71.7, "solved1000": 91.7, "len5": 73.4, "median": 16.5, "search_s": 6.7}

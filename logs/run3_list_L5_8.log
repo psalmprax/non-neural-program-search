@@ -1,0 +1,3 @@
+list L5 seed 8 forward                      solved@100 0.837 @1000 0.960 | long(>=5) 0.823 rows=66726 rows_s=10.6 fit_s=31.4 search_s=9.6
+list L5 seed 8 forward_6000                 solved@100 0.837 @1000 0.960 | long(>=5) 0.823 search_s=15.1
+list L5 seed 8 lookahead                    solved@100 0.953 @1000 0.993 | long(>=5) 0.968 rows=418503 rows_s=65.1 fit_s=43.0 search_s=21.2

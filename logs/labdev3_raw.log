@@ -1,0 +1,2 @@
+{"regime": "uniform", "exp": "base:gbtnum:raw", "n_train": 20000, "maxlen": 5, "budget": 1000, "long": null, "solved100": 58.0, "solved1000": 85.7, "len5": 57.0, "median": 51.5, "search_s": 40.5}
+{"regime": "uniform", "exp": "base:mlp:raw", "n_train": 20000, "maxlen": 5, "budget": 1000, "long": null, "solved100": 48.3, "solved1000": 74.7, "len5": 39.2, "median": 125.0, "search_s": 6.6}

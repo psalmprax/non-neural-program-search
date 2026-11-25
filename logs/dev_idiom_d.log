@@ -1,0 +1,5 @@
+regime=idiom n_train=20000 cfgs=1421
+born chi=32 steps=2 enc=cp: 94 sweeps 70s params 98801 train 8.66 val 9.67 bits(padded)
+  born_tn chi=32         bits   9.62 | solved@[10, 30, 100, 300, 1000, 3000] = [83, 101, 114, 119, 126, 135] of 150 |   3.2s
+born chi=48 steps=2 enc=cp: 56 sweeps 55s params 205489 train 8.12 val 9.26 bits(padded)
+  born_tn chi=48         bits   9.24 | solved@[10, 30, 100, 300, 1000, 3000] = [80, 99, 113, 123, 132, 132] of 150 |   2.7s

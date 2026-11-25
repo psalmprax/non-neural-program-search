@@ -1,0 +1,5 @@
+# idiom L5 pool 5: round 0 (blind, 300 candidates) solved 373 in 3s
+idiom L5 pool5 blind [373, 434, 461, 478, 499, 515] | 15s
+idiom L5 pool5 hand  [373, 801, 898, 923, 935, 941] | 53s
+idiom L5 pool5 P160  [373, 805, 920, 937, 945, 949] | 126s | extra transforms [0, 0, 0, 0, 0], behave like a hidden idiom [0, 0, 0, 0, 0], features using them [0, 0, 0, 0, 0] of [160, 160, 160, 160, 160]
+idiom L5 pool5 L+    [373, 802, 929, 954, 956, 957] | 186s | extra transforms [17, 22, 22, 22, 22], behave like a hidden idiom [8, 7, 7, 7, 7], features using them [40, 40, 40, 40, 40] of [160, 160, 160, 160, 160]

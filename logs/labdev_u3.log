@@ -1,0 +1,7 @@
+# uniform prefix: 66035 rows, 33387 distinct, 21 inputs
+{"regime": "uniform", "proto": "prefix", "model": "blind", "bits": 15.49, "prof": [15.3, 37.3, 45.3], "train_s": 0.0, "search_s": 5.8, "n_train": 20000}
+{"regime": "uniform", "proto": "prefix", "model": "naive_bayes", "bits": 12.36, "prof": [38.0, 67.3, 72.7], "train_s": 0.4, "search_s": 4.5, "n_train": 20000}
+{"regime": "uniform", "proto": "prefix", "model": "loglinear_pairs", "bits": 10.03, "prof": [56.7, 78.0, 88.7], "train_s": 78.7, "search_s": 4.2, "n_train": 20000}
+{"regime": "uniform", "proto": "prefix", "model": "boosted_trees", "bits": 9.77, "prof": [56.0, 77.3, 89.3], "train_s": 24.7, "search_s": 24.7, "n_train": 20000}
+{"regime": "uniform", "proto": "prefix", "model": "neural_mlp", "bits": 9.69, "prof": [57.3, 77.3, 89.3], "train_s": 19.2, "search_s": 3.7, "n_train": 20000}
+{"regime": "uniform", "proto": "prefix", "model": "tt:32:sweeps=5:inner=6", "bits": 9.98, "prof": [56.0, 78.0, 86.7], "train_s": 246.4, "search_s": 5.2, "n_train": 20000}

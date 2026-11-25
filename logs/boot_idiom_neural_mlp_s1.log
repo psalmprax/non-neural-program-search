@@ -1,0 +1,6 @@
+idiom neural_mlp round 0 (blind): 367 | blind with same total budget: [367, 435, 460, 473, 490, 507]
+idiom neural_mlp round 1: +241 -> 608 solved (train 2s)
+idiom neural_mlp round 2: +86 -> 694 solved (train 1s)
+idiom neural_mlp round 3: +52 -> 746 solved (train 1s)
+idiom neural_mlp round 4: +15 -> 761 solved (train 1s)
+idiom neural_mlp round 5: +12 -> 773 solved (train 1s)

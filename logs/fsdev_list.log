@@ -1,0 +1,5 @@
+hand + grammar (60)        @100 0.793 @1000 0.950 long 0.824 | 60 feats, 181 us/row, search 9.8s (266 us/candidate)
+# pool sym: 523 candidates, pool 9s select 12s, selected 120; top: ['len(tgt) - len(cur) constant?', 'sq(tgt) subset of sq(cur)', 'max(abs(tgt)) <=> max(abs(cur))', 'len(diff(tgt)) - len(diff(cur)) constant?', 'sum(cumsum(tgt)) <=> sum(cumsum(cur))', 'len(dedup(tgt)) <=> len(dedup(cur))']
+synthesised, pool sym      @100 0.803 @1000 0.950 long 0.824 | 120 feats, 401 us/row, search 14.1s (441 us/candidate)
+# pool full: 1435 candidates, pool 19s select 13s, selected 120; top: ['sq(tgt) subset of sq(cur)', 'min(mul2(tgt)) <=> min(cur)', 'len(take3(tgt)) - len(take3(cur)) constant?', 'len(sort(tgt)) - len(sort(cur)) constant?', 'sum(mul2(tgt)) <=> sum(cur)', 'len(tgt) - len(init(cur)) constant?']
+synthesised, pool full     @100 0.847 @1000 0.967 long 0.865 | 120 feats, 438 us/row, search 13.2s (535 us/candidate)

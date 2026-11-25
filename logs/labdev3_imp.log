@@ -1,0 +1,3 @@
+#  top grammar features by gain: [(10, 'CONST(len)'), (42, 'subset'), (8, 'REL(n_distinct)'), (14, 'CONST(first)'), (0, 'REL(len)'), (13, 'CONST(max)'), (40, 'subsequence'), (6, 'REL(n_even)'), (43, 'permutation')]
+#  share of total gain: hand 0.452 grammar 0.503 history 0.045
+SEL=10,42,8,14,0,13,40,6,43

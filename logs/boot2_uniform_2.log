@@ -1,0 +1,5 @@
+uniform pool2 gbt_both  solved per round [269, 714, 821, 847, 858, 867] | blind same budget [269, 340, 360, 385, 401, 427] | 76s
+uniform pool2 mlp_both  solved per round [269, 708, 802, 824, 839, 853] | blind same budget [269, 340, 360, 385, 401, 427] | 46s
+uniform pool2 aode_online        solved per pass [645, 772, 787, 792, 792, 792] | blind same budget [269, 340, 360, 385, 401, 427] | 29s
+uniform pool2 mlp_online         solved per pass [624, 784, 813, 827, 832, 832] | blind same budget [269, 340, 360, 385, 401, 427] | 39s
+uniform pool2 library   solved per round [269, 279, 280, 280, 280, 280] | blind same budget [269, 340, 360, 385, 401, 427] | 19s | macros per round [14, 16, 16, 16, 16]

@@ -1,0 +1,106 @@
+
+=== list language, programs up to 5 steps: 900 test tasks, seeds [6, 7, 8] ===
+  hand-written features re-run in this study reproduce the third-study result exactly: {6: True, 7: True, 8: True}
+  blind                              @100  13.0%  @1000  35.2%  (5+ steps: 3.3%)
+  raw numbers, boosted trees         @100  65.0%  @1000  86.7%  (5+ steps: 50.5%)
+  hand-written features              @100  84.1%  @1000  97.1%  (5+ steps: 88.0%)
+  sym:full:1                         @100  87.2%  @1000  97.7%  (5+ steps: 89.1%)
+  full:full:1                        @100  89.8%  @1000  98.0%  (5+ steps: 90.2%)
+  sym:minimal:1                      @100  83.3%  @1000  96.4%  (5+ steps: 84.2%)
+  full:minimal:1                     @100  88.9%  @1000  98.1%  (5+ steps: 91.3%)
+  sym:full:1:60                      @100  82.9%  @1000  96.2%  (5+ steps: 83.7%)
+  raw numbers, DeepSets (neural)     @100  83.7%  @1000  96.7%  (5+ steps: 85.9%)
+  hand-written + look-ahead scorer   @100  95.0%  @1000  99.2%  (5+ steps: 96.2%)
+   F1 synthesised - hand-written, 1000 candidates: +0.6 pts (95% CI -0.3 to +1.4); wins 11, losses 6 of 900
+      synthesised - hand-written, 100 candidates: +3.1 pts (95% CI +1.1 to +5.1); wins 58, losses 30 of 900
+   -> F1 in this setting: PASS (share of the hand-written gain over blind search kept: 1.009)
+   F2 synthesised - boosted trees on raw numbers: +11.0 pts (95% CI +9.0 to +13.1); wins 100, losses 1 of 900
+   F3 synthesised - raw DeepSets: +1.0 pts (95% CI -0.1 to +2.1); wins 18, losses 9 of 900
+      synthesised one-sided - raw DeepSets: +1.3 pts (95% CI +0.2 to +2.4); wins 20, losses 8 of 900
+      (reference) hand-written - raw DeepSets: +0.4 pts (95% CI -0.8 to +1.7); wins 17, losses 13 of 900
+   F4 cut-down kit - full kit (both sides transformed alike): -1.2 pts (95% CI -2.2 to -0.3); wins 4, losses 15 of 900
+      cut-down kit - hand-written: -0.7 pts (95% CI -1.8 to +0.4); wins 10, losses 16 of 900
+      one-sided pool - symmetric pool: +0.3 pts (95% CI -0.4 to +1.2); wins 9, losses 6 of 900
+      one-sided pool - hand-written: +0.9 pts (95% CI -0.1 to +2.0); wins 15, losses 7 of 900
+      one-sided pool - hand-written, 100 candidates: +5.7 pts (95% CI +3.7 to +7.8); wins 68, losses 17 of 900
+      one-sided pool - look-ahead scorer on hand-written features: -1.2 pts (95% CI -2.1 to -0.3); wins 3, losses 14 of 900
+   F4 cut-down kit one-sided - full kit one-sided: +0.1 pts (95% CI -0.8 to +1.0); wins 9, losses 8 of 900
+      cut-down kit one-sided - hand-written: +1.0 pts (95% CI +0.1 to +2.0); wins 14, losses 5 of 900
+      60 synthesised features - hand-written (60 features): -0.9 pts (95% CI -2.0 to +0.1); wins 8, losses 16 of 900
+   cost (mean over seeds): build+select / features / us per training row / fit / search us per candidate
+      hand                 0s (pool None) / 60 /   142 /   29s /   374   [3 seed(s)]
+      sym:full:1          20s (pool 523) / 120 /   364 /   38s /   509   [3 seed(s)]
+      full:full:1         32s (pool 1435) / 120 /   403 /   43s /   589   [3 seed(s)]
+      sym:minimal:1        8s (pool 223) / 120 /   245 /   40s /   481   [3 seed(s)]
+      full:minimal:1      16s (pool 559) / 120 /   282 /   32s /   508   [3 seed(s)]
+      sym:full:1:60       19s (pool 523) / 60 /   217 /   28s /   360   [3 seed(s)]
+      raw DeepSets (third-study run, for reference): fit 99s, search 10s per 300 tasks
+   features kept (sym:full:1): [120, 120, 120] per seed; 84 chosen in all three seeds, 115 in two or more, 161 distinct overall
+   kinds: list relation 41%, difference constant? 32%, comparison <=> 17%, fixed point  T(x) == x 8%, elementwise 3%
+   top of seed 6: len(tgt) - len(cur) constant?; sq(tgt) subset of sq(cur); len(take3(tgt)) - len(take3(cur)) constant?; len(drop1(tgt)) - len(drop1(cur)) constant?; len(dedup(tgt)) <=> len(dedup(cur)); sort(tgt) == tgt; len(pos(tgt)) - len(pos(cur)) constant?; sum(cumsum(tgt)) <=> sum(cumsum(cur))
+
+=== list language, programs up to 7 steps: 900 test tasks, seeds [6, 7, 8] ===
+  hand-written features re-run in this study reproduce the third-study result exactly: {6: True, 7: True, 8: True}
+  blind                              @100  10.9%  @1000  24.3%  (5+ steps: 4.5%)
+  hand-written features              @100  63.7%  @1000  84.6%  (5+ steps: 66.8%)
+  sym:full:1                         @100  67.9%  @1000  86.4%  (5+ steps: 70.5%)
+  full:full:1                        @100  71.0%  @1000  89.1%  (5+ steps: 76.0%)
+  sym:minimal:1                      @100  61.9%  @1000  82.8%  (5+ steps: 63.4%)
+  raw numbers, DeepSets (neural)     @100  63.8%  @1000  85.3%  (5+ steps: 68.8%)
+  hand-written + look-ahead scorer   @100  83.6%  @1000  95.1%  (5+ steps: 89.4%)
+   F1 synthesised - hand-written, 1000 candidates: +1.9 pts (95% CI +0.2 to +3.6); wins 36, losses 19 of 900
+      synthesised - hand-written, 100 candidates: +4.2 pts (95% CI +2.0 to +6.4); wins 71, losses 33 of 900
+   -> F1 in this setting: PASS (share of the hand-written gain over blind search kept: 1.031)
+   F3 synthesised - raw DeepSets: +1.1 pts (95% CI -1.1 to +3.2); wins 55, losses 45 of 900
+      synthesised one-sided - raw DeepSets: +3.8 pts (95% CI +1.8 to +5.7); wins 61, losses 27 of 900
+      (reference) hand-written - raw DeepSets: -0.8 pts (95% CI -2.8 to +1.2); wins 37, losses 44 of 900
+   F4 cut-down kit - full kit (both sides transformed alike): -3.7 pts (95% CI -5.3 to -2.1); wins 11, losses 44 of 900
+      cut-down kit - hand-written: -1.8 pts (95% CI -3.6 to -0.1); wins 21, losses 37 of 900
+      one-sided pool - symmetric pool: +2.7 pts (95% CI +1.1 to +4.2); wins 38, losses 14 of 900
+      one-sided pool - hand-written: +4.6 pts (95% CI +2.8 to +6.3); wins 55, losses 14 of 900
+      one-sided pool - hand-written, 100 candidates: +7.3 pts (95% CI +5.1 to +9.6); wins 89, losses 23 of 900
+      one-sided pool - look-ahead scorer on hand-written features: -6.0 pts (95% CI -7.8 to -4.3); wins 6, losses 60 of 900
+   cost (mean over seeds): build+select / features / us per training row / fit / search us per candidate
+      hand                 0s (pool None) / 60 /   140 /   36s /   360   [3 seed(s)]
+      sym:full:1          22s (pool 523) / 120 /   348 /   52s /   602   [3 seed(s)]
+      full:full:1         42s (pool 1435) / 120 /   369 /   52s /   593   [3 seed(s)]
+      sym:minimal:1       10s (pool 223) / 120 /   229 /   50s /   491   [3 seed(s)]
+      raw DeepSets (third-study run, for reference): fit 136s, search 39s per 300 tasks
+   features kept (sym:full:1): [120, 120, 120] per seed; 89 chosen in all three seeds, 119 in two or more, 152 distinct overall
+   kinds: list relation 38%, difference constant? 34%, comparison <=> 17%, fixed point  T(x) == x 8%, elementwise 3%
+   top of seed 6: len(tgt) - len(cur) constant?; sq(tgt) subset of sq(cur); max(sq(tgt)) <=> max(sq(cur)); sort(tgt) == tgt; len(tgt) <=> len(cur); take3(tgt) == tgt; len(dedup(tgt)) <=> len(dedup(cur)); sum(cumsum(tgt)) <=> sum(cumsum(cur))
+
+=== loop language: 900 test tasks, seeds [6, 7, 8] ===
+  hand-written features re-run in this study reproduce the third-study result exactly: {6: True}
+  blind                              @100   8.3%  @1000  32.7%  (5+ steps: 2.4%)
+  hand-written features              @100  72.1%  @1000  86.0%  (5+ steps: 45.7%)
+  sym:full:1                         @100  72.6%  @1000  85.4%  (5+ steps: 43.9%)
+  sym:minimal:1                      @100  72.4%  @1000  86.4%  (5+ steps: 45.7%)
+  full:full:1                        @100  74.0%  @1000  87.2%  (5+ steps: 47.0%)
+  raw numbers, DeepSets (neural)     @100  70.1%  @1000  84.7%  (5+ steps: 44.5%)
+  hand-written + look-ahead scorer   @100  78.4%  @1000  91.1%  (5+ steps: 62.2%)
+   F1 synthesised - hand-written, 1000 candidates: -0.6 pts (95% CI -2.0 to +0.8); wins 18, losses 23 of 900
+      synthesised - hand-written, 100 candidates: +0.4 pts (95% CI -1.3 to +2.1); wins 33, losses 29 of 900
+   -> F1 in this setting: INCONCLUSIVE (share of the hand-written gain over blind search kept: 0.990)
+   F2 synthesised - boosted trees on raw numbers (seed 6 only, 300 tasks): +9.7 pts (95% CI +6.3 to +13.3); wins 30, losses 1 of 300
+   F3 synthesised - raw DeepSets: +0.8 pts (95% CI -1.1 to +2.7); wins 41, losses 34 of 900
+      synthesised one-sided - raw DeepSets: +2.6 pts (95% CI +0.8 to +4.4); wins 46, losses 23 of 900
+      (reference) hand-written - raw DeepSets: +1.3 pts (95% CI -0.6 to +3.3); wins 45, losses 33 of 900
+   F4 cut-down kit - full kit (both sides transformed alike): +1.0 pts (95% CI -0.4 to +2.4); wins 26, losses 17 of 900
+      cut-down kit - hand-written: +0.4 pts (95% CI -1.0 to +1.9); wins 25, losses 21 of 900
+      one-sided pool - symmetric pool: +1.8 pts (95% CI +0.6 to +3.0); wins 24, losses 8 of 900
+      one-sided pool - hand-written: +1.2 pts (95% CI -0.3 to +2.8); wins 31, losses 20 of 900
+      one-sided pool - hand-written, 100 candidates: +1.9 pts (95% CI +0.0 to +3.9); wins 47, losses 30 of 900
+      one-sided pool - look-ahead scorer on hand-written features: -3.9 pts (95% CI -5.6 to -2.2); wins 12, losses 47 of 900
+   cost (mean over seeds): build+select / features / us per training row / fit / search us per candidate
+      hand                 0s (pool None) / 225 /   448 /  191s /   902   [1 seed(s)]
+      sym:full:1          39s (pool 4236) / 120 /   664 /   94s /   945   [3 seed(s)]
+      sym:minimal:1       16s (pool 1716) / 120 /   541 /   78s /   898   [3 seed(s)]
+      full:full:1         83s (pool 12026) / 120 /   584 /  101s /   949   [3 seed(s)]
+      raw DeepSets (third-study run, for reference): fit 329s, search 61s per 300 tasks
+   features kept (sym:full:1): [120, 120, 120] per seed; 66 chosen in all three seeds, 107 in two or more, 187 distinct overall
+   kinds: comparison <=> 79%, difference constant? 17%, list relation 2%, elementwise 2%
+   top of seed 6: first({a+=1; emit a+x}(tgt)) - first({a+=1; emit a+x}(emitted)) constant?; sum({emit a; a+=1}(tgt)) <=> sum({emit a; a+=1}(emitted)); sum({a+=1; emit a+x}(tgt)) <=> sum({a+=1; emit a+x}(emitted)); min({a=max(a,x); emit x-a}(tgt)) <=> min({a=max(a,x); emit x-a}(emitted)); len({if x>0:; emit x}(tgt)) <=> len({if x>0:; emit x}(emitted)); len(tgt) <=> len(emitted); first({if x<a:; emit x}(tgt)) <=> first({if x<a:; emit x}(trace_a)); sum({emit a+x; a+=1}(tgt)) <=> sum({emit a+x; a+=1}(emitted))
+
+F1 overall (pass needs the interval above -2 points in all three settings): INCONCLUSIVE  {'list_L5': 'pass', 'list_L7': 'pass', 'loop': 'inconclusive'}
+F2 (interval above zero, 5-step list language): PASS

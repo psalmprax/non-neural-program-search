@@ -1,0 +1,16 @@
+idiom 3 prefix/neural_mlp                solved@1000 284/300  bits 5.53  fit 24s search 2s
+idiom 3 prefix/boosted_trees             solved@1000 285/300  bits 5.21  fit 41s search 16s
+idiom 3 prefix/tensor_train              solved@1000 279/300  bits 6.27  fit 86s search 2s
+idiom 3 exec_hand/blind                  solved@1000 119/300  bits 16.00  fit 0s search 20s
+idiom 3 exec_hand/naive_bayes            solved@1000 285/300  bits 7.86  fit 0s search 2s
+idiom 3 exec_hand/assoc_memory           solved@1000 293/300  bits 5.05  fit 1s search 5s
+idiom 3 exec_hand/hypervector            solved@1000 270/300  bits 9.66  fit 0s search 4s
+idiom 3 exec_hand/loglinear_pairs        solved@1000 294/300  bits 4.81  fit 39s search 1s
+idiom 3 exec_hand/boosted_trees          solved@1000 296/300  bits 4.59  fit 26s search 3s
+idiom 3 exec_hand/tensor_train           solved@1000 294/300  bits 5.07  fit 40s search 1s
+idiom 3 exec_hand/tensor_train_born      solved@1000 288/300  bits 6.00  fit 60s search 2s
+idiom 3 exec_hand/tree_tensor_net        solved@1000 294/300  bits 5.23  fit 110s search 2s
+idiom 3 exec_hand/neural_mlp             solved@1000 294/300  bits 4.82  fit 40s search 1s
+idiom 3 exec_both/naive_bayes            solved@1000 276/300  bits 12.90  fit 1s search 6s
+idiom 3 exec_both/boosted_trees          solved@1000 296/300  bits 3.85  fit 42s search 5s
+idiom 3 exec_both/neural_mlp             solved@1000 296/300  bits 4.25  fit 27s search 2s

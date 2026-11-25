@@ -1,0 +1,731 @@
+# Non-neural proposers for program search: five pre-registered studies
+
+Question: can a non-neural "intuition" guide program search as well as a neural network, and does a
+self-improvement loop built on it compound?
+
+Status: a research record at toy scale. Every study fixed its pass/fail criteria before running on
+fresh seeds, and every reported solution was re-executed. Last run 25 November 2026.
+
+**Start here**
+
+- [Project log](docs/project_log.md): the path from the opening question to five studies.
+- [Architecture](docs/architecture.md): the system drawn as a layered network, and where each part
+  lives in the code.
+- [Prior work](docs/prior_work.md): what was published before, with links.
+- [Open questions](docs/open_questions.md): what has not been tested.
+
+![The system drawn as a layered network](docs/architecture.svg)
+
+## The five studies in brief
+
+- **Study 1 (failed).** A Born-machine tensor network in chain form captured 86% / 45% of the neural
+  proposer's gain over blind search (pass mark 90%).
+- **Study 2 (all hypotheses passed).** The failure was specific to that design. A tensor train that
+  reads all the evidence at every step ties the neural net; so do boosted trees and a log-linear
+  model. Letting the interpreter carry the program state, and generating features from a small
+  grammar, lifts every learner. A non-neural self-improvement loop matches the neural loop.
+- **Study 3 (five further directions, fresh seeds).** A language with a loop, variables and
+  conditionals does not change the picture. Look-ahead through the interpreter is the largest single
+  gain per candidate checked. A neural architecture designed for raw examples learns from raw numbers
+  what the hand-made and grammar features provide, which boosted trees cannot do from raw numbers.
+  Backward search and an SMT solver do not help.
+- **Study 4 (the system writes its own features, fresh seeds).** Features generated as tiny programs
+  in the system's own language and selected from training data replace the hand-written feature set:
+  +0.6, +1.9 and -0.6 points against it in three settings. The formal test came out inconclusive,
+  because the third interval (-2.0 to +0.8) touches the -2 margin; nothing failed. Boosted trees on
+  these features are level with the raw-number network (+1.0, +1.1, +0.8 points).
+- **Study 5 (the loop on features it builds itself; its library as feature programs; fresh pools).**
+  The self-improvement loop ends with more tasks solved on features the system builds from its own
+  solutions than on my hand-written ones: +38, +18 and +36 of 1,000, in all 15 pools (passed).
+  Adding the system's own mined library as feature programs makes the loop compound faster in the
+  early rounds (passed), but random 2-3 step compositions give most of that and end level with it.
+- Nothing here is a new principle (see [prior work](docs/prior_work.md)), and nothing here says
+  anything about superintelligence. It is a controlled toy-scale measurement; at this scale blind
+  search run to completion is itself only about 10-20x slower in total time than the learned forward
+  search.
+
+## Repository layout
+
+| Folder | Contents |
+|---|---|
+| `src/` | All code. Run every command from this folder. Scripts read and write their result files in `results/` (see `src/paths.py`). |
+| `results/` | Raw per-task results (`results*.json`, including every program found), `summary*.json`, the analysis outputs `analysis*_output.txt`, and the development records `lab_dev*.jsonl`. |
+| `logs/` | Console logs of every run, development runs included. |
+| `scripts/` | The run queues used for studies 4 and 5. |
+| `docs/` | Project log, architecture, prior work, open questions. |
+
+The full write-up of each study follows, newest first.
+
+# Study 5: the loop on features it builds itself, and its library as feature programs (`run5_loop.py`)
+
+Two questions. Does the self-improvement loop of studies 1-2 still work, and work better, when the
+features are built by the system from its own solutions instead of written by me (H-A)? And when the
+system mines a library from its solutions, do the library's operations, used as feature programs,
+make the loop compound faster (H-B)?
+
+## Setup
+
+- **Loop**, unchanged from studies 1-2: a pool of 1,000 tasks, no reference programs shown; round 0
+  is blind search with 300 candidates per task; then five rounds of (learn only from the system's own
+  solutions, 300 more candidates on every unsolved task). Boosted trees and the 24 primitives as
+  actions in every arm; only the features differ.
+- **Fresh pools 3-7**, five per setting (pools 0-2 were used by studies 1-2; pool 100 is development).
+  Settings: idiom regime (tasks composed from 24 hidden idioms) with programs up to 5 and up to 7
+  steps; uniform regime up to 5 steps.
+- **Arms**
+  - *hand-written*: the 60 hand + grammar features (the study-2 loop, repeated on these pools).
+  - *built*: 160 features synthesised from the primitives (study 4, one-sided pool), re-selected
+    every round from the solutions found so far.
+  - *built + library*: the 120 best built features, plus up to 40 features that use a library
+    operation as their transform. The library is re-mined every round with the study-2 miner (the
+    up-to-24 n-grams, n = 2 or 3, that save the most steps in the system's own solutions); sequences
+    that behave like the identity, a primitive or an earlier entry are dropped. The 40 are chosen
+    stage-wise (`featsynth.select_added`): candidates enter boosted trees together with the 120 base
+    features and the ones with the largest gain are kept, so nothing is displaced.
+  - *built + random compositions* (control, 7-step idiom setting only): the same, with every mined
+    sequence replaced by a random sequence of the same length.
+
+## Criteria fixed before the fresh-pool runs
+
+- **H-A** per setting: pass if *built* ends with more tasks solved than *hand-written* in all five
+  pools; fail if fewer on average; otherwise inconclusive.
+- **H-B** in the 7-step idiom setting, on the mean number solved over rounds 1-5: pass if
+  *built + library* beats *built* in all five pools and beats the random control in at least four
+  of five pools with a positive mean difference; fail if it does not beat *built* on average;
+  otherwise inconclusive. End-of-loop counts and the other two settings reported alongside.
+
+## Results (5 fresh pools per setting, tasks solved of 1,000, mean over pools)
+
+| end of loop (after round 5) | idiom, 7 steps | idiom, 5 steps | uniform, 5 steps |
+|---|---|---|---|
+| blind search, same total budget | 358.2 | 512.4 | 407.6 |
+| hand-written features | 846.6 | 941.6 | 869.2 |
+| built features | 884.6 | 960.0 | 905.6 |
+| built features + own library | 898.4 | 963.0 | 914.0 |
+| built features + random compositions | 903.6 | not run | not run |
+
+| mean over rounds 1-5 | idiom, 7 steps | idiom, 5 steps | uniform, 5 steps |
+|---|---|---|---|
+| hand-written features | 779.9 | 901.8 | 827.5 |
+| built features | 816.9 | 918.0 | 855.3 |
+| built features + own library | 837.9 | 925.6 | 869.2 |
+| built features + random compositions | 828.6 | not run | not run |
+
+Round by round, idiom regime, 7 steps (every arm starts from the same blind round, 244.4):
+
+| | round 1 | round 2 | round 3 | round 4 | round 5 |
+|---|---|---|---|---|---|
+| hand-written | 625.8 | 772.2 | 817.8 | 837.2 | 846.6 |
+| built | 648.6 | 816.6 | 859.0 | 875.8 | 884.6 |
+| built + own library | 682.2 | 840.4 | 877.0 | 891.4 | 898.4 |
+| built + random compositions | 657.4 | 822.4 | 868.4 | 891.2 | 903.6 |
+
+- **H-A: passed in all three settings.** *Built* minus *hand-written* at the end of the loop, per
+  pool: +40, +50, +63, +27, +10 (idiom 7); +13, +25, +8, +15, +31 (idiom 5); +35, +30, +23, +58, +36
+  (uniform). Means +38.0, +18.4, +36.4; ahead in 15 of 15 pools.
+- **H-B: passed by the rule, with a qualifier.** Mean over rounds, *built + library* minus *built*,
+  per pool: +25.2, +28.8, +2.8, +19.8, +28.2 (mean +21.0, five of five). Against the random control:
+  +5.4, +17.6, +5.0, +6.0, +12.4 (mean +9.3, five of five). The qualifier: the advantage is a head
+  start. At the end of round 5 the library arm is +13.8 ahead of *built* (four of five pools) but
+  -5.2 behind the random control (ahead in one of five).
+- Secondary settings: idiom 5 steps, library minus built +7.6 over rounds (four of five pools),
+  +3.0 at the end (three of five). Uniform, where no hidden library exists: +13.9 over rounds (five
+  of five), +8.4 at the end (four of five).
+- The gains sit in long programs. Solved at the end among 6-7 step tasks (idiom 7): hand-written
+  66.4%, built 72.9%, built + library 75.4%, built + random 76.6%.
+
+## Reading
+
+1. The loop no longer needs my features. It builds its own each round from whatever it has solved,
+   and ends higher in every pool.
+2. Library operations used as feature programs speed up the early rounds: after round 2 the library
+   arm has solved 840 tasks, a level the hand-written loop reaches between rounds 4 and 5.
+3. Most of that is multi-step look-ahead as such, not the learned library. Random 2-3 step
+   compositions give +11.7 of the +21.0 over rounds and all of the end-of-loop gain. Mined sequences
+   help in the uniform regime too, where there is nothing to recover. Only 3-5 of the ~23 mined
+   entries behave like a hidden idiom in the 7-step setting (5-7 in the 5-step setting); the rest
+   are equivalent forms and fragments.
+4. Almost none of the added features is the obvious one, "this library operation applied to the
+   state gives the target" (0.1%). They are softer comparisons such as
+   `min(tgt) - min([cumsum>sort](cur)) constant?`: 48% apply the operation to the state only,
+   41% to the target only, 11% to both.
+
+## Cost
+
+Equal candidates in every arm; wall-clock per pool is not equal.
+
+| seconds per pool (mean) | idiom, 7 steps | idiom, 5 steps | uniform, 5 steps |
+|---|---|---|---|
+| hand-written | 102 | 51 | 79 |
+| built | 224 (47 selecting) | 133 (49) | 193 (45) |
+| built + library | 284 (99 selecting) | 201 (104) | 231 (98) |
+| built + random compositions | 294 (98) | | |
+
+## Development-pool observations (pool 100 only, not confirmed)
+
+- Letting library features compete with ordinary ones for the same 120 slots made the loop worse:
+  872 against 900 at the end (7 steps), 964 against 974 (5 steps). The same happened with random
+  compositions (883 / 976) and with the true hidden idioms (870 / 969). Hence the stage-wise design.
+- Supplying the true hidden idioms as the library (stage-wise) did no better than the mined one:
+  876 against 910 (7 steps), 977 against 971 (5 steps).
+- 120 against 160 built features: 974 / 969 (5 steps), 900 / 896 (7 steps).
+- Arms that should behave alike differed by up to about 20 tasks on one 7-step pool.
+
+## Limits
+
+- Five pools per setting. The pool is the independent unit, because all tasks in a pool share one
+  learner; the task-level intervals in `results/analysis5_output.txt` understate loop-to-loop
+  variation.
+- *Built* features include one-sided ones (one step of look-ahead), which my hand-written set never
+  had. H-A compares what the system chooses to build with what I wrote, not equal information.
+- The library is used only as feature programs. Using it as actions is the classic route (the
+  Exploration-Compression algorithm, DreamCoder); in study 2 macro-actions without a learned policy
+  hurt, and macro-actions with a learned policy were not tested here.
+- The neural loops of study 2 were not repeated on these pools.
+- All 51,824 reported solutions were re-executed on regenerated pools (`recheck5.py`).
+
+# Study 4: can the system produce its own features? (`featsynth.py`)
+
+Study 3 left one clear neural advantage: a network with a shared encoder learns from raw numbers
+what boosted trees only get from features I supplied (15 hand-made ones plus a 45-feature grammar
+with hand-picked aggregates and predicates such as "all even", "ascending", "number of distinct
+values"). This study removes that supply without using a neural network.
+
+## Method
+
+A candidate feature is a tiny program assembled from two sources.
+
+- **From the language itself (generated, not chosen):** a transform `T`, which is the identity or one
+  operation of the language. List language: its 24 primitives. Loop language: every grammatical loop
+  body of at most 2 tokens that emits something, used as a list-to-list function, with bodies that
+  behave identically on a random battery merged; 41 remain. They are compiled to Python functions
+  and checked against the interpreter on all 16,044 bodies of up to 3 tokens (`test_featsynth.py`).
+- **A fixed kit, generic to lists of integers:** six reducers (len, sum, min, max, first, last), six
+  list relations (equal, prefix, suffix, subsequence, sub-multiset, subset), and five templates:
+  the order of `r(T(target))` against `r(T(state))`; whether that difference is zero / the same in
+  every example / varying; a list relation between `T(target)` and `T(state)`; elementwise order;
+  and the fixed-point test `T(x) == x`. Every feature is pooled over the five examples.
+
+"State" is whatever the interpreter exposes at a search node: the current list in the list language;
+the emitted list, the two variable traces, the guard-selected elements and the input in the loop
+language (the same objects the study-3 features and the raw-number network were given).
+
+- **Symmetric pool** (same `T` on both sides; describes the pair, as my hand-written set does):
+  523 candidates in the list language, 4,236 in the loop language.
+- **One-sided pool** (also `T` on one side only, so `T(state)` against the target is one step of
+  look-ahead): 1,435 and 12,026 candidates.
+- **Selection, training tasks only** (2,500 tasks in the list language, 1,200 in the loop language):
+  rank by mutual information with the next token, drop identical columns keeping the simplest, keep
+  300, fit boosted trees, keep the 120 with the largest split gain.
+
+Everything else is the study-3 forward system unchanged: boosted trees, the same 20,000 training
+tasks, best-first search, 1,000 candidates, the same 900 test tasks per setting (seeds 6-8), so each
+result pairs task by task with study 3. All design choices were made on development seed 100. The
+study-3 hand-feature runs were repeated inside this study and reproduce the stored results exactly
+(7 of 7 repeated runs).
+
+## Criteria fixed before the fresh-seed runs
+
+- **F1** synthesised (symmetric pool) against hand-written features: pass if the 95% interval of
+  the paired difference lies above -2 points in all three settings; fail if the difference is below
+  -2 in any; otherwise inconclusive.
+- **F2** synthesised beats boosted trees on raw numbers, interval above zero (list, 5 steps).
+- **F3** against the raw-number network (DeepSets): reported, no pass/fail.
+- **F4** the kit cut down to "length, first, last, equal, greater/less": reported as a cost.
+  One-sided features reported separately because they carry look-ahead information.
+
+## Results (seeds 6-8, 900 test tasks per setting, solved within 1,000 candidates)
+
+| | list, 5 steps | list, 7 steps | loop language |
+|---|---|---|---|
+| blind | 35.2% | 24.3% | 32.7% |
+| boosted trees on raw numbers (study 3) | 86.7% | not run | 76.0% (one seed) |
+| boosted trees, hand-written features (study 3) | 97.1% | 84.6% | 86.0% |
+| **boosted trees, synthesised features, symmetric pool** | **97.7%** | **86.4%** | **85.4%** |
+| boosted trees, synthesised features, one-sided pool | 98.0% | 89.1% | 87.2% |
+| boosted trees, synthesised, cut-down kit, symmetric | 96.4% | 82.8% | 86.4% |
+| boosted trees, synthesised, cut-down kit, one-sided | 98.1% | not run | not run |
+| boosted trees, 60 synthesised features (symmetric) | 96.2% | not run | not run |
+| DeepSets on raw numbers (study 3) | 96.7% | 85.3% | 84.7% |
+| hand-written features + look-ahead scorer (study 3) | 99.2% | 95.1% | 91.1% |
+
+Paired differences in points, 95% bootstrap intervals over tasks:
+
+| | list, 5 steps | list, 7 steps | loop language |
+|---|---|---|---|
+| F1 synthesised - hand-written | +0.6 (-0.3 to +1.4) pass | +1.9 (+0.2 to +3.6) pass | -0.6 (-2.0 to +0.8) inconclusive |
+| same, at 100 candidates | +3.1 (+1.1 to +5.1) | +4.2 (+2.0 to +6.4) | +0.4 (-1.3 to +2.1) |
+| F2 synthesised - raw-number trees | +11.0 (+9.0 to +13.1) pass | | +9.7 (+6.3 to +13.3), one seed |
+| F3 synthesised - DeepSets | +1.0 (-0.1 to +2.1) | +1.1 (-1.1 to +3.2) | +0.8 (-1.1 to +2.7) |
+| one-sided - DeepSets (not like for like) | +1.3 (+0.2 to +2.4) | +3.8 (+1.8 to +5.7) | +2.6 (+0.8 to +4.4) |
+| F4 cut-down kit - full kit | -1.2 (-2.2 to -0.3) | -3.7 (-5.3 to -2.1) | +1.0 (-0.4 to +2.4) |
+| cut-down kit - hand-written | -0.7 (-1.8 to +0.4) | -1.8 (-3.6 to -0.1) | +0.4 (-1.0 to +1.9) |
+| one-sided - symmetric | +0.3 (-0.4 to +1.2) | +2.7 (+1.1 to +4.2) | +1.8 (+0.6 to +3.0) |
+| one-sided - hand-written | +0.9 (-0.1 to +2.0) | +4.6 (+2.8 to +6.3) | +1.2 (-0.3 to +2.8) |
+| one-sided - look-ahead scorer | -1.2 (-2.1 to -0.3) | -6.0 (-7.8 to -4.3) | -3.9 (-5.6 to -2.2) |
+
+- **F1: inconclusive by the rule as written.** Two settings pass. In the loop language the interval's
+  lower end is exactly -2.0 (18 wins, 23 losses of 900) and the rule required it to lie above -2.0.
+  No setting failed, and on 7-step programs the synthesised set is ahead of the hand-written one.
+- **F2: pass.** The gap that boosted trees showed on raw numbers is closed by features the system
+  built itself.
+- **F3:** level with the raw-number network in all three settings (all intervals include zero,
+  all point estimates positive).
+- **F4:** the size of the supplied kit matters in the list language (up to -3.7 points on 7-step
+  programs) and not in the loop language. With one-sided transforms the cut-down kit loses nothing
+  on 5-step programs (+0.1, interval -0.8 to +1.0, against the full kit one-sided).
+- With 60 features, the same count as the hand-written set, the synthesised set is 0.9 points behind
+  it (interval -2.0 to +0.1). It needs roughly twice as many features to match.
+- One-sided features recover part of the study-3 look-ahead gain inside the ordinary forward search
+  (7 steps: 84.6% hand-written, 89.1% one-sided, 95.1% look-ahead scorer).
+
+## Cost
+
+| mean over seeds | build + select | features | search time per candidate | fit |
+|---|---|---|---|---|
+| list 5 steps, hand-written | 0 s | 60 | 374 us | 29 s |
+| list 5 steps, synthesised | 20 s (523 candidates) | 120 | 509 us | 38 s |
+| list 5 steps, synthesised one-sided | 32 s (1,435) | 120 | 589 us | 43 s |
+| list 5 steps, 60 synthesised | 19 s | 60 | 360 us | 28 s |
+| list 7 steps, hand-written | 0 s | 60 | 360 us | 36 s |
+| list 7 steps, synthesised | 22 s | 120 | 602 us | 52 s |
+| loop language, hand-written (seed 6 only) | 0 s | 225 | 902 us | 191 s |
+| loop language, synthesised | 39 s (4,236) | 120 | 945 us | 94 s |
+| loop language, synthesised one-sided | 83 s (12,026) | 120 | 949 us | 101 s |
+
+Search is 1.4-1.7x slower per candidate in the list language and about equal in the loop language;
+selection adds 20-80 s once. For reference, the study-3 DeepSets runs took 99 / 136 / 329 s to train
+and 10 / 39 / 61 s to search 300 tasks, against 10 / 38 / 57 s of search for the synthesised features
+(different runs, so only roughly comparable).
+
+## What the system chose
+
+- The choice is stable: of the 120 features, 84 / 89 / 66 (list 5, list 7, loop) were selected in
+  all three seeds.
+- It rediscovered most of what I had written by hand, as fixed points and comparisons of its own
+  operations: `sort(tgt) == tgt` (my "ascending"), `evens(tgt) == tgt` ("all even"),
+  `abs(tgt) == tgt` ("non-negative"), `dedup(tgt) == tgt` ("no duplicates"),
+  `len(dedup(tgt)) <=> len(dedup(cur))` ("number of distinct values"),
+  `sort(tgt) equal of sort(cur)` ("permutation"), `sum(abs(tgt)) <=> sum(abs(cur))`.
+- It also kept features I had not written, e.g. `sq(tgt) subset of sq(cur)` (same values up to
+  sign), `sum(cumsum(tgt)) <=> sum(cumsum(cur))`, `max(sq(tgt)) <=> max(sq(cur))`.
+- It has no counterpart of my "all multiples of 3" and "all perfect squares" predicates: no
+  operation of the language computes them in one step.
+- Loop language: 79% of kept features compare a reducer of a short loop body run on the target with
+  the same body run on one of the exposed objects (emitted list, a variable trace, the guard-selected
+  elements, the input), e.g. `len({if x>0:; emit x}(tgt)) <=> len({if x>0:; emit x}(emitted))`.
+
+Notation: `a <=> b` is the pooled order of a against b; `constant?` asks whether a difference is the
+same in every example; `X subset of Y` etc. are the list relations.
+
+## Development-seed observations (seed 100, 300 tasks, not confirmed on fresh seeds)
+
+- Transforms of depth 2 (421 behaviourally distinct compositions, 8,860 candidates) did not help:
+  95.3% against 95.0% at depth 1, at twice the cost per candidate.
+- Number of features kept, list 5 steps: 30 -> 91.7%, 60 -> 95.3%, 120 -> 95.0-95.7%, 240 -> 95.7%.
+- One-sided pool in the loop language: 83.3% against 82.7% symmetric (it was then run on fresh seeds, table above).
+- Compiling the loop-body feature programs changed no result (`results/results4_loop_100_dev.json`
+  and `results/results4_loop_100_dev2.json` hold identical candidates and features) and halved the
+  search time.
+
+## What is still supplied by hand
+
+1. The kit of reducers, relations and templates. It is generic to lists of integers, not to the
+   tasks, and F4 measures what cutting it costs.
+2. Which objects the interpreter exposes (in the loop language: traces, emitted list, guard-selected
+   elements). The raw-number network was given the same objects.
+3. Three numbers: 300 candidates after the first filter, 120 features kept, size of the selection
+   sample. They were set once on the development seed and not tuned.
+
+The neural route has its own manual supply, the architecture: on the same raw numbers a plain
+one-hot MLP reached 80.0% (one seed), a small transformer 86.3% (development), and the hand-designed
+shared-encoder network 96.7%.
+
+## Limits
+
+- This works because the tasks are programs in a known language, so features that predict the next
+  step can be written in that language. Images or audio come with no such vocabulary, and nothing
+  here shows the approach works there.
+- Seeds 6-8 had already been used by study 3 for other methods. The method tested here was fixed on
+  the development seed before it was run on them.
+- Toy scale, as in the earlier studies.
+
+# Study 3
+
+Fresh seeds 6-8, 900 test tasks per setting unless stated, solved within 1,000 candidates
+(a candidate = one executed prefix). All tests were stated before the runs.
+
+## A. A language with a loop, two variables and conditionals (`reglang.py`)
+
+`a = 0; b = 0; for x in xs: <body of 1-5 tokens>; return emitted list`, 28 tokens (updates of `a` and
+`b`, emits, one-statement guards). Reference bodies are minimal (deleting any token changes the
+output). A partial body does not walk towards the target, so the execution-guided protocol compares
+the trace of each variable, the emitted list and the guard-selected elements with the target
+(4 x 45 grammar features + task features + history). No sound duplicate-state merging exists here.
+
+| | solved <= 100 | solved <= 1,000 | 3 / 4 / 5 tokens | fit (s) |
+|---|---|---|---|---|
+| blind search | 8.3% | 32.7% | 13 / 8 / 2 | |
+| prefix only / boosted trees | 65.3% | 79.0% | 99 / 70 / 26 | 54 |
+| prefix only / neural MLP | 62.4% | 78.4% | 99 / 68 / 26 | 43 |
+| trace features / naive Bayes | 35.6% | 55.1% | 65 / 31 / 14 | <1 |
+| trace features / boosted trees | 72.1% | 86.0% | 99 / 84 / 46 | 255 |
+| trace features / neural MLP | 67.7% | 83.9% | 98 / 80 / 41 | 88 |
+| raw numbers / DeepSets (neural) | 70.1% | 84.7% | 99 / 79 / 45 | 329 |
+| raw numbers / boosted trees (seed 6 only) | | 76.0% | | 159 |
+| trace features / look-ahead scorer (boosted trees) | 78.4% | 91.1% | 99 / 93 / 62 | 47 |
+
+- A1 passed: trace-guided beats prefix-only by +7.0 points (95% CI +5.2 to +8.8) for boosted trees,
+  +5.4 (CI +3.7 to +7.2) for the MLP.
+- A2 passed: boosted trees vs MLP on the same trace features, G = 1.041 (CI 1.013-1.072); the trees
+  are ahead by +2.1 points (CI +0.7 to +3.7).
+
+## B. Backward search through invertible steps (`bidir.py`)
+
+Eight of the 24 list primitives have exact inverses. A bidirectional policy (24 forward moves, 8
+"strip the last step" moves, trained on every prefix / invertible-suffix split) was compared with the
+forward policy on 7-step programs: 82.2% vs 84.6%, a difference of -2.3 points (CI -4.0 to -0.8).
+**It hurts.** The larger action space costs more than the easier sub-problems return.
+
+## C. Look-ahead (`lookahead.py`, `run3_reglook.py`)
+
+Execute every successor, score the resulting state with a boosted-tree scorer shared across
+primitives (trained on 8,000 tasks; 6,000 for the loop language).
+
+| setting | forward policy | look-ahead | difference at 1,000 | difference at 100 |
+|---|---|---|---|---|
+| list language, 5 steps | 97.1% | 99.2% | +2.1 (CI +1.1 to +3.2) | +10.9 |
+| list language, 7 steps | 84.6% | 95.1% | +10.6 (CI +8.6 to +12.7) | +19.9 |
+| loop language | 86.0% | 91.1% | +5.1 (CI +3.3 to +7.0) | +6.3 |
+
+The gain is per candidate checked. Each expansion executes 24 primitives, so per primitive execution
+the forward policy is ahead (7 steps: 84.6% vs 78.2% within 1,000 executions, 92.7% vs 89.9% within
+6,000). In wall-clock on the 7-step set the two are level up to 1 s per task (90.0% vs 90.6%) and
+look-ahead is ahead at 3 s (95.1% vs 92.7%, same total time of 234 s vs 233 s for a forward policy
+given 6,000 candidates). In the loop language look-ahead search took 6x longer (1,200 s vs 206 s).
+
+## D. A neural architecture designed for raw examples (`rawnet.py`)
+
+No features. Learned integer embeddings plus numeric side-channels, one encoder shared across the
+five examples, mean and max pooling, small head; 363k parameters (747k for the loop language),
+trained with Adam and backprop in JAX.
+
+| solved <= 1,000 | list, 5 steps | list, 7 steps | loop language |
+|---|---|---|---|
+| blind | 35.2% | 24.3% | 32.7% |
+| boosted trees on raw numbers | 86.7% | | 76.0% (one seed) |
+| plain one-hot MLP on raw numbers (seed 6 only) | 80.0% | | |
+| DeepSets on raw numbers | 96.7% | 85.3% | 84.7% |
+| boosted trees on hand + grammar features (forward) | 97.1% | 84.6% | 86.0% |
+| boosted trees on features + look-ahead | 99.2% | 95.1% | 91.1% |
+
+- D1 passed: DeepSets beats boosted trees on the same raw numbers by +10.0 points (CI +8.0 to +12.1)
+  on the list language and +8.3 (CI +5.0 to +11.7, one seed) on the loop language. The development
+  observation that trees beat a *plain* MLP on raw numbers also holds on a fresh seed (86.7% vs 80.0%).
+- D2 passed: against the feature-based boosted trees DeepSets has G = 0.993 / 1.013 / 0.975; the
+  differences (-0.4, +0.8, -1.3 points) all have intervals that include zero. It ties the feature
+  system without being given any features.
+- A 2-layer transformer encoder (82k parameters) reached 86.3% in development with 4,000 training
+  tasks, against 93.0% for DeepSets, and took 16x longer to train; it was not run on fresh seeds.
+
+## E. Constraint solver (`z3syn.py`)
+
+All 24 primitives encoded as SMT relations over bounded symbolic lists (each relation checked against
+the interpreter), Z3 with iterative deepening and counter-example guided refinement, 20 s per task,
+first 60 test tasks of the 5-step set.
+
+| | solved | median time when solved | total time |
+|---|---|---|---|
+| Z3 | 51.7% (by length: 100 / 100 / 88 / 32 / 9%) | 2.3 s | 766 s |
+| blind search to completion, duplicate states merged | 100% | 0.04 s | 19 s |
+| forward policy (boosted trees, features) | 100% | 0.005 s | 1 s |
+| look-ahead | 100% | 0.012 s | 1 s |
+
+**Scale caveat.** Blind search to completion also solves 38 of 40 seven-step tasks within 20 s each
+(54 s total, against 4 s for either learned search), because merging duplicate states collapses the
+list language's search space. In the loop language, where no sound merging exists, it solves 25 of
+30 tasks within 20 s (2 of 7 five-token bodies), against 28 of 30 for look-ahead.
+
+## What study 3 changes
+
+1. Loops, variables and conditionals did not separate neural from non-neural learners. The interface
+   (expose variable traces) mattered again: +7 points.
+2. The neural network's real advantage showed up where expected: it learns features from raw
+   numbers. Boosted trees need the feature grammar; DeepSets does not.
+3. The largest gain came from a non-neural idea, look-ahead through the interpreter, and it stacks on
+   top of features: it is ahead of raw DeepSets by +2.6, +9.8 and +6.4 points.
+4. Not run: look-ahead with a neural scorer on raw states; a tensor train in the loop language
+   (`tt.py` is tied to 24 classes and its cost grows with the 228 inputs); automatic search for
+   features as the non-neural counterpart of representation learning (the last of these is study 4).
+
+# Study 2
+
+## What changed
+
+1. **Direct access to evidence.** Study 1's chain pushed all features through one 32-dim memory
+   vector and had to carry the prefix in that vector too. Study 2's tensor train has one small
+   matrix per input value and reads every input at every step:
+   `score(x) = A_1[x_1] ... A_N[x_N] W`, `p = softmax(score)`. The score is linear in each core, so
+   the loss is convex in each core; training is alternating convex optimisation (L-BFGS on one core
+   at a time, right-to-left sweeps, early stopping). No end-to-end backprop. With bond >= 25 the
+   train is initialised to reproduce the plain log-linear model exactly, so sweeps only add
+   interactions.
+2. **Execution-guided protocol.** Instead of (task features + prefix tokens), the proposer sees
+   features of (current intermediate lists -> target) + previous token + depth. The interpreter
+   carries the state.
+3. **Grammar-generated features.** 45 features from four templates (`autofeat.py`) in addition to
+   the 15 hand-made ones.
+4. **Search.** Same best-first search for everyone, now with duplicate-state pruning.
+
+## Confirmatory results (seeds 3-5, 900 test tasks per regime, solved within 1,000 candidates)
+
+G = (model - blind) / (neural - blind), neural = 2x256 MLP with identical inputs and search.
+
+| protocol / model | idiomatic | G | uniform | G | fit time (s) |
+|---|---|---|---|---|---|
+| blind search | 41.9% | | 35.7% | | |
+| prefix / Born chain (study-1 design, re-run) | 86.2% | 0.828 | 57.1% | 0.461 | 42 / 22 |
+| prefix / neural MLP | 95.4% | | 82.2% | | 37 / 22 |
+| prefix / boosted trees | 95.9% | 1.008 | 81.3% | 0.981 | 41 / 24 |
+| prefix / tensor train | 93.6% | 0.965 | 79.6% | 0.943 | 71 / 131 |
+| exec, hand features / naive Bayes | 96.2% | 0.964 | 87.1% | 0.922 | <1 |
+| exec, hand / associative memory | 98.0% | 0.996 | 89.0% | 0.956 | 1 / 3 |
+| exec, hand / hypervector prototype | 90.9% | 0.870 | 82.3% | 0.837 | <1 |
+| exec, hand / log-linear + conjunctions | 98.3% | 1.002 | 92.3% | 1.016 | 42 / 39 |
+| exec, hand / boosted trees | 98.4% | 1.004 | 92.2% | 1.014 | 28 / 20 |
+| exec, hand / tensor train | 98.0% | 0.996 | 91.7% | 1.004 | 43 / 93 |
+| exec, hand / neural MLP | 98.2% | | 91.4% | | 42 / 22 |
+| exec, hand + grammar / boosted trees | 99.0% | 1.000 | 96.2% | 1.013 | 40 / 28 |
+| exec, hand + grammar / neural MLP | 99.0% | | 95.4% | | 25 / 23 |
+| exec, hand / tensor train, Born read-out (seed 3 only) | 96.0% | 0.966 | 90.0% | 0.933 | 60 / 149 |
+| exec, hand / tree tensor network (seed 3 only) | 98.0% | 1.000 | 93.3% | 0.994 | 110 / 242 |
+
+Hypotheses fixed before the run, all passed:
+
+- H1 tensor train, prefix protocol, G >= 0.90: 0.965 / 0.943 (it is still 1.9 / 2.7 points below the
+  MLP there; intervals exclude zero).
+- H2 tensor train, execution-guided, G >= 0.90: 0.996 / 1.004.
+- H3 boosted trees and log-linear, execution-guided, G >= 0.90: 1.004 / 1.014 and 1.002 / 1.016.
+- H4 grammar features: +4.0 points for boosted trees in the uniform regime (95% CI +2.7 to +5.4);
+  boosted trees vs neural on the same features G = 1.000 / 1.013 (difference +0.0 / +0.8 points,
+  intervals include zero: a tie, not a win).
+- H5 best non-neural system vs prefix-protocol neural: +3.6 points (CI +2.3 to +4.9) idiomatic,
+  +14.0 points (CI +11.8 to +16.3) uniform.
+- H6 loop: boosted-trees loop keeps 101% / 103% of the neural loop's gain over blind search.
+
+## Self-improvement loop (same pools and budget as study 1; mean solved of 1,000 after 6 rounds)
+
+| | idiomatic | uniform |
+|---|---|---|
+| blind search, same total budget | 527 | 420 |
+| study 1: Born chain loop | 657 | 397 |
+| study 1: neural loop (prefix protocol) | 797 | 623 |
+| boosted trees loop (exec, hand + grammar) | 953 | 882 |
+| neural loop, same inputs | 947 | 868 |
+| count-based learner (AODE) updated after every solution | 894 | 775 |
+| neural net updated after every solution | 923 | 824 |
+| library learning only (macros mined from own solutions, no learned prior) | 414 | 284 |
+
+The online learners solve 800 / 636 (count-based) and 782 / 613 (neural) in the very first pass,
+against 371 / 275 for blind search. Gains shrink every round in every loop. Study-1 loops used the
+earlier search without duplicate-state pruning (its blind control was 515 / 404).
+
+## Limits from study 1, and what testing them showed
+
+| limit | test | result |
+|---|---|---|
+| one memory vector | tensor train with direct access (H1, H2) | passes; ties the MLP when execution-guided |
+| chain, not tree | tree tensor network, m = 26 | same as the chain (one seed) |
+| bond size | bond 26 / 32 / 48 (dev) | 91.3 / 90.7 / 91.0%: no effect |
+| interference | Born vs softmax read-out | Born slightly worse (one seed; dev agrees) |
+| toy scale: length | programs up to 7 steps (dev, budget 3,000) | boosted trees 76.3 vs MLP 75.3 (hand); 84.3 vs 84.7 (hand + grammar); blind 19.0 |
+| toy scale: data | 2,500 / 20,000 / 80,000 training tasks (dev) | boosted trees 87.3 / 92.7 / 93.0, MLP 88.0 / 92.7 / 93.3, naive Bayes 83.0 / 84.7 / 85.3 |
+| hand-made features | 45 grammar-generated features (H4) | +4.0 points uniform; half of boosted-tree split gain |
+| perception | raw clipped numbers, no features (dev, one run) | boosted trees 85.7 vs one-hot MLP 74.7 |
+| hypervector memory | prototype classifier; exact associative memory | G 0.87 / 0.84; 0.996 / 0.956 |
+| library learning | macros from own solutions, no prior | below blind search with the same budget |
+| checked self-rewriting | rewrite rules, bounded-exhaustive check | 178 of 576 token pairs redundant, 0 of 10,000 programs broken; helps blind search only |
+
+Also tried in development without gain: steps-to-go heuristic, geometric-mean ensembles, a longer
+token history, retraining on the system's own shorter solutions (median effort down, solve rate at
+1,000 unchanged). The tensor train with 9 grammar features chosen by boosted-tree importance reached
+93.7% on dev uniform (hand only: 90.7%); it was not run with all 60 features because its training
+cost grows with inputs x bond^2 x classes.
+
+## Not tested in study 2
+
+Bidirectional search, look-ahead, constraint solvers, a language with loops and variables, and a
+neural architecture for raw examples were all taken up in study 3. Still untested: stochastic
+program search beyond a simple distance-guided baseline (58% on dev uniform), real code, anything
+above toy scale.
+
+## Prior work
+
+The full map, with links, is in [docs/prior_work.md](docs/prior_work.md).
+
+Feeding the interpreter's state back to the proposer is execution-guided synthesis (Chen, Liu and
+Song, ICLR 2019). A tensor-train model of all feature-interaction orders is the Exponential Machine
+(Novikov, Trofimov and Oseledets, 2016); the alternating convex training used here differs from
+their Riemannian optimisation. Averaged one-dependence estimators are due to Webb, Boughton and Wang
+(2005). Whether boosted trees or neural nets are better on tabular features is debated in the
+literature.
+
+The overall loop (search for programs, a learned guide, a library grown from solutions) is the
+Exploration-Compression algorithm (Dechter, Malmaud, Adams and Tenenbaum, IJCAI 2013; guide = a
+stochastic grammar, no neural network) and DreamCoder (Ellis et al., PLDI 2021; neural guide).
+Non-neural learned guides for program search from features of the examples go back to Menon et al.
+(ICML 2013; a library of "clues" and a log-linear grammar) and Euphony (Lee, Heo, Alur and Naik,
+PLDI 2018; probabilistic higher-order grammar).
+
+Study 4 is closest to property signatures (Odena and Sutton, ICLR 2020): properties are small
+programs in the same language as the programs being synthesised, generated at random, pruned, and
+fed to a neural network; BUSTLE (Odena et al., ICLR 2021) applies them to intermediate values in
+bottom-up search. What differs here: features compare the current state with the target at every
+step of a forward search, selection is by mutual information and tree gain, the consumer is boosted
+trees, and the result is tested pairwise against hand-written features and a raw-number network.
+Generating features from a domain's own vocabulary and selecting a few is also Deep Feature Synthesis
+(Kanter and Veeramachaneni, 2015) for relational data and Bonet, Frances and Geffner (AAAI 2019) for
+planning. I found no earlier use of a tensor network as the guide in program search; that search was
+not exhaustive.
+
+# Study 1
+
+### Setup
+
+- **Task.** Find a list-processing program (1-5 steps from 24 primitives) from 5 input/output
+  examples. Two regimes: `idiom` (programs reuse a hidden library of idioms and wrapper pairs)
+  and `uniform` (random programs).
+- **Inputs.** Every learned proposer gets the same 15 hand-made discrete features of the examples.
+- **Search.** Best-first over program prefixes ordered by prefix probability. Cost unit: one
+  executed prefix ("candidate"). All methods share one sound pruning rule (no primitive lengthens
+  a list) and the same 2% uniform smoothing.
+- **Proposers.**
+  - `blind`: uniform enumeration, shortest first.
+  - `born_tn`: Born-machine MPS in isometric form, bond dimension 32 (a 5-qubit memory register,
+    simulated exactly), 136,497 parameters. Trained by local sweeps: one tensor at a time, line
+    search for feature tensors, Riemannian steps with polar retraction for the isometries.
+    Conditionals are exact; the distribution is exactly normalised for every feature vector.
+  - `nonneg_chain`: identical shapes, non-negative entries, linear probabilities (an input-output
+    hidden Markov chain). Removes interference. Trained with Adam on log-parameters.
+  - `neural_mlp`: 2x256 ReLU MLP, 115,481 parameters, Adam and backprop (scikit-learn), early
+    stopped on validation log-loss. Default settings, not tuned.
+- **Data.** 20,000 training tasks, 2,000 validation, 300 test tasks x 3 seeds per regime.
+- **Primary metric.** Share of test tasks solved within 1,000 candidates, as guidance gain
+  G = (born_tn - blind) / (neural_mlp - blind).
+
+### Head-to-head (seeds 0-2, 900 test tasks per regime)
+
+| | Idiomatic | | | Uniform | | |
+|---|---|---|---|---|---|---|
+| | solved <=1,000 | bits/program | median candidates | solved <=1,000 | bits/program | median candidates |
+| blind | 46.6% | 19.87 | 1,693 | 32.4% | 19.82 | >3,000 |
+| nonneg_chain | 84.8% | 11.08 | 46 | 48.0% | 16.39 | 1,154 |
+| born_tn | 90.0% | 9.78 | 16 | 53.3% | 17.30 | 780 |
+| neural_mlp | 97.3% | 6.42 | 4 | 78.6% | 11.53 | 85 |
+
+- G at 1,000 candidates: idiomatic 0.856 (95% bootstrap CI 0.822-0.887; per seed 0.865, 0.853,
+  0.848); uniform 0.453 (CI 0.405-0.501; per seed 0.459, 0.396, 0.511).
+- Seen vs novel reference programs, solved within 1,000 (born_tn / neural_mlp):
+  idiomatic seen 97.7% / 99.6%, novel 63.2% / 89.6%; uniform seen 95.7% / 99.2%, novel
+  36.3% / 70.2%.
+- Interference ablation (born_tn minus nonneg_chain, solved within 1,000): +5.2 points
+  (CI +3.8 to +6.9) idiomatic, +5.3 points (CI +3.4 to +7.3) uniform. The two were trained with
+  different optimisers, so this is suggestive rather than clean.
+- Cost, single thread: training 51 s / 27 s (born_tn) vs 34 s / 26 s (neural_mlp). Search time per
+  candidate 43.5 / 45.2 microseconds vs 56.6 / 70.2 (blind: 37.2 / 31.7).
+
+### Self-improvement loop (1,000 tasks per pool, 3 pools per regime)
+
+No reference programs are shown. Round 0 is blind search with 300 candidates per task; in each of
+5 further rounds the proposer is trained only on programs it has found, then spends 300 more
+candidates on each unsolved task. Control: blind search with the same total budget (1,800).
+
+Mean solved after each round:
+
+| | Idiomatic | Uniform |
+|---|---|---|
+| blind, same budget | 371, 438, 467, 482, 495, 515 | 275, 341, 362, 380, 392, 404 |
+| born_tn loop | 371, 543, 590, 624, 646, 657 | 275, 331, 361, 378, 390, 397 |
+| neural_mlp loop | 371, 620, 720, 765, 783, 797 | 275, 469, 564, 595, 613, 623 |
+
+Final counts per pool: idiomatic born_tn 685, 639, 647 vs blind 530, 507, 508 vs neural 818, 773,
+799; uniform born_tn 351, 448, 392 vs blind 378, 426, 409 vs neural 603, 660, 605.
+
+### Development-phase notes (separate seeds 100-102, before the criteria were fixed)
+
+- Bond dimension 64 (504k parameters) lowered training loss to 11.7 bits but left validation at
+  16.3 bits in the uniform regime: more memory was spent on memorising.
+- Replacing the matrix-product feature encoder with a product-form (CP) encoder changed nothing.
+- `fchain.py`, a factored variant (diagonal token gates plus rotations, memory 64, 31k
+  parameters), removed the train/validation gap but underfit and trained about ten times slower;
+  search results were no better. It was not carried into the confirmatory run.
+- An untuned global-gradient (Adam) run of the same tensor network did worse than the sweeps.
+
+### Limits listed after study 1
+
+- Toy scale: 5-step programs, 24 primitives, 20,000 training tasks.
+- The features were hand-made, so the experiment says nothing about perception from raw data.
+- One tensor-network topology (a chain) was confirmed; trees were not tested.
+- The neural baseline is a small default MLP, not a tuned model or a transformer.
+- Both implementations are by the same author; three seeds per regime.
+- The hypervector memory, library learning and proof-gated self-rewriting parts of the design
+  were not tested here.
+
+## Reproduce
+
+Requires Python 3.13, numpy, scipy, scikit-learn, lightgbm; study 3 also needs jax and z3-solver;
+studies 4 and 5 need nothing beyond lightgbm. The versions used are in `requirements.txt`. All
+commands run from `src/`.
+
+```
+cd src
+python3 test_chain.py && python3 test_fchain.py && python3 test_lab.py && python3 test_study3.py && python3 z3syn.py   # checks
+# study 1
+for r in idiom uniform; do for s in 0 1 2; do OMP_NUM_THREADS=1 python3 run_main.py $r $s; done; done
+for r in idiom uniform; do for k in born_tn neural_mlp; do for s in 0 1 2; do
+  OMP_NUM_THREADS=1 python3 run_boot.py $r $k $s; done; done; done
+python3 analyze.py
+# study 2
+for r in idiom uniform; do for s in 3 4 5; do OMP_NUM_THREADS=1 python3 run2_main.py $r $s
+  OMP_NUM_THREADS=1 python3 run2_chain.py $r $s; done; done
+for r in idiom uniform; do for s in 0 1 2; do
+  OMP_NUM_THREADS=1 python3 run2_boot.py $r $s gbt_both,mlp_both,aode_online,mlp_online,library; done; done
+python3 analyze2.py
+# study 3 (seeds 6-8)
+for s in 6 7 8; do python3 run3_reglang.py $s; python3 run3_reglook.py $s; python3 run3_raw.py reglang $s deepsets
+  TN_MAXLEN=7 python3 run3_list.py $s fwd,bidir,fwdlong,look; TN_MAXLEN=5 python3 run3_list.py $s fwd,fwdlong,look
+  python3 run3_raw.py list $s deepsets,gbt; TN_MAXLEN=7 python3 run3_raw.py list $s deepsets 20000 _L7
+  python3 run3_blind.py $s; TN_MAXLEN=7 python3 run3_blind.py $s; done
+python3 run3_raw.py reglang 6 gbt; python3 run3_raw.py list 6 mlp
+python3 run3_z3.py 60 20; TN_MAXLEN=7 python3 run3_blindL7.py; python3 run3_blindreg.py
+python3 analyze3.py
+# study 4 (seeds 6-8; needs the study-3 result files for pairing)
+python3 test_featsynth.py
+for s in 6 7 8; do
+  TN_MAXLEN=5 python3 run4.py list $s hand,sym:full:1,full:full:1,sym:minimal:1,full:minimal:1,sym:full:1:60
+  TN_MAXLEN=7 python3 run4.py list $s hand,sym:full:1,full:full:1,sym:minimal:1
+  python3 run4.py loop $s sym:full:1,sym:minimal:1,full:full:1; done      # add "hand," for the reproducibility check (seed 6 here)
+TN_MAXLEN=5 python3 recheck4.py list; TN_MAXLEN=7 python3 recheck4.py list; python3 recheck4.py loop
+python3 analyze4.py
+# study 5 (fresh pools 3-7)
+for s in 3 4 5 6 7; do
+  TN_MAXLEN=7 python3 run5_loop.py idiom $s blind,hand,P160,L+,R+
+  TN_MAXLEN=5 python3 run5_loop.py idiom $s blind,hand,P160,L+
+  TN_MAXLEN=5 python3 run5_loop.py uniform $s blind,hand,P160,L+; done
+TN_MAXLEN=7 python3 recheck5.py idiom; TN_MAXLEN=5 python3 recheck5.py idiom; TN_MAXLEN=5 python3 recheck5.py uniform
+python3 analyze5.py
+```
+
+Files, all in `src/`: `dsl.py` (DSL, tasks, hand features), `autofeat.py` (grammar features), `chain.py` /
+`fchain.py` (study-1 Born chains), `tt.py` (tensor train and tree tensor network), `lab.py`
+(protocols, all other learners, shared search), `rules.py` (rewrite-rule discovery),
+`proposers.py` (study-1 baselines and search), `reglang.py` (loop language), `bidir.py`, `lookahead.py`,
+`rawnet.py`, `z3syn.py`, `klearn.py` (study 3), `featsynth.py` (study 4: feature synthesis), `run4.py`,
+`recheck4.py`, `test_featsynth.py`, `fs_dev.py` / `fs_dev2.py` (study-4 development runs; logs in
+`logs/fsdev*.log`, `logs/run4_*_dev.log`), `run5_loop.py`, `recheck5.py` (study 5; development runs in
+`logs/run5_*_100_dev*.log` and `results/results5_loop_*_100_dev.json`), `run*.py`, `analyze*.py`,
+`lab_dev*.py` (development runs; records in `results/lab_dev*.jsonl`, `logs/labdev*.log`,
+`logs/scale_*.log`), `paths.py` (sends every script's result files to `results/`).
+
+In `results/`: `results*.json` (raw per-task results including every program found), `summary*.json`,
+`analysis*_output.txt`.

@@ -1,0 +1,16 @@
+uniform 3 prefix/neural_mlp                solved@1000 258/300  bits 9.25  fit 17s search 5s
+uniform 3 prefix/boosted_trees             solved@1000 253/300  bits 9.35  fit 24s search 32s
+uniform 3 prefix/tensor_train              solved@1000 248/300  bits 9.63  fit 143s search 6s
+uniform 3 exec_hand/blind                  solved@1000 117/300  bits 14.78  fit 0s search 19s
+uniform 3 exec_hand/naive_bayes            solved@1000 266/300  bits 9.88  fit 0s search 3s
+uniform 3 exec_hand/assoc_memory           solved@1000 274/300  bits 8.49  fit 3s search 23s
+uniform 3 exec_hand/hypervector            solved@1000 260/300  bits 9.94  fit 0s search 5s
+uniform 3 exec_hand/loglinear_pairs        solved@1000 284/300  bits 7.86  fit 39s search 3s
+uniform 3 exec_hand/boosted_trees          solved@1000 281/300  bits 7.73  fit 19s search 7s
+uniform 3 exec_hand/tensor_train           solved@1000 282/300  bits 7.89  fit 86s search 3s
+uniform 3 exec_hand/tensor_train_born      solved@1000 270/300  bits 9.08  fit 149s search 5s
+uniform 3 exec_hand/tree_tensor_net        solved@1000 280/300  bits 7.97  fit 242s search 6s
+uniform 3 exec_hand/neural_mlp             solved@1000 281/300  bits 7.79  fit 25s search 3s
+uniform 3 exec_both/naive_bayes            solved@1000 265/300  bits 13.61  fit 1s search 8s
+uniform 3 exec_both/boosted_trees          solved@1000 293/300  bits 6.72  fit 28s search 10s
+uniform 3 exec_both/neural_mlp             solved@1000 286/300  bits 7.13  fit 21s search 4s

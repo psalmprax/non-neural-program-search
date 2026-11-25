@@ -1,0 +1,59 @@
+{"regime": "idiom", "proto": "exec", "model": "blind_nodedupe", "bits": 15.34, "prof": [20.7, 49.3, 65.3], "train_s": 0.0, "search_s": 10.3, "n_train": 20000}
+{"regime": "uniform", "proto": "exec", "model": "blind_nodedupe", "bits": 15.49, "prof": [15.3, 36.7, 44.7], "train_s": 0.0, "search_s": 12.4, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "blind", "bits": 15.34, "prof": [20.7, 49.3, 65.3], "train_s": 0.0, "search_s": 7.5, "n_train": 20000}
+{"regime": "idiom", "proto": "-", "model": "fitness_no_learning", "prof": [52.0, 64.0, 67.3], "search_s": 1.0}
+{"regime": "idiom", "proto": "exec", "model": "naive_bayes", "bits": 7.52, "prof": [84.0, 97.3, 99.3], "train_s": 0.2, "search_s": 0.6, "n_train": 20000}
+{"regime": "uniform", "proto": "exec", "model": "blind", "bits": 15.49, "prof": [15.3, 37.3, 45.3], "train_s": 0.0, "search_s": 9.1, "n_train": 20000}
+{"regime": "uniform", "proto": "-", "model": "fitness_no_learning", "prof": [36.0, 58.0, 62.7], "search_s": 1.1}
+{"regime": "uniform", "proto": "exec", "model": "naive_bayes", "bits": 10.39, "prof": [70.0, 82.7, 90.7], "train_s": 0.2, "search_s": 2.3, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "loglinear", "bits": 5.51, "prof": [87.3, 97.3, 99.3], "train_s": 10.5, "search_s": 0.4, "n_train": 20000}
+{"regime": "uniform", "proto": "exec", "model": "loglinear", "bits": 8.69, "prof": [68.7, 84.7, 93.3], "train_s": 7.6, "search_s": 2.1, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "neural_mlp", "bits": 4.28, "prof": [90.0, 99.3, 100.0], "train_s": 17.9, "search_s": 0.3, "n_train": 20000}
+{"regime": "uniform", "proto": "exec", "model": "neural_mlp", "bits": 8.18, "prof": [75.3, 89.3, 94.0], "train_s": 13.9, "search_s": 2.0, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "loglinear_pairs", "bits": 4.28, "prof": [90.7, 99.3, 100.0], "train_s": 40.3, "search_s": 0.4, "n_train": 20000}
+{"regime": "uniform", "proto": "exec", "model": "loglinear_pairs", "bits": 8.23, "prof": [74.0, 90.7, 95.3], "train_s": 39.0, "search_s": 1.6, "n_train": 20000}
+{"regime": "uniform", "proto": "exec", "model": "boosted_trees", "bits": 8.04, "prof": [71.3, 92.7, 94.7], "train_s": 18.0, "search_s": 4.0, "n_train": 20000}
+{"regime": "uniform", "proto": "exec", "model": "hypervector", "bits": 10.6, "prof": [64.0, 83.3, 88.0], "train_s": 0.2, "search_s": 3.7, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "boosted_trees", "bits": 4.09, "prof": [91.3, 98.7, 100.0], "train_s": 28.0, "search_s": 1.4, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "hypervector", "bits": 9.63, "prof": [77.3, 92.7, 96.7], "train_s": 0.2, "search_s": 1.4, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "tt:32", "bits": 4.31, "prof": [91.3, 98.0, 100.0], "train_s": 174.8, "search_s": 0.6, "n_train": 20000}
+{"regime": "uniform", "proto": "exec", "model": "tt:32", "bits": 8.24, "prof": [70.7, 90.7, 95.3], "train_s": 269.2, "search_s": 1.8, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "tt:32:born", "bits": 4.76, "prof": [88.0, 98.7, 99.3], "train_s": 194.6, "search_s": 0.4, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "assoc_memory", "bits": 4.7, "prof": [89.3, 96.7, 98.7], "train_s": 1.2, "search_s": 2.6, "n_train": 20000}
+{"regime": "uniform", "proto": "exec", "model": "tt:32:born", "bits": 8.39, "prof": [70.0, 88.0, 93.3], "train_s": 479.9, "search_s": 2.9, "n_train": 20000}
+{"regime": "uniform", "proto": "exec", "model": "assoc_memory", "bits": 8.92, "prof": [64.0, 87.3, 94.0], "train_s": 2.7, "search_s": 17.2, "n_train": 20000}
+{"regime": "idiom", "proto": "prefix", "model": "blind", "bits": 15.34, "prof": [20.7, 49.3, 65.3], "train_s": 0.0, "search_s": 4.8, "n_train": 20000}
+{"regime": "uniform", "proto": "prefix", "model": "blind", "bits": 15.49, "prof": [15.3, 37.3, 45.3], "train_s": 0.0, "search_s": 5.8, "n_train": 20000}
+{"regime": "idiom", "proto": "prefix", "model": "naive_bayes", "bits": 9.67, "prof": [74.0, 84.0, 90.0], "train_s": 0.2, "search_s": 1.7, "n_train": 20000}
+{"regime": "uniform", "proto": "prefix", "model": "naive_bayes", "bits": 12.36, "prof": [38.0, 67.3, 72.7], "train_s": 0.4, "search_s": 4.5, "n_train": 20000}
+{"regime": "idiom", "proto": "prefix", "model": "loglinear_pairs", "bits": 4.94, "prof": [88.7, 97.3, 98.7], "train_s": 78.1, "search_s": 0.6, "n_train": 20000}
+{"regime": "uniform", "proto": "prefix", "model": "loglinear_pairs", "bits": 10.03, "prof": [56.7, 78.0, 88.7], "train_s": 78.7, "search_s": 4.2, "n_train": 20000}
+{"regime": "idiom", "proto": "prefix", "model": "boosted_trees", "bits": 4.72, "prof": [87.3, 94.7, 98.0], "train_s": 36.0, "search_s": 8.3, "n_train": 20000}
+{"regime": "uniform", "proto": "prefix", "model": "boosted_trees", "bits": 9.77, "prof": [56.0, 77.3, 89.3], "train_s": 24.7, "search_s": 24.7, "n_train": 20000}
+{"regime": "idiom", "proto": "prefix", "model": "neural_mlp", "bits": 4.89, "prof": [86.7, 95.3, 98.0], "train_s": 30.1, "search_s": 0.9, "n_train": 20000}
+{"regime": "uniform", "proto": "prefix", "model": "neural_mlp", "bits": 9.69, "prof": [57.3, 77.3, 89.3], "train_s": 19.2, "search_s": 3.7, "n_train": 20000}
+{"regime": "idiom", "proto": "prefix", "model": "tt:32:sweeps=5:inner=6", "bits": 5.52, "prof": [86.0, 93.3, 97.3], "train_s": 114.8, "search_s": 1.1, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "blind", "variant": "plain", "prof": [20.7, 49.3, 65.3], "by_len345": [48.8, 40.5, 10.8], "train_s": 0.0, "search_s": 8.6, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "blind", "variant": "rules", "prof": [29.3, 49.3, 68.0], "by_len345": [48.8, 40.5, 10.8], "train_s": 0.0, "search_s": 11.8, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "blind", "variant": "canon+rules", "prof": [29.3, 49.3, 68.0], "by_len345": [48.8, 40.5, 10.8], "train_s": 0.0, "search_s": 10.4, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "naive_bayes", "variant": "plain", "prof": [84.0, 97.3, 99.3], "by_len345": [100.0, 94.6, 94.6], "train_s": 0.2, "search_s": 0.6, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "naive_bayes", "variant": "rules", "prof": [70.0, 87.3, 96.0], "by_len345": [97.6, 89.2, 62.2], "train_s": 0.2, "search_s": 2.2, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "naive_bayes", "variant": "canon+rules", "prof": [82.0, 92.0, 98.7], "by_len345": [100.0, 91.9, 75.7], "train_s": 0.2, "search_s": 1.4, "n_train": 20000}
+{"regime": "uniform", "proto": "prefix", "model": "tt:32:sweeps=5:inner=6", "bits": 9.98, "prof": [56.0, 78.0, 86.7], "train_s": 246.4, "search_s": 5.2, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "boosted_trees", "variant": "plain", "prof": [91.3, 98.7, 100.0], "by_len345": [100.0, 97.3, 97.3], "train_s": 30.1, "search_s": 1.7, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "boosted_trees", "variant": "rules", "prof": [78.0, 96.7, 98.7], "by_len345": [100.0, 100.0, 86.5], "train_s": 30.1, "search_s": 4.3, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "boosted_trees", "variant": "canon+rules", "prof": [90.7, 98.7, 99.3], "by_len345": [100.0, 97.3, 97.3], "train_s": 21.0, "search_s": 1.6, "n_train": 20000}
+{"regime": "idiom", "proto": "exec2", "model": "naive_bayes", "variant": "plain", "prof": [85.3, 97.3, 99.3], "by_len345": [100.0, 94.6, 94.6], "train_s": 0.3, "search_s": 0.8, "n_train": 20000}
+{"regime": "uniform", "proto": "exec", "model": "blind", "variant": "plain", "prof": [15.3, 37.3, 45.3], "by_len345": [41.5, 15.4, 0.0], "train_s": 0.0, "search_s": 9.0, "n_train": 20000}
+{"regime": "uniform", "proto": "exec", "model": "blind", "variant": "rules", "prof": [15.3, 38.7, 55.3], "by_len345": [41.5, 17.9, 2.7], "train_s": 0.0, "search_s": 11.1, "n_train": 20000}
+{"regime": "idiom", "proto": "exec2", "model": "boosted_trees", "variant": "plain", "prof": [91.3, 99.3, 100.0], "by_len345": [100.0, 97.3, 100.0], "train_s": 25.7, "search_s": 1.7, "n_train": 20000}
+{"regime": "uniform", "proto": "exec", "model": "blind", "variant": "canon+rules", "prof": [15.3, 38.7, 55.3], "by_len345": [41.5, 17.9, 2.7], "train_s": 0.0, "search_s": 11.6, "n_train": 20000}
+{"regime": "uniform", "proto": "exec", "model": "naive_bayes", "variant": "plain", "prof": [70.0, 82.7, 90.7], "by_len345": [97.6, 79.5, 54.1], "train_s": 0.2, "search_s": 2.4, "n_train": 20000}
+{"regime": "uniform", "proto": "exec", "model": "naive_bayes", "variant": "rules", "prof": [63.3, 79.3, 89.3], "by_len345": [97.6, 74.4, 45.9], "train_s": 0.2, "search_s": 3.5, "n_train": 20000}
+{"regime": "uniform", "proto": "exec", "model": "naive_bayes", "variant": "canon+rules", "prof": [65.3, 84.7, 86.7], "by_len345": [97.6, 84.6, 56.8], "train_s": 0.2, "search_s": 3.1, "n_train": 20000}
+{"regime": "uniform", "proto": "exec", "model": "boosted_trees", "variant": "plain", "prof": [71.3, 92.7, 94.7], "by_len345": [100.0, 97.4, 73.0], "train_s": 20.0, "search_s": 4.3, "n_train": 20000}
+{"regime": "uniform", "proto": "exec", "model": "boosted_trees", "variant": "rules", "prof": [69.3, 88.0, 95.3], "by_len345": [100.0, 89.7, 62.2], "train_s": 20.0, "search_s": 7.0, "n_train": 20000}
+{"regime": "idiom", "proto": "exec2", "model": "loglinear_pairs", "variant": "plain", "prof": [92.0, 99.3, 100.0], "by_len345": [100.0, 97.3, 100.0], "train_s": 47.8, "search_s": 0.6, "n_train": 20000}
+{"regime": "uniform", "proto": "exec2", "model": "naive_bayes", "variant": "plain", "prof": [69.3, 82.7, 91.3], "by_len345": [97.6, 79.5, 54.1], "train_s": 0.4, "search_s": 3.0, "n_train": 20000}
+{"regime": "uniform", "proto": "exec", "model": "boosted_trees", "variant": "canon+rules", "prof": [76.0, 91.3, 95.3], "by_len345": [100.0, 94.9, 70.3], "train_s": 25.2, "search_s": 5.4, "n_train": 20000}
+{"regime": "uniform", "proto": "exec2", "model": "boosted_trees", "variant": "plain", "prof": [75.3, 90.7, 95.3], "by_len345": [100.0, 97.4, 64.9], "train_s": 21.9, "search_s": 8.5, "n_train": 20000}

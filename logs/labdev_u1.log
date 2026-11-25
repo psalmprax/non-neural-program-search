@@ -1,0 +1,7 @@
+# uniform exec: 66035 rows, 28199 distinct, 17 inputs
+{"regime": "uniform", "proto": "exec", "model": "blind_nodedupe", "bits": 15.49, "prof": [15.3, 36.7, 44.7], "train_s": 0.0, "search_s": 12.4, "n_train": 20000}
+{"regime": "uniform", "proto": "exec", "model": "blind", "bits": 15.49, "prof": [15.3, 37.3, 45.3], "train_s": 0.0, "search_s": 9.1, "n_train": 20000}
+{"regime": "uniform", "proto": "-", "model": "fitness_no_learning", "prof": [36.0, 58.0, 62.7], "search_s": 1.1}
+{"regime": "uniform", "proto": "exec", "model": "naive_bayes", "bits": 10.39, "prof": [70.0, 82.7, 90.7], "train_s": 0.2, "search_s": 2.3, "n_train": 20000}
+{"regime": "uniform", "proto": "exec", "model": "loglinear", "bits": 8.69, "prof": [68.7, 84.7, 93.3], "train_s": 7.6, "search_s": 2.1, "n_train": 20000}
+{"regime": "uniform", "proto": "exec", "model": "neural_mlp", "bits": 8.18, "prof": [75.3, 89.3, 94.0], "train_s": 13.9, "search_s": 2.0, "n_train": 20000}

@@ -1,0 +1,1011 @@
+{
+ "list_L5": {
+  "n": 900,
+  "table": {
+   "blind": {
+    "solved100": 0.13,
+    "solved1000": 0.3522222222222222,
+    "long": 0.03260869565217391
+   },
+   "raw numbers, boosted trees": {
+    "solved100": 0.65,
+    "solved1000": 0.8666666666666667,
+    "long": 0.5054347826086957
+   },
+   "hand-written features": {
+    "solved100": 0.8411111111111111,
+    "solved1000": 0.9711111111111111,
+    "long": 0.8804347826086957
+   },
+   "sym:full:1": {
+    "solved100": 0.8722222222222222,
+    "solved1000": 0.9766666666666667,
+    "long": 0.8913043478260869
+   },
+   "full:full:1": {
+    "solved100": 0.8977777777777778,
+    "solved1000": 0.98,
+    "long": 0.9021739130434783
+   },
+   "sym:minimal:1": {
+    "solved100": 0.8333333333333334,
+    "solved1000": 0.9644444444444444,
+    "long": 0.842391304347826
+   },
+   "full:minimal:1": {
+    "solved100": 0.8888888888888888,
+    "solved1000": 0.9811111111111112,
+    "long": 0.9130434782608695
+   },
+   "sym:full:1:60": {
+    "solved100": 0.8288888888888889,
+    "solved1000": 0.9622222222222222,
+    "long": 0.8369565217391305
+   },
+   "raw numbers, DeepSets (neural)": {
+    "solved100": 0.8366666666666667,
+    "solved1000": 0.9666666666666667,
+    "long": 0.8586956521739131
+   },
+   "hand-written + look-ahead scorer": {
+    "solved100": 0.95,
+    "solved1000": 0.9922222222222222,
+    "long": 0.9619565217391305
+   }
+  },
+  "cost": {
+   "hand": {
+    "seeds": 3,
+    "n_features": 60.0,
+    "select_s": 0.0,
+    "pool": null,
+    "us_per_row": 142.46334347816705,
+    "fit_s": 29.092541297276814,
+    "search_us_per_candidate": 373.6789956734499,
+    "search_s_per_300_tasks": 9.35816764831543
+   },
+   "sym:full:1": {
+    "seeds": 3,
+    "n_features": 120.0,
+    "select_s": 19.895141124725342,
+    "pool": 523,
+    "us_per_row": 364.4261764653461,
+    "fit_s": 38.13432709376017,
+    "search_us_per_candidate": 509.1991166493696,
+    "search_s_per_300_tasks": 10.349472045898438
+   },
+   "full:full:1": {
+    "seeds": 3,
+    "n_features": 120.0,
+    "select_s": 32.44009470939636,
+    "pool": 1435,
+    "us_per_row": 403.1109847550985,
+    "fit_s": 43.2885692914327,
+    "search_us_per_candidate": 589.3491321177852,
+    "search_s_per_300_tasks": 9.863936424255371
+   },
+   "sym:minimal:1": {
+    "seeds": 3,
+    "n_features": 120.0,
+    "select_s": 8.216135104497274,
+    "pool": 223,
+    "us_per_row": 244.70314514135976,
+    "fit_s": 40.45344432195028,
+    "search_us_per_candidate": 481.0418624261247,
+    "search_s_per_300_tasks": 12.953976313273111
+   },
+   "full:minimal:1": {
+    "seeds": 3,
+    "n_features": 120.0,
+    "select_s": 16.152599891026814,
+    "pool": 559,
+    "us_per_row": 282.0744596613116,
+    "fit_s": 31.90103046099345,
+    "search_us_per_candidate": 507.7951506346842,
+    "search_s_per_300_tasks": 8.88049085934957
+   },
+   "sym:full:1:60": {
+    "seeds": 3,
+    "n_features": 60.0,
+    "select_s": 19.02206516265869,
+    "pool": 523,
+    "us_per_row": 217.40863303331602,
+    "fit_s": 28.36517556508382,
+    "search_us_per_candidate": 360.2361342994674,
+    "search_s_per_300_tasks": 9.591767390569052
+   },
+   "raw/deepsets (third-study run)": {
+    "fit_s": 98.57825032869975,
+    "search_s_per_300_tasks": 9.58063006401062
+   }
+  },
+  "hand_rerun_identical": {
+   "6": true,
+   "7": true,
+   "8": true
+  },
+  "F1_synth_minus_hand": {
+   "point": 0.005555555555555556,
+   "ci95": [
+    -0.0033333333333333335,
+    0.014444444444444444
+   ],
+   "wins": 11,
+   "losses": 6,
+   "n": 900
+  },
+  "F1_synth_minus_hand_100": {
+   "point": 0.03111111111111111,
+   "ci95": [
+    0.011111111111111112,
+    0.051111111111111114
+   ],
+   "wins": 58,
+   "losses": 30,
+   "n": 900
+  },
+  "F1_G": 1.0089766606822261,
+  "F1_verdict": "pass",
+  "F2_synth_minus_raw_trees": {
+   "point": 0.11,
+   "ci95": [
+    0.09,
+    0.13111111111111112
+   ],
+   "wins": 100,
+   "losses": 1,
+   "n": 900
+  },
+  "F3_synth_minus_deepsets": {
+   "point": 0.01,
+   "ci95": [
+    -0.0011111111111111111,
+    0.021111111111111112
+   ],
+   "wins": 18,
+   "losses": 9,
+   "n": 900
+  },
+  "F3_onesided_minus_deepsets": {
+   "point": 0.013333333333333334,
+   "ci95": [
+    0.0022222222222222222,
+    0.024444444444444446
+   ],
+   "wins": 20,
+   "losses": 8,
+   "n": 900
+  },
+  "hand_minus_deepsets": {
+   "point": 0.0044444444444444444,
+   "ci95": [
+    -0.0077777777777777776,
+    0.016666666666666666
+   ],
+   "wins": 17,
+   "losses": 13,
+   "n": 900
+  },
+  "F4_minimal_minus_fullkit": {
+   "point": -0.012222222222222223,
+   "ci95": [
+    -0.022222222222222223,
+    -0.0033333333333333335
+   ],
+   "wins": 4,
+   "losses": 15,
+   "n": 900
+  },
+  "F4_minimal_minus_hand": {
+   "point": -0.006666666666666667,
+   "ci95": [
+    -0.017777777777777778,
+    0.0044444444444444444
+   ],
+   "wins": 10,
+   "losses": 16,
+   "n": 900
+  },
+  "onesided_minus_synth": {
+   "point": 0.0033333333333333335,
+   "ci95": [
+    -0.0044444444444444444,
+    0.012222222222222223
+   ],
+   "wins": 9,
+   "losses": 6,
+   "n": 900
+  },
+  "onesided_minus_hand": {
+   "point": 0.008888888888888889,
+   "ci95": [
+    -0.0011111111111111111,
+    0.02
+   ],
+   "wins": 15,
+   "losses": 7,
+   "n": 900
+  },
+  "onesided_minus_hand_100": {
+   "point": 0.056666666666666664,
+   "ci95": [
+    0.03666666666666667,
+    0.07777777777777778
+   ],
+   "wins": 68,
+   "losses": 17,
+   "n": 900
+  },
+  "onesided_minus_lookahead": {
+   "point": -0.012222222222222223,
+   "ci95": [
+    -0.021111111111111112,
+    -0.0033333333333333335
+   ],
+   "wins": 3,
+   "losses": 14,
+   "n": 900
+  },
+  "F4_minimal_onesided_minus_full_onesided": {
+   "point": 0.0011111111111111111,
+   "ci95": [
+    -0.0077777777777777776,
+    0.01
+   ],
+   "wins": 9,
+   "losses": 8,
+   "n": 900
+  },
+  "F4_minimal_onesided_minus_hand": {
+   "point": 0.01,
+   "ci95": [
+    0.0011111111111111111,
+    0.02
+   ],
+   "wins": 14,
+   "losses": 5,
+   "n": 900
+  },
+  "K60_minus_hand": {
+   "point": -0.008888888888888889,
+   "ci95": [
+    -0.02,
+    0.0011111111111111111
+   ],
+   "wins": 8,
+   "losses": 16,
+   "n": 900
+  },
+  "features": {
+   "per_seed": [
+    120,
+    120,
+    120
+   ],
+   "in_all_three_seeds": 84,
+   "in_two_or_more": 115,
+   "union": 161,
+   "kinds_share": {
+    "difference constant?": 0.31666666666666665,
+    "list relation": 0.4083333333333333,
+    "comparison <=>": 0.16944444444444445,
+    "fixed point  T(x) == x": 0.075,
+    "elementwise": 0.030555555555555555
+   },
+   "top_by_seed": {
+    "6": [
+     "len(tgt) - len(cur) constant?",
+     "sq(tgt) subset of sq(cur)",
+     "len(take3(tgt)) - len(take3(cur)) constant?",
+     "len(drop1(tgt)) - len(drop1(cur)) constant?",
+     "len(dedup(tgt)) <=> len(dedup(cur))",
+     "sort(tgt) == tgt",
+     "len(pos(tgt)) - len(pos(cur)) constant?",
+     "sum(cumsum(tgt)) <=> sum(cumsum(cur))",
+     "take3(tgt) == tgt",
+     "evens(tgt) == tgt",
+     "sum(drop1(tgt)) <=> sum(drop1(cur))",
+     "len(evens(tgt)) - len(evens(cur)) constant?"
+    ],
+    "7": [
+     "len(tgt) - len(cur) constant?",
+     "max(sq(tgt)) <=> max(sq(cur))",
+     "len(take3(tgt)) - len(take3(cur)) constant?",
+     "sq(tgt) subset of sq(cur)",
+     "len(drop1(tgt)) - len(drop1(cur)) constant?",
+     "len(dedup(tgt)) <=> len(dedup(cur))",
+     "sort(tgt) == tgt",
+     "take3(tgt) == tgt",
+     "evens(tgt) == tgt",
+     "take2(tgt) == tgt",
+     "sum(cumsum(tgt)) <=> sum(cumsum(cur))",
+     "len(pos(tgt)) - len(pos(cur)) constant?"
+    ],
+    "8": [
+     "len(tgt) - len(cur) constant?",
+     "sq(tgt) subset of sq(cur)",
+     "len(drop1(tgt)) - len(drop1(cur)) constant?",
+     "max(sq(tgt)) <=> max(sq(cur))",
+     "sum(cumsum(tgt)) <=> sum(cumsum(cur))",
+     "len(dedup(tgt)) <=> len(dedup(cur))",
+     "evens(tgt) == tgt",
+     "len(tgt) <=> len(cur)",
+     "sort(tgt) == tgt",
+     "len(negs(tgt)) - len(negs(cur)) constant?",
+     "len(pos(tgt)) - len(pos(cur)) constant?",
+     "len(dedup(tgt)) - len(dedup(cur)) constant?"
+    ]
+   },
+   "examples_in_all_three": [
+    "abs(tgt) == tgt",
+    "cummax(tgt) subset of cummax(cur)",
+    "dedup(tgt) == tgt",
+    "dedup(tgt) suffix of dedup(cur)",
+    "diff(tgt) elementwise vs diff(cur)",
+    "div2(tgt) subset of div2(cur)",
+    "drop1(tgt) subset of drop1(cur)",
+    "drop2(tgt) prefix of drop2(cur)",
+    "drop2(tgt) submultiset of drop2(cur)",
+    "drop2(tgt) subset of drop2(cur)",
+    "drop2(tgt) suffix of drop2(cur)",
+    "evens(tgt) == tgt",
+    "evens(tgt) elementwise vs evens(cur)",
+    "evens(tgt) prefix of evens(cur)",
+    "evens(tgt) submultiset of evens(cur)",
+    "evens(tgt) subset of evens(cur)",
+    "first(abs(tgt)) - first(abs(cur)) constant?",
+    "first(init(tgt)) - first(init(cur)) constant?",
+    "first(negs(tgt)) - first(negs(cur)) constant?",
+    "first(pos(tgt)) - first(pos(cur)) constant?",
+    "first(sq(tgt)) - first(sq(cur)) constant?",
+    "first(sq(tgt)) <=> first(sq(cur))",
+    "first(sub1(tgt)) - first(sub1(cur)) constant?",
+    "first(tgt) - first(cur) constant?",
+    "init(tgt) subset of init(cur)",
+    "len(dedup(tgt)) - len(dedup(cur)) constant?",
+    "len(dedup(tgt)) <=> len(dedup(cur))",
+    "len(drop1(tgt)) - len(drop1(cur)) constant?",
+    "len(drop1(tgt)) <=> len(drop1(cur))",
+    "len(drop2(tgt)) - len(drop2(cur)) constant?",
+    "len(drop2(tgt)) <=> len(drop2(cur))",
+    "len(evens(tgt)) - len(evens(cur)) constant?",
+    "len(negs(tgt)) - len(negs(cur)) constant?",
+    "len(odds(tgt)) - len(odds(cur)) constant?",
+    "len(pos(tgt)) - len(pos(cur)) constant?",
+    "len(take2(tgt)) - len(take2(cur)) constant?",
+    "len(take2(tgt)) <=> len(take2(cur))",
+    "len(take3(tgt)) - len(take3(cur)) constant?",
+    "len(take3(tgt)) <=> len(take3(cur))",
+    "len(tgt) - len(cur) constant?"
+   ]
+  }
+ },
+ "list_L7": {
+  "n": 900,
+  "table": {
+   "blind": {
+    "solved100": 0.10888888888888888,
+    "solved1000": 0.24333333333333335,
+    "long": 0.04455445544554455
+   },
+   "hand-written features": {
+    "solved100": 0.6366666666666667,
+    "solved1000": 0.8455555555555555,
+    "long": 0.6683168316831684
+   },
+   "sym:full:1": {
+    "solved100": 0.6788888888888889,
+    "solved1000": 0.8644444444444445,
+    "long": 0.7054455445544554
+   },
+   "full:full:1": {
+    "solved100": 0.71,
+    "solved1000": 0.8911111111111111,
+    "long": 0.7599009900990099
+   },
+   "sym:minimal:1": {
+    "solved100": 0.6188888888888889,
+    "solved1000": 0.8277777777777777,
+    "long": 0.6336633663366337
+   },
+   "raw numbers, DeepSets (neural)": {
+    "solved100": 0.6377777777777778,
+    "solved1000": 0.8533333333333334,
+    "long": 0.6881188118811881
+   },
+   "hand-written + look-ahead scorer": {
+    "solved100": 0.8355555555555556,
+    "solved1000": 0.9511111111111111,
+    "long": 0.8935643564356436
+   }
+  },
+  "cost": {
+   "hand": {
+    "seeds": 3,
+    "n_features": 60.0,
+    "select_s": 0.0,
+    "pool": null,
+    "us_per_row": 139.9895486005798,
+    "fit_s": 36.31341139475504,
+    "search_us_per_candidate": 360.4251074478256,
+    "search_s_per_300_tasks": 26.445711692174275
+   },
+   "sym:full:1": {
+    "seeds": 3,
+    "n_features": 120.0,
+    "select_s": 21.560559431711834,
+    "pool": 523,
+    "us_per_row": 347.93329999824755,
+    "fit_s": 52.170393228530884,
+    "search_us_per_candidate": 602.1296414632004,
+    "search_s_per_300_tasks": 38.48692242304484
+   },
+   "full:full:1": {
+    "seeds": 3,
+    "n_features": 120.0,
+    "select_s": 41.6404763062795,
+    "pool": 1435,
+    "us_per_row": 368.84722975305255,
+    "fit_s": 52.03337216377258,
+    "search_us_per_candidate": 592.6508715046635,
+    "search_s_per_300_tasks": 32.914841651916504
+   },
+   "sym:minimal:1": {
+    "seeds": 3,
+    "n_features": 120.0,
+    "select_s": 10.007061084111532,
+    "pool": 223,
+    "us_per_row": 229.13645798728993,
+    "fit_s": 50.276615858078,
+    "search_us_per_candidate": 490.7375349249145,
+    "search_s_per_300_tasks": 38.989424308141075
+   },
+   "raw/deepsets (third-study run)": {
+    "fit_s": 136.2406369050344,
+    "search_s_per_300_tasks": 38.782925526301064
+   }
+  },
+  "hand_rerun_identical": {
+   "6": true,
+   "7": true,
+   "8": true
+  },
+  "F1_synth_minus_hand": {
+   "point": 0.01888888888888889,
+   "ci95": [
+    0.0022222222222222222,
+    0.035555555555555556
+   ],
+   "wins": 36,
+   "losses": 19,
+   "n": 900
+  },
+  "F1_synth_minus_hand_100": {
+   "point": 0.042222222222222223,
+   "ci95": [
+    0.02,
+    0.06444444444444444
+   ],
+   "wins": 71,
+   "losses": 33,
+   "n": 900
+  },
+  "F1_G": 1.0313653136531367,
+  "F1_verdict": "pass",
+  "F3_synth_minus_deepsets": {
+   "point": 0.011111111111111112,
+   "ci95": [
+    -0.011111111111111112,
+    0.03222222222222222
+   ],
+   "wins": 55,
+   "losses": 45,
+   "n": 900
+  },
+  "F3_onesided_minus_deepsets": {
+   "point": 0.03777777777777778,
+   "ci95": [
+    0.017777777777777778,
+    0.05669444444444454
+   ],
+   "wins": 61,
+   "losses": 27,
+   "n": 900
+  },
+  "hand_minus_deepsets": {
+   "point": -0.0077777777777777776,
+   "ci95": [
+    -0.027777777777777776,
+    0.012222222222222223
+   ],
+   "wins": 37,
+   "losses": 44,
+   "n": 900
+  },
+  "F4_minimal_minus_fullkit": {
+   "point": -0.03666666666666667,
+   "ci95": [
+    -0.05333333333333334,
+    -0.021111111111111112
+   ],
+   "wins": 11,
+   "losses": 44,
+   "n": 900
+  },
+  "F4_minimal_minus_hand": {
+   "point": -0.017777777777777778,
+   "ci95": [
+    -0.035555555555555556,
+    -0.0011111111111111111
+   ],
+   "wins": 21,
+   "losses": 37,
+   "n": 900
+  },
+  "onesided_minus_synth": {
+   "point": 0.02666666666666667,
+   "ci95": [
+    0.011111111111111112,
+    0.042222222222222223
+   ],
+   "wins": 38,
+   "losses": 14,
+   "n": 900
+  },
+  "onesided_minus_hand": {
+   "point": 0.04555555555555556,
+   "ci95": [
+    0.027777777777777776,
+    0.06333333333333334
+   ],
+   "wins": 55,
+   "losses": 14,
+   "n": 900
+  },
+  "onesided_minus_hand_100": {
+   "point": 0.07333333333333333,
+   "ci95": [
+    0.051111111111111114,
+    0.09555555555555556
+   ],
+   "wins": 89,
+   "losses": 23,
+   "n": 900
+  },
+  "onesided_minus_lookahead": {
+   "point": -0.06,
+   "ci95": [
+    -0.07777777777777778,
+    -0.043333333333333335
+   ],
+   "wins": 6,
+   "losses": 60,
+   "n": 900
+  },
+  "features": {
+   "per_seed": [
+    120,
+    120,
+    120
+   ],
+   "in_all_three_seeds": 89,
+   "in_two_or_more": 119,
+   "union": 152,
+   "kinds_share": {
+    "difference constant?": 0.33611111111111114,
+    "list relation": 0.38333333333333336,
+    "comparison <=>": 0.17222222222222222,
+    "fixed point  T(x) == x": 0.075,
+    "elementwise": 0.03333333333333333
+   },
+   "top_by_seed": {
+    "6": [
+     "len(tgt) - len(cur) constant?",
+     "sq(tgt) subset of sq(cur)",
+     "max(sq(tgt)) <=> max(sq(cur))",
+     "sort(tgt) == tgt",
+     "len(tgt) <=> len(cur)",
+     "take3(tgt) == tgt",
+     "len(dedup(tgt)) <=> len(dedup(cur))",
+     "sum(cumsum(tgt)) <=> sum(cumsum(cur))",
+     "len(dedup(tgt)) - len(dedup(cur)) constant?",
+     "len(drop1(tgt)) - len(drop1(cur)) constant?",
+     "sum(drop1(tgt)) <=> sum(drop1(cur))",
+     "len(take3(tgt)) - len(take3(cur)) constant?"
+    ],
+    "7": [
+     "len(tgt) - len(cur) constant?",
+     "sq(tgt) subset of sq(cur)",
+     "take3(tgt) == tgt",
+     "len(drop1(tgt)) - len(drop1(cur)) constant?",
+     "len(dedup(tgt)) <=> len(dedup(cur))",
+     "sort(tgt) == tgt",
+     "sum(cumsum(tgt)) <=> sum(cumsum(cur))",
+     "len(tgt) <=> len(cur)",
+     "max(sq(tgt)) <=> max(sq(cur))",
+     "len(dedup(tgt)) - len(dedup(cur)) constant?",
+     "first(sub1(tgt)) - first(sub1(cur)) constant?",
+     "len(negs(tgt)) - len(negs(cur)) constant?"
+    ],
+    "8": [
+     "sq(tgt) subset of sq(cur)",
+     "len(tgt) - len(cur) constant?",
+     "max(sq(tgt)) <=> max(sq(cur))",
+     "len(drop1(tgt)) - len(drop1(cur)) constant?",
+     "len(tgt) <=> len(cur)",
+     "len(negs(tgt)) - len(negs(cur)) constant?",
+     "sum(cumsum(tgt)) <=> sum(cumsum(cur))",
+     "sort(tgt) == tgt",
+     "len(dedup(tgt)) <=> len(dedup(cur))",
+     "len(take3(tgt)) - len(take3(cur)) constant?",
+     "evens(tgt) == tgt",
+     "len(evens(tgt)) - len(evens(cur)) constant?"
+    ]
+   },
+   "examples_in_all_three": [
+    "abs(tgt) == tgt",
+    "cummax(tgt) equal of cummax(cur)",
+    "cummax(tgt) subset of cummax(cur)",
+    "dedup(tgt) == tgt",
+    "diff(tgt) elementwise vs diff(cur)",
+    "diff(tgt) prefix of diff(cur)",
+    "diff(tgt) subsequence of diff(cur)",
+    "div2(tgt) submultiset of div2(cur)",
+    "div2(tgt) subset of div2(cur)",
+    "drop2(tgt) prefix of drop2(cur)",
+    "drop2(tgt) subset of drop2(cur)",
+    "drop2(tgt) suffix of drop2(cur)",
+    "evens(tgt) == tgt",
+    "evens(tgt) elementwise vs evens(cur)",
+    "evens(tgt) prefix of evens(cur)",
+    "evens(tgt) submultiset of evens(cur)",
+    "evens(tgt) subset of evens(cur)",
+    "first(abs(tgt)) - first(abs(cur)) constant?",
+    "first(init(tgt)) - first(init(cur)) constant?",
+    "first(negs(tgt)) - first(negs(cur)) constant?",
+    "first(pos(tgt)) - first(pos(cur)) constant?",
+    "first(sq(tgt)) - first(sq(cur)) constant?",
+    "first(sq(tgt)) <=> first(sq(cur))",
+    "first(sub1(tgt)) - first(sub1(cur)) constant?",
+    "first(tgt) - first(cur) constant?",
+    "last(abs(tgt)) - last(abs(cur)) constant?",
+    "len(dedup(tgt)) - len(dedup(cur)) constant?",
+    "len(dedup(tgt)) <=> len(dedup(cur))",
+    "len(drop1(tgt)) - len(drop1(cur)) constant?",
+    "len(drop1(tgt)) <=> len(drop1(cur))",
+    "len(drop2(tgt)) - len(drop2(cur)) constant?",
+    "len(drop2(tgt)) <=> len(drop2(cur))",
+    "len(evens(tgt)) - len(evens(cur)) constant?",
+    "len(negs(tgt)) - len(negs(cur)) constant?",
+    "len(odds(tgt)) - len(odds(cur)) constant?",
+    "len(pos(tgt)) - len(pos(cur)) constant?",
+    "len(take2(tgt)) - len(take2(cur)) constant?",
+    "len(take2(tgt)) <=> len(take2(cur))",
+    "len(take3(tgt)) - len(take3(cur)) constant?",
+    "len(take3(tgt)) <=> len(take3(cur))"
+   ]
+  }
+ },
+ "loop": {
+  "n": 900,
+  "table": {
+   "blind": {
+    "solved100": 0.08333333333333333,
+    "solved1000": 0.32666666666666666,
+    "long": 0.024390243902439025
+   },
+   "hand-written features": {
+    "solved100": 0.7211111111111111,
+    "solved1000": 0.86,
+    "long": 0.4573170731707317
+   },
+   "sym:full:1": {
+    "solved100": 0.7255555555555555,
+    "solved1000": 0.8544444444444445,
+    "long": 0.43902439024390244
+   },
+   "sym:minimal:1": {
+    "solved100": 0.7244444444444444,
+    "solved1000": 0.8644444444444445,
+    "long": 0.4573170731707317
+   },
+   "full:full:1": {
+    "solved100": 0.74,
+    "solved1000": 0.8722222222222222,
+    "long": 0.4695121951219512
+   },
+   "raw numbers, DeepSets (neural)": {
+    "solved100": 0.7011111111111111,
+    "solved1000": 0.8466666666666667,
+    "long": 0.4451219512195122
+   },
+   "hand-written + look-ahead scorer": {
+    "solved100": 0.7844444444444445,
+    "solved1000": 0.9111111111111111,
+    "long": 0.6219512195121951
+   }
+  },
+  "cost": {
+   "hand": {
+    "seeds": 1,
+    "n_features": 225.0,
+    "select_s": 0.0,
+    "pool": null,
+    "us_per_row": 448.48400579234135,
+    "fit_s": 190.54010796546936,
+    "search_us_per_candidate": 902.0733698657328,
+    "search_s_per_300_tasks": 55.10315179824829
+   },
+   "sym:full:1": {
+    "seeds": 3,
+    "n_features": 120.0,
+    "select_s": 38.6894052028656,
+    "pool": 4236,
+    "us_per_row": 663.5442861805169,
+    "fit_s": 93.99003473917644,
+    "search_us_per_candidate": 944.9346547026785,
+    "search_s_per_300_tasks": 57.65298310915629
+   },
+   "sym:minimal:1": {
+    "seeds": 3,
+    "n_features": 120.0,
+    "select_s": 16.179376045862835,
+    "pool": 1716,
+    "us_per_row": 540.9487332855888,
+    "fit_s": 77.77833843231201,
+    "search_us_per_candidate": 897.9837982516987,
+    "search_s_per_300_tasks": 53.825448195139565
+   },
+   "full:full:1": {
+    "seeds": 3,
+    "n_features": 120.0,
+    "select_s": 82.59627095858256,
+    "pool": 12026,
+    "us_per_row": 584.1879024889623,
+    "fit_s": 101.23624261220296,
+    "search_us_per_candidate": 949.4498485163851,
+    "search_s_per_300_tasks": 52.962211449941
+   },
+   "raw/deepsets (third-study run)": {
+    "fit_s": 328.6851073900859,
+    "search_s_per_300_tasks": 60.75761334101359
+   }
+  },
+  "hand_rerun_identical": {
+   "6": true
+  },
+  "F1_synth_minus_hand": {
+   "point": -0.005555555555555556,
+   "ci95": [
+    -0.02,
+    0.0077777777777777776
+   ],
+   "wins": 18,
+   "losses": 23,
+   "n": 900
+  },
+  "F1_synth_minus_hand_100": {
+   "point": 0.0044444444444444444,
+   "ci95": [
+    -0.013333333333333334,
+    0.02113888888888899
+   ],
+   "wins": 33,
+   "losses": 29,
+   "n": 900
+  },
+  "F1_G": 0.9895833333333334,
+  "F1_verdict": "inconclusive",
+  "F2_one_seed": {
+   "point": 0.09666666666666666,
+   "ci95": [
+    0.06333333333333334,
+    0.13333333333333333
+   ],
+   "wins": 30,
+   "losses": 1,
+   "n": 300
+  },
+  "F3_synth_minus_deepsets": {
+   "point": 0.0077777777777777776,
+   "ci95": [
+    -0.011111111111111112,
+    0.02666666666666667
+   ],
+   "wins": 41,
+   "losses": 34,
+   "n": 900
+  },
+  "F3_onesided_minus_deepsets": {
+   "point": 0.025555555555555557,
+   "ci95": [
+    0.0077777777777777776,
+    0.044444444444444446
+   ],
+   "wins": 46,
+   "losses": 23,
+   "n": 900
+  },
+  "hand_minus_deepsets": {
+   "point": 0.013333333333333334,
+   "ci95": [
+    -0.005555555555555556,
+    0.03333333333333333
+   ],
+   "wins": 45,
+   "losses": 33,
+   "n": 900
+  },
+  "F4_minimal_minus_fullkit": {
+   "point": 0.01,
+   "ci95": [
+    -0.0044444444444444444,
+    0.024444444444444446
+   ],
+   "wins": 26,
+   "losses": 17,
+   "n": 900
+  },
+  "F4_minimal_minus_hand": {
+   "point": 0.0044444444444444444,
+   "ci95": [
+    -0.01,
+    0.01888888888888889
+   ],
+   "wins": 25,
+   "losses": 21,
+   "n": 900
+  },
+  "onesided_minus_synth": {
+   "point": 0.017777777777777778,
+   "ci95": [
+    0.005555555555555556,
+    0.03
+   ],
+   "wins": 24,
+   "losses": 8,
+   "n": 900
+  },
+  "onesided_minus_hand": {
+   "point": 0.012222222222222223,
+   "ci95": [
+    -0.0033333333333333335,
+    0.027777777777777776
+   ],
+   "wins": 31,
+   "losses": 20,
+   "n": 900
+  },
+  "onesided_minus_hand_100": {
+   "point": 0.01888888888888889,
+   "ci95": [
+    0.0,
+    0.03888888888888889
+   ],
+   "wins": 47,
+   "losses": 30,
+   "n": 900
+  },
+  "onesided_minus_lookahead": {
+   "point": -0.03888888888888889,
+   "ci95": [
+    -0.05555555555555555,
+    -0.022222222222222223
+   ],
+   "wins": 12,
+   "losses": 47,
+   "n": 900
+  },
+  "features": {
+   "per_seed": [
+    120,
+    120,
+    120
+   ],
+   "in_all_three_seeds": 66,
+   "in_two_or_more": 107,
+   "union": 187,
+   "kinds_share": {
+    "difference constant?": 0.16944444444444445,
+    "comparison <=>": 0.7916666666666666,
+    "list relation": 0.022222222222222223,
+    "elementwise": 0.016666666666666666
+   },
+   "top_by_seed": {
+    "6": [
+     "first({a+=1; emit a+x}(tgt)) - first({a+=1; emit a+x}(emitted)) constant?",
+     "sum({emit a; a+=1}(tgt)) <=> sum({emit a; a+=1}(emitted))",
+     "sum({a+=1; emit a+x}(tgt)) <=> sum({a+=1; emit a+x}(emitted))",
+     "min({a=max(a,x); emit x-a}(tgt)) <=> min({a=max(a,x); emit x-a}(emitted))",
+     "len({if x>0:; emit x}(tgt)) <=> len({if x>0:; emit x}(emitted))",
+     "len(tgt) <=> len(emitted)",
+     "first({if x<a:; emit x}(tgt)) <=> first({if x<a:; emit x}(trace_a))",
+     "sum({emit a+x; a+=1}(tgt)) <=> sum({emit a+x; a+=1}(emitted))",
+     "last({if x<a:; emit x}(tgt)) <=> last({if x<a:; emit x}(emitted))",
+     "first({a+=1; emit x-a}(tgt)) - first({a+=1; emit x-a}(emitted)) constant?",
+     "{emit x; emit a}(tgt) subset of {emit x; emit a}(input)",
+     "len({if x<a:; emit x}(tgt)) <=> len({if x<a:; emit x}(emitted))"
+    ],
+    "7": [
+     "first({a+=1; emit a+x}(tgt)) - first({a+=1; emit a+x}(emitted)) constant?",
+     "sum({emit a; a+=1}(tgt)) <=> sum({emit a; a+=1}(emitted))",
+     "len({if x!=b:; emit x}(tgt)) <=> len({if x!=b:; emit x}(emitted))",
+     "len({if x>0:; emit x}(tgt)) <=> len({if x>0:; emit x}(emitted))",
+     "len({if x<a:; emit x}(tgt)) <=> len({if x<a:; emit x}(emitted))",
+     "min({a=max(a,x); emit a}(tgt)) <=> min({a=max(a,x); emit a}(trace_a))",
+     "sum({emit a; a=max(a,x)}(tgt)) <=> sum({emit a; a=max(a,x)}(emitted))",
+     "{emit x; emit a}(tgt) subset of {emit x; emit a}(input)",
+     "first({if x<a:; emit x}(tgt)) <=> first({if x<a:; emit x}(emitted))",
+     "min({if x>0:; emit x}(tgt)) - min({if x>0:; emit x}(trace_b)) constant?",
+     "min({emit a+x; a-=x}(tgt)) <=> min({emit a+x; a-=x}(emitted))",
+     "len(tgt) <=> len(emitted)"
+    ],
+    "8": [
+     "first({a+=1; emit a+x}(tgt)) - first({a+=1; emit a+x}(emitted)) constant?",
+     "len({if x>0:; emit x}(tgt)) <=> len({if x>0:; emit x}(emitted))",
+     "sum({emit a; a+=1}(tgt)) <=> sum({emit a; a+=1}(emitted))",
+     "len({if x<a:; emit x}(tgt)) <=> len({if x<a:; emit x}(emitted))",
+     "first({a+=1; emit x-a}(tgt)) - first({a+=1; emit x-a}(emitted)) constant?",
+     "min({if x>0:; emit x}(tgt)) - min({if x>0:; emit x}(trace_a)) constant?",
+     "len({if x!=b:; emit x}(tgt)) <=> len({if x!=b:; emit x}(emitted))",
+     "len(tgt) <=> len(emitted)",
+     "min({a=max(a,x); emit a}(tgt)) <=> min({a=max(a,x); emit a}(trace_a))",
+     "min({emit a+x; a-=x}(tgt)) <=> min({emit a+x; a-=x}(emitted))",
+     "first(tgt) - first(trace_a) constant?",
+     "min({a=min(a,x); emit a}(tgt)) <=> min({a=min(a,x); emit a}(emitted))"
+    ]
+   },
+   "examples_in_all_three": [
+    "first(tgt) - first(trace_a) constant?",
+    "first({a+=1; emit a+x}(tgt)) - first({a+=1; emit a+x}(emitted)) constant?",
+    "first({a+=1; emit a+x}(tgt)) - first({a+=1; emit a+x}(trace_a)) constant?",
+    "first({a+=1; emit a+x}(tgt)) <=> first({a+=1; emit a+x}(emitted))",
+    "first({a+=1; emit x-a}(tgt)) - first({a+=1; emit x-a}(emitted)) constant?",
+    "first({a=max(a,x); emit a+x}(tgt)) - first({a=max(a,x); emit a+x}(trace_a)) constant?",
+    "first({if x%2==0:; emit x}(tgt)) - first({if x%2==0:; emit x}(trace_a)) constant?",
+    "first({if x<a:; emit x}(tgt)) <=> first({if x<a:; emit x}(guarded))",
+    "first({if x<a:; emit x}(tgt)) <=> first({if x<a:; emit x}(input))",
+    "first({if x>0:; emit x}(tgt)) <=> first({if x>0:; emit x}(guarded))",
+    "first({if x>0:; emit x}(tgt)) <=> first({if x>0:; emit x}(input))",
+    "last(tgt) <=> last(trace_a)",
+    "last(tgt) <=> last(trace_b)",
+    "last({a+=1; emit a+x}(tgt)) <=> last({a+=1; emit a+x}(trace_a))",
+    "last({a=min(a,x); emit a+x}(tgt)) <=> last({a=min(a,x); emit a+x}(guarded))",
+    "last({emit a; a=x}(tgt)) <=> last({emit a; a=x}(trace_a))",
+    "last({if x!=b:; emit x}(tgt)) <=> last({if x!=b:; emit x}(guarded))",
+    "last({if x!=b:; emit x}(tgt)) <=> last({if x!=b:; emit x}(trace_a))",
+    "last({if x<a:; emit x}(tgt)) <=> last({if x<a:; emit x}(emitted))",
+    "last({if x<a:; emit x}(tgt)) <=> last({if x<a:; emit x}(guarded))",
+    "last({if x<a:; emit x}(tgt)) <=> last({if x<a:; emit x}(input))",
+    "len(tgt) - len(emitted) constant?",
+    "len(tgt) <=> len(emitted)",
+    "len(tgt) <=> len(guarded)",
+    "len(tgt) <=> len(trace_a)",
+    "len({if x!=b:; emit x}(tgt)) <=> len({if x!=b:; emit x}(emitted))",
+    "len({if x!=b:; emit x}(tgt)) <=> len({if x!=b:; emit x}(guarded))",
+    "len({if x!=b:; emit x}(tgt)) <=> len({if x!=b:; emit x}(input))",
+    "len({if x%2==0:; emit x}(tgt)) <=> len({if x%2==0:; emit x}(guarded))",
+    "len({if x%2==0:; emit x}(tgt)) <=> len({if x%2==0:; emit x}(trace_a))",
+    "len({if x%2==0:; emit x}(tgt)) <=> len({if x%2==0:; emit x}(trace_b))",
+    "len({if x<a:; emit x}(tgt)) <=> len({if x<a:; emit x}(emitted))",
+    "len({if x<a:; emit x}(tgt)) <=> len({if x<a:; emit x}(guarded))",
+    "len({if x>0:; emit x}(tgt)) <=> len({if x>0:; emit x}(emitted))",
+    "max({a=min(a,x); emit x-a}(tgt)) <=> max({a=min(a,x); emit x-a}(guarded))",
+    "max({a=min(a,x); emit x-a}(tgt)) <=> max({a=min(a,x); emit x-a}(input))",
+    "max({emit a+x; a-=x}(tgt)) - max({emit a+x; a-=x}(trace_a)) constant?",
+    "max({emit a+x; a-=x}(tgt)) <=> max({emit a+x; a-=x}(guarded))",
+    "max({emit a+x; a=min(a,x)}(tgt)) <=> max({emit a+x; a=min(a,x)}(guarded))",
+    "max({emit x-a; a=max(a,x)}(tgt)) <=> max({emit x-a; a=max(a,x)}(guarded))"
+   ]
+  }
+ },
+ "F1_overall": {
+  "per_setting": {
+   "list_L5": "pass",
+   "list_L7": "pass",
+   "loop": "inconclusive"
+  },
+  "verdict": "INCONCLUSIVE"
+ },
+ "F2_overall": "PASS"
+}

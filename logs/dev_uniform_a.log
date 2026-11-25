@@ -1,0 +1,8 @@
+regime=uniform n_train=20000 cfgs=1927
+  blind                  bits  19.61 | solved@[10, 30, 100, 300, 1000, 3000] = [6, 15, 23, 39, 55, 67] of 150 |   6.8s
+born chi=32 steps=2: 67 sweeps 35s params 136497 train 13.35 val 16.71 bits(padded)
+  born_tn chi=32         bits  16.62 | solved@[10, 30, 100, 300, 1000, 3000] = [17, 43, 45, 51, 85, 90] of 150 |   7.2s
+born-adam chi=32 lr=0.003: 150 iters 11s train 20.65 val 21.09 bits(padded)
+  born_adam chi=32       bits  19.56 | solved@[10, 30, 100, 300, 1000, 3000] = [10, 16, 27, 43, 55, 75] of 150 |   9.3s
+mlp (256, 256): 19 epochs 20s params 115481
+  neural_mlp (256, 256)  bits  11.12 | solved@[10, 30, 100, 300, 1000, 3000] = [41, 60, 79, 94, 110, 125] of 150 |   5.3s

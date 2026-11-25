@@ -1,0 +1,79 @@
+
+=== idiom: 900 test tasks, seeds [3, 4, 5] ===
+protocol/model                       @100  @1000  @3000 len5@1000  median   bits  fit_s  G vs neural (95% CI)
+prefix/born_chain_study1            70.8%  86.2%  91.3%     68.2%      15    nan     42  0.828 (0.792-0.862)
+prefix/neural_mlp                   85.8%  95.4%  97.3%     88.8%       5   5.44     37  
+prefix/boosted_trees                87.0%  95.9%  97.9%     89.7%       5   5.14     41  1.008 (0.990-1.027)
+prefix/tensor_train                 82.6%  93.6%  96.4%     83.1%       6   6.09     71  0.965 (0.945-0.983)
+exec_hand/blind                     19.2%  41.9%  60.9%     16.9%    2209  15.86      0  
+exec_hand/naive_bayes               83.8%  96.2%  97.7%     89.7%       6   7.91      0  0.964 (0.945-0.984)
+exec_hand/assoc_memory              91.6%  98.0%  98.8%     95.0%       4   5.05      1  0.996 (0.982-1.010)
+exec_hand/hypervector               75.8%  90.9%  95.9%     76.4%       8   9.79      0  0.870 (0.840-0.900)
+exec_hand/loglinear_pairs           92.7%  98.3%  99.3%     95.0%       4   4.78     42  1.002 (0.992-1.012)
+exec_hand/boosted_trees             93.9%  98.4%  99.6%     95.0%       4   4.62     28  1.004 (0.994-1.015)
+exec_hand/tensor_train              92.4%  98.0%  99.0%     94.2%       4   4.99     43  0.996 (0.985-1.008)
+exec_hand/neural_mlp                92.8%  98.2%  99.2%     95.0%       4   4.80     42  
+exec_both/naive_bayes               78.0%  92.8%  95.9%     81.0%       5  13.20      1  0.891 (0.863-0.916)
+exec_both/boosted_trees             95.8%  99.0%  99.7%     96.7%       3   4.01     40  1.000 (0.994-1.006)
+exec_both/neural_mlp                94.7%  99.0%  99.3%     96.7%       4   4.33     25  
+exec_hand/tensor_train_born [seed 3 only, n=300]         96.0%                            6.00     60  0.966
+exec_hand/tree_tensor_net [seed 3 only, n=300]         98.0%                            5.23    110  1.000
+  paired difference grammar features, boosted trees: +0.6 pts (95% CI +0.1 to +1.1)
+  paired difference best non-neural vs prefix neural: +3.6 pts (95% CI +2.3 to +4.9)
+  paired difference boosted trees vs neural, same rich features: +0.0 pts (95% CI -0.3 to +0.3)
+  paired difference tensor train vs neural, exec/hand: -0.2 pts (95% CI -0.9 to +0.3)
+  paired difference tensor train vs neural, prefix: -1.9 pts (95% CI -3.0 to -0.9)
+  paired difference execution-guided vs prefix, neural: +2.8 pts (95% CI +1.7 to +4.0)
+
+=== uniform: 900 test tasks, seeds [3, 4, 5] ===
+protocol/model                       @100  @1000  @3000 len5@1000  median   bits  fit_s  G vs neural (95% CI)
+prefix/born_chain_study1            33.0%  57.1%  64.0%     11.9%     594    nan     22  0.461 (0.413-0.510)
+prefix/neural_mlp                   57.9%  82.2%  90.4%     46.4%      58   9.86     22  
+prefix/boosted_trees                56.3%  81.3%  89.0%     45.9%      58   9.90     24  0.981 (0.949-1.013)
+prefix/tensor_train                 55.8%  79.6%  88.4%     41.8%      65  10.21    131  0.943 (0.908-0.976)
+exec_hand/blind                     11.7%  35.7%  47.6%      3.1%    3000  15.22      0  
+exec_hand/naive_bayes               66.4%  87.1%  93.2%     62.9%      27  10.21      0  0.922 (0.892-0.951)
+exec_hand/assoc_memory              67.6%  89.0%  95.2%     61.3%      31   8.89      3  0.956 (0.933-0.977)
+exec_hand/hypervector               59.9%  82.3%  90.3%     50.0%      46  10.43      0  0.837 (0.803-0.869)
+exec_hand/loglinear_pairs           75.7%  92.3%  97.1%     74.2%      18   8.31     39  1.016 (0.998-1.036)
+exec_hand/boosted_trees             76.0%  92.2%  97.0%     73.2%      18   8.14     20  1.014 (0.996-1.033)
+exec_hand/tensor_train              73.8%  91.7%  96.4%     71.6%      21   8.35     93  1.004 (0.987-1.022)
+exec_hand/neural_mlp                74.7%  91.4%  97.0%     71.1%      19   8.26     22  
+exec_both/naive_bayes               63.7%  86.0%  92.1%     62.4%      22  14.35      1  0.842 (0.810-0.875)
+exec_both/boosted_trees             83.8%  96.2%  98.9%     84.5%       8   7.07     28  1.013 (0.995-1.032)
+exec_both/neural_mlp                81.2%  95.4%  97.9%     84.0%      10   7.43     23  
+exec_hand/tensor_train_born [seed 3 only, n=300]         90.0%                            9.08    149  0.933
+exec_hand/tree_tensor_net [seed 3 only, n=300]         93.3%                            7.97    242  0.994
+  paired difference grammar features, boosted trees: +4.0 pts (95% CI +2.6 to +5.6)
+  paired difference best non-neural vs prefix neural: +14.0 pts (95% CI +11.8 to +16.4)
+  paired difference boosted trees vs neural, same rich features: +0.8 pts (95% CI -0.2 to +1.9)
+  paired difference tensor train vs neural, exec/hand: +0.2 pts (95% CI -0.8 to +1.2)
+  paired difference tensor train vs neural, prefix: -2.7 pts (95% CI -4.2 to -1.1)
+  paired difference execution-guided vs prefix, neural: +9.2 pts (95% CI +7.2 to +11.3)
+
+=== pre-registered hypotheses ===
+  PASS  H1 tensor train, prefix protocol, G>=0.90  G idiom 0.965, uniform 0.943
+  PASS  H2 tensor train, execution-guided, G>=0.90  G idiom 0.996, uniform 1.004
+  PASS  H3a boosted trees, execution-guided, G>=0.90  G idiom 1.004, uniform 1.014
+  PASS  H3b log-linear with conjunctions, execution-guided, G>=0.90  G idiom 1.002, uniform 1.016
+  PASS  H4a grammar features raise boosted trees (uniform), CI above 0  
+  PASS  H4b boosted trees vs neural with the same rich features, G>=0.90  G idiom 1.000, uniform 1.013
+  PASS  H5 best non-neural beats prefix-protocol neural in both regimes, CI above 0  
+
+=== self-improvement loop v2, idiom: mean solved of 1000 after each round/pass (pools [0, 1, 2]) ===
+  blind, same total budget [371, 439, 470, 488, 511, 527]
+  aode_online              [800, 887, 894, 894, 894, 894]  final per pool [905, 893, 885]  (16s per run)
+  gbt_both                 [371, 810, 913, 940, 948, 953]  final per pool [950, 955, 953]  (44s per run)
+  library                  [371, 412, 414, 414, 414, 414]  final per pool [430, 398, 414]  (18s per run)
+  mlp_both                 [371, 820, 913, 932, 942, 947]  final per pool [947, 947, 946]  (27s per run)
+  mlp_online               [782, 888, 909, 918, 921, 923]  final per pool [925, 920, 924]  (38s per run)
+  H6 gain ratio (boosted trees loop vs neural loop, same features): 1.014 -> PASS
+
+=== self-improvement loop v2, uniform: mean solved of 1000 after each round/pass (pools [0, 1, 2]) ===
+  blind, same total budget [275, 343, 364, 384, 399, 420]
+  aode_online              [636, 759, 770, 775, 775, 775]  final per pool [750, 783, 792]  (31s per run)
+  gbt_both                 [275, 720, 838, 865, 875, 882]  final per pool [876, 904, 867]  (71s per run)
+  library                  [275, 284, 284, 284, 284, 284]  final per pool [271, 301, 280]  (18s per run)
+  mlp_both                 [275, 725, 828, 852, 860, 868]  final per pool [855, 896, 853]  (41s per run)
+  mlp_online               [613, 775, 801, 815, 822, 824]  final per pool [824, 816, 832]  (45s per run)
+  H6 gain ratio (boosted trees loop vs neural loop, same features): 1.032 -> PASS

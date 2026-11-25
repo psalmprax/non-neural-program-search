@@ -1,0 +1,3 @@
+{"regime": "idiom", "proto": "exec2", "model": "naive_bayes", "variant": "plain", "prof": [85.3, 97.3, 99.3], "by_len345": [100.0, 94.6, 94.6], "train_s": 0.3, "search_s": 0.8, "n_train": 20000}
+{"regime": "idiom", "proto": "exec2", "model": "boosted_trees", "variant": "plain", "prof": [91.3, 99.3, 100.0], "by_len345": [100.0, 97.3, 100.0], "train_s": 25.7, "search_s": 1.7, "n_train": 20000}
+{"regime": "idiom", "proto": "exec2", "model": "loglinear_pairs", "variant": "plain", "prof": [92.0, 99.3, 100.0], "by_len345": [100.0, 97.3, 100.0], "train_s": 47.8, "search_s": 0.6, "n_train": 20000}

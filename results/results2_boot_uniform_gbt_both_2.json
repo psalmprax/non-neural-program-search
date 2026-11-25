@@ -1,0 +1,1 @@
+{"regime": "uniform", "seed": 2, "kind": "gbt_both", "curve": [269, 714, 821, 847, 858, 867], "blind_same_budget_curve": [269, 340, 360, 385, 401, 427], "n_pool": 1000, "macros": [], "total_s": 76.13914895057678}

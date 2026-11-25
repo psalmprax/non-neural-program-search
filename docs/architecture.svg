@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="630" viewBox="0 0 680 630" role="img">
+<title>The system drawn as a layered network</title>
+<desc>Five layers from left to right: the state and target lists, the language's own operations plus mined library operations, read-outs that measure and compare, an ensemble of decision trees, and the next step chosen from 24 moves. Thin grey lines are candidate wiring, coral lines are the wiring kept. An interpreter runs the chosen step and returns a new state. Below, a three-stage loop: search, keep solutions, relearn the coral parts.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect x="0" y="0" width="680" height="630" rx="12" fill="#FFFFFF"/>
+<text x="92" y="34" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2C2C2A" text-anchor="middle" dy="0.35em">What it sees</text>
+<text x="92" y="52" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#5F5E5A" text-anchor="middle" dy="0.35em">state and target</text>
+<text x="220" y="34" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2C2C2A" text-anchor="middle" dy="0.35em">Own operations</text>
+<text x="220" y="52" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#5F5E5A" text-anchor="middle" dy="0.35em">24 + mined library</text>
+<text x="346" y="34" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2C2C2A" text-anchor="middle" dy="0.35em">Read-outs</text>
+<text x="346" y="52" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#5F5E5A" text-anchor="middle" dy="0.35em">measure, compare</text>
+<text x="472" y="34" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2C2C2A" text-anchor="middle" dy="0.35em">Tree ensemble</text>
+<text x="472" y="52" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#5F5E5A" text-anchor="middle" dy="0.35em">votes, not weights</text>
+<text x="596" y="34" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2C2C2A" text-anchor="middle" dy="0.35em">Next step</text>
+<text x="596" y="52" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#5F5E5A" text-anchor="middle" dy="0.35em">one of 24</text>
+<path d="M130 130L203 100M130 130L203 148M130 130L203 196M130 130L203 244M130 130L203 292M130 130L203 340M130 310L203 100M130 310L203 148M130 310L203 196M130 310L203 244M130 310L203 292M130 310L203 340" fill="none" stroke="#888780" stroke-width="0.5" stroke-linecap="round" opacity="0.5"/>
+<path d="M237 100L329 100M237 100L329 148M237 100L329 196M237 100L329 244M237 100L329 292M237 100L329 340M237 148L329 100M237 148L329 148M237 148L329 196M237 148L329 244M237 148L329 292M237 148L329 340M237 196L329 100M237 196L329 148M237 196L329 196M237 196L329 244M237 196L329 292M237 196L329 340M237 244L329 100M237 244L329 148M237 244L329 196M237 244L329 244M237 244L329 292M237 244L329 340M237 292L329 100M237 292L329 148M237 292L329 196M237 292L329 244M237 292L329 292M237 292L329 340M237 340L329 100M237 340L329 148M237 340L329 196M237 340L329 244M237 340L329 292M237 340L329 340" fill="none" stroke="#888780" stroke-width="0.5" stroke-linecap="round" opacity="0.45"/>
+<path d="M237 100L329 100M237 100L329 340M237 148L329 292M237 196L329 292M237 196L329 244M237 244L329 148M237 292L329 196M237 340L329 100M237 340L329 340" fill="none" stroke="#D85A30" stroke-width="1.4" stroke-linecap="round" opacity="1.0"/>
+<path d="M363 100L453 110M363 292L453 110M363 148L453 165M363 244L453 165M363 340L453 165M363 100L453 220M363 196L453 220M363 292L453 220M363 244L453 275M363 340L453 275M363 148L453 330M363 292L453 330M363 340L453 330" fill="none" stroke="#D85A30" stroke-width="0.7" stroke-linecap="round" opacity="0.8"/>
+<path d="M491 110L579 100M491 110L579 160M491 110L579 220M491 110L579 280M491 110L579 340M491 165L579 100M491 165L579 160M491 165L579 220M491 165L579 280M491 165L579 340M491 220L579 100M491 220L579 160M491 220L579 220M491 220L579 280M491 220L579 340M491 275L579 100M491 275L579 160M491 275L579 220M491 275L579 280M491 275L579 340M491 330L579 100M491 330L579 160M491 330L579 220M491 330L579 280M491 330L579 340" fill="none" stroke="#888780" stroke-width="0.5" stroke-linecap="round" opacity="0.45"/>
+<path d="M491 110L579 160M491 165L579 160M491 220L579 160M491 275L579 160M491 330L579 160" fill="none" stroke="#D85A30" stroke-width="1.4" stroke-linecap="round" opacity="1.0"/>
+<rect x="54" y="112" width="76" height="36" rx="6" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
+<text x="92" y="130" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#444441" text-anchor="middle" dy="0.35em">Target</text>
+<rect x="54" y="292" width="76" height="36" rx="6" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
+<text x="92" y="310" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#444441" text-anchor="middle" dy="0.35em">State</text>
+<g opacity="1.0"><circle cx="220" cy="100" r="17" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="220" y="100" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#3C3489" text-anchor="middle" dy="0.35em">id</text>
+</g>
+<g opacity="1.0"><circle cx="220" cy="148" r="17" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="220" y="148" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#3C3489" text-anchor="middle" dy="0.35em">rev</text>
+</g>
+<g opacity="1.0"><circle cx="220" cy="196" r="17" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="220" y="196" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#3C3489" text-anchor="middle" dy="0.35em">sort</text>
+</g>
+<g opacity="1.0"><circle cx="220" cy="244" r="17" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="220" y="244" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#3C3489" text-anchor="middle" dy="0.35em">…</text>
+</g>
+<g opacity="1.0"><circle cx="220" cy="292" r="17" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<text x="220" y="292" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#712B13" text-anchor="middle" dy="0.35em">lib</text>
+</g>
+<g opacity="1.0"><circle cx="220" cy="340" r="17" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<text x="220" y="340" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#712B13" text-anchor="middle" dy="0.35em">lib</text>
+</g>
+<g opacity="1.0"><circle cx="346" cy="100" r="17" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
+<text x="346" y="100" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#444441" text-anchor="middle" dy="0.35em">len</text>
+</g>
+<g opacity="1.0"><circle cx="346" cy="148" r="17" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
+<text x="346" y="148" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#444441" text-anchor="middle" dy="0.35em">sum</text>
+</g>
+<g opacity="1.0"><circle cx="346" cy="196" r="17" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
+<text x="346" y="196" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#444441" text-anchor="middle" dy="0.35em">min</text>
+</g>
+<g opacity="1.0"><circle cx="346" cy="244" r="17" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
+<text x="346" y="244" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#444441" text-anchor="middle" dy="0.35em">max</text>
+</g>
+<g opacity="1.0"><circle cx="346" cy="292" r="17" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
+<text x="346" y="292" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#444441" text-anchor="middle" dy="0.35em">=</text>
+</g>
+<g opacity="1.0"><circle cx="346" cy="340" r="17" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
+<text x="346" y="340" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#444441" text-anchor="middle" dy="0.35em">⊆</text>
+</g>
+<path d="M469.7 102.9L462.3 115.1M474.3 102.9L481.7 115.1" fill="none" stroke="#D85A30" stroke-width="0.8" stroke-linecap="round" opacity="1.0"/>
+<circle cx="472" cy="99" r="4.5" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<circle cx="460" cy="119" r="4.5" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<circle cx="484" cy="119" r="4.5" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<path d="M469.7 157.9L462.3 170.1M474.3 157.9L481.7 170.1" fill="none" stroke="#D85A30" stroke-width="0.8" stroke-linecap="round" opacity="1.0"/>
+<circle cx="472" cy="154" r="4.5" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<circle cx="460" cy="174" r="4.5" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<circle cx="484" cy="174" r="4.5" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<path d="M469.7 212.9L462.3 225.1M474.3 212.9L481.7 225.1" fill="none" stroke="#D85A30" stroke-width="0.8" stroke-linecap="round" opacity="1.0"/>
+<circle cx="472" cy="209" r="4.5" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<circle cx="460" cy="229" r="4.5" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<circle cx="484" cy="229" r="4.5" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<path d="M469.7 267.9L462.3 280.1M474.3 267.9L481.7 280.1" fill="none" stroke="#D85A30" stroke-width="0.8" stroke-linecap="round" opacity="1.0"/>
+<circle cx="472" cy="264" r="4.5" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<circle cx="460" cy="284" r="4.5" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<circle cx="484" cy="284" r="4.5" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<path d="M469.7 322.9L462.3 335.1M474.3 322.9L481.7 335.1" fill="none" stroke="#D85A30" stroke-width="0.8" stroke-linecap="round" opacity="1.0"/>
+<circle cx="472" cy="319" r="4.5" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<circle cx="460" cy="339" r="4.5" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<circle cx="484" cy="339" r="4.5" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<g opacity="0.5"><circle cx="596" cy="100" r="17" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="596" y="100" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#3C3489" text-anchor="middle" dy="0.35em">rev</text>
+</g>
+<g opacity="1.0"><circle cx="596" cy="160" r="17" fill="#EEEDFE" stroke="#534AB7" stroke-width="2"/>
+<text x="596" y="160" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#3C3489" text-anchor="middle" dy="0.35em">sort</text>
+</g>
+<g opacity="0.5"><circle cx="596" cy="220" r="17" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="596" y="220" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#3C3489" text-anchor="middle" dy="0.35em">+1</text>
+</g>
+<g opacity="0.5"><circle cx="596" cy="280" r="17" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="596" y="280" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#3C3489" text-anchor="middle" dy="0.35em">neg</text>
+</g>
+<g opacity="0.5"><circle cx="596" cy="340" r="17" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="596" y="340" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#3C3489" text-anchor="middle" dy="0.35em">…</text>
+</g>
+<path d="M596 366L596 412L445 412" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M245 412L92 412L92 338" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="245" y="384" width="190" height="56" rx="8" fill="#FFFFFF" stroke="#B4B2A9" stroke-width="0.8"/>
+<text x="340.0" y="403" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2C2C2A" text-anchor="middle" dy="0.35em">Interpreter</text>
+<text x="340.0" y="421" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#5F5E5A" text-anchor="middle" dy="0.35em">runs the step, new state</text>
+<rect x="80" y="466" width="12" height="12" rx="2" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.8"/>
+<text x="98" y="472" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#5F5E5A" text-anchor="start" dy="0.35em">Given</text>
+<rect x="155" y="466" width="12" height="12" rx="2" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+<text x="173" y="472" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#5F5E5A" text-anchor="start" dy="0.35em">The language's own operations</text>
+<rect x="386" y="466" width="12" height="12" rx="2" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<text x="404" y="472" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#5F5E5A" text-anchor="start" dy="0.35em">Learned from its own solutions</text>
+<rect x="40" y="520" width="160" height="56" rx="8" fill="#FFFFFF" stroke="#B4B2A9" stroke-width="0.8"/>
+<text x="120.0" y="539" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2C2C2A" text-anchor="middle" dy="0.35em">Search</text>
+<text x="120.0" y="557" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#5F5E5A" text-anchor="middle" dy="0.35em">300 tries per task</text>
+<rect x="260" y="520" width="160" height="56" rx="8" fill="#FFFFFF" stroke="#B4B2A9" stroke-width="0.8"/>
+<text x="340.0" y="539" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#2C2C2A" text-anchor="middle" dy="0.35em">Keep solutions</text>
+<text x="340.0" y="557" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#5F5E5A" text-anchor="middle" dy="0.35em">no answers shown</text>
+<rect x="480" y="520" width="160" height="56" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="0.8"/>
+<text x="560.0" y="539" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#712B13" text-anchor="middle" dy="0.35em">Relearn</text>
+<text x="560.0" y="557" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#993C1D" text-anchor="middle" dy="0.35em">the coral parts</text>
+<path d="M204 548L250 548" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M424 548L470 548" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M560 576L560 606L120 606L120 586" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)"/>
+</svg>

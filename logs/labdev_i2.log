@@ -1,0 +1,7 @@
+# idiom exec: 67040 rows, 14239 distinct, 17 inputs
+{"regime": "idiom", "proto": "exec", "model": "loglinear_pairs", "bits": 4.28, "prof": [90.7, 99.3, 100.0], "train_s": 40.3, "search_s": 0.4, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "boosted_trees", "bits": 4.09, "prof": [91.3, 98.7, 100.0], "train_s": 28.0, "search_s": 1.4, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "hypervector", "bits": 9.63, "prof": [77.3, 92.7, 96.7], "train_s": 0.2, "search_s": 1.4, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "tt:32", "bits": 4.31, "prof": [91.3, 98.0, 100.0], "train_s": 174.8, "search_s": 0.6, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "tt:32:born", "bits": 4.76, "prof": [88.0, 98.7, 99.3], "train_s": 194.6, "search_s": 0.4, "n_train": 20000}
+{"regime": "idiom", "proto": "exec", "model": "assoc_memory", "bits": 4.7, "prof": [89.3, 96.7, 98.7], "train_s": 1.2, "search_s": 2.6, "n_train": 20000}

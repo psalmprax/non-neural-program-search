@@ -1,0 +1,1 @@
+{"regime": "idiom", "seed": 2, "kind": "mlp_online", "curve": [780, 880, 913, 919, 921, 924], "blind_same_budget_curve": [362, 431, 466, 478, 506, 523], "n_pool": 1000, "macros": [], "total_s": 40.07656979560852}

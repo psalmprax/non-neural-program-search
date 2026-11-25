@@ -1,0 +1,1 @@
+{"regime": "uniform", "seed": 1, "kind": "library", "curve": [295, 301, 301, 301, 301, 301], "blind_same_budget_curve": [295, 367, 387, 404, 422, 440], "n_pool": 1000, "macros": [10, 11, 11, 11, 11], "total_s": 17.161185026168823}

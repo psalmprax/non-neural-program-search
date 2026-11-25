@@ -1,0 +1,4 @@
+# idiom L5 pool 100: round 0 (blind, 300 candidates) solved 355 in 3s
+idiom L5 pool100 P160  [355, 815, 951, 963, 968, 969] | 123s | extra transforms [0, 0, 0, 0, 0], behave like a hidden idiom [0, 0, 0, 0, 0], features using them [0, 0, 0, 0, 0] of [160, 160, 160, 160, 160]
+idiom L5 pool100 L+    [355, 850, 956, 967, 970, 971] | 190s | extra transforms [14, 24, 23, 23, 23], behave like a hidden idiom [6, 7, 6, 6, 6], features using them [40, 40, 40, 40, 40] of [160, 160, 160, 160, 160]
+idiom L5 pool100 O+    [355, 858, 950, 960, 973, 977] | 183s | extra transforms [22, 22, 22, 22, 22], behave like a hidden idiom [22, 22, 22, 22, 22], features using them [40, 40, 40, 40, 40] of [160, 160, 160, 160, 160]

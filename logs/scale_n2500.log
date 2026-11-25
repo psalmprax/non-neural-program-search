@@ -1,0 +1,6 @@
+{"regime": "uniform", "exp": "base:nb:hand", "n_train": 2500, "maxlen": 5, "budget": 1000, "long": null, "solved100": 67.3, "solved1000": 83.0, "len5": 59.5, "median": 29.5, "search_s": 2.4}
+{"regime": "uniform", "exp": "base:aode:hand", "n_train": 2500, "maxlen": 5, "budget": 1000, "long": null, "solved100": 68.3, "solved1000": 86.7, "len5": 64.6, "median": 26.0, "search_s": 4.2}
+{"regime": "uniform", "exp": "base:gbt:hand", "n_train": 2500, "maxlen": 5, "budget": 1000, "long": null, "solved100": 66.3, "solved1000": 87.3, "len5": 64.6, "median": 24.0, "search_s": 5.0}
+{"regime": "uniform", "exp": "base:mlp:hand", "n_train": 2500, "maxlen": 5, "budget": 1000, "long": null, "solved100": 66.0, "solved1000": 88.0, "len5": 64.6, "median": 24.0, "search_s": 2.9}
+#   tt26 params 46722 fit_s 5 loss history (sweep, train, val): [(-1, np.float64(1.753), np.float64(1.876)), (0, np.float64(1.495), np.float64(1.955)), (1, np.float64(1.329), np.float64(2.106))]
+{"regime": "uniform", "exp": "base:tt26:hand", "n_train": 2500, "maxlen": 5, "budget": 1000, "long": null, "solved100": 65.0, "solved1000": 86.0, "len5": 59.5, "median": 27.0, "search_s": 2.8}

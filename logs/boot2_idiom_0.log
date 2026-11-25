@@ -1,0 +1,5 @@
+idiom pool0 gbt_both  solved per round [383, 836, 918, 936, 947, 950] | blind same budget [383, 449, 481, 503, 526, 540] | 40s
+idiom pool0 mlp_both  solved per round [383, 835, 919, 934, 941, 947] | blind same budget [383, 449, 481, 503, 526, 540] | 25s
+idiom pool0 aode_online        solved per pass [788, 900, 905, 905, 905, 905] | blind same budget [383, 449, 481, 503, 526, 540] | 14s
+idiom pool0 mlp_online         solved per pass [796, 902, 917, 923, 925, 925] | blind same budget [383, 449, 481, 503, 526, 540] | 32s
+idiom pool0 library   solved per round [383, 427, 430, 430, 430, 430] | blind same budget [383, 449, 481, 503, 526, 540] | 17s | macros per round [15, 22, 22, 22, 22]

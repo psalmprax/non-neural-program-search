@@ -1,0 +1,5 @@
+# idiom L5 pool 3: round 0 (blind, 300 candidates) solved 381 in 3s
+idiom L5 pool3 blind [381, 436, 464, 482, 503, 518] | 12s
+idiom L5 pool3 hand  [381, 803, 921, 947, 953, 955] | 44s
+idiom L5 pool3 P160  [381, 796, 946, 961, 966, 968] | 127s | extra transforms [0, 0, 0, 0, 0], behave like a hidden idiom [0, 0, 0, 0, 0], features using them [0, 0, 0, 0, 0] of [160, 160, 160, 160, 160]
+idiom L5 pool3 L+    [381, 871, 952, 964, 967, 970] | 171s | extra transforms [16, 24, 24, 24, 24], behave like a hidden idiom [8, 6, 4, 4, 4], features using them [40, 40, 40, 40, 40] of [160, 160, 160, 160, 160]

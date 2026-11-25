@@ -1,0 +1,6 @@
+uniform born_tn round 0 (blind): 269 | blind with same total budget: [269, 339, 358, 381, 396, 409]
+uniform born_tn round 1: +56 -> 325 solved (train 1s)
+uniform born_tn round 2: +26 -> 351 solved (train 1s)
+uniform born_tn round 3: +21 -> 372 solved (train 1s)
+uniform born_tn round 4: +12 -> 384 solved (train 1s)
+uniform born_tn round 5: +8 -> 392 solved (train 1s)

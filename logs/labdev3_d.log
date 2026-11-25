@@ -1,0 +1,4 @@
+#  relabel round 1: 10492 programs replaced, mean length 3.12 (references 3.40), 118s
+{"regime": "uniform", "exp": "relabel:gbt:hand:2@1", "solved100": 75.0, "solved1000": 92.0, "len5": 75.9, "median": 11.0, "search_s": 3.9}
+#  relabel round 2: 2818 programs replaced, mean length 3.15 (references 3.40), 83s
+{"regime": "uniform", "exp": "relabel:gbt:hand:2@2", "solved100": 74.7, "solved1000": 92.0, "len5": 77.2, "median": 12.0, "search_s": 3.7}

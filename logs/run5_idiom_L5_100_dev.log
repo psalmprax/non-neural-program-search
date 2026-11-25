@@ -1,0 +1,7 @@
+# idiom L5 pool 100: round 0 (blind, 300 candidates) solved 355 in 3s
+idiom L5 pool100 blind [355, 425, 455, 473, 497, 522] | 13s
+idiom L5 pool100 hand  [355, 802, 914, 931, 938, 941] | 46s
+idiom L5 pool100 P     [355, 832, 944, 962, 971, 974] | 103s | extra transforms per round [0, 0, 0, 0, 0], true idioms among them [0, 0, 0, 0, 0], features using them [0, 0, 0, 0, 0]
+idiom L5 pool100 L     [355, 832, 943, 956, 963, 964] | 127s | extra transforms per round [14, 24, 24, 24, 24], true idioms among them [3, 3, 3, 3, 3], features using them [31, 31, 40, 41, 40]
+idiom L5 pool100 R     [355, 827, 950, 964, 973, 976] | 130s | extra transforms per round [14, 24, 23, 23, 23], true idioms among them [1, 0, 0, 0, 0], features using them [22, 42, 27, 36, 30]
+idiom L5 pool100 O     [355, 807, 932, 961, 967, 969] | 130s | extra transforms per round [22, 22, 22, 22, 22], true idioms among them [22, 22, 22, 22, 22], features using them [41, 31, 29, 31, 36]

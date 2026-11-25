@@ -1,0 +1,7 @@
+idiom 1 born_tn {'train_s': 50.18986201286316, 'params': 136497, 'sweeps': 86, 'train_bits_padded': np.float64(8.500601487773078), 'val_bits_padded': np.float64(9.462275191879757)}
+idiom 1 nonneg_chain {'train_s': 66.86809968948364, 'params': 136497, 'iters': 890, 'train_bits_padded': np.float64(10.502361436869462), 'val_bits_padded': np.float64(10.879456757404094)}
+idiom 1 neural_mlp {'train_s': 33.88966727256775, 'params': 115481, 'epochs': 20}
+idiom 1 blind         bits  19.67 | solved@100/1000/3000 = 57/137/183 of 300 | 18s
+idiom 1 born_tn       bits   9.21 | solved@100/1000/3000 = 219/270/282 of 300 | 5s
+idiom 1 nonneg_chain  bits  10.63 | solved@100/1000/3000 = 188/255/272 of 300 | 7s
+idiom 1 neural_mlp    bits   6.08 | solved@100/1000/3000 = 264/293/297 of 300 | 2s

@@ -1,0 +1,7 @@
+# idiom L7 pool 100: round 0 (blind, 300 candidates) solved 226 in 4s
+idiom L7 pool100 blind [226, 278, 305, 321, 337, 358] | 16s
+idiom L7 pool100 hand  [226, 643, 760, 799, 816, 830] | 109s
+idiom L7 pool100 P     [226, 660, 819, 875, 890, 900] | 201s | extra transforms per round [0, 0, 0, 0, 0], true idioms among them [0, 0, 0, 0, 0], features using them [0, 0, 0, 0, 0]
+idiom L7 pool100 L     [226, 665, 790, 835, 858, 872] | 235s | extra transforms per round [13, 24, 24, 23, 23], true idioms among them [4, 1, 1, 1, 2], features using them [17, 37, 37, 34, 40]
+idiom L7 pool100 R     [226, 670, 781, 834, 863, 883] | 229s | extra transforms per round [13, 24, 24, 24, 24], true idioms among them [1, 0, 1, 0, 0], features using them [22, 36, 31, 29, 25]
+idiom L7 pool100 O     [226, 652, 788, 837, 860, 870] | 219s | extra transforms per round [22, 22, 22, 22, 22], true idioms among them [22, 22, 22, 22, 22], features using them [36, 32, 30, 31, 27]

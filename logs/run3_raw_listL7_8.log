@@ -1,0 +1,2 @@
+# list seed 8: raw rows (83994, 92) in 3s
+raw list seed 8 raw/deepsets         solved@100 0.623 @1000 0.843 | fit 146s search 47s epochs 10 params 363096

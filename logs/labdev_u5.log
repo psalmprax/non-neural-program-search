@@ -1,0 +1,2 @@
+{"regime": "uniform", "proto": "exec2", "model": "naive_bayes", "variant": "plain", "prof": [69.3, 82.7, 91.3], "by_len345": [97.6, 79.5, 54.1], "train_s": 0.4, "search_s": 3.0, "n_train": 20000}
+{"regime": "uniform", "proto": "exec2", "model": "boosted_trees", "variant": "plain", "prof": [75.3, 90.7, 95.3], "by_len345": [100.0, 97.4, 64.9], "train_s": 21.9, "search_s": 8.5, "n_train": 20000}

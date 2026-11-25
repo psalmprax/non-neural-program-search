@@ -1,0 +1,3 @@
+#   tt32 params 98208 fit_s 199 loss history (sweep, train, val): [(-1, np.float64(1.688), np.float64(1.698)), (0, np.float64(1.574), np.float64(1.619)), (1, np.float64(1.527), np.float64(1.593)), (2, np.float64(1.501), np.float64(1.586)), (3, np.float64(1.482), np.float64(1.577)), (4, np.float64(1.467), np.float64(1.575)), (5, np.float64(1.453), np.float64(1.571))]
+{"regime": "uniform", "exp": "base:tt32:sel", "n_train": 20000, "maxlen": 5, "budget": 1000, "long": null, "solved100": 77.3, "solved1000": 93.7, "len5": 81.0, "median": 10.5, "search_s": 18.4}
+{"regime": "uniform", "exp": "base:gbt:sel", "n_train": 20000, "maxlen": 5, "budget": 1000, "long": null, "solved100": 76.7, "solved1000": 95.0, "len5": 84.8, "median": 12.0, "search_s": 22.1}

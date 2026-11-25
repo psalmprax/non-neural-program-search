@@ -1,0 +1,5 @@
+# idiom L5 pool 4: round 0 (blind, 300 candidates) solved 365 in 3s
+idiom L5 pool4 blind [365, 429, 462, 472, 504, 518] | 12s
+idiom L5 pool4 hand  [365, 778, 896, 924, 931, 937] | 52s
+idiom L5 pool4 P160  [365, 774, 915, 950, 958, 962] | 147s | extra transforms [0, 0, 0, 0, 0], behave like a hidden idiom [0, 0, 0, 0, 0], features using them [0, 0, 0, 0, 0] of [160, 160, 160, 160, 160]
+idiom L5 pool4 L+    [365, 716, 922, 943, 952, 957] | 274s | extra transforms [18, 24, 24, 23, 23], behave like a hidden idiom [6, 8, 6, 6, 6], features using them [40, 40, 40, 40, 40] of [160, 160, 160, 160, 160]
