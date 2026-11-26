@@ -1,0 +1,2 @@
+# K=200 seed 100 cold-start: 20000 training tasks -> 50594 rows in 10s; descriptions (200, 154); held out 40
+K=200 seed 100 cold tt       @100 0.510 @1000 0.763 (len 3-4: 0.610) | fit 258s, search 40s (397 us/cand)

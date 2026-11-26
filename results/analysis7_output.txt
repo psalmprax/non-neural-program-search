@@ -1,0 +1,35 @@
+
+=== idiom regime, programs up to 7 steps: 5 fresh pools of 1,000 tasks ===
+   solved after round 0..5 (mean over pools), primitive executions per pool, seconds per pool
+   blind, primitives                         231.2  276.8  302.4  315.4  332.0  346.8   final [348, 346, 341, 346, 353]    1.29M executions   310s
+   blind, primitives + library               231.2  265.4  269.4  269.6  269.6  269.6   final [268, 292, 254, 261, 273]    1.85M executions   395s
+   per-action trees, primitives              231.2  623.0  771.0  824.2  840.8  849.4   final [852, 847, 874, 838, 836]    0.63M executions   338s
+   per-action trees, primitives + library    231.2  649.0  801.0  846.6  864.4  872.6   final [880, 852, 875, 871, 885]    0.70M executions   328s
+   tensor train, primitives                  231.2  578.4  715.8  784.2  812.6  825.6   final [837, 830, 822, 816, 823]    0.68M executions   337s
+   tensor train, primitives + library        231.2  601.2  772.8  822.4  844.8  857.6   final [859, 859, 858, 851, 861]    0.77M executions   269s
+   H7a library as actions, tensor train [mean over rounds 1-5]: per pool [27.8, 20.4, 21.2, 63.0, 49.8], mean +36.4, ahead in 5 of 5
+       same, end of loop: per pool [22.0, 29.0, 36.0, 35.0, 38.0], mean +32.0, ahead in 5 of 5
+   -> H7a: PASS
+   H7b tensor train - per-action trees, both with library [mean over rounds]: per pool [-28.8, -17.0, -40.8, -26.2, -22.0], mean -27.0, ahead in 0 of 5
+       same, end of loop: per pool [-21.0, 7.0, -17.0, -20.0, -24.0], mean -15.0, ahead in 1 of 5
+   -> H7b: FAIL
+       library as actions, per-action trees [mean over rounds]: per pool [34.0, 11.8, 3.6, 34.0, 41.8], mean +25.0, ahead in 5 of 5
+       same, end of loop: per pool [28.0, 5.0, 1.0, 33.0, 49.0], mean +23.2, ahead in 5 of 5
+       tensor train - trees, primitives only [mean over rounds]: per pool [-22.6, -25.6, -58.4, -55.2, -30.0], mean -38.4, ahead in 0 of 5
+       library as actions with blind search (study-2 replication), end of loop: per pool [-80.0, -54.0, -87.0, -85.0, -80.0], mean -77.2, ahead in 0 of 5
+   solved at the end by reference length: 1-3 steps (n=1387): P_tree 98.6%, L_tree 98.6%, P_tt 98.7%, L_tt 98.1%; 4-5 steps (n=2041): P_tree 89.8%, L_tree 91.5%, P_tt 85.9%, L_tt 89.4%; 6-7 steps (n=1572): P_tree 66.6%, L_tree 71.8%, P_tt 63.9%, L_tt 70.2%
+
+=== uniform regime, programs up to 5 steps: 5 fresh pools of 1,000 tasks ===
+   solved after round 0..5 (mean over pools), primitive executions per pool, seconds per pool
+   per-action trees, primitives              266.2  730.8  838.6  861.0  872.0  877.2   final [877, 883, 881, 883, 862]    0.55M executions   145s
+   per-action trees, primitives + library    266.2  715.6  825.0  850.8  861.6  867.8   final [870, 890, 863, 865, 851]    0.61M executions   179s
+   tensor train, primitives                  266.2  697.2  796.4  831.0  850.8  862.8   final [853, 849, 877, 869, 866]    0.59M executions   252s
+   tensor train, primitives + library        266.2  674.2  776.0  814.6  836.2  849.4   final [837, 852, 863, 872, 823]    0.69M executions   203s
+   H7a library as actions, tensor train [mean over rounds 1-5]: per pool [-17.6, -4.8, -0.8, -4.0, -60.6], mean -17.6, ahead in 0 of 5
+       same, end of loop: per pool [-16.0, 3.0, -14.0, 3.0, -43.0], mean -13.4, ahead in 2 of 5
+   H7b tensor train - per-action trees, both with library [mean over rounds]: per pool [-44.4, -48.0, 0.2, -16.6, -61.6], mean -34.1, ahead in 1 of 5
+       same, end of loop: per pool [-33.0, -38.0, 0.0, 7.0, -28.0], mean -18.4, ahead in 1 of 5
+       library as actions, per-action trees [mean over rounds]: per pool [-9.2, -0.8, -17.8, -16.4, -14.6], mean -11.8, ahead in 0 of 5
+       same, end of loop: per pool [-7.0, 7.0, -18.0, -18.0, -11.0], mean -9.4, ahead in 1 of 5
+       tensor train - trees, primitives only [mean over rounds]: per pool [-36.0, -44.0, -16.8, -29.0, -15.6], mean -28.3, ahead in 0 of 5
+   solved at the end by reference length: 1-3 steps (n=2545): P_tree 98.8%, L_tree 98.6%, P_tt 98.3%, L_tt 97.6%; 4-5 steps (n=2455): P_tree 76.2%, L_tree 74.5%, P_tt 73.8%, L_tt 71.8%

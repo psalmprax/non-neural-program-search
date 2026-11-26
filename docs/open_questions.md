@@ -16,34 +16,32 @@ The port can be checked task by task against the stored results, which hold ever
 Faster execution also strengthens plain brute-force search, so the learned guide faces a harder
 baseline.
 
-## 2. Can the 24 operations grow into hundreds?
+## 2. Hundreds of operations (studies 6 and 8): what is left
 
-Analysis only; nothing below the "evidence" column has been measured beyond what it states.
+Answered: with training data for every operation, all guides stay within about 2 points at 200
+operations; for new operations, descriptions of behaviour carry the result (study 6); a
+training-free guide that matches the needed transformation against each operation's behaviour
+reaches 70% at 200 operations (study 8).
 
-| Where the operations sit | At 24 | At hundreds | Evidence so far |
-|---|---|---|---|
-| As perception (feature transforms) | 523 to 1,435 candidate wires | Grows in proportion: about 4,200 to 11,800 candidates at 200 operations. Selection still keeps 120 to 160. | Tested in development at 421 operations (8,860 candidates). Accuracy was unchanged (95.3% against 95.0%), and selection took about two and a half minutes instead of 20 seconds. |
-| As actions (the output layer) | 1,000 candidates cover every 1- and 2-step program (600 of them). | 1,000 candidates cannot cover the 2-step programs (200 x 200 = 40,000). Everything depends on the guide ranking the right move near the top. | Not tested. One discouraging hint: adding 24 mined sequences as extra actions, with no learned guide, cut blind search from 527 to 414 solved of 1,000 in study 2. |
-| The tree ensemble | One set of trees per operation | Training and each decision cost about 8 times more at 200, and each operation gets about an eighth of the examples. | Not tested. |
+Still open:
 
-Perception scales; the risk is action. A neural net has a real advantage there: its output layer
-shares what it learns across similar operations, and separate trees per operation do not.
+- **Families with computed arguments.** Pick the family, then compute the argument from the
+  examples (if every value grew by 3, k is 3), instead of treating add+1 ... add+15 as separate
+  operations. Not built.
+- **Better matching.** Matching uses one fixed sharpness and generic batteries of random lists.
+  Weights learned from the loop's own solutions, or batteries drawn from the current tasks, are
+  untested; multiplying a trained guide by matching in every round hurt in development.
+- **Matching on features the system builds.** Matching uses the hand-written + grammar features.
+  Running it on the study-4 built features would remove the last hand-written part of the guide.
+- **Where the tensor train is behind.** The neural net with descriptions is 2.9 points ahead on new
+  operations, and trees beat the tensor train in the small-data loop.
 
-The design expected to work is families with arguments, not 200 flat operations: "add k" is one
-operation with a number attached.
+## 3. The library as actions (study 7): what is left
 
-- Two small decisions instead of one large one: pick the family (about 24 choices), then the argument.
-- Arguments can often be computed, not guessed: if every target value is the state value plus 3,
-  then k is 3.
-
-Proposed test: grow the language to about 100 and about 200 operations, flat against
-family-plus-argument, with the same head-to-head as before.
-
-## 3. The library as actions, with a learned guide
-
-Study 5 used the mined library only as feature programs. Using it as actions is the classic route
-(Exploration-Compression, DreamCoder). In study 2, macro-actions without a learned guide hurt. With
-a learned guide they have not been tested.
+Answered: with a learned guide the library helps on tasks with recurring structure (+23 to +32 of
+1,000 at the end of the loop) and hurts slightly without it. Still open: combining the library as
+actions with the study-5 built features (the strongest loop so far), and libraries that keep growing
+over many more rounds and longer programs.
 
 ## 4. Left over from study 3
 
@@ -53,6 +51,8 @@ a learned guide they have not been tested.
 
 ## 5. Loose ends inside the finished studies
 
+- Study 8, test Z2, was inconclusive (four of five pools ahead; pool 14 -3.6). More pools would settle
+  whether the head start from matching is reliable.
 - Study 4, test F1, was inconclusive in the loop language (difference -0.6 points, interval -2.0 to
   +0.8, against a -2 margin). A replication on new seeds would settle it.
 - The neural loops of study 2 were not repeated on the study-5 pools.

@@ -1,0 +1,61 @@
+
+=== 24 operations: 900 test tasks, seeds [3, 4, 5] ===
+  blind search                         @100  19.0%  @1000  50.7%  (3-4 steps  22.2%)  fit    0s  search   303 us/candidate
+  per-operation trees                  @100  94.4%  @1000  99.6%  (3-4 steps  99.3%)  fit   81s  search  1230 us/candidate
+  ranking trees (description + id)     @100  94.3%  @1000  99.4%  (3-4 steps  99.1%)  fit  293s  search  2977 us/candidate
+  tensor train (description + id)      @100  94.1%  @1000  99.6%  (3-4 steps  99.3%)  fit  447s  search   424 us/candidate
+  neural net (id only)                 @100  94.2%  @1000  99.4%  (3-4 steps  99.1%)  fit   86s  search   617 us/candidate
+  neural net (description + id)        @100  94.3%  @1000  99.2%  (3-4 steps  98.8%)  fit   65s  search   602 us/candidate
+   tensor train - per-operation trees: +0.0 pts (95% CI -0.3 to +0.3); wins 1, losses 1 of 900
+   ranking trees - per-operation trees: -0.1 pts (95% CI -0.3 to +0.0); wins 0, losses 1 of 900
+   tensor train - neural net (both with descriptions): +0.3 pts (95% CI -0.1 to +0.9); wins 4, losses 1 of 900
+   tensor train - neural net (id only): +0.1 pts (95% CI -0.3 to +0.7); wins 3, losses 2 of 900
+   neural net: descriptions - id only: -0.2 pts (95% CI -0.7 to +0.2); wins 1, losses 3 of 900
+   per-operation trees - neural net (id only): +0.1 pts (95% CI -0.2 to +0.6); wins 2, losses 1 of 900
+
+=== 100 operations: 900 test tasks, seeds [3, 4, 5] ===
+  blind search                         @100  16.1%  @1000  24.1%  (3-4 steps   7.6%)  fit    0s  search   395 us/candidate
+  per-operation trees                  @100  69.2%  @1000  86.2%  (3-4 steps  77.1%)  fit  135s  search  1464 us/candidate
+  ranking trees (description + id)     @100  68.3%  @1000  87.0%  (3-4 steps  78.4%)  fit  326s  search 12735 us/candidate
+  tensor train (description + id)      @100  68.8%  @1000  86.1%  (3-4 steps  76.9%)  fit  358s  search   600 us/candidate
+  neural net (id only)                 @100  70.2%  @1000  87.3%  (3-4 steps  78.9%)  fit   60s  search   726 us/candidate
+  neural net (description + id)        @100  69.3%  @1000  86.8%  (3-4 steps  78.0%)  fit   79s  search   758 us/candidate
+   tensor train - per-operation trees: -0.1 pts (95% CI -1.7 to +1.6); wins 25, losses 26 of 900
+   ranking trees - per-operation trees: +0.8 pts (95% CI -0.4 to +2.0); wins 20, losses 13 of 900
+   tensor train - neural net (both with descriptions): -0.7 pts (95% CI -2.2 to +0.9); wins 22, losses 28 of 900
+   tensor train - neural net (id only): -1.2 pts (95% CI -2.7 to +0.2); wins 16, losses 27 of 900
+   neural net: descriptions - id only: -0.6 pts (95% CI -2.0 to +0.8); wins 19, losses 24 of 900
+   per-operation trees - neural net (id only): -1.1 pts (95% CI -2.7 to +0.3); wins 19, losses 29 of 900
+   tensor train - per-operation trees, 100 candidates: -0.4 pts (95% CI -2.2 to +1.2); wins 30, losses 34 of 900
+
+=== 200 operations: 900 test tasks, seeds [3, 4, 5] ===
+  blind search                         @100   9.2%  @1000  21.0%  (3-4 steps   5.6%)  fit    0s  search   178 us/candidate
+  per-operation trees                  @100  56.0%  @1000  80.0%  (3-4 steps  66.9%)  fit   58s  search   629 us/candidate
+  ranking trees (description + id)     @100  53.3%  @1000  79.2%  (3-4 steps  65.2%)  fit   85s  search 10350 us/candidate
+  tensor train (description + id)      @100  57.1%  @1000  81.0%  (3-4 steps  68.0%)  fit  214s  search   323 us/candidate
+  neural net (id only)                 @100  61.0%  @1000  81.8%  (3-4 steps  69.4%)  fit   29s  search   358 us/candidate
+  neural net (description + id)        @100  61.0%  @1000  82.2%  (3-4 steps  70.1%)  fit   61s  search   386 us/candidate
+   tensor train - per-operation trees: +1.0 pts (95% CI -0.7 to +2.7); wins 35, losses 26 of 900
+   ranking trees - per-operation trees: -0.8 pts (95% CI -2.3 to +0.8); wins 22, losses 29 of 900
+   tensor train - neural net (both with descriptions): -1.2 pts (95% CI -2.8 to +0.3); wins 21, losses 32 of 900
+   tensor train - neural net (id only): -0.8 pts (95% CI -2.1 to +0.7); wins 17, losses 24 of 900
+   neural net: descriptions - id only: +0.4 pts (95% CI -1.0 to +1.9); wins 24, losses 20 of 900
+   per-operation trees - neural net (id only): -1.8 pts (95% CI -3.4 to -0.1); wins 23, losses 39 of 900
+   tensor train - per-operation trees, 100 candidates: +1.1 pts (95% CI -0.9 to +3.1); wins 47, losses 37 of 900
+
+=== 200 operations, cold start (40 held out): 900 test tasks, seeds [3, 4, 5] ===
+  blind search                         @100  11.1%  @1000  23.2%  (3-4 steps   4.5%)  fit    0s  search   315 us/candidate
+  per-operation trees                  @100  33.0%  @1000  52.9%  (3-4 steps  43.7%)  fit   81s  search   981 us/candidate
+  ranking trees (description + id)     @100  42.0%  @1000  71.7%  (3-4 steps  55.0%)  fit  115s  search  6188 us/candidate
+  tensor train (description + id)      @100  48.6%  @1000  75.4%  (3-4 steps  59.7%)  fit  377s  search   427 us/candidate
+  neural net (id only)                 @100  34.3%  @1000  69.2%  (3-4 steps  53.9%)  fit   53s  search   566 us/candidate
+  neural net (description + id)        @100  54.7%  @1000  78.3%  (3-4 steps  63.8%)  fit  102s  search   568 us/candidate
+   tensor train - per-operation trees: +22.6 pts (95% CI +19.4 to +25.6); wins 219, losses 16 of 900
+   ranking trees - per-operation trees: +18.8 pts (95% CI +15.9 to +21.8); wins 189, losses 20 of 900
+   tensor train - neural net (both with descriptions): -2.9 pts (95% CI -4.6 to -1.3); wins 15, losses 41 of 900
+   tensor train - neural net (id only): +6.2 pts (95% CI +4.2 to +8.2); wins 75, losses 19 of 900
+   neural net: descriptions - id only: +9.1 pts (95% CI +6.9 to +11.3); wins 99, losses 17 of 900
+   per-operation trees - neural net (id only): -16.3 pts (95% CI -19.0 to -13.7); wins 16, losses 163 of 900
+   tensor train - per-operation trees, 100 candidates: +15.6 pts (95% CI +12.6 to +18.7); wins 177, losses 37 of 900
+
+S1 (sharing helps at 200 operations): FAIL   S2 (new operations): PASS   S3 (tensor train vs neural, like for like): FAIL

@@ -1,0 +1,7 @@
+# idiom L7 pool 14: round 0 (blind, 300 candidates) solved 237 in 79s
+idiom L7 pool14 P_tt    [237, 611, 735, 794, 814, 823] | 384s | actions [24, 24, 24, 24, 24] | new solutions using the library [0, 0, 0, 0, 0] | executions 660739
+idiom L7 pool14 L_tt    [237, 659, 809, 843, 854, 861] | 252s | actions [32, 45, 45, 45, 45] | new solutions using the library [296, 115, 24, 6, 7] | executions 708220
+idiom L7 pool14 P_tree  [237, 673, 778, 812, 828, 836] | 331s | actions [24, 24, 24, 24, 24] | new solutions using the library [0, 0, 0, 0, 0] | executions 612516
+idiom L7 pool14 L_tree  [237, 687, 822, 865, 877, 885] | 306s | actions [32, 44, 44, 44, 44] | new solutions using the library [256, 109, 33, 7, 5] | executions 646989
+idiom L7 pool14 L_blind [237, 270, 273, 273, 273, 273] | 410s | actions [32, 41, 41, 41, 41] | new solutions using the library [33, 3, 0, 0, 0] | executions 1816795
+idiom L7 pool14 blind   [237, 290, 320, 335, 342, 353] | 340s

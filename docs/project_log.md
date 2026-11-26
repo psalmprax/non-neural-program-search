@@ -1,6 +1,6 @@
 # Project log
 
-How the project got from its opening question to five studies, and what each step settled.
+How the project got from its opening question to eight studies, and what each step settled.
 Full tables are in the [README](../README.md); this page is the short path through them.
 
 ## The opening question
@@ -22,12 +22,12 @@ Four parts, none of them neural. The deciding experiment was chosen up front: ca
 
 | Part | What happened to it |
 |---|---|
-| Tensor network as the intuition that proposes the next step | Study 1: the first design (a Born-machine chain) failed. Study 2: a redesigned tensor train tied the neural net. It was not carried into studies 3 to 5, where boosted trees did the same job more cheaply. |
+| Tensor network as the intuition that proposes the next step | Study 1: the first design (a Born-machine chain) failed. Study 2: a redesigned tensor train tied the neural net. Study 6: a tensor train over situation x operation scores operations it was never trained on (75.4% against 52.9%), though a neural net with the same inputs is 2.9 points ahead; in the study-7 loop trees beat it. |
 | Hypervector memory | Tested in study 2 as a hypervector classifier and as an associative memory: 90.9% / 82.3% and 98.0% / 89.0% solved, against 98.4% / 92.2% for boosted trees. It works and was not the best. |
-| A program library that grows | Study 2: mined sequences used as extra actions, without a learned guide, hurt (414 against 527 solved). Study 5: the same library used as feature programs gives the loop a head start. As actions with a learned guide: not tested. |
+| A program library that grows | Study 2: mined sequences used as extra actions, without a learned guide, hurt (414 against 527 solved). Study 5: the same library used as feature programs gives the loop a head start. Study 7: as actions with a learned guide it helps on tasks with recurring structure (+23 to +32 of 1,000). |
 | Gated self-rewriting | Not built. What exists is narrower: each round the loop rebuilds its own features, trees and library from its own solutions. It does not rewrite its own code. |
 
-## The five studies
+## The eight studies
 
 Every study fixed its pass/fail criteria before running on fresh seeds, and every reported solution
 was re-executed.
@@ -54,12 +54,28 @@ was re-executed.
    loop ends higher on its own features in all 15 pools (+38, +18, +36 of 1,000). Library operations
    used as feature programs speed up the early rounds, but random 2-3 step sequences give about half
    of that and end level with it.
+6. **Study 6: can the language grow to hundreds of operations?** Yes. With training data for every
+   operation, all guides stay within about 2 points at 200 operations (80-82%), so the feared
+   collapse of separate per-operation models did not happen. For operations held out of training,
+   describing each operation by its behaviour is what matters: the tensor train reaches 75.4%
+   against 52.9% for per-operation trees. The neural net with the same descriptions stays 2.9
+   points ahead of the tensor train there.
+7. **Study 7: the learned library as actions.** With a learned guide the library turns from harmful
+   (study 2) to helpful on tasks with recurring structure: +23 to +32 tasks of 1,000 at the end of
+   the loop, in every pool. On tasks without recurring structure it hurts slightly. Inside the loop,
+   trees beat the tensor train.
+8. **Study 8: a guide with no training.** Describing the transformation still needed and what each
+   operation does in the same features, and ranking operations by agreement, solves 70% at 200
+   operations with no training at all (blind 21%), beats trained per-operation trees on new
+   operations, and lets the loop solve 2.7 times as many tasks before it has learned anything. In
+   the loop this is a head start that fades by round 5.
 
 ## What the project supports, and what it does not
 
 - **Supported at toy scale:** a search-based learner with no neural network can match a neural one
-  on these tasks, can build its own features, and can improve itself in a loop from its own
-  solutions.
+  on these tasks, can build its own features, can improve itself in a loop from its own
+  solutions, can grow its action space with a learned library, and can search usefully before it
+  has learned anything by matching what is needed against what each operation does.
 - **Not supported:** anything about superintelligence, about quantum-like speed, or about scale. All
   languages here were designed for the project, programs are at most seven steps, and at this scale
   blind search run to completion is itself only about 10 to 20 times slower than the learned search.

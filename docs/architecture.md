@@ -55,6 +55,7 @@ tests). The strip at the bottom runs once per round of the self-improvement loop
 | Tree ensemble | `lab.py` (`Boosted`), `klearn.py` (`BoostedK`) |
 | Search over next steps | `lab.py` (`lab_search`), `bidir.py`, `lookahead.py`, `reglang.py` (`rl_search`) |
 | Library mining and the self-improvement loop | `run5_loop.py` (`mine`, `make_kit`), `run2_boot.py`, `run_boot.py` |
+| Operation descriptions, hundreds of operations, guides that score (situation, operation) pairs, training-free matching (studies 6-8) | `manyops.py` (`descriptors`), `manylearn.py` (`RankTrees`, `TwoTower`, `Match`), `run6.py`, `run7_loop.py` |
 | Other learners tried in place of the trees | `tt.py` (tensor train, tree tensor network), `chain.py` and `fchain.py` (Born-machine chains), `lab.py` (naive Bayes, AODE, log-linear, associative memory, hypervectors, MLP), `rawnet.py` (DeepSets and transformer on raw numbers) |
 
 ## Numbers behind the picture
@@ -64,3 +65,14 @@ tests). The strip at the bottom runs once per round of the self-improvement loop
   are added (`featsynth.build_pool`).
 - Kept wires: 120 in study 4; 160 in the study-5 loop (120 plus up to 40 that use a library operation).
 - Output: 24 operations in the list language, 28 tokens in the loop language.
+
+## Additions from studies 6-8
+
+- Every operation, including each learned library entry, now also has a **description** computed
+  from its behaviour in the same features as the situation (grey read-outs applied to what the
+  operation does on fixed test lists). Guides that see descriptions can score operations they were
+  never trained on.
+- The **matching guide** (study 8) needs no training: it ranks operations by how well "what is
+  needed" (situation) agrees with "what this operation does" (description).
+- The **library as actions** (study 7): coral library entries also appear in the output layer, not
+  only as feature transforms.

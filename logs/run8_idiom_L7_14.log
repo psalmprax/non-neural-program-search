@@ -1,0 +1,4 @@
+# idiom L7 pool 14: round 0 (match, 300 candidates) solved 631 in 23s
+idiom L7 pool14 L_tree+m0 [631, 746, 809, 836, 857, 870] | 158s | actions [48, 48, 48, 48, 48] | new solutions using the library [73, 42, 15, 8, 13] | executions 497119
+idiom L7 pool14 L_tt+m0 [631, 705, 766, 818, 848, 871] | 187s | actions [48, 48, 48, 48, 48] | new solutions using the library [65, 42, 37, 15, 19] | executions 573306
+idiom L7 pool14 P_tree+m0 [631, 745, 805, 844, 864, 872] | 121s | actions [24, 24, 24, 24, 24] | new solutions using the library [0, 0, 0, 0, 0] | executions 418382

@@ -1,0 +1,5 @@
+# K=200 seed 100: 20000 training tasks -> 50828 rows in 9s; descriptions (200, 154); held out 0
+K=200 seed 100 tt:r=32  @100 0.470 @1000 0.777 (len 3-4: 0.642) | fit 274s, search 45s (437 us/cand)
+K=200 seed 100 tt:r=32:lr=0.01 @100 0.373 @1000 0.640 (len 3-4: 0.425) | fit 138s, search 49s (363 us/cand)
+K=200 seed 100 tt:r=8   @100 0.423 @1000 0.707 (len 3-4: 0.531) | fit 26s, search 40s (345 us/cand)
+K=200 seed 100 tt_id    @100 0.450 @1000 0.753 (len 3-4: 0.603) | fit 51s, search 37s (344 us/cand)

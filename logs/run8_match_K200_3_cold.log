@@ -1,0 +1,3 @@
+# K=200 seed 3 cold-start: 2000 training tasks -> 5011 rows in 2s; descriptions (200, 154); held out 40
+K=200 seed 3 cold blind    @100 0.073 @1000 0.183 (len 3-4: 0.027) | fit 0s, search 67s (264 us/cand)
+K=200 seed 3 cold match:beta=0.5 @100 0.447 @1000 0.660 (len 3-4: 0.497) | fit 0s, search 45s (345 us/cand)

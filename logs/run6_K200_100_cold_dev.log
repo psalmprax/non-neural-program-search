@@ -1,0 +1,7 @@
+# K=200 seed 100 cold-start: 20000 training tasks -> 50594 rows in 9s; descriptions (200, 154); held out 40
+K=200 seed 100 cold blind    @100 0.153 @1000 0.237 (len 3-4: 0.027) | fit 0s, search 46s (196 us/cand)
+K=200 seed 100 cold tt       @100 0.487 @1000 0.723 (len 3-4: 0.555) | fit 108s, search 44s (403 us/cand)
+K=200 seed 100 cold nn_id    @100 0.350 @1000 0.710 (len 3-4: 0.555) | fit 61s, search 66s (508 us/cand)
+K=200 seed 100 cold nn_desc  @100 0.593 @1000 0.813 (len 3-4: 0.692) | fit 86s, search 33s (401 us/cand)
+K=200 seed 100 cold perop    @100 0.333 @1000 0.523 (len 3-4: 0.434) | fit 51s, search 105s (625 us/cand)
+K=200 seed 100 cold rank     @100 0.477 @1000 0.743 (len 3-4: 0.588) | fit 90s, search 699s (6667 us/cand)

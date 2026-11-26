@@ -1,0 +1,5 @@
+# uniform L5 pool 11: round 0 (blind, 300 candidates) solved 280 in 44s
+uniform L5 pool11 P_tt    [280, 693, 790, 821, 840, 849] | 194s | actions [24, 24, 24, 24, 24] | new solutions using the library [0, 0, 0, 0, 0] | executions 598240
+uniform L5 pool11 L_tt    [280, 680, 778, 819, 840, 852] | 112s | actions [39, 45, 46, 46, 46] | new solutions using the library [67, 25, 17, 7, 5] | executions 684347
+uniform L5 pool11 P_tree  [280, 747, 841, 865, 877, 883] | 64s | actions [24, 24, 24, 24, 24] | new solutions using the library [0, 0, 0, 0, 0] | executions 531097
+uniform L5 pool11 L_tree  [280, 723, 844, 871, 881, 890] | 79s | actions [39, 46, 46, 46, 46] | new solutions using the library [61, 29, 5, 2, 3] | executions 584739

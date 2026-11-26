@@ -1,4 +1,4 @@
-# Non-neural proposers for program search: five pre-registered studies
+# Non-neural proposers for program search: eight pre-registered studies
 
 Question: can a non-neural "intuition" guide program search as well as a neural network, and does a
 self-improvement loop built on it compound?
@@ -8,7 +8,7 @@ fresh seeds, and every reported solution was re-executed. Last run 25 November 2
 
 **Start here**
 
-- [Project log](docs/project_log.md): the path from the opening question to five studies.
+- [Project log](docs/project_log.md): the path from the opening question to eight studies.
 - [Architecture](docs/architecture.md): the system drawn as a layered network, and where each part
   lives in the code.
 - [Prior work](docs/prior_work.md): what was published before, with links.
@@ -16,7 +16,7 @@ fresh seeds, and every reported solution was re-executed. Last run 25 November 2
 
 ![The system drawn as a layered network](docs/architecture.svg)
 
-## The five studies in brief
+## The eight studies in brief
 
 - **Study 1 (failed).** A Born-machine tensor network in chain form captured 86% / 45% of the neural
   proposer's gain over blind search (pass mark 90%).
@@ -39,6 +39,22 @@ fresh seeds, and every reported solution was re-executed. Last run 25 November 2
   solutions than on my hand-written ones: +38, +18 and +36 of 1,000, in all 15 pools (passed).
   Adding the system's own mined library as feature programs makes the loop compound faster in the
   early rounds (passed), but random 2-3 step compositions give most of that and end level with it.
+- **Study 6 (hundreds of operations).** A language of 24, 100 and 200 operations. With training data
+  for every operation, all guides stay within about 2 points of each other at 200 operations
+  (80-82%), so per-operation trees do not collapse as feared. For operations held out of training,
+  scoring operations by a description of their behaviour is what matters: tensor train 75.4%
+  against 52.9% for per-operation trees (passed); the neural net with descriptions is 2.9 points
+  ahead of the tensor train (failed the like-for-like test).
+- **Study 7 (the learned library as actions).** With a learned guide, the library flips from harmful
+  (blind search: -77 tasks of 1,000) to helpful on tasks with recurring structure: +32 with the
+  tensor train and +23 with trees at the end of the loop, in all five pools (passed). On tasks
+  without recurring structure it hurts slightly. Trees beat the tensor train inside the loop (failed).
+- **Study 8 (a guide with no training).** Describe the transformation still needed and what each
+  operation does in the same features, and rank operations by agreement. With no training at all
+  it solves 70% at 200 operations (blind 21%, trained guides 80-82%) and beats trained
+  per-operation trees on new operations (+16.6, passed). Started from it, the loop solves 2.7 times
+  as many tasks in round 0; the head start is +32 tasks averaged over rounds and fades to +4 by
+  round 5 (inconclusive: four of five pools).
 - Nothing here is a new principle (see [prior work](docs/prior_work.md)), and nothing here says
   anything about superintelligence. It is a controlled toy-scale measurement; at this scale blind
   search run to completion is itself only about 10-20x slower in total time than the learned forward
@@ -55,6 +71,129 @@ fresh seeds, and every reported solution was re-executed. Last run 25 November 2
 | `docs/` | Project log, architecture, prior work, open questions. |
 
 The full write-up of each study follows, newest first.
+
+# Study 8: a guide that needs no training (`manylearn.Match`)
+
+**Idea.** The search row describes the transformation still needed (current state to target) with
+the 60 hand-written + grammar features and the exact-difference block. An operation's description
+is the same features computed on what it does: run it on three fixed batteries of five random lists,
+and describe each (input, output) pair. A training-free guide scores each operation by agreement:
+every feature on which the two agree adds -log(share of operations with that description value), so
+rare agreements count more, averaged over the batteries; p(op) is proportional to exp(0.5 x score).
+The sharpness 0.5 was chosen on the development seed. Nothing is trained on any task.
+
+This is the program-search version of attribute-based zero-shot classification (classes described by
+attributes; Lampert, Nickisch and Harmeling, 2009). Related synthesis work samples operators'
+input-output behaviour to learn abstract transformers (Atlas, Wang, Dillig and Singh 2018). I did not
+find this exact training-free matching in program synthesis; the search was not exhaustive.
+
+**Z1, zero-shot search** (study-6 test tasks, seeds 3-5, 900 per setting, solved within 1,000 candidates):
+
+| | 24 operations | 100 | 200 | 200, 40 held out |
+|---|---|---|---|---|
+| blind | 50.7% | 24.1% | 21.0% | 23.2% |
+| matching, no training | 92.9% | 74.2% | 70.1% | 69.4% |
+| per-operation trees, trained on 20,000 tasks | 99.6% | 86.2% | 80.0% | 52.9% |
+| best trained guide | 99.6% | 87.3% | 82.2% | 78.3% |
+
+Matching minus blind: +42.2, +50.1, +49.1, +46.2 points; minus per-operation trees on held-out
+operations: +16.6 (95% interval +13.1 to +19.8). Passed. At 100 candidates on held-out operations
+matching (48.1%) equals the trained tensor train (48.6%) and beats per-operation trees (33.0%).
+
+**Z2, the loop started from matching** (idiom regime, 7-step programs, pools 10-14, the study-7 loop
+with round 0 searched by matching instead of blind search):
+
+| solved of 1,000, mean of 5 pools | round 0 | round 1 | round 2 | round 3 | round 4 | round 5 |
+|---|---|---|---|---|---|---|
+| trees + library, started blind | 231.2 | 649.0 | 801.0 | 846.6 | 864.4 | 872.6 |
+| trees + library, started from matching | 628.6 | 768.0 | 828.8 | 851.6 | 867.8 | 876.4 |
+| trees, primitives, started blind | 231.2 | 623.0 | 771.0 | 824.2 | 840.8 | 849.4 |
+| trees, primitives, started from matching | 628.6 | 762.8 | 814.6 | 842.8 | 857.6 | 864.8 |
+
+- Round 0: matching solves 615-645 tasks per pool before anything is learned, against 225-237 for
+  blind search, close to what the learned loops reach after one round of learning (601-649 on average).
+- Primary test (trees + library): +31.8 tasks averaged over rounds 1-5, ahead in four of five pools
+  (pool 14: -3.6). Inconclusive by the rule. End of loop: +3.8.
+- Trees on primitives: +46.8 over rounds, five of five; +15.4 at the end. Tensor train + library:
+  +37.2, four of five; +10.4 at the end.
+- In development, multiplying the trained guide by matching in every round hurt (800 against 873).
+
+**Reading.** A system can search usefully before it has learned anything, and can use operations it
+has never seen, if it describes "what is needed" and "what this operation does" in the same terms.
+Inside the loop this is a head start, not a higher ceiling.
+
+# Study 7: the learned library as actions (`run7_loop.py`)
+
+Loop rules of studies 1, 2 and 5 (1,000 tasks, round 0 blind, five rounds of learning from own
+solutions, 300 candidates per task per round). Actions: the 24 primitives, or the primitives plus a
+library re-mined every round (study-2 miner, up to 24 two- or three-step sequences). A library action
+counts as one candidate; primitive executions are reported too. Training rows come from the system's
+own solutions segmented into the current actions. Situation features are identical in every arm.
+Fresh pools 10-14.
+
+| end of loop (mean of 5 pools) | idiom, 7 steps | uniform, 5 steps |
+|---|---|---|
+| blind, primitives | 346.8 | |
+| blind, primitives + library | 269.6 | |
+| per-action trees, primitives | 849.4 | 877.2 |
+| per-action trees, primitives + library | 872.6 | 867.8 |
+| tensor train over action descriptions, primitives | 825.6 | 862.8 |
+| tensor train over action descriptions, primitives + library | 857.6 | 849.4 |
+
+- **H7a passed** (idiom): the library as actions with the tensor train, +36.4 averaged over rounds
+  and +32.0 at the end, five of five pools. With trees: +25.0 and +23.2, five of five.
+- **H7b failed**: inside the loop the tensor train is behind per-action trees (-27.0 over rounds,
+  ahead in no pool). The loop trains on a few hundred to a few thousand rows, where the trees do better.
+- Blind search with the library is 77 tasks worse than without it, as in study 2: without a guide,
+  a bigger action space only dilutes the budget.
+- Uniform regime (no recurring structure to find): the library hurts slightly (trees -9.4, tensor
+  train -13.4 at the end).
+- Gains sit in long programs: 6-7 step tasks solved 66.6% (trees, primitives) against 71.8% (trees +
+  library). The library arm used about 10% more primitive executions (0.70M against 0.63M per pool).
+
+# Study 6: hundreds of operations (`manyops.py`, `manylearn.py`, `run6.py`)
+
+**Language.** The 24 primitives plus families with an argument (add k, multiply by k, keep values
+above k, take k, rotate by k, clamp at k, ...): 223 behaviourally distinct operations, none of which
+lengthens a list. Languages of 24, 100 and 200 operations (each contained in the next), programs of
+1-4 steps, 1,000 candidates per task.
+
+**Operation descriptions.** Computed from behaviour only: the situation features of (battery,
+operation(battery)) on three fixed batteries; 87, 132 and 154 informative columns.
+
+**Guides** (situation features identical everywhere; only the representation of an operation changes):
+per-operation trees (LightGBM multiclass); ranking trees over (situation, description, id); a tensor
+train over situation x operation (a matrix product state on each side, contracted through a bond
+matrix; configuration fixed on the development seed: bond 32, no per-step renormalisation, so it
+behaves like an Exponential Machine, Adam); a neural net with an id-only output layer; a neural net
+that also sees the descriptions. Cold start: 40 of the 200 operations held out of training and
+validation, every test task uses at least one.
+
+| solved within 1,000 (seeds 3-5, 900 tasks) | 24 | 100 | 200 | 200, cold start |
+|---|---|---|---|---|
+| blind | 50.7% | 24.1% | 21.0% | 23.2% |
+| per-operation trees | 99.6% | 86.2% | 80.0% | 52.9% |
+| ranking trees | 99.4% | 87.0% | 79.2% | 71.7% |
+| tensor train (description + id) | 99.6% | 86.1% | 81.0% | 75.4% |
+| neural net (id only) | 99.4% | 87.3% | 81.8% | 69.2% |
+| neural net (description + id) | 99.2% | 86.8% | 82.2% | 78.3% |
+
+- **S1 not passed**: at 200 operations with all trained, tensor train minus per-operation trees
+  +1.0 (95% interval -0.7 to +2.7). All guides are within about 2 points; the neural net (id only)
+  is 1.8 ahead of per-operation trees (-3.4 to -0.1). My earlier worry, that separate trees per
+  operation would fall apart at hundreds of operations, did not materialise when every operation
+  has training data.
+- **S2 passed**: on held-out operations the tensor train is +22.6 ahead of per-operation trees
+  (+19.4 to +25.6); ranking trees +18.8.
+- **S3 failed**: with descriptions on both sides, the neural net is ahead of the tensor train on
+  held-out operations by 2.9 points (-4.6 to -1.3), beyond the -2 margin; at 200 operations all
+  trained the gap is -1.2 (-2.8 to +0.3).
+- Descriptions help the neural net only for new operations (+9.1), not when all are trained (+0.4).
+- Cost: ranking trees score every operation separately, 3-13 ms per candidate against 0.3-1.5 ms
+  for the others. The tensor train takes the longest to train (210-450 s; the others 30-330 s).
+- Development: the tensor train first used per-step renormalisation (77.7% at 200 operations);
+  removing it gave 80.7-82.0%. Five tensor-train configurations were tried on the development seed;
+  the neural nets kept the defaults of the earlier studies.
 
 # Study 5: the loop on features it builds itself, and its library as feature programs (`run5_loop.py`)
 
@@ -714,6 +853,16 @@ for s in 3 4 5 6 7; do
   TN_MAXLEN=5 python3 run5_loop.py uniform $s blind,hand,P160,L+; done
 TN_MAXLEN=7 python3 recheck5.py idiom; TN_MAXLEN=5 python3 recheck5.py idiom; TN_MAXLEN=5 python3 recheck5.py uniform
 python3 analyze5.py
+# studies 6-8 (see scripts/queue6_*.sh, queue7_*.sh, queue8.sh for the exact runs)
+for s in 3 4 5; do for K in 24 100 200; do python3 run6.py $s $K blind,tt,nn_id,nn_desc,perop,rank; done
+  python3 run6.py $s 200 blind,tt,nn_id,nn_desc,perop,rank 20000 "" cold; done
+for s in 10 11 12 13 14; do TN_MAXLEN=7 python3 run7_loop.py idiom $s P_tt,L_tt,P_tree,L_tree,L_blind,blind
+  TN_MAXLEN=5 python3 run7_loop.py uniform $s P_tt,L_tt,P_tree,L_tree
+  TN_MAXLEN=7 python3 run7_loop.py idiom $s L_tree+m0,L_tt+m0,P_tree+m0 _m0; done
+for s in 3 4 5; do for K in 24 100 200; do python3 run6.py $s $K blind,match:beta=0.5 2000 _match; done
+  python3 run6.py $s 200 blind,match:beta=0.5 2000 _match cold; done
+python3 recheck6.py; TN_MAXLEN=7 python3 recheck7.py idiom; TN_MAXLEN=5 python3 recheck7.py uniform; TN_MAXLEN=7 python3 recheck8.py
+python3 analyze6.py; python3 analyze7.py; python3 analyze8.py
 ```
 
 Files, all in `src/`: `dsl.py` (DSL, tasks, hand features), `autofeat.py` (grammar features), `chain.py` /
@@ -723,7 +872,9 @@ Files, all in `src/`: `dsl.py` (DSL, tasks, hand features), `autofeat.py` (gramm
 `rawnet.py`, `z3syn.py`, `klearn.py` (study 3), `featsynth.py` (study 4: feature synthesis), `run4.py`,
 `recheck4.py`, `test_featsynth.py`, `fs_dev.py` / `fs_dev2.py` (study-4 development runs; logs in
 `logs/fsdev*.log`, `logs/run4_*_dev.log`), `run5_loop.py`, `recheck5.py` (study 5; development runs in
-`logs/run5_*_100_dev*.log` and `results/results5_loop_*_100_dev.json`), `run*.py`, `analyze*.py`,
+`logs/run5_*_100_dev*.log` and `results/results5_loop_*_100_dev.json`), `manyops.py` (the 223-operation language and operation
+descriptions), `manylearn.py` (per-operation trees, ranking trees, tensor train and neural two-tower
+guides, training-free matching), `run6.py`, `run7_loop.py` (studies 6-8), `run*.py`, `analyze*.py`,
 `lab_dev*.py` (development runs; records in `results/lab_dev*.jsonl`, `logs/labdev*.log`,
 `logs/scale_*.log`), `paths.py` (sends every script's result files to `results/`).
 

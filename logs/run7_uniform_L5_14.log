@@ -1,0 +1,5 @@
+# uniform L5 pool 14: round 0 (blind, 300 candidates) solved 260 in 49s
+uniform L5 pool14 P_tt    [260, 675, 798, 833, 860, 866] | 262s | actions [24, 24, 24, 24, 24] | new solutions using the library [0, 0, 0, 0, 0] | executions 599557
+uniform L5 pool14 L_tt    [260, 621, 721, 763, 801, 823] | 220s | actions [34, 48, 48, 48, 47] | new solutions using the library [63, 25, 19, 12, 4] | executions 786911
+uniform L5 pool14 P_tree  [260, 717, 829, 844, 858, 862] | 147s | actions [24, 24, 24, 24, 24] | new solutions using the library [0, 0, 0, 0, 0] | executions 570008
+uniform L5 pool14 L_tree  [260, 694, 812, 833, 847, 851] | 185s | actions [34, 47, 47, 47, 47] | new solutions using the library [55, 29, 3, 3, 0] | executions 638849

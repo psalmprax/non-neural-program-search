@@ -1,0 +1,3 @@
+# K=24 seed 4: 2000 training tasks -> 5450 rows in 2s; descriptions (24, 87); held out 0
+K=24 seed 4 blind    @100 0.187 @1000 0.503 (len 3-4: 0.158) | fit 0s, search 21s (117 us/cand)
+K=24 seed 4 match:beta=0.5 @100 0.797 @1000 0.917 (len 3-4: 0.859) | fit 0s, search 5s (121 us/cand)
