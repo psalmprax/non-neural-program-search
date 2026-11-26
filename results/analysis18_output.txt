@@ -1,0 +1,6 @@
+9523 reported solutions re-executed on regenerated pools, all correct
+all parts (600 candidates)           674.0  902.8  940.2  951.6  958.0  961.8   end per pool [966, 962, 964, 954, 963]
+without, 800 candidates                688.8  874.6  920.4  932.6  939.2  942.8   end per pool [946, 942, 944, 936, 946]
+end of loop: per pool [20, 20, 20, 18, 17], mean +19.0, ahead in 5 of 5
+primitive executions: with practice tasks 779864, compute-matched control 740396 (ratio 1.05)
+-> H2c: PASS

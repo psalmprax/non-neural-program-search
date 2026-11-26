@@ -1,0 +1,53 @@
+# seed 100: 30000 training tasks, features 1186 in 40s
+/usr/local/lib/python3.13/site-packages/lightgbm/basic.py:668: UserWarning: Usage of np.ndarray subset (sliced data) is not recommended due to it will double the peak memory cost in LightGBM.
+  _log_warning(
+# trees ready in 159s
+# nn ready in 57s
+seed 100 trees&nn     @1000 0.427 @10000 0.703 (5 lines 0.250) | fit 217s search 176s
+seed 100 trees|nn     @1000 0.407 @10000 0.700 (5 lines 0.250) | fit 217s search 188s
+#   tm label 0: val log-loss 0.0540 (epoch 2), 4s
+/home/claude/non-neural-program-search/src/tsetlin.py:102: RuntimeWarning: overflow encountered in exp
+  p = 1 / (1 + np.exp(-(a * v + b)))
+/home/claude/non-neural-program-search/src/tsetlin.py:222: RuntimeWarning: overflow encountered in exp
+  p = np.clip(1 / (1 + np.exp(-(a * v[:, 0] + b))), 1e-6, 1 - 1e-6)
+#   tm label 1: val log-loss 0.0713 (epoch 6), 6s
+#   tm label 2: val log-loss 0.0789 (epoch 4), 7s
+#   tm label 3: val log-loss 0.0730 (epoch 0), 8s
+#   tm label 4: val log-loss 0.0330 (epoch 1), 9s
+#   tm label 5: val log-loss 0.0338 (epoch 0), 9s
+#   tm label 6: val log-loss 0.0385 (epoch 1), 10s
+#   tm label 7: val log-loss 0.1372 (epoch 1), 13s
+#   tm label 8: val log-loss 0.1244 (epoch 4), 16s
+#   tm label 9: val log-loss 0.0255 (epoch 3), 17s
+#   tm label 10: val log-loss 0.0758 (epoch 3), 19s
+#   tm label 11: val log-loss 0.0825 (epoch 5), 21s
+#   tm label 12: val log-loss 0.1230 (epoch 3), 25s
+#   tm label 13: val log-loss 0.1265 (epoch 1), 28s
+#   tm label 14: val log-loss 0.1030 (epoch 3), 31s
+#   tm label 15: val log-loss 0.1072 (epoch 0), 33s
+#   tm label 16: val log-loss 0.0875 (epoch 0), 34s
+#   tm label 17: val log-loss 0.1277 (epoch 0), 37s
+#   tm label 18: val log-loss 0.1228 (epoch 3), 41s
+#   tm label 19: val log-loss 0.1450 (epoch 0), 43s
+#   tm label 20: val log-loss 0.0921 (epoch 1), 45s
+#   tm label 21: val log-loss 0.0602 (epoch 2), 47s
+#   tm label 22: val log-loss 0.0830 (epoch 0), 48s
+#   tm label 23: val log-loss 0.0550 (epoch 1), 49s
+#   tm label 24: val log-loss 0.0878 (epoch 3), 53s
+#   tm label 25: val log-loss 0.1063 (epoch 2), 55s
+#   tm label 26: val log-loss 0.1103 (epoch 7), 60s
+#   tm label 27: val log-loss 0.0925 (epoch 5), 65s
+#   tm label 28: val log-loss 0.1680 (epoch 0), 68s
+#   tm label 29: val log-loss 0.1153 (epoch 8), 74s
+#   tm label 30: val log-loss 0.1684 (epoch 4), 78s
+#   tm label 31: val log-loss 0.1275 (epoch 3), 81s
+#   tm label 32: val log-loss 0.1294 (epoch 2), 83s
+#   tm label 33: val log-loss 0.1362 (epoch 6), 88s
+#   tm label 34: val log-loss 0.1394 (epoch 1), 91s
+#   tm label 35: val log-loss 0.0111 (epoch 0), 92s
+#   tm label 36: val log-loss 0.1049 (epoch 0), 93s
+#   tm label 37: val log-loss 0.1005 (epoch 3), 96s
+# tmk ready in 96s
+seed 100 trees&nn&tmk @1000 0.383 @10000 0.700 (5 lines 0.250) | fit 312s search 198s
+seed 100 trees&tmk    @1000 0.330 @10000 0.627 (5 lines 0.333) | fit 255s search 226s
+seed 100 trees|tmk    @1000 0.357 @10000 0.623 (5 lines 0.333) | fit 255s search 221s

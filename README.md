@@ -1,4 +1,4 @@
-# Non-neural proposers for program search: twelve pre-registered studies
+# Non-neural proposers for program search: thirteen pre-registered studies
 
 Question: can a non-neural "intuition" guide program search as well as a neural network, and does a
 self-improvement loop built on it compound?
@@ -8,7 +8,7 @@ fresh seeds, and every reported solution was re-executed. Last run 26 November 2
 
 **Start here**
 
-- [Project log](docs/project_log.md): the path from the opening question to twelve studies.
+- [Project log](docs/project_log.md): the path from the opening question to thirteen studies.
 - [Architecture](docs/architecture.md): the system drawn as a layered network, and where each part
   lives in the code.
 - [Prior work](docs/prior_work.md): what was published before, with links.
@@ -16,7 +16,7 @@ fresh seeds, and every reported solution was re-executed. Last run 26 November 2
 
 ![The system drawn as a layered network](docs/architecture.svg)
 
-## The twelve studies in brief
+## The thirteen studies in brief
 
 - **Study 1 (failed).** A Born-machine tensor network in chain form captured 86% / 45% of the neural
   proposer's gain over blind search (pass mark 90%).
@@ -77,6 +77,13 @@ fresh seeds, and every reported solution was re-executed. Last run 26 November 2
   Most of that is compute: the same loop without practice tasks given 600 candidates per task, so
   at least the same executions, ends at 936 (+5.8 for practice tasks, ahead in 3 of 5 pools; T3d
   inconclusive). The ceiling of about 910 in studies 5 and 10 was the search budget, not the method.
+- **Study 13 (hybrids of the best parts).** An ensemble of boosted trees and the neural net
+  (geometric mean of their predictions) solves 74.4% of the scale test, +3.7 over trees alone
+  (+2.0 to +5.3; H1a passed). The all-non-neural ensemble of trees and Tsetlin machine is level with
+  the neural net (+1.1; H1b passed) but no better than trees alone. Every winning loop part together
+  (library as actions, matching round 0, practice tasks, 600 candidates) ends at 961.8 of 1,000,
+  ahead of every other loop in all five pools (H2 passed), including the loop without practice
+  tasks given the same executions (942.8, +19.0; H2c passed).
 - Nothing here is a new principle (see [prior work](docs/prior_work.md)), and nothing here says
   anything about superintelligence. It is a controlled toy-scale measurement; at this scale blind
   search run to completion is itself only about 10-20x slower in total time than the learned forward
@@ -93,6 +100,47 @@ fresh seeds, and every reported solution was re-executed. Last run 26 November 2
 | `docs/` | Project log, architecture, prior work, open questions. |
 
 The full write-up of each study follows, newest first.
+
+# Study 13: hybrids of the best parts (`run11.py` ensemble arms, `run10_loop.py` ALLd with B_ROUND=600; `analyze16-18.py`)
+
+**Guides on the scale test (H1).** Ensembles combine the guides' presence probabilities, as a
+geometric mean (`a&b`) or an average (`a|b`). Development seed 100 chose the form: trees & neural net
+70.3%, average 70.0%, with the Tsetlin machine added 70.0%, trees & Tsetlin 62.7% (trees alone 62.3%,
+neural net 61.7%). Seeds 3-5, 900 test tasks, single guides re-run in the same process (identical to
+study 11):
+
+| guide | solved @1,000 | @10,000 | per seed @10,000 |
+|---|---|---|---|
+| trees & neural net | **52.8%** | **74.4%** | 74.3, 71.7, 77.3 |
+| trees alone | 49.2% | 70.8% | 72.0, 67.3, 73.0 |
+| trees & Tsetlin machine | 43.2% | 69.7% | 71.3, 65.7, 72.0 |
+| neural net alone | 44.9% | 68.6% | 67.0, 66.7, 72.0 |
+| Tsetlin machine alone | 32.1% | 55.7% | 59.0, 53.3, 54.7 |
+
+- **H1a passed**: trees & neural net minus trees +3.7 (+2.0 to +5.3); at 1,000 candidates +3.6
+  (+1.6 to +5.6); against the neural net alone +5.9 (+4.0 to +7.8).
+- **H1b passed**: trees & Tsetlin minus the neural net +1.1 (-1.2 to +3.4). But the ensemble is 1.1
+  points below trees alone: the Tsetlin machine adds nothing, and the pass comes from the trees.
+- 3,052 reported programs re-executed.
+
+**The loop (H2, H2c).** Every part that won in studies 7-12 together: library as actions, matching
+for round 0, practice tasks, and 600 candidates per unsolved task per round. Pools 10-14.
+
+| loop (mean of 5 pools) | round 0 | 1 | 2 | 3 | 4 | 5 | executions |
+|---|---|---|---|---|---|---|---|
+| all winning parts | 674.0 | 902.8 | 940.2 | 951.6 | 958.0 | **961.8** | 780k |
+| without practice tasks, 800 candidates | 688.8 | 874.6 | 920.4 | 932.6 | 939.2 | 942.8 | 740k |
+| practice tasks, 300 candidates (study 12) | 622.2 | 865.0 | 909.4 | 927.2 | 936.8 | 941.8 | 597k |
+| without practice tasks, 600 candidates | 674.0 | 855.2 | 908.0 | 923.2 | 931.8 | 936.0 | 619k |
+
+- **H2 passed**: above both the practice-task loop at 300 (+15 to +22) and the 600-candidate loop
+  without practice tasks (+19 to +48) in all five pools.
+- **H2c passed**: above the loop without practice tasks at 800 candidates, which used 5% fewer
+  executions, in all five pools (+20, +20, +20, +18, +17; mean +19.0).
+- Reading: at 300 candidates practice tasks were worth only +5.8 at equal compute (study 12); at the
+  larger budget they are worth +19. Extra search alone flattens out (936 at 600, 943 at 800);
+  practice tasks keep the guide improving as the budget grows.
+- 14,198 + 9,523 reported solutions re-executed.
 
 # Study 12: practice tasks in the loop (`run10_loop.py` arms ALLd and ALLf; `analyze12-14.py`)
 

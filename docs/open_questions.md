@@ -153,12 +153,17 @@ ties rather than wins on accuracy.
   development seed picks the form; seeds 3-5 test it. H1a: the best ensemble beats trees alone (pass
   if the lower end of the 95% interval is above 0; fail if the mean is below 0). H1b: trees and
   Tsetlin machine, an all-non-neural ensemble, against the neural net (pass if the lower end is above
-  -2). First development result: trees and neural net 70.3% (geometric mean) and 70.0% (average),
-  against 62.3% for trees and 61.7% for the neural net alone.
+  -2). **Done (study 13): H1a passed** (+3.7, +2.0 to +5.3; 74.4% against 70.8%); **H1b passed**
+  (+1.1 against the neural net), but trees & Tsetlin is 1.1 below trees alone.
 - **H2, every winning loop part together.** Library as actions, matching round 0, practice tasks and
   600 candidates per task, pools 10-14. Pass if it ends above both the practice-task loop at 300
   candidates (941.8) and the 600-candidate loop without practice tasks (936.0) in all five pools;
-  fail if below 936.0 on average. Executions reported alongside.
+  fail if below 936.0 on average. Executions reported alongside. **Done (study 13): passed**
+  (961.8), and **H2c passed**: +19.0 in all five pools against the loop without practice tasks at
+  800 candidates, about the same executions.
+- **Next hybrid steps:** the trees & neural net ensemble as the guide inside the loop (study 10's
+  hybrid inside the loop lost on development data, but that was a different hybrid); weights other
+  than equal for the ensemble; budgets above 600 with practice tasks.
 
 **Ideas taken from patents (search of 26 November, see prior work)**
 

@@ -27,7 +27,7 @@ Four parts, none of them neural. The deciding experiment was chosen up front: ca
 | A program library that grows | Study 2: mined sequences used as extra actions, without a learned guide, hurt (414 against 527 solved). Study 5: the same library used as feature programs gives the loop a head start. Study 7: as actions with a learned guide it helps on tasks with recurring structure (+23 to +32 of 1,000). |
 | Gated self-rewriting | Not built. What exists is narrower: each round the loop rebuilds its own features, trees and library from its own solutions. It does not rewrite its own code. |
 
-## The twelve studies
+## The thirteen studies
 
 Every study fixed its pass/fail criteria before running on fresh seeds, and every reported solution
 was re-executed.
@@ -83,6 +83,9 @@ was re-executed.
    own action distribution lifts the loop's end from about 907 to 942 of 1,000. Given the same
    number of executions as extra search instead, the loop without practice tasks reaches 936, so
    most of the gain is compute. The 910 ceiling of studies 5 and 10 was the search budget.
+13. **Study 13: hybrids of the best parts.** Trees and the neural net together beat either alone on
+   the scale test (74.4% against 70.8% and 68.6%). Every winning loop part together ends at 962 of
+   1,000, 19 above the same compute spent on search alone.
 
 ## What the project supports, and what it does not
 
