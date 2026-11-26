@@ -14,6 +14,12 @@ same generated features (no hand-written features anywhere in the guide).
 Arms:  ALL      everything above, round 0 by matching
        ALL_b0   everything above, round 0 blind
        ALLx     as ALL, and in every round the trees are combined with matching: p_trees * p_match ** 0.25
+       ALLf     as ALLd, but practice tasks are chosen at the frontier (asymmetric self-play): 3 x N_DREAM candidates are
+                drawn, the previous round's guide tries each with a small budget, and the ones it cannot solve are kept
+                first (then the rest at random)
+       ALLd     as ALL, plus practice tasks ("dreams"): each round the system samples N_DREAM random programs from
+                its current actions (weighted by how often each action occurs in its own solutions), runs them on
+                random inputs, and trains on these tasks together with its real solutions
 Usage: TN_MAXLEN=7 python3 run10_loop.py <regime> <pool_seed> <arms> [tag]
 """
 import paths  # results are read from and written to ../results
@@ -29,7 +35,7 @@ import manyops as M
 
 regime, seed, arms = sys.argv[1], int(sys.argv[2]), sys.argv[3].split(",")
 tag = sys.argv[4] if len(sys.argv) > 4 else ""
-N_POOL, B_ROUND, ROUNDS, N_MACROS, K_BASE, K_ADD, TOP_MI = int(os.environ.get("N_POOL", 1000)), 300, 5, 24, 120, 40, 300
+N_POOL, B_ROUND, ROUNDS, N_MACROS, K_BASE, K_ADD, TOP_MI = int(os.environ.get("N_POOL", 1000)), int(os.environ.get("B_ROUND", 300)), 5, 24, 120, 40, 300
 BETA_GEN = 0.03                                     # matching sharpness on generated features, chosen on development seed 100
 pool = make_dataset(N_POOL, regime, {"idiom": 5000, "uniform": 6000}[regime] + seed)
 fname = f"results10_loop_{regime}_L{MAXLEN}_{seed}{tag}.json"
@@ -170,8 +176,38 @@ def kit_for(A):
     return FS.Kit(fns, names, ["cur"])
 
 
+N_DREAM = int(os.environ.get("N_DREAM", 3000))
+
+
+def dreams(A, solutions, rng, n):
+    """Practice tasks from the system's own action distribution. Returns (tasks, primitive executions)."""
+    from dsl import sample_inputs
+    cnt = Counter(a for p in solutions for a in A.segment(p))
+    w = np.array([cnt.get(a, 0) + 1.0 for a in range(A.K)])
+    lens = Counter(len(p) for p in solutions)
+    L_choices, L_w = list(lens.keys()), list(lens.values())
+    out, ex = [], 0
+    while len(out) < n:
+        target_len = rng.choices(L_choices, L_w)[0]
+        prog = []
+        while len(prog) < target_len:
+            a = rng.choices(range(A.K), w)[0]
+            if len(prog) + A.lens[a] <= MAXLEN:
+                prog += list(A.seqs[a])
+        ins = sample_inputs(rng)
+        outs = [run(prog, x) for x in ins]
+        ex += len(prog) * len(ins)
+        if any(o is None for o in outs) or sum(1 for o in outs if o) < 4 or sum(len(o) for o in outs) < 6:
+            continue
+        if len({tuple(o) for o in outs}) < 3 or outs == ins or max(abs(v) for o in outs for v in o) > 999:
+            continue
+        out.append({"prog": prog, "ins": ins, "outs": outs})
+    return out, ex
+
+
 P0 = Actions([])
-ROUND0 = {}
+ROUND0, ROUND0_POL, ROUND0_ROW = {}, {}, {}
+FRONTIER_BUDGET = 30
 _GKIT = FS.list_kit()
 _GSPECS = FS.build_pool(_GKIT, "sym", "full+val")
 _GROW, _GDESC = FS.Featurizer(_GSPECS, _GKIT), FS.Featurizer(_GSPECS, _GKIT)
@@ -188,6 +224,7 @@ def round0(kind):
             Fr, Fd = FS.Featurizer(specs, kit), FS.Featurizer(specs, kit)
             pol = ML.Match(P0, len(specs), beta=BETA_GEN, featurize=lambda c, t: Fd([c], t))
             rowfn = lambda cur, tgt, prev, d: Fr([cur], tgt) + (prev, d)
+        ROUND0_POL[kind], ROUND0_ROW[kind] = pol, rowfn
         cache = {}
         r0 = [search(P0, pol, rowfn, t, B_ROUND, cache=cache) for t in pool]
         ROUND0[kind] = ({i: p for i, (c, p, e) in enumerate(r0) if c is not None}, sum(e for _, _, e in r0))
@@ -198,6 +235,8 @@ def round0(kind):
 for arm in arms:
     t_start = time.time()
     found0, execs = round0("blind" if arm == "ALL_b0" else "match")
+    round0("match")
+    prevA, prev_pol, prev_rowfn = P0, ROUND0_POL["match"], ROUND0_ROW["match"]
     found = dict(found0)
     solved_round = {i: 0 for i in found}
     curve, info = [len(found)], []
@@ -208,11 +247,28 @@ for arm in arms:
         random.Random(seed * 100 + r).shuffle(data)
         k = max(20, len(data) // 10)
         tr, va = data[k:], data[:k]
+        dream_ex, n_hard = 0, None
+        if arm == "ALLd":
+            dr, dream_ex = dreams(A, list(found.values()), random.Random(seed * 1000 + r), N_DREAM)
+            tr = tr + dr
+            random.Random(seed * 7 + r).shuffle(tr)
+        elif arm == "ALLf":
+            dr, dream_ex = dreams(A, list(found.values()), random.Random(seed * 1000 + r), 3 * N_DREAM)
+            hard, easy, pc = [], [], {}
+            for d in dr:                                   # the previous round's guide (round 1: the round-0 matching guide)
+                c, _, e = search(prevA, prev_pol, prev_rowfn, d, FRONTIER_BUDGET, cache=pc)
+                dream_ex += e
+                (easy if c is not None else hard).append(d)
+            pick, n_hard = hard[:N_DREAM], len(hard)
+            pick += random.Random(seed * 11 + r).sample(easy, min(len(easy), N_DREAM - len(pick)))
+            tr = tr + pick
+            random.Random(seed * 7 + r).shuffle(tr)
         kit = kit_for(A)
         mk = lambda F: Proto(A, F)
-        base, _ = FS.select(tr, FS.Kit(FUNCS, NAMES, ["cur"]), "full", mk, A.K, 2, K=K_BASE, top_mi=TOP_MI, seed=seed)
+        sel_tr = tr[:3000]
+        base, _ = FS.select(sel_tr, FS.Kit(FUNCS, NAMES, ["cur"]), "full", mk, A.K, 2, K=K_BASE, top_mi=TOP_MI, seed=seed)
         cand = [s for s in FS.build_pool(kit, "full") if s[3] >= NPRIM or s[4] >= NPRIM]
-        sel, _ = FS.select_added(tr, kit, base, cand, mk, A.K, 2, K_add=K_ADD, top_mi=TOP_MI, seed=seed) if cand else (base, None)
+        sel, _ = FS.select_added(sel_tr, kit, base, cand, mk, A.K, 2, K_add=K_ADD, top_mi=TOP_MI, seed=seed) if cand else (base, None)
         F = FS.Featurizer(sel, kit)
         proto = Proto(A, F)
         X, y = proto.dataset(tr)
@@ -236,7 +292,9 @@ for arm in arms:
                 found[i] = list(p)
                 solved_round[i] = r
         execs += ex
-        info.append({"round": r, "n_actions": A.K, "n_features": len(sel), "features_using_library": len(sel) - len(base),
+        execs += dream_ex
+        prevA, prev_pol, prev_rowfn = A, pol, rowfn
+        info.append({"round": r, "dream_executions": int(dream_ex), "dream_hard": n_hard, "n_actions": A.K, "n_features": len(sel), "features_using_library": len(sel) - len(base),
                      "fit_s": fit_s, "search_s": time.time() - ts2, "executions": int(ex), "solved": len(found)})
         curve.append(len(found))
     out["arms"][arm] = {"curve": curve, "solved_round": [solved_round.get(i) for i in range(N_POOL)],

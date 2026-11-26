@@ -1,0 +1,9 @@
+13782 reported solutions re-executed on regenerated pools, all correct
+with practice tasks (ALLd)  622.2  865.0  909.4  927.2  936.8  941.8   end per pool [951, 943, 942, 932, 941]
+combined loop (ALL)         622.2  807.8  866.0  889.8  900.6  906.6   end per pool [906, 909, 908, 895, 915]
+study 5's best loop (L+)    231.2  696.2  856.6  887.2  900.8  908.0   end per pool [895, 914, 909, 910, 912]
+end of loop vs L+: per pool [56, 29, 33, 22, 29], mean +33.8, ahead in 5 of 5
+end of loop vs ALL: per pool [45, 34, 34, 37, 26], mean +35.2
+mean over rounds 1-5 vs L+: per pool [80.6, 67.0, 69.8, 59.4, 54.6], mean +66.3
+primitive executions: ALLd 596565 (of which practice tasks 290558), ALL 396253
+-> T3b: PASS

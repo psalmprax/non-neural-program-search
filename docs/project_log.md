@@ -1,6 +1,6 @@
 # Project log
 
-How the project got from its opening question to ten studies, and what each step settled.
+How the project got from its opening question to twelve studies, and what each step settled.
 Full tables are in the [README](../README.md); this page is the short path through them.
 
 ## The opening question
@@ -27,7 +27,7 @@ Four parts, none of them neural. The deciding experiment was chosen up front: ca
 | A program library that grows | Study 2: mined sequences used as extra actions, without a learned guide, hurt (414 against 527 solved). Study 5: the same library used as feature programs gives the loop a head start. Study 7: as actions with a learned guide it helps on tasks with recurring structure (+23 to +32 of 1,000). |
 | Gated self-rewriting | Not built. What exists is narrower: each round the loop rebuilds its own features, trees and library from its own solutions. It does not rewrite its own code. |
 
-## The ten studies
+## The twelve studies
 
 Every study fixed its pass/fail criteria before running on fresh seeds, and every reported solution
 was re-executed.
@@ -74,6 +74,15 @@ was re-executed.
    ones. Matching on generated features instead of hand-written ones falls 2.8 points short.
 10. **Study 10: everything in one loop.** Faster to get there, same place at the end: about 910 of
    1,000, like the best earlier loop.
+11. **Study 11: scale test on a standard benchmark language.** In a DeepCoder-style language of 38
+   functions, boosted trees on features generated from the language itself are level with
+   DeepCoder's neural architecture trained on the same data (70.8% against 68.6% within 10,000
+   candidates) and ahead at a small budget. A Tsetlin machine written for the project learns
+   (55.7%, against 38.1% blind) but is 15 points behind the trees.
+12. **Study 12: practice tasks in the loop.** Training on random programs sampled from the system's
+   own action distribution lifts the loop's end from about 907 to 942 of 1,000. Given the same
+   number of executions as extra search instead, the loop without practice tasks reaches 936, so
+   most of the gain is compute. The 910 ceiling of studies 5 and 10 was the search budget.
 
 ## What the project supports, and what it does not
 
@@ -81,9 +90,12 @@ was re-executed.
   on these tasks, can build its own features, can improve itself in a loop from its own
   solutions, can grow its action space with a learned library, and can search usefully before it
   has learned anything by matching what is needed against what each operation does.
-- **Not supported:** anything about superintelligence, about quantum-like speed, or about scale. All
-  languages here were designed for the project, programs are at most seven steps, and at this scale
-  blind search run to completion is itself only about 10 to 20 times slower than the learned search.
+- **Supported on one standard benchmark language (study 11):** the non-neural guide stays level with
+  a neural guide of the published architecture trained on the same data, at about twice the
+  training time on a CPU.
+- **Not supported:** anything about superintelligence, about quantum-like speed, or about large scale.
+  Programs are at most seven steps (five in study 11), training sets are 30,000 programs, and the
+  neural baselines were trained on a CPU, not at published scale.
 - **Not new:** each component that worked was published before. See [prior work](prior_work.md).
 
 ## Where to go next

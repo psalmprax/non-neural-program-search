@@ -1,0 +1,20 @@
+# seed 100: 30000 training tasks, features 1186 in 65s
+#   tm epoch 0: val log-loss 0.1193, mean literals per clause 90.7, 242s
+#   tm epoch 1: val log-loss 0.1164, mean literals per clause 109.7, 485s
+#   tm epoch 2: val log-loss 0.1163, mean literals per clause 122.4, 735s
+#   tm epoch 3: val log-loss 0.1155, mean literals per clause 133.4, 981s
+#   tm epoch 4: val log-loss 0.1149, mean literals per clause 140.1, 1227s
+#   tm epoch 5: val log-loss 0.1147, mean literals per clause 147.5, 1471s
+#   tm epoch 6: val log-loss 0.1145, mean literals per clause 154.1, 1713s
+#   tm epoch 7: val log-loss 0.1141, mean literals per clause 161.6, 1935s
+#   tm epoch 8: val log-loss 0.1138, mean literals per clause 169.7, 2174s
+#   tm epoch 9: val log-loss 0.1139, mean literals per clause 176.1, 2418s
+#   tm epoch 10: val log-loss 0.1137, mean literals per clause 182.1, 2659s
+#   tm epoch 11: val log-loss 0.1134, mean literals per clause 185.9, 2906s
+#   tm epoch 12: val log-loss 0.1139, mean literals per clause 189.8, 3148s
+#   tm epoch 13: val log-loss 0.1137, mean literals per clause 191.7, 3392s
+#   tm epoch 14: val log-loss 0.1131, mean literals per clause 192.7, 3635s
+# tm ready in 3635s
+seed 100 tm           @1000 0.250 @10000 0.453 (5 lines 0.250) | fit 3635s search 565s
+# match ready in 0s
+seed 100 tm*match     @1000 0.247 @10000 0.457 (5 lines 0.250) | fit 3635s search 568s

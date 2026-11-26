@@ -1,0 +1,45 @@
+# seed 4: 30000 training tasks, features 1186 in 44s
+#   tm label 0: val log-loss 0.0341 (epoch 2), 4s
+/home/claude/non-neural-program-search/src/tsetlin.py:102: RuntimeWarning: overflow encountered in exp
+  p = 1 / (1 + np.exp(-(a * v + b)))
+/home/claude/non-neural-program-search/src/tsetlin.py:222: RuntimeWarning: overflow encountered in exp
+  p = np.clip(1 / (1 + np.exp(-(a * v[:, 0] + b))), 1e-6, 1 - 1e-6)
+#   tm label 1: val log-loss 0.0594 (epoch 1), 5s
+#   tm label 2: val log-loss 0.0709 (epoch 5), 7s
+#   tm label 3: val log-loss 0.0791 (epoch 0), 8s
+#   tm label 4: val log-loss 0.0407 (epoch 2), 8s
+#   tm label 5: val log-loss 0.0264 (epoch 1), 9s
+#   tm label 6: val log-loss 0.0518 (epoch 3), 11s
+#   tm label 7: val log-loss 0.1239 (epoch 5), 15s
+#   tm label 8: val log-loss 0.1165 (epoch 1), 18s
+#   tm label 9: val log-loss 0.0169 (epoch 5), 19s
+#   tm label 10: val log-loss 0.1022 (epoch 0), 20s
+#   tm label 11: val log-loss 0.0859 (epoch 1), 21s
+#   tm label 12: val log-loss 0.1241 (epoch 0), 23s
+#   tm label 13: val log-loss 0.1400 (epoch 0), 26s
+#   tm label 14: val log-loss 0.0958 (epoch 1), 28s
+#   tm label 15: val log-loss 0.1066 (epoch 2), 30s
+#   tm label 16: val log-loss 0.1298 (epoch 3), 34s
+#   tm label 17: val log-loss 0.1347 (epoch 6), 41s
+#   tm label 18: val log-loss 0.1155 (epoch 4), 45s
+#   tm label 19: val log-loss 0.1223 (epoch 1), 48s
+#   tm label 20: val log-loss 0.0894 (epoch 8), 51s
+#   tm label 21: val log-loss 0.0563 (epoch 7), 54s
+#   tm label 22: val log-loss 0.0848 (epoch 1), 56s
+#   tm label 23: val log-loss 0.0706 (epoch 1), 57s
+#   tm label 24: val log-loss 0.0947 (epoch 1), 60s
+#   tm label 25: val log-loss 0.1035 (epoch 2), 62s
+#   tm label 26: val log-loss 0.1163 (epoch 1), 65s
+#   tm label 27: val log-loss 0.1116 (epoch 3), 69s
+#   tm label 28: val log-loss 0.1925 (epoch 0), 72s
+#   tm label 29: val log-loss 0.0930 (epoch 1), 74s
+#   tm label 30: val log-loss 0.1445 (epoch 0), 77s
+#   tm label 31: val log-loss 0.1612 (epoch 3), 80s
+#   tm label 32: val log-loss 0.1403 (epoch 4), 83s
+#   tm label 33: val log-loss 0.1452 (epoch 3), 87s
+#   tm label 34: val log-loss 0.1269 (epoch 0), 90s
+#   tm label 35: val log-loss 0.0113 (epoch 1), 90s
+#   tm label 36: val log-loss 0.0781 (epoch 4), 93s
+#   tm label 37: val log-loss 0.0910 (epoch 2), 95s
+# tmk ready in 95s
+seed 4 tmk          @1000 0.280 @10000 0.533 (5 lines 0.294) | fit 95s search 300s

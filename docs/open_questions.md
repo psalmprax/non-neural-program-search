@@ -4,9 +4,9 @@ What has not been tested, in rough order of how much it could change the picture
 
 ## 1. Scale beyond languages designed for this project
 
-Every result is on two small languages written for the project, with programs of at most seven
-steps. Proposed next step: rebuild the head-to-head comparison on the DeepCoder language, the
-standard benchmark language for this kind of search, with longer programs.
+Studies 1-10 used two small languages written for the project, with programs of at most seven
+steps. Study 11 rebuilt the head-to-head comparison on a DeepCoder-style language with programs of
+3-5 lines (passed; see section 8). Still open: longer programs and published-scale baselines.
 
 Engineering step that goes with it: port the hot path (interpreter, feature programs, best-first
 search) to Rust as a Python extension (PyO3 with maturin), keeping experiments, learners and analysis
@@ -123,11 +123,24 @@ ties rather than wins on accuracy.
   rounds) but ends level with the best earlier loop (-1.4). At this budget all loops converge near
   910 of 1,000.
 
+**Alternatives tried for T2 and T3 (26 November)**
+
+- **T3 with practice tasks (study 12): the loop ends higher (942 against 907-908; T3b passed), but
+  most of the gain is compute.** At equal executions the loop without practice tasks reaches 936
+  (T3d inconclusive, +5.8). Frontier practice tasks (asymmetric self-play style) did no better on the
+  development pool at 2.8 times the executions. The roughly 910 ceiling was the search budget.
+- **T2, development seeds only:** matching with a per-operation fixed-point test (symfix) is 2.2
+  points behind hand-written features averaged over three development seeds (sym: -3.3), still just
+  outside the margin; not run on test seeds. Untried: bottom-up search (BUSTLE-style), a richer kit
+  (multiples of k, ratios, squares), constraints learned from failed candidates (Popper-style).
+
 **Decisive tests**
 
-1. **Scale.** A standard benchmark language (DeepCoder-style) with longer programs, where brute-force
-   search stops being competitive. Pass mark to beat: the non-neural guide stays level with a neural
-   guide at a fraction of the cost.
+1. **Scale: done (study 11), passed.** In a DeepCoder-style language of 38 functions, boosted trees
+   on generated features are level with DeepCoder's neural architecture trained on the same data
+   (+2.2, -0.2 to +4.7) and ahead at 1,000 candidates (+4.3). Still open: longer programs,
+   more training data, the neural net trained at published scale, and a GPU comparison of cost. The Tsetlin machine written for the project is 15
+   points behind the trees; evolution strategies and lexicase-selection search are untried.
 2. **One real dataset.** Rule synthesis on transaction data (fraud rules) or time-series
    classification with a signal-operation vocabulary (section 7), against a neural baseline and
    ROCKET.

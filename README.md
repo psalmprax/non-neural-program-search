@@ -1,14 +1,14 @@
-# Non-neural proposers for program search: ten pre-registered studies
+# Non-neural proposers for program search: twelve pre-registered studies
 
 Question: can a non-neural "intuition" guide program search as well as a neural network, and does a
 self-improvement loop built on it compound?
 
 Status: a research record at toy scale. Every study fixed its pass/fail criteria before running on
-fresh seeds, and every reported solution was re-executed. Last run 25 November 2026.
+fresh seeds, and every reported solution was re-executed. Last run 26 November 2026.
 
 **Start here**
 
-- [Project log](docs/project_log.md): the path from the opening question to ten studies.
+- [Project log](docs/project_log.md): the path from the opening question to twelve studies.
 - [Architecture](docs/architecture.md): the system drawn as a layered network, and where each part
   lives in the code.
 - [Prior work](docs/prior_work.md): what was published before, with links.
@@ -16,7 +16,7 @@ fresh seeds, and every reported solution was re-executed. Last run 25 November 2
 
 ![The system drawn as a layered network](docs/architecture.svg)
 
-## The ten studies in brief
+## The twelve studies in brief
 
 - **Study 1 (failed).** A Born-machine tensor network in chain form captured 86% / 45% of the neural
   proposer's gain over blind search (pass mark 90%).
@@ -64,6 +64,19 @@ fresh seeds, and every reported solution was re-executed. Last run 25 November 2
 - **Study 10 (everything in one loop).** Built features, the library as actions and as feature
   programs, and matching in round 0. It gets there faster (+24.4 tasks averaged over rounds, all
   five pools) but ends level with the best earlier loop (-1.4 at round 5; T3 failed).
+- **Study 11 (scale test: a standard benchmark language).** A DeepCoder-style language with 38
+  functions and programs of 3-5 lines. Boosted trees on features the system generates from the
+  language itself solve 70.8% of 900 test tasks within 10,000 candidates, against 68.6% for
+  DeepCoder's neural architecture trained on the same 30,000 programs (+2.2, -0.2 to +4.7; S11
+  passed), and are ahead at 1,000 candidates (+4.3, +1.6 to +7.0). A Tsetlin machine (rules in
+  propositional logic, written for this project) solves 55.7%: it learns, but is 15 points behind
+  the trees.
+- **Study 12 (practice tasks in the loop).** Adding random practice programs sampled from the
+  system's own action distribution (DreamCoder-style dreams) to the combined loop lifts its end from
+  about 907 to 942 of 1,000, ahead of the best earlier loop in all five pools (+33.8; T3b passed).
+  Most of that is compute: the same loop without practice tasks given 600 candidates per task, so
+  at least the same executions, ends at 936 (+5.8 for practice tasks, ahead in 3 of 5 pools; T3d
+  inconclusive). The ceiling of about 910 in studies 5 and 10 was the search budget, not the method.
 - Nothing here is a new principle (see [prior work](docs/prior_work.md)), and nothing here says
   anything about superintelligence. It is a controlled toy-scale measurement; at this scale blind
   search run to completion is itself only about 10-20x slower in total time than the learned forward
@@ -76,10 +89,74 @@ fresh seeds, and every reported solution was re-executed. Last run 25 November 2
 | `src/` | All code. Run every command from this folder. Scripts read and write their result files in `results/` (see `src/paths.py`). |
 | `results/` | Raw per-task results (`results*.json`, including every program found), `summary*.json`, the analysis outputs `analysis*_output.txt`, and the development records `lab_dev*.jsonl`. |
 | `logs/` | Console logs of every run, development runs included. |
-| `scripts/` | The run queues used for studies 4 and 5. |
+| `scripts/` | The run queues of the studies. |
 | `docs/` | Project log, architecture, prior work, open questions. |
 
 The full write-up of each study follows, newest first.
+
+# Study 12: practice tasks in the loop (`run10_loop.py` arms ALLd and ALLf; `analyze12-14.py`)
+
+Each round, the combined loop of study 10 also trains on 3,000 practice tasks: random programs
+sampled from the system's own action distribution (actions weighted by how often its solutions use
+them, lengths drawn from its solutions), run on random inputs and kept if the outputs are
+informative. Executions spent making them are counted. Pools 10-14, idiom regime, 7-step programs,
+1,000 tasks, 300 candidates per unsolved task per round unless stated.
+
+| solved of 1,000 (mean of 5 pools) | round 0 | 1 | 2 | 3 | 4 | 5 | executions |
+|---|---|---|---|---|---|---|---|
+| combined loop + practice tasks | 622.2 | 865.0 | 909.4 | 927.2 | 936.8 | **941.8** | 597k (291k making practice tasks) |
+| combined loop (study 10) | 622.2 | 807.8 | 866.0 | 889.8 | 900.6 | 906.6 | 396k |
+| study 5's best loop | 231.2 | 696.2 | 856.6 | 887.2 | 900.8 | 908.0 | not recorded |
+| combined loop, 450 candidates | 651.2 | 835.0 | 896.6 | 915.8 | 921.6 | 924.4 | 511k |
+| combined loop, 600 candidates | 674.0 | 855.2 | 908.0 | 923.2 | 931.8 | 936.0 | 619k |
+
+- **T3b passed**: ends higher than study 5's best loop in all five pools (+56, +29, +33, +22, +29;
+  mean +33.8).
+- **T3c passed, but under-matched**: higher than the 450-candidate loop in all five pools (+17.4),
+  which used 17% fewer executions.
+- **T3d inconclusive**: against the 600-candidate loop, which used 4% more executions, +5, +2, +26,
+  -1, -3 (mean +5.8, ahead in 3 of 5).
+- Reading: practice tasks are a cheap way to spend compute, worth a few tasks at equal executions;
+  the jump above 910 comes mostly from compute. The 600-candidate loop also took less wall time
+  (about 500 s against 720-970 s per pool, on a shared machine), because training on practice tasks
+  costs time that executions do not count.
+- **Development pool only (pool 100)**: practice tasks chosen at the frontier, asymmetric self-play
+  style (9,000 drawn, those the previous guide cannot solve in 30 candidates kept first), ended at
+  941, the same as plain practice tasks (941), after 2.8 times the executions. Not run on test pools.
+- All 13,782 + 9,331 + 9,389 reported solutions re-executed on regenerated pools.
+
+# Study 11: scale test on a DeepCoder-style language (`deepcoder.py`, `run11.py`, `tsetlin.py`, `analyze11.py`)
+
+38 functions (HEAD, LAST, TAKE, DROP, ACCESS, MINIMUM, MAXIMUM, REVERSE, SORT, SUM, ten MAPs, four
+FILTERs, four COUNTs, five ZIPWITHs, five SCANL1s), integer and list inputs, values -20..20,
+straight-line programs. As in DeepCoder, a guide predicts from the input-output examples which
+functions the program uses, and best-first search enumerates programs in that order. Training: 30,000
+programs of 1-5 lines; test: 300 programs of 3-5 lines per seed, seeds 3-5. Budget 10,000 candidates.
+
+| guide | solved @1,000 | @10,000 | 5-line programs | vs neural net @10,000 (95% interval) | training |
+|---|---|---|---|---|---|
+| boosted trees on generated features | 49.2% | **70.8%** | 37.0% | +2.2 (-0.2 to +4.7) | 229 s |
+| DeepCoder's neural architecture | 44.9% | 68.6% | 39.1% | | 93 s |
+| trees x matching | 48.6% | 70.3% | 39.1% | +1.8 (-0.7 to +4.2) | 229 s |
+| neural net x matching | 45.7% | 68.0% | 39.1% | -0.6 (-1.4 to +0.2) | 93 s |
+| Tsetlin machine | 32.1% | 55.7% | 30.4% | -12.9 (-15.8 to -10.1) | 96 s |
+| matching, no training | 28.6% | 45.3% | 28.3% | -23.2 (-26.4 to -20.0) | 0 |
+| blind | 21.6% | 38.1% | 26.1% | -30.4 (-33.7 to -27.2) | 0 |
+
+- **S11 passed**: trees minus the neural net, lower end of the interval above -2 points. At 1,000
+  candidates the trees are clearly ahead (+4.3, +1.6 to +7.0).
+- Features: feature programs over the language's own list functions (study 4 style, with an exact
+  difference template added), 592 per input slot; no hand-written features, no neural network.
+- The neural net is DeepCoder's architecture (value embeddings, three dense layers, averaged over
+  examples) trained on CPU on the same 30,000 programs, not DeepCoder's full-scale training, so this
+  is parity with that baseline, not with published DeepCoder numbers.
+- **Tsetlin machine** (written for this project in C, no library): one machine per function on its
+  own 128 most informative bits of the generated features, 200 clauses, automata with 256 states;
+  vote counts made into probabilities by a logistic fit on validation data. Best of six settings on
+  development seed 100 (45.3%, 45.7%, 47.3%, 48.3%, 43.7%, 34.3% there). Against trees -15.1 (-17.8
+  to -12.6). Its rules are readable conjunctions of feature tests, but they rank the functions less
+  sharply than the trees' probabilities.
+- 3,751 reported programs re-executed on regenerated test tasks.
 
 # Study 10: everything in one loop (`run10_loop.py`)
 

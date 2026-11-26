@@ -4,3 +4,4 @@ __pycache__/
 *.done
 nohup.out
 .DS_Store
+*.so

@@ -1,0 +1,6 @@
+9331 reported solutions re-executed on regenerated pools, all correct
+with practice tasks (300 candidates)  622.2  865.0  909.4  927.2  936.8  941.8   end per pool [951, 943, 942, 932, 941]
+without, 450 candidates                651.2  835.0  896.6  915.8  921.6  924.4   end per pool [923, 930, 922, 915, 932]
+end of loop: per pool [28, 13, 20, 17, 9], mean +17.4, ahead in 5 of 5
+primitive executions: with practice tasks 596565, compute-matched control 511201 (ratio 1.17)
+-> T3c: PASS

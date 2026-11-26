@@ -1,0 +1,27 @@
+# K=200 seed 100 cold-start: 2000 training tasks -> 5070 rows in 1s; descriptions (200, 154); held out 40
+K=200 seed 100 cold blind    @100 0.153 @1000 0.237 (len 3-4: 0.027) | fit 0s, search 39s (164 us/cand)
+K=200 seed 100 cold match:beta=0.5 @100 0.510 @1000 0.700 (len 3-4: 0.549) | fit 0s, search 23s (200 us/cand)
+# generated features: 673 (pool sym, kit full+val, 24 primitive transforms)
+# trained matchgen in 1s
+K=200 seed 100 cold matchgen               @100 0.463 @1000 0.690 (3-4 steps 0.533) | search 184s
+# generated features: 849 (pool symfix, kit full+val, 24 primitive transforms)
+# trained matchgen in 1s
+K=200 seed 100 cold matchgen               @100 0.477 @1000 0.690 (3-4 steps 0.533) | search 190s
+# K=200 seed 101 cold-start: 2000 training tasks -> 5111 rows in 2s; descriptions (200, 154); held out 40
+K=200 seed 101 cold blind    @100 0.093 @1000 0.160 (len 3-4: 0.040) | fit 0s, search 60s (233 us/cand)
+K=200 seed 101 cold match:beta=0.5 @100 0.477 @1000 0.687 (len 3-4: 0.523) | fit 0s, search 35s (283 us/cand)
+# generated features: 673 (pool sym, kit full+val, 24 primitive transforms)
+# trained matchgen in 1s
+K=200 seed 101 cold matchgen               @100 0.410 @1000 0.653 (3-4 steps 0.460) | search 239s
+# generated features: 849 (pool symfix, kit full+val, 24 primitive transforms)
+# trained matchgen in 2s
+K=200 seed 101 cold matchgen               @100 0.447 @1000 0.683 (3-4 steps 0.500) | search 222s
+# K=200 seed 102 cold-start: 2000 training tasks -> 5054 rows in 2s; descriptions (200, 154); held out 40
+K=200 seed 102 cold blind    @100 0.133 @1000 0.273 (len 3-4: 0.061) | fit 0s, search 39s (171 us/cand)
+K=200 seed 102 cold match:beta=0.5 @100 0.513 @1000 0.733 (len 3-4: 0.521) | fit 0s, search 33s (287 us/cand)
+# generated features: 673 (pool sym, kit full+val, 24 primitive transforms)
+# trained matchgen in 1s
+K=200 seed 102 cold matchgen               @100 0.480 @1000 0.680 (3-4 steps 0.429) | search 213s
+# generated features: 849 (pool symfix, kit full+val, 24 primitive transforms)
+# trained matchgen in 2s
+K=200 seed 102 cold matchgen               @100 0.493 @1000 0.683 (3-4 steps 0.436) | search 223s

@@ -1,0 +1,47 @@
+# seed 100: 30000 training tasks, features 1186 in 69s
+/home/claude/non-neural-program-search/src/tsetlin.py:102: RuntimeWarning: overflow encountered in exp
+  p = 1 / (1 + np.exp(-(a * v + b)))
+/home/claude/non-neural-program-search/src/tsetlin.py:222: RuntimeWarning: overflow encountered in exp
+  p = np.clip(1 / (1 + np.exp(-(a * v[:, 0] + b))), 1e-6, 1 - 1e-6)
+#   tm label 0: val log-loss 0.0550 (epoch 1), 9s
+#   tm label 1: val log-loss 0.0568 (epoch 7), 23s
+#   tm label 2: val log-loss 0.0770 (epoch 3), 29s
+#   tm label 3: val log-loss 0.0723 (epoch 1), 34s
+#   tm label 4: val log-loss 0.0362 (epoch 0), 38s
+#   tm label 5: val log-loss 0.0311 (epoch 1), 41s
+#   tm label 6: val log-loss 0.0372 (epoch 1), 52s
+#   tm label 7: val log-loss 0.1493 (epoch 1), 63s
+#   tm label 8: val log-loss 0.1098 (epoch 1), 72s
+#   tm label 9: val log-loss 0.0268 (epoch 2), 79s
+#   tm label 10: val log-loss 0.2072 (epoch 1), 87s
+#   tm label 11: val log-loss 0.0886 (epoch 4), 99s
+#   tm label 12: val log-loss 0.1209 (epoch 2), 112s
+#   tm label 13: val log-loss 0.1290 (epoch 1), 132s
+#   tm label 14: val log-loss 0.0997 (epoch 1), 150s
+#   tm label 15: val log-loss 0.1096 (epoch 0), 158s
+#   tm label 16: val log-loss 0.0838 (epoch 0), 167s
+#   tm label 17: val log-loss 0.1343 (epoch 0), 180s
+#   tm label 18: val log-loss 0.1140 (epoch 0), 189s
+#   tm label 19: val log-loss 0.1515 (epoch 0), 204s
+#   tm label 20: val log-loss 0.0824 (epoch 1), 214s
+#   tm label 21: val log-loss 0.0636 (epoch 0), 219s
+#   tm label 22: val log-loss 0.0882 (epoch 2), 226s
+#   tm label 23: val log-loss 0.0596 (epoch 1), 232s
+#   tm label 24: val log-loss 0.0920 (epoch 0), 242s
+#   tm label 25: val log-loss 0.1174 (epoch 1), 254s
+#   tm label 26: val log-loss 0.1108 (epoch 0), 263s
+#   tm label 27: val log-loss 0.0963 (epoch 3), 281s
+#   tm label 28: val log-loss 0.1651 (epoch 0), 292s
+#   tm label 29: val log-loss 0.1225 (epoch 0), 310s
+#   tm label 30: val log-loss 0.1650 (epoch 0), 320s
+#   tm label 31: val log-loss 0.1292 (epoch 3), 333s
+#   tm label 32: val log-loss 0.4145 (epoch 2), 343s
+#   tm label 33: val log-loss 0.1393 (epoch 0), 353s
+#   tm label 34: val log-loss 0.1405 (epoch 0), 363s
+#   tm label 35: val log-loss 0.0103 (epoch 6), 395s
+#   tm label 36: val log-loss 0.2970 (epoch 6), 412s
+#   tm label 37: val log-loss 0.1026 (epoch 2), 424s
+/home/claude/non-neural-program-search/src/tsetlin.py:241: RuntimeWarning: overflow encountered in exp
+  out[:, l] = 1 / (1 + np.exp(-(a * v[:, 0] + b)))
+# tmk ready in 424s
+seed 100 tmk          @1000 0.247 @10000 0.473 (5 lines 0.167) | fit 424s search 398s

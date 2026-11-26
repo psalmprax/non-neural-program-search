@@ -36,6 +36,18 @@ In parts, yes: every piece that worked here was published before. The search was
 | The learned library as actions in a self-improvement loop (study 7) | DreamCoder and the Exploration-Compression algorithm, above |
 | "Quantum-inspired" tensor networks in machine learning | A [2026 review](https://arxiv.org/abs/2604.14287) covers the field. As stand-alone learners they have mostly not beaten neural nets ([2022 assessment](https://arxiv.org/abs/2209.09098)). The commercial use is compressing language models ([CompactifAI](https://arxiv.org/abs/2401.14109)), not replacing them. |
 
+## Second search, 26 November: OpenAI, IEEE and unconventional approaches
+
+| Work | What it does | Use here |
+|---|---|---|
+| OpenAI's 719 mathematics manuscripts (October 2026, repository openai/math) | Claimed solutions to open problems, many formalised in Lean; three were withdrawn the day after release | Not a method for this system. Lean proof search is program search with an exact checker, so it is a possible large-scale domain. The withdrawals support re-executing every solution. |
+| [Formal mathematics statement curriculum learning](https://arxiv.org/abs/2202.01344) (Polu et al., OpenAI, 2022) | Expert iteration: proof search interleaved with learning beats search alone at the same compute; varied-difficulty statements give a curriculum | The same loop as studies 5, 7 and 10. Lesson for T3: practice material should span difficulty up to the target. |
+| [Asymmetric self-play](https://arxiv.org/abs/2101.04882) (OpenAI, 2021) | One agent proposes goals the other cannot yet reach; a curriculum emerges | Tried in study 12 on the development pool (arm ALLf): practice tasks the current guide cannot solve kept first. Same end as random practice tasks (941) at 2.8 times the executions; not run on test pools. |
+| [Evolution strategies](https://arxiv.org/abs/1703.03864) (Salimans et al., OpenAI, 2017) | Derivative-free hill-climbing on parameters, competitive with reinforcement learning | Could train the tensor train without gradients. Not yet tried. |
+| Tsetlin machine (Granmo, 2018; IEEE Access 2021) | Rules in propositional logic learned by finite-state automata, no floating point | Written for this project in C (`src/tsetlin.c`, `src/tsetlin.py`) and tested in study 11: 55.7% of test tasks against 70.8% for boosted trees and 38.1% blind. |
+| [Lexicase selection](https://web.cs.umass.edu/publication/docs/2015/UM-CS-PhD-2015-005.pdf) (Helmuth and Spector, IEEE Trans. Evol. Comp. 2015) | Genetic-programming parent selection on test cases one at a time, in random order | An evolutionary search to compare with best-first search. Not yet tried. |
+| [Learning from failures / Popper](https://arxiv.org/abs/2005.02259) (Cropper and Morel, 2021) | Each failed hypothesis becomes a constraint that prunes its generalisations or specialisations | Constraints from the system's own failed candidates, for T2 and T3. Not yet tried. |
+
 ## What the search did not find
 
 - A tensor network used as the guide for program search. Only the reverse turned up:

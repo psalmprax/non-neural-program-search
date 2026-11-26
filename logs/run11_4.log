@@ -1,0 +1,13 @@
+# seed 4: 30000 training tasks, features 1186 in 69s
+/usr/local/lib/python3.13/site-packages/lightgbm/basic.py:668: UserWarning: Usage of np.ndarray subset (sliced data) is not recommended due to it will double the peak memory cost in LightGBM.
+  _log_warning(
+# trees ready in 247s
+seed 4 trees        @1000 0.443 @10000 0.673 (5 lines 0.353) | fit 247s search 287s
+# nn ready in 111s
+seed 4 nn           @1000 0.417 @10000 0.667 (5 lines 0.353) | fit 111s search 291s
+# match ready in 0s
+seed 4 match        @1000 0.253 @10000 0.427 (5 lines 0.294) | fit 0s search 501s
+seed 4 trees*match  @1000 0.447 @10000 0.663 (5 lines 0.353) | fit 247s search 333s
+seed 4 nn*match     @1000 0.427 @10000 0.660 (5 lines 0.353) | fit 111s search 320s
+# blind ready in 0s
+seed 4 blind        @1000 0.190 @10000 0.370 (5 lines 0.235) | fit 0s search 511s
