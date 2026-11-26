@@ -1,0 +1,4 @@
+# idiom L7 pool 100: round 0 (match) solved 626 in 91s
+idiom L7 pool100 ALL    [626, 797, 860, 886, 896, 905] | 402s | actions [46, 47, 47, 47, 47] | library features [40, 40, 40, 40, 40] | executions 406464
+# idiom L7 pool 100: round 0 (blind) solved 226 in 4s
+idiom L7 pool100 ALL_b0 [226, 774, 869, 891, 900, 903] | 264s | actions [37, 48, 48, 48, 48] | library features [40, 40, 40, 40, 40] | executions 552198

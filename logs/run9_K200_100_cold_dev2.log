@@ -1,0 +1,8 @@
+# trained tt_drop in 314s
+K=200 seed 100 cold tt_drop                @100 0.557 @1000 0.790 (3-4 steps 0.654) | search 42s
+# trained nn_drop in 70s
+K=200 seed 100 cold nn_drop                @100 0.567 @1000 0.780 (3-4 steps 0.643) | search 40s
+# trained match in 0s
+K=200 seed 100 cold prod(tt_drop,match,0.25) @100 0.607 @1000 0.820 (3-4 steps 0.703) | search 41s
+K=200 seed 100 cold prod(tt_drop,match,0.5) @100 0.610 @1000 0.810 (3-4 steps 0.687) | search 41s
+K=200 seed 100 cold prod(nn_drop,match,0.25) @100 0.617 @1000 0.817 (3-4 steps 0.703) | search 48s

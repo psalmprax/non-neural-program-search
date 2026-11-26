@@ -31,11 +31,12 @@ import numpy as np
 IDT = -1
 RED = ["len", "sum", "min", "max", "first", "last"]
 LRELS = ["equal", "prefix", "suffix", "subsequence", "submultiset", "subset"]
-CARD = {"REL": 4, "CONST": 3, "LREL": 2, "ELEM": 4, "FIX": 2}
+CARD = {"REL": 4, "CONST": 3, "LREL": 2, "ELEM": 4, "FIX": 2, "VAL": 42}
 # What is supplied by hand, at two sizes. "minimal" is: read a number off a list at a structural position
 # (its length, its first element, its last element), compare two numbers, test two lists for equality.
 # Sum, min and max are not supplied there: the language can compute them (last(cumsum(x)), first(sort(x)), ...).
 PROFILES = {"full": {"red": (0, 1, 2, 3, 4, 5), "lrel": (0, 1, 2, 3, 4, 5), "elem": True},
+            "full+val": {"red": (0, 1, 2, 3, 4, 5), "lrel": (0, 1, 2, 3, 4, 5), "elem": True, "val": True},
             "minimal": {"red": (0, 4, 5), "lrel": (0,), "elem": False}}
 
 
@@ -154,6 +155,8 @@ def build_pool(kit, kind, profile="full"):
         for tc, tt in pairs:
             for r in P["red"]:
                 specs += [("REL", r, o, tc, tt), ("CONST", r, o, tc, tt)]
+                if P.get("val"):                      # VAL: the exact difference when it is the same in every example
+                    specs.append(("VAL", r, o, tc, tt))
             specs += [("LREL", k, o, tc, tt) for k in P["lrel"]]
             if P["elem"]:
                 specs.append(("ELEM", 0, o, tc, tt))
@@ -171,6 +174,8 @@ def describe(spec, kit):
     c, t = nm(tc, kit.obj_names[o]), nm(tt, "tgt")
     if kind == "REL":
         return f"{RED[a]}({t}) <=> {RED[a]}({c})"
+    if kind == "VAL":
+        return f"{RED[a]}({t}) - {RED[a]}({c}) exact value"
     if kind == "CONST":
         return f"{RED[a]}({t}) - {RED[a]}({c}) constant?"
     if kind == "LREL":
@@ -195,7 +200,7 @@ class Featurizer:
             else:
                 need[o].add(tc)
                 need[nO].add(tt)
-                if kind in ("REL", "CONST"):
+                if kind in ("REL", "CONST", "VAL"):
                     red[o].add(tc)
                     red[nO].add(tt)
         self.need, self.red = [sorted(s) for s in need], [sorted(s) for s in red]
@@ -221,7 +226,12 @@ class Featurizer:
         n = len(tgt)
         out = []
         for kind, a, o, Tc, Tt in self.specs:
-            if kind == "REL" or kind == "CONST":
+            if kind == "VAL":
+                A, B = sides[o][1][Tc], rt[Tt]
+                d = {B[e][a] - A[e][a] for e in range(n)}
+                v = d.pop() if len(d) == 1 else None
+                out.append(v + 20 if v is not None and -20 <= v <= 20 else 41)
+            elif kind == "REL" or kind == "CONST":
                 A, B = sides[o][1][Tc], rt[Tt]
                 d = [B[e][a] - A[e][a] for e in range(n)]
                 if kind == "REL":

@@ -1,0 +1,4 @@
+# trained tt in 388s
+K=200 seed 100 tt                     @100 0.540 @1000 0.820 (3-4 steps 0.709) | search 22s
+# trained nn_desc in 44s
+K=200 seed 100 nn_desc                @100 0.570 @1000 0.803 (3-4 steps 0.682) | search 29s

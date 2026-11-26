@@ -1,0 +1,45 @@
+
+=== 200 operations, all trained: 900 tasks ===
+  tt_drop                      @100  55.7%  @1000  80.0%
+  prod(tt_drop,match,0.25)     @100  62.1%  @1000  82.9%
+  nn_drop                      @100  60.2%  @1000  82.0%
+  prod(nn_drop,match,0.25)     @100  64.1%  @1000  83.0%
+  blind                        @100   9.2%  @1000  21.0%
+  perop                        @100  56.0%  @1000  80.0%
+  rank                         @100  53.3%  @1000  79.2%
+  tt                           @100  57.1%  @1000  81.0%
+  nn_id                        @100  61.0%  @1000  81.8%
+  nn_desc                      @100  61.0%  @1000  82.2%
+  match                        @100  49.7%  @1000  70.1%
+   T1 hybrid (tensor train x matching) - neural net with descriptions: +0.7 pts (95% CI -1.1 to +2.3); wins 33, losses 27
+      hybrid - tensor train of study 6: +1.9 pts (95% CI +0.3 to +3.4); wins 35, losses 18
+      id dropout - study-6 tensor train: -1.0 pts (95% CI -2.3 to +0.3); wins 15, losses 24
+      hybrid - the same hybrid with the neural net (fairness check): -0.1 pts (95% CI -1.7 to +1.4); wins 27, losses 28
+      hybrid - best study-6 neural net in this setting: +1.1 pts (95% CI -0.4 to +2.7); wins 31, losses 21
+      hybrid - per-operation trees: +2.9 pts (95% CI +1.1 to +4.6); wins 44, losses 18
+
+=== 200 operations (40 unseen in training): 900 tasks ===
+  tt_drop                      @100  53.2%  @1000  77.3%
+  prod(tt_drop,match,0.25)     @100  59.4%  @1000  79.3%
+  nn_drop                      @100  55.7%  @1000  78.1%
+  prod(nn_drop,match,0.25)     @100  61.0%  @1000  80.3%
+  blind                        @100  11.1%  @1000  23.2%
+  perop                        @100  33.0%  @1000  52.9%
+  rank                         @100  42.0%  @1000  71.7%
+  tt                           @100  48.6%  @1000  75.4%
+  nn_id                        @100  34.3%  @1000  69.2%
+  nn_desc                      @100  54.7%  @1000  78.3%
+  match                        @100  48.1%  @1000  69.4%
+   T1 hybrid (tensor train x matching) - neural net with descriptions: +1.0 pts (95% CI -0.7 to +2.7); wins 35, losses 26
+      hybrid - tensor train of study 6: +3.9 pts (95% CI +2.0 to +5.8); wins 55, losses 20
+      id dropout - study-6 tensor train: +1.9 pts (95% CI +0.1 to +3.7); wins 41, losses 24
+      hybrid - the same hybrid with the neural net (fairness check): -1.0 pts (95% CI -2.6 to +0.4); wins 20, losses 29
+      hybrid - best study-6 neural net in this setting: +1.0 pts (95% CI -0.7 to +2.7); wins 35, losses 26
+      hybrid - per-operation trees: +26.4 pts (95% CI +23.4 to +29.6); wins 251, losses 13
+
+-> T1: PASS
+
+=== T2: matching on generated features, 200 operations, 40 unseen: generated 66.7%, hand-written 69.4%, blind 23.2% ===
+   T2 generated - hand-written features: -2.8 pts (95% CI -4.4 to -1.1); wins 18, losses 43
+      generated - blind: +43.4 pts (95% CI +40.1 to +46.7); wins 392, losses 1
+-> T2: FAIL

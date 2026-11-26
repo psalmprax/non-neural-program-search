@@ -109,19 +109,19 @@ intelligence. It ties neural guides on every task tested here, improves itself i
 CPUs and produces readable programs, but all results are at toy scale, no component is new, and it
 ties rather than wins on accuracy.
 
-**In progress (study 9 onward, development seed results so far)**
+**Results of the three targets set on 26 November (studies 9 and 10)**
 
-- **T1, close the neural gap at 200 operations.** Hybrid guide: tensor train trained with id dropout,
-  multiplied by training-free matching (power 0.25). Development seed: 82.7% / 82.0% (all trained /
-  unseen operations) against 80.3% / 81.3% for the neural net with descriptions; a neural net given
-  the same hybrid treatment reaches 84.3% / 81.7%. Fresh-seed check running.
-- **T2, nothing hand-written in the guide.** Matching on generated features (programs over the 24
-  primitives plus a generic kit with an exact-difference template): 69.0% against 70.0% for matching
-  on hand-written features (development seed, unseen operations). Fresh-seed check running.
-- **T3, a better loop.** Built features + library as actions + library feature programs +
-  generated-feature matching in round 0. Development pool: 905 at the end against 910 for the best
-  earlier loop (study 5); the matching start lifts round 1 to 797 against 758, but the curves meet
-  by round 3.
+- **T1, close the neural gap: reached.** The hybrid guide (tensor train with id dropout x
+  training-free matching) is level with the neural net with descriptions at 200 operations: +0.7
+  points all trained, +1.0 on unseen operations. The neural net given the same hybrid treatment is
+  level again, so this is parity, not superiority.
+- **T2, nothing hand-written in the guide: not reached.** Matching on generated features is 2.8
+  points behind matching on hand-written features (66.7% against 69.4%), though it needs neither
+  training nor hand-written features. The missing information is probably properties that no
+  primitive computes in one step (multiples of k, squares, exact ratios).
+- **T3, a better loop: not reached.** The combined loop gets there faster (+24 tasks averaged over
+  rounds) but ends level with the best earlier loop (-1.4). At this budget all loops converge near
+  910 of 1,000.
 
 **Decisive tests**
 

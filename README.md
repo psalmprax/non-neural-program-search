@@ -1,4 +1,4 @@
-# Non-neural proposers for program search: eight pre-registered studies
+# Non-neural proposers for program search: ten pre-registered studies
 
 Question: can a non-neural "intuition" guide program search as well as a neural network, and does a
 self-improvement loop built on it compound?
@@ -8,7 +8,7 @@ fresh seeds, and every reported solution was re-executed. Last run 25 November 2
 
 **Start here**
 
-- [Project log](docs/project_log.md): the path from the opening question to eight studies.
+- [Project log](docs/project_log.md): the path from the opening question to ten studies.
 - [Architecture](docs/architecture.md): the system drawn as a layered network, and where each part
   lives in the code.
 - [Prior work](docs/prior_work.md): what was published before, with links.
@@ -16,7 +16,7 @@ fresh seeds, and every reported solution was re-executed. Last run 25 November 2
 
 ![The system drawn as a layered network](docs/architecture.svg)
 
-## The eight studies in brief
+## The ten studies in brief
 
 - **Study 1 (failed).** A Born-machine tensor network in chain form captured 86% / 45% of the neural
   proposer's gain over blind search (pass mark 90%).
@@ -55,6 +55,15 @@ fresh seeds, and every reported solution was re-executed. Last run 25 November 2
   per-operation trees on new operations (+16.6, passed). Started from it, the loop solves 2.7 times
   as many tasks in round 0; the head start is +32 tasks averaged over rounds and fades to +4 by
   round 5 (inconclusive: four of five pools).
+- **Study 9 (hybrid guides).** A tensor train trained with id dropout, multiplied by the
+  training-free matching guide, is level with the neural net with descriptions at 200 operations:
+  +0.7 points with all operations trained and +1.0 on unseen operations (T1 passed). Given the same
+  hybrid treatment, the neural net is level again (-0.1, -1.0; intervals include zero). Matching on
+  generated features instead of hand-written ones falls 2.8 points short (T2 failed), though it
+  still needs neither training nor hand-written features (66.7% against 23.2% blind).
+- **Study 10 (everything in one loop).** Built features, the library as actions and as feature
+  programs, and matching in round 0. It gets there faster (+24.4 tasks averaged over rounds, all
+  five pools) but ends level with the best earlier loop (-1.4 at round 5; T3 failed).
 - Nothing here is a new principle (see [prior work](docs/prior_work.md)), and nothing here says
   anything about superintelligence. It is a controlled toy-scale measurement; at this scale blind
   search run to completion is itself only about 10-20x slower in total time than the learned forward
@@ -71,6 +80,61 @@ fresh seeds, and every reported solution was re-executed. Last run 25 November 2
 | `docs/` | Project log, architecture, prior work, open questions. |
 
 The full write-up of each study follows, newest first.
+
+# Study 10: everything in one loop (`run10_loop.py`)
+
+Each round: mine the library; use it as actions (study 7) and as feature transforms (study 5);
+select 120 + up to 40 built features (studies 4-5); train per-action trees on the loop's own
+solutions. Round 0 is searched by training-free matching on generated features (study 9), so no
+hand-written feature appears anywhere in the guide. Compared with study 5's best loop (built
+features + library as features, primitive actions) on pools 10-14, idiom regime, 7-step programs.
+
+| solved of 1,000 (mean of 5 pools) | round 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| combined loop | 622.2 | 807.8 | 866.0 | 889.8 | 900.6 | 906.6 |
+| study 5's best loop | 231.2 | 696.2 | 856.6 | 887.2 | 900.8 | 908.0 |
+
+- **T3 failed**: at the end the combined loop is -1.4 tasks on average (+11, -5, -1, -15, +3).
+- It gets there faster: +24.4 tasks averaged over rounds 1-5, ahead in all five pools.
+- Development pool: adding the hybrid guide (trees x matching) in every round lowered the end to
+  893 (against 905); look-ahead was not added because it wins only by running every operation at
+  every step.
+- Reading: on this budget the loops converge to about 910 of 1,000; the parts that each helped
+  change how fast the loop gets there, not where it ends.
+
+# Study 9: hybrid guides (`run9.py`, `manylearn.Mix`)
+
+Same 200-operation language, data and test tasks as study 6 (seeds 3-5), so every result pairs
+task by task with studies 6 and 8. Two changes, both fixed on development seed 100:
+
+- **Id dropout**: while training the tensor train, the identity of 30% of the operations is hidden
+  at random in every step, so the description path has to carry the score (a standard zero-shot
+  training trick). Operations without training data are scored as "unknown".
+- **Hybrid**: p = p_tensor-train x p_matching^0.25, renormalised (both experts must agree).
+
+| solved within 1,000 (900 tasks) | all trained | 40 unseen |
+|---|---|---|
+| tensor train (study 6) | 81.0% | 75.4% |
+| tensor train with id dropout | 80.0% | 77.3% |
+| **hybrid: tensor train with id dropout x matching** | **82.9%** | **79.3%** |
+| neural net with descriptions (study 6) | 82.2% | 78.3% |
+| neural net with id dropout | 82.0% | 78.1% |
+| hybrid with the neural net instead | 83.0% | 80.3% |
+| per-operation trees (study 6) | 80.0% | 52.9% |
+
+- **T1 passed**: hybrid minus neural net with descriptions +0.7 (95% interval -1.1 to +2.3) all
+  trained, +1.0 (-0.7 to +2.7) unseen; the rule asked for a point estimate of zero or more and a
+  lower end above -2 in both.
+- Fairness check: the same hybrid built on the neural net is level with it (-0.1, -1.0; both
+  intervals include zero). The non-neural guide is level with the neural one, not ahead.
+- At 100 candidates the hybrid solves 62.1% / 59.4% against 61.0% / 54.7% for the neural net with
+  descriptions.
+- **T2 failed**: matching on generated features (programs over the 24 primitives with the generic
+  kit plus an exact-difference template, 673 features, sharpness 0.03 from the development seed)
+  solves 66.7% on unseen operations against 69.4% for matching on hand-written features: -2.8
+  (-4.4 to -1.1), beyond the -2 margin. Against blind: +43.4. Two variants tried afterwards on the
+  development seed (one-sided comparisons; a target fixed-point test for every operation) did not
+  improve it (69.3%, 69.0% against 69.0%) and were not run on the test seeds.
 
 # Study 8: a guide that needs no training (`manylearn.Match`)
 
@@ -863,6 +927,12 @@ for s in 3 4 5; do for K in 24 100 200; do python3 run6.py $s $K blind,match:bet
   python3 run6.py $s 200 blind,match:beta=0.5 2000 _match cold; done
 python3 recheck6.py; TN_MAXLEN=7 python3 recheck7.py idiom; TN_MAXLEN=5 python3 recheck7.py uniform; TN_MAXLEN=7 python3 recheck8.py
 python3 analyze6.py; python3 analyze7.py; python3 analyze8.py
+# studies 9-10 (scripts/queue9_*.sh, queue10.sh)
+for s in 3 4 5; do A="tt_drop,prod(tt_drop,match,0.25),nn_drop,prod(nn_drop,match,0.25)"
+  python3 run9.py $s 200 "$A"; python3 run9.py $s 200 "$A" 20000 "" cold
+  BETA_GEN=0.03 python3 run9.py $s 200 matchgen 1000 _gen cold; done
+for s in 10 11 12 13 14; do TN_MAXLEN=7 python3 run10_loop.py idiom $s ALL; TN_MAXLEN=7 python3 run5_loop.py idiom $s L+ _s10; done
+python3 analyze9.py; TN_MAXLEN=7 python3 analyze10.py
 ```
 
 Files, all in `src/`: `dsl.py` (DSL, tasks, hand features), `autofeat.py` (grammar features), `chain.py` /
@@ -874,7 +944,7 @@ Files, all in `src/`: `dsl.py` (DSL, tasks, hand features), `autofeat.py` (gramm
 `logs/fsdev*.log`, `logs/run4_*_dev.log`), `run5_loop.py`, `recheck5.py` (study 5; development runs in
 `logs/run5_*_100_dev*.log` and `results/results5_loop_*_100_dev.json`), `manyops.py` (the 223-operation language and operation
 descriptions), `manylearn.py` (per-operation trees, ranking trees, tensor train and neural two-tower
-guides, training-free matching), `run6.py`, `run7_loop.py` (studies 6-8), `run*.py`, `analyze*.py`,
+guides, training-free matching), `run6.py`, `run7_loop.py` (studies 6-8), `run9.py`, `run10_loop.py` (studies 9-10), `run*.py`, `analyze*.py`,
 `lab_dev*.py` (development runs; records in `results/lab_dev*.jsonl`, `logs/labdev*.log`,
 `logs/scale_*.log`), `paths.py` (sends every script's result files to `results/`).
 

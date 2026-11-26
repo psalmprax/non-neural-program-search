@@ -1,0 +1,13 @@
+# trained perop in 47s
+K=200 seed 100 cold perop                  @100 0.333 @1000 0.523 (3-4 steps 0.434) | search 100s
+# trained match in 0s
+K=200 seed 100 cold match                  @100 0.510 @1000 0.700 (3-4 steps 0.549) | search 32s
+# trained tt in 268s
+K=200 seed 100 cold mix(tt,match,0.1)      @100 0.513 @1000 0.773 (3-4 steps 0.626) | search 52s
+K=200 seed 100 cold mix(tt,match,0.25)     @100 0.510 @1000 0.777 (3-4 steps 0.632) | search 49s
+K=200 seed 100 cold prod(tt,match,0.25)    @100 0.570 @1000 0.787 (3-4 steps 0.654) | search 45s
+K=200 seed 100 cold prod(tt,match,0.5)     @100 0.590 @1000 0.787 (3-4 steps 0.654) | search 46s
+K=200 seed 100 cold mix(perop,match,0.25)  @100 0.507 @1000 0.723 (3-4 steps 0.566) | search 80s
+K=200 seed 100 cold prod(perop,match,0.5)  @100 0.337 @1000 0.590 (3-4 steps 0.467) | search 122s
+# trained nn_desc in 55s
+K=200 seed 100 cold mix(tt,nn_desc,0.5)    @100 0.570 @1000 0.787 (3-4 steps 0.648) | search 53s

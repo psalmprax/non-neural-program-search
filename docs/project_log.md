@@ -1,6 +1,6 @@
 # Project log
 
-How the project got from its opening question to eight studies, and what each step settled.
+How the project got from its opening question to ten studies, and what each step settled.
 Full tables are in the [README](../README.md); this page is the short path through them.
 
 ## The opening question
@@ -27,7 +27,7 @@ Four parts, none of them neural. The deciding experiment was chosen up front: ca
 | A program library that grows | Study 2: mined sequences used as extra actions, without a learned guide, hurt (414 against 527 solved). Study 5: the same library used as feature programs gives the loop a head start. Study 7: as actions with a learned guide it helps on tasks with recurring structure (+23 to +32 of 1,000). |
 | Gated self-rewriting | Not built. What exists is narrower: each round the loop rebuilds its own features, trees and library from its own solutions. It does not rewrite its own code. |
 
-## The eight studies
+## The ten studies
 
 Every study fixed its pass/fail criteria before running on fresh seeds, and every reported solution
 was re-executed.
@@ -69,6 +69,11 @@ was re-executed.
    operations with no training at all (blind 21%), beats trained per-operation trees on new
    operations, and lets the loop solve 2.7 times as many tasks before it has learned anything. In
    the loop this is a head start that fades by round 5.
+9. **Study 9: hybrid guides.** A tensor train trained with id dropout, multiplied by the matching
+   guide, is level with the neural net at 200 operations, with all operations trained and on unseen
+   ones. Matching on generated features instead of hand-written ones falls 2.8 points short.
+10. **Study 10: everything in one loop.** Faster to get there, same place at the end: about 910 of
+   1,000, like the best earlier loop.
 
 ## What the project supports, and what it does not
 

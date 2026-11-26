@@ -221,7 +221,7 @@ def row_cards(lang):
     return SIT_CARD + [lang.K + 1, MAXLEN]
 
 
-def search(lang, policy, task, budget, eps=0.02, cache=None):
+def search(lang, policy, task, budget, eps=0.02, cache=None, rowfn=None):
     """Best-first over prefixes by prefix probability; duplicate states merged; a list shorter than its
     target is pruned (no operation lengthens a list). Cost unit = one executed prefix (candidate)."""
     ins, outs, K = task["ins"], task["outs"], lang.K
@@ -230,7 +230,7 @@ def search(lang, policy, task, budget, eps=0.02, cache=None):
     cache = {} if cache is None else cache
 
     def expand(prefix, cur, nlp):
-        row = situation(cur, outs) + (prefix[-1] if prefix else K, len(prefix))
+        row = (rowfn or situation)(cur, outs) + (prefix[-1] if prefix else K, len(prefix))
         p = cache.get(row)
         if p is None:
             p = cache[row] = -np.log((1 - eps) * policy.p(row) + eps / K)

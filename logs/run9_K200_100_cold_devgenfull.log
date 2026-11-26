@@ -1,0 +1,5 @@
+# generated features: 1873 (pool full, kit full+val, 24 primitive transforms)
+# trained matchgen in 3s
+K=200 seed 100 cold matchgen               @100 0.420 @1000 0.693 (3-4 steps 0.533) | search 577s
+# generated features: 1873 (pool full, kit full+val, 24 primitive transforms)
+# trained matchgen in 3s

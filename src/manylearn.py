@@ -110,15 +110,16 @@ class RankTrees:
 
 class TwoTower:
     def __init__(self, K, trained, sit_cards, D=None, D_cards=None, encoder="tt", op_inputs="desc", r=16, hidden=256, d=64,
-                 lr=None, batch=512, max_epochs=60, patience=4, seed=0, norm=1, init=0.05):
+                 lr=None, batch=512, max_epochs=60, patience=4, seed=0, norm=1, init=0.05, iddrop=0.0):
         self.K, self.trained, self.encoder, self.op_inputs = K, np.array(sorted(trained)), encoder, op_inputs
         self.sit_cards, self.r, self.hidden, self.d = list(sit_cards), r, hidden, d
         self.lr = lr or (3e-3 if encoder == "tt" else 1e-3)
         self.batch, self.max_epochs, self.patience, self.seed = batch, max_epochs, patience, seed
-        self.norm, self.init = norm, init
+        self.norm, self.init, self.iddrop = norm, init, iddrop
         ids = np.arange(K)[:, None]
         if op_inputs == "desc":
-            self.O, self.op_cards = np.concatenate([D, ids], axis=1), list(D_cards) + [K]
+            # with id dropout the id column gets one extra value, K = "unknown operation"
+            self.O, self.op_cards = np.concatenate([D, ids], axis=1), list(D_cards) + [K + (1 if iddrop > 0 else 0)]
         else:
             self.O, self.op_cards = ids, [K]
         self.name = f"{'tensor train' if encoder == 'tt' else 'neural net'} ({'description + id' if op_inputs == 'desc' else 'id only'})"
@@ -175,19 +176,24 @@ class TwoTower:
         t0 = time.time()
         so, oo = self._offsets(self.sit_cards), self._offsets(self.op_cards)
         Xs, Xvs = (X + so).astype(np.int32), (Xv + so).astype(np.int32)
-        Oi = jnp.asarray((self.O + oo).astype(np.int32))
+        O_np = (self.O + oo).astype(np.int32)
+        if self.iddrop > 0:
+            unk = int(oo[-1] + self.K)
+            untrained = np.setdiff1d(np.arange(self.K), self.trained)
+            O_np[untrained, -1] = unk                    # operations without training data are "unknown"
+        Oi = jnp.asarray(O_np)
         mask = np.full(self.K, -1e9, dtype=np.float32)
         mask[self.trained] = 0.0
         mask = jnp.asarray(mask)
         P = self._init(jax.random.PRNGKey(self.seed))
 
-        def loss_fn(P, S, Y):
-            lg = self._logits(P, S, Oi) + mask
+        def loss_fn(P, S, Y, Ob):
+            lg = self._logits(P, S, Ob) + mask
             return -jnp.mean(jax.nn.log_softmax(lg)[jnp.arange(Y.shape[0]), Y])
 
         @jax.jit
-        def step(P, m, v, t, S, Y):
-            l, g = jax.value_and_grad(loss_fn)(P, S, Y)
+        def step(P, m, v, t, S, Y, Ob):
+            l, g = jax.value_and_grad(loss_fn)(P, S, Y, Ob)
             m = jax.tree_util.tree_map(lambda a, b: 0.9 * a + 0.1 * b, m, g)
             v = jax.tree_util.tree_map(lambda a, b: 0.999 * a + 0.001 * b * b, v, g)
             lr = self.lr * jnp.minimum(1.0, t / 200.0)
@@ -204,8 +210,14 @@ class TwoTower:
             for i in range(0, n - bs + 1, bs):
                 idx = perm[i:i + bs]
                 t += 1
-                P, m, v, _ = step(P, m, v, float(t), jnp.asarray(Xs[idx]), jnp.asarray(y[idx], dtype=jnp.int32))
-            va = float(np.mean([float(eval_loss(P, jnp.asarray(Xvs[i:i + 2048]), jnp.asarray(yv[i:i + 2048], dtype=jnp.int32)))
+                if self.iddrop > 0:                      # id dropout: some operations must be scored from their description alone
+                    Ob = O_np.copy()
+                    Ob[rng.random(self.K) < self.iddrop, -1] = unk
+                    Ob = jnp.asarray(Ob)
+                else:
+                    Ob = Oi
+                P, m, v, _ = step(P, m, v, float(t), jnp.asarray(Xs[idx]), jnp.asarray(y[idx], dtype=jnp.int32), Ob)
+            va = float(np.mean([float(eval_loss(P, jnp.asarray(Xvs[i:i + 2048]), jnp.asarray(yv[i:i + 2048], dtype=jnp.int32), Oi))
                                 for i in range(0, len(yv), 2048)]))
             self.hist.append((ep, va, time.time() - t0))
             if va < best - 1e-4:
@@ -240,12 +252,13 @@ class Match:
     p(op) is proportional to exp(beta * mean agreement over the batteries)."""
     name = "description matching (no training)"
 
-    def __init__(self, lang, n_sit, beta=1.0, n_batteries=3):
+    def __init__(self, lang, n_sit, beta=1.0, n_batteries=3, featurize=None):
         import random as _r
         import manyops as Mo
+        featurize = featurize or Mo.situation
         rng = _r.Random(777)
         bats = [[[rng.randint(-9, 9) for _ in range(rng.randint(6, 9))] for _ in range(5)] for _ in range(n_batteries)]
-        self.R = np.array([[Mo.situation(b, [f(x) for x in b]) for b in bats] for f in lang.funcs], dtype=np.int64)   # K x nb x n_sit
+        self.R = np.array([[featurize(b, [f(x) for x in b]) for b in bats] for f in lang.funcs], dtype=np.int64)   # K x nb x n_sit
         K, nb, nf = self.R.shape
         self.W = np.zeros((K, nb, nf))
         for j in range(nf):
@@ -262,3 +275,31 @@ class Match:
         s = np.asarray(row[: self.n_sit])
         score = ((self.R == s[None, None, :]) * self.W).sum(2).mean(1)
         return _softmax(self.beta * score)
+
+
+class Mix:
+    """Hybrid guide. mode "mix": (1 - lam) * p_a + lam * p_b (a mixture: either expert can propose).
+    mode "prod": p_a * p_b ** lam, renormalised (a product: both must agree)."""
+
+    def __init__(self, a, b, lam, mode="mix", name=None):
+        self.a, self.b, self.lam, self.mode = a, b, lam, mode
+        self.name = name or f"{getattr(a, 'name', 'a')} {mode} {getattr(b, 'name', 'b')} ({lam})"
+        self.fit_s = getattr(a, "fit_s", 0.0) + getattr(b, "fit_s", 0.0)
+
+    def p(self, row):
+        pa, pb = self.a.p(row), self.b.p(row)
+        if self.mode == "mix":
+            return (1 - self.lam) * pa + self.lam * pb
+        q = pa * np.power(np.maximum(pb, 1e-300), self.lam)
+        return q / q.sum()
+
+
+class Cols:
+    """Feeds a guide only some columns of the search row (when several guides with different inputs are combined)."""
+
+    def __init__(self, guide, idx):
+        self.g, self.idx = guide, np.asarray(idx)
+        self.name, self.fit_s = getattr(guide, "name", "guide"), getattr(guide, "fit_s", 0.0)
+
+    def p(self, row):
+        return self.g.p(tuple(np.asarray(row)[self.idx]))

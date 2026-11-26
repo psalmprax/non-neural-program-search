@@ -1,0 +1,6 @@
+# generated features: 673 (pool sym, kit full+val, 24 primitive transforms)
+# trained matchgen in 1s
+K=200 seed 100 cold matchgen               @100 0.397 @1000 0.687 (3-4 steps 0.527) | search 152s
+# generated features: 673 (pool sym, kit full+val, 24 primitive transforms)
+# trained matchgen in 1s
+K=200 seed 100 cold matchgen               @100 0.463 @1000 0.690 (3-4 steps 0.533) | search 143s
