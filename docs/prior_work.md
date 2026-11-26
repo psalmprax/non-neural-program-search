@@ -48,6 +48,25 @@ In parts, yes: every piece that worked here was published before. The search was
 | [Lexicase selection](https://web.cs.umass.edu/publication/docs/2015/UM-CS-PhD-2015-005.pdf) (Helmuth and Spector, IEEE Trans. Evol. Comp. 2015) | Genetic-programming parent selection on test cases one at a time, in random order | An evolutionary search to compare with best-first search. Not yet tried. |
 | [Learning from failures / Popper](https://arxiv.org/abs/2005.02259) (Cropper and Morel, 2021) | Each failed hypothesis becomes a constraint that prunes its generalisations or specialisations | Constraints from the system's own failed candidates, for T2 and T3. Not yet tried. |
 
+## Patent search, 26 November (US and European records)
+
+A keyword search of public patent records (Google Patents, Justia, USPTO, EPO), not a full
+professional search; applications are usually unpublished for about 18 months after filing. Not
+legal advice.
+
+| Patent or application | Holder | What it covers | Use here |
+|---|---|---|---|
+| [US 10,795,645 B2](https://patents.google.com/patent/US10795645) (granted October 2020) | Microsoft | A neural network conditioned on encoded input-output examples generates a program tree by expanding a partial tree | None new; this system's guides are not neural |
+| [US 11,132,180](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/11132180) / [US 2019/0212989](https://patents.justia.com/patent/20190212989) | Microsoft | Neural-guided deductive search: a score model chosen by the level of each branching decision in the search tree | Depth-specific guides (open questions, section 8) |
+| [US 10,671,353 B2](https://patents.google.com/patent/US10671353) | Microsoft | Programming by example with disjunctive programs | Conditional programs (section 8) |
+| [EP 3 646 250 A1](https://data.epo.org/publication-server/rest/v1.2/patents/EP3646250NWA1/document.html) | GTN Ltd, London | Tensor network machine learning system (claims not seen) | Little |
+| [US 12,699,921](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12699921) | not checked | Matrix product states and operators in place of neural-network weights | Compression only |
+| [Multiverse Computing applications](https://patents.justia.com/assignee/multiverse-computing-sl) | Multiverse Computing | Tensor-network factorisation of network weights, MPS training, MPO hidden layers | Compression only |
+| Literal Labs (3 filings, per CB Insights) | Literal Labs | Circuits | Only for Tsetlin hardware |
+
+No patents turned up for FunSearch/AlphaEvolve, BUSTLE or DreamCoder-style library learning; they
+appear as papers. That does not show none exist.
+
 ## What the search did not find
 
 - A tensor network used as the guide for program search. Only the reverse turned up:

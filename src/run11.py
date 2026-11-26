@@ -10,6 +10,8 @@ program uses; best-first search enumerates programs in that order. Guides:
    match     training-free matching of the task's features against each function's behaviour (study 8)
    tm        Tsetlin machine on bits of the same generated features (tsetlin.py)
    trees*match, nn*match, tm*match   hybrids p_guide * p_match ** 0.25 (study 9)
+   a&b(&c)   ensemble: geometric mean of the guides' presence probabilities (equal weights)
+   a|b(|c)   ensemble: average of the guides' presence probabilities
 Usage: python3 run11.py <seed> <arms> [n_train] [tag]
 Seeds 3-5 confirmatory, 100 development. Test tasks have 3-5 lines; training tasks 1-5.
 """
@@ -184,7 +186,13 @@ def get(name):
 
 L = np.array(out["ref_len"])
 for arm in arms:
-    if "*" in arm:
+    if "&" in arm or "|" in arm:                               # ensembles: "a&b" geometric mean, "a|b" average of presence probabilities
+        parts = arm.replace("|", "&").split("&")
+        got = [get(x) for x in parts]
+        ps = [np.clip(g[0], 1e-6, 1) for g in got]
+        pr = np.exp(np.mean([np.log(p) for p in ps], 0)) if "&" in arm else np.mean(ps, 0)
+        fit = sum(g[1] for g in got)
+    elif "*" in arm:
         a, b = arm.split("*")
         pa, fa = get(a)
         pb, _ = get(b)

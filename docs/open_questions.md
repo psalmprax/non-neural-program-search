@@ -139,11 +139,45 @@ ties rather than wins on accuracy.
 1. **Scale: done (study 11), passed.** In a DeepCoder-style language of 38 functions, boosted trees
    on generated features are level with DeepCoder's neural architecture trained on the same data
    (+2.2, -0.2 to +4.7) and ahead at 1,000 candidates (+4.3). Still open: longer programs,
-   more training data, the neural net trained at published scale, and a GPU comparison of cost. The Tsetlin machine written for the project is 15
-   points behind the trees; evolution strategies and lexicase-selection search are untried.
+   more training data, the neural net trained at published scale, and a GPU comparison of cost.
+   The Tsetlin machine written for the project is 15 points behind the trees; evolution strategies
+   and lexicase-selection search are untried.
 2. **One real dataset.** Rule synthesis on transaction data (fraud rules) or time-series
    classification with a signal-operation vocabulary (section 7), against a neural baseline and
    ROCKET.
+
+**Hybrid tests of the best parts (started 26 November)**
+
+- **H1, ensembles of guides on the scale test.** Trees and neural net (geometric mean or average of
+  presence probabilities), trees and neural net and Tsetlin machine, trees and Tsetlin machine. The
+  development seed picks the form; seeds 3-5 test it. H1a: the best ensemble beats trees alone (pass
+  if the lower end of the 95% interval is above 0; fail if the mean is below 0). H1b: trees and
+  Tsetlin machine, an all-non-neural ensemble, against the neural net (pass if the lower end is above
+  -2). First development result: trees and neural net 70.3% (geometric mean) and 70.0% (average),
+  against 62.3% for trees and 61.7% for the neural net alone.
+- **H2, every winning loop part together.** Library as actions, matching round 0, practice tasks and
+  600 candidates per task, pools 10-14. Pass if it ends above both the practice-task loop at 300
+  candidates (941.8) and the 600-candidate loop without practice tasks (936.0) in all five pools;
+  fail if below 936.0 on average. Executions reported alongside.
+
+**Ideas taken from patents (search of 26 November, see prior work)**
+
+- **A separate guide for each search depth.** Microsoft's neural-guided deductive search patent
+  (US 11,132,180) picks the scoring model by the level of the branching decision. Here: train one
+  set of trees per program line (or per step of the loop's search) instead of one for all depths,
+  and test it on the scale test against the single guide. Cheap to build.
+- **Conditional programs.** Microsoft's programming-by-example patent on disjunctive programs (US
+  10,671,353) covers programs with branches. Here: add if/else over a learned predicate to the
+  languages, so a program can treat inputs differently; needed for fraud rules and data cleaning.
+- **Compressing the tensor-train guide for deployment.** Tensor-network patents (GTN Ltd, EP 3 646
+  250; Multiverse Computing applications; US 12,699,921) are mainly about compressing neural
+  networks with tensor networks. Only useful here if a guide must run on small devices.
+- **Tsetlin machine on hardware.** Literal Labs' patents are on circuits; relevant only if the
+  Tsetlin guide is ever put on a chip.
+- **Freedom to operate before any commercial use.** Have a patent attorney compare the full claims
+  of Microsoft's program-synthesis patents (US 10,795,645; US 11,132,180; US 10,671,353) with this
+  system. The quoted claims name neural networks and LSTMs and this system uses trees, but only the
+  full claim wording decides coverage.
 
 **Implementations worth building if those hold**
 
