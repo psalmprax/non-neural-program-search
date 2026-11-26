@@ -28,6 +28,7 @@ scored by a description of what they do (tensor train with id dropout x matching
 | Features generated as small programs in the system's own language, selected by mutual information | 4, 5 | Level with hand-written features (study 4, nothing failed); the loop on its own features beats hand-written ones, +18 to +38 of 1,000, all 15 pools (study 5, passed) | n/a |
 | Boosted trees as the guide | 2, 4, 11 | Level with the neural net (studies 2, 4); on the DeepCoder-style language +2.2 points against DeepCoder's network (S11 passed) | Yes: with the neural net (below) |
 | Trees & neural net ensemble guide | 13, 15 | Scale test: 74.4% against 70.8% for trees alone (+3.7, +2.0 to +5.3; H1a passed). Inside the loop: 965.4 against 961.8, +8, 0, -2, +13, -1 (H5 inconclusive), so it is the default guide where a neural part is allowed, with trees alone as the fallback | This is the hybrid |
+| The library as feature programs (up to 40 features that use a library piece) | 5, 10 | Faster compounding early (study 5, passed), but random 2-3 step compositions give most of it and end level. It is part of the winning loop (studies 10-15) and was never removed from it, so its own share there is unmeasured | Yes: in the combined loop (studies 10, 13) |
 | Mined library pieces used as actions | 7 | +32 (tensor train) and +23 (trees) at the end of the loop on tasks with recurring structure, all five pools (H7a passed); slightly harmful without recurring structure | Yes: in the all-parts loop (study 13, passed) |
 | Matching (no training) for round 0 | 8 | 2.7 times as many tasks solved in round 0; head start +32 averaged over rounds (Z2 inconclusive) | Yes: in the all-parts loop (study 13, passed) |
 | Practice tasks from the system's own action distribution, with 600 candidates per task per round | 12, 13 | All parts together end at 961.8 of 1,000, above every other loop in all five pools (H2 passed) and +19.0 above the same compute spent on search alone (H2c passed) | This is the hybrid |
@@ -45,7 +46,6 @@ scored by a description of what they do (tensor train with id dropout x matching
 
 | Component | Study | Evidence | Hybrid tested |
 |---|---|---|---|
-| The system's library as feature programs | 5 | Faster compounding early (passed), but random 2-3 step compositions give most of it and end level | Yes: in the combined loop (study 10): ends level |
 | Tensor train guide | 2, 6, 7, 9 | Ties the neural net when trained (study 2, study 6); trees beat it inside the loop (study 7, failed) | Yes: with matching (B), with trees (H5) |
 | Complex numbers in quantum-inspired models | 14 | Help only at the smallest state size (+0.075 bits at D=4); no difference at D=8 (Q1 failed) | n/a |
 | Mixed states (two or four operators per symbol) | 14, 15 | Better than pure states (+0.063 bits) | Yes: with the 4-gram (below) |
