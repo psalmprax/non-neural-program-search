@@ -27,7 +27,7 @@ Four parts, none of them neural. The deciding experiment was chosen up front: ca
 | A program library that grows | Study 2: mined sequences used as extra actions, without a learned guide, hurt (414 against 527 solved). Study 5: the same library used as feature programs gives the loop a head start. Study 7: as actions with a learned guide it helps on tasks with recurring structure (+23 to +32 of 1,000). |
 | Gated self-rewriting | Not built. What exists is narrower: each round the loop rebuilds its own features, trees and library from its own solutions. It does not rewrite its own code. |
 
-## The thirteen studies
+## The fourteen studies
 
 Every study fixed its pass/fail criteria before running on fresh seeds, and every reported solution
 was re-executed.
@@ -86,6 +86,10 @@ was re-executed.
 13. **Study 13: hybrids of the best parts.** Trees and the neural net together beat either alone on
    the scale test (74.4% against 70.8% and 68.6%). Every winning loop part together ends at 962 of
    1,000, 19 above the same compute spent on search alone.
+14. **Study 14: quantum-inspired sequence models over programs.** The models of two proposed
+   quantum-inspired language models, trained on solved programs: the Kneser-Ney 4-gram predicts
+   them best, complex numbers help only at the smallest state size, and the DMRG-trained MPS
+   overfits. In the loop, none of them beats the existing practice-task sampler or guide.
 
 ## What the project supports, and what it does not
 

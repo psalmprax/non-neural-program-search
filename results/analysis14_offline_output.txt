@@ -1,0 +1,24 @@
+964 held-out programs, 4241 scored tokens, pools ['10', '11', '12', '13', '14']
+kn4       3.162 bits/token   parameters   2705   per pool [3.212, 3.084, 3.107, 3.281, 3.127]
+gru32     3.164 bits/token   parameters   5945   per pool [3.196, 3.104, 3.146, 3.203, 3.168]
+kn3       3.173 bits/token   parameters   1380   per pool [3.206, 3.106, 3.11, 3.286, 3.153]
+kraus8c2  3.290 bits/token   parameters   6416   per pool [3.398, 3.209, 3.219, 3.331, 3.292]
+hmm32     3.310 bits/token   parameters   1856   per pool [3.414, 3.243, 3.241, 3.374, 3.279]
+kraus11r  3.348 bits/token   parameters   3036   per pool [3.387, 3.244, 3.261, 3.506, 3.338]
+kn2       3.350 bits/token   parameters    394   per pool [3.412, 3.281, 3.323, 3.421, 3.313]
+kraus8c   3.353 bits/token   parameters   3216   per pool [3.524, 3.274, 3.248, 3.445, 3.272]
+kraus4c   3.411 bits/token   parameters    808   per pool [3.486, 3.333, 3.428, 3.416, 3.389]
+wfa16     3.445 bits/token   parameters   6201   per pool [3.497, 3.351, 3.374, 3.6, 3.401]
+kraus6r   3.486 bits/token   parameters    906   per pool [3.572, 3.405, 3.478, 3.6, 3.373]
+mps16     3.566 bits/token   parameters  33545   per pool [3.692, 3.484, 3.478, 3.631, 3.544]
+mps8      3.673 bits/token   parameters   8690   per pool [3.692, 3.721, 3.623, 3.607, 3.721]
+mps4      3.754 bits/token   parameters   2400   per pool [3.784, 3.729, 3.744, 3.734, 3.78]
+uni       4.021 bits/token   parameters     25   per pool [4.099, 3.959, 4.022, 4.036, 3.986]
+Q1 complex D=8 vs real D=11: -0.005 bits/token (-0.034 to +0.025) FAIL
+Q1b complex D=4 vs real D=6: +0.075 bits/token (+0.043 to +0.106) PASS
+Q2 complex Kraus D=8 vs Kneser-Ney 4-gram: -0.191 bits/token (-0.228 to -0.152) FAIL
+Q5 MPS (DMRG, chi 16) vs complex Kraus D=8: -0.213 bits/token (-0.273 to -0.153) FAIL
+mixed (2 operators) vs pure, D=8: +0.063 bits/token (+0.041 to +0.085) 
+recurrent net vs Kneser-Ney 4-gram: -0.001 bits/token (-0.037 to +0.035) 
+MPS entanglement entropy across cuts (bits), per pool: [[3.34, 3.37, 2.71, 1.79, 0.94, 0.38, -0.0], [2.44, 2.79, 2.34, 1.68, 0.9, 0.31, -0.0], [2.57, 2.88, 2.45, 1.72, 0.98, 0.33, 0.0], [2.43, 2.8, 2.37, 1.69, 0.94, 0.31, 0.0], [2.51, 2.88, 2.39, 1.63, 0.81, 0.27, 0.0]]
+MPS sweeps used: [11, 9, 9, 9, 9]

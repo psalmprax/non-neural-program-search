@@ -1,0 +1,8 @@
+19223 reported solutions re-executed on regenerated pools, all correct
+study 13 all-parts loop                     674.0  902.8  940.2  951.6  958.0  961.8   end per pool [966, 962, 964, 954, 963]   executions 779864
+Q3 practice tasks from complex Kraus D=8    674.0  879.8  930.0  946.4  957.0  962.8   end per pool [973, 955, 966, 958, 962]   executions 758564
+    vs study 13: [7, -7, 2, 4, -1], mean +1.0 -> INCONCLUSIVE
+Q3 practice tasks from Kneser-Ney 4-gram    674.0  877.6  925.6  944.2  953.2  958.4   end per pool [957, 961, 958, 956, 960]   executions 776687
+    vs study 13: [-9, -1, -6, 2, -3], mean -3.4 -> FAIL
+Q4 Kneser-Ney 4-gram prior in the guide     674.0  903.0  940.6  950.4  955.4  961.6   end per pool [964, 959, 965, 962, 958]   executions 770669
+    vs study 13: [-2, -3, 1, 8, -5], mean -0.2 -> FAIL

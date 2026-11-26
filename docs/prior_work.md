@@ -67,6 +67,15 @@ legal advice.
 No patents turned up for FunSearch/AlphaEvolve, BUSTLE or DreamCoder-style library learning; they
 appear as papers. That does not show none exist.
 
+## Quantum-inspired sequence models (study 14)
+
+| Work | What it does | Use here |
+|---|---|---|
+| [Expressiveness and learning of hidden quantum Markov models](https://proceedings.mlr.press/v108/adhikary20a.html) (Adhikary et al., AISTATS 2020) | HQMMs are a subclass of observable operator models without negative probabilities; learning by constrained gradient descent on the Stiefel manifold | The Kraus models of study 14 (QR parametrisation; Cayley retraction tried) |
+| [Expressive power of tensor-network factorizations](https://arxiv.org/abs/1907.03741) (Glasser et al., NeurIPS 2019) | Complex tensors can give arbitrarily large parameter reductions for some distributions | Q1, complex against real |
+| [Unsupervised generative modeling using MPS](https://link.aps.org/doi/10.1103/PhysRevX.8.031012) (Han et al., PRX 2018) | MPS Born machine trained with DMRG-like two-site sweeps and adaptive bond dimensions | The MPS of study 14 (Q5) |
+| [Language modeling using tensor trains](https://arxiv.org/abs/2405.04590) (Su et al., 2024); [entanglement-enhanced tensor trains](https://aclanthology.org/2025.rocling-main.27/) (Reyes and Chen, 2025) | Tensor-train language models; second-order and multiplicative RNNs are special cases | Context for the proposal's language-modelling claims |
+
 ## What the search did not find
 
 - A tensor network used as the guide for program search. Only the reverse turned up:

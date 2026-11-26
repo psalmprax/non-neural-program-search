@@ -1,4 +1,4 @@
-# Non-neural proposers for program search: thirteen pre-registered studies
+# Non-neural proposers for program search: fourteen pre-registered studies
 
 Question: can a non-neural "intuition" guide program search as well as a neural network, and does a
 self-improvement loop built on it compound?
@@ -8,7 +8,7 @@ fresh seeds, and every reported solution was re-executed. Last run 26 November 2
 
 **Start here**
 
-- [Project log](docs/project_log.md): the path from the opening question to thirteen studies.
+- [Project log](docs/project_log.md): the path from the opening question to fourteen studies.
 - [Architecture](docs/architecture.md): the system drawn as a layered network, and where each part
   lives in the code.
 - [Prior work](docs/prior_work.md): what was published before, with links.
@@ -16,7 +16,7 @@ fresh seeds, and every reported solution was re-executed. Last run 26 November 2
 
 ![The system drawn as a layered network](docs/architecture.svg)
 
-## The thirteen studies in brief
+## The fourteen studies in brief
 
 - **Study 1 (failed).** A Born-machine tensor network in chain form captured 86% / 45% of the neural
   proposer's gain over blind search (pass mark 90%).
@@ -84,6 +84,14 @@ fresh seeds, and every reported solution was re-executed. Last run 26 November 2
   (library as actions, matching round 0, practice tasks, 600 candidates) ends at 961.8 of 1,000,
   ahead of every other loop in all five pools (H2 passed), including the loop without practice
   tasks given the same executions (942.8, +19.0; H2c passed).
+- **Study 14 (quantum-inspired sequence models over programs).** The models of a proposed
+  quantum-inspired language model (Kraus/HQMM models with real or complex operators, a mixed-state
+  version, a DMRG-trained matrix product state) against Kneser-Ney n-grams, an HMM, a spectral
+  automaton and a small recurrent net, scored on held-out solved programs. The 4-gram predicts best
+  (3.16 bits per token); the best Kraus model is 0.13-0.19 bits behind; complex beats real only at
+  the smallest size; the DMRG-trained MPS is worse than the Kraus model at ten times the
+  parameters. Used in the loop, neither as practice-task sampler nor as prior does any model beat
+  study 13's loop (mean -3.4 to +1.0).
 - Nothing here is a new principle (see [prior work](docs/prior_work.md)), and nothing here says
   anything about superintelligence. It is a controlled toy-scale measurement; at this scale blind
   search run to completion is itself only about 10-20x slower in total time than the learned forward
@@ -100,6 +108,58 @@ fresh seeds, and every reported solution was re-executed. Last run 26 November 2
 | `docs/` | Project log, architecture, prior work, open questions. |
 
 The full write-up of each study follows, newest first.
+
+# Study 14: quantum-inspired sequence models over programs (`seqmodels.py`, `run14_offline.py`, `analyze14o.py`, `analyze19.py`)
+
+Tests the models of the quantum-inspired language-model proposal (MMLM-QI-001) and of a second design
+(MPS trained by DMRG sweeps), with programs in place of text: 24 primitives plus an end symbol,
+programs of at most 7 steps. Corpus per pool: the programs study 13's loop solved, split 72/8/20
+(training, validation for early stopping, test). Sizes and settings chosen on development pool 100.
+
+| model (pools 10-14, 964 test programs) | bits per token | parameters |
+|---|---|---|
+| Kneser-Ney 4-gram | **3.162** | 2,705 |
+| small recurrent net (GRU, 32 units) | 3.164 | 5,945 |
+| Kneser-Ney 3-gram | 3.173 | 1,380 |
+| Kraus, complex, D=8, two operators per symbol (mixed states) | 3.290 | 6,416 |
+| HMM, 32 states | 3.310 | 1,856 |
+| Kraus, real, D=11 | 3.348 | 3,036 |
+| Kraus, complex, D=8 | 3.353 | 3,216 |
+| Kraus, complex, D=4 | 3.411 | 808 |
+| spectral weighted automaton, rank 16 | 3.445 | 6,201 |
+| Kraus, real, D=6 | 3.486 | 906 |
+| MPS (Born machine), DMRG-style sweeps, bond dimension 16 | 3.566 | 33,545 |
+| unigram | 4.021 | 25 |
+
+- Kraus models: P(s | rho) = Tr(K_s rho K_s^dagger), sum K^dagger K = I kept exactly by a QR
+  parametrisation trained with Adam; every next-symbol distribution checked to sum to 1. Cayley
+  retraction on the Stiefel manifold (Adhikary et al. 2020) with a fixed step converged worse on the
+  development pool (4.23 against 3.48 bits at D=4).
+- **Q1 failed** at the main size: complex D=8 minus real D=11, -0.005 bits (-0.034 to +0.025). At
+  the small size complex helps: complex D=4 against real D=6, +0.075 (+0.043 to +0.106).
+- **Q2 failed**: the 4-gram is 0.191 bits per token better than complex Kraus D=8 (0.152 to 0.228),
+  with fewer parameters.
+- **Q5 failed**: the DMRG-trained MPS is 0.213 bits worse than complex Kraus D=8 (0.153 to 0.273)
+  with ten times the parameters; position-specific tensors overfit about 700 training programs.
+  Entanglement entropy across its cuts is highest between the first positions (2.4-3.4 bits) and
+  falls towards the end. Each sweep step is a local gradient step on the merged pair of tensors.
+- Mixed states help: two operators per symbol beat one by 0.063 bits (0.041 to 0.085), at twice the
+  parameters.
+
+**In the loop** (study 13's all-parts loop, pools 10-14, end of loop against 961.8):
+
+| variant | end per pool | mean | against study 13 |
+|---|---|---|---|
+| practice tasks sampled from complex Kraus D=8 | 973, 955, 966, 958, 962 | 962.8 | +1.0 (Q3 inconclusive, ahead in 3 of 5) |
+| practice tasks sampled from the 4-gram | 957, 961, 958, 956, 960 | 958.4 | -3.4 (Q3 failed) |
+| 4-gram prior multiplied into the guide (weight 0.25) | 964, 959, 965, 962, 958 | 961.6 | -0.2 (Q4 failed) |
+
+- Practice tasks sampled symbol by symbol start slower (880 against 903 after round 1) and catch up.
+  The guide already sees the previous action and the depth, so a prior over the whole prefix adds
+  little.
+- 19,223 reported solutions re-executed.
+- Not tested here: language or equation corpora, tree networks and MERA, pregroup grammars,
+  PPMI/SVD initialisation, and the proposals' scaling and hardware claims.
 
 # Study 13: hybrids of the best parts (`run11.py` ensemble arms, `run10_loop.py` ALLd with B_ROUND=600; `analyze16-18.py`)
 

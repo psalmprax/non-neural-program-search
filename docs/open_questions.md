@@ -165,6 +165,17 @@ ties rather than wins on accuracy.
   hybrid inside the loop lost on development data, but that was a different hybrid); weights other
   than equal for the ensemble; budgets above 600 with practice tasks.
 
+**Quantum-inspired language-model proposals (study 14, 26 November)**
+
+- Tested on programs: Kraus/HQMM models (real, complex, mixed), a DMRG-trained MPS, against
+  n-grams, an HMM, a spectral automaton and a small recurrent net; as practice-task sampler and as
+  prior in the loop. The n-gram wins offline; nothing beats study 13's loop.
+- Left for MMLM (APEDP-X), not this repo: the same comparison on equation corpora and on byte-level
+  text (WikiText-2, Penn Treebank), where the proposal's hypotheses H1-H3 are actually about.
+  Carry over: compare Kraus models with automata of equal parameters; test complex against real at
+  several sizes (here the gain vanished by D=8); give an MPS shared tensors or strong regularisation
+  on small corpora; mixed states were worth +0.06 bits.
+
 **Ideas taken from patents (search of 26 November, see prior work)**
 
 - **A separate guide for each search depth.** Microsoft's neural-guided deductive search patent

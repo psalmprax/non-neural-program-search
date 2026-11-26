@@ -118,7 +118,7 @@ class Proto:
         return np.array(X, dtype=np.int64), np.array(y, dtype=np.int64)
 
 
-def search(A, policy, rowfn, task, budget, eps=0.02, cache=None):
+def search(A, policy, rowfn, task, budget, eps=0.02, cache=None, prior=None):
     ins, outs, K = task["ins"], task["outs"], A.K
     tl = [len(o) for o in outs]
     tick, heap, seen = itertools.count(), [], {}
@@ -127,9 +127,16 @@ def search(A, policy, rowfn, task, budget, eps=0.02, cache=None):
 
     def expand(prefix, cur, depth, nlp):
         r = rowfn(cur, outs, prefix[-1] if prefix else K, depth)
-        p = cache.get(r)
-        if p is None:
-            p = cache[r] = -np.log((1 - eps) * policy.p(r) + eps / K)
+        if prior is None:
+            p = cache.get(r)
+            if p is None:
+                p = cache[r] = -np.log((1 - eps) * policy.p(r) + eps / K)
+        else:                                          # guide x sequence prior ** lambda (study 14, Q4)
+            q = cache.get(r)
+            if q is None:
+                q = cache[r] = policy.p(r)
+            q = q * np.exp(SEQ_LAMBDA * prior.logp_actions(tuple(s for b in prefix for s in A.seqs[b])))
+            p = -np.log((1 - eps) * q / q.sum() + eps / K)
         for a in range(K):
             if depth + A.lens[a] <= MAXLEN:
                 heapq.heappush(heap, (nlp + p[a], next(tick), cur, a, prefix, depth))
@@ -179,9 +186,58 @@ def kit_for(A):
 N_DREAM = int(os.environ.get("N_DREAM", 3000))
 
 
+def fit_seq(name, solutions, seed):
+    """A sequence model (seqmodels.py) over the solved programs; 10% held out for early stopping."""
+    import seqmodels as SM
+    sols = [list(p) for p in solutions]
+    random.Random(seed).shuffle(sols)
+    k = max(10, len(sols) // 10)
+    return SM.make(name, len(NAMES) + 1, seed=seed).fit(sols[k:], sols[:k])
+
+
+class SeqPrior:
+    """log P(action | primitive tokens so far) under a sequence model: the product over the action's tokens."""
+
+    def __init__(self, model, A):
+        self.m, self.A, self.c = model, A, {}
+
+    def logp_actions(self, toks):
+        v = self.c.get(toks)
+        if v is None:
+            st = self.m.start()
+            for t in toks:
+                st = self.m.step(st, t)
+            v = np.zeros(self.A.K)
+            for a in range(self.A.K):
+                s2, lp = st, 0.0
+                for t in self.A.seqs[a]:
+                    lp += np.log(max(self.m.dist(s2)[t], 1e-12))
+                    s2 = self.m.step(s2, t)
+                v[a] = lp
+            self.c[toks] = v
+        return v
+
+
 def dreams(A, solutions, rng, n):
-    """Practice tasks from the system's own action distribution. Returns (tasks, primitive executions)."""
+    """Practice tasks from the system's own action distribution. Returns (tasks, primitive executions).
+    With SEQ_DREAM set, programs are sampled from that sequence model fitted to the solutions (study 14, Q3)."""
     from dsl import sample_inputs
+    if SEQ_DREAM:
+        m, nprng = fit_seq(SEQ_DREAM, solutions, rng.randrange(10 ** 6)), np.random.default_rng(rng.randrange(10 ** 6))
+        out, ex = [], 0
+        while len(out) < n:
+            prog = m.sample(nprng, MAXLEN)
+            if not prog:
+                continue
+            ins = sample_inputs(rng)
+            outs = [run(prog, x) for x in ins]
+            ex += len(prog) * len(ins)
+            if any(o is None for o in outs) or sum(1 for o in outs if o) < 4 or sum(len(o) for o in outs) < 6:
+                continue
+            if len({tuple(o) for o in outs}) < 3 or outs == ins or max(abs(v) for o in outs for v in o) > 999:
+                continue
+            out.append({"prog": prog, "ins": ins, "outs": outs})
+        return out, ex
     cnt = Counter(a for p in solutions for a in A.segment(p))
     w = np.array([cnt.get(a, 0) + 1.0 for a in range(A.K)])
     lens = Counter(len(p) for p in solutions)
@@ -207,6 +263,8 @@ def dreams(A, solutions, rng, n):
 
 P0 = Actions([])
 ROUND0, ROUND0_POL, ROUND0_ROW = {}, {}, {}
+SEQ_DREAM, SEQ_PRIOR = os.environ.get("SEQ_DREAM", ""), os.environ.get("SEQ_PRIOR", "")
+SEQ_LAMBDA = float(os.environ.get("SEQ_LAMBDA", 0.25))
 FRONTIER_BUDGET = 30
 _GKIT = FS.list_kit()
 _GSPECS = FS.build_pool(_GKIT, "sym", "full+val")
@@ -282,10 +340,11 @@ for arm in arms:
             rowfn = lambda cur, tgt, prev, d: proto.row(cur, tgt, prev, d) + _GROW([cur], tgt)
         fit_s = time.time() - ts
         ts2, cache, ex = time.time(), {}, 0
+        prior = SeqPrior(fit_seq(SEQ_PRIOR, list(found.values()), seed * 31 + r), A) if SEQ_PRIOR else None
         for i, t in enumerate(pool):
             if i in found:
                 continue
-            c, p, e = search(A, pol, rowfn, t, B_ROUND, cache=cache)
+            c, p, e = search(A, pol, rowfn, t, B_ROUND, cache=cache, prior=prior)
             ex += e
             if c is not None:
                 assert len(p) <= MAXLEN and [run(list(p), a) for a in t["ins"]] == t["outs"]       # re-execute every solution
