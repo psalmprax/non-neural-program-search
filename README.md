@@ -1,4 +1,4 @@
-# Non-neural proposers for program search: fourteen pre-registered studies
+# Non-neural proposers for program search: fifteen pre-registered studies
 
 Question: can a non-neural "intuition" guide program search as well as a neural network, and does a
 self-improvement loop built on it compound?
@@ -8,7 +8,8 @@ fresh seeds, and every reported solution was re-executed. Last run 26 November 2
 
 **Start here**
 
-- [Project log](docs/project_log.md): the path from the opening question to fourteen studies.
+- [What goes into the final system](docs/final_system.md): every tested component in one of five categories.
+- [Project log](docs/project_log.md): the path from the opening question to fifteen studies.
 - [Architecture](docs/architecture.md): the system drawn as a layered network, and where each part
   lives in the code.
 - [Prior work](docs/prior_work.md): what was published before, with links.
@@ -16,7 +17,7 @@ fresh seeds, and every reported solution was re-executed. Last run 26 November 2
 
 ![The system drawn as a layered network](docs/architecture.svg)
 
-## The fourteen studies in brief
+## The fifteen studies in brief
 
 - **Study 1 (failed).** A Born-machine tensor network in chain form captured 86% / 45% of the neural
   proposer's gain over blind search (pass mark 90%).
@@ -92,6 +93,13 @@ fresh seeds, and every reported solution was re-executed. Last run 26 November 2
   the smallest size; the DMRG-trained MPS is worse than the Kraus model at ten times the
   parameters. Used in the loop, neither as practice-task sampler nor as prior does any model beat
   study 13's loop (mean -3.4 to +1.0).
+- **Study 15 (hybrids of the tested solutions).** The trees & neural net ensemble inside the loop
+  ends at 965.4 against 961.8 (+3.6, ahead in 2 of 5 pools; inconclusive), trees & tensor train at
+  963.4 (+1.6; inconclusive). Combining the 4-gram with a quantum-inspired model (four operators per
+  symbol, D=12) predicts programs better than the 4-gram alone (+0.054 bits per token; passed),
+  though that model alone loses to the 4-gram (failed), and practice tasks drawn from the
+  combination do not help the loop (-2.0; failed). The categorised result is in
+  [docs/final_system.md](docs/final_system.md).
 - Nothing here is a new principle (see [prior work](docs/prior_work.md)), and nothing here says
   anything about superintelligence. It is a controlled toy-scale measurement; at this scale blind
   search run to completion is itself only about 10-20x slower in total time than the learned forward
@@ -108,6 +116,34 @@ fresh seeds, and every reported solution was re-executed. Last run 26 November 2
 | `docs/` | Project log, architecture, prior work, open questions. |
 
 The full write-up of each study follows, newest first.
+
+# Study 15: hybrids of the tested solutions (`run10_loop.py` LOOP_GUIDE and SEQ_DREAM ensembles, `run15_seqhyb.py`, `analyze14o.py`, `analyze20.py`)
+
+Hybrid versions of the components that had none, each pre-registered against the best existing
+version. Loop results against study 13's all-parts loop (961.8), pools 10-14; development pool 100
+chose and gated the variants (plain loop 957, trees & neural net 964, trees & tensor train 959).
+
+| variant | end per pool | mean | against study 13 |
+|---|---|---|---|
+| guide: trees & neural net (geometric mean) | 974, 962, 962, 967, 962 | 965.4 | +3.6 (H5 inconclusive, ahead in 2 of 5) |
+| guide: trees & tensor train (geometric mean) | 969, 964, 964, 959, 961 | 963.4 | +1.6 (H5 inconclusive, ahead in 3 of 5) |
+| practice tasks from the 4-gram & Kraus ensemble | 966, 953, 960, 960, 960 | 959.8 | -2.0 (H6c failed) |
+
+Sequence models, offline on study 14's splits (964 held-out programs):
+
+| model | bits per token | against the 4-gram |
+|---|---|---|
+| 4-gram & recurrent net (neural reference) | 3.053 | +0.109 |
+| 4-gram & Kraus, 4 operators per symbol, D=12 (geometric mean) | 3.108 | +0.054 (+0.039 to +0.069; H6a passed) |
+| 4-gram | 3.162 | |
+| Kraus, 4 operators per symbol, D=12 (locally purified state) | 3.223 | -0.060 (-0.092 to -0.028; H6b failed) |
+
+- Development pool only: Kraus with 4 operators at D=16, 3.329 bits (D=12: 3.322); Kraus started as an
+  exact smoothed bigram (D=25), 3.420 real and 3.338 complex; averages instead of geometric means were
+  slightly worse for every pair.
+- The geometric-mean ensemble of guides was the form that won on the scale test (study 13); inside the
+  loop its gain is small and uneven across pools.
+- 19,252 reported solutions re-executed.
 
 # Study 14: quantum-inspired sequence models over programs (`seqmodels.py`, `run14_offline.py`, `analyze14o.py`, `analyze19.py`)
 

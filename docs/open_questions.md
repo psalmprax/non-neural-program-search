@@ -161,9 +161,9 @@ ties rather than wins on accuracy.
   fail if below 936.0 on average. Executions reported alongside. **Done (study 13): passed**
   (961.8), and **H2c passed**: +19.0 in all five pools against the loop without practice tasks at
   800 candidates, about the same executions.
-- **Next hybrid steps:** the trees & neural net ensemble as the guide inside the loop (study 10's
-  hybrid inside the loop lost on development data, but that was a different hybrid); weights other
-  than equal for the ensemble; budgets above 600 with practice tasks.
+- **Ensembles inside the loop: done (study 15).** Trees & neural net +3.6 and trees & tensor train
+  +1.6 against study 13 (both inconclusive). Still open: weights other than equal for the ensemble;
+  budgets above 600 with practice tasks; more pools to decide the +3.6.
 
 **Quantum-inspired language-model proposals (study 14, 26 November)**
 
@@ -182,10 +182,10 @@ ties rather than wins on accuracy.
   1. **Keep the stop rule as a standing gate.** Any future sequence model or proposer must beat
      the Kneser-Ney 4-gram and an HMM at equal size, or it stops. The 4-gram (3.162 bits per token
      on study 14's held-out programs) is the fixed sequence baseline.
-  2. **Close the locally-purified-state question.** Study 14's mixed model used only two operators
-     per symbol. Test 4 operators and a larger state (D=12 or 16), with a warm start from n-gram
-     statistics, on the same five pools and splits; about 15 minutes on CPU. Pass only if it beats
-     the 4-gram (bits-per-token interval above 0); expected to stay behind.
+  2. **Close the locally-purified-state question: done (study 15).** Four operators per symbol at
+     D=12 is 0.060 bits behind the 4-gram (H6b failed); D=16 and a bigram warm start were no better
+     on development. Combined with the 4-gram it adds +0.054 bits (H6a passed), but practice tasks
+     drawn from the combination do not help the loop (H6c failed).
   3. **Conditioning on any position (idea only, not to build now).** A uniform MPS can score a
      program given its last steps as well as its first. Useful only if the search ever works from
      both ends at once (meet in the middle), which it does not.

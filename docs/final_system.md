@@ -1,6 +1,6 @@
 # What goes into the final system
 
-Every component tested in studies 1-15, in one of five categories. A component counts as tested
+Every component tested in studies 1-15, in one of five categories (as of 27 November 2026). A component counts as tested
 only through a pre-registered comparison on fresh seeds or pools; "hybrid" says whether it was also
 tested combined with the best other component, and with what result.
 
@@ -27,7 +27,7 @@ scored by a description of what they do (tensor train with id dropout x matching
 | Best-first search with the interpreter carrying the state; duplicate-state pruning; every solution re-executed | 1-3 | Lifts every learner (study 2); look-ahead through the interpreter is the largest single gain per candidate checked (study 3) | n/a |
 | Features generated as small programs in the system's own language, selected by mutual information | 4, 5 | Level with hand-written features (study 4, nothing failed); the loop on its own features beats hand-written ones, +18 to +38 of 1,000, all 15 pools (study 5, passed) | n/a |
 | Boosted trees as the guide | 2, 4, 11 | Level with the neural net (studies 2, 4); on the DeepCoder-style language +2.2 points against DeepCoder's network (S11 passed) | Yes: with the neural net (below) |
-| Trees & neural net ensemble guide | 13, 15 | Scale test: 74.4% against 70.8% for trees alone (+3.7, +2.0 to +5.3; H1a passed). Inside the loop: see H5 below | This is the hybrid |
+| Trees & neural net ensemble guide | 13, 15 | Scale test: 74.4% against 70.8% for trees alone (+3.7, +2.0 to +5.3; H1a passed). Inside the loop: 965.4 against 961.8, +8, 0, -2, +13, -1 (H5 inconclusive), so it is the default guide where a neural part is allowed, with trees alone as the fallback | This is the hybrid |
 | Mined library pieces used as actions | 7 | +32 (tensor train) and +23 (trees) at the end of the loop on tasks with recurring structure, all five pools (H7a passed); slightly harmful without recurring structure | Yes: in the all-parts loop (study 13, passed) |
 | Matching (no training) for round 0 | 8 | 2.7 times as many tasks solved in round 0; head start +32 averaged over rounds (Z2 inconclusive) | Yes: in the all-parts loop (study 13, passed) |
 | Practice tasks from the system's own action distribution, with 600 candidates per task per round | 12, 13 | All parts together end at 961.8 of 1,000, above every other loop in all five pools (H2 passed) and +19.0 above the same compute spent on search alone (H2c passed) | This is the hybrid |
@@ -39,7 +39,7 @@ scored by a description of what they do (tensor train with id dropout x matching
 | Description-based guide: tensor train with id dropout x matching | Many operations, some unseen in training | 82.9% trained / 79.3% unseen at 200 operations, level with the neural net with descriptions (T1 passed) | This is the hybrid (study 9) |
 | Neural net with descriptions | Same, when a neural part is allowed | 78.3% on unseen operations, best single guide there (study 6) | Yes (study 9): level with the hybrid |
 | Matching with no training at all | No training data yet | 69-93% against 21-51% blind at 24-200 operations (Z1 passed) | Yes: as round 0 of the loop (core) |
-| Non-neural guide only (trees, or trees & tensor train) | When no neural net may be used | Trees alone are level with the network (S11); trees & tensor train inside the loop: see H5 | Yes: H5 |
+| Non-neural guide only (trees, or trees & tensor train) | When no neural net may be used | Trees alone are level with the network (S11); trees & tensor train inside the loop 963.4 against 961.8, +3, +2, 0, +5, -2 (H5 inconclusive) | Yes: H5 |
 
 ## C. Optional
 
@@ -49,8 +49,8 @@ scored by a description of what they do (tensor train with id dropout x matching
 | Tensor train guide | 2, 6, 7, 9 | Ties the neural net when trained (study 2, study 6); trees beat it inside the loop (study 7, failed) | Yes: with matching (B), with trees (H5) |
 | Complex numbers in quantum-inspired models | 14 | Help only at the smallest state size (+0.075 bits at D=4); no difference at D=8 (Q1 failed) | n/a |
 | Mixed states (two or four operators per symbol) | 14, 15 | Better than pure states (+0.063 bits) | Yes: with the 4-gram (below) |
-| 4-gram & Kraus (4 operators, D=12) sequence model | 15 | Predicts held-out programs better than the 4-gram alone (+0.054 bits, +0.039 to +0.069; H6a passed) | This is the hybrid; as practice-task sampler in the loop: see below |
-| Practice tasks sampled from the complex Kraus model | 14 | +1.0 against study 13's loop (Q3 inconclusive, ahead in 3 of 5) | Yes: as part of the ensemble sampler (below) |
+| 4-gram & Kraus (4 operators, D=12) sequence model | 15 | Predicts held-out programs better than the 4-gram alone (+0.054 bits, +0.039 to +0.069; H6a passed): the one quantum-inspired result that beats its classical baseline. As a practice-task sampler it does not help the loop (H6c failed, below) | This is the hybrid |
+| Practice tasks sampled from the complex Kraus model | 14 | +1.0 against study 13's loop (Q3 inconclusive, ahead in 3 of 5) | Yes: with the 4-gram, -2.0 (H6c failed) |
 
 ## D. Rejected
 
@@ -68,6 +68,7 @@ scored by a description of what they do (tensor train with id dropout x matching
 | MPS trained by DMRG sweeps | 14 | 0.213 bits worse than Kraus at ten times the parameters (Q5 failed) |
 | Bigram warm start for Kraus models | 15 | No gain on development (3.42 / 3.34 against 3.32 bits) |
 | 4-gram sampler for practice tasks; 4-gram prior in the guide | 14 | -3.4 and -0.2 against study 13 (Q3, Q4 failed) |
+| Practice tasks sampled from the 4-gram & Kraus ensemble | 15 | -2.0 against study 13 (0, -9, -4, +6, -3; H6c failed) |
 
 ## E. Not tested
 
