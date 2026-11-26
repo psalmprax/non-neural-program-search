@@ -175,6 +175,20 @@ ties rather than wins on accuracy.
   Carry over: compare Kraus models with automata of equal parameters; test complex against real at
   several sizes (here the gain vanished by D=8); give an MPS shared tensors or strong regularisation
   on small corpora; mixed states were worth +0.06 bits.
+- A third design (a tensor-network language model, with its author's own correction and a
+  TinyStories prototype) reached the same result on text: the 4-character n-gram beat every
+  tensor-network model, and locally purified states were the best of the family. Two independent
+  tests, on different data, show the same pattern. To do from it, in order of value:
+  1. **Keep the stop rule as a standing gate.** Any future sequence model or proposer must beat
+     the Kneser-Ney 4-gram and an HMM at equal size, or it stops. The 4-gram (3.162 bits per token
+     on study 14's held-out programs) is the fixed sequence baseline.
+  2. **Close the locally-purified-state question.** Study 14's mixed model used only two operators
+     per symbol. Test 4 operators and a larger state (D=12 or 16), with a warm start from n-gram
+     statistics, on the same five pools and splits; about 15 minutes on CPU. Pass only if it beats
+     the 4-gram (bits-per-token interval above 0); expected to stay behind.
+  3. **Conditioning on any position (idea only, not to build now).** A uniform MPS can score a
+     program given its last steps as well as its first. Useful only if the search ever works from
+     both ends at once (meet in the middle), which it does not.
 
 **Ideas taken from patents (search of 26 November, see prior work)**
 
