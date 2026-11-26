@@ -101,7 +101,50 @@ searching harder, so strict hold-out data is required.
 boosted trees, against ROCKET and a neural net on the raw series. The closest measurable step toward
 perception here, and directly relevant to trading and transaction data.
 
-## 8. A limit that more experiments here cannot remove
+## 8. Tests and implementations that would decide whether the system is worth pursuing
+
+Assessment as of 26 November 2026: promising as a practical tool for problems that come with a
+vocabulary of operations and a way to check answers; no evidence yet that it is a route to general
+intelligence. It ties neural guides on every task tested here, improves itself in a loop, runs on
+CPUs and produces readable programs, but all results are at toy scale, no component is new, and it
+ties rather than wins on accuracy.
+
+**In progress (study 9 onward, development seed results so far)**
+
+- **T1, close the neural gap at 200 operations.** Hybrid guide: tensor train trained with id dropout,
+  multiplied by training-free matching (power 0.25). Development seed: 82.7% / 82.0% (all trained /
+  unseen operations) against 80.3% / 81.3% for the neural net with descriptions; a neural net given
+  the same hybrid treatment reaches 84.3% / 81.7%. Fresh-seed check running.
+- **T2, nothing hand-written in the guide.** Matching on generated features (programs over the 24
+  primitives plus a generic kit with an exact-difference template): 69.0% against 70.0% for matching
+  on hand-written features (development seed, unseen operations). Fresh-seed check running.
+- **T3, a better loop.** Built features + library as actions + library feature programs +
+  generated-feature matching in round 0. Development pool: 905 at the end against 910 for the best
+  earlier loop (study 5); the matching start lifts round 1 to 797 against 758, but the curves meet
+  by round 3.
+
+**Decisive tests**
+
+1. **Scale.** A standard benchmark language (DeepCoder-style) with longer programs, where brute-force
+   search stops being competitive. Pass mark to beat: the non-neural guide stays level with a neural
+   guide at a fraction of the cost.
+2. **One real dataset.** Rule synthesis on transaction data (fraud rules) or time-series
+   classification with a signal-operation vocabulary (section 7), against a neural baseline and
+   ROCKET.
+
+**Implementations worth building if those hold**
+
+- **Data transformation by example:** spreadsheet columns, ETL and cleaning steps from before/after
+  samples; needs strings, dates and nulls in the operation set.
+- **Fraud-rule synthesis:** readable rules from filters and aggregations over transaction history,
+  scored on labelled cases with strict hold-out data.
+- **Equation discovery:** the guide learns which operators past discoveries used and the library
+  keeps recurring sub-expressions; numeric constant fitting has to be added.
+- **Hybrid with a neural proposer:** a language model or network proposes candidates; this system
+  searches, verifies and explains in domains with checkers (code with tests, math with verifiers,
+  data with schemas).
+
+## 9. A limit that more experiments here cannot remove
 
 Building features from the language works because the tasks are programs in a known language.
 Images and audio come with no such vocabulary unless one is supplied (section 7), and nothing in
