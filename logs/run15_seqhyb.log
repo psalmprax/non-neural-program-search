@@ -1,0 +1,15 @@
+pool 10 kraus12c4          3.372 bits/token
+pool 10 kn4&kraus12c4:geo  3.183 bits/token
+pool 10 kn4&gru32:geo      3.100 bits/token
+pool 11 kraus12c4          3.120 bits/token
+pool 11 kn4&kraus12c4:geo  3.032 bits/token
+pool 11 kn4&gru32:geo      2.988 bits/token
+pool 12 kraus12c4          3.148 bits/token
+pool 12 kn4&kraus12c4:geo  3.048 bits/token
+pool 12 kn4&gru32:geo      3.013 bits/token
+pool 13 kraus12c4          3.278 bits/token
+pool 13 kn4&kraus12c4:geo  3.202 bits/token
+pool 13 kn4&gru32:geo      3.124 bits/token
+pool 14 kraus12c4          3.193 bits/token
+pool 14 kn4&kraus12c4:geo  3.074 bits/token
+pool 14 kn4&gru32:geo      3.040 bits/token

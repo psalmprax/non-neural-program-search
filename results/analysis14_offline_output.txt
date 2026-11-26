@@ -1,7 +1,10 @@
 964 held-out programs, 4241 scored tokens, pools ['10', '11', '12', '13', '14']
+kn4&gru32:geo 3.053 bits/token   parameters   8650   per pool [3.1, 2.988, 3.013, 3.124, 3.04]
+kn4&kraus12c4:geo 3.108 bits/token   parameters  31529   per pool [3.183, 3.032, 3.048, 3.202, 3.074]
 kn4       3.162 bits/token   parameters   2705   per pool [3.212, 3.084, 3.107, 3.281, 3.127]
 gru32     3.164 bits/token   parameters   5945   per pool [3.196, 3.104, 3.146, 3.203, 3.168]
 kn3       3.173 bits/token   parameters   1380   per pool [3.206, 3.106, 3.11, 3.286, 3.153]
+kraus12c4 3.223 bits/token   parameters  28824   per pool [3.372, 3.12, 3.148, 3.278, 3.193]
 kraus8c2  3.290 bits/token   parameters   6416   per pool [3.398, 3.209, 3.219, 3.331, 3.292]
 hmm32     3.310 bits/token   parameters   1856   per pool [3.414, 3.243, 3.241, 3.374, 3.279]
 kraus11r  3.348 bits/token   parameters   3036   per pool [3.387, 3.244, 3.261, 3.506, 3.338]
@@ -20,5 +23,8 @@ Q2 complex Kraus D=8 vs Kneser-Ney 4-gram: -0.191 bits/token (-0.228 to -0.152) 
 Q5 MPS (DMRG, chi 16) vs complex Kraus D=8: -0.213 bits/token (-0.273 to -0.153) FAIL
 mixed (2 operators) vs pure, D=8: +0.063 bits/token (+0.041 to +0.085) 
 recurrent net vs Kneser-Ney 4-gram: -0.001 bits/token (-0.037 to +0.035) 
+H6a (study 15) 4-gram & Kraus 4 operators D=12 vs 4-gram: +0.054 bits/token (+0.039 to +0.069) PASS
+H6b (study 15) Kraus 4 operators D=12 (purified) vs 4-gram: -0.060 bits/token (-0.092 to -0.028) FAIL
+4-gram & recurrent net vs 4-gram (neural reference): +0.109 bits/token (+0.091 to +0.128) 
 MPS entanglement entropy across cuts (bits), per pool: [[3.34, 3.37, 2.71, 1.79, 0.94, 0.38, -0.0], [2.44, 2.79, 2.34, 1.68, 0.9, 0.31, -0.0], [2.57, 2.88, 2.45, 1.72, 0.98, 0.33, 0.0], [2.43, 2.8, 2.37, 1.69, 0.94, 0.31, 0.0], [2.51, 2.88, 2.39, 1.63, 0.81, 0.27, 0.0]]
 MPS sweeps used: [11, 9, 9, 9, 9]

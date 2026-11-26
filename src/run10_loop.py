@@ -192,6 +192,8 @@ def fit_seq(name, solutions, seed):
     sols = [list(p) for p in solutions]
     random.Random(seed).shuffle(sols)
     k = max(10, len(sols) // 10)
+    if "&" in name:                                   # study 15: geometric-mean ensemble of sequence models
+        return SM.Ensemble([SM.make(x, len(NAMES) + 1, seed=seed).fit(sols[k:], sols[:k]) for x in name.split("&")], "geo")
     return SM.make(name, len(NAMES) + 1, seed=seed).fit(sols[k:], sols[:k])
 
 
@@ -261,6 +263,18 @@ def dreams(A, solutions, rng, n):
     return out, ex
 
 
+class GeoMean:
+    """Ensemble guide: geometric mean of two guides' action probabilities, renormalised (study 15)."""
+
+    def __init__(self, a, b):
+        self.a, self.b = a, b
+
+    def p(self, row):
+        q = np.sqrt(np.maximum(self.a.p(row), 1e-300) * np.maximum(self.b.p(row), 1e-300))
+        return q / q.sum()
+
+
+LOOP_GUIDE = os.environ.get("LOOP_GUIDE", "")
 P0 = Actions([])
 ROUND0, ROUND0_POL, ROUND0_ROW = {}, {}, {}
 SEQ_DREAM, SEQ_PRIOR = os.environ.get("SEQ_DREAM", ""), os.environ.get("SEQ_PRIOR", "")
@@ -332,6 +346,11 @@ for arm in arms:
         X, y = proto.dataset(tr)
         Xv, yv = proto.dataset(va)
         pol = ML.PerOpTrees(A.K, range(A.K), seed=seed).fit(X, y, Xv, yv)
+        if LOOP_GUIDE:                       # study 15: trees & a second guide (geometric mean), on the same rows
+            enc = {"trees&nn": "mlp", "trees&tt": "tt"}[LOOP_GUIDE]
+            kw = dict(r=32, norm=0, init=0.01, lr=1e-3) if enc == "tt" else {}
+            g2 = ML.TwoTower(A.K, range(A.K), proto.cards, encoder=enc, op_inputs="id", seed=seed, **kw).fit(X, y, Xv, yv)
+            pol = GeoMean(pol, g2)
         rowfn = proto.row
         if arm == "ALLx":                     # hybrid: trees x training-free matching on generated features
             nsel = len(sel) + 2

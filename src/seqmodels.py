@@ -258,8 +258,9 @@ class HMM(Base):
 
 
 class Kraus(Base):
-    def __init__(self, S, D=8, complex_=True, r=1, method="qr", seed=0, lr=0.02):
+    def __init__(self, S, D=8, complex_=True, r=1, method="qr", seed=0, lr=0.02, init="random", noise=0.01):
         self.S, self.D, self.cx, self.r, self.method, self.seed, self.lr = S, D, complex_, r, method, seed, lr
+        self.init, self.noise = init, noise
 
     # -- the model, written for JAX (X: stacked operators (S*r*D, D) with orthonormal columns)
     def _loss(self, X, psi0, Xs, Ms):
@@ -285,6 +286,19 @@ class Kraus(Base):
         n = S * r * D
         raw = rng.normal(0, 1, (n, D)) + (1j * rng.normal(0, 1, (n, D)) if self.cx else 0)
         psi = np.eye(D)[0] + 0j if self.cx else np.eye(D)[0]
+        if self.init == "bigram":                  # exact smoothed bigram: state = previous primitive (0..V-1) or start (V)
+            assert D == S and r == 1, "bigram start needs D = S and one operator per symbol"
+            V = S - 1
+            kn = KN(S, 2).fit(tr)
+            Kb = np.zeros((S, D, D))
+            for prev in range(D):
+                p = kn.dist((prev if prev < V else -1,))
+                for sym in range(S):               # |prev> -> sqrt(P(sym | prev)) |sym> (END goes to the start index V)
+                    Kb[sym, sym if sym < V else V, prev] = np.sqrt(p[sym])
+            raw = Kb.reshape(n, D) + self.noise * rng.normal(0, 1, (n, D))
+            if self.cx:
+                raw = raw + 1j * self.noise * rng.normal(0, 1, (n, D))
+            psi = np.eye(D)[V] + (0j if self.cx else 0)
         if self.method == "qr":
             def unpack(p):
                 Z = p["re"] + 1j * p["im"] if self.cx else p["re"]
@@ -398,7 +412,7 @@ class GRU(Base):
 
 def make(name, S, seed=0):
     """'uni', 'kn3', 'hmm16', 'wfa8', 'kraus8c' (complex, QR), 'kraus8r' (real), 'kraus4c2' (two operators per
-    symbol), 'kraus8cC' (Cayley retraction), 'mps8' (DMRG-style sweeps, bond dimension at most 8), 'gru32'."""
+    symbol), 'kraus8cC' (Cayley retraction), 'kraus25rb' (started as an exact bigram), 'mps8' (DMRG-style sweeps, bond dimension at most 8), 'gru32'."""
     import re
     if name == "uni":
         return Unigram(S)
@@ -411,9 +425,9 @@ def make(name, S, seed=0):
     m = re.fullmatch(r"wfa(\d+)", name)
     if m:
         return SpectralWFA(S, int(m[1]))
-    m = re.fullmatch(r"kraus(\d+)([cr])(\d?)(C?)", name)
+    m = re.fullmatch(r"kraus(\d+)([cr])(\d?)(C?)(b?)", name)
     if m:
-        return Kraus(S, int(m[1]), m[2] == "c", int(m[3] or 1), "cayley" if m[4] else "qr", seed)
+        return Kraus(S, int(m[1]), m[2] == "c", int(m[3] or 1), "cayley" if m[4] else "qr", seed, init="bigram" if m[5] else "random")
     m = re.fullmatch(r"mps(\d+)", name)
     if m:
         return MPS(S, int(m[1]), seed=seed)
@@ -544,3 +558,23 @@ class MPS(Base):
             return p
         p = np.sum(np.einsum("a,asb->sb", L, self.A[k]) ** 2, 1)
         return p / p.sum()
+
+
+class Ensemble(Base):
+    """Combination of sequence models: mode 'geo' (geometric mean of next-symbol distributions) or 'avg'
+    (average), renormalised. The state is the tuple of the members' states."""
+
+    def __init__(self, members, mode="geo"):
+        self.m, self.mode, self.S = members, mode, members[0].S
+        self.n_params = sum(x.n_params for x in members)
+
+    def start(self):
+        return tuple(x.start() for x in self.m)
+
+    def step(self, st, s):
+        return tuple(x.step(a, s) for x, a in zip(self.m, st))
+
+    def dist(self, st):
+        ps = [x.dist(a) for x, a in zip(self.m, st)]
+        q = np.exp(np.mean([np.log(np.maximum(p, 1e-300)) for p in ps], 0)) if self.mode == "geo" else np.mean(ps, 0)
+        return q / q.sum()

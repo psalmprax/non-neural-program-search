@@ -4,6 +4,8 @@ bootstrap over test programs (resampled within pools). Writes summary14_offline.
 Q1: complex Kraus (D=8) vs real Kraus at about equal parameters (D=11); secondary pair D=4 complex vs D=6 real.
 Q2: complex Kraus (D=8) vs the best classical model on the development pool (Kneser-Ney 4-gram, fewer parameters).
 Q5: DMRG-trained MPS (bond dimension 16) vs complex Kraus (D=8).
+Study 15: H6a, the 4-gram & Kraus (4 operators per symbol, D=12) geometric-mean ensemble vs the 4-gram;
+H6b, that Kraus model (a locally purified state) alone vs the 4-gram. Same rules.
 PASS if the first model predicts better (lower end of the 95% interval of the bits-per-token gain above 0);
 FAIL if it predicts worse on average; otherwise INCONCLUSIVE. Fixed before the pools were scored."""
 import paths  # results are read from and written to ../results
@@ -45,11 +47,14 @@ for m in sorted(models, key=bits):
     summ["bits"][m], summ["params"][m] = bits(m), par
 tests = {"Q1 complex D=8 vs real D=11": ("kraus8c", "kraus11r"), "Q1b complex D=4 vs real D=6": ("kraus4c", "kraus6r"),
          "Q2 complex Kraus D=8 vs Kneser-Ney 4-gram": ("kraus8c", "kn4"), "Q5 MPS (DMRG, chi 16) vs complex Kraus D=8": ("mps16", "kraus8c"),
-         "mixed (2 operators) vs pure, D=8": ("kraus8c2", "kraus8c"), "recurrent net vs Kneser-Ney 4-gram": ("gru32", "kn4")}
+         "mixed (2 operators) vs pure, D=8": ("kraus8c2", "kraus8c"), "recurrent net vs Kneser-Ney 4-gram": ("gru32", "kn4"),
+         "H6a (study 15) 4-gram & Kraus 4 operators D=12 vs 4-gram": ("kn4&kraus12c4:geo", "kn4"),
+         "H6b (study 15) Kraus 4 operators D=12 (purified) vs 4-gram": ("kraus12c4", "kn4"),
+         "4-gram & recurrent net vs 4-gram (neural reference)": ("kn4&gru32:geo", "kn4")}
 for name, (a, b) in tests.items():
     if a in lp and b in lp:
         g = gain(a, b)
-        v = verdict(g) if name.startswith("Q") else ""
+        v = verdict(g) if name.startswith(("Q", "H6")) else ""
         print(f"{name}: {g[0]:+.3f} bits/token ({g[1]:+.3f} to {g[2]:+.3f}) {v}")
         summ[name] = {"gain": g, "verdict": v}
 if "mps16" in models:
