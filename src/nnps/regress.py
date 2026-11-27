@@ -4,7 +4,8 @@
 
   chain-trees  core plan on pool 10            = study 13's all-parts loop   (results10_loop_idiom_L7_10_d600.json)
   chain-nn     neural part allowed, pool 10    = study 15's trees & neural net loop (results10_loop_idiom_L7_10_gnn.json)
-  deepcoder    trees and trees & nn, seed 3    = study 15's scale-test runs  (results11_3_hyb.json)
+  deepcoder    trees and trees & nn, seed 3    = study 15's scale-test runs  (results11_3_hyb.json), and the
+               default per-line guides (lines, lines & nn) = study 16 (results16_scale_3.json)
   manyops      tensor train x matching and neural net x matching, 200 operations, seed 3, a fifth unseen
                                                = study 9                     (results9_K200_3_cold.json)
 Every program the system reports is also re-executed inside the system itself.
@@ -36,8 +37,13 @@ def main(which):
     if "deepcoder" in which:
         want = json.load(open(RES / "results11_3_hyb.json"))["results"]
         for neural, arm in ((False, "trees"), (True, "trees&nn")):
-            got = System(Config(neural_allowed=neural)).solve_deepcoder(seed=3)
+            got = System(Config(neural_allowed=neural, depth_guides="off")).solve_deepcoder(seed=3)
             ok &= same(f"DeepCoder-style, {arm}, seed 3", got, want[arm], ["cands", "progs"])
+    if "deepcoder" in which or "deepcoder-lines" in which:
+        want = json.load(open(RES / "results16_scale_3.json"))["results"]
+        for neural, arm in ((False, "lines"), (True, "lines&nn")):
+            got = System(Config(neural_allowed=neural)).solve_deepcoder(seed=3)
+            ok &= same(f"DeepCoder-style, default {arm}, seed 3", got, want[arm], ["cands", "progs"])
     if "manyops" in which:
         want = json.load(open(RES / "results9_K200_3_cold.json"))["results"]
         for neural, arm in ((False, "prod(tt_drop,match,0.25)"), (True, "prod(nn_drop,match,0.25)")):

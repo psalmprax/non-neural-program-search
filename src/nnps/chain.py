@@ -118,6 +118,28 @@ class GeoMean:
         return q / q.sum()
 
 
+DEPTH_BANDS = ((0,), (1, 2), (3, 4, 5, 6))          # depth in primitive steps; fixed before study 16
+
+
+class DepthGuide:
+    """A separate guide per depth band (the scoring model chosen by the level of the branching decision,
+    as in Microsoft's neural-guided deductive search patent, US 11,132,180), optionally combined with the
+    shared guide by a geometric mean. The depth is the last column of a row."""
+
+    def __init__(self, bands, shared, with_shared):
+        self.band = {d: i for i, b in enumerate(DEPTH_BANDS) for d in b}
+        self.bands, self.shared, self.with_shared = bands, shared, with_shared
+
+    def p(self, row):
+        m = self.bands[self.band.get(int(row[-1]), len(DEPTH_BANDS) - 1)]
+        if m is None:
+            return self.shared.p(row)
+        q = m.p(row)
+        if self.with_shared:
+            q = np.sqrt(np.maximum(q, 1e-300) * np.maximum(self.shared.p(row), 1e-300))
+        return q / q.sum()
+
+
 class SeqPrior:
     """log P(action | primitive tokens so far) under a sequence model: the product over the action's tokens."""
 
@@ -287,6 +309,14 @@ class ChainLoop:
     def _guide(self, A, proto, X, y, Xv, yv, seed):
         g = self.plan.guide
         trees = ML.PerOpTrees(A.K, range(A.K), seed=seed).fit(X, y, Xv, yv)
+        if self.plan.depth_guides:                     # study 16: trees per depth band (bands with little data use the shared trees)
+            assert g == "trees", "depth-specific guides are built from trees"
+            bands = []
+            for b in DEPTH_BANDS:
+                m, mv = np.isin(X[:, -1], b), np.isin(Xv[:, -1], b)
+                bands.append(ML.PerOpTrees(A.K, range(A.K), seed=seed).fit(X[m], y[m], Xv[mv], yv[mv])
+                             if m.sum() >= 200 and mv.sum() >= 20 else None)
+            return DepthGuide(bands, trees, self.plan.depth_guides == "split&shared")
         if g == "trees":
             return trees
         enc = {"trees&nn": "mlp", "trees&tt": "tt"}[g]

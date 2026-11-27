@@ -1,6 +1,6 @@
 # What goes into the final system
 
-Every component tested in studies 1-15, in one of five categories (as of 27 November 2026). A component counts as tested
+Every component tested in studies 1-16, in one of five categories (as of 27 November 2026). A component counts as tested
 only through a pre-registered comparison on fresh seeds or pools; "hybrid" says whether it was also
 tested combined with the best other component, and with what result.
 
@@ -30,7 +30,7 @@ reproduces the studies' stored results exactly.
 | Part | In the package |
 |---|---|
 | Search, interpreter state, re-execution, generated features, library as actions and features, matching round 0, practice tasks, 600 candidates | `nnps/chain.py`, on by default |
-| Trees; trees & neural net; trees & tensor train | `nnps/chain.py` and `nnps/domains.py`, chosen by `neural_allowed` / `non_neural_ensemble` |
+| Trees; trees & neural net; trees & tensor train; per-line guide (DeepCoder-style language) | `nnps/chain.py` and `nnps/domains.py`, chosen by `neural_allowed` / `non_neural_ensemble` / `depth_guides` |
 | Description-based guide x matching for unseen operations; matching alone without data | `nnps/domains.py`, chosen by the situation |
 | Optional sequence models (Kraus, 4-gram, ensembles) | `seqmodels.py`, reached through `Config.seq_dream` / `seq_prior` |
 | Rejected parts | only in the study scripts |
@@ -44,6 +44,7 @@ reproduces the studies' stored results exactly.
 | Boosted trees as the guide | 2, 4, 11 | Level with the neural net (studies 2, 4); on the DeepCoder-style language +2.2 points against DeepCoder's network (S11 passed) | Yes: with the neural net (below) |
 | Trees & neural net ensemble guide | 13, 15 | Scale test: 74.4% against 70.8% for trees alone (+3.7, +2.0 to +5.3; H1a passed). Inside the loop: 965.4 against 961.8, +8, 0, -2, +13, -1 (H5 inconclusive), so it is the default guide where a neural part is allowed, with trees alone as the fallback | This is the hybrid |
 | The library as feature programs (up to 40 features that use a library piece) | 5, 10 | Faster compounding early (study 5, passed), but random 2-3 step compositions give most of it and end level. It is part of the winning loop (studies 10-15) and was never removed from it, so its own share there is unmeasured | Yes: in the combined loop (studies 10, 13) |
+| Per-line guide on the DeepCoder-style language (function at line k) | 16 | 73.0% against 70.8% for presence trees (+2.2, +0.9 to +3.7; D2 passed); with the network 75.4%, level with trees & network (+1.0). Default there in `nnps` | Yes: with presence trees (worse) and with the network (best) |
 | Mined library pieces used as actions | 7 | +32 (tensor train) and +23 (trees) at the end of the loop on tasks with recurring structure, all five pools (H7a passed); slightly harmful without recurring structure | Yes: in the all-parts loop (study 13, passed) |
 | Matching (no training) for round 0 | 8 | 2.7 times as many tasks solved in round 0; head start +32 averaged over rounds (Z2 inconclusive) | Yes: in the all-parts loop (study 13, passed) |
 | Practice tasks from the system's own action distribution, with 600 candidates per task per round | 12, 13 | All parts together end at 961.8 of 1,000, above every other loop in all five pools (H2 passed) and +19.0 above the same compute spent on search alone (H2c passed) | This is the hybrid |
@@ -82,6 +83,7 @@ reproduces the studies' stored results exactly.
 | Standalone quantum-inspired sequence models (Kraus, purified states, spectral automaton) | 14, 15 | All behind the Kneser-Ney 4-gram (Q2, H6b failed); the stop rule fires |
 | MPS trained by DMRG sweeps | 14 | 0.213 bits worse than Kraus at ten times the parameters (Q5 failed) |
 | Bigram warm start for Kraus models | 15 | No gain on development (3.42 / 3.34 against 3.32 bits) |
+| Separate guides per depth band inside the loop | 16 | No effect: 961.8 against 961.8 (D1 inconclusive); the guide already sees the depth |
 | 4-gram sampler for practice tasks; 4-gram prior in the guide | 14 | -3.4 and -0.2 against study 13 (Q3, Q4 failed) |
 | Practice tasks sampled from the 4-gram & Kraus ensemble | 15 | -2.0 against study 13 (0, -9, -4, +6, -3; H6c failed) |
 
@@ -89,7 +91,6 @@ reproduces the studies' stored results exactly.
 
 | Idea | Source | Note |
 |---|---|---|
-| A separate guide for each search depth | Microsoft patent US 11,132,180 | Cheap; next in line |
 | Conditional programs (if/else over a learned predicate) | Microsoft patent US 10,671,353 | Needed for fraud rules and data cleaning |
 | Longer programs and published-scale baselines on the DeepCoder-style language | Study 11 | Scale beyond 5 lines |
 | One real dataset (fraud rules or time series) | Open questions section 8 | The second decisive test |

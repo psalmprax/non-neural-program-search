@@ -192,10 +192,10 @@ ties rather than wins on accuracy.
 
 **Ideas taken from patents (search of 26 November, see prior work)**
 
-- **A separate guide for each search depth.** Microsoft's neural-guided deductive search patent
-  (US 11,132,180) picks the scoring model by the level of the branching decision. Here: train one
-  set of trees per program line (or per step of the loop's search) instead of one for all depths,
-  and test it on the scale test against the single guide. Cheap to build.
+- **A separate guide for each search depth: done (study 16).** On the DeepCoder-style language a
+  guide per program line passed (+2.2; 75.4% with the network, the best so far) and is now the
+  default there; inside the loop, guides per depth band had no effect. Still open: per-line guides
+  for longer programs, where the gain may grow.
 - **Conditional programs.** Microsoft's programming-by-example patent on disjunctive programs (US
   10,671,353) covers programs with branches. Here: add if/else over a learned predicate to the
   languages, so a program can treat inputs differently; needed for fraud rules and data cleaning.

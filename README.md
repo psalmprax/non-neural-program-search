@@ -1,4 +1,4 @@
-# Non-neural proposers for program search: fifteen pre-registered studies
+# Non-neural proposers for program search: sixteen pre-registered studies
 
 Question: can a non-neural "intuition" guide program search as well as a neural network, and does a
 self-improvement loop built on it compound?
@@ -9,7 +9,7 @@ fresh seeds, and every reported solution was re-executed. Last run 26 November 2
 **Start here**
 
 - [What goes into the final system](docs/final_system.md): every tested component in one of five categories.
-- [Project log](docs/project_log.md): the path from the opening question to fifteen studies.
+- [Project log](docs/project_log.md): the path from the opening question to sixteen studies.
 - [Architecture](docs/architecture.md): the system drawn as a layered network, and where each part
   lives in the code.
 - [Prior work](docs/prior_work.md): what was published before, with links.
@@ -45,15 +45,17 @@ result = s.self_improve(pool_seed=10)      # {"curve": [...], "progs": [...], ..
 | no neural part allowed (default) | boosted trees on generated features |
 | neural part allowed | trees & small neural net, geometric mean |
 | `non_neural_ensemble=True` | trees & tensor train |
+| DeepCoder-style language | per-line trees (study 16), with the network if allowed |
 | operations without training data | description-based guide x matching (tensor train, or neural net if allowed) |
 | no training data | matching only; the chain loop always starts this way |
 
 The regression run reproduced, task by task, study 13's loop and study 15's trees & neural net loop
 on pool 10, the trees and trees & neural net scale-test runs for seed 3, and study 9's two
 200-operation hybrids for seed 3 (see
-`logs/regress_*.log`). The study scripts (`run*.py`) stay unchanged as the record of each study.
+`logs/regress_*.log`), and after study 16 the default per-line guides on the DeepCoder-style language as
+well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as the record of each study.
 
-## The fifteen studies in brief
+## The sixteen studies in brief
 
 - **Study 1 (failed).** A Born-machine tensor network in chain form captured 86% / 45% of the neural
   proposer's gain over blind search (pass mark 90%).
@@ -136,6 +138,11 @@ on pool 10, the trees and trees & neural net scale-test runs for seed 3, and stu
   though that model alone loses to the 4-gram (failed), and practice tasks drawn from the
   combination do not help the loop (-2.0; failed). The categorised result is in
   [docs/final_system.md](docs/final_system.md).
+- **Study 16 (depth-specific guides, from a Microsoft patent).** On the DeepCoder-style language a
+  guide per program line (which function fills line k) solves 73.0% against 70.8% for the guide
+  that predicts functions anywhere in the program (+2.2, +0.9 to +3.7; D2 passed), and with the
+  network 75.4%, the best result so far; it is now the default there. In the loop, separate guides
+  per depth band change nothing (961.8 against 961.8; D1 inconclusive).
 - Nothing here is a new principle (see [prior work](docs/prior_work.md)), and nothing here says
   anything about superintelligence. It is a controlled toy-scale measurement; at this scale blind
   search run to completion is itself only about 10-20x slower in total time than the learned forward
@@ -152,6 +159,39 @@ on pool 10, the trees and trees & neural net scale-test runs for seed 3, and stu
 | `docs/` | Project log, architecture, prior work, open questions. |
 
 The full write-up of each study follows, newest first.
+
+# Study 16: depth-specific guides (`nnps` with `depth_guides`, `run16_scale.py`, `analyze16d.py`)
+
+From Microsoft's neural-guided deductive search patent (US 11,132,180): the scoring model is chosen by
+the level of the decision in the search tree. Built as a switch on the integrated system.
+
+**D2, DeepCoder-style language** (seeds 3-5, 900 test tasks; development seed 100 chose the form: per
+line 69.3%, per line x presence 66.7%, presence 62.3%). The per-line guide is 38 boosted-tree models
+of "function f at line k" on (task features, k); the search takes each candidate line's probability
+from the row of the line it would fill (`nnps.domains.search_lines`, identical to the normal search
+when every row is the same).
+
+| guide | solved @1,000 | @10,000 | per seed @10,000 |
+|---|---|---|---|
+| per-line trees & network | **55.1%** | **75.4%** | 74.7, 73.7, 78.0 |
+| trees & network (study 13) | 52.8% | 74.4% | 74.3, 71.7, 77.3 |
+| per-line trees | 52.4% | 73.0% | 75.0, 69.7, 74.3 |
+| per-line x presence trees | 51.4% | 72.8% | 75.0, 68.7, 74.7 |
+| presence trees (study 11) | 49.2% | 70.8% | 72.0, 67.3, 73.0 |
+| network (study 11) | 44.9% | 68.6% | 67.0, 66.7, 72.0 |
+
+- **D2 passed**: per-line minus presence trees +2.2 (+0.9 to +3.7); at 1,000 candidates +3.2.
+- Per-line trees & network against trees & network +1.0 (-0.2 to +2.2), level; against per-line
+  trees alone +2.4 (+0.8 to +4.1).
+- Presence trees and trees & network reproduced study 13 exactly on all three seeds.
+- The integrated system now uses the per-line guide by default on this language (with the network
+  when one is allowed).
+
+**D1, the loop** (pools 10-14; development pool 100: plain 957, depth bands 947, depth bands &
+shared 954). Trees for depths 0, 1-2 and 3 or more, combined with the shared trees by a geometric
+mean: 966, 960, 959, 961, 963 against 966, 962, 964, 954, 963; mean 961.8 against 961.8
+(**D1 inconclusive**). The loop's guide already has the depth as a feature; splitting the data adds
+nothing. 4,809 + 3,915 reported solutions re-executed.
 
 # Study 15: hybrids of the tested solutions (`run10_loop.py` LOOP_GUIDE and SEQ_DREAM ensembles, `run15_seqhyb.py`, `analyze14o.py`, `analyze20.py`)
 

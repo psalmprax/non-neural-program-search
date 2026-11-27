@@ -21,6 +21,10 @@ class Config:
     rounds: int = 5
     # situational (category B)
     non_neural_ensemble: bool = False     # with neural_allowed False: trees & tensor train instead of trees alone
+    # a separate guide per search depth (Microsoft patent US 11,132,180; study 16): "auto" uses it where it passed
+    # (per-line guide on the DeepCoder-style language, D2) and not in the loop (D1: no effect); or "off", "split",
+    # "split&shared" (geometric mean with the shared guide)
+    depth_guides: str = "auto"
     # optional (category C), off by default
     seq_dream: str = ""                   # practice tasks from a sequence model, e.g. "kraus8c" (study 14)
     seq_prior: str = ""                   # sequence prior multiplied into the guide, e.g. "kn4" (study 14)
@@ -55,6 +59,7 @@ class Plan:
     seq_dream: str
     seq_prior: str
     reasons: list = field(default_factory=list)
+    depth_guides: str = ""
 
     def explain(self):
         lines = [f"domain {self.domain}: guide {self.guide}" + (f", loop of {self.rounds} rounds" if self.loop else "")]
@@ -93,10 +98,23 @@ def plan(cfg: Config, sit: Situation) -> Plan:
         g = "trees"
         R.append("no neural part: boosted trees on generated features (studies 4, 11; S11 passed)")
 
+    dg = cfg.depth_guides
+    if sit.domain == "deepcoder":
+        dg = "split" if dg == "auto" else dg
+        if dg == "split":
+            g = "lines&nn" if cfg.neural_allowed else "lines"
+            R.append("per-line guide: P(function at line k) from trees on (features, k) (study 16, D2 passed: 73.0% against "
+                     "70.8%)" + ("; with the network, geometric mean (75.4% against 74.4% for trees & network, level)" if cfg.neural_allowed else ""))
+    else:
+        dg = "" if dg in ("auto", "off") else dg
+        if dg:
+            R.append(f"depth-specific guides in the loop ({dg}; study 16, D1 inconclusive: no effect)")
+    if dg == "off":
+        dg = ""
     if sit.domain == "deepcoder":
         R.append("DeepCoder-style language: the guide predicts which functions the program uses; best-first search over "
                  "straight-line programs (study 11)")
-        return Plan(sit.domain, g, False, "", False, False, 0, cfg.budget, 0, "", "", R)
+        return Plan(sit.domain, g, False, "", False, False, 0, cfg.budget, 0, "", "", R, dg)
 
     # chain language: the self-improvement loop with every core part (study 13 H2, H2c passed)
     R.append(f"the loop starts with no training data: round 0 by {cfg.round0} (study 8), then it learns from its own solutions")
@@ -111,4 +129,4 @@ def plan(cfg: Config, sit: Situation) -> Plan:
     if cfg.seq_prior:
         R.append(f"optional: sequence prior {cfg.seq_prior} in the guide (study 14; no gain shown)")
     return Plan(sit.domain, g, True, cfg.round0, cfg.library_actions, cfg.library_features, cfg.practice_tasks,
-                cfg.budget, cfg.rounds, cfg.seq_dream, cfg.seq_prior, R)
+                cfg.budget, cfg.rounds, cfg.seq_dream, cfg.seq_prior, R, dg)

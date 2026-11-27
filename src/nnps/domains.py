@@ -139,25 +139,60 @@ class DeepCoderDomain:
             pr[i] = z / z.sum()
         return pr
 
+    def line_trees(self, Xtr, Xva, Xte):
+        """Study 16: P(function f at line k), one boosted-tree model per function on (task features, k), for
+        k = 0 .. MAXT-1. Returns (test tasks, lines, functions)."""
+        import lightgbm as lgb
+        DC = self.DC
+
+        def rows(ts, X):
+            R, Yl = [], []
+            for i, t in enumerate(ts):
+                for k, (f, _) in enumerate(t["prog"]):
+                    R.append(np.append(X[i], k))
+                    y = np.zeros(DC.NF, dtype=np.float32)
+                    y[f] = 1
+                    Yl.append(y)
+            return np.array(R, dtype=np.float32), np.array(Yl)
+        Rt, Yt = rows(self.train, Xtr)
+        Rv, Yv = rows(self.val, Xva)
+        Q = np.concatenate([np.hstack([Xte, np.full((len(Xte), 1), k, dtype=np.float32)]) for k in range(DC.MAXT)])
+        out = np.zeros((DC.MAXT * len(Xte), DC.NF))
+        for f in range(DC.NF):
+            dtr = lgb.Dataset(Rt, Yt[:, f], free_raw_data=False)
+            dva = lgb.Dataset(Rv, Yv[:, f], reference=dtr)
+            b = lgb.train(dict(objective="binary", learning_rate=0.1, num_leaves=31, min_data_in_leaf=20, feature_fraction=0.3,
+                               bagging_fraction=0.8, bagging_freq=1, lambda_l2=1.0, verbose=-1, num_threads=1, seed=self.seed),
+                          dtr, num_boost_round=300, valid_sets=[dva], callbacks=[lgb.early_stopping(20, verbose=False)])
+            out[:, f] = b.predict(Q, num_iteration=b.best_iteration)
+        return out.reshape(DC.MAXT, len(Xte), DC.NF).transpose(1, 0, 2)
+
     def guide(self):
         """Presence probabilities for every test task under the plan's guide."""
         t0 = time.time()
-        g = self.plan.guide
+        g, dg = self.plan.guide, self.plan.depth_guides
         if g == "match":                                       # no training data: nothing is fitted
             return self.match(self._F(self.test))
         Xtr, Ytr, Xva, Yva, Xte = self._F(self.train), self._Y(self.train), self._F(self.val), self._Y(self.val), self._F(self.test)
-        parts = {"trees": ["trees"], "trees&nn": ["trees", "nn"]}.get(g)
-        if parts is None:
+        if g not in ("trees", "trees&nn", "lines", "lines&nn"):
             raise ValueError(f"guide {g} is not available for the DeepCoder-style language")
-        ps = [self.trees(Xtr, Ytr, Xva, Yva, Xte) if x == "trees" else self.nn(Ytr, Yva) for x in parts]
-        pr = ps[0] if len(ps) == 1 else np.exp(np.mean([np.log(np.clip(p, 1e-6, 1)) for p in ps], 0))   # geometric mean
+        c6 = lambda p: np.clip(p, 1e-6, 1)
+        if g in ("lines", "lines&nn"):                         # study 16: P(function at line k)
+            pr = self.line_trees(Xtr, Xva, Xte)
+            if g == "lines&nn":
+                pr = np.sqrt(c6(pr) * c6(self.nn(Ytr, Yva))[:, None, :])
+        else:
+            ps = [self.trees(Xtr, Ytr, Xva, Yva, Xte) if x == "trees" else self.nn(Ytr, Yva) for x in g.split("&")]
+            pr = ps[0] if len(ps) == 1 else np.exp(np.mean([np.log(c6(p)) for p in ps], 0))   # geometric mean
+            if dg == "split&shared":                           # per-line guide x the presence guide
+                pr = np.sqrt(c6(self.line_trees(Xtr, Xva, Xte)) * c6(pr)[:, None, :])
         self.log(f"guide {g} ready in {time.time()-t0:.0f}s")
         return pr
 
     def run(self, budget=10000):
         DC, pr, cands, progs = self.DC, self.guide(), [], []
         for i, t in enumerate(self.test):
-            c, p = DC.search(t, pr[i], budget)
+            c, p = DC.search(t, pr[i], budget) if pr.ndim == 2 else search_lines(t, pr[i], budget)
             if c is not None:
                 assert DC.check(t, p)                          # re-execute every solution
             cands.append(c)
@@ -165,6 +200,68 @@ class DeepCoderDomain:
         c = np.array([x if x is not None else 10 ** 9 for x in cands])
         self.log(f"solved {np.mean(c <= budget):.3f} within {budget} candidates ({np.mean(c <= 1000):.3f} within 1,000)")
         return {"cands": cands, "progs": progs, "ref_len": [len(t["prog"]) for t in self.test]}
+
+
+def search_lines(task, PL, budget, eps=0.02):
+    """deepcoder.search with a probability per function for each line: PL has shape (lines, functions);
+    a candidate line's probability comes from the row of the line it would fill (study 16)."""
+    import heapq, itertools
+    import deepcoder as DC
+    NF, MAXT = DC.NF, DC.MAXT
+    ins, outs = task["ins"], task["outs"]
+    n_ex = len(ins)
+    P = (1 - eps) * np.asarray(PL, dtype=np.float64) / np.maximum(np.sum(PL, 1, keepdims=True), 1e-12) + eps / NF
+    LP = -np.log(P)
+    tick = itertools.count()
+    heap, seen = [], set()
+
+    def children(types, line):
+        lp, ch = LP[min(line, len(LP) - 1)], []
+        for f in range(NF):
+            a = DC.arg_choices(types, f)
+            if a:
+                c = lp[f] + np.log(len(a))
+                ch += [(c, f, args) for args in a]
+        ch.sort(key=lambda x: x[0])
+        return ch
+
+    def push_first(cost, envs, types, prog):
+        ch = children(types, len(prog))
+        if ch:
+            heapq.heappush(heap, (cost + ch[0][0], next(tick), cost, envs, types, prog, ch, 0))
+
+    push_first(0.0, [list(x) for x in ins], list(task["sig"]), ())
+    n = 0
+    target = [repr(o) for o in outs]
+    while heap and n < budget:
+        _, _, pcost, envs, types, prog, ch, k = heapq.heappop(heap)
+        if k + 1 < len(ch):
+            heapq.heappush(heap, (pcost + ch[k + 1][0], next(tick), pcost, envs, types, prog, ch, k + 1))
+        c, f, args = ch[k]
+        n += 1
+        vals = []
+        for e in range(n_ex):
+            v = DC.apply(f, [envs[e][a] for a in args])
+            if v is None:
+                break
+            vals.append(v)
+        if len(vals) < n_ex:
+            continue
+        nprog = prog + ((f, args),)
+        if [repr(v) for v in vals] == target:
+            return n, nprog
+        if len(nprog) >= MAXT:
+            continue
+        sig = repr(vals)
+        if any(repr([envs[e][j] for e in range(n_ex)]) == sig for j in range(len(types))):
+            continue
+        key = (repr(sorted(repr([envs[e][j] for e in range(n_ex)]) for j in range(len(types)))), sig)
+        if key in seen:
+            continue
+        seen.add(key)
+        nenvs = [envs[e] + [vals[e]] for e in range(n_ex)]
+        push_first(pcost + c, nenvs, types + [DC.FUNCS[f][2]], nprog)
+    return None, None
 
 
 # ------------------------------------------------------------------------------------------- many operations

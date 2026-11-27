@@ -1,0 +1,29 @@
+domain deepcoder: guide trees
+  - no neural part: boosted trees on generated features (studies 4, 11; S11 passed)
+  - DeepCoder-style language: the guide predicts which functions the program uses; best-first search over straight-line programs (study 11)
+/usr/local/lib/python3.13/site-packages/lightgbm/basic.py:668: UserWarning: Usage of np.ndarray subset (sliced data) is not recommended due to it will double the peak memory cost in LightGBM.
+  _log_warning(
+guide trees ready in 207s
+solved 0.720 within 10000 candidates (0.533 within 1,000)
+DeepCoder-style, trees, seed 3: IDENTICAL
+domain deepcoder: guide trees&nn
+  - neural part allowed: trees & small neural net, geometric mean (study 13 H1a passed on the scale test; study 15 H5 +3.6 in the loop, inconclusive)
+  - DeepCoder-style language: the guide predicts which functions the program uses; best-first search over straight-line programs (study 11)
+guide trees&nn ready in 246s
+solved 0.743 within 10000 candidates (0.547 within 1,000)
+DeepCoder-style, trees&nn, seed 3: IDENTICAL
+domain deepcoder: guide lines
+  - no neural part: boosted trees on generated features (studies 4, 11; S11 passed)
+  - per-line guide: P(function at line k) from trees on (features, k) (study 16, D2 passed: 73.0% against 70.8%)
+  - DeepCoder-style language: the guide predicts which functions the program uses; best-first search over straight-line programs (study 11)
+guide lines ready in 298s
+solved 0.750 within 10000 candidates (0.543 within 1,000)
+DeepCoder-style, default lines, seed 3: IDENTICAL
+domain deepcoder: guide lines&nn
+  - neural part allowed: trees & small neural net, geometric mean (study 13 H1a passed on the scale test; study 15 H5 +3.6 in the loop, inconclusive)
+  - per-line guide: P(function at line k) from trees on (features, k) (study 16, D2 passed: 73.0% against 70.8%); with the network, geometric mean (75.4% against 74.4% for trees & network, level)
+  - DeepCoder-style language: the guide predicts which functions the program uses; best-first search over straight-line programs (study 11)
+guide lines&nn ready in 335s
+solved 0.747 within 10000 candidates (0.573 within 1,000)
+DeepCoder-style, default lines&nn, seed 3: IDENTICAL
+ALL IDENTICAL

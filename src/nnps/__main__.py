@@ -20,10 +20,11 @@ ap.add_argument("--warm", action="store_true", help="many operations: every oper
 ap.add_argument("--neural", action="store_true")
 ap.add_argument("--tt", action="store_true")
 ap.add_argument("--no-data", action="store_true")
+ap.add_argument("--depth", default="auto", choices=["auto", "off", "split", "split&shared"], help="depth-specific guides (study 16)")
 ap.add_argument("--budget", type=int)
 ap.add_argument("--out")
 a = ap.parse_args()
-cfg = Config(neural_allowed=a.neural, non_neural_ensemble=a.tt)
+cfg = Config(neural_allowed=a.neural, non_neural_ensemble=a.tt, depth_guides=a.depth)
 if a.budget and a.what == "chain":
     cfg.budget = a.budget
 s = System(cfg)

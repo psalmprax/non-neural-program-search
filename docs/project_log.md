@@ -27,7 +27,7 @@ Four parts, none of them neural. The deciding experiment was chosen up front: ca
 | A program library that grows | Study 2: mined sequences used as extra actions, without a learned guide, hurt (414 against 527 solved). Study 5: the same library used as feature programs gives the loop a head start. Study 7: as actions with a learned guide it helps on tasks with recurring structure (+23 to +32 of 1,000). |
 | Gated self-rewriting | Not built. What exists is narrower: each round the loop rebuilds its own features, trees and library from its own solutions. It does not rewrite its own code. |
 
-## The fifteen studies
+## The sixteen studies
 
 Every study fixed its pass/fail criteria before running on fresh seeds, and every reported solution
 was re-executed.
@@ -94,6 +94,10 @@ was re-executed.
    but not in every pool (inconclusive). A quantum-inspired sequence model adds information to the
    4-gram (passed offline) but not to the loop. The components are now sorted into what goes into the
    final system (docs/final_system.md).
+16. **Study 16: depth-specific guides.** An idea from a Microsoft patent: a guide per program line on
+   the DeepCoder-style language beats the guide for the whole program (73.0% against 70.8%), and with
+   the network reaches 75.4%, the best result so far. In the self-improvement loop, guides per depth
+   band change nothing.
 
 ## What the project supports, and what it does not
 

@@ -18,6 +18,10 @@ def test_plans():
     p = plan(Config(), Situation("chain"))
     assert (p.library_actions, p.library_features, p.practice_tasks, p.budget, p.rounds) == (True, True, 3000, 600, 5)
     assert all(p.reasons)
+    assert p.depth_guides == ""                                                # D1: no effect in the loop
+    assert plan(Config(), Situation("deepcoder")).guide == "lines"            # D2 passed
+    assert plan(Config(neural_allowed=True), Situation("deepcoder")).guide == "lines&nn"
+    assert plan(Config(depth_guides="off"), Situation("deepcoder")).guide == "trees"
 
 
 def test_chain_loop_small():

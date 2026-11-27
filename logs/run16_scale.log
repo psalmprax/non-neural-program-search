@@ -1,0 +1,30 @@
+/usr/local/lib/python3.13/site-packages/lightgbm/basic.py:668: UserWarning: Usage of np.ndarray subset (sliced data) is not recommended due to it will double the peak memory cost in LightGBM.
+  _log_warning(
+# seed 100: presence trees 164s, line trees 239s, network 71s
+seed 100 trees        @1000 0.383 @10000 0.623
+seed 100 lines        @1000 0.433 @10000 0.693
+seed 100 nn           @1000 0.387 @10000 0.617
+seed 100 trees&nn     @1000 0.427 @10000 0.703
+seed 100 lines&trees  @1000 0.413 @10000 0.667
+seed 100 lines&nn     @1000 0.457 @10000 0.707
+# seed 3: presence trees 164s, line trees 252s, network 51s
+seed 3 trees        @1000 0.533 @10000 0.720
+seed 3 lines        @1000 0.543 @10000 0.750
+seed 3 nn           @1000 0.473 @10000 0.670
+seed 3 trees&nn     @1000 0.547 @10000 0.743
+seed 3 lines&trees  @1000 0.533 @10000 0.750
+seed 3 lines&nn     @1000 0.573 @10000 0.747
+# seed 4: presence trees 155s, line trees 230s, network 35s
+seed 4 trees        @1000 0.443 @10000 0.673
+seed 4 lines        @1000 0.493 @10000 0.697
+seed 4 nn           @1000 0.417 @10000 0.667
+seed 4 trees&nn     @1000 0.497 @10000 0.717
+seed 4 lines&trees  @1000 0.480 @10000 0.687
+seed 4 lines&nn     @1000 0.507 @10000 0.737
+# seed 5: presence trees 169s, line trees 262s, network 34s
+seed 5 trees        @1000 0.500 @10000 0.730
+seed 5 lines        @1000 0.537 @10000 0.743
+seed 5 nn           @1000 0.457 @10000 0.720
+seed 5 trees&nn     @1000 0.540 @10000 0.773
+seed 5 lines&trees  @1000 0.530 @10000 0.747
+seed 5 lines&nn     @1000 0.573 @10000 0.780

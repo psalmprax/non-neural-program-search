@@ -1,0 +1,13 @@
+domain chain: guide trees, loop of 5 rounds
+  - no neural part: boosted trees on generated features (studies 4, 11; S11 passed)
+  - experimental: depth-specific guides (split; study 16)
+  - the loop starts with no training data: round 0 by match (study 8), then it learns from its own solutions
+  - library pieces as actions (study 7, H7a passed)
+  - library pieces as feature transforms (studies 5, 10)
+  - 3000 practice tasks per round, 600 candidates per task (study 13, H2 and H2c passed)
+round 0 (match): 678 of 1000 solved
+round 1: 882 solved, 47 actions, 160 features, guide trees
+round 2: 922 solved, 47 actions, 160 features, guide trees
+round 3: 933 solved, 47 actions, 160 features, guide trees
+round 4: 941 solved, 47 actions, 160 features, guide trees
+round 5: 947 solved, 47 actions, 160 features, guide trees
