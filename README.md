@@ -14,6 +14,8 @@ fresh seeds, and every reported solution was re-executed. Last run 27 November 2
   lives in the code.
 - [Prior work](docs/prior_work.md): what was published before, with links.
 - [Open questions](docs/open_questions.md): what has not been tested.
+- [Study 19, registered before the data](docs/prereg_study19.md): the context mixer on a public
+  benchmark (enwik8). Not run yet.
 
 ![The system drawn as a layered network](docs/architecture.svg)
 

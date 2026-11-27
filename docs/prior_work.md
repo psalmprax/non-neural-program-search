@@ -86,6 +86,16 @@ appear as papers. That does not show none exist.
 | [PCCoder](https://arxiv.org/abs/1809.04682) (Zohar and Wolf, NeurIPS 2018) | A network that predicts the next statement from the current program state; at length 8 it solves 90.0% where a reimplemented DeepCoder solves 11.2% | The fix proposed for the drop from 86% (three lines) to 41% (five lines) measured in study 18; not built yet |
 | [Dynamic evaluation of neural sequence models](https://proceedings.mlr.press/v80/krause18a.html) (Krause, Kahembwe, Murray and Renals, ICML 2018); the neural cache (Grave, Joulin and Usunier, ICLR 2017) | A neural model that keeps adapting to the text it is reading, by gradient steps or by a cache of recent outputs | The neural counterpart of the local tables and match models; the recurrent net of study 18 did not have it |
 
+## Published numbers on enwik8 (for study 19)
+
+| Work | Number used |
+|---|---|
+| [Large Text Compression Benchmark](https://mattmahoney.net/dc/text.html) (Mahoney; page read 27 November 2026) | Compressed size of enwik8: gzip 36,445,248 bytes, xz 24,703,772, ppmd J1 21,388,296, lpaq9m 17,964,751, paq8px_v206fix1 15,849,084, nncp v3.2 14,915,298, cmix v21 14,623,723. The data page gives the size and checksums of the file |
+| [An analysis of neural language modeling at multiple scales](https://arxiv.org/abs/1803.08240) (Merity, Keskar and Socher, 2018) | The standard split: first 90M, 5M and 5M bytes for training, validation and test |
+| [Dynamic evaluation of Transformer language models](https://arxiv.org/abs/1904.08378) (Krause et al., 2019), table 1 | Test bits per character: multiplicative LSTM 1.24 (1.08 with dynamic evaluation), AWD-LSTM 1.23, Transformer-XL with 277M weights 0.993 (0.940 with dynamic evaluation) |
+| [Mogrifier LSTM](https://arxiv.org/abs/1909.01792) (Melis, Kočiský and Blunsom, ICLR 2020), table 2 | A 4-layer LSTM with 96M weights: 1.155, and 1.020 with dynamic evaluation; Transformer-XL with 12 layers 1.06 |
+| [Compressive Transformers](https://arxiv.org/abs/1911.05507) (Rae et al., ICLR 2020) | 0.97 |
+
 ## What the search did not find
 
 - A tensor network used as the guide for program search. Only the reverse turned up:

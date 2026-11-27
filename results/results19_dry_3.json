@@ -1,0 +1,45 @@
+{
+ "input_bytes": 3000000,
+ "compressed_bytes": 436712,
+ "bpc": 1.1645653333333332,
+ "seconds": 30.77477502822876,
+ "tables_mb": 3186.140625,
+ "peak_memory_mb": 3398.35546875,
+ "mode": "articles, added when they end",
+ "cfg": {
+  "nbits": 8,
+  "orders": 10,
+  "text": true,
+  "local_orders": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "local_text": [
+   0,
+   1,
+   7
+  ],
+  "match": [
+   4,
+   10
+  ],
+  "limit_g": 255,
+  "limit_l": 30,
+  "lr": 0.02,
+  "opt": "adagrad",
+  "apm": true,
+  "node_mixer": true
+ },
+ "bytes_after_each_mb": [
+  154758,
+  301387,
+  436708
+ ],
+ "sha1_compressed": "6c2338b373ee6f80a3bd8f743a8d4bcefe51afdb",
+ "decoded_identical": true,
+ "decode_seconds": 27.227588176727295
+}

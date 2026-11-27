@@ -72,6 +72,8 @@ typedef struct {
     uint64_t rng;
 } CM;
 
+void cm_rewind(void *h, int64_t n);
+
 static float STR[4096];
 static int NB[1024];
 static uint32_t RATE[1024];
@@ -359,6 +361,21 @@ static void update_bit(CM *c, int bit) {
     if (c->bitpos < c->nbits && (c->bitpos & 3) == 0) begin_group(c);
 }
 
+/* the same count updates as update_bit, without any prediction (a stream that is only added to the tables) */
+static void touch_bit(CM *c, int bit) {
+    for (int i = 0; i < c->n_models; i++) {
+        Model *m = &c->m[i];
+        if (!m->b || !(m->local || c->learn)) continue;
+        Slot *s = &m->b->s[c->gnode - 1];
+        int n = s->n;
+        int64_t target = bit ? 65535 : 0;
+        s->p = (uint16_t)((int64_t)s->p + (((target - (int64_t)s->p) * (int64_t)RATE[n]) >> 16));
+        if (n < m->limit) s->n = (uint16_t)(n + 1);
+    }
+    c->node = c->node * 2 + bit; c->gnode = c->gnode * 2 + bit; c->bitpos++;
+    if (c->bitpos < c->nbits && (c->bitpos & 3) == 0) begin_group(c);
+}
+
 static void end_symbol(CM *c, int32_t s) {
     push_hist(c, s);
     for (int i = 19; i > 0; i--) c->recent[i] = c->recent[i - 1];
@@ -398,15 +415,23 @@ static void end_symbol(CM *c, int32_t s) {
     if (c->learn) c->train_end = c->n_hist;
 }
 
-/* sym[i] in [0, V) or -1 for a stream boundary; aux: n * n_aux context ids or NULL; out[i]: nats for symbol i */
+/* sym[i] in [0, V) or -1 for a stream boundary; aux: n * n_aux context ids or NULL; out[i]: nats for symbol i.
+ * mode: bit 0 add to the global tables, bit 1 train calibration and mixer, bit 2 no predictions wanted (only with
+ * bit 1 off: the tables end up exactly as with predictions, several times faster; out is left untouched) */
 void cm_run(void *h, const int32_t *sym, int64_t n, const int64_t *aux, int n_aux, const double *feat, int mode, double *out) {
     CM *c = (CM *)h;
     c->learn = mode & 1; c->learn_mix = (mode >> 1) & 1;
+    int quiet = (mode & 4) && !c->learn_mix;
     for (int64_t i = 0; i < n; i++) {
         int32_t s = sym[i];
-        if (s < 0) { bos(c); out[i] = 0; continue; }
+        if (s < 0) { bos(c); if (!quiet) out[i] = 0; continue; }
         c->feat_row = feat ? feat + i * c->n_feat : NULL;
         begin_symbol(c, aux ? aux + i * n_aux : NULL);
+        if (quiet) {
+            for (int b = c->nbits - 1; b >= 0; b--) touch_bit(c, (s >> b) & 1);
+            end_symbol(c, s);
+            continue;
+        }
         double lp = 0;
         for (int b = c->nbits - 1; b >= 0; b--) {
             double p = predict_bit(c);
@@ -424,6 +449,90 @@ void cm_rewind(void *h, int64_t n) {
     CM *c = (CM *)h;
     c->n_hist = n > c->n_hist ? 0 : c->n_hist - n;
     c->mm_len[0] = c->mm_len[1] = 0;
+}
+
+/* ------------------------------------------------------------------------------------------------------------
+ * The predictor as a compressor (study 19). A 32-bit binary arithmetic coder with 16-bit probabilities codes every
+ * bit with the probability the mixer gives it; the decoder runs the same model on what it has decoded so far, so
+ * nothing but the coded bits and the number of symbols is needed. A stream ends after every occurrence of the
+ * terminator string (both sides see it in the text itself). delayed = 0: tables, calibration and mixer learn
+ * from every symbol as soon as it is coded. delayed = 1: a stream is coded with the global tables as they were
+ * when it began and added to them when it ends (the training scheme of study 18, here running for ever). */
+typedef struct { uint32_t x1, x2, x; uint8_t *buf; int64_t pos, cap; int overflow; int64_t step, *marks; } AC;
+
+static inline void ac_put(AC *a, uint32_t b) { if (a->pos < a->cap) a->buf[a->pos++] = (uint8_t)b; else a->overflow = 1; }
+static inline uint32_t ac_get(AC *a) { return a->pos < a->cap ? a->buf[a->pos++] : 0; }
+static inline uint32_t ac_mid(const AC *a, uint32_t P) { return a->x1 + (uint32_t)(((uint64_t)(a->x2 - a->x1) * P) >> 16); }
+static inline void ac_encode(AC *a, int bit, uint32_t P) {       /* P: probability of a one bit, 1..65535 of 65536 */
+    uint32_t xm = ac_mid(a, P);
+    if (bit) a->x2 = xm; else a->x1 = xm + 1;
+    while (((a->x1 ^ a->x2) & 0xff000000u) == 0) { ac_put(a, a->x2 >> 24); a->x1 <<= 8; a->x2 = (a->x2 << 8) | 255; }
+}
+static inline int ac_decode(AC *a, uint32_t P) {
+    uint32_t xm = ac_mid(a, P);
+    int bit = a->x <= xm;
+    if (bit) a->x2 = xm; else a->x1 = xm + 1;
+    while (((a->x1 ^ a->x2) & 0xff000000u) == 0) { a->x1 <<= 8; a->x2 = (a->x2 << 8) | 255; a->x = (a->x << 8) | ac_get(a); }
+    return bit;
+}
+
+static void learn_range(CM *c, const int32_t *sym, int64_t a, int64_t b) {   /* add sym[a..b) to the global tables */
+    c->learn = 1; c->learn_mix = 0;
+    bos(c);
+    for (int64_t i = a; i < b; i++) {
+        begin_symbol(c, NULL);
+        for (int k = c->nbits - 1; k >= 0; k--) touch_bit(c, (sym[i] >> k) & 1);
+        end_symbol(c, sym[i]);
+    }
+}
+
+static void codec(CM *c, AC *a, int32_t *sym, int64_t n, const int32_t *term, int tlen, int delayed, int dec) {
+    int64_t start = 0;
+    c->feat_row = NULL;
+    bos(c);
+    for (int64_t i = 0; i < n; i++) {
+        c->learn = !delayed; c->learn_mix = 1;
+        begin_symbol(c, NULL);
+        int32_t s = dec ? 0 : sym[i];
+        for (int b = c->nbits - 1; b >= 0; b--) {
+            double p = predict_bit(c);
+            uint32_t P = (uint32_t)(p * 65536.0 + 0.5);
+            if (P < 1) P = 1;
+            if (P > 65535) P = 65535;
+            int bit;
+            if (dec) { bit = ac_decode(a, P); s = s * 2 + bit; } else { bit = (s >> b) & 1; ac_encode(a, bit, P); }
+            update_bit(c, bit);
+        }
+        if (dec) sym[i] = s;
+        end_symbol(c, s);
+        if (a->marks && (i + 1) % a->step == 0) a->marks[(i + 1) / a->step - 1] = a->pos;    /* bytes used so far */
+        int end = (i == n - 1);
+        if (!end && tlen > 0 && i + 1 - start >= tlen) {
+            end = 1;
+            for (int j = 0; j < tlen; j++) if (sym[i - j] != term[tlen - 1 - j]) { end = 0; break; }
+        }
+        if (end) {
+            if (delayed) { cm_rewind(c, i + 1 - start + 1); learn_range(c, sym, start, i + 1); }
+            start = i + 1;
+            if (i < n - 1) bos(c);
+        }
+    }
+}
+
+/* returns the number of bytes written to out, or -1 if cap bytes were not enough; marks[k] (if given) receives the
+ * number of bytes written after (k + 1) * step symbols */
+int64_t cm_compress(void *h, const int32_t *sym, int64_t n, const int32_t *term, int tlen, int delayed, uint8_t *out, int64_t cap,
+                    int64_t step, int64_t *marks) {
+    AC a = {0, 0xffffffffu, 0, out, 0, cap, 0, step, marks};
+    codec((CM *)h, &a, (int32_t *)sym, n, term, tlen, delayed, 0);
+    for (int k = 3; k >= 0; k--) ac_put(&a, a.x1 >> (8 * k));
+    return a.overflow ? -1 : a.pos;
+}
+
+void cm_decompress(void *h, const uint8_t *in, int64_t len, int64_t n, const int32_t *term, int tlen, int delayed, int32_t *sym) {
+    AC a = {0, 0xffffffffu, 0, (uint8_t *)in, 0, len, 0, 0, NULL};
+    for (int k = 0; k < 4; k++) a.x = (a.x << 8) | ac_get(&a);
+    codec((CM *)h, &a, sym, n, term, tlen, delayed, 1);
 }
 
 /* continue the current stream by m sampled symbols (tables frozen; local counts and matches keep running) */
