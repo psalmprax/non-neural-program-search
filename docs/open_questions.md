@@ -211,6 +211,38 @@ ties rather than wins on accuracy.
      program given its last steps as well as its first. Useful only if the search ever works from
      both ends at once (meet in the middle), which it does not.
 
+**Ideas for the search engine, derived from its own failures (27 November; exploratory, not yet tested in search)**
+
+Measured first (`explore20_distance.py oracle`, 60 tasks per length, 10,000 candidates): a *perfect* guide of the
+present kind, one that knows exactly which functions the program uses, solves 100% at three lines, 100% at four
+and 67% at five. The real guides solve 86%, 47% and 41%. So at four lines the loss is the guide's accuracy, and at
+five lines even a perfect guide of this kind fails a third of the time: knowing which functions is not enough,
+the order and the wiring are the search.
+
+1. **Distance, not direction.** Instead of predicting the next line, learn how many lines apart two values
+   are under the language (state and target), from cheap relations between them, on self-generated programs
+   (every pair of values along a random program is a free training example). Use it as the cost-to-go in the
+   search and to join a forward frontier with the target (meet in the middle without inverse functions, which
+   failed in study 3). First check (`explore20_distance.py`, `results/explore20_distance.json`): a boosted-tree
+   model trained on programs of at most 3 lines ranks the on-path state of fresh 4- and 5-line programs among 200
+   random states of the same depth in the top 5 in 82-83% of tasks with one line to go, and in the top 20 in
+   62-65% with two lines to go and 47-54% with three (chance: 2.5% and 10%). A model trained on all lengths is no
+   better, so the signal carries over from short to long programs. Limits of the check: the competitors are random
+   states, the real frontier is harder; 4,000 training tasks; 52 five-line test tasks. Known relatives: value
+   functions over execution states (Ellis et al. 2019, neural, trained by reinforcement learning) and hindsight
+   relabelling (CodeIt 2024, language models). The conditional code length of the target given the state under
+   the context mixer of study 18 is a natural extra feature (a bound on "how short a program maps one to the
+   other").
+2. **Count the programs you never run.** Map states to a small set of abstract states *relative to the target*
+   (the relations of idea 1, made discrete), count how each function moves between abstract states, and compute
+   by exact dynamic programming (a product of transfer matrices) how far every abstract state is from "equal to
+   the target". This is the pattern-database heuristic of puzzle solving; no use of it in example-based program
+   synthesis was found in a first search. It is the classical version of the project's opening idea: all
+   continuations evaluated at once, in the abstract space.
+3. **Learn what never to try.** The loop only ever adds actions (macros). Its dual: mine prohibitions, pairs
+   and triples of lines that always equal a shorter form on random inputs, and ban the longer form. Known
+   relatives: rewrite-rule inference and Popper's constraints from failures (already on this list for T2).
+
 **Ideas taken from patents (search of 26 November, see prior work)**
 
 - **A separate guide for each search depth: done (study 16).** On the DeepCoder-style language a
