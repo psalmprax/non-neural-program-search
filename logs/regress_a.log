@@ -1,0 +1,28 @@
+domain chain: guide trees, loop of 5 rounds
+  - no neural part: boosted trees on generated features (studies 4, 11; S11 passed)
+  - the loop starts with no training data: round 0 by match (study 8), then it learns from its own solutions
+  - library pieces as actions (study 7, H7a passed)
+  - library pieces as feature transforms (studies 5, 10)
+  - 3000 practice tasks per round, 600 candidates per task (study 13, H2 and H2c passed)
+round 0 (match): 655 of 1000 solved
+round 1: 897 solved, 47 actions, 160 features, guide trees
+round 2: 941 solved, 47 actions, 160 features, guide trees
+round 3: 954 solved, 47 actions, 160 features, guide trees
+round 4: 962 solved, 47 actions, 160 features, guide trees
+round 5: 966 solved, 47 actions, 160 features, guide trees
+chain, core plan, pool 10: curve [655, 897, 941, 954, 962, 966]: IDENTICAL
+domain deepcoder: guide trees
+  - no neural part: boosted trees on generated features (studies 4, 11; S11 passed)
+  - DeepCoder-style language: the guide predicts which functions the program uses; best-first search over straight-line programs (study 11)
+/usr/local/lib/python3.13/site-packages/lightgbm/basic.py:668: UserWarning: Usage of np.ndarray subset (sliced data) is not recommended due to it will double the peak memory cost in LightGBM.
+  _log_warning(
+guide trees ready in 193s
+solved 0.720 within 10000 candidates (0.533 within 1,000)
+DeepCoder-style, trees, seed 3: IDENTICAL
+domain deepcoder: guide trees&nn
+  - neural part allowed: trees & small neural net, geometric mean (study 13 H1a passed on the scale test; study 15 H5 +3.6 in the loop, inconclusive)
+  - DeepCoder-style language: the guide predicts which functions the program uses; best-first search over straight-line programs (study 11)
+guide trees&nn ready in 247s
+solved 0.743 within 10000 candidates (0.547 within 1,000)
+DeepCoder-style, trees&nn, seed 3: IDENTICAL
+ALL IDENTICAL

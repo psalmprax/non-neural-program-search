@@ -1,0 +1,34 @@
+"""One entry point over the three test languages."""
+from .config import Config, Situation, plan
+
+
+class System:
+    def __init__(self, config=None, log=print):
+        self.config, self.log = config or Config(), log
+
+    def plan(self, situation):
+        return plan(self.config, situation)
+
+    def self_improve(self, pool=None, pool_seed=10, n=1000, regime="idiom", has_training_data=True):
+        """The self-improvement loop on the chain language. Starts from nothing: round 0 by matching
+        (or blind search), then learns only from its own solutions."""
+        from . import chain
+        p = self.plan(Situation("chain", has_training_data=has_training_data, n_ops=chain.NPRIM))
+        self.log(p.explain())
+        pool = pool if pool is not None else chain.pool_for(pool_seed, n, regime)
+        return chain.ChainLoop(p, eps=self.config.eps, log=self.log).run(pool, pool_seed)
+
+    def solve_deepcoder(self, seed=3, n_train=30000, budget=10000, has_training_data=True):
+        """Trains the guide on the DeepCoder-style language for this seed and solves its 300 test tasks."""
+        from .domains import DeepCoderDomain
+        p = self.plan(Situation("deepcoder", has_training_data=has_training_data, n_ops=38))
+        self.log(p.explain())
+        return DeepCoderDomain(p, seed, n_train, log=self.log).run(budget)
+
+    def solve_manyops(self, seed=3, K=200, cold=True, budget=1000, has_training_data=True):
+        """The many-operations language with K operations; cold: a fifth of them have no training data."""
+        from .domains import ManyOpsDomain
+        d = ManyOpsDomain(None, seed, K, cold, log=self.log)
+        d.plan = self.plan(Situation("manyops", has_training_data=has_training_data, unseen_ops=d.unseen, n_ops=K))
+        self.log(d.plan.explain())
+        return d.run(budget)

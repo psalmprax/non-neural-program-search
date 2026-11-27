@@ -20,6 +20,21 @@ pieces used as actions, practice tasks sampled from the system's own action dist
 candidates per unsolved task per round. For languages with many or unseen operations, operations are
 scored by a description of what they do (tensor train with id dropout x matching).
 
+## Where each part lives
+
+The core and situational parts are integrated in `src/nnps/` (one `Config`, and `plan()` choosing
+every module for the situation with its reason). Defaults are the core below; the optional parts are
+off unless switched on (`seq_dream`, `seq_prior`). `python3 -m nnps.regress` checks that the package
+reproduces the studies' stored results exactly.
+
+| Part | In the package |
+|---|---|
+| Search, interpreter state, re-execution, generated features, library as actions and features, matching round 0, practice tasks, 600 candidates | `nnps/chain.py`, on by default |
+| Trees; trees & neural net; trees & tensor train | `nnps/chain.py` and `nnps/domains.py`, chosen by `neural_allowed` / `non_neural_ensemble` |
+| Description-based guide x matching for unseen operations; matching alone without data | `nnps/domains.py`, chosen by the situation |
+| Optional sequence models (Kraus, 4-gram, ensembles) | `seqmodels.py`, reached through `Config.seq_dream` / `seq_prior` |
+| Rejected parts | only in the study scripts |
+
 ## A. Core
 
 | Component | Study | Evidence | Hybrid tested |

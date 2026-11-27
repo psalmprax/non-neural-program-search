@@ -17,6 +17,42 @@ fresh seeds, and every reported solution was re-executed. Last run 26 November 2
 
 ![The system drawn as a layered network](docs/architecture.svg)
 
+## Using the integrated system (`src/nnps/`)
+
+Every component that passed its tests is in one package, with one configuration and automatic
+switching for the situational parts (docs/final_system.md says why each part is there).
+
+```
+cd src
+python3 -m nnps plan chain                 # what the system would use here, and why
+python3 -m nnps chain --pool 10            # self-improvement loop on pool 10 of the chain language
+python3 -m nnps chain --pool 10 --neural   # with the small neural net allowed (trees & neural net)
+python3 -m nnps deepcoder --seed 3         # DeepCoder-style language
+python3 -m nnps manyops --seed 3 --K 200   # 200 operations, a fifth without training data
+python3 test_nnps.py                       # fast tests
+python3 -m nnps.regress chain-trees chain-nn deepcoder manyops   # must reproduce the studies exactly
+```
+
+```python
+from nnps import System, Config, Situation
+s = System(Config(neural_allowed=False))   # defaults = the core of docs/final_system.md
+print(s.plan(Situation("manyops", unseen_ops=40, n_ops=200)).explain())
+result = s.self_improve(pool_seed=10)      # {"curve": [...], "progs": [...], ...}
+```
+
+| situation | what the plan picks |
+|---|---|
+| no neural part allowed (default) | boosted trees on generated features |
+| neural part allowed | trees & small neural net, geometric mean |
+| `non_neural_ensemble=True` | trees & tensor train |
+| operations without training data | description-based guide x matching (tensor train, or neural net if allowed) |
+| no training data | matching only; the chain loop always starts this way |
+
+The regression run reproduced, task by task, study 13's loop and study 15's trees & neural net loop
+on pool 10, the trees and trees & neural net scale-test runs for seed 3, and study 9's two
+200-operation hybrids for seed 3 (see
+`logs/regress_*.log`). The study scripts (`run*.py`) stay unchanged as the record of each study.
+
 ## The fifteen studies in brief
 
 - **Study 1 (failed).** A Born-machine tensor network in chain form captured 86% / 45% of the neural
