@@ -27,7 +27,7 @@ Four parts, none of them neural. The deciding experiment was chosen up front: ca
 | A program library that grows | Study 2: mined sequences used as extra actions, without a learned guide, hurt (414 against 527 solved). Study 5: the same library used as feature programs gives the loop a head start. Study 7: as actions with a learned guide it helps on tasks with recurring structure (+23 to +32 of 1,000). |
 | Gated self-rewriting | Not built. What exists is narrower: each round the loop rebuilds its own features, trees and library from its own solutions. It does not rewrite its own code. |
 
-## The sixteen studies
+## The seventeen studies
 
 Every study fixed its pass/fail criteria before running on fresh seeds, and every reported solution
 was re-executed.
@@ -98,6 +98,11 @@ was re-executed.
    the DeepCoder-style language beats the guide for the whole program (73.0% against 70.8%), and with
    the network reaches 75.4%, the best result so far. In the self-improvement loop, guides per depth
    band change nothing.
+17. **Study 17: one real dataset (BankSim card payments).** The system's rule search finds readable
+   fraud rules quickly, but three rules reach F1 0.725 against 0.891 for boosted trees. Scoring
+   payments by surprise in the customer's history, the purified-state model beats the 4-gram and
+   the HMM; as an extra feature for boosted trees it looks useful (exploratory, 0.907), not yet
+   confirmed.
 
 ## What the project supports, and what it does not
 

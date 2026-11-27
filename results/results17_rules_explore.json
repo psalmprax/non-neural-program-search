@@ -1,0 +1,62 @@
+[
+ {
+  "rules": 1,
+  "val_f1": 0.6804123711340206,
+  "test_f1": 0.675017397355602,
+  "rule": "amount >= 244.54"
+ },
+ {
+  "rules": 2,
+  "val_f1": 0.7316129032258064,
+  "test_f1": 0.7156084656084656,
+  "rule": "merchant = M980657600"
+ },
+ {
+  "rules": 3,
+  "val_f1": 0.7432950191570882,
+  "test_f1": 0.7248850952068286,
+  "rule": "category = es_leisure AND amount >= 79.65"
+ },
+ {
+  "rules": 4,
+  "val_f1": 0.7511082963901203,
+  "test_f1": 0.7317232375979112,
+  "rule": "merchant = M1873032707"
+ },
+ {
+  "rules": 5,
+  "val_f1": 0.7536231884057971,
+  "test_f1": 0.7332465842550423,
+  "rule": "merchant = M732195782 AND amount >= 38.84"
+ },
+ {
+  "rules": 6,
+  "val_f1": 0.7536231884057971,
+  "test_f1": 0.7332465842550423,
+  "rule": "merchant = M17379832 AND first payment in this category AND fewer than 20 earlier payments"
+ },
+ {
+  "rules": 7,
+  "val_f1": 0.7526746381371932,
+  "test_f1": 0.7353036700227347,
+  "rule": "merchant = M1353266412 AND gender = F AND amount >= 46.87"
+ },
+ {
+  "rules": 8,
+  "val_f1": 0.7526746381371932,
+  "test_f1": 0.7353036700227347,
+  "rule": "merchant = M1873032707"
+ },
+ {
+  "rules": 9,
+  "val_f1": 0.7526746381371932,
+  "test_f1": 0.7353036700227347,
+  "rule": "merchant = M1873032707"
+ },
+ {
+  "rules": 10,
+  "val_f1": 0.7526746381371932,
+  "test_f1": 0.7353036700227347,
+  "rule": "merchant = M1873032707"
+ }
+]

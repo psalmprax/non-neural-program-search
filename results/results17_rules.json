@@ -1,0 +1,62 @@
+{
+ "metrics": {
+  "rules (system search)": {
+   "precision": 0.7634854771784232,
+   "recall": 0.69,
+   "f1": 0.7248850952068286,
+   "tp": 1104,
+   "fp": 342,
+   "fn": 496,
+   "val_f1": 0.7432950191570882
+  },
+  "boosted trees": {
+   "precision": 0.8824249846907533,
+   "recall": 0.900625,
+   "f1": 0.891432106402722,
+   "tp": 1441,
+   "fp": 192,
+   "fn": 159,
+   "val_f1": 0.8840125391849529
+  },
+  "decision tree, depth 3": {
+   "precision": 0.822892498066512,
+   "recall": 0.665,
+   "f1": 0.7355686138956101,
+   "tp": 1064,
+   "fp": 229,
+   "fn": 536,
+   "val_f1": 0.7610619469026548
+  }
+ },
+ "rules": [
+  "amount >= 244.54",
+  "merchant = M980657600",
+  "category = es_leisure AND amount >= 79.65"
+ ],
+ "rule_info": {
+  "val_f1_by_size": [
+   0.6804123711340206,
+   0.7316129032258064,
+   0.7432950191570882
+  ],
+  "size": 3,
+  "checked": 15000,
+  "n_conditions": 100
+ },
+ "tree3": "|--- amount <= 251.65\n|   |--- merchant_49 <= 0.50\n|   |   |--- amount <= 136.40\n|   |   |   |--- class: False\n|   |   |--- amount >  136.40\n|   |   |   |--- class: False\n|   |--- merchant_49 >  0.50\n|   |   |--- gap <= 2.50\n|   |   |   |--- class: True\n|   |   |--- gap >  2.50\n|   |   |   |--- class: False\n|--- amount >  251.65\n|   |--- merchant_0 <= 0.50\n|   |   |--- amount <= 319.67\n|   |   |   |--- class: True\n|   |   |--- amount >  319.67\n|   |   |   |--- class: True\n|   |--- merchant_0 >  0.50\n|   |   |--- class: False\n",
+ "R1": [
+  -0.16654701119589332,
+  -0.1849814475393538,
+  -0.1489178986435846
+ ],
+ "R1_verdict": "FAIL",
+ "R1b": [
+  -0.01068351868878148,
+  -0.019039780693887794,
+  -0.0035019736069919994
+ ],
+ "R1b_verdict": "FAIL",
+ "boosted_threshold": 0.3613506155626377,
+ "tree3_threshold": 0.3730769230769231,
+ "boosted_test_ap": 0.9557470916391563
+}

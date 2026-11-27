@@ -1,0 +1,46 @@
+# loaded 594643 payments in 1s; frauds train/val/test 4800/800/1600
+# fold 0 uni fitted in 0s
+# fold 0 kn3 fitted in 0s
+# fold 0 kn4 fitted in 0s
+# fold 0 hmm32 fitted in 41s
+# fold 0 kraus8c fitted in 213s
+# fold 0 kraus8c4 fitted in 799s
+# fold 0 gru32 fitted in 140s
+# fold 0 uni scored in 0s
+# fold 0 kn3 scored in 0s
+# fold 0 kn4 scored in 0s
+# fold 0 hmm32 scored in 1s
+# fold 0 kraus8c scored in 33s
+# fold 0 kraus8c4 scored in 116s
+# fold 0 gru32 scored in 5s
+# fold 0 kn4&kraus8c scored in 37s
+# fold 0 kn4&kraus8c4 scored in 125s
+# fold 1 uni fitted in 0s
+# fold 1 kn3 fitted in 0s
+# fold 1 kn4 fitted in 0s
+# fold 1 hmm32 fitted in 33s
+# fold 1 kraus8c fitted in 75s
+# fold 1 kraus8c4 fitted in 936s
+# fold 1 gru32 fitted in 98s
+# fold 1 uni scored in 0s
+# fold 1 kn3 scored in 0s
+# fold 1 kn4 scored in 0s
+# fold 1 hmm32 scored in 1s
+# fold 1 kraus8c scored in 32s
+# fold 1 kraus8c4 scored in 115s
+# fold 1 gru32 scored in 5s
+# fold 1 kn4&kraus8c scored in 37s
+# fold 1 kn4&kraus8c4 scored in 122s
+uni                validation AP 0.125   test AP 0.120 AUC 0.941
+kn3                validation AP 0.102   test AP 0.100 AUC 0.901
+kn4                validation AP 0.092   test AP 0.093 AUC 0.892
+hmm32              validation AP 0.106   test AP 0.111 AUC 0.895
+kraus8c            validation AP 0.090   test AP 0.093 AUC 0.929
+kraus8c4           validation AP 0.116   test AP 0.128 AUC 0.913
+gru32              validation AP 0.052   test AP 0.053 AUC 0.745
+kn4&kraus8c        validation AP 0.089   test AP 0.092 AUC 0.915
+kn4&kraus8c4       validation AP 0.100   test AP 0.108 AUC 0.899
+S1 vs 4-gram (kraus8c4 - kn4) AP: +0.034 (+0.027 to +0.043) PASS
+S1 vs HMM (kraus8c4 - hmm32) AP: +0.016 (+0.011 to +0.022) PASS
+S2 4-gram & QI vs 4-gram (kn4&kraus8c4 - kn4) AP: +0.014 (+0.011 to +0.018) PASS
+recurrent net vs 4-gram (gru32 - kn4) AP: -0.040 (-0.049 to -0.032) 

@@ -1,0 +1,10 @@
+ 1 rules: validation F1 0.680  test F1 0.675   + IF amount >= 244.54
+ 2 rules: validation F1 0.732  test F1 0.716   + IF merchant = M980657600
+ 3 rules: validation F1 0.743  test F1 0.725   + IF category = es_leisure AND amount >= 79.65
+ 4 rules: validation F1 0.751  test F1 0.732   + IF merchant = M1873032707
+ 5 rules: validation F1 0.754  test F1 0.733   + IF merchant = M732195782 AND amount >= 38.84
+ 6 rules: validation F1 0.754  test F1 0.733   + IF merchant = M17379832 AND first payment in this category AND fewer than 20 earlier payments
+ 7 rules: validation F1 0.753  test F1 0.735   + IF merchant = M1353266412 AND gender = F AND amount >= 46.87
+ 8 rules: validation F1 0.753  test F1 0.735   + IF merchant = M1873032707
+ 9 rules: validation F1 0.753  test F1 0.735   + IF merchant = M1873032707
+10 rules: validation F1 0.753  test F1 0.735   + IF merchant = M1873032707

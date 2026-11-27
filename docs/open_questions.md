@@ -142,9 +142,11 @@ ties rather than wins on accuracy.
    more training data, the neural net trained at published scale, and a GPU comparison of cost.
    The Tsetlin machine written for the project is 15 points behind the trees; evolution strategies
    and lexicase-selection search are untried.
-2. **One real dataset.** Rule synthesis on transaction data (fraud rules) or time-series
-   classification with a signal-operation vocabulary (section 7), against a neural baseline and
-   ROCKET.
+2. **One real dataset: done (study 17, BankSim card payments).** The system's rules are readable
+   but 0.167 F1 behind boosted trees (R1 failed) and level with a depth-3 tree (R1b failed). The
+   purified-state surprise score beat the 4-gram and the HMM (S1, S2 passed); as a feature for
+   boosted trees it gave +0.016 F1, exploratory. Still open: confirm that gain on fresh data; rules
+   with exceptions (decision lists); a second dataset (sensor time series or intrusion logs).
 
 **Hybrid tests of the best parts (started 26 November)**
 

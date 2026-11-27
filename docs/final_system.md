@@ -1,6 +1,6 @@
 # What goes into the final system
 
-Every component tested in studies 1-16, in one of five categories (as of 27 November 2026). A component counts as tested
+Every component tested in studies 1-17, in one of five categories (as of 27 November 2026). A component counts as tested
 only through a pre-registered comparison on fresh seeds or pools; "hybrid" says whether it was also
 tested combined with the best other component, and with what result.
 
@@ -66,6 +66,8 @@ reproduces the studies' stored results exactly.
 | Complex numbers in quantum-inspired models | 14 | Help only at the smallest state size (+0.075 bits at D=4); no difference at D=8 (Q1 failed) | n/a |
 | Mixed states (two or four operators per symbol) | 14, 15 | Better than pure states (+0.063 bits) | Yes: with the 4-gram (below) |
 | 4-gram & Kraus (4 operators, D=12) sequence model | 15 | Predicts held-out programs better than the 4-gram alone (+0.054 bits, +0.039 to +0.069; H6a passed): the one quantum-inspired result that beats its classical baseline. As a practice-task sampler it does not help the loop (H6c failed, below) | This is the hybrid |
+| Readable rules from the system's search on real payment data | 17 | Three rules, F1 0.725 against 0.891 for boosted trees (R1 failed) and 0.736 for a depth-3 tree (R1b failed); use when every decision must be readable | n/a |
+| Purified-state surprise score of a customer's payment history | 17 | Beats the 4-gram and HMM without labels (S1, S2 passed); as a feature for boosted trees +0.016 F1, exploratory | Yes: with boosted trees (exploratory gain), with rules (no change) |
 | Practice tasks sampled from the complex Kraus model | 14 | +1.0 against study 13's loop (Q3 inconclusive, ahead in 3 of 5) | Yes: with the 4-gram, -2.0 (H6c failed) |
 
 ## D. Rejected
@@ -93,7 +95,9 @@ reproduces the studies' stored results exactly.
 |---|---|---|
 | Conditional programs (if/else over a learned predicate) | Microsoft patent US 10,671,353 | Needed for fraud rules and data cleaning |
 | Longer programs and published-scale baselines on the DeepCoder-style language | Study 11 | Scale beyond 5 lines |
-| One real dataset (fraud rules or time series) | Open questions section 8 | The second decisive test |
+| Rules with exceptions (decision lists: IF ... AND NOT ...) | Study 17 | Rules can only add cases; exceptions are what the trees use |
+| Confirm the purified-state surprise feature on fresh data | Study 17 | Exploratory +0.016 F1 for boosted trees on BankSim |
+| A second real dataset (sensor time series, or intrusion logs) | Study 17 | BankSim is simulated from real data, not raw bank data |
 | Bottom-up search (BUSTLE-style); constraints from failed candidates (Popper-style) | Prior work | Routes for T2 |
 | Evolution strategies; lexicase-selection genetic programming | OpenAI, IEEE | Alternatives to gradient training and best-first search |
 | Compression-based library learning (DreamCoder/Stitch); self-tuning loop | Prior work | Alternatives for the library and the loop |

@@ -1,4 +1,4 @@
-# Non-neural proposers for program search: sixteen pre-registered studies
+# Non-neural proposers for program search: seventeen pre-registered studies
 
 Question: can a non-neural "intuition" guide program search as well as a neural network, and does a
 self-improvement loop built on it compound?
@@ -9,7 +9,7 @@ fresh seeds, and every reported solution was re-executed. Last run 26 November 2
 **Start here**
 
 - [What goes into the final system](docs/final_system.md): every tested component in one of five categories.
-- [Project log](docs/project_log.md): the path from the opening question to sixteen studies.
+- [Project log](docs/project_log.md): the path from the opening question to seventeen studies.
 - [Architecture](docs/architecture.md): the system drawn as a layered network, and where each part
   lives in the code.
 - [Prior work](docs/prior_work.md): what was published before, with links.
@@ -55,7 +55,7 @@ on pool 10, the trees and trees & neural net scale-test runs for seed 3, and stu
 `logs/regress_*.log`), and after study 16 the default per-line guides on the DeepCoder-style language as
 well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as the record of each study.
 
-## The sixteen studies in brief
+## The seventeen studies in brief
 
 - **Study 1 (failed).** A Born-machine tensor network in chain form captured 86% / 45% of the neural
   proposer's gain over blind search (pass mark 90%).
@@ -143,6 +143,13 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
   that predicts functions anywhere in the program (+2.2, +0.9 to +3.7; D2 passed), and with the
   network 75.4%, the best result so far; it is now the default there. In the loop, separate guides
   per depth band change nothing (961.8 against 961.8; D1 inconclusive).
+- **Study 17 (one real dataset: BankSim card payments).** Rules found by the system's search are
+  readable (three rules, e.g. "amount >= 244.54") but reach F1 0.725 against 0.891 for boosted
+  trees (R1 failed) and 0.736 for a depth-3 tree (R1b failed). Scoring each payment by how
+  surprising it is in the customer's history, the purified-state model beats the 4-gram and the
+  HMM (S1, S2 passed), though not by much over plain category rarity. Exploratory: that surprise
+  score as an extra feature lifts boosted trees from F1 0.891 to 0.907 (AP 0.956 to 0.966); the
+  pre-registered choice picked the rarity score instead, which did not help.
 - Nothing here is a new principle (see [prior work](docs/prior_work.md)), and nothing here says
   anything about superintelligence. It is a controlled toy-scale measurement; at this scale blind
   search run to completion is itself only about 10-20x slower in total time than the learned forward
@@ -159,6 +166,58 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
 | `docs/` | Project log, architecture, prior work, open questions. |
 
 The full write-up of each study follows, newest first.
+
+# Study 17: one real dataset, BankSim card payments (`banksim.py`, `run17.py`, `explore17_rules.py`)
+
+BankSim (Lopez-Rojas and Axelsson 2014) simulates card payments from real bank data: 594,643 payments
+by 4,112 customers at 50 merchants, 7,200 frauds (1.2%). The file is CC BY-NC-SA and is not in this
+repository (`BANKSIM_CSV` points to it; here a public GitHub copy of the Kaggle file, SHA-256
+ae8a3ec9...a1187daa). Split by time: steps 0-119 training, 120-139 validation (every choice), 140-179
+test (147,874 payments, 1,600 frauds). Every feature of a payment uses only its customer's earlier
+payments. Intervals resample whole customers.
+
+**Part A, readable rules** (best-first search over rule sets of up to 3 rules of up to 3 conditions,
+every candidate checked exactly; 100 conditions; 15,000 candidates in 29 s):
+
+| method | precision | recall | F1 |
+|---|---|---|---|
+| boosted trees on the same information | 0.882 | 0.901 | **0.891** |
+| decision tree, depth 3 | 0.823 | 0.665 | 0.736 |
+| rules from the system's search | 0.763 | 0.690 | 0.725 |
+
+- Rules: IF amount >= 244.54; IF merchant = M980657600; IF category = es_leisure AND amount >= 79.65.
+- **R1 failed**: rules minus boosted trees -0.167 F1 (-0.185 to -0.149; margin -0.05).
+- **R1b failed**: rules minus depth-3 tree -0.011 (-0.019 to -0.004).
+- Exploratory, after the test: up to 10 rules reach only 0.735. Rules can only add cases (an OR of
+  ANDs); the trees also carve exceptions out of the amount threshold, merchant by merchant.
+
+**Part B, sequence likelihood without labels** (token = category x amount quartile, 60 symbols; models
+trained on one half of the customers score the other half; score = surprise of the payment given the
+customer's history):
+
+| model | validation AP | test AP | test AUC |
+|---|---|---|---|
+| purified state (Kraus, 4 operators, D=8) | 0.116 | **0.128** | 0.913 |
+| unigram (category x amount rarity, no history) | 0.125 | 0.120 | 0.941 |
+| HMM, 32 states | 0.106 | 0.111 | 0.895 |
+| 4-gram & purified state | 0.100 | 0.108 | 0.899 |
+| Kneser-Ney 4-gram | 0.092 | 0.093 | 0.892 |
+| Kraus, complex, D=8 (pure) | 0.090 | 0.093 | 0.929 |
+| recurrent net, 32 units | 0.052 | 0.053 | 0.745 |
+
+- **S1 passed**: purified state minus 4-gram +0.034 AP (+0.027 to +0.043), minus HMM +0.016 (+0.011
+  to +0.022). **S2 passed**: 4-gram & purified state minus 4-gram +0.014 (+0.011 to +0.018).
+- Without labels every score is far below boosted trees (AP 0.956); history-based models are hurt
+  because a third of customers have several frauds, so later frauds look familiar. The planned
+  purified state at D=12 would have taken hours per fold on this CPU; D=8 with 1,500 training chunks
+  was used (changed before any test score was computed).
+
+**Part C, hybrids.** The pre-registered rule picked the sequence score with the best validation AP,
+the unigram: as a rule condition it changed nothing (H-a inconclusive, +0.000) and as a feature it
+did not help boosted trees (H-b failed, -0.006 F1). Exploratory, with the purified-state score
+instead: boosted trees reach F1 0.907 against 0.891 (+0.016, +0.007 to +0.025) and AP 0.966 against
+0.956. The context-aware score adds information the trees lack, but standalone AP was the wrong way
+to pick it; this needs confirming on fresh data before it counts.
 
 # Study 16: depth-specific guides (`nnps` with `depth_guides`, `run16_scale.py`, `analyze16d.py`)
 
