@@ -1,6 +1,6 @@
 # What goes into the final system
 
-Every component tested in studies 1-18, in one of five categories (as of 27 November 2026). A component counts as tested
+Every component tested in studies 1-19, in one of five categories (as of 27 November 2026). A component counts as tested
 only through a pre-registered comparison on fresh seeds or pools; "hybrid" says whether it was also
 tested combined with the best other component, and with what result.
 
@@ -61,7 +61,7 @@ reproduces the studies' stored results exactly.
 | Matching with no training at all | No training data yet | 69-93% against 21-51% blind at 24-200 operations (Z1 passed) | Yes: as round 0 of the loop (core) |
 | Non-neural guide only (trees, or trees & tensor train) | When no neural net may be used | Trees alone are level with the network (S11); trees & tensor train inside the loop 963.4 against 961.8, +3, +2, 0, +5, -2 (H5 inconclusive) | Yes: H5 |
 
-| Context mixer for streams of text that repeat themselves inside a document (count tables for the last 0-10 symbols, words and lines; local tables; match models; one logistic regression) | Predicting program text, logs and similar streams | Unseen program text: 1.083 bits per character against 1.625 for the best Kneser-Ney n-gram and 1.605 for a small recurrent net; 80.0% of next characters right against 69.4% (study 18, L1-L3 passed) | Yes: its parts were removed one at a time (the local tables and match models carry it); as a fraud feature with boosted trees (C) |
+| Context mixer for streams of text that repeat themselves inside a document (count tables for the last 0-10 symbols, words and lines; local tables; match models; one logistic regression) | Predicting program text, logs and similar streams | Unseen program text: 1.083 bits per character against 1.625 for the best Kneser-Ney n-gram and 1.605 for a small recurrent net; 80.0% of next characters right against 69.4% (study 18, L1-L3 passed). On prose (enwik8, study 19) it is a sound classical compressor and no more: 18.71 MB, 12.5% smaller than ppmd (C1 passed), 4.1% larger than lpaq9m (C2 failed); 1.444 bits per character frozen against 1.24 for a 46M-weight recurrent net (L1, L2 failed) | Yes: its parts were removed one at a time (the local tables and match models carry it); as a fraud feature with boosted trees (C) |
 | Training the mixer on each document before adding it to the tables; Adagrad step | Whenever the mixer is frozen for use on new documents | 0.08 bits on validation for the first; the step size matters about as much (1.226 at the first setting, 1.158 with Adagrad) (study 18) | Part of the mixer |
 | Small recurrent net for token streams | Streams of composite tokens, when a neural part is allowed | Payment tokens: 2.780 bits against 2.864 for the mixer and 2.823 with side contexts (study 18, L2 and L4a failed for the mixer) | Yes: against the mixer with side contexts |
 
@@ -77,6 +77,7 @@ reproduces the studies' stored results exactly.
 | Purified-state surprise score of a customer's payment history | 17 | Beats the 4-gram and HMM without labels (S1, S2 passed); as a feature for boosted trees +0.016 F1, exploratory | Yes: with boosted trees (exploratory gain), with rules (no change) |
 | Side contexts for composite tokens (which categories recently in any order, last minority category and how long ago, position in the stream) | 18 | +0.041 bits for the mixer on payment tokens (L4b passed), half of its gap to the recurrent net | Yes: this is a hybrid of hand-made views and the mixer |
 | The mixer's surprise as a feature for boosted trees | 18 | F1 0.904 (plain mixer, +0.013, passed) or 0.895 (with side contexts, +0.004, inconclusive) against 0.891; the purified state gave 0.907 (exploratory). As a fraud score alone it does not beat the purified state (F1 not confirmed) | Yes: with boosted trees |
+| The mixer as a real compressor (arithmetic coder; decoded output identical) | 19 | 100 MB of Wikipedia text in 18.71 MB, 721 s, 4.4 GB; between ppmd and lpaq9m on the public list | n/a |
 | Weights per tree node in the mixer; numeric inputs to the mixer | 18 | Program text 1.083 to 1.061 bits (exploratory, after the test); payment tokens 0.005 bits | Part of the mixer |
 | Practice tasks sampled from the complex Kraus model | 14 | +1.0 against study 13's loop (Q3 inconclusive, ahead in 3 of 5) | Yes: with the 4-gram, -2.0 (H6c failed) |
 
@@ -107,7 +108,7 @@ reproduces the studies' stored results exactly.
 |---|---|---|
 | A guide that sees the intermediate results at every step, for longer programs (PCCoder-style) | Study 18 diagnosis | 86% solved at three lines, 41% at five: the largest gap in the core system |
 | Side contexts found by the system's own search instead of by hand | Study 18 | The feature search of study 4 applied to contexts, scored by validation bits |
-| A public text benchmark for the mixer (enwik8), and a larger recurrent or Transformer reference | Study 18 | Needs a download and more compute |
+| Closing the 4% to lpaq9m on enwik8 (bit-history states, two correction stages, tuning on the file) | Study 19 | Engineering; changes no conclusion |
 | The mixer as a sequence prior over longer programs | Study 18 | Programs here are at most seven tokens; nothing to gain yet |
 | Conditional programs (if/else over a learned predicate) | Microsoft patent US 10,671,353 | Needed for fraud rules and data cleaning |
 | Longer programs and published-scale baselines on the DeepCoder-style language | Study 11 | Scale beyond 5 lines |

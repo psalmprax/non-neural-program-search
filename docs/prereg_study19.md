@@ -1,6 +1,6 @@
 # Study 19, registered before the data: the context mixer on a public benchmark (enwik8)
 
-Written 27 November 2026, 18:35 CET. **Status: not run.** The benchmark file is not on this machine yet (the
+Written 27 November 2026, 18:35 CET. **Status when written: not run.** (Run later the same day, after this file was committed as `43c834d`; results in the README, study 19.) The benchmark file is not on this machine yet (the
 workspace cannot reach mattmahoney.net), so nothing below has touched it. What has been run is the
 machinery, on program text that was already here (see "Checked without the benchmark file").
 

@@ -160,8 +160,9 @@ ties rather than wins on accuracy.
    - **Side contexts found by search**: let the system's own feature search (study 4) propose
      contexts for the mixer and keep those that lower validation bits. Nine contexts written by
      hand gave 0.04 bits; whether search finds them, and the drift the net tracks, is untested.
-   - **A public benchmark and a stronger neural reference** for the mixer: enwik8 has published
-     numbers for context mixing, recurrent nets and Transformers.
+   - **A public benchmark: done (study 19).** enwik8 in 18.71 MB as a verified compressor: C1
+     passed (smaller than ppmd), C2 failed (4.1% larger than lpaq9m); 1.444 bits per character
+     frozen on the neural papers' split against 1.24 for a recurrent net (L1, L2 failed).
    - **Decision lists** for the readable rules (rules with exceptions), from study 17.
    - **A time-ordered, always-learning run** of the mixer on the payment stream: the frozen tables
      average the training period, and the stream drifts.

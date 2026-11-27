@@ -27,7 +27,7 @@ Four parts, none of them neural. The deciding experiment was chosen up front: ca
 | A program library that grows | Study 2: mined sequences used as extra actions, without a learned guide, hurt (414 against 527 solved). Study 5: the same library used as feature programs gives the loop a head start. Study 7: as actions with a learned guide it helps on tasks with recurring structure (+23 to +32 of 1,000). |
 | Gated self-rewriting | Not built. What exists is narrower: each round the loop rebuilds its own features, trees and library from its own solutions. It does not rewrite its own code. |
 
-## The eighteen studies
+## The nineteen studies
 
 Every study fixed its pass/fail criteria before running on fresh seeds, and every reported solution
 was re-executed.
@@ -114,6 +114,13 @@ was re-executed.
    unpredictable amounts, and that the rest needs views of the past (which categories recently, a
    drift with position) that whole-token contexts do not have. Hand-made side contexts close half of
    the gap.
+19. **Study 19: the predictor on a public benchmark.** To compare with numbers other people
+   published, the mixer was turned into a real compressor and run on enwik8, 100 MB of Wikipedia
+   text, with the protocol and pass marks committed before the file was read. It writes 18.71 MB:
+   smaller than PPM, 4% larger than the light context-mixing program it resembles, and far behind
+   the heavy context mixers and neural compressors. On the neural papers' split it needs
+   1.444 bits per character where a recurrent net with 46 million weights needs 1.24. The large
+   margin of study 18 was specific to program text, which repeats itself inside a file.
 
 ## What the project supports, and what it does not
 

@@ -1,0 +1,377 @@
+{
+ "sweep": {
+  "prefix_bytes": 10000000,
+  "runs": {
+   "base, one stream": {
+    "bytes": 2099729,
+    "bpc": 1.6797832,
+    "seconds": 76.03133058547974,
+    "tables_mb": 3186.140625
+   },
+   "base, articles, learning at once": {
+    "bytes": 2053089,
+    "bpc": 1.6424712,
+    "seconds": 71.45809769630432,
+    "tables_mb": 3186.140625
+   },
+   "base, articles, added when they end": {
+    "bytes": 2074814,
+    "bpc": 1.6598512,
+    "seconds": 102.7002375125885,
+    "tables_mb": 3186.140625
+   },
+   "articles, learning at once: without the program-text contexts (character above, indentation)": {
+    "bytes": 2065140,
+    "bpc": 1.652112,
+    "seconds": 68.0465292930603,
+    "tables_mb": 3057.140625
+   },
+   "articles, learning at once: global counts up to 1023": {
+    "bytes": 2053967,
+    "bpc": 1.6431736,
+    "seconds": 71.80389738082886,
+    "tables_mb": 3186.140625
+   },
+   "articles, learning at once: local counts up to 255": {
+    "bytes": 2057603,
+    "bpc": 1.6460824,
+    "seconds": 70.79368162155151,
+    "tables_mb": 3186.140625
+   },
+   "articles, learning at once: match lengths 6 and 16": {
+    "bytes": 2055649,
+    "bpc": 1.6445192,
+    "seconds": 75.80363011360168,
+    "tables_mb": 3186.140625
+   },
+   "articles, learning at once: match lengths 8 and 24": {
+    "bytes": 2058040,
+    "bpc": 1.646432,
+    "seconds": 77.12954306602478,
+    "tables_mb": 3186.140625
+   },
+   "articles, learning at once: contexts of up to 8 characters": {
+    "bytes": 2056926,
+    "bpc": 1.6455408,
+    "seconds": 68.11743998527527,
+    "tables_mb": 2674.140625
+   },
+   "articles, learning at once: contexts of up to 6 characters": {
+    "bytes": 2068968,
+    "bpc": 1.6551744,
+    "seconds": 62.18400716781616,
+    "tables_mb": 2162.140625
+   },
+   "articles, learning at once: mixer step 0.01": {
+    "bytes": 2058647,
+    "bpc": 1.6469176,
+    "seconds": 74.56963896751404,
+    "tables_mb": 3186.140625
+   },
+   "articles, learning at once: mixer step 0.05": {
+    "bytes": 2050924,
+    "bpc": 1.6407392,
+    "seconds": 76.66082334518433,
+    "tables_mb": 3186.140625
+   },
+   "articles, learning at once: tables of half the size": {
+    "bytes": 2056863,
+    "bpc": 1.6454904,
+    "seconds": 68.14346814155579,
+    "tables_mb": 1778.140625
+   }
+  },
+  "final": {
+   "mode": "articles, learning at once",
+   "changes": [],
+   "cfg": {
+    "nbits": 8,
+    "orders": 10,
+    "text": true,
+    "local_orders": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "local_text": [
+     0,
+     1,
+     7
+    ],
+    "match": [
+     4,
+     10
+    ],
+    "limit_g": 255,
+    "limit_l": 30,
+    "lr": 0.02,
+    "opt": "adagrad",
+    "apm": true,
+    "node_mixer": true
+   },
+   "prefix_bpc": 1.6424712
+  }
+ },
+ "compress": {
+  "input_bytes": 100000000,
+  "compressed_bytes": 18707732,
+  "bpc": 1.49661856,
+  "seconds": 721.0279386043549,
+  "tables_mb": 3186.140625,
+  "peak_memory_mb": 4410.8671875,
+  "mode": "articles, learning at once",
+  "cfg": {
+   "nbits": 8,
+   "orders": 10,
+   "text": true,
+   "local_orders": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "local_text": [
+    0,
+    1,
+    7
+   ],
+   "match": [
+    4,
+    10
+   ],
+   "limit_g": 255,
+   "limit_l": 30,
+   "lr": 0.02,
+   "opt": "adagrad",
+   "apm": true,
+   "node_mixer": true
+  },
+  "bytes_after_each_mb": [
+   225511,
+   439325,
+   649602,
+   859929,
+   1062809,
+   1262207,
+   1466570,
+   1665868,
+   1858239,
+   2053085,
+   2246992,
+   2447759,
+   2640613,
+   2838908,
+   3027900,
+   3224244,
+   3417387,
+   3610831,
+   3810754,
+   3979389,
+   4167644,
+   4355305,
+   4548266,
+   4741489,
+   4937010,
+   5132823,
+   5324829,
+   5517883,
+   5709151,
+   5892262,
+   6073058,
+   6259832,
+   6434890,
+   6620671,
+   6805447,
+   6991398,
+   7181499,
+   7369390,
+   7551353,
+   7728476,
+   7909384,
+   8107055,
+   8296074,
+   8485393,
+   8662481,
+   8851074,
+   9038058,
+   9224559,
+   9410382,
+   9587248,
+   9773326,
+   9957392,
+   10144663,
+   10334972,
+   10523588,
+   10708720,
+   10897156,
+   11078891,
+   11252674,
+   11435854,
+   11618933,
+   11804650,
+   11988315,
+   12173274,
+   12360129,
+   12539088,
+   12712987,
+   12899229,
+   13078905,
+   13265216,
+   13451519,
+   13610250,
+   13796766,
+   13982259,
+   14167150,
+   14349805,
+   14515961,
+   14704629,
+   14892597,
+   15073992,
+   15260474,
+   15445882,
+   15630195,
+   15810039,
+   15987876,
+   16179092,
+   16366004,
+   16549824,
+   16738551,
+   16923175,
+   17106681,
+   17284853,
+   17465743,
+   17646556,
+   17828792,
+   18009606,
+   18169010,
+   18352409,
+   18529114,
+   18707728
+  ],
+  "sha1_compressed": "368d580eabf1f704b9d0f98ea503bc43c8fea42a",
+  "bpc_last_5mb": 1.406304,
+  "bpc_first_mb": 1.803992,
+  "bpc_last_mb": 1.428912
+ },
+ "decompress": {
+  "compressed_bytes": 18707732,
+  "decoded_bytes": 100000000,
+  "identical": true,
+  "sha1_decoded": "57b8363b814821dc9d47aa4d41f58733519076b2",
+  "sha1_official": "57b8363b814821dc9d47aa4d41f58733519076b2",
+  "seconds": 729.3024799823761,
+  "peak_memory_mb": 4405.32421875
+ },
+ "reference_compression": [
+  [
+   "gzip -9",
+   36445248
+  ],
+  [
+   "xz -9e",
+   24703772
+  ],
+  [
+   "ppmd J1",
+   21388296
+  ],
+  [
+   "lpaq9m",
+   17964751
+  ],
+  [
+   "paq8px_v206fix1",
+   15849084
+  ],
+  [
+   "nncp v3.2",
+   14915298
+  ],
+  [
+   "cmix v21",
+   14623723
+  ]
+ ],
+ "reference_lm": [
+  [
+   "multiplicative LSTM, 46M weights",
+   1.24,
+   1.08
+  ],
+  [
+   "AWD-LSTM, 47M",
+   1.23,
+   null
+  ],
+  [
+   "LSTM, 4 layers, 96M",
+   1.155,
+   1.02
+  ],
+  [
+   "Transformer-XL, 12 layers, 41M",
+   1.06,
+   null
+  ],
+  [
+   "Transformer-XL, 24 layers, 277M",
+   0.993,
+   0.94
+  ],
+  [
+   "Compressive Transformer, 277M",
+   0.97,
+   null
+  ]
+ ],
+ "tests": {
+  "C1 smaller than ppmd J1": "PASS",
+  "C2 smaller than lpaq9m": "FAIL",
+  "L1 frozen at or below 1.24": "FAIL",
+  "L2 still learning at or below 1.08": "FAIL"
+ },
+ "lm": {
+  "cfg": {
+   "nbits": 8,
+   "orders": 10,
+   "text": true,
+   "local_orders": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "local_text": [
+    0,
+    1,
+    7
+   ],
+   "match": [
+    4,
+    10
+   ],
+   "limit_g": 255,
+   "limit_l": 30,
+   "lr": 0.02,
+   "opt": "adagrad",
+   "apm": true,
+   "node_mixer": true
+  },
+  "train_bpc_while_learning": 1.5146503486004075,
+  "train_seconds": 898.5631308555603,
+  "val_bpc_frozen": 1.47867675672952,
+  "test_bpc_frozen": 1.4436573407328994,
+  "val_bpc_learning": 1.457926559724985,
+  "test_bpc_learning": 1.4152914354984558,
+  "seconds": 1053.3474388122559,
+  "peak_memory_mb": 4343.265625,
+  "tables_mb": 3186.140625
+ }
+}

@@ -1,0 +1,5 @@
+learned 90 MB in 899s (1.5147 bits per character while learning)
+val, everything frozen: 1.4787 bits per character
+test, everything frozen: 1.4437 bits per character
+val, still learning: 1.4579 bits per character
+test, still learning: 1.4153 bits per character

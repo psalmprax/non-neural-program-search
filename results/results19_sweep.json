@@ -1,0 +1,116 @@
+{
+ "prefix_bytes": 10000000,
+ "runs": {
+  "base, one stream": {
+   "bytes": 2099729,
+   "bpc": 1.6797832,
+   "seconds": 76.03133058547974,
+   "tables_mb": 3186.140625
+  },
+  "base, articles, learning at once": {
+   "bytes": 2053089,
+   "bpc": 1.6424712,
+   "seconds": 71.45809769630432,
+   "tables_mb": 3186.140625
+  },
+  "base, articles, added when they end": {
+   "bytes": 2074814,
+   "bpc": 1.6598512,
+   "seconds": 102.7002375125885,
+   "tables_mb": 3186.140625
+  },
+  "articles, learning at once: without the program-text contexts (character above, indentation)": {
+   "bytes": 2065140,
+   "bpc": 1.652112,
+   "seconds": 68.0465292930603,
+   "tables_mb": 3057.140625
+  },
+  "articles, learning at once: global counts up to 1023": {
+   "bytes": 2053967,
+   "bpc": 1.6431736,
+   "seconds": 71.80389738082886,
+   "tables_mb": 3186.140625
+  },
+  "articles, learning at once: local counts up to 255": {
+   "bytes": 2057603,
+   "bpc": 1.6460824,
+   "seconds": 70.79368162155151,
+   "tables_mb": 3186.140625
+  },
+  "articles, learning at once: match lengths 6 and 16": {
+   "bytes": 2055649,
+   "bpc": 1.6445192,
+   "seconds": 75.80363011360168,
+   "tables_mb": 3186.140625
+  },
+  "articles, learning at once: match lengths 8 and 24": {
+   "bytes": 2058040,
+   "bpc": 1.646432,
+   "seconds": 77.12954306602478,
+   "tables_mb": 3186.140625
+  },
+  "articles, learning at once: contexts of up to 8 characters": {
+   "bytes": 2056926,
+   "bpc": 1.6455408,
+   "seconds": 68.11743998527527,
+   "tables_mb": 2674.140625
+  },
+  "articles, learning at once: contexts of up to 6 characters": {
+   "bytes": 2068968,
+   "bpc": 1.6551744,
+   "seconds": 62.18400716781616,
+   "tables_mb": 2162.140625
+  },
+  "articles, learning at once: mixer step 0.01": {
+   "bytes": 2058647,
+   "bpc": 1.6469176,
+   "seconds": 74.56963896751404,
+   "tables_mb": 3186.140625
+  },
+  "articles, learning at once: mixer step 0.05": {
+   "bytes": 2050924,
+   "bpc": 1.6407392,
+   "seconds": 76.66082334518433,
+   "tables_mb": 3186.140625
+  },
+  "articles, learning at once: tables of half the size": {
+   "bytes": 2056863,
+   "bpc": 1.6454904,
+   "seconds": 68.14346814155579,
+   "tables_mb": 1778.140625
+  }
+ },
+ "final": {
+  "mode": "articles, learning at once",
+  "changes": [],
+  "cfg": {
+   "nbits": 8,
+   "orders": 10,
+   "text": true,
+   "local_orders": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "local_text": [
+    0,
+    1,
+    7
+   ],
+   "match": [
+    4,
+    10
+   ],
+   "limit_g": 255,
+   "limit_l": 30,
+   "lr": 0.02,
+   "opt": "adagrad",
+   "apm": true,
+   "node_mixer": true
+  },
+  "prefix_bpc": 1.6424712
+ }
+}

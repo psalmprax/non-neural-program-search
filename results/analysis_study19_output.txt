@@ -1,0 +1,45 @@
+SETTINGS, chosen on the first 10,000,000 bytes only
+  base, one stream                                                               1.6798
+  base, articles, learning at once                                               1.6425
+  base, articles, added when they end                                            1.6599
+  articles, learning at once: without the program-text contexts (character above, indentation) 1.6521
+  articles, learning at once: global counts up to 1023                           1.6432
+  articles, learning at once: local counts up to 255                             1.6461
+  articles, learning at once: match lengths 6 and 16                             1.6445
+  articles, learning at once: match lengths 8 and 24                             1.6464
+  articles, learning at once: contexts of up to 8 characters                     1.6455
+  articles, learning at once: contexts of up to 6 characters                     1.6552
+  articles, learning at once: mixer step 0.01                                    1.6469
+  articles, learning at once: mixer step 0.05                                    1.6407
+  articles, learning at once: tables of half the size                            1.6455
+  fixed: articles, learning at once; changes kept: none
+
+PROTOCOL C  compression of the whole file, decoded and compared
+  100,000,000 -> 18,707,732 bytes = 1.4966 bits per character; decoded file identical: True
+  721s to compress, 729s to decompress, peak memory 4411 MB
+    gzip -9                          36,445,248 bytes  2.916 bits per character
+    xz -9e                           24,703,772 bytes  1.976 bits per character
+    ppmd J1                          21,388,296 bytes  1.711 bits per character
+    context mixer (this study)       18,707,732 bytes  1.497 bits per character
+    lpaq9m                           17,964,751 bytes  1.437 bits per character
+    paq8px_v206fix1                  15,849,084 bytes  1.268 bits per character
+    nncp v3.2                        14,915,298 bytes  1.193 bits per character
+    cmix v21                         14,623,723 bytes  1.170 bits per character
+  bits per character by position: first MB 1.804, MB 10 1.559, MB 50 1.415, last MB 1.429; last 5 MB 1.4063
+
+PROTOCOL L  learn 90 MB, validation 5 MB, test 5 MB; bits per character
+  context mixer, everything frozen:   validation 1.4787  test 1.4437
+  context mixer, still learning:      validation 1.4579  test 1.4153
+  the compression run's last 5 MB:    1.4063
+    multiplicative LSTM, 46M weights     1.240   with dynamic evaluation 1.080
+    AWD-LSTM, 47M                        1.230
+    LSTM, 4 layers, 96M                  1.155   with dynamic evaluation 1.020
+    Transformer-XL, 12 layers, 41M       1.060
+    Transformer-XL, 24 layers, 277M      0.993   with dynamic evaluation 0.940
+    Compressive Transformer, 277M        0.970
+  learned 90 MB in 899s; peak memory 4343 MB
+
+C1 smaller than ppmd J1: PASS
+C2 smaller than lpaq9m: FAIL
+L1 frozen at or below 1.24: FAIL
+L2 still learning at or below 1.08: FAIL

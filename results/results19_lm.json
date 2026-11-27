@@ -1,0 +1,39 @@
+{
+ "cfg": {
+  "nbits": 8,
+  "orders": 10,
+  "text": true,
+  "local_orders": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "local_text": [
+   0,
+   1,
+   7
+  ],
+  "match": [
+   4,
+   10
+  ],
+  "limit_g": 255,
+  "limit_l": 30,
+  "lr": 0.02,
+  "opt": "adagrad",
+  "apm": true,
+  "node_mixer": true
+ },
+ "train_bpc_while_learning": 1.5146503486004075,
+ "train_seconds": 898.5631308555603,
+ "val_bpc_frozen": 1.47867675672952,
+ "test_bpc_frozen": 1.4436573407328994,
+ "val_bpc_learning": 1.457926559724985,
+ "test_bpc_learning": 1.4152914354984558,
+ "seconds": 1053.3474388122559,
+ "peak_memory_mb": 4343.265625,
+ "tables_mb": 3186.140625
+}

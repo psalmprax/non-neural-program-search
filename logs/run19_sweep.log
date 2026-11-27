@@ -1,0 +1,14 @@
+base, one stream                                                                2,099,729 bytes  1.6798 bits per character     76s
+base, articles, learning at once                                                2,053,089 bytes  1.6425 bits per character     71s
+base, articles, added when they end                                             2,074,814 bytes  1.6599 bits per character    103s
+articles, learning at once: without the program-text contexts (character above, indentation)  2,065,140 bytes  1.6521 bits per character     68s
+articles, learning at once: global counts up to 1023                            2,053,967 bytes  1.6432 bits per character     72s
+articles, learning at once: local counts up to 255                              2,057,603 bytes  1.6461 bits per character     71s
+articles, learning at once: match lengths 6 and 16                              2,055,649 bytes  1.6445 bits per character     76s
+articles, learning at once: match lengths 8 and 24                              2,058,040 bytes  1.6464 bits per character     77s
+articles, learning at once: contexts of up to 8 characters                      2,056,926 bytes  1.6455 bits per character     68s
+articles, learning at once: contexts of up to 6 characters                      2,068,968 bytes  1.6552 bits per character     62s
+articles, learning at once: mixer step 0.01                                     2,058,647 bytes  1.6469 bits per character     75s
+articles, learning at once: mixer step 0.05                                     2,050,924 bytes  1.6407 bits per character     77s
+articles, learning at once: tables of half the size                             2,056,863 bytes  1.6455 bits per character     68s
+fixed for the whole file: articles, learning at once; changes kept: none; 1.6425 bits per character on the first 10,000,000 bytes

@@ -1,4 +1,4 @@
-# Non-neural proposers for program search: eighteen pre-registered studies
+# Non-neural proposers for program search: nineteen pre-registered studies
 
 Question: can a non-neural "intuition" guide program search as well as a neural network, and does a
 self-improvement loop built on it compound?
@@ -9,13 +9,13 @@ fresh seeds, and every reported solution was re-executed. Last run 27 November 2
 **Start here**
 
 - [What goes into the final system](docs/final_system.md): every tested component in one of five categories.
-- [Project log](docs/project_log.md): the path from the opening question to eighteen studies.
+- [Project log](docs/project_log.md): the path from the opening question to nineteen studies.
 - [Architecture](docs/architecture.md): the system drawn as a layered network, and where each part
   lives in the code.
 - [Prior work](docs/prior_work.md): what was published before, with links.
 - [Open questions](docs/open_questions.md): what has not been tested.
-- [Study 19, registered before the data](docs/prereg_study19.md): the context mixer on a public
-  benchmark (enwik8). Not run yet.
+- [Study 19 as registered before the data](docs/prereg_study19.md): the context mixer on a public
+  benchmark (enwik8); the results are in the write-up below.
 
 ![The system drawn as a layered network](docs/architecture.svg)
 
@@ -32,6 +32,7 @@ python3 -m nnps chain --pool 10 --neural   # with the small neural net allowed (
 python3 -m nnps deepcoder --seed 3         # DeepCoder-style language
 python3 -m nnps manyops --seed 3 --K 200   # 200 operations, a fifth without training data
 python3 -m nnps seq --train DIR --test DIR # learn the text files of one folder, predict those of another (study 18)
+python3 test_codec.py                      # the predictor as a compressor: decoded text identical (study 19)
 python3 test_nnps.py                       # fast tests
 python3 -m nnps.regress chain-trees chain-nn deepcoder manyops seq   # must reproduce the studies exactly
 ```
@@ -62,7 +63,7 @@ on pool 10, the trees and trees & neural net scale-test runs for seed 3, and stu
 `logs/regress_*.log`), and after study 16 the default per-line guides on the DeepCoder-style language as
 well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as the record of each study.
 
-## The eighteen studies in brief
+## The nineteen studies in brief
 
 - **Study 1 (failed).** A Born-machine tensor network in chain form captured 86% / 45% of the neural
   proposer's gain over blind search (pass mark 90%).
@@ -167,6 +168,13 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
   on the n-gram and loses to a small recurrent net by 0.08 (L2 failed); hand-made side contexts
   close half of that gap. As a fraud feature it helps boosted trees a little (0.895-0.904 against
   0.891).
+- **Study 19 (the context mixer on a public benchmark).** enwik8, 100 MB of Wikipedia text,
+  registered before the file was read. As a real compressor, checked by decompression, the mixer
+  writes 18,707,732 bytes: 12.5% smaller than ppmd (C1 passed), 4.1% larger than lpaq9m, the
+  published design closest to it (C2 failed), and 18-28% behind the heavy context mixers and the
+  Transformer-based compressor. On the split of the neural language-modelling papers it needs
+  1.444 bits per character frozen and 1.406 while it keeps learning, against 1.24 and 1.08 for a
+  recurrent net with 46 million weights (L1 and L2 failed, as expected).
 - Nothing here is a new principle (see [prior work](docs/prior_work.md)), and nothing here says
   anything about superintelligence. It is a controlled toy-scale measurement; at this scale blind
   search run to completion is itself only about 10-20x slower in total time than the learned forward
@@ -183,6 +191,95 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
 | `docs/` | Project log, architecture, prior work, open questions. |
 
 The full write-up of each study follows, newest first.
+
+# Study 19: the context mixer on a public benchmark, enwik8 (`run19.py`, `test_codec.py`, `analyze_study19.py`)
+
+Study 18 compared the context mixer with references trained here. This study places it against
+numbers other people published, on the file they all use: enwik8, the first 10^8 bytes of the
+English Wikipedia dump of 3 March 2006. Protocol, the choices allowed on the first 10 MB, the
+published reference numbers and the pass marks were committed before the file was read
+([docs/prereg_study19.md](docs/prereg_study19.md), commit `43c834d`).
+
+- **The file.** The benchmark's own host is blocked from this workspace, so a copy from GitHub was
+  used (`lucidrains/x-transformers`, `data/enwik8.gz`, 36,548,940 bytes). Unpacked it has the
+  official size, MD5 and SHA-1. It is not in this repository.
+- **A real compressor.** `ctxmix.c` got a binary arithmetic coder. The model starts empty, learns
+  while it codes and writes a file; a second empty model decodes it. The result counts only if the
+  decoded file is identical.
+- **Choices, on the first 10 MB only.** Articles as streams with immediate learning (1.6425 bits per
+  character) beat one stream (1.6798) and adding each article to the tables when it ends (1.6599).
+  None of ten single changes saved more than the 0.002 bits the rule asked for (the best, a larger
+  mixer step, saved 0.0018), so the text setting of study 18 ran unchanged.
+
+## Protocol C: compression of the whole file
+
+100,000,000 bytes became **18,707,732 bytes** (1.497 bits per character). The decoded file is
+identical to enwik8 (SHA-1 `57b8363b...9076b2`). 721 s to compress and 729 s to decompress on one
+core, 4.4 GB of memory.
+
+| program | kind | bytes | bits per character |
+|---|---|---|---|
+| gzip -9 | LZ77 | 36,445,248 | 2.916 |
+| xz -9e | LZ77 | 24,703,772 | 1.976 |
+| ppmd J1 | PPM | 21,388,296 | 1.711 |
+| **context mixer (this study)** | context mixing, no hidden layer | **18,707,732** | **1.497** |
+| lpaq9m | context mixing, light | 17,964,751 | 1.437 |
+| paq8px_v206fix1 | context mixing, heavy | 15,849,084 | 1.268 |
+| nncp v3.2 | Transformer trained while compressing | 14,915,298 | 1.193 |
+| cmix v21 | context mixing with neural models | 14,623,723 | 1.170 |
+
+Published sizes from the benchmark page, read 27 November 2026. As a check of the file and the
+method, xz at preset 9e gives 24,831,648 bytes here and bzip2 -9 gives 29,008,758.
+
+- **C1 passed**: 12.5% smaller than ppmd J1.
+- **C2 failed**: 4.1% larger than lpaq9m, the published design closest to this one.
+- Behind paq8px by 18%, nncp by 25% and cmix by 28%, as expected.
+- The cost falls as it learns: 1.80 bits per character for the first megabyte, 1.64 over the first
+  10 MB, 1.53 over the first 50 MB, and 1.41 for the last 5 MB.
+
+## Protocol L: the split of the neural language-modelling papers
+
+The first 90 MB learned (each article predicted before it is added), 5 MB validation, 5 MB test;
+the setting of protocol C; validation reported and not used. Test bits per character:
+
+| model | weights | frozen | adapting while it reads |
+|---|---|---|---|
+| **context mixer (this study)** | no hidden layer | **1.444** | **1.415** (the compression run's last 5 MB: 1.406) |
+| multiplicative LSTM | 46M | 1.24 | 1.08 |
+| AWD-LSTM | 47M | 1.23 | |
+| LSTM, 4 layers | 96M | 1.155 | 1.020 |
+| Transformer-XL, 12 layers | 41M | 1.06 | |
+| Transformer-XL, 24 layers | 277M | 0.993 | 0.940 |
+| Compressive Transformer | 277M | 0.97 | |
+
+- **L1 failed**: the frozen mixer needs 1.444 bits per character against 1.24 for the multiplicative
+  LSTM (validation 1.479).
+- **L2 failed**: while it keeps learning it needs 1.406 at best (the compression run's last 5 MB;
+  1.415 when it learns article by article, validation 1.458) against 1.08 for the same network with
+  dynamic evaluation.
+- Both were expected to fail; the distance is 0.20 bits frozen and 0.33 while learning. It
+  learned the 90 MB in 899 seconds on one CPU core.
+
+## Reading
+
+- On prose the predictor is a sound classical compressor, between PPM and the light context-mixing
+  program it was modelled on. It is not at the level of the heavy context mixers, and the neural
+  language models are far ahead on their own split.
+- Study 18's large margin on program text does not carry over in size: Wikipedia text has far less
+  literal repetition inside a document than a source file has.
+- The setting came from 6 MB of program text and survived a sweep on 10 MB of this file unchanged.
+  lpaq and paq were tuned on this very file for years; closing the 4% was not attempted.
+- For the system this changes no category: the mixer stays "situational", for streams that repeat
+  themselves, at megabyte scale on a CPU.
+
+## Limits
+
+- One file, one run per protocol; no intervals (the references are single published numbers).
+- The decompressor's size is not counted, as in the benchmark's enwik8 column.
+- 139 KB per second and 4.4 GB of memory; no attempt at speed.
+- Before the file arrived, a 100 MB stand-in of local Python files compressed to 10.46 MB (0.84 bits
+  per character) in 682 s; its decoding was cut off when the session paused. The 3 MB stand-ins and
+  enwik8 itself decoded identically.
 
 # Study 18: why the system falls behind, and long-context prediction (`diag18.py`, `ctxmix.c`, `ctxmix.py`, `tokctx.py`, `run18.py`, `analyze_study18.py`)
 
@@ -1520,6 +1617,9 @@ descriptions), `manylearn.py` (per-operation trees, ranking trees, tensor train 
 guides, training-free matching), `run6.py`, `run7_loop.py` (studies 6-8), `run9.py`, `run10_loop.py` (studies 9-10), `run*.py`, `analyze*.py`,
 `lab_dev*.py` (development runs; records in `results/lab_dev*.jsonl`, `logs/labdev*.log`,
 `logs/scale_*.log`), `paths.py` (sends every script's result files to `results/`).
+
+Study 19: `run19.py` (`check`, `sweep`, `compress`, `decompress`, `lm`, `dry`; run with `python3 -I`, the file is passed as an
+argument), `test_codec.py`, `analyze_study19.py`. enwik8 is not in the repository.
 
 Study 18: `diag18.py` (the diagnosis), `ctxmix.c` / `ctxmix.py` (context mixer), `tokctx.py` (side contexts for token
 streams), `ngram_np.py` (Kneser-Ney baseline), `gru_char.py` (recurrent-net reference), `run18.py` (`prep`, `kn A|B`,
