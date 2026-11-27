@@ -1,0 +1,7 @@
+default                                                            validation 1.2256 bits/char   fit   49s  tables  2052 MB
+default but not delayed                                            validation 1.2930 bits/char   fit   28s  tables  2052 MB
+only the last 3 characters                                         validation 2.2076 bits/char   fit   20s  tables  2052 MB
+default but lr=0.003                                               validation 1.1767 bits/char   fit   51s  tables  2052 MB
+default but lr=0.03                                                validation 1.3514 bits/char   fit   48s  tables  2052 MB
+default but limit_g=60                                             validation 1.2368 bits/char   fit   49s  tables  2052 MB
+default but limit_g=1023                                           validation 1.2241 bits/char   fit   46s  tables  2052 MB

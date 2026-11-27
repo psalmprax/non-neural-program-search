@@ -1,0 +1,12 @@
+9 side contexts + node weights + position numbers          validation 2.8331 bits/token    2.2s
+  + ntrate                                                 validation 2.8334 bits/token    2.3s
+  + ntrate*cat1                                            validation 2.8328 bits/token    2.4s
+  + ntrate*last                                            validation 2.8327 bits/token    2.0s
+  + last*cat2                                              validation 2.8321 bits/token    2.9s
+  + last*pos30                                             validation 2.8317 bits/token    2.1s
+  + set8*cat1                                              validation 2.8328 bits/token    2.2s
+  + set32*cat1                                             validation 2.8305 bits/token    2.3s
+  + last*set32                                             validation 2.8307 bits/token    2.7s
+  + ever*cat1                                              validation 2.8321 bits/token    2.4s
+  + ever*last                                              validation 2.8324 bits/token    2.4s
+  + all of these                                           validation 2.8293 bits/token    3.6s

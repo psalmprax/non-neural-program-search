@@ -1,6 +1,6 @@
 # What goes into the final system
 
-Every component tested in studies 1-17, in one of five categories (as of 27 November 2026). A component counts as tested
+Every component tested in studies 1-18, in one of five categories (as of 27 November 2026). A component counts as tested
 only through a pre-registered comparison on fresh seeds or pools; "hybrid" says whether it was also
 tested combined with the best other component, and with what result.
 
@@ -18,7 +18,9 @@ its own language, combined with a small neural net where one is allowed (geometr
 predictions). Self-improvement loop: matching (no training) for the first round, then mined library
 pieces used as actions, practice tasks sampled from the system's own action distribution, and 600
 candidates per unsolved task per round. For languages with many or unseen operations, operations are
-scored by a description of what they do (tensor train with id dropout x matching).
+scored by a description of what they do (tensor train with id dropout x matching). For predicting
+long symbol streams that repeat themselves inside a document (program text, logs), a context mixer:
+count tables, counts kept inside the current document, match models and one logistic regression.
 
 ## Where each part lives
 
@@ -33,6 +35,7 @@ reproduces the studies' stored results exactly.
 | Trees; trees & neural net; trees & tensor train; per-line guide (DeepCoder-style language) | `nnps/chain.py` and `nnps/domains.py`, chosen by `neural_allowed` / `non_neural_ensemble` / `depth_guides` |
 | Description-based guide x matching for unseen operations; matching alone without data | `nnps/domains.py`, chosen by the situation |
 | Optional sequence models (Kraus, 4-gram, ensembles) | `seqmodels.py`, reached through `Config.seq_dream` / `seq_prior` |
+| Long-context predictor for symbol streams (context mixer; side contexts for composite tokens; recurrent net if a neural part is allowed) | `nnps/sequence.py` (`System.sequence_model`, `python3 -m nnps seq`), on top of `ctxmix.c`, `tokctx.py`, `gru_char.py` |
 | Rejected parts | only in the study scripts |
 
 ## A. Core
@@ -58,6 +61,10 @@ reproduces the studies' stored results exactly.
 | Matching with no training at all | No training data yet | 69-93% against 21-51% blind at 24-200 operations (Z1 passed) | Yes: as round 0 of the loop (core) |
 | Non-neural guide only (trees, or trees & tensor train) | When no neural net may be used | Trees alone are level with the network (S11); trees & tensor train inside the loop 963.4 against 961.8, +3, +2, 0, +5, -2 (H5 inconclusive) | Yes: H5 |
 
+| Context mixer for streams of text that repeat themselves inside a document (count tables for the last 0-10 symbols, words and lines; local tables; match models; one logistic regression) | Predicting program text, logs and similar streams | Unseen program text: 1.083 bits per character against 1.625 for the best Kneser-Ney n-gram and 1.605 for a small recurrent net; 80.0% of next characters right against 69.4% (study 18, L1-L3 passed) | Yes: its parts were removed one at a time (the local tables and match models carry it); as a fraud feature with boosted trees (C) |
+| Training the mixer on each document before adding it to the tables; Adagrad step | Whenever the mixer is frozen for use on new documents | 0.08 bits on validation for the first; the step size matters about as much (1.226 at the first setting, 1.158 with Adagrad) (study 18) | Part of the mixer |
+| Small recurrent net for token streams | Streams of composite tokens, when a neural part is allowed | Payment tokens: 2.780 bits against 2.864 for the mixer and 2.823 with side contexts (study 18, L2 and L4a failed for the mixer) | Yes: against the mixer with side contexts |
+
 ## C. Optional
 
 | Component | Study | Evidence | Hybrid tested |
@@ -68,6 +75,9 @@ reproduces the studies' stored results exactly.
 | 4-gram & Kraus (4 operators, D=12) sequence model | 15 | Predicts held-out programs better than the 4-gram alone (+0.054 bits, +0.039 to +0.069; H6a passed): the one quantum-inspired result that beats its classical baseline. As a practice-task sampler it does not help the loop (H6c failed, below) | This is the hybrid |
 | Readable rules from the system's search on real payment data | 17 | Three rules, F1 0.725 against 0.891 for boosted trees (R1 failed) and 0.736 for a depth-3 tree (R1b failed); use when every decision must be readable | n/a |
 | Purified-state surprise score of a customer's payment history | 17 | Beats the 4-gram and HMM without labels (S1, S2 passed); as a feature for boosted trees +0.016 F1, exploratory | Yes: with boosted trees (exploratory gain), with rules (no change) |
+| Side contexts for composite tokens (which categories recently in any order, last minority category and how long ago, position in the stream) | 18 | +0.041 bits for the mixer on payment tokens (L4b passed), half of its gap to the recurrent net | Yes: this is a hybrid of hand-made views and the mixer |
+| The mixer's surprise as a feature for boosted trees | 18 | F1 0.904 (plain mixer, +0.013, passed) or 0.895 (with side contexts, +0.004, inconclusive) against 0.891; the purified state gave 0.907 (exploratory). As a fraud score alone it does not beat the purified state (F1 not confirmed) | Yes: with boosted trees |
+| Weights per tree node in the mixer; numeric inputs to the mixer | 18 | Program text 1.083 to 1.061 bits (exploratory, after the test); payment tokens 0.005 bits | Part of the mixer |
 | Practice tasks sampled from the complex Kraus model | 14 | +1.0 against study 13's loop (Q3 inconclusive, ahead in 3 of 5) | Yes: with the 4-gram, -2.0 (H6c failed) |
 
 ## D. Rejected
@@ -86,6 +96,8 @@ reproduces the studies' stored results exactly.
 | MPS trained by DMRG sweeps | 14 | 0.213 bits worse than Kraus at ten times the parameters (Q5 failed) |
 | Bigram warm start for Kraus models | 15 | No gain on development (3.42 / 3.34 against 3.32 bits) |
 | Separate guides per depth band inside the loop | 16 | No effect: 961.8 against 961.8 (D1 inconclusive); the guide already sees the depth |
+| Context mixer on payment tokens in place of a recurrent net | 18 | 0.084 bits behind a 64-unit recurrent net (L2 failed); long context adds 0.010 bits there (two thirds of the bits are amounts nothing predicts) |
+| Habit contexts per category, joint side contexts, a binary code that decides the main category first, position as a context | 18 | Each under 0.005 bits on validation |
 | 4-gram sampler for practice tasks; 4-gram prior in the guide | 14 | -3.4 and -0.2 against study 13 (Q3, Q4 failed) |
 | Practice tasks sampled from the 4-gram & Kraus ensemble | 15 | -2.0 against study 13 (0, -9, -4, +6, -3; H6c failed) |
 
@@ -93,6 +105,10 @@ reproduces the studies' stored results exactly.
 
 | Idea | Source | Note |
 |---|---|---|
+| A guide that sees the intermediate results at every step, for longer programs (PCCoder-style) | Study 18 diagnosis | 86% solved at three lines, 41% at five: the largest gap in the core system |
+| Side contexts found by the system's own search instead of by hand | Study 18 | The feature search of study 4 applied to contexts, scored by validation bits |
+| A public text benchmark for the mixer (enwik8), and a larger recurrent or Transformer reference | Study 18 | Needs a download and more compute |
+| The mixer as a sequence prior over longer programs | Study 18 | Programs here are at most seven tokens; nothing to gain yet |
 | Conditional programs (if/else over a learned predicate) | Microsoft patent US 10,671,353 | Needed for fraud rules and data cleaning |
 | Longer programs and published-scale baselines on the DeepCoder-style language | Study 11 | Scale beyond 5 lines |
 | Rules with exceptions (decision lists: IF ... AND NOT ...) | Study 17 | Rules can only add cases; exceptions are what the trees use |

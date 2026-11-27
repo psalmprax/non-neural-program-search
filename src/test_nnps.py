@@ -35,7 +35,26 @@ def test_chain_loop_small():
             assert [chain.run(prog, x) for x in t["ins"]] == t["outs"]
 
 
+def test_sequence():
+    import numpy as np
+    from nnps import plan_sequence
+    from nnps.regress import seq_streams
+    assert plan_sequence(Config(), "text")["model"] == "context-mixer"
+    assert plan_sequence(Config(), "tokens", low_bits=2)["model"] == "context-mixer+side"
+    assert plan_sequence(Config(neural_allowed=True), "tokens")["model"] == "gru"          # study 18: L2 failed for the mixer
+    tr, te, _, _ = seq_streams()
+    m = System(Config(), log=lambda m: None).sequence_model("text").fit(tr[:30])
+    bits = m.bits(te[:4])
+    n = sum(map(len, te[:4]))
+    assert 0 < bits.sum() / n < 1.5                                             # the files reuse their own names: far below 8 bits
+    d = m.next_dist()
+    assert abs(d.sum() - 1) < 1e-9 and (d >= 0).all()
+    first, rest = m.bits(te[0][:300]).sum() / 300, m.bits(te[0]).sum() / len(te[0])
+    assert rest < first                                                         # it gets better as it reads the file
+
+
 if __name__ == "__main__":
     test_plans()
     test_chain_loop_small()
+    test_sequence()
     print("ok")

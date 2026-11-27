@@ -1,0 +1,12 @@
+registered setting                                         validation 2.8760 bits/token    1.2s
++ node weights                                             validation 2.8733 bits/token    1.2s
++ node weights + position context (10)                     validation 2.8689 bits/token    1.4s
++ position as a number                                     validation 2.8745 bits/token    1.2s
++ node weights + position as a number                      validation 2.8671 bits/token    1.2s
++ node weights + position and log position as numbers      validation 2.8675 bits/token    1.2s
++ node weights + log position as a number                  validation 2.8716 bits/token    1.1s
++ 9 side contexts + node weights                           validation 2.8343 bits/token    1.9s
++ 9 side contexts + node weights + position numbers        validation 2.8331 bits/token    2.1s
++ 9 side contexts + habits + node weights + position numbers validation 2.8309 bits/token    3.0s
++ 9 side contexts + node weights + position numbers, mixer step 0.02 validation 2.8327 bits/token    1.9s
++ 9 side contexts + node weights + position numbers, mixer step 0.15 validation 2.8396 bits/token    1.8s

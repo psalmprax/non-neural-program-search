@@ -1,0 +1,68 @@
+{
+ "base": {
+  "nbits": 6,
+  "orders": 5,
+  "local_orders": [
+   0,
+   1,
+   2
+  ],
+  "match": [
+   2,
+   4
+  ],
+  "limit_g": 1023,
+  "limit_l": 255,
+  "lr": 0.05,
+  "apm": true,
+  "delayed": false,
+  "opt": "adagrad"
+ },
+ "rows": [
+  {
+   "name": "registered setting",
+   "val_bits": 2.8760342404026695,
+   "seconds": 1.0707590579986572
+  },
+  {
+   "name": "+ habit contexts",
+   "val_bits": 2.8588942568455744,
+   "seconds": 2.144456386566162
+  },
+  {
+   "name": "+ the 9 side contexts of x1",
+   "val_bits": 2.837710623338839,
+   "seconds": 1.8501238822937012
+  },
+  {
+   "name": "+ the 9 side contexts + habit contexts",
+   "val_bits": 2.835945004641777,
+   "seconds": 3.3361544609069824
+  },
+  {
+   "name": "+ last, set32, cat4 + habit contexts",
+   "val_bits": 2.8372037469094065,
+   "seconds": 2.723743200302124
+  },
+  {
+   "name": "+ the 9 side contexts + habit contexts, orders 0-3 only",
+   "val_bits": 2.834427490026418,
+   "seconds": 3.0843167304992676
+  },
+  {
+   "name": "+ the 9 side contexts + habit contexts, mixer step adagrad 0.02",
+   "val_bits": 2.8396400712716128,
+   "seconds": 3.4239084720611572
+  },
+  {
+   "name": "+ the 9 side contexts + habit contexts, mixer step adagrad 0.15",
+   "val_bits": 2.8374613769721426,
+   "seconds": 3.2535934448242188
+  },
+  {
+   "name": "+ the 9 side contexts + habit contexts, mixer step sgd 0.001",
+   "val_bits": 2.8406891700575136,
+   "seconds": 3.3649604320526123
+  }
+ ]
+}

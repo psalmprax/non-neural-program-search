@@ -1,0 +1,12 @@
+sgd 0.01, delayed=False                                    validation 2.8895 bits/token    1.1s
+sgd 0.003, delayed=False                                   validation 2.8775 bits/token    1.1s
+sgd 0.001, delayed=False                                   validation 2.8778 bits/token    1.0s
+adagrad 0.02, delayed=False                                validation 2.8779 bits/token    1.0s
+adagrad 0.05, delayed=False                                validation 2.8767 bits/token    1.0s
+adagrad 0.15, delayed=False                                validation 2.8771 bits/token    1.0s
+sgd 0.01, delayed=True                                     validation 2.8908 bits/token    1.3s
+sgd 0.003, delayed=True                                    validation 2.8779 bits/token    1.4s
+sgd 0.001, delayed=True                                    validation 2.8777 bits/token    1.5s
+adagrad 0.02, delayed=True                                 validation 2.8778 bits/token    1.5s
+adagrad 0.05, delayed=True                                 validation 2.8767 bits/token    1.6s
+adagrad 0.15, delayed=True                                 validation 2.8773 bits/token    1.9s

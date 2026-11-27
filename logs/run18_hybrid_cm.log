@@ -1,0 +1,16 @@
+# loaded 594643 payments in 1s; frauds train/val/test 4800/800/1600
+# sequence score used: cm (validation AP 0.111)
+# rules without surprise (as part A): 100 conditions, 15000 candidate rules checked in 31s; validation F1 by size [0.68, 0.732, 0.743] -> 3
+#   IF amount >= 244.54 THEN fraud
+#   IF merchant = M980657600 THEN fraud
+#   IF category = es_leisure AND amount >= 79.65 THEN fraud
+# rules with surprise: 105 conditions, 15000 candidate rules checked in 37s; validation F1 by size [0.68, 0.732, 0.743] -> 3
+#   IF amount >= 244.54 THEN fraud
+#   IF merchant = M980657600 THEN fraud
+#   IF category = es_leisure AND amount >= 79.65 THEN fraud
+rules                        test precision 0.763 recall 0.690 F1 0.725   (validation F1 0.743)
+rules + surprise             test precision 0.763 recall 0.690 F1 0.725   (validation F1 0.743)
+boosted trees                test precision 0.882 recall 0.901 F1 0.891   (validation F1 0.884)
+boosted trees + surprise     test precision 0.916 recall 0.893 F1 0.904   (validation F1 0.897)
+H-a rules + surprise - rules F1: +0.000 (+0.000 to +0.000) -> INCONCLUSIVE
+H-b boosted + surprise - boosted F1: +0.013 (+0.005 to +0.021) -> PASS; test AP 0.964 against 0.956

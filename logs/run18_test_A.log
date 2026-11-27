@@ -1,0 +1,13 @@
+# cm: validation 1.1355, fitted in 73s, all in 157s
+# cm_last3: validation 2.1744, fitted in 23s, all in 68s
+kn             1.6247 bits/char
+gru            1.6054 bits/char   next character right 69.4%
+cm             1.0831 bits/char   next character right 80.0%
+cm_last3       2.0965 bits/char   next character right 60.7%
+cm_adaptive    1.0672 bits/char
+xz -9e                                        1.417 bits/char
+bzip2 -9 (no memory of the training text)     1.610 bits/char
+gzip -9 (no memory of the training text)      1.947 bits/char
+L1 context mixer vs Kneser-Ney: +0.5416 bits (+0.4614 to +0.6254) -> PASS
+L2 context mixer vs recurrent net: +0.5223 bits (+0.4523 to +0.6017) -> PASS
+L3 context mixer vs the same limited to 3 characters: +1.0135 bits (+0.9547 to +1.0818) -> PASS

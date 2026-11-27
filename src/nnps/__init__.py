@@ -4,6 +4,7 @@
     sys_ = System(Config())                       # the core configuration
     print(sys_.plan(Situation("chain")).explain())
     result = sys_.self_improve(pool_seed=10)      # the self-improvement loop on the chain language
+    model = sys_.sequence_model("text").fit(train_text)      # long-context prediction of a symbol stream (study 18)
 
 The chain language needs programs of up to 7 steps, so TN_MAXLEN defaults to 7 here.
 """
@@ -13,5 +14,6 @@ os.environ.setdefault("TN_MAXLEN", "7")
 
 from .config import Config, Situation, Plan, plan       # noqa: E402
 from .system import System                             # noqa: E402
+from .sequence import SequenceModel, plan_sequence     # noqa: E402
 
-__all__ = ["Config", "Situation", "Plan", "plan", "System"]
+__all__ = ["Config", "Situation", "Plan", "plan", "System", "SequenceModel", "plan_sequence"]

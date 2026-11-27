@@ -1,0 +1,168 @@
+{
+ "base": {
+  "nbits": 6,
+  "orders": 5,
+  "local_orders": [
+   0,
+   1,
+   2
+  ],
+  "match": [
+   2,
+   4
+  ],
+  "limit_g": 1023,
+  "limit_l": 255,
+  "lr": 0.05,
+  "apm": true,
+  "delayed": false,
+  "opt": "adagrad"
+ },
+ "rows": [
+  {
+   "name": "registered setting",
+   "val_bits": 2.8760342404026695,
+   "seconds": 1.2681775093078613
+  },
+  {
+   "name": "all local counts stop at 2",
+   "val_bits": 2.8741127371363664,
+   "seconds": 1.1738927364349365
+  },
+  {
+   "name": "all local counts stop at 4",
+   "val_bits": 2.8755556428387457,
+   "seconds": 1.283275842666626
+  },
+  {
+   "name": "all local counts stop at 8",
+   "val_bits": 2.8754804527377895,
+   "seconds": 1.8187239170074463
+  },
+  {
+   "name": "all local counts stop at 16",
+   "val_bits": 2.8754157783323095,
+   "seconds": 1.1156039237976074
+  },
+  {
+   "name": "+ recent counts (order 0), stop at 2",
+   "val_bits": 2.873694920976055,
+   "seconds": 1.2883625030517578
+  },
+  {
+   "name": "+ recent counts (order 0), stop at 4",
+   "val_bits": 2.8751155131561497,
+   "seconds": 1.2150282859802246
+  },
+  {
+   "name": "+ recent counts (order 0), stop at 8",
+   "val_bits": 2.8754207816498494,
+   "seconds": 1.1718840599060059
+  },
+  {
+   "name": "+ recent counts (orders 0, 1), stop at 4",
+   "val_bits": 2.875325630940794,
+   "seconds": 1.1568632125854492
+  },
+  {
+   "name": "+ side context cat1",
+   "val_bits": 2.8752263199271546,
+   "seconds": 1.2101783752441406
+  },
+  {
+   "name": "+ side context cat2",
+   "val_bits": 2.8714214717319186,
+   "seconds": 1.118802547454834
+  },
+  {
+   "name": "+ side context cat3",
+   "val_bits": 2.8653860472998667,
+   "seconds": 1.2346088886260986
+  },
+  {
+   "name": "+ side context cat4",
+   "val_bits": 2.8641902235169168,
+   "seconds": 1.1503450870513916
+  },
+  {
+   "name": "+ side context set8",
+   "val_bits": 2.866787839030662,
+   "seconds": 1.1913623809814453
+  },
+  {
+   "name": "+ side context set32",
+   "val_bits": 2.8587932595647376,
+   "seconds": 1.280696153640747
+  },
+  {
+   "name": "+ side context ever",
+   "val_bits": 2.8710119795427174,
+   "seconds": 1.344236135482788
+  },
+  {
+   "name": "+ side context last",
+   "val_bits": 2.849414620198943,
+   "seconds": 1.431609869003296
+  },
+  {
+   "name": "+ side context rate16",
+   "val_bits": 2.874203965992403,
+   "seconds": 1.075746774673462
+  },
+  {
+   "name": "+ side context cat1, also counted inside the stream",
+   "val_bits": 2.8750982919609585,
+   "seconds": 1.1262197494506836
+  },
+  {
+   "name": "+ side context cat2, also counted inside the stream",
+   "val_bits": 2.87101392436579,
+   "seconds": 1.1271214485168457
+  },
+  {
+   "name": "+ side context cat3, also counted inside the stream",
+   "val_bits": 2.8653583576807025,
+   "seconds": 1.1803441047668457
+  },
+  {
+   "name": "+ side context cat4, also counted inside the stream",
+   "val_bits": 2.864221918630385,
+   "seconds": 1.2395257949829102
+  },
+  {
+   "name": "+ side context set8, also counted inside the stream",
+   "val_bits": 2.866965536985325,
+   "seconds": 1.4317219257354736
+  },
+  {
+   "name": "+ side context set32, also counted inside the stream",
+   "val_bits": 2.858441302628145,
+   "seconds": 1.340639352798462
+  },
+  {
+   "name": "+ side context ever, also counted inside the stream",
+   "val_bits": 2.8679879906712364,
+   "seconds": 1.5039730072021484
+  },
+  {
+   "name": "+ side context last, also counted inside the stream",
+   "val_bits": 2.849719106428908,
+   "seconds": 1.451866865158081
+  },
+  {
+   "name": "+ side context rate16, also counted inside the stream",
+   "val_bits": 2.8740919691390237,
+   "seconds": 1.1610240936279297
+  },
+  {
+   "name": "+ all side contexts",
+   "val_bits": 2.837710623338839,
+   "seconds": 2.0299160480499268
+  },
+  {
+   "name": "+ all side contexts, all also inside the stream",
+   "val_bits": 2.837905680529274,
+   "seconds": 2.883490562438965
+  }
+ ]
+}

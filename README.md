@@ -1,15 +1,15 @@
-# Non-neural proposers for program search: seventeen pre-registered studies
+# Non-neural proposers for program search: eighteen pre-registered studies
 
 Question: can a non-neural "intuition" guide program search as well as a neural network, and does a
 self-improvement loop built on it compound?
 
 Status: a research record at toy scale. Every study fixed its pass/fail criteria before running on
-fresh seeds, and every reported solution was re-executed. Last run 26 November 2026.
+fresh seeds, and every reported solution was re-executed. Last run 27 November 2026.
 
 **Start here**
 
 - [What goes into the final system](docs/final_system.md): every tested component in one of five categories.
-- [Project log](docs/project_log.md): the path from the opening question to seventeen studies.
+- [Project log](docs/project_log.md): the path from the opening question to eighteen studies.
 - [Architecture](docs/architecture.md): the system drawn as a layered network, and where each part
   lives in the code.
 - [Prior work](docs/prior_work.md): what was published before, with links.
@@ -29,8 +29,9 @@ python3 -m nnps chain --pool 10            # self-improvement loop on pool 10 of
 python3 -m nnps chain --pool 10 --neural   # with the small neural net allowed (trees & neural net)
 python3 -m nnps deepcoder --seed 3         # DeepCoder-style language
 python3 -m nnps manyops --seed 3 --K 200   # 200 operations, a fifth without training data
+python3 -m nnps seq --train DIR --test DIR # learn the text files of one folder, predict those of another (study 18)
 python3 test_nnps.py                       # fast tests
-python3 -m nnps.regress chain-trees chain-nn deepcoder manyops   # must reproduce the studies exactly
+python3 -m nnps.regress chain-trees chain-nn deepcoder manyops seq   # must reproduce the studies exactly
 ```
 
 ```python
@@ -38,6 +39,8 @@ from nnps import System, Config, Situation
 s = System(Config(neural_allowed=False))   # defaults = the core of docs/final_system.md
 print(s.plan(Situation("manyops", unseen_ops=40, n_ops=200)).explain())
 result = s.self_improve(pool_seed=10)      # {"curve": [...], "progs": [...], ...}
+model = s.sequence_model("text").fit(list_of_files)   # long-context predictor (study 18)
+bits = model.bits(new_file)                # bits per character, everything learned frozen
 ```
 
 | situation | what the plan picks |
@@ -48,6 +51,8 @@ result = s.self_improve(pool_seed=10)      # {"curve": [...], "progs": [...], ..
 | DeepCoder-style language | per-line trees (study 16), with the network if allowed |
 | operations without training data | description-based guide x matching (tensor train, or neural net if allowed) |
 | no training data | matching only; the chain loop always starts this way |
+| a stream of text that repeats itself inside documents (code, logs) | context mixer (study 18) |
+| a stream of composite tokens (e.g. payments) | context mixer with side contexts; a small recurrent net if a neural part is allowed (it won there) |
 
 The regression run reproduced, task by task, study 13's loop and study 15's trees & neural net loop
 on pool 10, the trees and trees & neural net scale-test runs for seed 3, and study 9's two
@@ -55,7 +60,7 @@ on pool 10, the trees and trees & neural net scale-test runs for seed 3, and stu
 `logs/regress_*.log`), and after study 16 the default per-line guides on the DeepCoder-style language as
 well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as the record of each study.
 
-## The seventeen studies in brief
+## The eighteen studies in brief
 
 - **Study 1 (failed).** A Born-machine tensor network in chain form captured 86% / 45% of the neural
   proposer's gain over blind search (pass mark 90%).
@@ -150,6 +155,16 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
   HMM (S1, S2 passed), though not by much over plain category rarity. Exploratory: that surprise
   score as an extra feature lifts boosted trees from F1 0.891 to 0.907 (AP 0.956 to 0.966); the
   pre-registered choice picked the rarity score instead, which did not help.
+- **Study 18 (why the system falls behind; long-context prediction).** Measured causes: the sequence
+  models use almost no context, accuracy falls from 86% at three program lines to 41% at five, the
+  readable rules are a smaller model than a 13-leaf tree, and everything runs at small scale. One fix
+  built and tested: a context-mixing predictor with no hidden layer (count tables, counts inside the
+  current document, match models, one logistic regression). On unseen program text it needs 1.08
+  bits per character against 1.62 for the best n-gram and 1.61 for a small recurrent net, and gets
+  80% of next characters right against 69% (L1-L3 passed). On payment tokens it gains only 0.02 bits
+  on the n-gram and loses to a small recurrent net by 0.08 (L2 failed); hand-made side contexts
+  close half of that gap. As a fraud feature it helps boosted trees a little (0.895-0.904 against
+  0.891).
 - Nothing here is a new principle (see [prior work](docs/prior_work.md)), and nothing here says
   anything about superintelligence. It is a controlled toy-scale measurement; at this scale blind
   search run to completion is itself only about 10-20x slower in total time than the learned forward
@@ -166,6 +181,206 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
 | `docs/` | Project log, architecture, prior work, open questions. |
 
 The full write-up of each study follows, newest first.
+
+# Study 18: why the system falls behind, and long-context prediction (`diag18.py`, `ctxmix.c`, `ctxmix.py`, `tokctx.py`, `run18.py`, `analyze_study18.py`)
+
+Question put to the project: why is the system behind, and how can it use more tokens or characters
+of context and stay accurate? Part 1 measures where it falls behind, from results already on disk.
+Part 2 builds and tests one fix, for the "more context" part.
+
+## Part 1: four measured causes (`diag18.py`, `results/diag18.json`)
+
+**The sequence models remember almost nothing.** Bits per payment token by how many earlier payments
+of the customer the model has seen (study-17 models and protocol):
+
+| earlier payments | 0 | 1-3 | 4-15 | 16-63 | 64+ |
+|---|---|---|---|---|---|
+| Kneser-Ney 4-gram | 4.41 | 3.54 | 3.13 | 2.98 | 2.98 |
+| purified state (best of study 17) | 4.42 | 3.38 | 2.98 | 2.86 | 2.87 |
+| recurrent net, 32 units, trained on 32-token pieces | 4.46 | 3.48 | 3.01 | 5.29 | 6.73 |
+
+Nothing improves after about 16 payments. Part 2 shows that on this stream that is mostly the data,
+not the models (see "what the payment stream contains" below).
+
+**Accuracy collapses with program length.** DeepCoder-style language, seeds 3-5, solved within 10,000
+candidates: 86.0% of 664 three-line tasks, 46.8% of 190 four-line tasks, 41.3% of 46 five-line tasks
+(per-line trees & network, the best guide). The headline 75% is mostly three-line programs. The guide
+on this language never sees intermediate results.
+
+**The readable rules are too small a model, and the covering search wastes rules.** BankSim test F1:
+one tree with 7 leaves 0.736, 13 leaves 0.767, 44 leaves 0.822, 196 leaves 0.844; boosted trees with
+about 9,300 leaves 0.880; the system's 3 rules 0.725, 10 rules 0.735 (below a 13-leaf tree).
+
+**Scale.** About 700 programs for the sequence models, 30,000 for the guides, 10,000 candidates per
+task in Python on two CPU cores.
+
+## Part 2: a long-context predictor without hidden layers
+
+Instead of squeezing the past into a small state, look it up. `ctxmix.c` is a context-mixing
+predictor in the style of the PAQ compressors, written for this study:
+
+- count tables for the last 0-10 symbols, for the current word, the previous word, the line so far,
+  the character above, the indentation;
+- the same kind of tables kept only inside the current document or customer ("local"), emptied at
+  every stream boundary;
+- two match models that find the longest earlier occurrence of the last few symbols (in the training
+  text or in the same document) and predict what followed;
+- a calibration table per model, and ONE logistic regression that mixes all predictions, with its
+  weight vector chosen by (longest context seen, match length, bit position), trained online in one
+  pass (Adagrad). A symbol is predicted bit by bit.
+
+There is no hidden layer and no backpropagation. The compression literature nevertheless calls this
+mixer a single-layer neural network, and the strictly count-based baseline here is the n-gram.
+Everything learned is frozen for the test; inside a test document the local tables and the match
+models keep running, the way a recurrent network keeps a state.
+
+**Pre-registered** (before any test data was scored): L1 mixer against the best Kneser-Ney n-gram;
+L2 against a small recurrent net trained on this CPU; L3 against the same mixer limited to the last
+3 symbols. Pass if fewer bits per symbol with the 95% interval above 0 (resampling files or
+customers), fail if more on average. Settings on validation only. Added before they were computed:
+F1 and F2 (fraud, below).
+
+### Stream A: characters of program text
+
+The `.py` files of this machine's CPython 3.13.18 standard library, without tests, codec tables and
+bundled data (no download; file list and SHA-256 in `results/results18_corpus_A.json`). Split by
+file: 305 files / 6.05 MB training, 30 files / 0.50 MB validation, 42 files / 1.00 MB test. The test
+files are unseen files of the same code base.
+
+| model | bits per character | next character right |
+|---|---|---|
+| gzip -9, test files alone | 1.947 | |
+| bzip2 -9, test files alone | 1.610 | |
+| xz -9e, after reading the training text | 1.417 | |
+| Kneser-Ney n-gram (order 16 and discount 0.95 chosen on validation) | 1.625 | |
+| recurrent net (GRU, 256 units, 329,000 weights, 40 minutes on one core) | 1.605 | 69.4% |
+| context mixer limited to the last 3 characters | 2.097 | 60.7% |
+| **context mixer, frozen** | **1.083** | **80.0%** |
+| context mixer that keeps learning after each test file (reported separately) | 1.067 | |
+
+- **L1 passed**: 0.542 bits better than the n-gram (0.461 to 0.625), a third fewer bits.
+- **L2 passed**: 0.522 bits better than the recurrent net (0.452 to 0.602).
+- **L3 passed**: 1.013 bits better than itself with 3 characters of context (0.955 to 1.082).
+- The right character gets at least 90% probability at 55.0% of positions (n-gram 42.5%, recurrent
+  net 42.4%).
+- Cost: the mixer learns the 6 MB in 73 seconds on one core, the recurrent net trained 2,400 seconds;
+  the mixer's tables take 2.6 GB (0.8 GB costs 0.005 bits on validation), the net 1.3 MB.
+
+What each part adds (validation, bits per character):
+
+| inputs | bits |
+|---|---|
+| last 1 / 2 / 3 / 4 / 6 / 8 characters only | 3.63 / 2.77 / 2.17 / 1.95 / 1.81 / 1.76 |
+| every table learned from the training text (10 characters, words, lines) | 1.658 |
+| + match models, no local tables | 1.270 |
+| + local tables, no match models | 1.214 |
+| everything | **1.136** |
+| everything, trained the usual way (each file added to the tables while it is predicted) | 1.219 |
+
+- **Most of the gain is the document itself.** Without the local tables and the match models the
+  mixer (1.66) is level with the n-gram (1.68) and the recurrent net (1.67). Reading its own document
+  takes it to 1.14: names and idioms defined earlier in the file.
+- **Training must match use.** Predicting each training file before adding it to the tables is worth
+  0.08 bits, because that is the situation at test time. The step size of the mixer matters about as
+  much: 1.226 at the first setting, 1.165 with the best constant step, 1.158 with Adagrad.
+- By position in the file the mixer's lead over the n-gram grows from 0.33 bits (first 1,000
+  characters) to 0.57 (after 16,000).
+- Exploratory, after the registered test: a second weight vector chosen by the bits of the character
+  decided so far (still one linear layer) gives 1.112 on validation and 1.061 on the test files
+  (80.2% next-character accuracy).
+
+### Stream B: payment tokens (BankSim, token = category x amount quartile, time split as in study 17)
+
+Test period, 147,874 tokens of 4,099 customers, bits per token:
+
+| model | bits |
+|---|---|
+| Kneser-Ney n-gram (order 3) | 2.883 |
+| context mixer limited to the last 3 tokens | 2.874 |
+| context mixer (registered setting) | 2.864 |
+| context mixer + side contexts (added arm, see below) | 2.823 |
+| **recurrent net (GRU, 64 units, 20,000 weights, 10 minutes on one core)** | **2.780** (second run 2.784) |
+
+- **L1 passed, by little**: 0.019 bits better than the n-gram (0.016 to 0.021), 0.6%.
+- **L2 failed**: the recurrent net is 0.084 bits better than the mixer (0.082 to 0.087).
+- **L3 passed, by little**: 0.010 bits (0.008 to 0.011). Long context adds almost nothing here.
+
+**What the payment stream contains** (`explore18_decomp.py`, validation). Splitting each model's loss
+into three decisions: is the payment transport or not (0.53-0.56 bits), which other category (0.33-0.38),
+and the amount quartile (1.93 bits for every model). Two thirds of the bits are the amount, which no
+model predicts beyond the category. The recurrent net's lead is entirely on non-transport payments.
+Two things explain it:
+
+1. **Views of the past that whole-token contexts cannot express**: which categories occurred among
+   the last 8 or 32 payments in any order and whatever the amounts; the last non-transport category
+   and how long ago. Added as side contexts (`tokctx.py`), on validation only and before any
+   test-period number of this stream was looked at: 2.876 to 2.838 on validation.
+2. **Drift**: the share of food payments rises with the position in a customer's stream, from 1.6%
+   (first 10 payments) to 5.7% (payments 110-119). The recurrent net tracks it (it predicts 5.1% food
+   on validation, truth 5.4%); the mixer, whose tables average the whole training period, predicts
+   4.0%. Position as a context or as a numeric input to the mixer recovered only 0.005 bits.
+
+Added arm (**L4a failed, L4b passed**): with the side contexts the mixer is 0.041 bits better than
+without (0.039 to 0.043) and still 0.044 behind the recurrent net (0.041 to 0.046). Habit contexts
+per category, joint contexts and another binary code moved validation by less than 0.005 bits. The
+rest of the gap is features the net learns and the hand-made contexts do not contain.
+
+### The mixer as a fraud signal (protocol of study 17: learn from one half of the customers, score the other)
+
+| model | test bits per token | fraud score AP |
+|---|---|---|
+| Kneser-Ney 3-gram | 2.951 | 0.100 |
+| HMM, 32 states | 2.944 | 0.111 |
+| purified state (best of study 17) | 2.894 | 0.128 |
+| context mixer | 2.870 | 0.112 |
+| context mixer + side contexts | 2.828 | 0.134 |
+
+- The mixer predicts payments better than every sequence model of study 17 (with side contexts 0.065
+  bits better than the purified state, 0.064 to 0.067).
+- **F1 not confirmed**: as a fraud score the mixer with side contexts is +0.006 AP against the
+  purified state (-0.004 to +0.017, inconclusive); without them it is worse (-0.016, failed).
+- **F2 mixed**: as one extra feature for boosted trees (F1 0.891 alone), the surprise of the plain
+  mixer gives 0.904 (+0.013, +0.005 to +0.021, passed); of the mixer with side contexts 0.895 (+0.004,
+  inconclusive). The registered rule picks the setting with the better validation bits, which is the
+  second. Study 17's purified-state surprise gave 0.907 (exploratory).
+- A better predictor of payments is not a better fraud detector. Three different sequence models
+  lift the trees by 0.004 to 0.016.
+
+## Reading
+
+- Where a stream repeats itself inside a document (program text here), looking the past up beats both
+  an n-gram and a small recurrent net by a third, at a fraction of the training time. This is the
+  answer to "use more characters": 80% of next characters right instead of 61% with 3 characters of
+  context.
+- Where the structure is in features of the past that nobody wrote down (payment tokens), a small
+  recurrent net wins. A count model sees only what its contexts expose; finding those contexts by hand
+  closed half of the gap.
+- The diagnosis of part 1 needs one correction: on the payment stream the plateau after 16 payments
+  is mostly the data. Two thirds of the bits are amounts that nothing predicts.
+- Scale: on the public 1 GB text benchmark the top entries all use Transformer networks, with pure
+  context mixing behind them (see docs/prior_work.md). Nothing here contradicts that. The claim is
+  for megabytes of data and a CPU.
+
+## Changes to the plan, all before the test data was scored
+
+- The recurrent net trained on one core for 40 minutes (stream A) instead of two cores for 20, so the
+  other core could run the rest. The first attempt mis-measured its step time (JAX returns before a
+  step has finished) and was stopped after two minutes; the budget is now counted in training seconds.
+- The n-gram baseline got orders up to 16 and five discounts, because its validation loss was still
+  falling at order 10.
+- Mixer training (each file predicted before it is added), the step rule and all settings came from
+  validation sweeps (`results/results18_dev_*.json`, `logs/run18_dev_*.log`).
+- The side-context arm for stream B (L4) and the fraud tests (F1, F2) were added after validation
+  analysis and before any test-period number of stream B was computed.
+
+## Limits
+
+- One code base and one simulated payment set. The recurrent nets are small and trained for minutes on
+  a CPU; a larger net trained longer would do better on both streams.
+- The test files of stream A come from the same library as the training files.
+- The mixer needs gigabytes of tables for megabytes of text, and its contexts for text were chosen by
+  hand (words, lines, indentation).
+- No standard benchmark was run (that needs a download).
 
 # Study 17: one real dataset, BankSim card payments (`banksim.py`, `run17.py`, `explore17_rules.py`)
 
@@ -1303,6 +1518,11 @@ descriptions), `manylearn.py` (per-operation trees, ranking trees, tensor train 
 guides, training-free matching), `run6.py`, `run7_loop.py` (studies 6-8), `run9.py`, `run10_loop.py` (studies 9-10), `run*.py`, `analyze*.py`,
 `lab_dev*.py` (development runs; records in `results/lab_dev*.jsonl`, `logs/labdev*.log`,
 `logs/scale_*.log`), `paths.py` (sends every script's result files to `results/`).
+
+Study 18: `diag18.py` (the diagnosis), `ctxmix.c` / `ctxmix.py` (context mixer), `tokctx.py` (side contexts for token
+streams), `ngram_np.py` (Kneser-Ney baseline), `gru_char.py` (recurrent-net reference), `run18.py` (`prep`, `kn A|B`,
+`dev A|B <stage>`, `gru A|B`, `test A|B`, `fraud`), `run17.py hybrid-18 <cm|cm_plus>`, `explore18_decomp.py`,
+`explore18_node_A.py`, `analyze_study18.py`; integrated as `nnps/sequence.py`. Stream B needs the BankSim file (see study 17).
 
 In `results/`: `results*.json` (raw per-task results including every program found), `summary*.json`,
 `analysis*_output.txt`.

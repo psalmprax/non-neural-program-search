@@ -1,0 +1,51 @@
+[
+ {
+  "name": "default",
+  "val_bits": 1.2256444641758637,
+  "fit_s": 48.63082671165466,
+  "tables_mb": 2052.078125,
+  "train_bits_while_learning": 1.2242425704021223
+ },
+ {
+  "name": "default but not delayed",
+  "val_bits": 1.2929648336811816,
+  "fit_s": 27.586114406585693,
+  "tables_mb": 2052.078125,
+  "train_bits_while_learning": 1.207561315789743
+ },
+ {
+  "name": "only the last 3 characters",
+  "val_bits": 2.207634748512588,
+  "fit_s": 19.742978811264038,
+  "tables_mb": 2052.078125,
+  "train_bits_while_learning": 2.1195849372618834
+ },
+ {
+  "name": "default but lr=0.003",
+  "val_bits": 1.1766752243725076,
+  "fit_s": 51.03122901916504,
+  "tables_mb": 2052.078125,
+  "train_bits_while_learning": 1.2034278948242718
+ },
+ {
+  "name": "default but lr=0.03",
+  "val_bits": 1.351390436081278,
+  "fit_s": 48.05006742477417,
+  "tables_mb": 2052.078125,
+  "train_bits_while_learning": 1.3213776257967662
+ },
+ {
+  "name": "default but limit_g=60",
+  "val_bits": 1.2368480705386948,
+  "fit_s": 48.86434984207153,
+  "tables_mb": 2052.078125,
+  "train_bits_while_learning": 1.2299231614690145
+ },
+ {
+  "name": "default but limit_g=1023",
+  "val_bits": 1.2241485453449295,
+  "fit_s": 46.08048987388611,
+  "tables_mb": 2052.078125,
+  "train_bits_while_learning": 1.2226427286012376
+ }
+]

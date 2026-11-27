@@ -1,0 +1,11 @@
+kn             2.8828 bits/token
+gru64          2.7799 bits/token
+gru64_repeat   2.7844 bits/token
+cm             2.8641 bits/token   next token right 23.8%
+cm_last3       2.8736 bits/token   next token right 23.8%
+cm_plus        2.8234 bits/token   next token right 24.0%
+L1 context mixer vs Kneser-Ney: +0.0186 bits (+0.0163 to +0.0208) -> PASS
+L2 context mixer vs recurrent net: -0.0843 bits (-0.0872 to -0.0816) -> FAIL
+L3 context mixer vs the same limited to 3 tokens: +0.0095 bits (+0.0081 to +0.0110) -> PASS
+L4a (added) mixer with side contexts vs recurrent net: -0.0435 bits (-0.0459 to -0.0412) -> FAIL
+L4b (added) mixer with side contexts vs registered mixer: +0.0408 bits (+0.0390 to +0.0425) -> PASS

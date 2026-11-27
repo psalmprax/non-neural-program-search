@@ -1,0 +1,13 @@
+final                                                              validation 1.1355 bits/char   fit   72s  tables  2612 MB
+final but trained without delayed tables                           validation 1.2190 bits/char   fit   41s  tables  2612 MB
+only the last 1 characters                                         validation 3.6330 bits/char   fit   19s  tables  2612 MB
+only the last 2 characters                                         validation 2.7668 bits/char   fit   22s  tables  2612 MB
+only the last 3 characters                                         validation 2.1744 bits/char   fit   23s  tables  2612 MB
+only the last 4 characters                                         validation 1.9473 bits/char   fit   25s  tables  2612 MB
+only the last 5 characters                                         validation 1.8626 bits/char   fit   26s  tables  2612 MB
+only the last 6 characters                                         validation 1.8109 bits/char   fit   30s  tables  2612 MB
+only the last 8 characters                                         validation 1.7557 bits/char   fit   32s  tables  2612 MB
+last 8 characters + word and line contexts                         validation 1.6580 bits/char   fit   54s  tables  2612 MB
+all but the match models                                           validation 1.2137 bits/char   fit   66s  tables  2612 MB
+all but the local counts                                           validation 1.2698 bits/char   fit   56s  tables  2612 MB
+all but the word and line contexts                                 validation 1.1828 bits/char   fit   49s  tables  2612 MB

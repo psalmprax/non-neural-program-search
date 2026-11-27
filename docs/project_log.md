@@ -27,7 +27,7 @@ Four parts, none of them neural. The deciding experiment was chosen up front: ca
 | A program library that grows | Study 2: mined sequences used as extra actions, without a learned guide, hurt (414 against 527 solved). Study 5: the same library used as feature programs gives the loop a head start. Study 7: as actions with a learned guide it helps on tasks with recurring structure (+23 to +32 of 1,000). |
 | Gated self-rewriting | Not built. What exists is narrower: each round the loop rebuilds its own features, trees and library from its own solutions. It does not rewrite its own code. |
 
-## The seventeen studies
+## The eighteen studies
 
 Every study fixed its pass/fail criteria before running on fresh seeds, and every reported solution
 was re-executed.
@@ -103,6 +103,17 @@ was re-executed.
    payments by surprise in the customer's history, the purified-state model beats the 4-gram and
    the HMM; as an extra feature for boosted trees it looks useful (exploratory, 0.907), not yet
    confirmed.
+18. **Study 18: why the system falls behind, and long-context prediction.** Asked to look critically
+   at why the system lags, the first step was to measure it: the sequence models use almost no
+   context, accuracy falls from 86% at three program lines to 41% at five, the readable rules are a
+   smaller model than a 13-leaf tree, and everything is small. One fix was built and tested, a
+   context-mixing predictor with no hidden layer. On unseen program text it needs a third fewer bits
+   than both the best n-gram and a small recurrent net (80% of next characters right against 69%),
+   mostly by reading its own document. On payment tokens it gains almost nothing and a small
+   recurrent net wins; analysing where the net wins showed that two thirds of that stream is
+   unpredictable amounts, and that the rest needs views of the past (which categories recently, a
+   drift with position) that whole-token contexts do not have. Hand-made side contexts close half of
+   the gap.
 
 ## What the project supports, and what it does not
 
@@ -113,6 +124,11 @@ was re-executed.
 - **Supported on one standard benchmark language (study 11):** the non-neural guide stays level with
   a neural guide of the published architecture trained on the same data, at about twice the
   training time on a CPU.
+- **Supported on one code base (study 18):** without hidden layers, a predictor that looks the past up
+  (count tables, the current document, match models) predicts program text better than a strong
+  n-gram and a small recurrent net trained on the same CPU.
+- **Not supported by study 18:** that counting replaces learned features. On payment tokens a
+  20,000-weight recurrent net beats the same predictor.
 - **Not supported:** anything about superintelligence, about quantum-like speed, or about large scale.
   Programs are at most seven steps (five in study 11), training sets are 30,000 programs, and the
   neural baselines were trained on a CPU, not at published scale.

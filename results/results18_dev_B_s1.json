@@ -1,0 +1,82 @@
+{
+ "base": {
+  "nbits": 6,
+  "orders": 5,
+  "local_orders": [
+   0,
+   1,
+   2
+  ],
+  "match": [
+   2,
+   4
+  ],
+  "limit_g": 255,
+  "limit_l": 255,
+  "lr": 0.01,
+  "apm": true,
+  "delayed": false
+ },
+ "rows": [
+  {
+   "name": "sgd 0.01, delayed=False",
+   "val_bits": 2.8895457732553784,
+   "seconds": 1.1470048427581787
+  },
+  {
+   "name": "sgd 0.003, delayed=False",
+   "val_bits": 2.877500235186472,
+   "seconds": 1.0560081005096436
+  },
+  {
+   "name": "sgd 0.001, delayed=False",
+   "val_bits": 2.87779542190743,
+   "seconds": 1.0078082084655762
+  },
+  {
+   "name": "adagrad 0.02, delayed=False",
+   "val_bits": 2.8779040269123928,
+   "seconds": 0.9936788082122803
+  },
+  {
+   "name": "adagrad 0.05, delayed=False",
+   "val_bits": 2.876651055473772,
+   "seconds": 0.9999487400054932
+  },
+  {
+   "name": "adagrad 0.15, delayed=False",
+   "val_bits": 2.8771365792665202,
+   "seconds": 1.0067801475524902
+  },
+  {
+   "name": "sgd 0.01, delayed=True",
+   "val_bits": 2.890797405325423,
+   "seconds": 1.3497226238250732
+  },
+  {
+   "name": "sgd 0.003, delayed=True",
+   "val_bits": 2.8778525158951,
+   "seconds": 1.3585169315338135
+  },
+  {
+   "name": "sgd 0.001, delayed=True",
+   "val_bits": 2.8777057960266306,
+   "seconds": 1.5373904705047607
+  },
+  {
+   "name": "adagrad 0.02, delayed=True",
+   "val_bits": 2.8778180430464966,
+   "seconds": 1.4584393501281738
+  },
+  {
+   "name": "adagrad 0.05, delayed=True",
+   "val_bits": 2.876746199972977,
+   "seconds": 1.6120579242706299
+  },
+  {
+   "name": "adagrad 0.15, delayed=True",
+   "val_bits": 2.8772832879967862,
+   "seconds": 1.868140459060669
+  }
+ ]
+}

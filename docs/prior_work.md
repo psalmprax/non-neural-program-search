@@ -76,6 +76,16 @@ appear as papers. That does not show none exist.
 | [Unsupervised generative modeling using MPS](https://link.aps.org/doi/10.1103/PhysRevX.8.031012) (Han et al., PRX 2018) | MPS Born machine trained with DMRG-like two-site sweeps and adaptive bond dimensions | The MPS of study 14 (Q5) |
 | [Language modeling using tensor trains](https://arxiv.org/abs/2405.04590) (Su et al., 2024); [entanglement-enhanced tensor trains](https://aclanthology.org/2025.rocling-main.27/) (Reyes and Chen, 2025) | Tensor-train language models; second-order and multiplicative RNNs are special cases | Context for the proposal's language-modelling claims |
 
+## Long-context prediction without hidden layers (study 18)
+
+| Work | What it does | Use here |
+|---|---|---|
+| [PAQ and the Large Text Compression Benchmark](https://mattmahoney.net/dc/text.html) (Mahoney, since 2006) | Context mixing: many count-based models predict the next bit, a logistic mixer combines them. On the benchmark page (read 27 November 2026) the eight best entries on 1 GB of Wikipedia text are all marked as Transformer-based; cmix v21 (context mixing) needs 14.62 MB for the first 100 MB, nncp v3.2 (Transformer) 14.92 MB, paq8px 15.85 MB, lpaq9m 17.96 MB, ppmd 21.39 MB, xz 24.70 MB, gzip 36.45 MB | The design of `ctxmix.c` (closest to lpaq: orders, word model, match model, one mixer, a final correction table). New here only in how it is used: trained once, frozen, with local tables that restart per document, and training that predicts each document before adding it |
+| [Gated Linear Networks](https://arxiv.org/abs/1910.01526) (Veness et al., AAAI 2021); [Online learning with gated linear networks](https://arxiv.org/abs/1712.01897) (2017) | Describe PAQ-style mixing as backpropagation-free neural networks trained by online convex optimisation, with weights selected by side information | Why the mixer is labelled honestly: one logistic regression with selected weights, called a single-layer network in that literature |
+| [Infini-gram](https://arxiv.org/abs/2401.17377) (Liu et al., 2024) | n-grams of unbounded length through suffix arrays over trillions of tokens; 47% next-token accuracy, and it lowers the perplexity of neural language models when combined with them | Evidence that looking up long contexts complements neural models and does not replace them; the match models are the small version |
+| [PCCoder](https://arxiv.org/abs/1809.04682) (Zohar and Wolf, NeurIPS 2018) | A network that predicts the next statement from the current program state; at length 8 it solves 90.0% where a reimplemented DeepCoder solves 11.2% | The fix proposed for the drop from 86% (three lines) to 41% (five lines) measured in study 18; not built yet |
+| [Dynamic evaluation of neural sequence models](https://proceedings.mlr.press/v80/krause18a.html) (Krause, Kahembwe, Murray and Renals, ICML 2018); the neural cache (Grave, Joulin and Usunier, ICLR 2017) | A neural model that keeps adapting to the text it is reading, by gradient steps or by a cache of recent outputs | The neural counterpart of the local tables and match models; the recurrent net of study 18 did not have it |
+
 ## What the search did not find
 
 - A tensor network used as the guide for program search. Only the reverse turned up:

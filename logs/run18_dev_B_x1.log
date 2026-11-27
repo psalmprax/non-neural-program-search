@@ -1,0 +1,29 @@
+registered setting                                         validation 2.8760 bits/token    1.3s
+all local counts stop at 2                                 validation 2.8741 bits/token    1.2s
+all local counts stop at 4                                 validation 2.8756 bits/token    1.3s
+all local counts stop at 8                                 validation 2.8755 bits/token    1.8s
+all local counts stop at 16                                validation 2.8754 bits/token    1.1s
++ recent counts (order 0), stop at 2                       validation 2.8737 bits/token    1.3s
++ recent counts (order 0), stop at 4                       validation 2.8751 bits/token    1.2s
++ recent counts (order 0), stop at 8                       validation 2.8754 bits/token    1.2s
++ recent counts (orders 0, 1), stop at 4                   validation 2.8753 bits/token    1.2s
++ side context cat1                                        validation 2.8752 bits/token    1.2s
++ side context cat2                                        validation 2.8714 bits/token    1.1s
++ side context cat3                                        validation 2.8654 bits/token    1.2s
++ side context cat4                                        validation 2.8642 bits/token    1.2s
++ side context set8                                        validation 2.8668 bits/token    1.2s
++ side context set32                                       validation 2.8588 bits/token    1.3s
++ side context ever                                        validation 2.8710 bits/token    1.3s
++ side context last                                        validation 2.8494 bits/token    1.4s
++ side context rate16                                      validation 2.8742 bits/token    1.1s
++ side context cat1, also counted inside the stream        validation 2.8751 bits/token    1.1s
++ side context cat2, also counted inside the stream        validation 2.8710 bits/token    1.1s
++ side context cat3, also counted inside the stream        validation 2.8654 bits/token    1.2s
++ side context cat4, also counted inside the stream        validation 2.8642 bits/token    1.2s
++ side context set8, also counted inside the stream        validation 2.8670 bits/token    1.4s
++ side context set32, also counted inside the stream       validation 2.8584 bits/token    1.3s
++ side context ever, also counted inside the stream        validation 2.8680 bits/token    1.5s
++ side context last, also counted inside the stream        validation 2.8497 bits/token    1.5s
++ side context rate16, also counted inside the stream      validation 2.8741 bits/token    1.2s
++ all side contexts                                        validation 2.8377 bits/token    2.0s
++ all side contexts, all also inside the stream            validation 2.8379 bits/token    2.9s

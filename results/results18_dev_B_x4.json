@@ -1,0 +1,83 @@
+{
+ "base": {
+  "nbits": 6,
+  "orders": 5,
+  "local_orders": [
+   0,
+   1,
+   2
+  ],
+  "match": [
+   2,
+   4
+  ],
+  "limit_g": 1023,
+  "limit_l": 255,
+  "lr": 0.05,
+  "apm": true,
+  "delayed": false,
+  "opt": "adagrad"
+ },
+ "rows": [
+  {
+   "name": "registered setting",
+   "val_bits": 2.8760342404026695,
+   "seconds": 1.2417914867401123
+  },
+  {
+   "name": "+ node weights",
+   "val_bits": 2.873299651261389,
+   "seconds": 1.225545883178711
+  },
+  {
+   "name": "+ node weights + position context (10)",
+   "val_bits": 2.868948544497967,
+   "seconds": 1.4056227207183838
+  },
+  {
+   "name": "+ position as a number",
+   "val_bits": 2.874456998475666,
+   "seconds": 1.1672604084014893
+  },
+  {
+   "name": "+ node weights + position as a number",
+   "val_bits": 2.8671310621121098,
+   "seconds": 1.240919828414917
+  },
+  {
+   "name": "+ node weights + position and log position as numbers",
+   "val_bits": 2.867465285015708,
+   "seconds": 1.220137596130371
+  },
+  {
+   "name": "+ node weights + log position as a number",
+   "val_bits": 2.8715869712693616,
+   "seconds": 1.1414461135864258
+  },
+  {
+   "name": "+ 9 side contexts + node weights",
+   "val_bits": 2.834337991488595,
+   "seconds": 1.8818295001983643
+  },
+  {
+   "name": "+ 9 side contexts + node weights + position numbers",
+   "val_bits": 2.833108932396446,
+   "seconds": 2.0791590213775635
+  },
+  {
+   "name": "+ 9 side contexts + habits + node weights + position numbers",
+   "val_bits": 2.8309070230585367,
+   "seconds": 3.0385971069335938
+  },
+  {
+   "name": "+ 9 side contexts + node weights + position numbers, mixer step 0.02",
+   "val_bits": 2.8327017797437417,
+   "seconds": 1.8858280181884766
+  },
+  {
+   "name": "+ 9 side contexts + node weights + position numbers, mixer step 0.15",
+   "val_bits": 2.839613809225266,
+   "seconds": 1.8402745723724365
+  }
+ ]
+}

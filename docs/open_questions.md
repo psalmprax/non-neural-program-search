@@ -147,6 +147,24 @@ ties rather than wins on accuracy.
    purified-state surprise score beat the 4-gram and the HMM (S1, S2 passed); as a feature for
    boosted trees it gave +0.016 F1, exploratory. Still open: confirm that gain on fresh data; rules
    with exceptions (decision lists); a second dataset (sensor time series or intrusion logs).
+3. **Why it falls behind, and long context: done in part (study 18).** Measured: sequence models
+   that use almost no context, accuracy that falls from 86% at three program lines to 41% at five,
+   rules smaller than a 13-leaf tree, small scale. A context mixer without hidden layers fixes the
+   context part for program text (1.08 bits per character against 1.62 for the n-gram and 1.61 for
+   a small recurrent net; L1-L3 passed) and does not for payment tokens (L2 failed: a small
+   recurrent net is 0.08 bits better; hand-made side contexts close half). Still open, in order of
+   expected value:
+   - **A guide that sees the intermediate results at every step** on the DeepCoder-style language,
+     for programs of four lines and more (PCCoder reports 90% against 11% at length 8 for this
+     change with a neural guide). The largest gap in the core system.
+   - **Side contexts found by search**: let the system's own feature search (study 4) propose
+     contexts for the mixer and keep those that lower validation bits. Nine contexts written by
+     hand gave 0.04 bits; whether search finds them, and the drift the net tracks, is untested.
+   - **A public benchmark and a stronger neural reference** for the mixer: enwik8 has published
+     numbers for context mixing, recurrent nets and Transformers.
+   - **Decision lists** for the readable rules (rules with exceptions), from study 17.
+   - **A time-ordered, always-learning run** of the mixer on the payment stream: the frozen tables
+     average the training period, and the stream drifts.
 
 **Hybrid tests of the best parts (started 26 November)**
 

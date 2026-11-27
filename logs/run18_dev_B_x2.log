@@ -1,0 +1,9 @@
+registered setting                                         validation 2.8760 bits/token    1.1s
++ habit contexts                                           validation 2.8589 bits/token    2.1s
++ the 9 side contexts of x1                                validation 2.8377 bits/token    1.9s
++ the 9 side contexts + habit contexts                     validation 2.8359 bits/token    3.3s
++ last, set32, cat4 + habit contexts                       validation 2.8372 bits/token    2.7s
++ the 9 side contexts + habit contexts, orders 0-3 only    validation 2.8344 bits/token    3.1s
++ the 9 side contexts + habit contexts, mixer step adagrad 0.02 validation 2.8396 bits/token    3.4s
++ the 9 side contexts + habit contexts, mixer step adagrad 0.15 validation 2.8375 bits/token    3.3s
++ the 9 side contexts + habit contexts, mixer step sgd 0.001 validation 2.8407 bits/token    3.4s

@@ -1,0 +1,17 @@
+base                                                       validation 2.8767 bits/token    1.2s
+base but limit_g=60                                        validation 2.8802 bits/token    1.1s
+base but limit_g=1023                                      validation 2.8760 bits/token    1.3s
+base but limit_l=30                                        validation 2.8766 bits/token    1.1s
+base but limit_l=1023                                      validation 2.8767 bits/token    1.1s
+base but apm=False                                         validation 2.8802 bits/token    1.0s
+base but match=(0, 0)                                      validation 2.8776 bits/token    1.4s
+base but match=(3, 6)                                      validation 2.8772 bits/token    1.2s
+base but match=(4, 8)                                      validation 2.8772 bits/token    1.1s
+base but match=(2, 0)                                      validation 2.8762 bits/token    1.1s
+base but orders=3                                          validation 2.8768 bits/token    0.7s
+base but orders=7                                          validation 2.8779 bits/token    1.4s
+base but local_orders=()                                   validation 2.8875 bits/token    0.8s
+base but local_orders=(0,)                                 validation 2.8766 bits/token    0.9s
+base but local_orders=(0, 1)                               validation 2.8768 bits/token    0.9s
+base but local_orders=(0, 1, 2, 3)                         validation 2.8767 bits/token    1.1s
+base but local_orders=(0, 1, 2, 3, 4)                      validation 2.8767 bits/token    1.2s

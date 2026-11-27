@@ -1,4 +1,4 @@
-"""One entry point over the three test languages."""
+"""One entry point over the three test languages and the sequence predictor."""
 from .config import Config, Situation, plan
 
 
@@ -32,3 +32,11 @@ class System:
         d.plan = self.plan(Situation("manyops", has_training_data=has_training_data, unseen_ops=d.unseen, n_ops=K))
         self.log(d.plan.explain())
         return d.run(budget)
+
+    def sequence_model(self, kind="text", nbits=8, low_bits=None, gru_seconds=600):
+        """A long-context predictor for a symbol stream (study 18). kind "text": characters of program text, logs and the
+        like; "tokens": composite tokens, low_bits = width of the low part (e.g. 2 for category x amount quartile)."""
+        from .sequence import SequenceModel, plan_sequence
+        p = plan_sequence(self.config, kind, low_bits)
+        self.log(f"stream of {kind}: {p['model']}\n" + "\n".join(f"  - {r}" for r in p["reasons"]))
+        return SequenceModel(p, nbits=nbits, log=self.log, gru_seconds=gru_seconds)

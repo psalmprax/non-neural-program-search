@@ -1,0 +1,108 @@
+{
+ "base": {
+  "nbits": 6,
+  "orders": 5,
+  "local_orders": [
+   0,
+   1,
+   2
+  ],
+  "match": [
+   2,
+   4
+  ],
+  "limit_g": 255,
+  "limit_l": 255,
+  "lr": 0.05,
+  "apm": true,
+  "delayed": false,
+  "opt": "adagrad"
+ },
+ "rows": [
+  {
+   "name": "base",
+   "val_bits": 2.876651055473772,
+   "seconds": 1.19020414352417
+  },
+  {
+   "name": "base but limit_g=60",
+   "val_bits": 2.880201397893762,
+   "seconds": 1.0781183242797852
+  },
+  {
+   "name": "base but limit_g=1023",
+   "val_bits": 2.8760342404026695,
+   "seconds": 1.2609291076660156
+  },
+  {
+   "name": "base but limit_l=30",
+   "val_bits": 2.8766254602946604,
+   "seconds": 1.102672815322876
+  },
+  {
+   "name": "base but limit_l=1023",
+   "val_bits": 2.876651055473772,
+   "seconds": 1.075429916381836
+  },
+  {
+   "name": "base but apm=False",
+   "val_bits": 2.8802071985174527,
+   "seconds": 1.0322775840759277
+  },
+  {
+   "name": "base but match=(0, 0)",
+   "val_bits": 2.877638945450916,
+   "seconds": 1.3732414245605469
+  },
+  {
+   "name": "base but match=(3, 6)",
+   "val_bits": 2.877150259682652,
+   "seconds": 1.155285358428955
+  },
+  {
+   "name": "base but match=(4, 8)",
+   "val_bits": 2.8771672265875727,
+   "seconds": 1.1323986053466797
+  },
+  {
+   "name": "base but match=(2, 0)",
+   "val_bits": 2.8762389198615836,
+   "seconds": 1.131321907043457
+  },
+  {
+   "name": "base but orders=3",
+   "val_bits": 2.87682175570889,
+   "seconds": 0.7418632507324219
+  },
+  {
+   "name": "base but orders=7",
+   "val_bits": 2.877930339459342,
+   "seconds": 1.3906333446502686
+  },
+  {
+   "name": "base but local_orders=()",
+   "val_bits": 2.8874911039203472,
+   "seconds": 0.8255927562713623
+  },
+  {
+   "name": "base but local_orders=(0,)",
+   "val_bits": 2.876640366008774,
+   "seconds": 0.8609564304351807
+  },
+  {
+   "name": "base but local_orders=(0, 1)",
+   "val_bits": 2.876836140194167,
+   "seconds": 0.9336740970611572
+  },
+  {
+   "name": "base but local_orders=(0, 1, 2, 3)",
+   "val_bits": 2.876679809503672,
+   "seconds": 1.085843801498413
+  },
+  {
+   "name": "base but local_orders=(0, 1, 2, 3, 4)",
+   "val_bits": 2.8767133654566623,
+   "seconds": 1.1571671962738037
+  }
+ ]
+}

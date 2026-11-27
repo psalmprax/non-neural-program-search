@@ -1,0 +1,19 @@
+base                                                               validation 1.1575 bits/char   fit   53s  tables  2052 MB
+base but limit_g=1023                                              validation 1.1570 bits/char   fit   56s  tables  2052 MB
+base but limit_l=30                                                validation 1.1516 bits/char   fit   56s  tables  2052 MB
+base but limit_l=1023                                              validation 1.1588 bits/char   fit   52s  tables  2052 MB
+base but apm=False                                                 validation 1.1752 bits/char   fit   52s  tables  2052 MB
+base but match=(4, 10)                                             validation 1.1552 bits/char   fit   54s  tables  2052 MB
+base but match=(6, 16)                                             validation 1.1576 bits/char   fit   57s  tables  2052 MB
+base but match=(8, 24)                                             validation 1.1637 bits/char   fit   53s  tables  2052 MB
+base but match=(5, 0)                                              validation 1.1688 bits/char   fit   52s  tables  2052 MB
+base but orders=6                                                  validation 1.1693 bits/char   fit   55s  tables  1540 MB
+base but orders=10                                                 validation 1.1523 bits/char   fit   62s  tables  2564 MB
+base but orders=12                                                 validation 1.1497 bits/char   fit   72s  tables  3076 MB
+base but local_orders=(1, 2, 3)                                    validation 1.1599 bits/char   fit   56s  tables  2036 MB
+base but local_orders=(2, 3, 4, 5, 6)                              validation 1.1554 bits/char   fit   65s  tables  2068 MB
+base but local_orders=(1, 2, 3, 4, 5, 6)                           validation 1.1527 bits/char   fit   65s  tables  2084 MB
+base but local_text=()                                             validation 1.1745 bits/char   fit   49s  tables  2020 MB
+base but local_text=(0, 1, 7)                                      validation 1.1556 bits/char   fit   61s  tables  2068 MB
+base but hbits_local=16                                            validation 1.1575 bits/char   fit   51s  tables  1980 MB
+base but hbits_max=20                                              validation 1.1630 bits/char   fit   61s  tables   836 MB

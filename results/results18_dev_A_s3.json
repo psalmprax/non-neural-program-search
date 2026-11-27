@@ -1,0 +1,123 @@
+{
+ "base": {
+  "nbits": 8,
+  "orders": 10,
+  "text": true,
+  "local_orders": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "local_text": [
+   0,
+   1,
+   7
+  ],
+  "match": [
+   4,
+   10
+  ],
+  "limit_g": 255,
+  "limit_l": 30,
+  "lr": 0.02,
+  "apm": true,
+  "delayed": true,
+  "opt": "adagrad"
+ },
+ "rows": [
+  {
+   "name": "final",
+   "val_bits": 1.1355281256784384,
+   "fit_s": 71.65768551826477,
+   "tables_mb": 2612.078125,
+   "train_bits_while_learning": 1.189114985856846
+  },
+  {
+   "name": "final but trained without delayed tables",
+   "val_bits": 1.2189620293049535,
+   "fit_s": 40.93913197517395,
+   "tables_mb": 2612.078125,
+   "train_bits_while_learning": 1.1650327791804922
+  },
+  {
+   "name": "only the last 1 characters",
+   "val_bits": 3.632981452884964,
+   "fit_s": 19.27677845954895,
+   "tables_mb": 2612.078125,
+   "train_bits_while_learning": 3.399768868400633
+  },
+  {
+   "name": "only the last 2 characters",
+   "val_bits": 2.766798706777709,
+   "fit_s": 22.084344387054443,
+   "tables_mb": 2612.078125,
+   "train_bits_while_learning": 2.6018780381519253
+  },
+  {
+   "name": "only the last 3 characters",
+   "val_bits": 2.174379134274584,
+   "fit_s": 23.164295434951782,
+   "tables_mb": 2612.078125,
+   "train_bits_while_learning": 2.125701585837665
+  },
+  {
+   "name": "only the last 4 characters",
+   "val_bits": 1.947324922905264,
+   "fit_s": 24.5096173286438,
+   "tables_mb": 2612.078125,
+   "train_bits_while_learning": 1.9601342308141338
+  },
+  {
+   "name": "only the last 5 characters",
+   "val_bits": 1.8626416616415415,
+   "fit_s": 26.020878553390503,
+   "tables_mb": 2612.078125,
+   "train_bits_while_learning": 1.8960816679152621
+  },
+  {
+   "name": "only the last 6 characters",
+   "val_bits": 1.8108969880328112,
+   "fit_s": 29.688445568084717,
+   "tables_mb": 2612.078125,
+   "train_bits_while_learning": 1.8590030383802574
+  },
+  {
+   "name": "only the last 8 characters",
+   "val_bits": 1.7556933330131335,
+   "fit_s": 31.836969137191772,
+   "tables_mb": 2612.078125,
+   "train_bits_while_learning": 1.8214422822406227
+  },
+  {
+   "name": "last 8 characters + word and line contexts",
+   "val_bits": 1.6580157771598634,
+   "fit_s": 54.34515881538391,
+   "tables_mb": 2612.078125,
+   "train_bits_while_learning": 1.7341027202551016
+  },
+  {
+   "name": "all but the match models",
+   "val_bits": 1.2136517572278225,
+   "fit_s": 65.81773138046265,
+   "tables_mb": 2612.078125,
+   "train_bits_while_learning": 1.2509048933959663
+  },
+  {
+   "name": "all but the local counts",
+   "val_bits": 1.269791319069603,
+   "fit_s": 56.11702108383179,
+   "tables_mb": 2612.078125,
+   "train_bits_while_learning": 1.32101262884095
+  },
+  {
+   "name": "all but the word and line contexts",
+   "val_bits": 1.182789349105754,
+   "fit_s": 48.738168478012085,
+   "tables_mb": 2612.078125,
+   "train_bits_while_learning": 1.2287183722729988
+  }
+ ]
+}

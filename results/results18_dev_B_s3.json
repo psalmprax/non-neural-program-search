@@ -1,0 +1,63 @@
+{
+ "base": {
+  "nbits": 6,
+  "orders": 5,
+  "local_orders": [
+   0,
+   1,
+   2
+  ],
+  "match": [
+   2,
+   4
+  ],
+  "limit_g": 1023,
+  "limit_l": 255,
+  "lr": 0.05,
+  "apm": true,
+  "delayed": false,
+  "opt": "adagrad"
+ },
+ "rows": [
+  {
+   "name": "final",
+   "val_bits": 2.8760342404026695,
+   "seconds": 1.0794053077697754
+  },
+  {
+   "name": "only the last 0 tokens",
+   "val_bits": 2.927547251232811,
+   "seconds": 0.5059373378753662
+  },
+  {
+   "name": "only the last 1 tokens",
+   "val_bits": 2.9100047181627104,
+   "seconds": 0.5225021839141846
+  },
+  {
+   "name": "only the last 2 tokens",
+   "val_bits": 2.8951217732877046,
+   "seconds": 0.6436724662780762
+  },
+  {
+   "name": "only the last 3 tokens",
+   "val_bits": 2.8882169151213812,
+   "seconds": 0.687762975692749
+  },
+  {
+   "name": "only the last 5 tokens",
+   "val_bits": 2.8880376079793786,
+   "seconds": 0.9407894611358643
+  },
+  {
+   "name": "all but the match models",
+   "val_bits": 2.8764719877799645,
+   "seconds": 1.0659446716308594
+  },
+  {
+   "name": "all but the local counts",
+   "val_bits": 2.8870999091564027,
+   "seconds": 0.8982174396514893
+  }
+ ]
+}

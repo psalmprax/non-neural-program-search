@@ -1,0 +1,39 @@
+1. bits per payment token by how many earlier payments the customer has (models never saw these customers)
+model               all    0-  0    1-  3    4- 15   16- 63   64-  +
+uni                 3.044    4.736    4.194    3.350    2.975    2.976
+kn3                 2.959    4.412    3.495    3.077    2.925    2.923
+kn4                 3.014    4.411    3.537    3.134    2.983    2.979
+hmm32               2.932    4.455    3.356    2.967    2.885    2.919
+kraus8c             2.988    4.520    3.642    3.143    2.945    2.948
+kraus8c4            2.897    4.424    3.380    2.982    2.862    2.869
+gru32               5.883    4.455    3.478    3.013    5.291    6.726
+kn4&kraus8c         2.962    4.449    3.478    3.074    2.927    2.928
+kn4&kraus8c4        2.919    4.414    3.392    3.008    2.886    2.889
+
+2. solved within 10,000 candidates by program length (DeepCoder-style language, seeds 3-5)
+trees      3 lines  80.7% (n=664)  4 lines  44.2% (n=190)  5 lines  37.0% (n=46)
+           implied per-line success if lines were independent: 0.931, 0.815, 0.819
+lines      3 lines  83.0% (n=664)  4 lines  45.3% (n=190)  5 lines  43.5% (n=46)
+           implied per-line success if lines were independent: 0.940, 0.820, 0.847
+nn         3 lines  78.0% (n=664)  4 lines  42.6% (n=190)  5 lines  39.1% (n=46)
+           implied per-line success if lines were independent: 0.921, 0.808, 0.829
+trees&nn   3 lines  85.1% (n=664)  4 lines  45.8% (n=190)  5 lines  39.1% (n=46)
+           implied per-line success if lines were independent: 0.948, 0.823, 0.829
+lines&nn   3 lines  86.0% (n=664)  4 lines  46.8% (n=190)  5 lines  41.3% (n=46)
+           implied per-line success if lines were independent: 0.951, 0.827, 0.838
+
+3. BankSim: test F1 by model size
+  one tree, depth 1                about     2 leaves   F1 0.671
+  one tree, depth 2                about     4 leaves   F1 0.736
+  one tree, depth 3                about     7 leaves   F1 0.736
+  one tree, depth 4                about    13 leaves   F1 0.767
+  one tree, depth 5                about    25 leaves   F1 0.794
+  one tree, depth 6                about    44 leaves   F1 0.822
+  one tree, depth 8                about   106 leaves   F1 0.831
+  one tree, depth 12               about   196 leaves   F1 0.844
+  1 boosted trees x 8 leaves       about     8 leaves   F1 0.765
+  5 boosted trees x 8 leaves       about    40 leaves   F1 0.799
+  20 boosted trees x 8 leaves      about   160 leaves   F1 0.843
+  100 boosted trees x 8 leaves     about   800 leaves   F1 0.873
+  300 boosted trees x 31 leaves    about  9300 leaves   F1 0.880
+  the system's 3 rules: F1 0.725; 10 rules: 0.735

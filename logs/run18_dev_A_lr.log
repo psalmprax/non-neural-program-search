@@ -1,0 +1,5 @@
+mixer step: sgd 0.001                                              validation 1.1648 bits/char   fit   49s  tables  2052 MB
+mixer step: sgd 0.0003                                             validation 1.1661 bits/char   fit   50s  tables  2052 MB
+mixer step: adagrad 0.02                                           validation 1.1575 bits/char   fit   54s  tables  2052 MB
+mixer step: adagrad 0.05                                           validation 1.1579 bits/char   fit   53s  tables  2052 MB
+mixer step: adagrad 0.15                                           validation 1.1619 bits/char   fit   51s  tables  2052 MB

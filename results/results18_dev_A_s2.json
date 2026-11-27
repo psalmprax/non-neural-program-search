@@ -1,0 +1,162 @@
+{
+ "base": {
+  "nbits": 8,
+  "orders": 8,
+  "text": true,
+  "local_orders": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "local_text": [
+   0,
+   1
+  ],
+  "match": [
+   5,
+   12
+  ],
+  "limit_g": 255,
+  "limit_l": 255,
+  "lr": 0.02,
+  "apm": true,
+  "delayed": true,
+  "opt": "adagrad"
+ },
+ "rows": [
+  {
+   "name": "base",
+   "val_bits": 1.1575331833992244,
+   "fit_s": 52.5517795085907,
+   "tables_mb": 2052.078125,
+   "train_bits_while_learning": 1.2060173431992933
+  },
+  {
+   "name": "base but limit_g=1023",
+   "val_bits": 1.1569558848352166,
+   "fit_s": 55.90559363365173,
+   "tables_mb": 2052.078125,
+   "train_bits_while_learning": 1.2046959873988414
+  },
+  {
+   "name": "base but limit_l=30",
+   "val_bits": 1.1516037149150595,
+   "fit_s": 55.65518379211426,
+   "tables_mb": 2052.078125,
+   "train_bits_while_learning": 1.2004823593177691
+  },
+  {
+   "name": "base but limit_l=1023",
+   "val_bits": 1.1588031408415465,
+   "fit_s": 51.522860288619995,
+   "tables_mb": 2052.078125,
+   "train_bits_while_learning": 1.2067667107547206
+  },
+  {
+   "name": "base but apm=False",
+   "val_bits": 1.175229152061342,
+   "fit_s": 51.730910301208496,
+   "tables_mb": 2052.078125,
+   "train_bits_while_learning": 1.23827161435275
+  },
+  {
+   "name": "base but match=(4, 10)",
+   "val_bits": 1.1551944232264781,
+   "fit_s": 53.90865778923035,
+   "tables_mb": 2052.078125,
+   "train_bits_while_learning": 1.2041692135512576
+  },
+  {
+   "name": "base but match=(6, 16)",
+   "val_bits": 1.1575646769834889,
+   "fit_s": 57.08862113952637,
+   "tables_mb": 2052.078125,
+   "train_bits_while_learning": 1.206049520051091
+  },
+  {
+   "name": "base but match=(8, 24)",
+   "val_bits": 1.1637135482661158,
+   "fit_s": 53.48303985595703,
+   "tables_mb": 2052.078125,
+   "train_bits_while_learning": 1.2102029474420657
+  },
+  {
+   "name": "base but match=(5, 0)",
+   "val_bits": 1.1687795400569678,
+   "fit_s": 51.938403367996216,
+   "tables_mb": 2052.078125,
+   "train_bits_while_learning": 1.2150604015527702
+  },
+  {
+   "name": "base but orders=6",
+   "val_bits": 1.169327923532831,
+   "fit_s": 55.15257120132446,
+   "tables_mb": 1540.078125,
+   "train_bits_while_learning": 1.2122378031642418
+  },
+  {
+   "name": "base but orders=10",
+   "val_bits": 1.1523033107345964,
+   "fit_s": 62.009257555007935,
+   "tables_mb": 2564.078125,
+   "train_bits_while_learning": 1.2043897172493576
+  },
+  {
+   "name": "base but orders=12",
+   "val_bits": 1.1497039288709539,
+   "fit_s": 72.03608798980713,
+   "tables_mb": 3076.078125,
+   "train_bits_while_learning": 1.2049067656106736
+  },
+  {
+   "name": "base but local_orders=(1, 2, 3)",
+   "val_bits": 1.1598945029915513,
+   "fit_s": 56.22379446029663,
+   "tables_mb": 2036.078125,
+   "train_bits_while_learning": 1.2081042323391007
+  },
+  {
+   "name": "base but local_orders=(2, 3, 4, 5, 6)",
+   "val_bits": 1.1554434729389538,
+   "fit_s": 65.25250959396362,
+   "tables_mb": 2068.078125,
+   "train_bits_while_learning": 1.2045243494004596
+  },
+  {
+   "name": "base but local_orders=(1, 2, 3, 4, 5, 6)",
+   "val_bits": 1.1526625859220923,
+   "fit_s": 65.40495586395264,
+   "tables_mb": 2084.078125,
+   "train_bits_while_learning": 1.2012681463367518
+  },
+  {
+   "name": "base but local_text=()",
+   "val_bits": 1.1745295068329205,
+   "fit_s": 49.23103189468384,
+   "tables_mb": 2020.078125,
+   "train_bits_while_learning": 1.2204611465731607
+  },
+  {
+   "name": "base but local_text=(0, 1, 7)",
+   "val_bits": 1.1555834546647754,
+   "fit_s": 60.69588661193848,
+   "tables_mb": 2068.078125,
+   "train_bits_while_learning": 1.2045883964667587
+  },
+  {
+   "name": "base but hbits_local=16",
+   "val_bits": 1.15754516411866,
+   "fit_s": 50.66638898849487,
+   "tables_mb": 1980.078125,
+   "train_bits_while_learning": 1.2060394601929816
+  },
+  {
+   "name": "base but hbits_max=20",
+   "val_bits": 1.1629853969134398,
+   "fit_s": 60.78775358200073,
+   "tables_mb": 836.078125,
+   "train_bits_while_learning": 1.2089083598220844
+  }
+ ]
+}

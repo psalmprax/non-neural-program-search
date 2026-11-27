@@ -1,0 +1,83 @@
+{
+ "base": {
+  "nbits": 6,
+  "orders": 5,
+  "local_orders": [
+   0,
+   1,
+   2
+  ],
+  "match": [
+   2,
+   4
+  ],
+  "limit_g": 1023,
+  "limit_l": 255,
+  "lr": 0.05,
+  "apm": true,
+  "delayed": false,
+  "opt": "adagrad"
+ },
+ "rows": [
+  {
+   "name": "registered setting",
+   "val_bits": 2.8760342404026695,
+   "seconds": 1.1889283657073975
+  },
+  {
+   "name": "+ position in steps of 5",
+   "val_bits": 2.8733025992933574,
+   "seconds": 1.3586630821228027
+  },
+  {
+   "name": "+ position in steps of 10",
+   "val_bits": 2.8733507526231694,
+   "seconds": 1.4636774063110352
+  },
+  {
+   "name": "+ position in steps of 20",
+   "val_bits": 2.87334758064721,
+   "seconds": 1.2504229545593262
+  },
+  {
+   "name": "+ position in steps of 30",
+   "val_bits": 2.873727195703794,
+   "seconds": 1.3384766578674316
+  },
+  {
+   "name": "+ position in steps of 10 and 30",
+   "val_bits": 2.8731965904962267,
+   "seconds": 1.2824947834014893
+  },
+  {
+   "name": "+ the 9 side contexts + position (10)",
+   "val_bits": 2.8374694425911002,
+   "seconds": 1.9437673091888428
+  },
+  {
+   "name": "+ the 9 side contexts + position (10, 30)",
+   "val_bits": 2.8375481372839215,
+   "seconds": 1.9170963764190674
+  },
+  {
+   "name": "+ the 9 side contexts + habits + position (10, 30)",
+   "val_bits": 2.836177274039109,
+   "seconds": 3.416375160217285
+  },
+  {
+   "name": "+ the 9 side contexts + position (10, 30), orders 0-3",
+   "val_bits": 2.837082454161259,
+   "seconds": 1.6614799499511719
+  },
+  {
+   "name": "+ the 9 side contexts + position (10, 30), global counts stop at 30",
+   "val_bits": 2.8430283236593876,
+   "seconds": 2.0302789211273193
+  },
+  {
+   "name": "+ the 9 side contexts + position (10, 30), global counts stop at 60",
+   "val_bits": 2.8403176594722446,
+   "seconds": 2.172590970993042
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+registered setting                                         validation 2.8760 bits/token    1.2s
++ position in steps of 5                                   validation 2.8733 bits/token    1.4s
++ position in steps of 10                                  validation 2.8734 bits/token    1.5s
++ position in steps of 20                                  validation 2.8733 bits/token    1.3s
++ position in steps of 30                                  validation 2.8737 bits/token    1.3s
++ position in steps of 10 and 30                           validation 2.8732 bits/token    1.3s
++ the 9 side contexts + position (10)                      validation 2.8375 bits/token    1.9s
++ the 9 side contexts + position (10, 30)                  validation 2.8375 bits/token    1.9s
++ the 9 side contexts + habits + position (10, 30)         validation 2.8362 bits/token    3.4s
++ the 9 side contexts + position (10, 30), orders 0-3      validation 2.8371 bits/token    1.7s
++ the 9 side contexts + position (10, 30), global counts stop at 30 validation 2.8430 bits/token    2.0s
++ the 9 side contexts + position (10, 30), global counts stop at 60 validation 2.8403 bits/token    2.2s

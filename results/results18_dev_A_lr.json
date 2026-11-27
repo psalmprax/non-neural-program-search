@@ -1,0 +1,63 @@
+{
+ "base": {
+  "nbits": 8,
+  "orders": 8,
+  "text": true,
+  "local_orders": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "local_text": [
+   0,
+   1
+  ],
+  "match": [
+   5,
+   12
+  ],
+  "limit_g": 255,
+  "limit_l": 255,
+  "lr": 0.01,
+  "apm": true,
+  "delayed": true
+ },
+ "rows": [
+  {
+   "name": "mixer step: sgd 0.001",
+   "val_bits": 1.164790227715556,
+   "fit_s": 48.734516859054565,
+   "tables_mb": 2052.078125,
+   "train_bits_while_learning": 1.2099929078115472
+  },
+  {
+   "name": "mixer step: sgd 0.0003",
+   "val_bits": 1.1661153138861446,
+   "fit_s": 49.96714472770691,
+   "tables_mb": 2052.078125,
+   "train_bits_while_learning": 1.2365083525277898
+  },
+  {
+   "name": "mixer step: adagrad 0.02",
+   "val_bits": 1.1575331833992244,
+   "fit_s": 53.67721104621887,
+   "tables_mb": 2052.078125,
+   "train_bits_while_learning": 1.2060173431992933
+  },
+  {
+   "name": "mixer step: adagrad 0.05",
+   "val_bits": 1.1579152911233956,
+   "fit_s": 52.60538077354431,
+   "tables_mb": 2052.078125,
+   "train_bits_while_learning": 1.1980908387269746
+  },
+  {
+   "name": "mixer step: adagrad 0.15",
+   "val_bits": 1.1619100224070822,
+   "fit_s": 50.89276599884033,
+   "tables_mb": 2052.078125,
+   "train_bits_while_learning": 1.1964457540016782
+  }
+ ]
+}

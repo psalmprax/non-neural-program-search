@@ -1,0 +1,13 @@
+#   gru step 856: train 1.997 bits, validation 2.034 bits, 200s of training, 202s in all
+#   gru step 1707: train 1.770 bits, validation 1.862 bits, 400s of training, 404s in all
+#   gru step 2544: train 1.673 bits, validation 1.807 bits, 600s of training, 606s in all
+#   gru step 3378: train 1.613 bits, validation 1.772 bits, 800s of training, 808s in all
+#   gru step 4234: train 1.504 bits, validation 1.743 bits, 1000s of training, 1010s in all
+#   gru step 5086: train 1.488 bits, validation 1.731 bits, 1200s of training, 1211s in all
+#   gru step 5921: train 1.592 bits, validation 1.721 bits, 1400s of training, 1413s in all
+#   gru step 6737: train 1.535 bits, validation 1.715 bits, 1600s of training, 1615s in all
+#   gru step 7524: train 1.516 bits, validation 1.707 bits, 1800s of training, 1817s in all
+#   gru step 8317: train 1.369 bits, validation 1.705 bits, 2000s of training, 2019s in all
+#   gru step 9124: train 1.491 bits, validation 1.704 bits, 2200s of training, 2221s in all
+#   gru step 9971: train 1.368 bits, validation 1.703 bits, 2400s of training, 2422s in all
+gru A: validation 1.6650 bits/char (test scored and stored, not shown here)

@@ -236,14 +236,15 @@ if what in ("seq", "all"):
     seq_part()
 
 
-def hybrid_part(force=None, out="results17_hybrid.json"):
+def hybrid_part(force=None, out="results17_hybrid.json", score_file="surprise.npz"):
     """Part C: the best sequence-surprise score (highest validation AP among all sequence models) as a condition
     for the rules (H-a) and as a feature for boosted trees (H-b). Metric: test F1, thresholds from validation."""
     S = json.load(open(os.path.join(RES, "results17_seq.json")))
     best = force or max(S["models"], key=lambda k: S["models"][k]["val_ap"])
-    z = np.load(os.path.join(CACHE, "surprise.npz"))
+    z = np.load(os.path.join(CACHE, score_file))
     sc = z[best.replace("&", "_AND_")]
-    print(f"# best sequence score on validation: {best} (validation AP {S['models'][best]['val_ap']:.3f})", flush=True)
+    from sklearn.metrics import average_precision_score as _ap
+    print(f"# sequence score used: {best} (validation AP {_ap(y[VA], sc[VA]):.3f})", flush=True)
     R = json.load(open(os.path.join(RES, "results17_rules.json")))
     rp0, _, _ = rules_part(tag="rules without surprise (as part A)")
     rp1, text1, info1 = rules_part(extra=("sequence surprise", sc), tag="rules with surprise")
@@ -271,3 +272,5 @@ if what in ("hybrid", "all"):
     hybrid_part()
 if what == "hybrid-explore":                                       # exploratory: the purified-state score instead
     hybrid_part(force=sys.argv[2], out=f"results17_hybrid_explore_{sys.argv[2]}.json")
+if what == "hybrid-18":                                            # study 18: the context mixer's surprise (run18.py fraud)
+    hybrid_part(force=sys.argv[2], out=f"results18_hybrid_{sys.argv[2]}.json", score_file="surprise18.npz")

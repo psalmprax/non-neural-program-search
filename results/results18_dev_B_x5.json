@@ -1,0 +1,83 @@
+{
+ "base": {
+  "nbits": 6,
+  "orders": 5,
+  "local_orders": [
+   0,
+   1,
+   2
+  ],
+  "match": [
+   2,
+   4
+  ],
+  "limit_g": 1023,
+  "limit_l": 255,
+  "lr": 0.05,
+  "apm": true,
+  "delayed": false,
+  "opt": "adagrad"
+ },
+ "rows": [
+  {
+   "name": "9 side contexts + node weights + position numbers",
+   "val_bits": 2.833108932396446,
+   "seconds": 2.163987159729004
+  },
+  {
+   "name": "  + ntrate",
+   "val_bits": 2.8333749533680246,
+   "seconds": 2.3181092739105225
+  },
+  {
+   "name": "  + ntrate*cat1",
+   "val_bits": 2.832828941057885,
+   "seconds": 2.370908498764038
+  },
+  {
+   "name": "  + ntrate*last",
+   "val_bits": 2.8326695805365634,
+   "seconds": 2.035196542739868
+  },
+  {
+   "name": "  + last*cat2",
+   "val_bits": 2.8321450557238466,
+   "seconds": 2.8624110221862793
+  },
+  {
+   "name": "  + last*pos30",
+   "val_bits": 2.831690858132839,
+   "seconds": 2.0883195400238037
+  },
+  {
+   "name": "  + set8*cat1",
+   "val_bits": 2.8327985563539975,
+   "seconds": 2.175034999847412
+  },
+  {
+   "name": "  + set32*cat1",
+   "val_bits": 2.8305094799220276,
+   "seconds": 2.2572720050811768
+  },
+  {
+   "name": "  + last*set32",
+   "val_bits": 2.8307044064265603,
+   "seconds": 2.7385499477386475
+  },
+  {
+   "name": "  + ever*cat1",
+   "val_bits": 2.8321452436820187,
+   "seconds": 2.3792455196380615
+  },
+  {
+   "name": "  + ever*last",
+   "val_bits": 2.8324450469612255,
+   "seconds": 2.402745246887207
+  },
+  {
+   "name": "  + all of these",
+   "val_bits": 2.829290219877402,
+   "seconds": 3.587024688720703
+  }
+ ]
+}
