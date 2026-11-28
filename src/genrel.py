@@ -537,3 +537,163 @@ class FastTypedTarget(DS.Relations):
                 cfg.lib.rk_vector(self.n_ex, x, xoff, self.tvals, self.toff, self.tred, n, kind, a, ti, cfg.dummy, out)
             self.cache[sig] = hit
         return hit
+
+
+# ------------------------------------------------------------------------------------- relations of two variables
+# The state model of studies 20-22 compares one variable at a time with the target. When the target is the sum of
+# two computed lists, neither looks like the target. These relations compare a PAIR of variables with the target,
+# from the six reducers of each variable alone: no list is read again and no function of the language is run.
+# Templates, for each scalar operation op of the language's two-list functions (+, -, *, min, max):
+#   op(r(a), r(b)) == r(target)                for each of the six reducers r     (e.g. first(a) + first(b) = first(y))
+#   op(first(a), length(b)) == length(target)  (a number and a list: TAKE and DROP change lengths this way)
+#   how many of the six reducers satisfy op(r(a), r(b)) == r(target) in every example, over six
+# each as the share of the examples in which it holds, for the better order of (a, b). A state gets the best value
+# over all its pairs and the best over the pairs that contain its newest variable.
+PAIR_OPS = ["+", "-", "*", "min", "max"]
+PAIR_TEMPLATES = [(o, r, r, r) for o in range(5) for r in range(6)] + [(o, 4, 0, 0) for o in range(5)] + [(o, -1, -1, -1) for o in range(5)]
+
+
+def _check_pair_ops():
+    """The five operations of relkern.c are the scalar operations of the language's two-list functions: checked by
+    running those functions on one-element lists."""
+    import random
+    rng = random.Random(0)
+    names = [n for n, _ in DC.BIN]
+    assert names == PAIR_OPS, names
+    ref = [lambda a, b: a + b, lambda a, b: a - b, lambda a, b: a * b, min, max]
+    for o, n in enumerate(names):
+        f = DC.FUNCS[DC.NAMES.index(f"ZIPWITH({n})")][3]
+        for _ in range(50):
+            a, b = rng.randint(-20, 20), rng.randint(-20, 20)
+            assert f([a], [b]) == [ref[o](a, b)]
+
+
+REDUCERS = ["length", "sum", "minimum", "maximum", "first", "last"]
+
+
+def pair_pool():
+    """Every template (operation, reducer of one variable, reducer of the other, reducer of the target): the five
+    scalar operations of the language's two-list functions x 6 x 6 x 6 reducers, without the mirror images for the
+    operations whose argument order does not matter (both orders of a pair of variables are tried anyway), plus
+    the five "how many of the six reducers fit in every example" templates: 725."""
+    P = []
+    for o, name in enumerate(PAIR_OPS):
+        for r1 in range(6):
+            for r2 in range(6):
+                if name != "-" and r1 > r2:
+                    continue
+                P += [(o, r1, r2, r3) for r3 in range(6)]
+    return P + [(o, -1, -1, -1) for o in range(5)]
+
+
+def describe_pair(t):
+    o, r1, r2, r3 = t
+    if r1 < 0:
+        return f"share of the six reducers r with r(a) {PAIR_OPS[o]} r(b) = r(target) in every example"
+    op = PAIR_OPS[o]
+    lhs = f"{op}({REDUCERS[r1]}(a), {REDUCERS[r2]}(b))" if op in ("min", "max") else f"{REDUCERS[r1]}(a) {op} {REDUCERS[r2]}(b)"
+    return f"{lhs} = {REDUCERS[r3]}(target), share of examples"
+
+
+class PairRel:
+    """Relations of single variables (`base`: DS.Target, a FastTypedRel, ...) plus relations of pairs of variables:
+    PairRel(base)(outs, out_type) -> relations for distsearch / engine3. `templates`: the pair relations (default:
+    the 40 chosen by hand, PAIR_TEMPLATES; run23.py pairselect chooses 40 of pair_pool() by gain instead)."""
+
+    def __init__(self, base, templates=None):
+        _check_pair_ops()
+        self.base, self.lib = base, _rk()
+        self.lib.rk_pairs.restype = None
+        self.lib.rk_pairs.argtypes = [ctypes.c_int, ctypes.c_int] + [ctypes.c_void_p] * 3 + [ctypes.c_int] + [ctypes.c_void_p] * 7
+        self.templates = [tuple(int(v) for v in t) for t in (PAIR_TEMPLATES if templates is None else templates)]
+        n = len(self.templates)
+        self.np = n
+        self.tpl = tuple((ctypes.c_int32 * n)(*[t[i] for t in self.templates]) for i in range(4))
+
+    def __call__(self, outs, out_type):
+        return PairTarget(self, outs, out_type)
+
+
+class PairTarget:
+    def __init__(self, cfg, outs, out_type):
+        self.cfg, self.b = cfg, cfg.base(outs, out_type)
+        tgt = [as_list(o) for o in outs]
+        self.n_ex, self.np = len(tgt), cfg.np
+        tv, to = _flat(tgt)
+        self.tr = (ctypes.c_int64 * (6 * self.n_ex))()
+        cfg.lib.rk_reduce(tv, to, self.n_ex, self.tr)
+        self.nrel, self.nfacts = self.b.nrel, 2 * self.np + self.b.nfacts
+        self.facts = None                                      # per state: pair blocks, then the base facts
+        self.FEAT, self.PF = ctypes.c_double * (2 * self.nrel + self.nfacts), ctypes.c_double * self.nfacts
+        self.RED = ctypes.c_int64 * (6 * self.n_ex)
+        self.reds, self.ev = {}, DS._lib().state_eval
+
+    @property
+    def executions(self):
+        return self.b.executions
+
+    def red(self, vals, sig=None):
+        sig = repr(vals) if sig is None else sig
+        r = self.reds.get(sig)
+        if r is None:
+            x, xoff = _flat([v if isinstance(v, list) else [v] for v in vals])
+            r = self.reds[sig] = self.RED()
+            self.cfg.lib.rk_reduce(x, xoff, self.n_ex, r)
+        return r
+
+    def _pairs(self, k, olds, new, pbest, best_out, last_out):
+        self.cfg.lib.rk_pairs(self.n_ex, k, olds, new, self.tr, self.np, *self.cfg.tpl, pbest, best_out, last_out)
+
+    def root(self, ins, sig):
+        best = self.b.root(ins, sig)
+        k, w = len(sig), 6 * self.n_ex
+        buf = (ctypes.c_int64 * (w * k))()
+        pf = self.PF()                                         # the root's pair-best lives at the start of this array
+        tmp = (ctypes.c_double * self.np)()
+        for j, _ in enumerate(sig):
+            r = self.red([x[j] for x in ins])
+            if j:
+                self._pairs(j, buf, r, pf, pf, tmp)
+            ctypes.memmove(ctypes.byref(buf, 8 * w * j), r, 8 * w)
+        return (best, buf, k, pf)
+
+    def child(self, st, vals, vtype, sig=None, model=None):
+        best, buf, k, pbest = st
+        sig = repr(vals) if sig is None else sig
+        r, w, b = self.red(vals, sig), 6 * self.n_ex, self.b
+        pf = self.PF()
+        self._pairs(k, buf, r, pbest, pf, ctypes.byref(pf, 8 * self.np))
+        ctypes.memmove(ctypes.byref(pf, 16 * self.np), b.cfacts, 8 * b.nfacts)
+        nb, x = b.REL(), self.FEAT()
+        z = self.ev(*(model.args if model is not None else DS.NOMODEL), best, b.relations(vals, vtype, sig), pf, self.nrel, self.nfacts, nb, x)
+        nbuf = (ctypes.c_int64 * (w * (k + 1)))()
+        ctypes.memmove(nbuf, buf, 8 * w * k)
+        ctypes.memmove(ctypes.byref(nbuf, 8 * w * k), r, 8 * w)
+        return (nb, nbuf, k + 1, pf), x, z
+
+    def state(self, variables, newest):
+        """The same features from all variables of a state at once (for the rows of a raw trace)."""
+        b = self.b
+        best = np.max([np.array(b.relations(v, t)) for v, t in variables], axis=0)
+        reds = [self.red(v) for v, _ in variables]
+        new = self.red(newest[0])
+        w = 6 * self.n_ex
+        pbest, plast, tmp_b, tmp_l = np.zeros(self.np), np.zeros(self.np), (ctypes.c_double * self.np)(), (ctypes.c_double * self.np)()
+        for i in range(1, len(reds)):
+            buf = (ctypes.c_int64 * (w * i))()
+            for j in range(i):
+                ctypes.memmove(ctypes.byref(buf, 8 * w * j), reds[j], 8 * w)
+            self._pairs(i, buf, reds[i], None, tmp_b, tmp_l)
+            pbest = np.maximum(pbest, np.array(tmp_l))
+        others = list(reds)
+        for i in range(len(others) - 1, -1, -1):               # the newest variable itself, once (its value may repeat an input)
+            if others[i] is new:
+                del others[i]
+                break
+        if others:
+            buf = (ctypes.c_int64 * (w * len(others)))()
+            for j, r in enumerate(others):
+                ctypes.memmove(ctypes.byref(buf, 8 * w * j), r, 8 * w)
+            self._pairs(len(others), buf, new, None, tmp_b, tmp_l)
+            plast = np.array(tmp_l)
+        return np.concatenate([best, np.array(b.relations(*newest)), pbest, plast, b.facts])

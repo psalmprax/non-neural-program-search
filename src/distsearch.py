@@ -376,7 +376,7 @@ def program_states(task, prog, rel=None):
     return out, mine, values
 
 
-def collect(tasks, PLs, budget, rng, n_neg=30, lenient=False, raw=False, rel=None, **kw):
+def collect(tasks, PLs, budget, rng, n_neg=30, lenient=False, raw=False, rel=None, engine=None, **kw):
     """Training rows for the state model from the search's own traces. For every task: the prefixes of the reference
     program and of the program the search found, and every visited state that only holds variables of one of
     those programs, are on-path (label 1); up to n_neg other visited states are off-path (label 0). With
@@ -384,13 +384,14 @@ def collect(tasks, PLs, budget, rng, n_neg=30, lenient=False, raw=False, rel=Non
     lines that remain. kw goes to search (engine settings; a state model, for traces under the guided search).
     Returns a dict of arrays: X, y, task (index), depth (lines of the state), src (0 reference prefix, 1 prefix
     of the found program, 2 visited on-path, 3 visited off-path), plus per task: solved, cands.
+    engine: another search function with the same trace interface (engine3.search).
     raw=True adds what is needed to compute other features for the same rows: "states", per row (signatures of
     the created variables, signature of the newest one), and "values", per task {signature: (vals, type)}."""
     X, y, g, dep, src, solved, cands, states, values = [], [], [], [], [], [], [], [], []
     for i, t in enumerate(tasks):
         refst, ref, vmap = program_states(t, t["prog"], rel)
         tr = []
-        r = search(t, PLs[i], budget=budget, trace=tr, rel=rel, **kw)
+        r = (engine or search)(t, PLs[i], budget=budget, trace=tr, rel=rel, **kw)
         solved.append(r["prog"] is not None); cands.append(r["n"])
         pos, ok = {}, [ref]
         for x, mine, new in refst:

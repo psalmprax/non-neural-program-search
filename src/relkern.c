@@ -107,3 +107,52 @@ void rk_vector(int n_ex, const int64_t *x, const int32_t *xoff, const int64_t *t
         out[j] = v;
     }
 }
+
+/* ---------------------------------------------------------------------------------------------- pairs (study 23)
+ * Relations between TWO variables and the target, from their reducers alone (no list is read, no function of the
+ * language is run): for a scalar operation op of the language and reducers (r1, r2, r3), the share of the examples
+ * in which op(r1(a), r2(b)) == r3(target), for the better of the two orders of (a, b).
+ * ops: 0 +, 1 -, 2 *, 3 min, 4 max. A template with r1 < 0 is the count over the six reducers r of
+ * "op(r(a), r(b)) == r(target) in every example", divided by 6, again for the better order.
+ * olds: the reducers of the n_old earlier variables (6 * n_ex numbers each); nw: the new variable's; tr: the target's.
+ * last_out: best over the pairs (old, new); best_out: max(pbest, last_out). */
+static int64_t opv(int op, int64_t a, int64_t b) {
+    switch (op) {
+    case 0: return a + b;
+    case 1: return a - b;
+    case 2: return a * b;
+    case 3: return a < b ? a : b;
+    default: return a > b ? a : b;
+    }
+}
+
+static double pair_one(int n_ex, const int64_t *a, const int64_t *b, const int64_t *tr, int op, int r1, int r2, int r3) {
+    if (r1 >= 0) {
+        int c = 0;
+        for (int e = 0; e < n_ex; e++) c += opv(op, a[6 * e + r1], b[6 * e + r2]) == tr[6 * e + r3];
+        return (double)c / n_ex;
+    }
+    int cnt = 0;
+    for (int r = 0; r < 6; r++) {
+        int all = 1;
+        for (int e = 0; e < n_ex; e++) if (opv(op, a[6 * e + r], b[6 * e + r]) != tr[6 * e + r]) { all = 0; break; }
+        cnt += all;
+    }
+    return cnt / 6.0;
+}
+
+void rk_pairs(int n_ex, int n_old, const int64_t *olds, const int64_t *nw, const int64_t *tr, int n_tpl, const int32_t *op,
+              const int32_t *r1, const int32_t *r2, const int32_t *r3, const double *pbest, double *best_out, double *last_out) {
+    for (int j = 0; j < n_tpl; j++) {
+        double m = 0.0;
+        for (int k = 0; k < n_old; k++) {
+            const int64_t *a = olds + (int64_t)k * 6 * n_ex;
+            double v = pair_one(n_ex, a, nw, tr, op[j], r1[j], r2[j], r3[j]);
+            double w = pair_one(n_ex, nw, a, tr, op[j], r1[j], r2[j], r3[j]);
+            if (w > v) v = w;
+            if (v > m) m = v;
+        }
+        last_out[j] = m;
+        best_out[j] = pbest && pbest[j] > m ? pbest[j] : m;
+    }
+}

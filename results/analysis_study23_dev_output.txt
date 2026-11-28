@@ -1,0 +1,86 @@
+Study 23, dev seeds [100]: 450 tasks (150 of 3 lines, 150 of 4 lines, 150 of 5 lines); budget 10,000 candidates; time limit 0.112 s
+
+arm       3 lines  4 lines  5 lines    4-5    all |  time: 4      5    4-5    all | fresh: 4-5 | runs: 4-5 | us/cand hidden/cand
+base         96.0     76.7     53.3   65.0   75.3 |     70.7   48.0   59.3   71.3 |       59.0 |      65.0 |    26.8        0.00
+fix          98.0     77.3     61.3   69.3   78.9 |     70.7   49.3   60.0   71.6 |       62.3 |      69.3 |    28.0        0.00
+pairs        99.3     84.7     66.0   75.3   83.3 |     75.3   57.3   66.3   76.9 |       68.0 |      75.3 |    39.5        0.00
+partner      99.3     82.0     65.3   73.7   82.2 |     70.7   50.0   60.3   72.7 |       66.7 |      63.7 |    40.0        1.49
+both         99.3     85.3     66.7   76.0   83.8 |     72.0   54.0   63.0   74.7 |       68.7 |      69.3 |    51.5        1.40
+ownpairs    100.0     85.3     67.3   76.3   84.2 |     73.3   54.0   63.7   75.6 |       68.0 |      76.3 |    41.2        0.00
+gen          99.3     82.0     64.7   73.3   82.0 |     72.0   49.3   60.7   73.3 |       66.0 |      73.3 |    34.1        0.00
+
+  base     study 20's arm E unchanged: its guide, its engine, the 42 hand-written relations
+  fix      the bundle of small fixes: guide trained on tasks balanced by length, no dead ends, one argument order for commutative functions, a cost for the root, dead lines dropped from solutions; hand-written relations
+  pairs    fix + 40 relations between two variables and the target (chosen by hand, no function run)
+  partner  fix + look-up of the partner a new list would need (one function run per rule, counted)
+  both     pairs + partner look-up
+  ownpairs fix + the 40 pair relations the system chose itself from a pool of 725 (instead of the 40 chosen by hand)
+  gen      fix with no hand-written relation: 240 generated relations of one variable and the system's own 40 pair relations
+
+Registered tests (300 tasks of 4 and 5 lines, of which 62 end in ZIPWITH with +, - or *; paired bootstrap over tasks within seed, 10,000 resamples)
+  P1 pairs - fix: 75.3% - 69.3% = +6.0 points (+2.0 to +10.0)  PASS   [pair relations, within 10,000 candidates; 300 tasks; gained 29, lost 11]
+  P2 pairs - fix: 66.3% - 60.0% = +6.3 points (+2.7 to +10.3)  PASS   [pair relations, within 0.112 s of CPU time; 300 tasks; gained 28, lost 9]
+  P3 pairs - fix: 64.5% - 41.9% = +22.6 points (+12.9 to +33.9)  PASS   [pair relations where they were aimed: reference program ends in ZIPWITH with +, - or *, within 10,000 candidates; 62 tasks; gained 14, lost 0]
+  P4 fix - base: 69.3% - 65.0% = +4.3 points (+1.7 to +7.0)  PASS   [the bundle of small fixes against study 20's system, within 10,000 candidates; 300 tasks; gained 15, lost 2]
+  P5 pairs - base: 66.3% - 59.3% = +7.0 points (+2.7 to +11.3)  PASS   [fixes and pair relations together against study 20's system, within 0.112 s of CPU time; 300 tasks; gained 32, lost 11]
+  P6 pairs - base: 68.0% - 59.0% = +9.0 points (+5.0 to +13.0)  PASS   [the same, solved within 10,000 candidates and right on 20 fresh inputs; 300 tasks; gained 34, lost 7]
+  P7 partner - fix: 60.3% - 60.0% = +0.3 points (-2.3 to +3.0)  INCONCLUSIVE   [partner look-up, within 0.112 s of CPU time; 300 tasks; gained 10, lost 9]
+  P8 ownpairs - pairs: 76.3% - 75.3% = +1.0 points (-2.3 to +4.3)  PASS   [the system's own choice of pair relations against the hand-chosen ones, within 10,000 candidates; pass above -3 points; 300 tasks; gained 15, lost 12]
+  P9 gen - pairs: 73.3% - 75.3% = -2.0 points (-5.7 to +1.7)  INCONCLUSIVE   [no hand-written relation at all against hand-written ones, within 10,000 candidates; pass above -3 points; 300 tasks; gained 12, lost 18]
+  P10 gen - base: 60.7% - 59.3% = +1.3 points (-3.3 to +6.0)  INCONCLUSIVE   [no hand-written relation, with fixes and pairs, against study 20's hand-written system, within 0.112 s of CPU time; 300 tasks; gained 26, lost 22]
+
+Descriptive (no pass mark), tasks of 4 and 5 lines unless said otherwise
+  fix - base in time: 60.0% - 59.3% = +0.7 (-2.0 to +3.3), 300 tasks
+  pairs - base, candidates: 75.3% - 65.0% = +10.3 (+6.3 to +14.3), 300 tasks
+  gen - base, candidates: 73.3% - 65.0% = +8.3 (+4.0 to +12.7), 300 tasks
+  gen - fix, candidates: 73.3% - 69.3% = +4.0 (-0.7 to +8.7), 300 tasks
+  gen - pairs in time: 60.7% - 66.3% = -5.7 (-10.0 to -1.7), 300 tasks
+  gen - base right on fresh inputs: 66.0% - 59.0% = +7.0 (+2.7 to +11.7), 300 tasks
+  ownpairs - pairs in time: 63.7% - 66.3% = -2.7 (-6.0 to +0.7), 300 tasks
+  gen - ownpairs, candidates (generated against hand-written relations of one variable): 73.3% - 76.3% = -3.0 (-6.7 to +0.3), 300 tasks
+  gen - ownpairs in time: 60.7% - 63.7% = -3.0 (-7.0 to +0.7), 300 tasks
+  ownpairs - fix, candidates: 76.3% - 69.3% = +7.0 (+3.3 to +11.0), 300 tasks
+  partner - fix, candidates: 73.7% - 69.3% = +4.3 (+2.3 to +6.7), 300 tasks
+  partner - fix, within 10,000 function runs: 63.7% - 69.3% = -5.7 (-9.7 to -2.0), 300 tasks
+  both - pairs, candidates: 76.0% - 75.3% = +0.7 (+0.0 to +1.7), 300 tasks
+  both - pairs in time: 63.0% - 66.3% = -3.3 (-5.3 to -1.3), 300 tasks
+  both - pairs, within 10,000 function runs: 69.3% - 75.3% = -6.0 (-9.0 to -3.3), 300 tasks
+  pairs - partner in time: 66.3% - 60.3% = +6.0 (+2.0 to +10.3), 300 tasks
+  pairs - fix in time, reference ends in ZIPWITH + - *: 58.1% - 40.3% = +17.7 (+8.1 to +27.4), 62 tasks
+  partner - fix, candidates, reference ends in ZIPWITH + - *: 58.1% - 41.9% = +16.1 (+8.1 to +25.8), 62 tasks
+  pairs - fix, 3 lines: 99.3% - 98.0% = +1.3 (-1.3 to +4.0), 150 tasks
+  pairs - fix, 4 lines: 84.7% - 77.3% = +7.3 (+2.0 to +12.7), 150 tasks
+  pairs - fix, 5 lines: 66.0% - 61.3% = +4.7 (-1.3 to +10.7), 150 tasks
+  pairs - fix in time, 4 lines: 75.3% - 70.7% = +4.7 (-0.7 to +10.0), 150 tasks
+  pairs - fix in time, 5 lines: 57.3% - 49.3% = +8.0 (+2.7 to +14.0), 150 tasks
+  pairs - base, all tasks: 83.3% - 75.3% = +8.0 (+5.1 to +10.9), 450 tasks
+  pairs - base in time, all tasks: 76.9% - 71.3% = +5.6 (+2.7 to +8.7), 450 tasks
+
+By the last line of the reference program, tasks of 4 and 5 lines: solved within 10,000 candidates | within the time limit
+  last line          tasks           base            fix          pairs        partner           both       ownpairs            gen
+  ZIPWITH + - *         62   40.3 |  33.9   41.9 |  40.3   64.5 |  58.1   58.1 |  48.4   67.7 |  54.8   56.5 |  45.2   64.5 |  50.0
+  ZIPWITH min max       41   70.7 |  63.4   80.5 |  70.7   82.9 |  75.6   80.5 |  61.0   82.9 |  70.7   82.9 |  73.2   78.0 |  63.4
+  other                197   71.6 |  66.5   75.6 |  64.0   77.2 |  67.0   77.2 |  64.0   77.2 |  64.0   81.2 |  67.5   75.1 |  63.5
+
+Solved against candidates (4-5 lines / all tasks)
+  base        100: 26.0 / 37.8     200: 30.3 / 46.0     500: 39.3 / 54.4   1,000: 46.3 / 60.7   2,000: 52.7 / 66.0   5,000: 60.7 / 72.2  10,000: 65.0 / 75.3
+  fix         100: 26.0 / 39.1     200: 31.7 / 47.8     500: 40.3 / 56.4   1,000: 49.0 / 62.7   2,000: 55.3 / 68.2   5,000: 63.7 / 74.2  10,000: 69.3 / 78.9
+  pairs       100: 27.0 / 39.8     200: 33.3 / 49.3     500: 42.7 / 59.3   1,000: 52.0 / 66.4   2,000: 62.3 / 74.0   5,000: 71.3 / 80.4  10,000: 75.3 / 83.3
+  partner     100: 26.3 / 40.4     200: 32.3 / 49.6     500: 42.0 / 58.9   1,000: 51.7 / 66.0   2,000: 59.0 / 71.6   5,000: 68.0 / 78.0  10,000: 73.7 / 82.2
+  both        100: 27.0 / 40.4     200: 33.3 / 49.8     500: 43.0 / 60.0   1,000: 53.0 / 67.3   2,000: 63.0 / 74.4   5,000: 71.7 / 80.7  10,000: 76.0 / 83.8
+  ownpairs    100: 25.3 / 38.4     200: 34.0 / 50.0     500: 45.7 / 61.1   1,000: 50.7 / 65.6   2,000: 60.7 / 72.7   5,000: 70.3 / 80.2  10,000: 76.3 / 84.2
+  gen         100: 25.7 / 37.3     200: 30.7 / 46.7     500: 41.3 / 58.2   1,000: 49.7 / 64.9   2,000: 55.3 / 69.6   5,000: 65.7 / 76.9  10,000: 73.3 / 82.0
+Solved against CPU time, 4-5 lines
+  base     0.01 s: 32.3  0.02 s: 41.7  0.05 s: 52.3  0.112 s: 59.3
+  fix      0.01 s: 33.7  0.02 s: 44.0  0.05 s: 54.0  0.112 s: 60.0
+  pairs    0.01 s: 30.0  0.02 s: 40.3  0.05 s: 53.3  0.112 s: 66.3
+  partner  0.01 s: 30.7  0.02 s: 41.3  0.05 s: 52.0  0.112 s: 60.3
+  both     0.01 s: 28.3  0.02 s: 38.0  0.05 s: 51.7  0.112 s: 63.0
+  ownpairs 0.01 s: 31.0  0.02 s: 42.0  0.05 s: 52.0  0.112 s: 63.7
+  gen      0.01 s: 33.0  0.02 s: 41.3  0.05 s: 52.0  0.112 s: 60.7
+
+Per seed, 4-5 lines, within 10,000 candidates: seed 100: base 65.0, fix 69.3, pairs 75.3, partner 73.7, both 76.0, ownpairs 76.3, gen 73.3
+Per seed, 4-5 lines, within the time limit: seed 100: base 59.3, fix 60.0, pairs 66.3, partner 60.3, both 63.0, ownpairs 63.7, gen 60.7
+Share of solutions right on 20 fresh inputs: base 92.3%, fix 91.8%, pairs 91.7%, partner 92.2%, both 91.8%, ownpairs 91.6%, gen 92.4%
+Solutions from which lines the answer does not need were dropped: fix 6, pairs 12, partner 10, both 16, ownpairs 9, gen 4
+Solutions re-executed: base 339, fix 355, pairs 375, partner 370, both 377, ownpairs 379, gen 369; total 2564

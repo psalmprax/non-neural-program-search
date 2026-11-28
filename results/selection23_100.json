@@ -1,0 +1,1894 @@
+{
+ "seed": 100,
+ "note": "development seed, traces of the fixed engine under the balanced guide (cache name: pseudo-seed 1100)",
+ "typed": {
+  "info": {
+   "pool": 775,
+   "rows": 41679,
+   "selected_for_lists": 219,
+   "selected_for_numbers": 21,
+   "gain_covered": 0.821555705575935,
+   "features_s": 31.17442274093628,
+   "top_lists": [
+    "MINIMUM(tgt) subsequence of x, share of examples",
+    "tgt subsequence of x, share of examples",
+    "tgt subset of x, share of examples",
+    "length of HEAD(tgt) over length of x",
+    "length of tgt over length of x",
+    "len(tgt) = len(x), share of examples",
+    "length of SUM(tgt) over length of x",
+    "tgt equal of x, share of examples"
+   ],
+   "top_numbers": [
+    "len(HEAD(tgt)) = len(x), share of examples",
+    "sum(COUNT(even)(tgt)) < sum(x), share of examples",
+    "sum(COUNT(>0)(tgt)) = sum(x), share of examples",
+    "length of FILTER(>0)(tgt) over length of x",
+    "max(FILTER(<0)(tgt)) < max(x), share of examples",
+    "sum(MAP(*-1)(tgt)) < sum(x), share of examples",
+    "sum(COUNT(<0)(tgt)) = sum(x), share of examples",
+    "len(tgt) = len(x), share of examples"
+   ]
+  },
+  "lists": [
+   [
+    "LREL",
+    3,
+    -1,
+    2
+   ],
+   [
+    "LREL",
+    3,
+    -1,
+    -1
+   ],
+   [
+    "LREL",
+    5,
+    -1,
+    -1
+   ],
+   [
+    "LENR",
+    0,
+    -1,
+    0
+   ],
+   [
+    "LENR",
+    0,
+    -1,
+    -1
+   ],
+   [
+    "EQ",
+    0,
+    -1,
+    -1
+   ],
+   [
+    "LENR",
+    0,
+    -1,
+    6
+   ],
+   [
+    "LREL",
+    0,
+    -1,
+    -1
+   ],
+   [
+    "LREL",
+    3,
+    -1,
+    3
+   ],
+   [
+    "LENR",
+    0,
+    -1,
+    19
+   ],
+   [
+    "CONST",
+    5,
+    -1,
+    7
+   ],
+   [
+    "LREL",
+    4,
+    -1,
+    3
+   ],
+   [
+    "LENR",
+    0,
+    -1,
+    20
+   ],
+   [
+    "LT",
+    4,
+    -1,
+    8
+   ],
+   [
+    "LENR",
+    0,
+    -1,
+    1
+   ],
+   [
+    "EQ",
+    3,
+    -1,
+    10
+   ],
+   [
+    "CONST",
+    1,
+    -1,
+    7
+   ],
+   [
+    "EQ",
+    1,
+    -1,
+    29
+   ],
+   [
+    "LENR",
+    0,
+    -1,
+    17
+   ],
+   [
+    "LREL",
+    3,
+    -1,
+    22
+   ],
+   [
+    "LREL",
+    4,
+    -1,
+    2
+   ],
+   [
+    "CONST",
+    4,
+    -1,
+    7
+   ],
+   [
+    "EQ",
+    5,
+    -1,
+    -1
+   ],
+   [
+    "LT",
+    3,
+    -1,
+    7
+   ],
+   [
+    "LT",
+    2,
+    -1,
+    26
+   ],
+   [
+    "LREL",
+    0,
+    -1,
+    16
+   ],
+   [
+    "LREL",
+    5,
+    -1,
+    29
+   ],
+   [
+    "LENR",
+    0,
+    -1,
+    18
+   ],
+   [
+    "LT",
+    2,
+    -1,
+    21
+   ],
+   [
+    "EQ",
+    4,
+    -1,
+    -1
+   ],
+   [
+    "EQ",
+    5,
+    -1,
+    13
+   ],
+   [
+    "LREL",
+    3,
+    -1,
+    21
+   ],
+   [
+    "EQ",
+    5,
+    -1,
+    9
+   ],
+   [
+    "LT",
+    2,
+    -1,
+    20
+   ],
+   [
+    "LREL",
+    3,
+    -1,
+    0
+   ],
+   [
+    "EQ",
+    3,
+    -1,
+    -1
+   ],
+   [
+    "EQ",
+    2,
+    -1,
+    9
+   ],
+   [
+    "EQ",
+    0,
+    -1,
+    4
+   ],
+   [
+    "EQ",
+    3,
+    -1,
+    23
+   ],
+   [
+    "LREL",
+    3,
+    -1,
+    23
+   ],
+   [
+    "EQ",
+    2,
+    -1,
+    10
+   ],
+   [
+    "LT",
+    1,
+    -1,
+    11
+   ],
+   [
+    "LENR",
+    0,
+    -1,
+    4
+   ],
+   [
+    "EQ",
+    4,
+    -1,
+    10
+   ],
+   [
+    "EQ",
+    1,
+    -1,
+    1
+   ],
+   [
+    "EQ",
+    3,
+    -1,
+    15
+   ],
+   [
+    "LT",
+    5,
+    -1,
+    11
+   ],
+   [
+    "LENR",
+    0,
+    -1,
+    21
+   ],
+   [
+    "LT",
+    4,
+    -1,
+    11
+   ],
+   [
+    "EQ",
+    4,
+    -1,
+    16
+   ],
+   [
+    "LT",
+    5,
+    -1,
+    26
+   ],
+   [
+    "LT",
+    3,
+    -1,
+    12
+   ],
+   [
+    "LT",
+    3,
+    -1,
+    11
+   ],
+   [
+    "LT",
+    4,
+    -1,
+    21
+   ],
+   [
+    "LREL",
+    1,
+    -1,
+    23
+   ],
+   [
+    "LREL",
+    1,
+    -1,
+    16
+   ],
+   [
+    "CONST",
+    1,
+    -1,
+    8
+   ],
+   [
+    "LREL",
+    3,
+    -1,
+    24
+   ],
+   [
+    "LT",
+    5,
+    -1,
+    20
+   ],
+   [
+    "EQ",
+    5,
+    -1,
+    8
+   ],
+   [
+    "LT",
+    2,
+    -1,
+    14
+   ],
+   [
+    "LT",
+    5,
+    -1,
+    27
+   ],
+   [
+    "LT",
+    2,
+    -1,
+    16
+   ],
+   [
+    "LT",
+    2,
+    -1,
+    9
+   ],
+   [
+    "LT",
+    1,
+    -1,
+    2
+   ],
+   [
+    "LT",
+    5,
+    -1,
+    23
+   ],
+   [
+    "LREL",
+    2,
+    -1,
+    16
+   ],
+   [
+    "LREL",
+    5,
+    -1,
+    9
+   ],
+   [
+    "EQ",
+    5,
+    -1,
+    10
+   ],
+   [
+    "LT",
+    4,
+    -1,
+    23
+   ],
+   [
+    "EQ",
+    4,
+    -1,
+    18
+   ],
+   [
+    "LT",
+    5,
+    -1,
+    17
+   ],
+   [
+    "EQ",
+    1,
+    -1,
+    2
+   ],
+   [
+    "EQ",
+    3,
+    -1,
+    21
+   ],
+   [
+    "LT",
+    1,
+    -1,
+    29
+   ],
+   [
+    "LT",
+    5,
+    -1,
+    22
+   ],
+   [
+    "LT",
+    1,
+    -1,
+    26
+   ],
+   [
+    "LREL",
+    5,
+    -1,
+    11
+   ],
+   [
+    "LREL",
+    5,
+    -1,
+    10
+   ],
+   [
+    "LT",
+    5,
+    -1,
+    16
+   ],
+   [
+    "LT",
+    5,
+    -1,
+    24
+   ],
+   [
+    "LT",
+    2,
+    -1,
+    3
+   ],
+   [
+    "LREL",
+    3,
+    -1,
+    1
+   ],
+   [
+    "EQ",
+    4,
+    -1,
+    17
+   ],
+   [
+    "EQ",
+    3,
+    -1,
+    9
+   ],
+   [
+    "LT",
+    1,
+    -1,
+    1
+   ],
+   [
+    "EQ",
+    4,
+    -1,
+    11
+   ],
+   [
+    "LT",
+    3,
+    -1,
+    19
+   ],
+   [
+    "LREL",
+    3,
+    -1,
+    16
+   ],
+   [
+    "LT",
+    4,
+    -1,
+    19
+   ],
+   [
+    "LREL",
+    3,
+    -1,
+    11
+   ],
+   [
+    "LT",
+    5,
+    -1,
+    18
+   ],
+   [
+    "LREL",
+    2,
+    -1,
+    0
+   ],
+   [
+    "LT",
+    4,
+    -1,
+    9
+   ],
+   [
+    "LT",
+    2,
+    -1,
+    11
+   ],
+   [
+    "LT",
+    5,
+    -1,
+    14
+   ],
+   [
+    "EQ",
+    5,
+    -1,
+    16
+   ],
+   [
+    "EQ",
+    4,
+    -1,
+    7
+   ],
+   [
+    "EQ",
+    0,
+    -1,
+    5
+   ],
+   [
+    "LREL",
+    3,
+    -1,
+    20
+   ],
+   [
+    "LT",
+    2,
+    -1,
+    24
+   ],
+   [
+    "LT",
+    3,
+    -1,
+    9
+   ],
+   [
+    "LREL",
+    5,
+    -1,
+    20
+   ],
+   [
+    "LT",
+    5,
+    -1,
+    21
+   ],
+   [
+    "LT",
+    5,
+    -1,
+    8
+   ],
+   [
+    "EQ",
+    4,
+    -1,
+    0
+   ],
+   [
+    "LT",
+    4,
+    -1,
+    14
+   ],
+   [
+    "LT",
+    3,
+    -1,
+    24
+   ],
+   [
+    "LT",
+    5,
+    -1,
+    12
+   ],
+   [
+    "LT",
+    2,
+    -1,
+    22
+   ],
+   [
+    "LREL",
+    5,
+    -1,
+    2
+   ],
+   [
+    "LREL",
+    4,
+    -1,
+    8
+   ],
+   [
+    "LT",
+    4,
+    -1,
+    15
+   ],
+   [
+    "LT",
+    2,
+    -1,
+    25
+   ],
+   [
+    "LREL",
+    4,
+    -1,
+    21
+   ],
+   [
+    "EQ",
+    3,
+    -1,
+    13
+   ],
+   [
+    "LT",
+    1,
+    -1,
+    22
+   ],
+   [
+    "EQ",
+    4,
+    -1,
+    14
+   ],
+   [
+    "LT",
+    2,
+    -1,
+    10
+   ],
+   [
+    "EQ",
+    5,
+    -1,
+    24
+   ],
+   [
+    "EQ",
+    5,
+    -1,
+    14
+   ],
+   [
+    "EQ",
+    1,
+    -1,
+    -1
+   ],
+   [
+    "EQ",
+    5,
+    -1,
+    0
+   ],
+   [
+    "LT",
+    2,
+    -1,
+    1
+   ],
+   [
+    "LREL",
+    4,
+    -1,
+    12
+   ],
+   [
+    "LREL",
+    3,
+    -1,
+    17
+   ],
+   [
+    "LT",
+    2,
+    -1,
+    18
+   ],
+   [
+    "LREL",
+    4,
+    -1,
+    18
+   ],
+   [
+    "LREL",
+    3,
+    -1,
+    19
+   ],
+   [
+    "LT",
+    4,
+    -1,
+    17
+   ],
+   [
+    "EQ",
+    4,
+    -1,
+    21
+   ],
+   [
+    "LT",
+    0,
+    -1,
+    -1
+   ],
+   [
+    "LREL",
+    1,
+    -1,
+    1
+   ],
+   [
+    "EQ",
+    4,
+    -1,
+    19
+   ],
+   [
+    "EQ",
+    1,
+    -1,
+    3
+   ],
+   [
+    "LT",
+    4,
+    -1,
+    7
+   ],
+   [
+    "LT",
+    5,
+    -1,
+    19
+   ],
+   [
+    "LT",
+    3,
+    -1,
+    21
+   ],
+   [
+    "LREL",
+    0,
+    -1,
+    10
+   ],
+   [
+    "LREL",
+    0,
+    -1,
+    14
+   ],
+   [
+    "LT",
+    2,
+    -1,
+    19
+   ],
+   [
+    "LREL",
+    4,
+    -1,
+    17
+   ],
+   [
+    "LT",
+    1,
+    -1,
+    16
+   ],
+   [
+    "LT",
+    1,
+    -1,
+    3
+   ],
+   [
+    "EQ",
+    1,
+    -1,
+    11
+   ],
+   [
+    "LT",
+    1,
+    -1,
+    27
+   ],
+   [
+    "EQ",
+    1,
+    -1,
+    20
+   ],
+   [
+    "EQ",
+    2,
+    -1,
+    7
+   ],
+   [
+    "LREL",
+    2,
+    -1,
+    17
+   ],
+   [
+    "LT",
+    2,
+    -1,
+    23
+   ],
+   [
+    "LREL",
+    2,
+    -1,
+    -1
+   ],
+   [
+    "LT",
+    2,
+    -1,
+    -1
+   ],
+   [
+    "LT",
+    3,
+    -1,
+    10
+   ],
+   [
+    "LREL",
+    4,
+    -1,
+    10
+   ],
+   [
+    "EQ",
+    1,
+    -1,
+    7
+   ],
+   [
+    "LREL",
+    5,
+    -1,
+    19
+   ],
+   [
+    "LREL",
+    4,
+    -1,
+    -1
+   ],
+   [
+    "LREL",
+    1,
+    -1,
+    20
+   ],
+   [
+    "LT",
+    5,
+    -1,
+    -1
+   ],
+   [
+    "EQ",
+    2,
+    -1,
+    -1
+   ],
+   [
+    "LT",
+    3,
+    -1,
+    27
+   ],
+   [
+    "LT",
+    1,
+    -1,
+    21
+   ],
+   [
+    "EQ",
+    3,
+    -1,
+    11
+   ],
+   [
+    "LT",
+    2,
+    -1,
+    0
+   ],
+   [
+    "CONST",
+    1,
+    -1,
+    1
+   ],
+   [
+    "LT",
+    4,
+    -1,
+    20
+   ],
+   [
+    "LT",
+    5,
+    -1,
+    9
+   ],
+   [
+    "LT",
+    1,
+    -1,
+    23
+   ],
+   [
+    "LREL",
+    1,
+    -1,
+    21
+   ],
+   [
+    "EQ",
+    1,
+    -1,
+    0
+   ],
+   [
+    "LT",
+    4,
+    -1,
+    24
+   ],
+   [
+    "LT",
+    3,
+    -1,
+    8
+   ],
+   [
+    "LT",
+    4,
+    -1,
+    12
+   ],
+   [
+    "LREL",
+    1,
+    -1,
+    -1
+   ],
+   [
+    "LREL",
+    5,
+    -1,
+    17
+   ],
+   [
+    "EQ",
+    1,
+    -1,
+    26
+   ],
+   [
+    "LT",
+    5,
+    -1,
+    13
+   ],
+   [
+    "LREL",
+    4,
+    -1,
+    22
+   ],
+   [
+    "LT",
+    3,
+    -1,
+    0
+   ],
+   [
+    "LT",
+    1,
+    -1,
+    9
+   ],
+   [
+    "EQ",
+    4,
+    -1,
+    1
+   ],
+   [
+    "LREL",
+    0,
+    -1,
+    11
+   ],
+   [
+    "CONST",
+    5,
+    -1,
+    14
+   ],
+   [
+    "LT",
+    3,
+    -1,
+    20
+   ],
+   [
+    "LT",
+    4,
+    -1,
+    16
+   ],
+   [
+    "LT",
+    5,
+    -1,
+    0
+   ],
+   [
+    "LT",
+    5,
+    -1,
+    2
+   ],
+   [
+    "EQ",
+    3,
+    -1,
+    8
+   ],
+   [
+    "EQ",
+    3,
+    -1,
+    20
+   ],
+   [
+    "EQ",
+    5,
+    -1,
+    12
+   ],
+   [
+    "LREL",
+    2,
+    -1,
+    7
+   ],
+   [
+    "LREL",
+    4,
+    -1,
+    11
+   ],
+   [
+    "LT",
+    3,
+    -1,
+    16
+   ],
+   [
+    "LT",
+    1,
+    -1,
+    20
+   ],
+   [
+    "EQ",
+    4,
+    -1,
+    24
+   ],
+   [
+    "LREL",
+    3,
+    -1,
+    6
+   ],
+   [
+    "LT",
+    3,
+    -1,
+    14
+   ],
+   [
+    "EQ",
+    5,
+    -1,
+    21
+   ],
+   [
+    "LT",
+    2,
+    -1,
+    27
+   ],
+   [
+    "LT",
+    3,
+    -1,
+    -1
+   ],
+   [
+    "LT",
+    4,
+    -1,
+    22
+   ],
+   [
+    "EQ",
+    2,
+    -1,
+    11
+   ],
+   [
+    "LT",
+    0,
+    -1,
+    4
+   ],
+   [
+    "CONST",
+    0,
+    -1,
+    -1
+   ],
+   [
+    "LT",
+    1,
+    -1,
+    0
+   ],
+   [
+    "LT",
+    5,
+    -1,
+    3
+   ],
+   [
+    "LT",
+    2,
+    -1,
+    8
+   ],
+   [
+    "EQ",
+    2,
+    -1,
+    19
+   ],
+   [
+    "LT",
+    5,
+    -1,
+    10
+   ],
+   [
+    "LT",
+    5,
+    -1,
+    7
+   ],
+   [
+    "EQ",
+    3,
+    -1,
+    25
+   ],
+   [
+    "LT",
+    1,
+    -1,
+    10
+   ],
+   [
+    "EQ",
+    3,
+    -1,
+    16
+   ],
+   [
+    "LT",
+    3,
+    -1,
+    26
+   ],
+   [
+    "LREL",
+    3,
+    -1,
+    10
+   ],
+   [
+    "EQ",
+    3,
+    -1,
+    3
+   ],
+   [
+    "EQ",
+    5,
+    -1,
+    26
+   ],
+   [
+    "CONST",
+    4,
+    -1,
+    16
+   ],
+   [
+    "CONST",
+    4,
+    -1,
+    -1
+   ]
+  ],
+  "numbers": [
+   [
+    "EQ",
+    0,
+    -1,
+    0
+   ],
+   [
+    "LT",
+    1,
+    -1,
+    23
+   ],
+   [
+    "EQ",
+    1,
+    -1,
+    21
+   ],
+   [
+    "LENR",
+    0,
+    -1,
+    17
+   ],
+   [
+    "LT",
+    3,
+    -1,
+    18
+   ],
+   [
+    "LT",
+    1,
+    -1,
+    11
+   ],
+   [
+    "EQ",
+    1,
+    -1,
+    22
+   ],
+   [
+    "EQ",
+    0,
+    -1,
+    -1
+   ],
+   [
+    "LT",
+    1,
+    -1,
+    24
+   ],
+   [
+    "LENR",
+    0,
+    -1,
+    -1
+   ],
+   [
+    "LT",
+    2,
+    -1,
+    11
+   ],
+   [
+    "LREL",
+    5,
+    -1,
+    19
+   ],
+   [
+    "EQ",
+    1,
+    -1,
+    23
+   ],
+   [
+    "LT",
+    0,
+    -1,
+    20
+   ],
+   [
+    "LT",
+    1,
+    -1,
+    21
+   ],
+   [
+    "LENR",
+    0,
+    -1,
+    19
+   ],
+   [
+    "EQ",
+    2,
+    -1,
+    14
+   ],
+   [
+    "LREL",
+    5,
+    -1,
+    18
+   ],
+   [
+    "LENR",
+    0,
+    -1,
+    20
+   ],
+   [
+    "LT",
+    1,
+    -1,
+    26
+   ],
+   [
+    "EQ",
+    0,
+    -1,
+    20
+   ]
+  ]
+ },
+ "pairs": {
+  "info": {
+   "pool": 725,
+   "rows": 41679,
+   "selected": 40,
+   "gain_of_pairs_in_all": 0.4118314018309277,
+   "gain_covered": 0.3932079310727456,
+   "also_in_the_hand_chosen_40": 15,
+   "features_s": 21.01777219772339,
+   "top": [
+    "max(length(a), length(b)) = length(target), share of examples",
+    "first(a) * first(b) = first(target), share of examples",
+    "last(a) - last(b) = last(target), share of examples",
+    "max(length(a), maximum(b)) = length(target), share of examples",
+    "length(a) - sum(b) = length(target), share of examples",
+    "first(a) - first(b) = first(target), share of examples",
+    "last(a) - first(b) = minimum(target), share of examples",
+    "sum(a) - last(b) = length(target), share of examples",
+    "maximum(a) - last(b) = length(target), share of examples",
+    "minimum(a) + maximum(b) = length(target), share of examples"
+   ]
+  },
+  "templates": [
+   [
+    4,
+    0,
+    0,
+    0
+   ],
+   [
+    2,
+    4,
+    4,
+    4
+   ],
+   [
+    1,
+    5,
+    5,
+    5
+   ],
+   [
+    4,
+    0,
+    3,
+    0
+   ],
+   [
+    1,
+    0,
+    1,
+    0
+   ],
+   [
+    1,
+    4,
+    4,
+    4
+   ],
+   [
+    1,
+    5,
+    4,
+    2
+   ],
+   [
+    1,
+    1,
+    5,
+    0
+   ],
+   [
+    1,
+    3,
+    5,
+    0
+   ],
+   [
+    0,
+    2,
+    3,
+    0
+   ],
+   [
+    0,
+    -1,
+    -1,
+    -1
+   ],
+   [
+    3,
+    0,
+    4,
+    0
+   ],
+   [
+    1,
+    1,
+    1,
+    0
+   ],
+   [
+    3,
+    -1,
+    -1,
+    -1
+   ],
+   [
+    1,
+    1,
+    1,
+    1
+   ],
+   [
+    4,
+    0,
+    4,
+    0
+   ],
+   [
+    4,
+    1,
+    2,
+    0
+   ],
+   [
+    4,
+    -1,
+    -1,
+    -1
+   ],
+   [
+    2,
+    5,
+    5,
+    5
+   ],
+   [
+    1,
+    2,
+    1,
+    3
+   ],
+   [
+    1,
+    4,
+    5,
+    0
+   ],
+   [
+    1,
+    0,
+    5,
+    0
+   ],
+   [
+    1,
+    4,
+    1,
+    0
+   ],
+   [
+    1,
+    -1,
+    -1,
+    -1
+   ],
+   [
+    0,
+    3,
+    5,
+    0
+   ],
+   [
+    3,
+    0,
+    3,
+    0
+   ],
+   [
+    1,
+    2,
+    2,
+    0
+   ],
+   [
+    1,
+    3,
+    2,
+    0
+   ],
+   [
+    1,
+    5,
+    5,
+    0
+   ],
+   [
+    1,
+    1,
+    4,
+    0
+   ],
+   [
+    0,
+    4,
+    4,
+    4
+   ],
+   [
+    1,
+    5,
+    4,
+    4
+   ],
+   [
+    1,
+    0,
+    0,
+    0
+   ],
+   [
+    4,
+    0,
+    1,
+    0
+   ],
+   [
+    1,
+    0,
+    4,
+    0
+   ],
+   [
+    0,
+    0,
+    5,
+    0
+   ],
+   [
+    1,
+    5,
+    4,
+    0
+   ],
+   [
+    4,
+    2,
+    2,
+    0
+   ],
+   [
+    3,
+    0,
+    2,
+    0
+   ],
+   [
+    3,
+    4,
+    4,
+    4
+   ]
+  ],
+  "described": [
+   "max(length(a), length(b)) = length(target), share of examples",
+   "first(a) * first(b) = first(target), share of examples",
+   "last(a) - last(b) = last(target), share of examples",
+   "max(length(a), maximum(b)) = length(target), share of examples",
+   "length(a) - sum(b) = length(target), share of examples",
+   "first(a) - first(b) = first(target), share of examples",
+   "last(a) - first(b) = minimum(target), share of examples",
+   "sum(a) - last(b) = length(target), share of examples",
+   "maximum(a) - last(b) = length(target), share of examples",
+   "minimum(a) + maximum(b) = length(target), share of examples",
+   "share of the six reducers r with r(a) + r(b) = r(target) in every example",
+   "min(length(a), first(b)) = length(target), share of examples",
+   "sum(a) - sum(b) = length(target), share of examples",
+   "share of the six reducers r with r(a) min r(b) = r(target) in every example",
+   "sum(a) - sum(b) = sum(target), share of examples",
+   "max(length(a), first(b)) = length(target), share of examples",
+   "max(sum(a), minimum(b)) = length(target), share of examples",
+   "share of the six reducers r with r(a) max r(b) = r(target) in every example",
+   "last(a) * last(b) = last(target), share of examples",
+   "minimum(a) - sum(b) = maximum(target), share of examples",
+   "first(a) - last(b) = length(target), share of examples",
+   "length(a) - last(b) = length(target), share of examples",
+   "first(a) - sum(b) = length(target), share of examples",
+   "share of the six reducers r with r(a) - r(b) = r(target) in every example",
+   "maximum(a) + last(b) = length(target), share of examples",
+   "min(length(a), maximum(b)) = length(target), share of examples",
+   "minimum(a) - minimum(b) = length(target), share of examples",
+   "maximum(a) - minimum(b) = length(target), share of examples",
+   "last(a) - last(b) = length(target), share of examples",
+   "sum(a) - first(b) = length(target), share of examples",
+   "first(a) + first(b) = first(target), share of examples",
+   "last(a) - first(b) = first(target), share of examples",
+   "length(a) - length(b) = length(target), share of examples",
+   "max(length(a), sum(b)) = length(target), share of examples",
+   "length(a) - first(b) = length(target), share of examples",
+   "length(a) + last(b) = length(target), share of examples",
+   "last(a) - first(b) = length(target), share of examples",
+   "max(minimum(a), minimum(b)) = length(target), share of examples",
+   "min(length(a), minimum(b)) = length(target), share of examples",
+   "min(first(a), first(b)) = first(target), share of examples"
+  ]
+ },
+ "hand_chosen_pairs": [
+  "length(a) + length(b) = length(target), share of examples",
+  "sum(a) + sum(b) = sum(target), share of examples",
+  "minimum(a) + minimum(b) = minimum(target), share of examples",
+  "maximum(a) + maximum(b) = maximum(target), share of examples",
+  "first(a) + first(b) = first(target), share of examples",
+  "last(a) + last(b) = last(target), share of examples",
+  "length(a) - length(b) = length(target), share of examples",
+  "sum(a) - sum(b) = sum(target), share of examples",
+  "minimum(a) - minimum(b) = minimum(target), share of examples",
+  "maximum(a) - maximum(b) = maximum(target), share of examples",
+  "first(a) - first(b) = first(target), share of examples",
+  "last(a) - last(b) = last(target), share of examples",
+  "length(a) * length(b) = length(target), share of examples",
+  "sum(a) * sum(b) = sum(target), share of examples",
+  "minimum(a) * minimum(b) = minimum(target), share of examples",
+  "maximum(a) * maximum(b) = maximum(target), share of examples",
+  "first(a) * first(b) = first(target), share of examples",
+  "last(a) * last(b) = last(target), share of examples",
+  "min(length(a), length(b)) = length(target), share of examples",
+  "min(sum(a), sum(b)) = sum(target), share of examples",
+  "min(minimum(a), minimum(b)) = minimum(target), share of examples",
+  "min(maximum(a), maximum(b)) = maximum(target), share of examples",
+  "min(first(a), first(b)) = first(target), share of examples",
+  "min(last(a), last(b)) = last(target), share of examples",
+  "max(length(a), length(b)) = length(target), share of examples",
+  "max(sum(a), sum(b)) = sum(target), share of examples",
+  "max(minimum(a), minimum(b)) = minimum(target), share of examples",
+  "max(maximum(a), maximum(b)) = maximum(target), share of examples",
+  "max(first(a), first(b)) = first(target), share of examples",
+  "max(last(a), last(b)) = last(target), share of examples",
+  "first(a) + length(b) = length(target), share of examples",
+  "first(a) - length(b) = length(target), share of examples",
+  "first(a) * length(b) = length(target), share of examples",
+  "min(first(a), length(b)) = length(target), share of examples",
+  "max(first(a), length(b)) = length(target), share of examples",
+  "share of the six reducers r with r(a) + r(b) = r(target) in every example",
+  "share of the six reducers r with r(a) - r(b) = r(target) in every example",
+  "share of the six reducers r with r(a) * r(b) = r(target) in every example",
+  "share of the six reducers r with r(a) min r(b) = r(target) in every example",
+  "share of the six reducers r with r(a) max r(b) = r(target) in every example"
+ ],
+ "partner_rules": [
+  {
+   "line": "ZIPWITH(+)",
+   "missing_argument": "ZIPWITH(-)(target, new)",
+   "completing_line": "ZIPWITH(+)(new, missing)"
+  },
+  {
+   "line": "ZIPWITH(-)",
+   "missing_argument": "ZIPWITH(+)(target, new)",
+   "completing_line": "ZIPWITH(-)(missing, new)"
+  },
+  {
+   "line": "ZIPWITH(-)",
+   "missing_argument": "ZIPWITH(-)(new, target)",
+   "completing_line": "ZIPWITH(-)(new, missing)"
+  }
+ ],
+ "models": {
+  "hand": {
+   "trees": 382,
+   "auc_held_out": 0.874859013199575,
+   "rows": 205305,
+   "positives": 9532,
+   "features": 89,
+   "features_s": 9.097753047943115
+  },
+  "hand+pairs": {
+   "trees": 554,
+   "auc_held_out": 0.9126444284074291,
+   "rows": 205305,
+   "positives": 9532,
+   "features": 169,
+   "features_s": 16.80796194076538
+  },
+  "typed": {
+   "trees": 524,
+   "auc_held_out": 0.8786000161957976,
+   "rows": 205305,
+   "positives": 9532,
+   "features": 512,
+   "features_s": 56.497538805007935
+  },
+  "typed+pairs": {
+   "trees": 578,
+   "auc_held_out": 0.9038930410468203,
+   "rows": 205305,
+   "positives": 9532,
+   "features": 592,
+   "features_s": 73.16118907928467
+  },
+  "typed+genpairs": {
+   "trees": 495,
+   "auc_held_out": 0.9053267978526276,
+   "rows": 205305,
+   "positives": 9532,
+   "features": 592,
+   "features_s": 67.33874487876892
+  },
+  "hand+genpairs": {
+   "trees": 597,
+   "auc_held_out": 0.9194801982556172,
+   "rows": 205305,
+   "positives": 9532,
+   "features": 169,
+   "features_s": 38.925832986831665
+  }
+ }
+}

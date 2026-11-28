@@ -1,0 +1,2 @@
+[07:57:10] model 1100 typed: {'trees': 524, 'auc_held_out': 0.8786000161957976, 'rows': 205305, 'positives': 9532, 'features': 512, 'features_s': 56.497538805007935}
+[07:57:50] dev 1100 typed            L3 0.980 L4 0.747 L5 0.540 L45 0.643 all 0.756 at1000 0.589 us_per_cand 26.3 L45_time 0.580 all_time 0.711 dead 1.0

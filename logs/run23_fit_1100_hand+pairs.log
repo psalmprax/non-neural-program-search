@@ -1,0 +1,1 @@
+[07:46:03] model 1100 hand+pairs: {'trees': 554, 'auc_held_out': 0.9126444284074291, 'rows': 205305, 'positives': 9532, 'features': 169, 'features_s': 16.80796194076538}

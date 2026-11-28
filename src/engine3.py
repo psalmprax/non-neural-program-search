@@ -27,17 +27,63 @@ import distsearch as DS
 COMMUTATIVE = {i for i, n in enumerate(DC.NAMES) if n in ("ZIPWITH(+)", "ZIPWITH(*)", "ZIPWITH(min)", "ZIPWITH(max)")}
 
 
-def search(task, PL, budget=10000, time_limit=None, model=None, eps=0.02, live=True, root_pen=0.0, commute=True, rel=None):
+def partner_rules(trials=30, seed=0):
+    """Found by trying, not written by hand: pairs (f, g) of two-list functions of the language such that g undoes
+    f, i.e. for y = f(a, b) one argument can be computed from y and the other one. Returned as
+    (f, g, y_first, known, order): with `known` in {0: the first argument, 1: the second} at hand, the missing
+    argument is g(y, known) if y_first else g(known, y), and the line that then gives y is f(known, missing) if
+    order == 0 else f(missing, known). Checked on random lists of equal length."""
+    import random
+    rng = random.Random(seed)
+    two = [i for i, (_, a, r, _) in enumerate(DC.FUNCS) if a == (DC.L_, DC.L_) and r == DC.L_]
+    data = []
+    for _ in range(trials):
+        n = rng.randint(3, 8)
+        data.append(([rng.randint(-9, 9) for _ in range(n)], [rng.randint(-9, 9) for _ in range(n)]))
+    rules = []
+    for f in two:
+        ys = [DC.apply(f, [a, b]) for a, b in data]
+        if any(y is None for y in ys):
+            continue
+        for g in two:
+            for y_first in (True, False):
+                for known in (0, 1):
+                    ok = True
+                    for (a, b), y in zip(data, ys):
+                        k, missing = (a, b) if known == 0 else (b, a)
+                        if DC.apply(g, [y, k] if y_first else [k, y]) != missing:
+                            ok = False
+                            break
+                    if ok:
+                        rules.append((f, g, y_first, known, 0 if known == 0 else 1))
+    # two rules that compute the same missing argument from (target, new variable) and complete it to the same
+    # line result are one rule at search time; keep the first
+    kept, seen = [], set()
+    for f, g, y_first, known, order in rules:
+        sig = []
+        for a, b in data:
+            v = a                                              # the new variable plays `known`
+            y = DC.apply(f, [v, b] if known == 0 else [b, v])
+            miss = DC.apply(g, [y, v] if y_first else [v, y])
+            sig.append((repr(y), repr(miss)))
+        key = (f, repr(sig))
+        if key not in seen:
+            seen.add(key)
+            kept.append((f, g, y_first, known, order))
+    return kept
+
+
+def search(task, PL, budget=10000, time_limit=None, model=None, eps=0.02, live=True, root_pen=0.0, commute=True, rel=None, trace=None, partner=None):
     was = gc.isenabled()
     gc.disable()
     try:
-        return _search(task, PL, budget, time_limit, model, eps, live, root_pen, commute, model.rel if model is not None else rel)
+        return _search(task, PL, budget, time_limit, model, eps, live, root_pen, commute, model.rel if model is not None else (rel or DS.Target), trace, partner)
     finally:
         if was:
             gc.enable()
 
 
-def _search(task, PL, budget, time_limit, model, eps, live, root_pen, commute, rel):
+def _search(task, PL, budget, time_limit, model, eps, live, root_pen, commute, rel, trace, partner):
     NF, MAXT = DC.NF, DC.MAXT
     t0 = time.process_time()
     ins, outs = task["ins"], task["outs"]
@@ -46,8 +92,11 @@ def _search(task, PL, budget, time_limit, model, eps, live, root_pen, commute, r
     LP = -np.log(P)
     tick = itertools.count()
     heap, seen, memo, memo_last = [], set(), {}, {}
-    T = rel(outs, task["out_type"]) if model is not None else None
+    T = rel(outs, task["out_type"]) if (model is not None or trace is not None) else None
     out_type = task["out_type"]
+    n_in, hidden = len(task["sig"]), 0
+    if partner and out_type != DC.L_:
+        partner = None                                         # the rules are about functions that return a list
 
     def children(types, line):
         key = (tuple(types), min(line, len(LP) - 1))
@@ -110,7 +159,7 @@ def _search(task, PL, budget, time_limit, model, eps, live, root_pen, commute, r
         nprog = prog + ((f, args),)
         if vals == outs:
             el = time.process_time() - t0
-            return {"cands": n, "cpu": el, "prog": nprog, "n": n, "cpu_end": el, "hidden": T.executions if T is not None else 0}
+            return {"cands": n, "cpu": el, "prog": nprog, "n": n, "cpu_end": el, "hidden": hidden + (T.executions if T is not None else 0)}
         if last:
             continue
         sig = repr(vals)
@@ -129,12 +178,40 @@ def _search(task, PL, budget, time_limit, model, eps, live, root_pen, commute, r
             continue
         seen.add(key)
         nenvs = [envs[e] + [vals[e]] for e in range(n_ex)]
+        if partner and DC.FUNCS[f][2] == DC.L_:
+            # does a variable of this state complete the new one to the target? (one function run per rule)
+            hit = None
+            for pf, pg, y_first, known, order in partner:
+                hidden += 1
+                miss = []
+                for e in range(n_ex):
+                    m = DC.apply(pg, [outs[e], vals[e]] if y_first else [vals[e], outs[e]])
+                    if m is None:
+                        break
+                    miss.append(m)
+                if len(miss) < n_ex:
+                    continue
+                ms = repr(miss)
+                if ms in vset:
+                    j, i = sigs.index(ms), len(types)
+                    hit = (pf, (i, j) if order == 0 else (j, i))
+                    break
+            if hit is not None:
+                n += 1                                         # the completing line is executed and counted like any candidate
+                pf, pargs = hit
+                res = [DC.apply(pf, [nenvs[e][a] for a in pargs]) for e in range(n_ex)]
+                if res == outs:
+                    el = time.process_time() - t0
+                    return {"cands": n, "cpu": el, "prog": nprog + ((pf, pargs),), "n": n, "cpu_end": el, "hidden": hidden + (T.executions if T is not None else 0)}
         npen, best = 0.0, None
         if T is not None:
             best, x, z = T.child(extra[1], vals, DC.FUNCS[f][2], sig, model)
-            npen = model.cost(z)
+            if trace is not None:
+                trace.append((np.array(x), frozenset(sigs[n_in:]) | {sig}, (sig, vals, DC.FUNCS[f][2])))
+            if model is not None:
+                npen = model.cost(z)
         push_first(pcost + c, nenvs, types + [DC.FUNCS[f][2]], nprog, npen, (nvset, best, sigs + (sig,), nun))
-    return {"cands": None, "cpu": None, "prog": None, "n": n, "cpu_end": time.process_time() - t0, "hidden": T.executions if T is not None else 0}
+    return {"cands": None, "cpu": None, "prog": None, "n": n, "cpu_end": time.process_time() - t0, "hidden": hidden + (T.executions if T is not None else 0)}
 
 
 def dead_lines(task, prog):
@@ -143,6 +220,22 @@ def dead_lines(task, prog):
     for _, a in prog:
         used |= set(a)
     return sum(1 for i in range(len(prog) - 1) if (n_in + i) not in used)
+
+
+def strip_dead(task, prog):
+    """The same program without the lines that do not feed the answer (repeated until none is left). A line can
+    give the target before every created variable has been read; the lines it does not need are dropped, so that
+    they cannot fail on other inputs. The result computes the same answer wherever the original computes one."""
+    n_in, prog = len(task["sig"]), [(f, tuple(a)) for f, a in prog]
+    while True:
+        used = set()
+        for _, a in prog:
+            used |= set(a)
+        dead = [i for i in range(len(prog) - 1) if (n_in + i) not in used]
+        if not dead:
+            return tuple(prog)
+        d = dead[-1]
+        prog = [(f, tuple(x - 1 if x > n_in + d else x for x in a)) for j, (f, a) in enumerate(prog) if j != d]
 
 
 def fit_weighted(X, y, g, weight=None, seed=0):

@@ -1,0 +1,151 @@
+{
+ "study": 23,
+ "dev_seed": 100,
+ "test_seeds": [
+  15,
+  16,
+  17
+ ],
+ "balanced_offset": 1000,
+ "T": 0.112,
+ "budget": 10000,
+ "margin": 0.03,
+ "cost": {
+  "w": 4.0,
+  "form": "lin",
+  "clip": 8.0
+ },
+ "root_pen": 32.0,
+ "pair_templates": 40,
+ "typed_relations": 240,
+ "trace": {
+  "tasks": 3000,
+  "budget": 10000,
+  "n_neg": 100,
+  "guide": "lines"
+ },
+ "arms": {
+  "base": {
+   "study20": true,
+   "what": "study 20's arm E unchanged: its guide, its engine, the 42 hand-written relations"
+  },
+  "fix": {
+   "rel": "hand",
+   "what": "the bundle of small fixes: guide trained on tasks balanced by length, no dead ends, one argument order for commutative functions, a cost for the root, dead lines dropped from solutions; hand-written relations"
+  },
+  "pairs": {
+   "rel": "hand+pairs",
+   "what": "fix + 40 relations between two variables and the target (chosen by hand, no function run)"
+  },
+  "partner": {
+   "rel": "hand",
+   "partner": true,
+   "what": "fix + look-up of the partner a new list would need (one function run per rule, counted)"
+  },
+  "both": {
+   "rel": "hand+pairs",
+   "partner": true,
+   "what": "pairs + partner look-up"
+  },
+  "ownpairs": {
+   "rel": "hand+genpairs",
+   "what": "fix + the 40 pair relations the system chose itself from a pool of 725 (instead of the 40 chosen by hand)"
+  },
+  "gen": {
+   "rel": "typed+genpairs",
+   "what": "fix with no hand-written relation: 240 generated relations of one variable and the system's own 40 pair relations"
+  }
+ },
+ "tests": [
+  {
+   "name": "P1",
+   "x": "pairs",
+   "y": "fix",
+   "measure": "cand",
+   "floor": 0.0,
+   "subset": "L45",
+   "what": "pair relations, within 10,000 candidates"
+  },
+  {
+   "name": "P2",
+   "x": "pairs",
+   "y": "fix",
+   "measure": "time",
+   "floor": 0.0,
+   "subset": "L45",
+   "what": "pair relations, within 0.112 s of CPU time"
+  },
+  {
+   "name": "P3",
+   "x": "pairs",
+   "y": "fix",
+   "measure": "cand",
+   "floor": 0.0,
+   "subset": "L45_zip",
+   "what": "pair relations where they were aimed: reference program ends in ZIPWITH with +, - or *, within 10,000 candidates"
+  },
+  {
+   "name": "P4",
+   "x": "fix",
+   "y": "base",
+   "measure": "cand",
+   "floor": 0.0,
+   "subset": "L45",
+   "what": "the bundle of small fixes against study 20's system, within 10,000 candidates"
+  },
+  {
+   "name": "P5",
+   "x": "pairs",
+   "y": "base",
+   "measure": "time",
+   "floor": 0.0,
+   "subset": "L45",
+   "what": "fixes and pair relations together against study 20's system, within 0.112 s of CPU time"
+  },
+  {
+   "name": "P6",
+   "x": "pairs",
+   "y": "base",
+   "measure": "fresh",
+   "floor": 0.0,
+   "subset": "L45",
+   "what": "the same, solved within 10,000 candidates and right on 20 fresh inputs"
+  },
+  {
+   "name": "P7",
+   "x": "partner",
+   "y": "fix",
+   "measure": "time",
+   "floor": 0.0,
+   "subset": "L45",
+   "what": "partner look-up, within 0.112 s of CPU time"
+  },
+  {
+   "name": "P8",
+   "x": "ownpairs",
+   "y": "pairs",
+   "measure": "cand",
+   "floor": -0.03,
+   "subset": "L45",
+   "what": "the system's own choice of pair relations against the hand-chosen ones, within 10,000 candidates; pass above -3 points"
+  },
+  {
+   "name": "P9",
+   "x": "gen",
+   "y": "pairs",
+   "measure": "cand",
+   "floor": -0.03,
+   "subset": "L45",
+   "what": "no hand-written relation at all against hand-written ones, within 10,000 candidates; pass above -3 points"
+  },
+  {
+   "name": "P10",
+   "x": "gen",
+   "y": "base",
+   "measure": "time",
+   "floor": 0.0,
+   "subset": "L45",
+   "what": "no hand-written relation, with fixes and pairs, against study 20's hand-written system, within 0.112 s of CPU time"
+  }
+ ]
+}

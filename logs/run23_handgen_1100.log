@@ -1,0 +1,2 @@
+[08:02:19] model 1100 hand+genpairs: {'trees': 597, 'auc_held_out': 0.9194801982556172, 'rows': 205305, 'positives': 9532, 'features': 169, 'features_s': 38.925832986831665}
+[08:03:03] dev 1100 hand_genpairs    L3 1.000 L4 0.853 L5 0.673 L45 0.763 all 0.842 at1000 0.656 us_per_cand 40.6 L45_time 0.640 all_time 0.758 dead 9.0
