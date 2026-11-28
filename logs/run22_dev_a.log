@@ -1,0 +1,5 @@
+[06:16:22] graded selection: 40,041 rows of 600 tasks, 38,410 values, pool 40s, selection 11s; 240 of 805 relations selected, holding 87% of the gain
+[06:16:22] selected 240 (fast): kinds {'EQ': 64, 'LT': 103, 'CONST': 8, 'LREL': 55, 'COVT': 0, 'COVX': 0, 'LENR': 7, 'FIXX': 0, 'FIXT': 3}, without any transform 16; first: MINIMUM(tgt) subsequence of x, share of examples | tgt subsequence of x, share of examples | length of SUM(tgt) over length of x | length of tgt over length of x | LAST(tgt) subsequence of x, share of examples | tgt subset of x, share of examples
+[06:17:14] model 100 fast: {'trees': 600, 'auc_held_out': 0.8883779914181297, 'rows': 196853, 'positives': 9438, 'features': 484, 'features_s': 7.17278528213501, 'fit_s': 43.13146352767944}
+[06:17:53] dev fast240        L3 0.973 L4 0.727 L5 0.513 L45 0.620 all 0.738 at1000 0.582 us_per_cand 25.4   {'rel': 'fast', 'model': '', 'tag': '', 'w': 4.0, 'lens': '345', 'n': 150, 'T': 0.0}
+[06:19:32] dev slow240        L4 0.727 L5 0.513 L45 0.620 all 0.620 at1000 0.427 us_per_cand 70.6   {'rel': 'slow', 'model': 'fast', 'tag': '', 'w': 4.0, 'lens': '45', 'n': 150, 'T': 0.0}

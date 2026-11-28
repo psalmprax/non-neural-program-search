@@ -1,0 +1,4 @@
+[06:21:49] model 100 fastall: {'trees': 596, 'auc_held_out': 0.8925161884471184, 'rows': 196853, 'positives': 9438, 'features': 1614, 'features_s': 8.222927808761597, 'fit_s': 107.35746335983276, 'rounds_allowed': 600}
+[06:22:32] dev fastall        L3 0.973 L4 0.713 L5 0.507 L45 0.610 all 0.731 at1000 0.589 us_per_cand 27.5   {'rel': 'fastall', 'model': '', 'tag': '', 'w': 4.0, 'lens': '345', 'n': 150, 'T': 0.0}
+[06:24:49] model 100 fastall_r2000: {'trees': 746, 'auc_held_out': 0.8944149301093736, 'rows': 196853, 'positives': 9438, 'features': 1614, 'features_s': 7.917330503463745, 'fit_s': 127.6701250076294, 'rounds_allowed': 2000}
+[06:25:34] dev fastall_r2000  L3 0.973 L4 0.707 L5 0.507 L45 0.607 all 0.729 at1000 0.591 us_per_cand 29.0   {'rel': 'fastall', 'model': 'fastall_r2000', 'tag': '', 'w': 4.0, 'lens': '345', 'n': 150, 'T': 0.0}

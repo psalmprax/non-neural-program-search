@@ -99,3 +99,34 @@ if __name__ == "__main__":
         if name.startswith("test_"):
             fn()
             print(name, "ok")
+
+
+def test_compiled_relations_equal_python():
+    """Study 22: relkern.c gives the numbers of genrel.GradedFeaturizer for every relation of the target-only pool."""
+    import random
+    import genrel as G
+    kit = G.make_kit(G.CLAMP)
+    specs = G.graded_pool(kit, side="target")
+    fast, slow = G.FastGradedRel(specs, kit), G.GradedRel(specs, kit)
+    rng, worst, n = random.Random(0), 0.0, 0
+    for t in DC.make_dataset(40, 811, (1, 2, 3, 4, 5)):
+        Tf, Ts = fast(t["outs"], t["out_type"]), slow(t["outs"], t["out_type"])
+        vals = [([x[j] for x in t["ins"]], t["sig"][j]) for j in range(len(t["sig"]))]
+        env = [list(x) for x in t["ins"]]
+        for f, args in t["prog"]:
+            v = [DC.apply(f, [env[e][a] for a in args]) for e in range(5)]
+            vals.append((v, DC.FUNCS[f][2]))
+            for e in range(5):
+                env[e].append(v[e])
+        for _ in range(4):
+            vals.append(([[rng.randint(-30, 30) for _ in range(rng.randint(0, 10))] for _ in range(5)], "L") if rng.random() < 0.7
+                        else ([rng.randint(-10, 20) for _ in range(5)], "I"))
+        for v, ty in vals:
+            worst = max(worst, max(abs(p - q) for p, q in zip(list(Tf.relations(v, ty)), Ts.vector(v, ty))))
+            n += 1
+    assert n > 200 and worst < 1e-12, worst
+
+
+if __name__ == "__main__":
+    test_compiled_relations_equal_python()
+    print("test_compiled_relations_equal_python ok")

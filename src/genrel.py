@@ -39,14 +39,20 @@ def as_list(v):
     return v if isinstance(v, list) else [v]
 
 
-def make_kit():
-    """Every function of the language with one list argument, as a transform list -> list."""
+CLAMP = 10 ** 15
+
+
+def make_kit(clamp=None):
+    """Every function of the language with one list argument, as a transform list -> list. With `clamp` every
+    resulting number is limited to +-clamp, so that the compiled relations of study 22 (64-bit integers) and
+    Python (unbounded integers) see the same lists; only running products ever get that large."""
     idx = [i for i, (_, a, _, _) in enumerate(DC.FUNCS) if a == (DC.L_,)]
 
     def wrap(f):
         def g(x):
             y = f(x)
-            return [] if y is None else (y if isinstance(y, list) else [y])
+            y = [] if y is None else (y if isinstance(y, list) else [y])
+            return y if clamp is None else [clamp if v > clamp else -clamp if v < -clamp else v for v in y]
         return g
     return FS.Kit([wrap(DC.FUNCS[i][3]) for i in idx], [DC.NAMES[i] for i in idx], ["x"])
 
@@ -390,3 +396,86 @@ class UnionTarget(DS.Relations):
         out = sum([p.vector(vals, vtype) for p in self.parts], [])
         self.executions = sum(p.executions for p in self.parts)
         return out
+
+
+# ---------------------------------------------------------------------------- compiled, target-only (study 22)
+# Study 21 found that relations which transform only the target lose nothing against relations that also run
+# functions on a state's variables, and that graded pooling closes the gap to the hand-written set. Relations of
+# that kind need the transformed targets once per task and then only comparisons per value, which relkern.c does.
+import ctypes, os, subprocess
+
+_RK = None
+KIND = {"EQ": 0, "LT": 1, "CONST": 2, "LREL": 3, "LENR": 4, "FIXT": 5}
+
+
+def _rk():
+    global _RK
+    if _RK is None:
+        here = os.path.dirname(os.path.abspath(__file__))
+        src, so = os.path.join(here, "relkern.c"), os.path.join(here, "librelkern.so")
+        if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(src):
+            tmp = f"{so}.{os.getpid()}.tmp"
+            subprocess.run(["gcc", "-O3", "-shared", "-fPIC", "-o", tmp, src], check=True)
+            os.replace(tmp, so)
+        _RK = ctypes.CDLL(so)
+        _RK.rk_reduce.restype = None
+        _RK.rk_reduce.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p]
+        _RK.rk_vector.restype = None
+        _RK.rk_vector.argtypes = [ctypes.c_int] + [ctypes.c_void_p] * 5 + [ctypes.c_int] + [ctypes.c_void_p] * 5
+    return _RK
+
+
+def _flat(lists):
+    """Lists as one flat 64-bit array and its offsets."""
+    vals, off = [], [0]
+    for l in lists:
+        vals += l
+        off.append(len(vals))
+    return (ctypes.c_int64 * max(len(vals), 1))(*vals), (ctypes.c_int32 * len(off))(*off)
+
+
+class FastGradedRel:
+    """Selected graded relations that transform only the target, computed by relkern.c:
+    FastGradedRel(selection)(outs, out_type) -> relations. The selection must come from the target-only pool of a
+    clamped kit (graded_pool(make_kit(CLAMP), side="target"))."""
+
+    def __init__(self, selection, kit=None):
+        self.kit = kit or make_kit(CLAMP)
+        self.specs = [tuple(s) for s in selection]
+        assert all(s[0] in KIND and s[2] == FS.IDT for s in self.specs), "target-only graded relations expected"
+        self.tts = sorted({s[3] for s in self.specs} | {FS.IDT})
+        n = len(self.specs)
+        self.kind = (ctypes.c_int32 * n)(*[KIND[s[0]] for s in self.specs])
+        self.a = (ctypes.c_int32 * n)(*[s[1] for s in self.specs])
+        self.ti = (ctypes.c_int32 * n)(*[self.tts.index(s[3]) for s in self.specs])
+        self.fixt = [(j, s[3]) for j, s in enumerate(self.specs) if s[0] == "FIXT"]
+        self.n, self.nrel, self.lib = n, n + 1, _rk()
+
+    def __call__(self, outs, out_type):
+        return FastGradedTarget(self, outs, out_type)
+
+
+class FastGradedTarget(DS.Relations):
+    def __init__(self, cfg, outs, out_type):
+        tgt = [as_list(o) for o in outs]
+        self.cfg, self.n_ex = cfg, len(tgt)
+        tr = {T: (tgt if T == FS.IDT else [cfg.kit.fn[T](x) for x in tgt]) for T in cfg.tts}
+        self.tvals, self.toff = _flat([l for T in cfg.tts for l in tr[T]])
+        self.tred = (ctypes.c_int64 * (6 * len(cfg.tts) * self.n_ex))()
+        cfg.lib.rk_reduce(self.tvals, self.toff, len(cfg.tts) * self.n_ex, self.tred)
+        self.given = (ctypes.c_double * max(cfg.n, 1))()
+        for j, T in cfg.fixt:
+            self.given[j] = sum(tr[T][e] == tgt[e] for e in range(self.n_ex)) / self.n_ex
+        self._setup(cfg.nrel, [float(out_type == DC.L_), sum(len(o) for o in tgt) / len(tgt)])
+
+    def relations(self, vals, vtype, sig=None):
+        sig = repr(vals) if sig is None else sig
+        hit = self.cache.get(sig)
+        if hit is None:
+            cfg = self.cfg
+            x, xoff = _flat([v if isinstance(v, list) else [v] for v in vals])
+            hit = self.REL()
+            cfg.lib.rk_vector(self.n_ex, x, xoff, self.tvals, self.toff, self.tred, cfg.n, cfg.kind, cfg.a, cfg.ti, self.given, hit)
+            hit[cfg.n] = float(vtype == DC.L_)
+            self.cache[sig] = hit
+        return hit

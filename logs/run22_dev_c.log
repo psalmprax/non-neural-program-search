@@ -1,0 +1,4 @@
+[06:20:45] model 100 fast_r2000: {'trees': 648, 'auc_held_out': 0.8892423205257213, 'rows': 196853, 'positives': 9438, 'features': 484, 'features_s': 6.864063024520874, 'fit_s': 44.459737062454224, 'rounds_allowed': 2000}
+[06:21:25] dev fast240_r2000  L3 0.973 L4 0.733 L5 0.507 L45 0.620 all 0.738 at1000 0.582 us_per_cand 25.8   {'rel': 'fast', 'model': 'fast_r2000', 'tag': '', 'w': 4.0, 'lens': '345', 'n': 150, 'T': 0.0}
+[06:22:07] dev fast240_w3     L3 0.973 L4 0.733 L5 0.493 L45 0.613 all 0.733 at1000 0.580 us_per_cand 26.4   {'rel': 'fast', 'model': '', 'tag': '', 'w': 3, 'lens': '345', 'n': 150, 'T': 0.0}
+[06:22:45] dev fast240_w6     L3 0.973 L4 0.727 L5 0.520 L45 0.623 all 0.740 at1000 0.569 us_per_cand 24.3   {'rel': 'fast', 'model': '', 'tag': '', 'w': 6, 'lens': '345', 'n': 150, 'T': 0.0}

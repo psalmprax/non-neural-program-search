@@ -446,8 +446,9 @@ def features_of(tasks, raw, rel):
     return X
 
 
-def fit_state_model(X, y, g, seed=0):
-    """Boosted trees, on-path against off-path; 15% of the tasks (by task number) stop the boosting."""
+def fit_state_model(X, y, g, seed=0, rounds=600):
+    """Boosted trees, on-path against off-path; 15% of the tasks (by task number) stop the boosting, at most
+    `rounds` trees (600 in studies 20 and 21)."""
     import lightgbm as lgb
     va = (g % 20) >= 17
     tr = ~va
@@ -456,7 +457,7 @@ def fit_state_model(X, y, g, seed=0):
     dva = lgb.Dataset(Xva, y[va], reference=dtr)
     b = lgb.train(dict(objective="binary", learning_rate=0.05, num_leaves=31, min_data_in_leaf=20, feature_fraction=0.8, bagging_fraction=0.8,
                        bagging_freq=1, lambda_l2=1.0, verbose=-1, num_threads=1, seed=seed),
-                  dtr, num_boost_round=600, valid_sets=[dva], callbacks=[lgb.early_stopping(30, verbose=False)])
+                  dtr, num_boost_round=rounds, valid_sets=[dva], callbacks=[lgb.early_stopping(30, verbose=False)])
     b2 = lgb.Booster(model_str=b.model_to_string(num_iteration=b.best_iteration))
     p = b2.predict(Xva)
     from sklearn.metrics import roc_auc_score

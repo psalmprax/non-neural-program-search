@@ -1,0 +1,32 @@
+{
+ "dev_seed": 100,
+ "test_seeds": [
+  12,
+  13,
+  14
+ ],
+ "T": 0.112,
+ "K": 240,
+ "margin": 0.03,
+ "engine": {
+  "dedup": "set",
+  "last_type": true
+ },
+ "cost": {
+  "w": 4.0,
+  "form": "lin",
+  "clip": 8.0
+ },
+ "arms": {
+  "D": {},
+  "E": {
+   "rel": "hand"
+  },
+  "F": {
+   "rel": "fast"
+  },
+  "Gg": {
+   "rel": "graded"
+  }
+ }
+}
