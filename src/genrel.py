@@ -1,0 +1,392 @@
+"""Study 21: the state model's relations, generated from the language instead of written by hand.
+
+Study 20's state model reads 42 relations between a variable and the target that were written by hand for the
+DeepCoder-style language. Here the relations come from the feature generator of studies 4 and 11 (featsynth.py),
+which knows nothing about any particular language:
+
+  transforms   every function of the language that takes one list (30 of the 38), nothing chosen by hand;
+               a number counts as a list of one element
+  candidates   featsynth's pool "full": for a variable x and the target, compare T(x) with T(target), T(x) with the
+               target (one step ahead), x with T(target) (one step back) and x with the target, through its fixed
+               kit (six reducers; equal / prefix / suffix / subsequence / sub-multiset / subset; elementwise order),
+               each pooled over the five examples; plus "T leaves x unchanged" and "T leaves the target unchanged"
+  indicators   every value of every candidate as a yes/no column (1,789 candidates, 4,792 columns)
+  state        for each selected column: does ANY variable of the state have it, and does the NEWEST variable
+               have it (the same two views study 20 used), plus the two types (newest variable, target)
+  selection    automatic, on training traces only: fit boosted trees on every column against "this state is on
+               a path", keep the K columns with the largest gain
+
+  make_kit, pool        the transforms and the candidate relations
+  select                the selection on raw traces (distsearch.collect(..., raw=True))
+  GenRel                the selected relations as a plug-in for distsearch (search, traces, state model)
+  graded_pool, select_graded, GradedRel   the same construction with graded templates (see below)
+  Union                 several relation sets side by side
+"""
+import time
+
+import numpy as np
+
+import deepcoder as DC
+import distsearch as DS
+import featsynth as FS
+
+BINARY = ("LREL", "FIX")
+VALUE_NAMES = {"REL": ["target smaller", "equal", "target larger", "mixed"], "CONST": ["zero", "constant", "varying"],
+               "ELEM": ["target larger everywhere", "target smaller everywhere", "other", "lengths differ"]}
+
+
+def as_list(v):
+    return v if isinstance(v, list) else [v]
+
+
+def make_kit():
+    """Every function of the language with one list argument, as a transform list -> list."""
+    idx = [i for i, (_, a, _, _) in enumerate(DC.FUNCS) if a == (DC.L_,)]
+
+    def wrap(f):
+        def g(x):
+            y = f(x)
+            return [] if y is None else (y if isinstance(y, list) else [y])
+        return g
+    return FS.Kit([wrap(DC.FUNCS[i][3]) for i in idx], [DC.NAMES[i] for i in idx], ["x"])
+
+
+def pool(kit, side="both"):
+    """(candidate relations, yes/no columns as (candidate, value)). side="target": only candidates that transform
+    the target or nothing, so that no function is ever run on a state's variable."""
+    specs = FS.build_pool(kit, "full", "full")
+    if side == "target":
+        specs = [s for s in specs if (s[2] == 1 if s[0] == "FIX" else s[3] == FS.IDT)]
+    cols = []
+    for j, sp in enumerate(specs):
+        cols += [(j, 1)] if sp[0] in BINARY else [(j, c) for c in range(FS.CARD[sp[0]])]
+    return specs, cols
+
+
+def describe(spec, value, kit):
+    d = FS.describe(spec, kit)
+    return d if spec[0] in BINARY else f"{d}: {VALUE_NAMES[spec[0]][value]}"
+
+
+def mutual_info_binary(M, y):
+    """Mutual information (nats) of every yes/no column of M with the yes/no label y."""
+    n = float(len(y))
+    n1 = float(y.sum())
+    a = M[y == 1].sum(0).astype(np.float64)                    # column yes, label yes
+    b = M[y == 0].sum(0).astype(np.float64)                    # column yes, label no
+    out = np.zeros(M.shape[1])
+    for cnt, row, col in ((a, n1, a + b), (b, n - n1, a + b), (n1 - a, n1, n - a - b), (n - n1 - b, n - n1, n - a - b)):
+        ok = cnt > 0
+        out[ok] += cnt[ok] / n * np.log(cnt[ok] * n / (row * col[ok]))
+    return out
+
+
+def by_gain(M, y, g, n, K, seed=0, top_mi=0, binned=None):
+    """The K of n candidates with the largest split gain in boosted trees fitted on all their columns (M holds two
+    views of each candidate: columns j and n + j). 15% of the tasks stop the boosting. With top_mi > 0 only the
+    top_mi distinct columns by mutual information with the label enter the trees (the rule of study 4)."""
+    import lightgbm as lgb
+    seen, keep = set(), []
+    for j in range(M.shape[1]):                                # constant columns and repeats of an earlier column are left out
+        col = M[:, j]
+        if col.min() == col.max():
+            continue
+        h = hash(col.tobytes())
+        if h not in seen:
+            seen.add(h)
+            keep.append(j)
+    keep = np.array(keep)
+    if top_mi:
+        B = M if binned is None else binned
+        mi = mutual_info_binary(B, y) if B.dtype == bool else sum(mutual_info_binary(B == lev, y) for lev in range(int(B.max()) + 1))
+        seen, keep = set(), []
+        for j in np.argsort(-mi, kind="stable"):               # identical columns: the first (simplest) candidate is kept
+            if mi[j] <= 0 or len(keep) >= top_mi:
+                break
+            h = B[:, j].tobytes()
+            if h not in seen:
+                seen.add(h)
+                keep.append(int(j))
+        keep = np.array(keep)
+    va = (g % 20) >= 17
+    dtr = lgb.Dataset(M[~va][:, keep].astype(np.float32), y[~va])
+    dva = lgb.Dataset(M[va][:, keep].astype(np.float32), y[va], reference=dtr)
+    bst = lgb.train(dict(objective="binary", learning_rate=0.05, num_leaves=31, min_data_in_leaf=20, feature_fraction=0.8, bagging_fraction=0.8,
+                         bagging_freq=1, lambda_l2=1.0, verbose=-1, num_threads=1, seed=seed),
+                    dtr, num_boost_round=600, valid_sets=[dva], callbacks=[lgb.early_stopping(30, verbose=False)])
+    gain = np.zeros(n)
+    for col, gn in zip(keep.tolist(), bst.feature_importance("gain")):
+        gain[col % n] += gn                                    # a candidate's two views count for the same candidate
+    top = [int(j) for j in np.argsort(-gain, kind="stable")[:K] if gain[j] > 0]
+    return top, gain, int(len(keep)), int(bst.best_iteration)
+
+
+def select(tasks, raw, kit=None, K=240, top_mi=0, seed=0, side="both", log=print):
+    """Choose K yes/no columns on the rows of a raw trace (training tasks only). Returns (selection, info);
+    the selection is a list of [candidate as a list, value] that GenRel accepts."""
+    t0 = time.time()
+    kit = kit or make_kit()
+    specs, cols = pool(kit, side)
+    cj, cv = np.array([j for j, _ in cols]), np.array([c for _, c in cols])
+    F = FS.Featurizer(specs, kit)
+    nI = len(cols)
+    M = np.zeros((len(raw["states"]), 2 * nI), dtype=bool)
+    cur, cache, tgt, inputs, nvals = -1, {}, None, None, 0
+    for r, ((mine, new), i) in enumerate(zip(raw["states"], raw["task"].tolist())):
+        if i != cur:
+            t, cur, cache = tasks[i], i, {}
+            tgt = [as_list(o) for o in t["outs"]]
+            inputs = [[x[j] for x in t["ins"]] for j in range(len(t["sig"]))]
+            for j, v in enumerate(inputs):
+                cache[("in", j)] = np.array(F([[as_list(a) for a in v]], tgt)) [cj] == cv
+        vm = raw["values"][i]
+        for sg in mine:
+            if sg not in cache:
+                cache[sg] = np.array(F([[as_list(a) for a in vm[sg][0]]], tgt))[cj] == cv
+                nvals += 1
+        anyv = np.logical_or.reduce([cache[("in", j)] for j in range(len(inputs))] + [cache[sg] for sg in mine])
+        M[r, :nI], M[r, nI:] = anyv, cache[new]
+    y, gt = raw["y"].astype(int), raw["task"]
+    t1 = time.time()
+    top, gain, nkeep, rounds = by_gain(M, y, gt, nI, K, seed, top_mi)
+    sel = [[list(specs[cols[j][0]]), int(cols[j][1])] for j in top]
+    info = {"transforms": len(kit.fn), "candidates": len(specs), "columns": nI, "rows": int(len(y)), "on_path": int(y.sum()), "tasks": int(len(np.unique(gt))),
+            "values_featurized": nvals, "pool_s": t1 - t0, "select_s": time.time() - t1, "columns_in_trees": nkeep, "trees": rounds, "selected": len(sel),
+            "share_of_gain": [float(gain[j] / gain.sum()) for j in top[:20]], "gain_covered": float(gain[top].sum() / gain.sum()),
+            "kinds": {k: sum(1 for s_, _ in sel if s_[0] == k) for k in ("REL", "CONST", "LREL", "ELEM", "FIX")},
+            "n_one_sided": sum(1 for s_, _ in sel if s_[0] != "FIX" and s_[3] != s_[4]),
+            "n_no_transform": sum(1 for s_, _ in sel if s_[0] != "FIX" and s_[3] == FS.IDT and s_[4] == FS.IDT),
+            "top": [describe(tuple(s_), v, kit) for s_, v in sel[:20]]}
+    log(f"selection: {info['rows']:,} rows of {info['tasks']} tasks, {nvals:,} values, pool {t1-t0:.0f}s, selection {time.time()-t1:.0f}s; "
+        f"{len(sel)} of {nI} columns selected, holding {100*info['gain_covered']:.0f}% of the gain")
+    return sel, info
+
+
+class GenRel:
+    """The selected generated relations as a plug-in for distsearch: GenRel(selection)(outs, out_type) -> relations."""
+
+    def __init__(self, selection, kit=None):
+        self.kit = kit or make_kit()
+        specs = []
+        for sp, _ in selection:
+            if tuple(sp) not in specs:
+                specs.append(tuple(sp))
+        self.F = FS.Featurizer(specs, self.kit)
+        self.sel = [(specs.index(tuple(sp)), v) for sp, v in selection]
+        self.nrel = len(self.sel) + 1
+        self.n_x = len([T for T in self.F.need[0] if T != FS.IDT])        # functions run on a variable per new value
+
+    def __call__(self, outs, out_type):
+        return GenTarget(self, outs, out_type)
+
+
+class GenTarget(DS.Relations):
+    def __init__(self, cfg, outs, out_type):
+        self.cfg, self.tgt = cfg, [as_list(o) for o in outs]
+        self._setup(cfg.nrel, [float(out_type == DC.L_)])
+
+    def vector(self, vals, vtype):
+        codes = self.cfg.F([[as_list(v) for v in vals]], self.tgt)
+        self.executions += self.cfg.n_x
+        return [1.0 if codes[j] == v else 0.0 for j, v in self.cfg.sel] + [float(vtype == DC.L_)]
+
+
+# ------------------------------------------------------------------------------------------ graded relations
+# The generator above pools every relation over the examples as all-or-nothing, and a list is either a subset of
+# another or it is not. The hand-written model of study 20 leans on graded quantities instead (how much of the
+# target a variable covers; in how many examples a relation holds). The pool below is the same construction with
+# graded templates. Like featsynth's kit it names no property of any language:
+#   EQ r     share of the examples in which r(Tt(target)) = r(Tc(x)), r one of the six reducers
+#   LT r     share of the examples in which r(Tt(target)) < r(Tc(x))
+#   CONST r  the difference r(Tt(target)) - r(Tc(x)) is the same in every example (yes/no)
+#   LREL k   share of the examples in which Tt(target) is equal to / a prefix / a suffix / a subsequence /
+#            a sub-multiset / a subset of Tc(x)
+#   COVT     share of the elements of Tt(target) that are found in Tc(x), counted with multiplicity
+#   COVX     share of the elements of Tc(x) that are found in Tt(target)
+#   LENR     length of Tt(target) over length of Tc(x), cut at 2 and halved
+#   FIXX, FIXT  share of the examples in which T leaves x (the target) unchanged
+from collections import Counter
+
+GRADED = ("EQ", "LT", "CONST", "LREL", "COVT", "COVX", "LENR")
+
+
+def graded_pool(kit, one_sided=True, cover=False, side="both"):
+    nT, I = len(kit.fn), FS.IDT
+    pairs = [(I, I)] + ([(T, T) for T in range(nT)] if side == "both" else [])
+    if one_sided:
+        pairs += ([(T, I) for T in range(nT)] if side == "both" else []) + [(I, T) for T in range(nT)]
+    specs = []
+    for tc, tt in pairs:
+        for r in range(6):
+            specs += [("EQ", r, tc, tt), ("LT", r, tc, tt), ("CONST", r, tc, tt)]
+        specs += [("LREL", k, tc, tt) for k in range(6)]
+        specs += [("LENR", 0, tc, tt)] + ([("COVT", 0, tc, tt), ("COVX", 0, tc, tt)] if cover else [])
+    for T in range(nT):
+        specs += ([("FIXX", 0, T, I)] if side == "both" else []) + [("FIXT", 0, I, T)]
+    return specs
+
+
+def describe_graded(spec, kit):
+    kind, a, tc, tt = spec
+    nm = lambda T, x: x if T == FS.IDT else f"{kit.names[T]}({x})"
+    c, t = nm(tc, "x"), nm(tt, "tgt")
+    if kind == "EQ":
+        return f"{FS.RED[a]}({t}) = {FS.RED[a]}({c}), share of examples"
+    if kind == "LT":
+        return f"{FS.RED[a]}({t}) < {FS.RED[a]}({c}), share of examples"
+    if kind == "CONST":
+        return f"{FS.RED[a]}({t}) - {FS.RED[a]}({c}) the same in every example"
+    if kind == "LREL":
+        return f"{t} {FS.LRELS[a]} of {c}, share of examples"
+    if kind == "COVT":
+        return f"share of {t} found in {c}"
+    if kind == "COVX":
+        return f"share of {c} found in {t}"
+    if kind == "LENR":
+        return f"length of {t} over length of {c}"
+    return f"{c} == x, share of examples" if kind == "FIXX" else f"{t} == tgt, share of examples"
+
+
+class GradedFeaturizer:
+    """Computes graded specs for one value against one target; the target side is prepared once per task."""
+
+    def __init__(self, specs, kit):
+        self.specs, self.fn = [tuple(s) for s in specs], kit.fn
+        self.tc = sorted({s[2] for s in self.specs})
+        self.tt = sorted({s[3] for s in self.specs})
+        cov = {"COVT", "COVX"}
+        self.cc = sorted({s[2] for s in self.specs if s[0] in cov})
+        self.ct = sorted({s[3] for s in self.specs if s[0] in cov})
+
+    def side(self, lists, Ts, Cs):
+        fn = self.fn
+        tr = {T: (lists if T == FS.IDT else [fn[T](x) for x in lists]) for T in Ts}
+        return tr, {T: [FS._reduce(l) for l in v] for T, v in tr.items()}, {T: [Counter(l) for l in tr[T]] for T in Cs}
+
+    def target(self, tgt):
+        return self.side(tgt, self.tt, self.ct)
+
+    def __call__(self, x, tside):
+        (tt, rt, ct), (tc, rc, cc) = tside, self.side(x, self.tc, self.cc)
+        n = len(x)
+        E = range(n)
+        out = []
+        for kind, a, Tc, Tt in self.specs:
+            if kind == "EQ":
+                A, B = rc[Tc], rt[Tt]
+                out.append(sum(B[e][a] == A[e][a] for e in E) / n)
+            elif kind == "LT":
+                A, B = rc[Tc], rt[Tt]
+                out.append(sum(B[e][a] < A[e][a] for e in E) / n)
+            elif kind == "CONST":
+                A, B = rc[Tc], rt[Tt]
+                d0 = B[0][a] - A[0][a]
+                out.append(1.0 if all(B[e][a] - A[e][a] == d0 for e in E) else 0.0)
+            elif kind == "LREL":
+                A, B = tc[Tc], tt[Tt]
+                out.append(sum(FS._lrel(a, A[e], B[e]) for e in E) / n)
+            elif kind == "COVT" or kind == "COVX":
+                A, B, CA, CB = tc[Tc], tt[Tt], cc[Tc], ct[Tt]
+                s = 0.0
+                for e in E:
+                    den = len(B[e]) if kind == "COVT" else len(A[e])
+                    if den:
+                        s += sum((CA[e] & CB[e]).values()) / den
+                out.append(s / n)
+            elif kind == "LENR":
+                A, B = tc[Tc], tt[Tt]
+                out.append(sum(min(len(B[e]) / len(A[e]), 2.0) for e in E if A[e]) / (2 * n))
+            elif kind == "FIXX":
+                A = tc[Tc]
+                out.append(sum(A[e] == x[e] for e in E) / n)
+            else:
+                B = tt[Tt]
+                out.append(sum(B[e] == tt[FS.IDT][e] for e in E) / n)
+        return out
+
+
+def select_graded(tasks, raw, kit=None, K=240, top_mi=0, seed=0, one_sided=True, cover=False, side="both", log=print):
+    """Choose K graded relations on the rows of a raw trace (training tasks only): boosted trees on every relation
+    (as "best over the variables" and as "newest variable"), keep the K relations with the largest gain."""
+    t0 = time.time()
+    kit = kit or make_kit()
+    specs = graded_pool(kit, one_sided, cover, side)
+    if not any(s[0] == "FIXT" for s in specs):
+        raise ValueError("pool without target facts")
+    F = GradedFeaturizer(specs, kit)
+    nS = len(specs)
+    M = np.zeros((len(raw["states"]), 2 * nS), dtype=np.float32)
+    cur, cache, tside, inputs, nvals = -1, {}, None, None, 0
+    for r, ((mine, new), i) in enumerate(zip(raw["states"], raw["task"].tolist())):
+        if i != cur:
+            t, cur, cache = tasks[i], i, {}
+            tside = F.target([as_list(o) for o in t["outs"]])
+            inputs = [[x[j] for x in t["ins"]] for j in range(len(t["sig"]))]
+            for j, v in enumerate(inputs):
+                cache[("in", j)] = np.array(F([as_list(a) for a in v], tside), dtype=np.float32)
+        vm = raw["values"][i]
+        for sg in mine:
+            if sg not in cache:
+                cache[sg] = np.array(F([as_list(a) for a in vm[sg][0]], tside), dtype=np.float32)
+                nvals += 1
+        M[r, :nS] = np.max([cache[("in", j)] for j in range(len(inputs))] + [cache[sg] for sg in mine], axis=0)
+        M[r, nS:] = cache[new]
+    y, gt = raw["y"].astype(int), raw["task"]
+    t1 = time.time()
+    top, gain, nkeep, rounds = by_gain(M, y, gt, nS, K, seed, top_mi, np.rint(M * 6).astype(np.int8) if top_mi else None)
+    sel = [list(specs[j]) for j in top]
+    info = {"transforms": len(kit.fn), "candidates": nS, "rows": int(len(y)), "on_path": int(y.sum()), "tasks": int(len(np.unique(gt))), "values_featurized": nvals,
+            "pool_s": t1 - t0, "select_s": time.time() - t1, "columns_in_trees": nkeep, "trees": rounds, "selected": len(sel), "gain_covered": float(gain[top].sum() / gain.sum()),
+            "kinds": {k: sum(1 for s_ in sel if s_[0] == k) for k in GRADED + ("FIXX", "FIXT")},
+            "n_one_sided": sum(1 for s_ in sel if s_[0] not in ("FIXX", "FIXT") and s_[2] != s_[3]),
+            "n_no_transform": sum(1 for s_ in sel if s_[2] == FS.IDT and s_[3] == FS.IDT),
+            "share_of_gain": [float(gain[j] / gain.sum()) for j in top[:20]], "top": [describe_graded(tuple(s_), kit) for s_ in sel[:20]]}
+    log(f"graded selection: {info['rows']:,} rows of {info['tasks']} tasks, {nvals:,} values, pool {t1-t0:.0f}s, selection {time.time()-t1:.0f}s; "
+        f"{len(sel)} of {nS} relations selected, holding {100*info['gain_covered']:.0f}% of the gain")
+    return sel, info
+
+
+class GradedRel:
+    """Selected graded relations as a plug-in for distsearch: GradedRel(selection)(outs, out_type) -> relations.
+    Per value: the selected relations and its type. Facts about the target: its type and its mean length."""
+
+    def __init__(self, selection, kit=None):
+        self.kit = kit or make_kit()
+        self.F = GradedFeaturizer(selection, self.kit)
+        self.nrel = len(selection) + 1
+        self.n_x = len([T for T in self.F.tc if T != FS.IDT])
+
+    def __call__(self, outs, out_type):
+        return GradedTarget(self, outs, out_type)
+
+
+class GradedTarget(DS.Relations):
+    def __init__(self, cfg, outs, out_type):
+        tgt = [as_list(o) for o in outs]
+        self.cfg, self.tside = cfg, cfg.F.target(tgt)
+        self._setup(cfg.nrel, [float(out_type == DC.L_), sum(len(o) for o in tgt) / len(tgt)])
+
+    def vector(self, vals, vtype):
+        self.executions += self.cfg.n_x
+        return self.cfg.F([as_list(v) for v in vals], self.tside) + [float(vtype == DC.L_)]
+
+
+class Union:
+    """Several relation sets side by side: Union(DS.Target, GradedRel(...))."""
+
+    def __init__(self, *parts):
+        self.parts = parts
+
+    def __call__(self, outs, out_type):
+        return UnionTarget([p(outs, out_type) for p in self.parts])
+
+
+class UnionTarget(DS.Relations):
+    def __init__(self, parts):
+        self.parts = parts
+        self._setup(sum(p.nrel for p in parts), sum([p.facts for p in parts], []))
+
+    def vector(self, vals, vtype):
+        out = sum([p.vector(vals, vtype) for p in self.parts], [])
+        self.executions = sum(p.executions for p in self.parts)
+        return out

@@ -169,6 +169,8 @@ def summary(res, ref_len, T=None):
     s["L45"] = float(np.mean(c[L >= 4] <= BUDGET)) if np.any(L >= 4) else None
     s["all"], s["at1000"] = float(np.mean(c <= BUDGET)), float(np.mean(c <= 1000))
     s["us_per_cand"] = 1e6 * sum(r["cpu_end"] for r in res) / max(sum(r["n"] for r in res), 1)
+    if any(r.get("hidden") for r in res):
+        s["hidden_per_cand"] = sum(r["hidden"] for r in res) / max(sum(r["n"] for r in res), 1)
     if T is not None:
         t = np.array([r["cpu"] if r["cpu"] is not None else 1e9 for r in res])
         s["L45_time"], s["all_time"] = float(np.mean(t[L >= 4] <= T)), float(np.mean(t <= T))

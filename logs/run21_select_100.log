@@ -1,0 +1,2 @@
+[03:47:41] selection: 40,041 rows of 600 tasks, 38,410 values, pool 63s, selection 2s; 400 columns kept by mutual information, 120 selected
+[03:47:41] selected 120: kinds {'REL': 34, 'CONST': 30, 'LREL': 54, 'ELEM': 2, 'FIX': 0}, one-sided True; first: MAP(**2)(tgt) subset of MAP(**2)(x) | MINIMUM(tgt) subsequence of x | tgt submultiset of x | min(tgt) <=> min(MAP(-1)(x)): mixed | LAST(tgt) subsequence of x | min(COUNT(odd)(tgt)) <=> min(x): mixed

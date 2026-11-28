@@ -1,0 +1,4 @@
+[04:25:46] selection: 40,041 rows of 600 tasks, 38,410 values, pool 65s, selection 20s; 240 of 4792 columns selected, holding 64% of the gain
+[04:25:46] selected 240 (hard): kinds {'REL': 150, 'CONST': 15, 'LREL': 37, 'ELEM': 31, 'FIX': 7}, with a transform on one side only 174, without any transform 8; first: MAP(**2)(tgt) subset of MAP(**2)(x) | tgt submultiset of x | MINIMUM(tgt) subsequence of x | MAP(/2)(tgt) subset of MAP(/2)(x) | MAXIMUM(tgt) subsequence of x | min(tgt) <=> min(MAP(-1)(x)): mixed
+[04:27:17] model 100 hard: {'trees': 579, 'auc_held_out': 0.9006532348854311, 'rows': 196853, 'positives': 9438, 'features': 483, 'features_s': 65.65653610229492, 'fit_s': 24.42085361480713}
+[04:29:02] dev hard240_w4     L4 0.740 L5 0.473 L45 0.607 all 0.607 at1000 0.440 us_per_cand 72   {'rel': 'hard', 'tag': '', 'guide': 'lines', 'w': 4, 'form': 'lin', 'clip': 8.0, 'lens': '45', 'n': 150, 'T': 0.0}

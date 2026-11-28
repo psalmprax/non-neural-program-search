@@ -18,10 +18,8 @@ its own language, combined with a small neural net where one is allowed (geometr
 predictions). Self-improvement loop: matching (no training) for the first round, then mined library
 pieces used as actions, practice tasks sampled from the system's own action distribution, and 600
 candidates per unsolved task per round. For languages with many or unseen operations, operations are
-scored by a description of what they do (tensor train with id dropout x matching). For predicting
-On the
-DeepCoder-style language a second model reads the state each executed line produced next to the
-target and makes the children of unpromising states more expensive (study 20; its relations are
+scored by a description of what they do (tensor train with id dropout x matching). On the DeepCoder-style language a second model reads the state each executed line produced next to
+the target and makes the children of unpromising states more expensive (study 20; its relations are
 hand-written for that language). For predicting
 long symbol streams that repeat themselves inside a document (program text, logs), a context mixer:
 count tables, counts kept inside the current document, match models and one logistic regression.

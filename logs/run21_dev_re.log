@@ -1,0 +1,2 @@
+[04:34:24] dev hard240_w4     L4 0.740 L5 0.473 L45 0.607 all 0.607 at1000 0.440 us_per_cand 71 hidden_per_cand 3.639   {'rel': 'hard', 'tag': '', 'guide': 'lines', 'w': 4, 'form': 'lin', 'clip': 8.0, 'lens': '45', 'n': 150, 'T': 0.0}
+[04:36:34] dev graded240_w4   L4 0.760 L5 0.487 L45 0.623 all 0.623 at1000 0.433 us_per_cand 94 hidden_per_cand 4.047   {'rel': 'graded', 'tag': '', 'guide': 'lines', 'w': 4, 'form': 'lin', 'clip': 8.0, 'lens': '45', 'n': 150, 'T': 0.0}

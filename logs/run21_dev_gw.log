@@ -1,0 +1,2 @@
+[04:26:48] dev graded240_w2   L4 0.740 L5 0.433 L45 0.587 all 0.587 at1000 0.403 us_per_cand 97   {'rel': 'graded', 'tag': '', 'guide': 'lines', 'w': 2, 'form': 'lin', 'clip': 8.0, 'lens': '45', 'n': 150, 'T': 0.0}
+[04:28:46] dev graded240_w8   L4 0.733 L5 0.487 L45 0.610 all 0.610 at1000 0.443 us_per_cand 81   {'rel': 'graded', 'tag': '', 'guide': 'lines', 'w': 8, 'form': 'lin', 'clip': 8.0, 'lens': '45', 'n': 150, 'T': 0.0}

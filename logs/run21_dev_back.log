@@ -1,0 +1,4 @@
+[04:33:12] selection: 40,041 rows of 600 tasks, 38,410 values, pool 21s, selection 8s; 240 of 1642 columns selected, holding 74% of the gain
+[04:33:12] selected 240 (hard_t): kinds {'REL': 173, 'CONST': 12, 'LREL': 29, 'ELEM': 22, 'FIX': 4}, with a transform on one side only 222, without any transform 14; first: MINIMUM(tgt) subsequence of x | tgt submultiset of x | LAST(tgt) subsequence of x | SCANL1(max)(tgt) subset of x | tgt subset of x | min(MAP(+1)(tgt)) <=> min(x): mixed
+[04:34:21] model 100 hard_t: {'trees': 541, 'auc_held_out': 0.8791575738254356, 'rows': 196853, 'positives': 9438, 'features': 483, 'features_s': 43.019970417022705, 'fit_s': 25.54521942138672}
+[04:35:40] dev hardT240_w4    L4 0.687 L5 0.467 L45 0.577 all 0.577 at1000 0.403 us_per_cand 51   {'rel': 'hard_t', 'tag': '', 'guide': 'lines', 'w': 4, 'form': 'lin', 'clip': 8.0, 'lens': '45', 'n': 150, 'T': 0.0}

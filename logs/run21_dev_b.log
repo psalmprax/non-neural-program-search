@@ -1,0 +1,4 @@
+[03:49:34] dev hand_w4        L3 0.960 L4 0.767 L5 0.533 L45 0.650 all 0.753 at1000 0.607 us_per_cand 25   {'rel': 'hand', 'tag': '', 'guide': 'lines', 'w': 4, 'form': 'lin', 'clip': 8.0, 'lens': '345', 'n': 150, 'T': 0.0}
+[03:49:59] dev none           L3 0.933 L4 0.440 L5 0.267 L45 0.353 all 0.547 at1000 0.380 us_per_cand 10   {'rel': '', 'tag': '', 'guide': 'lines', 'w': 4.0, 'form': 'lin', 'clip': 8.0, 'lens': '345', 'n': 150, 'T': 0.0}
+[03:51:08] model 100 both: {'trees': 463, 'auc_held_out': 0.8946674038856852, 'rows': 196853, 'positives': 9438, 'features': 332, 'features_s': 55.2812077999115, 'fit_s': 13.208475589752197}
+[03:52:32] dev both120_w4     L3 0.973 L4 0.780 L5 0.553 L45 0.667 all 0.769 at1000 0.611 us_per_cand 61   {'rel': 'both', 'tag': '', 'guide': 'lines', 'w': 4, 'form': 'lin', 'clip': 8.0, 'lens': '345', 'n': 150, 'T': 0.0}

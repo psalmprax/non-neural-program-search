@@ -28,8 +28,53 @@ OFF = {"LL": 0, "LI": NLL, "IL": NLL + NLI, "II": NLL + NLI + NIL}
 NREL = NLL + NLI + NIL + NII
 NFACTS = 5
 NFEAT = 2 * NREL + NFACTS
-REL, FEAT, FACTS = ctypes.c_double * NREL, ctypes.c_double * NFEAT, ctypes.c_double * NFACTS
 NOMODEL = (None,) * 7 + (0,)
+
+
+class Relations:
+    """Relations between ONE value (a variable on every example) and the target of a task, and the features of a
+    state built from them: the best value of each relation over the state's variables, the relations of its
+    newest variable, a few facts about the target. A subclass says what the relations are (`vector`) and calls
+    `_setup`. The hand-written set of study 20 is `Target` below; study 21's generated set is genrel.GenTarget.
+    The same value turns up in many states of a search, so the vectors are kept per value."""
+
+    def _setup(self, nrel, facts):
+        self.nrel, self.nfacts, self.facts, self.cache = nrel, len(facts), list(facts), {}
+        self.executions = 0                                    # functions of the language run on a state's variables to compute relations
+        self.REL, self.FEAT = ctypes.c_double * nrel, ctypes.c_double * (2 * nrel + len(facts))
+        self.cfacts, self.ev = (ctypes.c_double * len(facts))(*facts), _lib().state_eval
+
+    def vector(self, vals, vtype):
+        raise NotImplementedError
+
+    def relations(self, vals, vtype, sig=None):
+        """The relations of one variable to the target as a C array of nrel numbers (sig = repr(vals))."""
+        sig = repr(vals) if sig is None else sig
+        hit = self.cache.get(sig)
+        if hit is None:
+            hit = self.cache[sig] = self.REL(*self.vector(vals, vtype))
+        return hit
+
+    def root(self, ins, sig):
+        """Best relation per slot over the inputs."""
+        best = None
+        for j, t in enumerate(sig):
+            r = self.relations([x[j] for x in ins], t)
+            best = list(r) if best is None else [max(a, b) for a, b in zip(best, r)]
+        return self.REL(*best)
+
+    def child(self, best, vals, vtype, sig=None, model=None):
+        """After adding one variable to a state with best relations `best`:
+        (the child's best relations, its feature vector, the model's raw score or 0); the first two are C arrays."""
+        nb, x = self.REL(), self.FEAT()
+        z = self.ev(*(model.args if model is not None else NOMODEL), best, self.relations(vals, vtype, sig), self.cfacts, self.nrel, self.nfacts, nb, x)
+        return nb, x, z
+
+    def state(self, variables, newest):
+        """Feature vector of a state given all its variables as (vals, vtype) and its newest one (numpy; the same
+        numbers `child` produces step by step)."""
+        best = np.max([np.array(self.relations(v, t)) for v, t in variables], axis=0)
+        return np.concatenate([best, np.array(self.relations(*newest)), self.facts])
 
 
 def preimages(b):
@@ -45,9 +90,12 @@ def preimages(b):
     return s
 
 
-class Target:
+class Target(Relations):
+    """The 42 relations written by hand for this language (study 20). Slots that do not apply to a variable's type
+    hold -1."""
+
     def __init__(self, outs, out_type):
-        self.outs, self.is_list, self.n, self.cache = outs, out_type == DC.L_, len(outs), {}
+        self.outs, self.is_list, self.n = outs, out_type == DC.L_, len(outs)
         if self.is_list:
             self.sorted = [sorted(o) for o in outs]
             self.rev = [o[::-1] for o in outs]
@@ -60,7 +108,7 @@ class Target:
         else:
             self.pre = [preimages(o) for o in outs]
             self.facts = [0.0, 0.0, 0.0, float(np.mean([o >= 0 for o in outs])), float(np.mean([o % 2 == 0 for o in outs]))]
-        self.cfacts, self.ev = FACTS(*self.facts), _lib().state_eval
+        self._setup(NREL, self.facts)
 
     # ---- one variable against the target, one example each
     def ll(self, v, e):
@@ -110,36 +158,15 @@ class Target:
         y = self.outs[e]
         return [float(n == y), float(n in self.pre[e]), float(abs(n - y) <= 1)]
 
-    def relations(self, vals, vtype, sig=None):
-        """The relations of one variable (its value on every example) to the target, as a C array over all NREL
-        slots with -1 in the slots that do not apply to its type. The same value turns up in many states of a
-        search, so the arrays are kept per value (sig = repr(vals))."""
-        sig = repr(vals) if sig is None else sig
-        hit = self.cache.get(sig)
-        if hit is None:
-            kind = vtype + ("L" if self.is_list else "I")
-            fn = {"LL": self.ll, "LI": self.li, "IL": self.il, "II": self.ii}[kind]
-            rows = [fn(vals[e], e) for e in range(self.n)]
-            full = [-1.0] * NREL
-            o = OFF[kind]
-            for j in range(len(rows[0])):
-                full[o + j] = sum(r[j] for r in rows) / self.n
-            hit = self.cache[sig] = REL(*full)
-        return hit
-
-    def root(self, ins, sig):
-        """Best relation per slot over the inputs."""
-        best = [-1.0] * NREL
-        for j, t in enumerate(sig):
-            best = [max(a, b) for a, b in zip(best, self.relations([x[j] for x in ins], t))]
-        return REL(*best)
-
-    def child(self, best, vals, vtype, sig=None, model=None):
-        """After adding one variable to a state with best relations `best`:
-        (the child's best relations, its feature vector, the model's raw score or 0); the first two are C arrays."""
-        nb, x = REL(), FEAT()
-        z = self.ev(*(model.args if model is not None else NOMODEL), best, self.relations(vals, vtype, sig), self.cfacts, NREL, NFACTS, nb, x)
-        return nb, x, z
+    def vector(self, vals, vtype):
+        kind = vtype + ("L" if self.is_list else "I")
+        fn = {"LL": self.ll, "LI": self.li, "IL": self.il, "II": self.ii}[kind]
+        rows = [fn(vals[e], e) for e in range(self.n)]
+        full = [-1.0] * NREL
+        o = OFF[kind]
+        for j in range(len(rows[0])):
+            full[o + j] = sum(r[j] for r in rows) / self.n
+        return full
 
 
 # ----------------------------------------------------------------------------------------- the tree ensemble in C
@@ -192,8 +219,8 @@ class StateModel:
     form "lin":  w * (clip - z), z limited to [-clip, clip]      (0 for a state that is surely on a path)
     form "logp": w * -log(sigmoid(z - bias)), at most w * clip   (the code length of "on a path")"""
 
-    def __init__(self, flat, w=1.0, form="lin", clip=8.0, bias=0.0):
-        self.f, self.w, self.form, self.clip, self.bias = flat, w, form, clip, bias
+    def __init__(self, flat, w=1.0, form="lin", clip=8.0, bias=0.0, rel=None):
+        self.f, self.w, self.form, self.clip, self.bias, self.rel = flat, w, form, clip, bias, rel or Target
         self.fn = _lib().trees_raw
         self.args = tuple(flat[k].ctypes.data for k in ("feat", "thr", "left", "right", "leaf", "node0", "leaf0")) + (flat["n"],)
 
@@ -211,7 +238,7 @@ class StateModel:
 
 
 # ----------------------------------------------------------------------------------------------------- the search
-def search(task, PL, budget=10000, time_limit=None, model=None, eps=0.02, trace=None, dedup="pair", last_type=False, accumulate=False):
+def search(task, PL, budget=10000, time_limit=None, model=None, eps=0.02, trace=None, dedup="pair", last_type=False, accumulate=False, rel=None):
     """Best-first search over straight-line programs (nnps.domains.search_lines, study 16) with an optional state
     model. PL: probability per function for each line. Stops when solved, or when `budget` candidates have been
     executed and (if given) `time_limit` seconds of CPU time have passed.
@@ -230,18 +257,22 @@ def search(task, PL, budget=10000, time_limit=None, model=None, eps=0.02, trace=
                       output's type are tried there.
     accumulate=True adds a state's model cost to the cost of everything below it (the product of all the states'
     scores along the path) instead of to its own children only.
-    trace: a list that receives (features, variables of the state) for every state that enters the queue.
-    Returns {"cands", "cpu", "prog", "n", "cpu_end"}: candidates and CPU time at the solution (None if unsolved)."""
+    trace: a list that receives (features, created variables of the state, newest variable as (sig, vals, type))
+    for every state that enters the queue. rel: the relations to use when tracing without a model (default: the
+    hand-written set); with a model, the model's own.
+    Returns {"cands", "cpu", "prog", "n", "cpu_end", "hidden"}: candidates and CPU time at the solution (None if
+    unsolved), candidates and time at the end, and how many times the relations ran a function of the language on
+    a state's variable (not counted as candidates; 0 for the hand-written relations)."""
     was = gc.isenabled()
     gc.disable()
     try:
-        return _search(task, PL, budget, time_limit, model, eps, trace, dedup == "set", last_type, accumulate)
+        return _search(task, PL, budget, time_limit, model, eps, trace, dedup == "set", last_type, accumulate, model.rel if model is not None else (rel or Target))
     finally:
         if was:
             gc.enable()
 
 
-def _search(task, PL, budget, time_limit, model, eps, trace, by_set, last_type, accumulate):
+def _search(task, PL, budget, time_limit, model, eps, trace, by_set, last_type, accumulate, rel):
     NF, MAXT = DC.NF, DC.MAXT
     t0 = time.process_time()
     ins, outs = task["ins"], task["outs"]
@@ -251,7 +282,7 @@ def _search(task, PL, budget, time_limit, model, eps, trace, by_set, last_type, 
     tick = itertools.count()
     heap, seen, memo = [], set(), {}
     use = model is not None or trace is not None
-    T = Target(outs, task["out_type"]) if use else None
+    T = rel(outs, task["out_type"]) if use else None
     out_type = task["out_type"]
 
     def children(types, line):
@@ -300,7 +331,7 @@ def _search(task, PL, budget, time_limit, model, eps, trace, by_set, last_type, 
         nprog = prog + ((f, args),)
         if [repr(v) for v in vals] == target:
             el = time.process_time() - t0
-            return {"cands": n, "cpu": el, "prog": nprog, "n": n, "cpu_end": el}
+            return {"cands": n, "cpu": el, "prog": nprog, "n": n, "cpu_end": el, "hidden": T.executions if use else 0}
         if len(nprog) >= MAXT:
             continue
         sig = repr(vals)
@@ -318,69 +349,101 @@ def _search(task, PL, budget, time_limit, model, eps, trace, by_set, last_type, 
             best, x, z = T.child(extra[1], vals, DC.FUNCS[f][2], sig, model)
             if trace is not None:
                 mine = extra[2] | {sig}
-                trace.append((np.array(x), mine))
+                trace.append((np.array(x), mine, (sig, vals, DC.FUNCS[f][2])))
             if model is not None:
                 npen = model.cost(z)
         push_first(pcost + c + (pen if accumulate else 0.0), nenvs, types + [DC.FUNCS[f][2]], nprog, npen, (nvset, best, mine))
-    return {"cands": None, "cpu": None, "prog": None, "n": n, "cpu_end": time.process_time() - t0}
+    return {"cands": None, "cpu": None, "prog": None, "n": n, "cpu_end": time.process_time() - t0, "hidden": T.executions if use else 0}
 
 
-def program_states(task, prog):
-    """Feature vectors and variable sets of the prefixes of a program (1 .. len-1 lines), and all its variables."""
-    T = Target(task["outs"], task["out_type"])
+def program_states(task, prog, rel=None):
+    """The prefixes of a program (1 .. len-1 lines) as (features, created variables, newest variable), all its
+    created variables, and every created variable as sig -> (vals, type)."""
+    T = (rel or Target)(task["outs"], task["out_type"])
     envs, types = [list(x) for x in task["ins"]], list(task["sig"])
-    best, mine, out = T.root(task["ins"], task["sig"]), frozenset(), []
+    best, mine, out, values = T.root(task["ins"], task["sig"]), frozenset(), [], {}
     for i, (f, args) in enumerate(prog):
         vals = [DC.apply(f, [envs[e][a] for a in args]) for e in range(len(envs))]
-        best, x, _ = T.child(best, vals, DC.FUNCS[f][2])
-        mine = mine | {repr(vals)}
+        sig, vt = repr(vals), DC.FUNCS[f][2]
+        best, x, _ = T.child(best, vals, vt, sig)
+        mine = mine | {sig}
+        values[sig] = (vals, vt)
         if i < len(prog) - 1:
-            out.append((np.array(x), mine))
+            out.append((np.array(x), mine, (sig, vals, vt)))
         for e in range(len(envs)):
             envs[e].append(vals[e])
-        types.append(DC.FUNCS[f][2])
-    return out, mine
+        types.append(vt)
+    return out, mine, values
 
 
-def collect(tasks, PLs, budget, rng, n_neg=30, lenient=False, **kw):
+def collect(tasks, PLs, budget, rng, n_neg=30, lenient=False, raw=False, rel=None, **kw):
     """Training rows for the state model from the search's own traces. For every task: the prefixes of the reference
     program and of the program the search found, and every visited state that only holds variables of one of
     those programs, are on-path (label 1); up to n_neg other visited states are off-path (label 0). With
     lenient=True a visited state also counts as on-path when the reference lines it still lacks fit into the
-    lines that remain. kw goes to search (a state model and its weight, for traces under the guided search).
+    lines that remain. kw goes to search (engine settings; a state model, for traces under the guided search).
     Returns a dict of arrays: X, y, task (index), depth (lines of the state), src (0 reference prefix, 1 prefix
-    of the found program, 2 visited on-path, 3 visited off-path), plus per task: solved, cands."""
-    X, y, g, dep, src, solved, cands = [], [], [], [], [], [], []
+    of the found program, 2 visited on-path, 3 visited off-path), plus per task: solved, cands.
+    raw=True adds what is needed to compute other features for the same rows: "states", per row (signatures of
+    the created variables, signature of the newest one), and "values", per task {signature: (vals, type)}."""
+    X, y, g, dep, src, solved, cands, states, values = [], [], [], [], [], [], [], [], []
     for i, t in enumerate(tasks):
-        refst, ref = program_states(t, t["prog"])
+        refst, ref, vmap = program_states(t, t["prog"], rel)
         tr = []
-        r = search(t, PLs[i], budget=budget, trace=tr, **kw)
+        r = search(t, PLs[i], budget=budget, trace=tr, rel=rel, **kw)
         solved.append(r["prog"] is not None); cands.append(r["n"])
         pos, ok = {}, [ref]
-        for x, mine in refst:
-            pos.setdefault(mine, (x, 0))
+        for x, mine, new in refst:
+            pos.setdefault(mine, (x, 0, new[0]))
         if r["prog"] is not None:
-            p2, v2 = program_states(t, list(r["prog"]))
+            p2, v2, vm2 = program_states(t, list(r["prog"]), rel)
             ok.append(v2)
-            for x, mine in p2:
-                pos.setdefault(mine, (x, 1))
+            vmap.update(vm2)
+            for x, mine, new in p2:
+                pos.setdefault(mine, (x, 1, new[0]))
         neg = []
-        for x, mine in tr:
+        for x, mine, new in tr:
             good = any(mine <= s for s in ok)
             if not good and lenient:
                 good = len(ref - mine) <= DC.MAXT - len(mine)
             if good:
-                pos.setdefault(mine, (x, 2))
+                pos.setdefault(mine, (x, 2, new[0]))
             else:
-                neg.append((x, len(mine)))
+                neg.append((x, mine, new[0]))
         if len(neg) > n_neg:
             neg = [neg[j] for j in rng.choice(len(neg), n_neg, replace=False)]
-        for mine, (x, s) in pos.items():
-            X.append(x); y.append(1); g.append(i); dep.append(len(mine)); src.append(s)
-        for x, d in neg:
-            X.append(x); y.append(0); g.append(i); dep.append(d); src.append(3)
-    return {"X": np.array(X, dtype=np.float32), "y": np.array(y, dtype=np.int8), "task": np.array(g, dtype=np.int32), "depth": np.array(dep, dtype=np.int8),
-            "src": np.array(src, dtype=np.int8), "solved": np.array(solved), "cands": np.array(cands)}
+        rows = [(x, mine, new, 1, s_) for mine, (x, s_, new) in pos.items()] + [(x, mine, new, 0, 3) for x, mine, new in neg]
+        for x, mine, new, lab, s_ in rows:
+            X.append(x); y.append(lab); g.append(i); dep.append(len(mine)); src.append(s_)
+            if raw:
+                states.append((tuple(sorted(mine)), new))
+        if raw:
+            need = {sg for _, mine, _, _, _ in rows for sg in mine}
+            for _, _, new in tr:
+                if new[0] in need and new[0] not in vmap:
+                    vmap[new[0]] = (new[1], new[2])
+            values.append({sg: vmap[sg] for sg in need})
+    out = {"X": np.array(X, dtype=np.float32), "y": np.array(y, dtype=np.int8), "task": np.array(g, dtype=np.int32), "depth": np.array(dep, dtype=np.int8),
+           "src": np.array(src, dtype=np.int8), "solved": np.array(solved), "cands": np.array(cands)}
+    if raw:
+        out["states"], out["values"] = states, values
+    return out
+
+
+def features_of(tasks, raw, rel):
+    """The state features under other relations for the rows of a raw trace (collect(..., raw=True)); raw["task"]
+    indexes `tasks`."""
+    X, T, cur, inputs = None, None, -1, None
+    for r, ((mine, new), i) in enumerate(zip(raw["states"], raw["task"].tolist())):
+        if i != cur:
+            t, cur = tasks[i], i
+            T = rel(t["outs"], t["out_type"])
+            inputs = [([x[j] for x in t["ins"]], t["sig"][j]) for j in range(len(t["sig"]))]
+            if X is None:
+                X = np.zeros((len(raw["states"]), 2 * T.nrel + T.nfacts), dtype=np.float32)
+        vm = raw["values"][i]
+        X[r] = T.state(inputs + [vm[sg] for sg in mine], vm[new])
+    return X
 
 
 def fit_state_model(X, y, g, seed=0):
@@ -388,12 +451,13 @@ def fit_state_model(X, y, g, seed=0):
     import lightgbm as lgb
     va = (g % 20) >= 17
     tr = ~va
-    dtr = lgb.Dataset(X[tr], y[tr], free_raw_data=False)
-    dva = lgb.Dataset(X[va], y[va], reference=dtr)
+    Xva = X[va]
+    dtr = lgb.Dataset(X[tr], y[tr])
+    dva = lgb.Dataset(Xva, y[va], reference=dtr)
     b = lgb.train(dict(objective="binary", learning_rate=0.05, num_leaves=31, min_data_in_leaf=20, feature_fraction=0.8, bagging_fraction=0.8,
                        bagging_freq=1, lambda_l2=1.0, verbose=-1, num_threads=1, seed=seed),
                   dtr, num_boost_round=600, valid_sets=[dva], callbacks=[lgb.early_stopping(30, verbose=False)])
     b2 = lgb.Booster(model_str=b.model_to_string(num_iteration=b.best_iteration))
-    p = b2.predict(X[va])
+    p = b2.predict(Xva)
     from sklearn.metrics import roc_auc_score
     return flatten(b2), {"trees": b2.num_trees(), "auc_held_out": float(roc_auc_score(y[va], p)), "rows": int(len(y)), "positives": int(y.sum())}, b2

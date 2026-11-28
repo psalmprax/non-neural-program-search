@@ -5,7 +5,8 @@
 2. The state features assembled in C equal the features built from scratch in Python.
 3. The tree evaluator in C equals LightGBM's raw score.
 4. Every program the search returns, with any engine setting and with a state model, solves its task.
-5. The engine with states as sets never executes more candidates than the old one before its solution.
+5. Features recomputed from the raw states of a trace equal the features computed during the search.
+6. The engine with states as sets never executes more candidates than the old one before its solution.
 """
 import numpy as np
 
@@ -32,7 +33,7 @@ def test_features_from_c_equal_python():
     n = 0
     for t in DC.make_dataset(60, 780, (3, 4, 5)):
         T = DS.Target(t["outs"], t["out_type"])
-        states, _ = DS.program_states(t, t["prog"])
+        states, _, _ = DS.program_states(t, t["prog"])
         envs, types = [list(x) for x in t["ins"]], list(t["sig"])
         for i, (f, args) in enumerate(t["prog"][:-1]):
             vals = [DC.apply(f, [envs[e][a] for a in args]) for e in range(len(envs))]
@@ -72,6 +73,16 @@ def test_trees_in_c_equal_lightgbm_and_solutions_hold():
                 assert DC.check(t, list(r["prog"])) and r["cands"] <= 3000
                 solved += 1
     assert solved > 0
+
+
+def test_raw_traces_give_the_same_features():
+    """Features recomputed from the raw states of a trace equal the features computed during the search."""
+    rng = np.random.default_rng(3)
+    tasks = DC.make_dataset(40, 782, (2, 3, 4, 5))
+    R = DS.collect(tasks, _guides(tasks, rng), 500, rng, raw=True, dedup="set", last_type=True)
+    assert len(R["states"]) == len(R["y"]) and len(R["values"]) == len(tasks)
+    X2 = DS.features_of(tasks, R, DS.Target)
+    assert X2.shape == R["X"].shape and np.abs(X2 - R["X"]).max() < 1e-6
 
 
 def test_set_states_never_later():

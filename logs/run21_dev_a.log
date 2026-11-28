@@ -1,0 +1,4 @@
+[03:49:52] model 100 gen: {'trees': 436, 'auc_held_out': 0.8112035460777358, 'rows': 196853, 'positives': 9438, 'features': 243, 'features_s': 45.826191425323486, 'fit_s': 8.769378423690796}
+[03:51:14] dev gen120_w4      L3 0.947 L4 0.687 L5 0.433 L45 0.560 all 0.689 at1000 0.544 us_per_cand 47   {'rel': 'gen', 'tag': '', 'guide': 'lines', 'w': 4, 'form': 'lin', 'clip': 8.0, 'lens': '345', 'n': 150, 'T': 0.0}
+[03:52:44] dev gen120_w2      L3 0.980 L4 0.613 L5 0.407 L45 0.510 all 0.667 at1000 0.533 us_per_cand 49   {'rel': 'gen', 'tag': '', 'guide': 'lines', 'w': 2, 'form': 'lin', 'clip': 8.0, 'lens': '345', 'n': 150, 'T': 0.0}
+[03:53:58] dev gen120_w8      L3 0.860 L4 0.653 L5 0.440 L45 0.547 all 0.651 at1000 0.507 us_per_cand 39   {'rel': 'gen', 'tag': '', 'guide': 'lines', 'w': 8, 'form': 'lin', 'clip': 8.0, 'lens': '345', 'n': 150, 'T': 0.0}

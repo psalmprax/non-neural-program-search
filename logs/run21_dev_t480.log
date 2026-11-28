@@ -1,0 +1,4 @@
+[04:37:57] selection: 40,041 rows of 600 tasks, 38,410 values, pool 21s, selection 9s; 480 of 1642 columns selected, holding 94% of the gain
+[04:37:57] selected 480 (hard_t480): kinds {'REL': 345, 'CONST': 20, 'LREL': 53, 'ELEM': 54, 'FIX': 8}, with a transform on one side only 443, without any transform 29; first: MINIMUM(tgt) subsequence of x | tgt submultiset of x | LAST(tgt) subsequence of x | SCANL1(max)(tgt) subset of x | tgt subset of x | min(MAP(+1)(tgt)) <=> min(x): mixed
+[04:39:41] model 100 hard_t480: {'trees': 524, 'auc_held_out': 0.8830339631528676, 'rows': 196853, 'positives': 9438, 'features': 963, 'features_s': 62.38201928138733, 'fit_s': 40.88248014450073}
+[04:41:18] dev hardT480_w4    L4 0.700 L5 0.487 L45 0.593 all 0.593 at1000 0.407 us_per_cand 65   {'rel': 'hard_t480', 'tag': '', 'guide': 'lines', 'w': 4, 'form': 'lin', 'clip': 8.0, 'lens': '45', 'n': 150, 'T': 0.0}

@@ -1,0 +1,2 @@
+[04:47:48] model 100 hand+hard: {'trees': 580, 'auc_held_out': 0.9216462500828163, 'rows': 196853, 'positives': 9438, 'features': 572, 'features_s': 73.82128643989563, 'fit_s': 28.963876485824585}
+[04:49:29] dev handhard240_w4 L4 0.773 L5 0.587 L45 0.680 all 0.680 at1000 0.470 us_per_cand 80 hidden_per_cand 3.725   {'rel': 'hand+hard', 'tag': '', 'guide': 'lines', 'w': 4, 'form': 'lin', 'clip': 8.0, 'lens': '45', 'n': 150, 'T': 0.0}
