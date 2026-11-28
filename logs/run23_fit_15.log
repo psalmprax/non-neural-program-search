@@ -1,0 +1,5 @@
+[08:32:43] model 15 hand: {'trees': 538, 'auc_held_out': 0.8911776640491436, 'rows': 194502, 'positives': 9455, 'features': 89, 'features_s': 3.5762786865234375e-06, 'fit_s': 10.346863985061646, 'rounds_allowed': 600}
+[08:36:36] model 1015 hand: {'trees': 514, 'auc_held_out': 0.8849261422754571, 'rows': 202803, 'positives': 9532, 'features': 89, 'features_s': 11.751545906066895}
+[08:36:55] model 1015 hand+pairs: {'trees': 600, 'auc_held_out': 0.9153681143272243, 'rows': 202803, 'positives': 9532, 'features': 169, 'features_s': 17.70136284828186}
+[08:38:31] model 1015 hand+genpairs: {'trees': 535, 'auc_held_out': 0.921395845906943, 'rows': 202803, 'positives': 9532, 'features': 169, 'features_s': 40.063618898391724}
+[08:39:57] model 1015 typed+genpairs: {'trees': 560, 'auc_held_out': 0.9189850696065929, 'rows': 202803, 'positives': 9532, 'features': 592, 'features_s': 84.03831577301025}

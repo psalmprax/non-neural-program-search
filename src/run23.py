@@ -21,6 +21,7 @@ A seed's data with the balanced guide lives under pseudo-seed seed + 1000 (same 
   python3 run23.py fit <pseudo-seed> <set>            state model on hand | hand+pairs | typed | typed+pairs | typed+genpairs
   python3 run23.py dev <pseudo-seed> <name> [key=value ...]
   python3 run23.py test <seed> <part>/<of>            the registered arms (docs/prereg_study23.json)
+  python3 run23.py selections [test|dev]              what the system chose on each seed -> results/selection23_<tag>.json
 """
 import json, os, pickle, shutil, sys, time
 import numpy as np
@@ -167,6 +168,35 @@ def load_model(pseed, which, w=4.0):
     return DS.StateModel(flat, w=float(w), form="lin", clip=8.0, rel=relations(pseed, which))
 
 
+def selections(tag="test"):
+    """What the system chose on each seed, for results/selection23_<tag>.json: the pair relations with their
+    descriptions, how many are among the hand-chosen 40, how many were chosen on every seed; the generated
+    relations of single variables; the models; the partner rules."""
+    seeds = REG["test_seeds"] if tag == "test" else [REG["dev_seed"]]
+    out = {"seeds": seeds, "per_seed": {}, "hand_chosen_pairs": [G.describe_pair(t) for t in G.PAIR_TEMPLATES]}
+    chosen = []
+    for s in seeds:
+        b = s + BAL
+        ty, pr = json.load(open(f"{CACHE}/sel_{b}_typed.json")), json.load(open(f"{CACHE}/sel_{b}_pairs.json"))
+        chosen.append({tuple(t) for t in pr["templates"]})
+        models = {w: json.load(open(f"{CACHE}/model23_{b}_{w}.json")) for w in ("hand", "hand+pairs", "hand+genpairs", "typed+genpairs")}
+        models["base"] = json.load(open(f"{CACHE}/model22_{s}_hand.json"))
+        out["per_seed"][str(s)] = {"typed": ty["info"], "pairs": {**pr["info"], "templates": pr["templates"], "described": [G.describe_pair(tuple(t)) for t in pr["templates"]],
+                                                              "among_hand_chosen": [bool(hand_chosen(t)) for t in pr["templates"]]}, "models": models}
+    every = set.intersection(*chosen)
+    out["pairs_chosen_on_every_seed"] = sorted(G.describe_pair(t) for t in every)
+    out["pairs_chosen_on_every_seed_and_hand_chosen"] = sum(1 for t in every if hand_chosen(t))
+    out["pairs_chosen_on_any_seed"] = len(set.union(*chosen))
+    out["partner_rules"] = [{"line": DC.NAMES[f], "missing_argument": f"{DC.NAMES[g]}({'target, new' if yf else 'new, target'})",
+                             "completing_line": f"{DC.NAMES[f]}({'new, missing' if o == 0 else 'missing, new'})"} for f, g, yf, k, o in E3.partner_rules()]
+    json.dump(out, open(f"{RES}/selection23_{tag}.json", "w"), indent=1)
+    for s in seeds:
+        z = out["per_seed"][str(s)]
+        log(f"seed {s}: pair relations among the hand-chosen 40: {sum(z['pairs']['among_hand_chosen'])}; share of the trees' gain held by pair relations {z['pairs']['gain_of_pairs_in_all']:.2f}; "
+            + "; ".join(f"{k} AUC {v['auc_held_out']:.3f} ({v['trees']} trees)" for k, v in z["models"].items()))
+    log(f"pair relations chosen on every seed: {len(every)} (of which hand-chosen {out['pairs_chosen_on_every_seed_and_hand_chosen']}); on any seed: {out['pairs_chosen_on_any_seed']}")
+
+
 RULES = None
 
 
@@ -247,3 +277,5 @@ if __name__ == "__main__":
     elif cmd == "test":
         p, o = a[1].split("/")
         test(int(a[0]), int(p), int(o), **R.kv(a[2:]))
+    elif cmd == "selections":
+        selections(*a[:1])

@@ -1,0 +1,1348 @@
+{
+ "seeds": [
+  15,
+  16,
+  17
+ ],
+ "per_seed": {
+  "15": {
+   "typed": {
+    "pool": 775,
+    "rows": 39736,
+    "selected_for_lists": 216,
+    "selected_for_numbers": 24,
+    "gain_covered": 0.8308879915214209,
+    "features_s": 31.140709400177002,
+    "top_lists": [
+     "tgt subset of x, share of examples",
+     "MAXIMUM(tgt) subsequence of x, share of examples",
+     "len(tgt) = len(x), share of examples",
+     "length of tgt over length of x",
+     "length of HEAD(tgt) over length of x",
+     "MINIMUM(tgt) subsequence of x, share of examples",
+     "sum(LAST(tgt)) = sum(x), share of examples",
+     "tgt subsequence of x, share of examples"
+    ],
+    "top_numbers": [
+     "len(tgt) = len(x), share of examples",
+     "max(FILTER(<0)(tgt)) < max(x), share of examples",
+     "sum(COUNT(>0)(tgt)) = sum(x), share of examples",
+     "length of FILTER(>0)(tgt) over length of x",
+     "len(HEAD(tgt)) = len(x), share of examples",
+     "sum(COUNT(even)(tgt)) = sum(x), share of examples",
+     "max(MAP(/4)(tgt)) = max(x), share of examples",
+     "min(COUNT(even)(tgt)) = min(x), share of examples"
+    ]
+   },
+   "pairs": {
+    "pool": 725,
+    "rows": 39736,
+    "selected": 40,
+    "gain_of_pairs_in_all": 0.4201783865138624,
+    "gain_covered": 0.44610061319980543,
+    "also_in_the_hand_chosen_40": 15,
+    "features_s": 19.752578735351562,
+    "top": [
+     "max(length(a), length(b)) = length(target), share of examples",
+     "first(a) * first(b) = first(target), share of examples",
+     "sum(a) + sum(b) = sum(target), share of examples",
+     "first(a) - first(b) = first(target), share of examples",
+     "sum(a) - sum(b) = length(target), share of examples",
+     "max(length(a), maximum(b)) = length(target), share of examples",
+     "share of the six reducers r with r(a) - r(b) = r(target) in every example",
+     "max(length(a), last(b)) = length(target), share of examples",
+     "last(a) - last(b) = minimum(target), share of examples",
+     "length(a) - sum(b) = length(target), share of examples"
+    ],
+    "templates": [
+     [
+      4,
+      0,
+      0,
+      0
+     ],
+     [
+      2,
+      4,
+      4,
+      4
+     ],
+     [
+      0,
+      1,
+      1,
+      1
+     ],
+     [
+      1,
+      4,
+      4,
+      4
+     ],
+     [
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      4,
+      0,
+      3,
+      0
+     ],
+     [
+      1,
+      -1,
+      -1,
+      -1
+     ],
+     [
+      4,
+      0,
+      5,
+      0
+     ],
+     [
+      1,
+      5,
+      5,
+      2
+     ],
+     [
+      1,
+      0,
+      1,
+      0
+     ],
+     [
+      1,
+      5,
+      2,
+      0
+     ],
+     [
+      3,
+      4,
+      4,
+      4
+     ],
+     [
+      0,
+      4,
+      4,
+      4
+     ],
+     [
+      1,
+      1,
+      1,
+      1
+     ],
+     [
+      1,
+      5,
+      5,
+      0
+     ],
+     [
+      1,
+      1,
+      5,
+      4
+     ],
+     [
+      3,
+      -1,
+      -1,
+      -1
+     ],
+     [
+      0,
+      4,
+      5,
+      0
+     ],
+     [
+      0,
+      2,
+      3,
+      0
+     ],
+     [
+      4,
+      -1,
+      -1,
+      -1
+     ],
+     [
+      3,
+      0,
+      5,
+      0
+     ],
+     [
+      1,
+      5,
+      0,
+      0
+     ],
+     [
+      0,
+      5,
+      5,
+      5
+     ],
+     [
+      3,
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      2,
+      4,
+      4
+     ],
+     [
+      4,
+      1,
+      4,
+      0
+     ],
+     [
+      4,
+      0,
+      2,
+      0
+     ],
+     [
+      2,
+      5,
+      5,
+      5
+     ],
+     [
+      4,
+      4,
+      5,
+      0
+     ],
+     [
+      1,
+      1,
+      5,
+      5
+     ],
+     [
+      0,
+      0,
+      2,
+      0
+     ],
+     [
+      1,
+      2,
+      2,
+      4
+     ],
+     [
+      1,
+      4,
+      4,
+      2
+     ],
+     [
+      0,
+      -1,
+      -1,
+      -1
+     ],
+     [
+      4,
+      4,
+      4,
+      0
+     ],
+     [
+      0,
+      3,
+      3,
+      0
+     ],
+     [
+      1,
+      3,
+      4,
+      0
+     ],
+     [
+      1,
+      5,
+      5,
+      5
+     ],
+     [
+      1,
+      4,
+      2,
+      0
+     ]
+    ],
+    "described": [
+     "max(length(a), length(b)) = length(target), share of examples",
+     "first(a) * first(b) = first(target), share of examples",
+     "sum(a) + sum(b) = sum(target), share of examples",
+     "first(a) - first(b) = first(target), share of examples",
+     "sum(a) - sum(b) = length(target), share of examples",
+     "max(length(a), maximum(b)) = length(target), share of examples",
+     "share of the six reducers r with r(a) - r(b) = r(target) in every example",
+     "max(length(a), last(b)) = length(target), share of examples",
+     "last(a) - last(b) = minimum(target), share of examples",
+     "length(a) - sum(b) = length(target), share of examples",
+     "last(a) - minimum(b) = length(target), share of examples",
+     "min(first(a), first(b)) = first(target), share of examples",
+     "first(a) + first(b) = first(target), share of examples",
+     "sum(a) - sum(b) = sum(target), share of examples",
+     "last(a) - last(b) = length(target), share of examples",
+     "sum(a) - last(b) = first(target), share of examples",
+     "share of the six reducers r with r(a) min r(b) = r(target) in every example",
+     "first(a) + last(b) = length(target), share of examples",
+     "minimum(a) + maximum(b) = length(target), share of examples",
+     "share of the six reducers r with r(a) max r(b) = r(target) in every example",
+     "min(length(a), last(b)) = length(target), share of examples",
+     "last(a) - length(b) = length(target), share of examples",
+     "last(a) + last(b) = last(target), share of examples",
+     "min(length(a), sum(b)) = length(target), share of examples",
+     "length(a) + length(b) = length(target), share of examples",
+     "minimum(a) + first(b) = first(target), share of examples",
+     "max(sum(a), first(b)) = length(target), share of examples",
+     "max(length(a), minimum(b)) = length(target), share of examples",
+     "last(a) * last(b) = last(target), share of examples",
+     "max(first(a), last(b)) = length(target), share of examples",
+     "sum(a) - last(b) = last(target), share of examples",
+     "length(a) + minimum(b) = length(target), share of examples",
+     "minimum(a) - minimum(b) = first(target), share of examples",
+     "first(a) - first(b) = minimum(target), share of examples",
+     "share of the six reducers r with r(a) + r(b) = r(target) in every example",
+     "max(first(a), first(b)) = length(target), share of examples",
+     "maximum(a) + maximum(b) = length(target), share of examples",
+     "maximum(a) - first(b) = length(target), share of examples",
+     "last(a) - last(b) = last(target), share of examples",
+     "first(a) - minimum(b) = length(target), share of examples"
+    ],
+    "among_hand_chosen": [
+     true,
+     true,
+     true,
+     true,
+     false,
+     false,
+     true,
+     false,
+     false,
+     false,
+     false,
+     true,
+     true,
+     true,
+     false,
+     false,
+     true,
+     false,
+     false,
+     true,
+     false,
+     false,
+     true,
+     false,
+     true,
+     false,
+     false,
+     false,
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     false,
+     false,
+     false,
+     true,
+     false
+    ]
+   },
+   "models": {
+    "hand": {
+     "trees": 514,
+     "auc_held_out": 0.8849261422754571,
+     "rows": 202803,
+     "positives": 9532,
+     "features": 89,
+     "features_s": 11.751545906066895
+    },
+    "hand+pairs": {
+     "trees": 600,
+     "auc_held_out": 0.9153681143272243,
+     "rows": 202803,
+     "positives": 9532,
+     "features": 169,
+     "features_s": 17.70136284828186
+    },
+    "hand+genpairs": {
+     "trees": 535,
+     "auc_held_out": 0.921395845906943,
+     "rows": 202803,
+     "positives": 9532,
+     "features": 169,
+     "features_s": 40.063618898391724
+    },
+    "typed+genpairs": {
+     "trees": 560,
+     "auc_held_out": 0.9189850696065929,
+     "rows": 202803,
+     "positives": 9532,
+     "features": 592,
+     "features_s": 84.03831577301025
+    },
+    "base": {
+     "trees": 538,
+     "auc_held_out": 0.8911776640491436,
+     "rows": 194502,
+     "positives": 9455,
+     "features": 89,
+     "features_s": 3.5762786865234375e-06,
+     "fit_s": 10.346863985061646,
+     "rounds_allowed": 600
+    }
+   }
+  },
+  "16": {
+   "typed": {
+    "pool": 775,
+    "rows": 41766,
+    "selected_for_lists": 219,
+    "selected_for_numbers": 21,
+    "gain_covered": 0.8266600070387341,
+    "features_s": 35.22126650810242,
+    "top_lists": [
+     "tgt subset of x, share of examples",
+     "REVERSE(tgt) subset of x, share of examples",
+     "length of tgt over length of x",
+     "length of HEAD(tgt) over length of x",
+     "len(tgt) = len(x), share of examples",
+     "MINIMUM(tgt) subsequence of x, share of examples",
+     "tgt equal of x, share of examples",
+     "length of SUM(tgt) over length of x"
+    ],
+    "top_numbers": [
+     "len(tgt) = len(x), share of examples",
+     "length of FILTER(>0)(tgt) over length of x",
+     "last(MAP(*-1)(tgt)) < last(x), share of examples",
+     "length of tgt over length of x",
+     "sum(COUNT(even)(tgt)) = sum(x), share of examples",
+     "len(FILTER(>0)(tgt)) = len(x), share of examples",
+     "sum(COUNT(odd)(tgt)) < sum(x), share of examples",
+     "sum(COUNT(even)(tgt)) < sum(x), share of examples"
+    ]
+   },
+   "pairs": {
+    "pool": 725,
+    "rows": 41766,
+    "selected": 40,
+    "gain_of_pairs_in_all": 0.4264200203896606,
+    "gain_covered": 0.3757610615001255,
+    "also_in_the_hand_chosen_40": 11,
+    "features_s": 25.281564712524414,
+    "top": [
+     "max(length(a), length(b)) = length(target), share of examples",
+     "first(a) * first(b) = first(target), share of examples",
+     "first(a) - first(b) = first(target), share of examples",
+     "share of the six reducers r with r(a) + r(b) = r(target) in every example",
+     "length(a) - sum(b) = length(target), share of examples",
+     "first(a) + first(b) = first(target), share of examples",
+     "max(length(a), maximum(b)) = length(target), share of examples",
+     "share of the six reducers r with r(a) - r(b) = r(target) in every example",
+     "sum(a) - last(b) = length(target), share of examples",
+     "sum(a) - minimum(b) = length(target), share of examples"
+    ],
+    "templates": [
+     [
+      4,
+      0,
+      0,
+      0
+     ],
+     [
+      2,
+      4,
+      4,
+      4
+     ],
+     [
+      1,
+      4,
+      4,
+      4
+     ],
+     [
+      0,
+      -1,
+      -1,
+      -1
+     ],
+     [
+      1,
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      4,
+      4,
+      4
+     ],
+     [
+      4,
+      0,
+      3,
+      0
+     ],
+     [
+      1,
+      -1,
+      -1,
+      -1
+     ],
+     [
+      1,
+      1,
+      5,
+      0
+     ],
+     [
+      1,
+      1,
+      2,
+      0
+     ],
+     [
+      1,
+      4,
+      2,
+      0
+     ],
+     [
+      3,
+      0,
+      3,
+      0
+     ],
+     [
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      0,
+      4,
+      5,
+      1
+     ],
+     [
+      1,
+      1,
+      1,
+      1
+     ],
+     [
+      1,
+      0,
+      2,
+      0
+     ],
+     [
+      1,
+      1,
+      5,
+      3
+     ],
+     [
+      1,
+      2,
+      2,
+      0
+     ],
+     [
+      1,
+      4,
+      2,
+      4
+     ],
+     [
+      1,
+      5,
+      5,
+      5
+     ],
+     [
+      3,
+      0,
+      4,
+      0
+     ],
+     [
+      0,
+      1,
+      5,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      5,
+      0
+     ],
+     [
+      4,
+      0,
+      1,
+      0
+     ],
+     [
+      3,
+      1,
+      3,
+      0
+     ],
+     [
+      1,
+      2,
+      3,
+      2
+     ],
+     [
+      3,
+      0,
+      1,
+      0
+     ],
+     [
+      4,
+      1,
+      2,
+      0
+     ],
+     [
+      1,
+      1,
+      5,
+      5
+     ],
+     [
+      1,
+      5,
+      3,
+      0
+     ],
+     [
+      3,
+      4,
+      4,
+      4
+     ],
+     [
+      1,
+      0,
+      0,
+      4
+     ],
+     [
+      1,
+      0,
+      5,
+      0
+     ],
+     [
+      2,
+      0,
+      4,
+      4
+     ],
+     [
+      0,
+      1,
+      5,
+      3
+     ],
+     [
+      4,
+      0,
+      2,
+      0
+     ],
+     [
+      0,
+      0,
+      2,
+      0
+     ],
+     [
+      4,
+      2,
+      5,
+      0
+     ],
+     [
+      4,
+      1,
+      5,
+      0
+     ]
+    ],
+    "described": [
+     "max(length(a), length(b)) = length(target), share of examples",
+     "first(a) * first(b) = first(target), share of examples",
+     "first(a) - first(b) = first(target), share of examples",
+     "share of the six reducers r with r(a) + r(b) = r(target) in every example",
+     "length(a) - sum(b) = length(target), share of examples",
+     "first(a) + first(b) = first(target), share of examples",
+     "max(length(a), maximum(b)) = length(target), share of examples",
+     "share of the six reducers r with r(a) - r(b) = r(target) in every example",
+     "sum(a) - last(b) = length(target), share of examples",
+     "sum(a) - minimum(b) = length(target), share of examples",
+     "first(a) - minimum(b) = length(target), share of examples",
+     "min(length(a), maximum(b)) = length(target), share of examples",
+     "sum(a) - sum(b) = length(target), share of examples",
+     "first(a) + last(b) = sum(target), share of examples",
+     "sum(a) - sum(b) = sum(target), share of examples",
+     "length(a) - minimum(b) = length(target), share of examples",
+     "sum(a) - last(b) = maximum(target), share of examples",
+     "minimum(a) - minimum(b) = length(target), share of examples",
+     "first(a) - minimum(b) = first(target), share of examples",
+     "last(a) - last(b) = last(target), share of examples",
+     "min(length(a), first(b)) = length(target), share of examples",
+     "sum(a) + last(b) = length(target), share of examples",
+     "length(a) + length(b) = length(target), share of examples",
+     "length(a) + last(b) = length(target), share of examples",
+     "max(length(a), sum(b)) = length(target), share of examples",
+     "min(sum(a), maximum(b)) = length(target), share of examples",
+     "minimum(a) - maximum(b) = minimum(target), share of examples",
+     "min(length(a), sum(b)) = length(target), share of examples",
+     "max(sum(a), minimum(b)) = length(target), share of examples",
+     "sum(a) - last(b) = last(target), share of examples",
+     "last(a) - maximum(b) = length(target), share of examples",
+     "min(first(a), first(b)) = first(target), share of examples",
+     "length(a) - length(b) = first(target), share of examples",
+     "length(a) - last(b) = length(target), share of examples",
+     "length(a) * first(b) = first(target), share of examples",
+     "sum(a) + last(b) = maximum(target), share of examples",
+     "max(length(a), minimum(b)) = length(target), share of examples",
+     "length(a) + minimum(b) = length(target), share of examples",
+     "max(minimum(a), last(b)) = length(target), share of examples",
+     "max(sum(a), last(b)) = length(target), share of examples"
+    ],
+    "among_hand_chosen": [
+     true,
+     true,
+     true,
+     true,
+     false,
+     true,
+     false,
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     false,
+     false,
+     false,
+     false,
+     true,
+     true,
+     false,
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "models": {
+    "hand": {
+     "trees": 414,
+     "auc_held_out": 0.88528913680197,
+     "rows": 201850,
+     "positives": 9371,
+     "features": 89,
+     "features_s": 9.259246110916138
+    },
+    "hand+pairs": {
+     "trees": 527,
+     "auc_held_out": 0.9147001066387239,
+     "rows": 201850,
+     "positives": 9371,
+     "features": 169,
+     "features_s": 15.026416778564453
+    },
+    "hand+genpairs": {
+     "trees": 525,
+     "auc_held_out": 0.9230639412813818,
+     "rows": 201850,
+     "positives": 9371,
+     "features": 169,
+     "features_s": 37.299840450286865
+    },
+    "typed+genpairs": {
+     "trees": 543,
+     "auc_held_out": 0.9189918762366384,
+     "rows": 201850,
+     "positives": 9371,
+     "features": 592,
+     "features_s": 77.42087244987488
+    },
+    "base": {
+     "trees": 518,
+     "auc_held_out": 0.8934593950488079,
+     "rows": 194144,
+     "positives": 9312,
+     "features": 89,
+     "features_s": 1.6689300537109375e-06,
+     "fit_s": 10.00294041633606,
+     "rounds_allowed": 600
+    }
+   }
+  },
+  "17": {
+   "typed": {
+    "pool": 775,
+    "rows": 40660,
+    "selected_for_lists": 223,
+    "selected_for_numbers": 17,
+    "gain_covered": 0.806389102989595,
+    "features_s": 36.68380165100098,
+    "top_lists": [
+     "tgt subset of x, share of examples",
+     "length of HEAD(tgt) over length of x",
+     "HEAD(tgt) subsequence of x, share of examples",
+     "REVERSE(tgt) submultiset of x, share of examples",
+     "len(tgt) = len(x), share of examples",
+     "length of tgt over length of x",
+     "MINIMUM(tgt) subsequence of x, share of examples",
+     "tgt equal of x, share of examples"
+    ],
+    "top_numbers": [
+     "len(tgt) = len(x), share of examples",
+     "len(HEAD(tgt)) = len(x), share of examples",
+     "sum(COUNT(even)(tgt)) < sum(x), share of examples",
+     "length of FILTER(odd)(tgt) over length of x",
+     "sum(COUNT(<0)(tgt)) < sum(x), share of examples",
+     "last(MAP(*-1)(tgt)) < last(x), share of examples",
+     "sum(COUNT(>0)(tgt)) < sum(x), share of examples",
+     "sum(COUNT(odd)(tgt)) = sum(x), share of examples"
+    ]
+   },
+   "pairs": {
+    "pool": 725,
+    "rows": 40660,
+    "selected": 40,
+    "gain_of_pairs_in_all": 0.4337148814341987,
+    "gain_covered": 0.38205881339527475,
+    "also_in_the_hand_chosen_40": 12,
+    "features_s": 24.486098527908325,
+    "top": [
+     "max(length(a), length(b)) = length(target), share of examples",
+     "first(a) - first(b) = first(target), share of examples",
+     "first(a) * first(b) = first(target), share of examples",
+     "first(a) + first(b) = first(target), share of examples",
+     "share of the six reducers r with r(a) max r(b) = r(target) in every example",
+     "sum(a) + sum(b) = sum(target), share of examples",
+     "sum(a) - first(b) = first(target), share of examples",
+     "max(length(a), maximum(b)) = length(target), share of examples",
+     "max(length(a), last(b)) = length(target), share of examples",
+     "min(length(a), maximum(b)) = length(target), share of examples"
+    ],
+    "templates": [
+     [
+      4,
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      4,
+      4,
+      4
+     ],
+     [
+      2,
+      4,
+      4,
+      4
+     ],
+     [
+      0,
+      4,
+      4,
+      4
+     ],
+     [
+      4,
+      -1,
+      -1,
+      -1
+     ],
+     [
+      0,
+      1,
+      1,
+      1
+     ],
+     [
+      1,
+      1,
+      4,
+      4
+     ],
+     [
+      4,
+      0,
+      3,
+      0
+     ],
+     [
+      4,
+      0,
+      5,
+      0
+     ],
+     [
+      3,
+      0,
+      3,
+      0
+     ],
+     [
+      1,
+      3,
+      4,
+      0
+     ],
+     [
+      1,
+      1,
+      1,
+      1
+     ],
+     [
+      1,
+      0,
+      2,
+      0
+     ],
+     [
+      2,
+      5,
+      5,
+      5
+     ],
+     [
+      1,
+      0,
+      1,
+      0
+     ],
+     [
+      1,
+      1,
+      1,
+      3
+     ],
+     [
+      1,
+      5,
+      1,
+      0
+     ],
+     [
+      1,
+      5,
+      5,
+      0
+     ],
+     [
+      3,
+      0,
+      2,
+      0
+     ],
+     [
+      3,
+      2,
+      3,
+      0
+     ],
+     [
+      0,
+      3,
+      5,
+      2
+     ],
+     [
+      0,
+      0,
+      3,
+      0
+     ],
+     [
+      0,
+      1,
+      4,
+      0
+     ],
+     [
+      4,
+      0,
+      1,
+      0
+     ],
+     [
+      1,
+      1,
+      1,
+      0
+     ],
+     [
+      1,
+      0,
+      5,
+      0
+     ],
+     [
+      1,
+      4,
+      5,
+      0
+     ],
+     [
+      1,
+      0,
+      5,
+      1
+     ],
+     [
+      1,
+      5,
+      5,
+      5
+     ],
+     [
+      1,
+      4,
+      2,
+      0
+     ],
+     [
+      1,
+      -1,
+      -1,
+      -1
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      3,
+      5,
+      0
+     ],
+     [
+      1,
+      2,
+      5,
+      0
+     ],
+     [
+      3,
+      5,
+      5,
+      4
+     ],
+     [
+      0,
+      3,
+      5,
+      0
+     ],
+     [
+      3,
+      0,
+      0,
+      0
+     ],
+     [
+      1,
+      5,
+      3,
+      2
+     ],
+     [
+      1,
+      1,
+      0,
+      4
+     ],
+     [
+      3,
+      0,
+      1,
+      0
+     ]
+    ],
+    "described": [
+     "max(length(a), length(b)) = length(target), share of examples",
+     "first(a) - first(b) = first(target), share of examples",
+     "first(a) * first(b) = first(target), share of examples",
+     "first(a) + first(b) = first(target), share of examples",
+     "share of the six reducers r with r(a) max r(b) = r(target) in every example",
+     "sum(a) + sum(b) = sum(target), share of examples",
+     "sum(a) - first(b) = first(target), share of examples",
+     "max(length(a), maximum(b)) = length(target), share of examples",
+     "max(length(a), last(b)) = length(target), share of examples",
+     "min(length(a), maximum(b)) = length(target), share of examples",
+     "maximum(a) - first(b) = length(target), share of examples",
+     "sum(a) - sum(b) = sum(target), share of examples",
+     "length(a) - minimum(b) = length(target), share of examples",
+     "last(a) * last(b) = last(target), share of examples",
+     "length(a) - sum(b) = length(target), share of examples",
+     "sum(a) - sum(b) = maximum(target), share of examples",
+     "last(a) - sum(b) = length(target), share of examples",
+     "last(a) - last(b) = length(target), share of examples",
+     "min(length(a), minimum(b)) = length(target), share of examples",
+     "min(minimum(a), maximum(b)) = length(target), share of examples",
+     "maximum(a) + last(b) = minimum(target), share of examples",
+     "length(a) + maximum(b) = length(target), share of examples",
+     "sum(a) + first(b) = length(target), share of examples",
+     "max(length(a), sum(b)) = length(target), share of examples",
+     "sum(a) - sum(b) = length(target), share of examples",
+     "length(a) - last(b) = length(target), share of examples",
+     "first(a) - last(b) = length(target), share of examples",
+     "length(a) - last(b) = sum(target), share of examples",
+     "last(a) - last(b) = last(target), share of examples",
+     "first(a) - minimum(b) = length(target), share of examples",
+     "share of the six reducers r with r(a) - r(b) = r(target) in every example",
+     "length(a) + length(b) = length(target), share of examples",
+     "maximum(a) - last(b) = length(target), share of examples",
+     "minimum(a) - last(b) = length(target), share of examples",
+     "min(last(a), last(b)) = first(target), share of examples",
+     "maximum(a) + last(b) = length(target), share of examples",
+     "min(length(a), length(b)) = length(target), share of examples",
+     "last(a) - maximum(b) = minimum(target), share of examples",
+     "sum(a) - length(b) = first(target), share of examples",
+     "min(length(a), sum(b)) = length(target), share of examples"
+    ],
+    "among_hand_chosen": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     false,
+     true,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     false,
+     true,
+     true,
+     false,
+     false,
+     false,
+     false,
+     true,
+     false,
+     false,
+     false
+    ]
+   },
+   "models": {
+    "hand": {
+     "trees": 519,
+     "auc_held_out": 0.8781661967978286,
+     "rows": 203663,
+     "positives": 9514,
+     "features": 89,
+     "features_s": 12.409997940063477
+    },
+    "hand+pairs": {
+     "trees": 589,
+     "auc_held_out": 0.9109433527926776,
+     "rows": 203663,
+     "positives": 9514,
+     "features": 169,
+     "features_s": 18.39345955848694
+    },
+    "hand+genpairs": {
+     "trees": 596,
+     "auc_held_out": 0.9196402806499119,
+     "rows": 203663,
+     "positives": 9514,
+     "features": 169,
+     "features_s": 39.820072889328
+    },
+    "typed+genpairs": {
+     "trees": 600,
+     "auc_held_out": 0.9183417522848918,
+     "rows": 203663,
+     "positives": 9514,
+     "features": 592,
+     "features_s": 79.67773270606995
+    },
+    "base": {
+     "trees": 441,
+     "auc_held_out": 0.8869648616758743,
+     "rows": 196868,
+     "positives": 9474,
+     "features": 89,
+     "features_s": 2.1457672119140625e-06,
+     "fit_s": 9.428066968917847,
+     "rounds_allowed": 600
+    }
+   }
+  }
+ },
+ "hand_chosen_pairs": [
+  "length(a) + length(b) = length(target), share of examples",
+  "sum(a) + sum(b) = sum(target), share of examples",
+  "minimum(a) + minimum(b) = minimum(target), share of examples",
+  "maximum(a) + maximum(b) = maximum(target), share of examples",
+  "first(a) + first(b) = first(target), share of examples",
+  "last(a) + last(b) = last(target), share of examples",
+  "length(a) - length(b) = length(target), share of examples",
+  "sum(a) - sum(b) = sum(target), share of examples",
+  "minimum(a) - minimum(b) = minimum(target), share of examples",
+  "maximum(a) - maximum(b) = maximum(target), share of examples",
+  "first(a) - first(b) = first(target), share of examples",
+  "last(a) - last(b) = last(target), share of examples",
+  "length(a) * length(b) = length(target), share of examples",
+  "sum(a) * sum(b) = sum(target), share of examples",
+  "minimum(a) * minimum(b) = minimum(target), share of examples",
+  "maximum(a) * maximum(b) = maximum(target), share of examples",
+  "first(a) * first(b) = first(target), share of examples",
+  "last(a) * last(b) = last(target), share of examples",
+  "min(length(a), length(b)) = length(target), share of examples",
+  "min(sum(a), sum(b)) = sum(target), share of examples",
+  "min(minimum(a), minimum(b)) = minimum(target), share of examples",
+  "min(maximum(a), maximum(b)) = maximum(target), share of examples",
+  "min(first(a), first(b)) = first(target), share of examples",
+  "min(last(a), last(b)) = last(target), share of examples",
+  "max(length(a), length(b)) = length(target), share of examples",
+  "max(sum(a), sum(b)) = sum(target), share of examples",
+  "max(minimum(a), minimum(b)) = minimum(target), share of examples",
+  "max(maximum(a), maximum(b)) = maximum(target), share of examples",
+  "max(first(a), first(b)) = first(target), share of examples",
+  "max(last(a), last(b)) = last(target), share of examples",
+  "first(a) + length(b) = length(target), share of examples",
+  "first(a) - length(b) = length(target), share of examples",
+  "first(a) * length(b) = length(target), share of examples",
+  "min(first(a), length(b)) = length(target), share of examples",
+  "max(first(a), length(b)) = length(target), share of examples",
+  "share of the six reducers r with r(a) + r(b) = r(target) in every example",
+  "share of the six reducers r with r(a) - r(b) = r(target) in every example",
+  "share of the six reducers r with r(a) * r(b) = r(target) in every example",
+  "share of the six reducers r with r(a) min r(b) = r(target) in every example",
+  "share of the six reducers r with r(a) max r(b) = r(target) in every example"
+ ],
+ "pairs_chosen_on_every_seed": [
+  "first(a) * first(b) = first(target), share of examples",
+  "first(a) + first(b) = first(target), share of examples",
+  "first(a) - first(b) = first(target), share of examples",
+  "first(a) - minimum(b) = length(target), share of examples",
+  "last(a) - last(b) = last(target), share of examples",
+  "length(a) + length(b) = length(target), share of examples",
+  "length(a) - sum(b) = length(target), share of examples",
+  "max(length(a), length(b)) = length(target), share of examples",
+  "max(length(a), maximum(b)) = length(target), share of examples",
+  "min(length(a), sum(b)) = length(target), share of examples",
+  "share of the six reducers r with r(a) - r(b) = r(target) in every example",
+  "sum(a) - sum(b) = length(target), share of examples",
+  "sum(a) - sum(b) = sum(target), share of examples"
+ ],
+ "pairs_chosen_on_every_seed_and_hand_chosen": 8,
+ "pairs_chosen_on_any_seed": 79,
+ "partner_rules": [
+  {
+   "line": "ZIPWITH(+)",
+   "missing_argument": "ZIPWITH(-)(target, new)",
+   "completing_line": "ZIPWITH(+)(new, missing)"
+  },
+  {
+   "line": "ZIPWITH(-)",
+   "missing_argument": "ZIPWITH(+)(target, new)",
+   "completing_line": "ZIPWITH(-)(missing, new)"
+  },
+  {
+   "line": "ZIPWITH(-)",
+   "missing_argument": "ZIPWITH(-)(new, target)",
+   "completing_line": "ZIPWITH(-)(new, missing)"
+  }
+ ]
+}

@@ -104,6 +104,25 @@ whose last line is ZIPWITH with +, - or *.
 
 The audit's new design ("Q-SYNTH") is not assessed here.
 
+## The design advice for study 23 (28 November), and what the study found
+
+The reviewer accepted that two of the review's forecasts for studies 21 and 22 had missed, and advised: take
+the two-variable steps first, then a public benchmark. Each point of the advice, what was done with
+it, and what came out ([study 23](../README.md), seeds 15 to 17, 900 tasks of 4 and 5 lines):
+
+| # | Advice | What was done | Outcome |
+|---|---|---|---|
+| 1 | Pair relations must not hide function runs: compute them from cached numbers per variable, in compiled code | `rk_pairs` in `relkern.c`: six reducers stored per variable, 40 relations of a pair and the target, no list read again, no function run | **Held.** +7.2 points per candidate (P1), +3.7 at equal CPU time (P2), +25.0 on the tasks that end in ZIPWITH with +, - or * (P3); all passed |
+| 2 | Or an explicit partner look-up, with every look-up counted and judged at equal CPU time and equal function runs | Built with inverse rules the program finds by trying pairs of functions on random lists (three rules); each rule application is one counted function run | **It costs more than it finds.** +3.3 per candidate, -1.1 at equal CPU time (P7 inconclusive), -4.9 within 10,000 function runs. On top of the pair relations -2.0 at equal CPU time |
+| 3 | An arm for the small fixes alone (no dead ends, root cost, one argument order for commutative functions, balanced guide) | Arm `fix`; dropping the lines a solution does not need was added to the bundle | **Held as a bundle.** +3.0 per candidate against study 20's system (P4 passed), +2.7 at equal CPU time. Not taken apart |
+| 4 | Apply the commutative rule in the search's list of lines only, never in `deepcoder.arg_choices` | Done so (`engine3.children`); the generator and the reference programs are untouched | n/a |
+| 5 | Aim at ZIPWITH with +, - and *, and keep it generic | The operations of the pair relations are read from the language's five two-list functions and checked against them; the look-up rules are found, not written. No rule exists for * (the language has no two-list division) | The system's own choice of 40 pair relations from a pool of 725 came within 1.7 points of the hand-chosen 40 (P8 inconclusive) and was level at equal CPU time |
+| 6 | Then a public benchmark | Not started. It needs a download, which needs the owner's permission | n/a |
+
+Two arms went beyond the advice: the system's own choice of pair relations, and the same with no
+hand-written relation left. The second is 4.9 points behind the hand-written arm (P9 inconclusive,
+below zero) and 3.9 ahead of study 20's hand-written system at equal CPU time (P10 passed).
+
 ## Claims about the code as software
 
 Spot checks confirm the list. None of it was changed in this session.

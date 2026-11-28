@@ -245,30 +245,34 @@ the order and the wiring are the search.
 
 **After studies 20, 21 and 22 (28 November): what is open now**
 
-Nine test seeds: a state model lifts the solved share of 4- and 5-line tasks from 34-38% to 65-69%
+Twelve test seeds: a state model lifts the solved share of 4- and 5-line tasks from 34-38% to 65-69%
 (study 20). Its relations can be generated and selected by the system: 62-65% per candidate (study 21),
-and at the hand-written relations' speed when graded, target-only and compiled, where they are 4.4
-points behind the hand-written set at equal CPU time, all of it on 5-line tasks (study 22). What is
-open, in the order I would take it:
+and at the hand-written relations' speed when graded, target-only and compiled (study 22). Relations
+between two variables and the target, on top of a bundle of small fixes, bring it to 75%; they close
+most of the gap on programs whose last line combines two computed lists (41% to 66%), and the system
+can choose them itself (study 23). What is open, in the order I would take it:
 
-1. **Steps that combine two computed results.** Study 20, arm E, by the reference program's last line:
-   a one-argument function 87.6% solved at 4 lines, ZIPWITH with +, - or * 53.8%. The state model reads
-   one variable at a time, and when the target is a sum of two computed lists neither looks like the
-   target. A generic candidate: apply the language's own two-list functions to (target, variable).
-   ZIPWITH(-) of the target and a variable is the partner ZIPWITH(+) needs, with no inverse written by
-   hand; the relations of the other variables to that partner are a second view of the state.
-2. **A bundle of small, sound fixes, each measured on the development seed only:** no dead ends by
-   construction, a cost for the root, one argument order for commutative functions (together 66.7%
-   against 65.0%); a guide trained on tasks balanced by length (67.0% against 65.0% with the
-   hand-written state model); separate slots for lists and numbers in the generated relations (64.7%
-   against 62.0%, no gain at equal time). None is decisive alone; together with item 1 they are one
-   registered study with an arm for the fixes alone.
-3. **Another language.** Studies 21 and 22 name no language, but the other languages of this repository
-   already show the guide the current state, so they cannot test a state model added to a guide that
-   does not. The test needs either a public benchmark with typed straight-line programs or a variant of
-   this language with a different vocabulary, on which the hand-written relations no longer fit.
-4. **The 41-51% of 5-line tasks still unsolved**, beyond item 1: a real distance (lines to go) in
-   place of yes/no; idea 2 (transfer matrices over abstract states, with probabilities); a search over
+1. **A public benchmark, then another language.** Every result of studies 20 to 23 is on one generator
+   and one vocabulary. The closest public test set found so far: the DeepCoder-domain test problems of
+   the ExeDec repository (the same kind of line-by-line list programs, written by another group's
+   generator, three examples per task, shorter lists, published neural results). Next after that: a
+   language with a different vocabulary, on which the hand-written relations no longer fit, so that
+   only the generated ones can be used.
+2. **What is left of the two-variable weak spot.** Tasks that end in ZIPWITH with +, - or * are at
+   66% against 77.5% for the rest. Untested: a partner look-up that also finds a longer list starting
+   with the partner (the exact look-up of study 23 cost more than it found); pair relations on
+   transformed targets; a second round of traces collected with the pair relations switched on;
+   compiling the whole per-state step (the pair relations cost 11 µs per candidate, which halves
+   their gain at equal CPU time).
+2b. **The bundle of fixes taken apart.** Study 23 tested the five fixes together (+3.0 per candidate,
+   +2.7 at equal CPU time). Which of them matter is only known from single runs on the development
+   seed. The audit's tighter dead-end rule (unread lists and numbers counted separately) is untested.
+3. **Generated relations of single variables are still about 3 points behind the hand-written ones**
+   (studies 21, 22 and 23: -3.2, -3.0, -3.2 per candidate), all of it on 5-line tasks in study 22.
+   The other languages of this repository already show the guide the current state, so they cannot
+   test this; item 1's second language can.
+4. **The 37% of 5-line tasks still unsolved** (study 23, per candidate; half at equal CPU time): a
+   real distance (lines to go) in place of yes/no; idea 2 (transfer matrices over abstract states, with probabilities); a search over
    values that agree on the examples in place of program prefixes.
 5. **Programs that fit the five examples and nothing else:** 14-19% of the 5-line solutions in every
    arm. Candidates: prefer solutions without steps that change nothing on the examples; collect several

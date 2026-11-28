@@ -1,6 +1,6 @@
 # Project log
 
-How the project got from its opening question to twenty-two studies, and what each step settled.
+How the project got from its opening question to twenty-three studies, and what each step settled.
 Full tables are in the [README](../README.md); this page is the short path through them.
 
 ## The opening question
@@ -27,7 +27,7 @@ Four parts, none of them neural. The deciding experiment was chosen up front: ca
 | A program library that grows | Study 2: mined sequences used as extra actions, without a learned guide, hurt (414 against 527 solved). Study 5: the same library used as feature programs gives the loop a head start. Study 7: as actions with a learned guide it helps on tasks with recurring structure (+23 to +32 of 1,000). |
 | Gated self-rewriting | Not built. What exists is narrower: each round the loop rebuilds its own features, trees and library from its own solutions. It does not rewrite its own code. |
 
-## The twenty-two studies
+## The twenty-three studies
 
 Every study fixed its pass/fail criteria before running on fresh seeds, and every reported solution
 was re-executed.
@@ -154,6 +154,18 @@ was re-executed.
    further audit, received while the test ran, named a likely cause of the other half (numbers and
    lists share the same slots) and something larger: the guides of studies 11 to 22 were trained on
    sets in which one program in 200 has five lines.
+23. **Study 23: two results at once.** The state model looked at one variable at a time, and the stored
+   results showed where that hurts: programs whose last line adds, subtracts or multiplies two computed
+   lists. The reviewer advised taking this first, with every hidden cost counted, and a public
+   benchmark after it. Three things were built on top of a bundle of the audit's small fixes:
+   relations between two variables and the target that need no function run, an explicit look-up of
+   the missing partner with inverse rules the program finds by trying, and a version in which the
+   system picks its pair relations itself. On 900 fresh tasks of 4 and 5 lines the pair relations
+   lifted the solved share from 68.1% to 75.3%, and from 41.3% to 66.3% on the tasks they were aimed
+   at; they hold at equal CPU time and on fresh inputs. Seven of the ten registered tests passed and
+   three were inconclusive. The look-up found programs and cost more than it found. The system's own choice of pair relations came within 1.7 points of the hand-chosen
+   one, and for the first time an arm with no hand-written relation beat study 20's hand-written
+   system at equal CPU time (+3.9). Every result is still on one generator and one vocabulary.
 
 ## What the project supports, and what it does not
 
@@ -169,10 +181,12 @@ was re-executed.
   n-gram and a small recurrent net trained on the same CPU.
 - **Not supported by study 18:** that counting replaces learned features. On payment tokens a
   20,000-weight recurrent net beats the same predictor.
-- **Supported on one language (studies 20 and 21, six test seeds):** a model of the state a line
+- **Supported on one language (studies 20 to 23, twelve test seeds):** a model of the state a line
   produced, built from trees on relations to the target, lifts the solved share of 4- and 5-line tasks
-  from 34-38% to 65-69% and pays for its time. With relations the system generates and selects itself
-  it reaches 61-65%, at two to three and a half times the time per candidate.
+  from 34-38% to 65-69% and pays for its time. With relations between two variables as well, and a
+  bundle of small fixes, it reaches 75% (study 23). With relations the system generates and selects
+  itself it reaches 61-65% (studies 21 and 22) and 70% with pair relations (study 23); since study 22
+  they cost no more time than hand-written ones.
 - **Not supported:** anything about superintelligence, about quantum-like speed, or about large scale.
   Programs are at most seven steps (five in study 11), training sets are 30,000 programs, and the
   neural baselines were trained on a CPU, not at published scale.
