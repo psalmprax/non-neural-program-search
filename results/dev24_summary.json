@@ -1,0 +1,314 @@
+{
+ "what": "Exploratory, development seed 100: the system of study 23 on tasks of its own generator in the format of the ExeDec benchmark (3 examples, lists of 1 to 5 elements, values -50..50). zero = guide and state model of study 23, trained on the old format; matched = trained on the new format. fits = solved within 10,000 candidates on the 3 examples; right = and equal to the reference program on 20 fresh inputs.",
+ "format": {
+  "old": {
+   "n_ex": 5,
+   "llen": [
+    5,
+    10
+   ],
+   "val": [
+    -20,
+    20
+   ],
+   "ival": [
+    0,
+    8
+   ],
+   "min_out": 5
+  },
+  "new": {
+   "n_ex": 3,
+   "llen": [
+    1,
+    5
+   ],
+   "val": [
+    -50,
+    50
+   ],
+   "ival": [
+    0,
+    5
+   ],
+   "min_out": 3
+  }
+ },
+ "runs": [
+  {
+   "name": "zero_none",
+   "config": {
+    "seed": 100,
+    "cond": "zero",
+    "rel": "",
+    "T": 0.112
+   },
+   "tasks": 450,
+   "summary": {
+    "fits": {
+     "L3": 0.8866666666666667,
+     "L4": 0.54,
+     "L5": 0.43333333333333335
+    },
+    "right": {
+     "L3": 0.74,
+     "L4": 0.36666666666666664,
+     "L5": 0.22
+    },
+    "fits_L45": 0.4866666666666667,
+    "right_L45": 0.29333333333333333,
+    "right_in_time_L45": 0.29333333333333333,
+    "share_of_fits_that_are_right": 0.7132616487455197,
+    "us_per_cand": 9.150380158863104
+   }
+  },
+  {
+   "name": "zero_pairs",
+   "config": {
+    "seed": 100,
+    "cond": "zero",
+    "rel": "hand+pairs",
+    "T": 0.112
+   },
+   "tasks": 450,
+   "summary": {
+    "fits": {
+     "L3": 0.98,
+     "L4": 0.8933333333333333,
+     "L5": 0.76
+    },
+    "right": {
+     "L3": 0.8133333333333334,
+     "L4": 0.6133333333333333,
+     "L5": 0.3466666666666667
+    },
+    "fits_L45": 0.8266666666666667,
+    "right_L45": 0.48,
+    "right_in_time_L45": 0.42333333333333334,
+    "share_of_fits_that_are_right": 0.6734177215189874,
+    "us_per_cand": 41.12806066981067
+   }
+  },
+  {
+   "name": "zero_gen",
+   "config": {
+    "seed": 100,
+    "cond": "zero",
+    "rel": "typed+genpairs",
+    "T": 0.112
+   },
+   "tasks": 450,
+   "summary": {
+    "fits": {
+     "L3": 0.9666666666666667,
+     "L4": 0.8933333333333333,
+     "L5": 0.7066666666666667
+    },
+    "right": {
+     "L3": 0.7933333333333333,
+     "L4": 0.6333333333333333,
+     "L5": 0.32
+    },
+    "fits_L45": 0.8,
+    "right_L45": 0.4766666666666667,
+    "right_in_time_L45": 0.4066666666666667,
+    "share_of_fits_that_are_right": 0.6805194805194805,
+    "us_per_cand": 35.567907008726806
+   }
+  },
+  {
+   "name": "matched_none",
+   "config": {
+    "seed": 100,
+    "cond": "matched",
+    "rel": "",
+    "T": 0.112
+   },
+   "tasks": 450,
+   "summary": {
+    "fits": {
+     "L3": 0.9266666666666666,
+     "L4": 0.56,
+     "L5": 0.41333333333333333
+    },
+    "right": {
+     "L3": 0.7733333333333333,
+     "L4": 0.38,
+     "L5": 0.2
+    },
+    "fits_L45": 0.4866666666666667,
+    "right_L45": 0.29,
+    "right_in_time_L45": 0.29,
+    "share_of_fits_that_are_right": 0.712280701754386,
+    "us_per_cand": 9.018160402900085
+   }
+  },
+  {
+   "name": "matched_pairs",
+   "config": {
+    "seed": 100,
+    "cond": "matched",
+    "rel": "hand+pairs",
+    "T": 0.112
+   },
+   "tasks": 450,
+   "summary": {
+    "fits": {
+     "L3": 0.9866666666666667,
+     "L4": 0.8933333333333333,
+     "L5": 0.7866666666666666
+    },
+    "right": {
+     "L3": 0.8133333333333334,
+     "L4": 0.6133333333333333,
+     "L5": 0.4
+    },
+    "fits_L45": 0.84,
+    "right_L45": 0.5066666666666667,
+    "right_in_time_L45": 0.4533333333333333,
+    "share_of_fits_that_are_right": 0.685,
+    "us_per_cand": 38.96169232106624
+   }
+  },
+  {
+   "name": "matched_gen",
+   "config": {
+    "seed": 100,
+    "cond": "matched",
+    "rel": "typed+genpairs",
+    "T": 0.112
+   },
+   "tasks": 450,
+   "summary": {
+    "fits": {
+     "L3": 0.98,
+     "L4": 0.92,
+     "L5": 0.7733333333333333
+    },
+    "right": {
+     "L3": 0.8,
+     "L4": 0.66,
+     "L5": 0.4066666666666667
+    },
+    "fits_L45": 0.8466666666666667,
+    "right_L45": 0.5333333333333333,
+    "right_in_time_L45": 0.4766666666666667,
+    "share_of_fits_that_are_right": 0.6982543640897756,
+    "us_per_cand": 36.948291297416866
+   }
+  }
+ ],
+ "differences_right_on_fresh_inputs_L45": {
+  "matched_pairs - matched_none": {
+   "diff": 0.21666666666666667,
+   "lo": 0.16666666666666666,
+   "hi": 0.26666666666666666,
+   "n": 300
+  },
+  "zero_pairs - zero_none": {
+   "diff": 0.18666666666666668,
+   "lo": 0.13666666666666666,
+   "hi": 0.23666666666666666,
+   "n": 300
+  },
+  "matched_pairs - zero_pairs": {
+   "diff": 0.02666666666666667,
+   "lo": -0.006666666666666667,
+   "hi": 0.06333333333333334,
+   "n": 300
+  },
+  "matched_gen - zero_gen": {
+   "diff": 0.056666666666666664,
+   "lo": 0.016666666666666666,
+   "hi": 0.09666666666666666,
+   "n": 300
+  },
+  "matched_gen - matched_pairs": {
+   "diff": 0.02666666666666667,
+   "lo": -0.006666666666666667,
+   "hi": 0.06,
+   "n": 300
+  },
+  "zero_gen - zero_pairs": {
+   "diff": -0.0033333333333333335,
+   "lo": -0.043333333333333335,
+   "hi": 0.03333333333333333,
+   "n": 300
+  },
+  "matched_none - zero_none": {
+   "diff": -0.0033333333333333335,
+   "lo": -0.02666666666666667,
+   "hi": 0.02,
+   "n": 300
+  }
+ },
+ "models_matched": {
+  "hand+pairs": {
+   "trees": 519,
+   "auc_held_out": 0.901862534627728,
+   "rows": 196200,
+   "positives": 9487,
+   "features": 169,
+   "features_s": 21.44042444229126
+  },
+  "typed+genpairs": {
+   "trees": 565,
+   "auc_held_out": 0.899093098347381,
+   "rows": 196200,
+   "positives": 9487,
+   "features": 592,
+   "features_s": 86.0992693901062
+  }
+ },
+ "selection_matched": {
+  "typed": {
+   "pool": 775,
+   "rows": 40932,
+   "selected_for_lists": 224,
+   "selected_for_numbers": 16,
+   "gain_covered": 0.804956811863086,
+   "features_s": 42.65455675125122,
+   "top_lists": [
+    "MAXIMUM(tgt) subsequence of x, share of examples",
+    "HEAD(tgt) subsequence of x, share of examples",
+    "tgt subset of x, share of examples",
+    "len(tgt) = len(x), share of examples",
+    "tgt equal of x, share of examples",
+    "length of tgt over length of x",
+    "LAST(tgt) subsequence of x, share of examples",
+    "first(tgt) = first(x), share of examples"
+   ],
+   "top_numbers": [
+    "len(tgt) = len(x), share of examples",
+    "sum(COUNT(odd)(tgt)) = sum(x), share of examples",
+    "sum(COUNT(even)(tgt)) = sum(x), share of examples",
+    "sum(COUNT(>0)(tgt)) = sum(x), share of examples",
+    "sum(COUNT(even)(tgt)) - sum(x) the same in every example",
+    "sum(COUNT(<0)(tgt)) = sum(x), share of examples",
+    "len(FILTER(even)(tgt)) - len(x) the same in every example",
+    "sum(COUNT(even)(tgt)) < sum(x), share of examples"
+   ]
+  },
+  "pairs": {
+   "pool": 725,
+   "rows": 40932,
+   "selected": 40,
+   "gain_of_pairs_in_all": 0.3642523460072921,
+   "gain_covered": 0.42279401434408725,
+   "also_in_the_hand_chosen_40": 16,
+   "features_s": 24.757725477218628,
+   "top": [
+    "max(length(a), length(b)) = length(target), share of examples",
+    "length(a) - length(b) = length(target), share of examples",
+    "first(a) + first(b) = first(target), share of examples",
+    "first(a) * first(b) = first(target), share of examples",
+    "share of the six reducers r with r(a) min r(b) = r(target) in every example",
+    "max(length(a), maximum(b)) = length(target), share of examples",
+    "length(a) - last(b) = length(target), share of examples",
+    "min(length(a), maximum(b)) = length(target), share of examples",
+    "minimum(a) + first(b) = first(target), share of examples",
+    "min(length(a), minimum(b)) = length(target), share of examples"
+   ]
+  }
+ }
+}

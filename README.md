@@ -387,6 +387,31 @@ tasks of 4 and 5 lines):
 Reproduce: `scripts/run_study23_test.sh`, then `python3 src/analyze_study23.py` and
 `python3 src/run23.py selections`.
 
+## After the study: an audit, and the format of the public benchmark (exploratory)
+
+An outside audit of this study and advice for the next one arrived the same day
+([review check](docs/review_check.md)). Its four points about the pair code are right and small (about
+1 µs of the 40 µs per candidate); its explanation for the system's unstable choice of pair relations
+is not supported: most of the change between seeds is among relations that coincide for numbers.
+
+The public benchmark chosen for study 24 (the DeepCoder-domain test problems of the ExeDec repository)
+gives 3 examples per task, lists of at most 5 elements and values from -50 to 50. `src/run24.py` runs
+this study's system on tasks of that format from this project's own generator (development seed, 300
+tasks of 4 and 5 lines, `results/dev24_summary.json`):
+
+| | fits the 3 examples | right on 20 fresh inputs |
+|---|---|---|
+| study 23's guide and models unchanged: guide only | 48.7% | 29.3% |
+| the same with pair relations | 82.7% | 48.0% |
+| guide and models retrained on the new format: guide only | 48.7% | 29.0% |
+| the same with pair relations | 84.0% | 50.7% |
+| the same with no hand-written relation | 84.7% | 53.3% |
+
+The state model carries over without retraining. A third of the programs that fit three short
+examples are wrong on fresh inputs (8% with five examples and longer lists), so study 24 will count
+programs that are right, not programs that fit. No file of the benchmark has been read yet: the
+download waits for the owner's permission.
+
 # Study 22: the generated relations at the hand-written relations' speed (`relkern.c`, `genrel.py`, `run22.py`, `analyze_study22.py`)
 
 Registered before the test data: [docs/prereg_study22.md](docs/prereg_study22.md) (commit `91821d4`).

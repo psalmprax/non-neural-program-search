@@ -1,0 +1,2 @@
+[20:53:06] model 2100 hand+pairs: {'trees': 519, 'auc_held_out': 0.901862534627728, 'rows': 196200, 'positives': 9487, 'features': 169, 'features_s': 21.44042444229126}
+[20:55:45] model 2100 typed+genpairs: {'trees': 565, 'auc_held_out': 0.899093098347381, 'rows': 196200, 'positives': 9487, 'features': 592, 'features_s': 86.0992693901062}

@@ -123,6 +123,62 @@ Two arms went beyond the advice: the system's own choice of pair relations, and 
 hand-written relation left. The second is 4.9 points behind the hand-written arm (P9 inconclusive,
 below zero) and 3.9 ahead of study 20's hand-written system at equal CPU time (P10 passed).
 
+## Audit of 90cc86a (study 23) and the advice for study 24 (28 November, evening)
+
+**The code-level points on study 23.** Checked against the code and measured in a scratch copy. The
+committed code was not changed: the audit itself advises against speed changes before study 24.
+
+| # | Claim | Verdict | Check |
+|---|---|---|---|
+| 1 | `rk_pairs` computes both orders of a pair for every relation, although for a commutative operation with the same reducer on both variables the two orders are equal; this holds for 28 of the 40 hand-chosen relations and would save nearly half of the work | **Right; the saving is smaller** | 28 of 40 confirmed (24 with one reducer in all three places, 4 counting ones). With the proposed guard the results are identical and a call takes 9% less with one earlier variable, 19% with four, 25% with six: about 1 µs per call, 0.6 µs of the 39.9 µs per candidate |
+| 2 | `PairTarget.child` copies all stored reducers into the new state even when the state has one line left; its children are last lines and never read the copy | **Right, small** | 24% of the scored states have four lines (2%, 22%, 53%, 24% for one to four). The copy costs about 1.3 µs there: 0.2 µs per candidate |
+| 3 | In arm `gen` every new value is flattened and reduced twice, once for the pair relations and once for the generated relations of single variables | **Right** | `rk_vector` reduces its argument itself (`relkern.c`, line 73). Both results are kept per value, so the cost is paid once per new value |
+| 4 | The models with pair relations have more trees (527 to 600 against 414 to 519) | **Right** | `results/selection23_test.json` |
+| 5 | The system's choice of pair relations is unstable (13 of 40 on all three seeds, 79 different ones) because 725 relations are selected on 600 tasks; this lets noisy relations such as `length(a) - sum(b) = length(target)` in, overfits the traces, and explains a better held-out AUC with 1.7 points fewer solved | **Facts right, explanation not supported** | The two relations named are not noise. For a number the sum is the number, so they are the length rules of DROP and TAKE, and the first was chosen on all three seeds. Most of the change between seeds is among relations that coincide for numbers (sum, minimum, maximum, first and last of a number are the number): merged that way, 31 to 32 of each seed's 40 fall into a class chosen on every seed. The real cost of the redundancy: the 40 slots hold 24 to 25 different classes where the hand-chosen 40 hold 40. Overfitting is not shown: the AUC is measured on held-out trace tasks, and the difference in solved tasks (-1.7, -3.4 to +0.1) lies inside its interval |
+
+What follows: a pool typed by the kind of each variable (list or number), as the audit of 24a7074
+proposed for single variables, would remove the duplicates. The three speed points together are worth
+about 1 µs per candidate plus the double reduction. Both are left for after study 24.
+
+**The five checks asked for before study 24 is registered,** and where each stands. The benchmark
+files are not downloaded yet (see below), so what needs them is open.
+
+| # | Check | Status |
+|---|---|---|
+| 1 | Run the benchmark's reference programs through `deepcoder.run` and require the same outputs (division of negative numbers, Take, Drop and Access at the edges, empty lists, bounds on intermediate values) | **Open: needs the files.** The paper gives the same 15 operations and 19 lambdas as this language (38 functions here) and says nothing about these edge cases |
+| 2 | Program lengths and input types against what the code assumes (`MAXT = 5`, three input signatures in `task_features`) | **Partly.** By the paper the programs have 1 to 4 lines, and 5 in the length-generalization test set, so `MAXT = 5` fits. Inputs are "at most 2, each an integer or a list": the audit is right that `task_features` raises on a signature outside (list), (list, number), (list, list). A (number, list) task can be handled exactly by reordering its inputs; counts need the files |
+| 3 | Make correctness on held-out inputs the primary measure, since 3 short examples are fitted by accident far more often | **Adopted, and measured on this project's own generator** (below): 67 to 71% of the programs that fit the 3 examples are right on fresh inputs, against 92 to 94% with 5 examples and longer lists |
+| 4 | Two training conditions, zero-shot (study 23's models unchanged) and matched (trained on own tasks in the benchmark's format, with no sight of its tasks); arms without state model, with pair relations, and with no hand-written relation | **Built** (`src/run24.py`) **and tried on the development seed** (below) |
+| 5 | No speed changes before study 24 | **Followed** |
+
+**The format alone, on this project's own generator** (exploratory; development seed 100; 300 tasks
+of 4 and 5 lines; 3 examples, lists of 1 to 5 elements, values from -50 to 50;
+`results/dev24_summary.json`). "Fits": solved within 10,000 candidates on the 3 examples. "Right":
+and equal to the reference program on 20 fresh inputs.
+
+| | fits | right | of the fits, right |
+|---|---|---|---|
+| zero-shot, guide only | 48.7% | 29.3% | 71% |
+| zero-shot, pair relations | 82.7% | 48.0% | 67% |
+| zero-shot, no hand-written relation | 80.0% | 47.7% | 68% |
+| matched, guide only | 48.7% | 29.0% | 71% |
+| matched, pair relations | 84.0% | 50.7% | 69% |
+| matched, no hand-written relation | 84.7% | 53.3% | 70% |
+
+- The state model carries over to the new format without retraining: +18.7 points right (+13.7 to
+  +23.7) zero-shot, +21.7 (+16.7 to +26.7) matched.
+- Retraining on the new format adds little for the hand-written arm (+2.7, -0.7 to +6.3) and more for
+  the generated one (+5.7, +1.7 to +9.7). The guide does not care (-0.3).
+- A third of the programs that fit are wrong, and 99 of 126 wrong ones are shorter than the reference
+  program: three short examples do not pin a 4- or 5-line program down. The benchmark's own tasks are
+  built so that no shorter program fits their examples, so this number will differ there.
+- The zero-shot guide was checked against study 23's on the old tasks (largest difference 3e-08).
+
+**The download was not made.** The forwarded audit recommends approving it, and its text contains a
+reply to that effect, but the approval has to come from the owner's own words: the web tool asked
+for a confirmation that nobody answered, and the session's safety check refused a `git` fetch of the
+repository for the same reason. Nothing of the benchmark has been read.
+
 ## Claims about the code as software
 
 Spot checks confirm the list. None of it was changed in this session.

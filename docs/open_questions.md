@@ -255,15 +255,26 @@ can choose them itself (study 23). What is open, in the order I would take it:
 1. **A public benchmark, then another language.** Every result of studies 20 to 23 is on one generator
    and one vocabulary. The closest public test set found so far: the DeepCoder-domain test problems of
    the ExeDec repository (the same kind of line-by-line list programs, written by another group's
-   generator, three examples per task, shorter lists, published neural results). Next after that: a
-   language with a different vocabulary, on which the hand-written relations no longer fit, so that
-   only the generated ones can be used.
+   generator, three examples per task, shorter lists, published neural results: 46.5 to 64.7% without
+   a generalization split and 3.5 to 23.1% on average with one, at beam size 10; the paper checks a
+   program against the given examples and mentions no held-out ones). Prepared (`src/run24.py`, [review check](review_check.md)): the
+   pipeline runs on that format; on this project's own generator the state model carries over
+   without retraining (29% to 48% right on fresh inputs, 51% retrained), and a third of the programs
+   that fit three short examples are wrong on fresh inputs, so held-out correctness has to be the
+   measure. **Waiting for the owner's permission to download the files;** then the reference
+   programs are re-executed to check that the two interpreters agree, and study 24 is registered.
+   Next after that: a language with a different vocabulary, on which the hand-written relations no
+   longer fit, so that only the generated ones can be used.
 2. **What is left of the two-variable weak spot.** Tasks that end in ZIPWITH with +, - or * are at
    66% against 77.5% for the rest. Untested: a partner look-up that also finds a longer list starting
    with the partner (the exact look-up of study 23 cost more than it found); pair relations on
    transformed targets; a second round of traces collected with the pair relations switched on;
    compiling the whole per-state step (the pair relations cost 11 µs per candidate, which halves
    their gain at equal CPU time).
+2a. **Pair relations typed by the kind of each variable.** The system's 40 pair relations hold only
+   24 to 25 different ones once relations that coincide for numbers are merged; the hand-chosen 40
+   hold 40. Separate pools for (list, list), (list, number) and (number, number) would remove the
+   duplicates. Also open: three small speed fixes in the pair code, worth about 1 µs per candidate.
 2b. **The bundle of fixes taken apart.** Study 23 tested the five fixes together (+3.0 per candidate,
    +2.7 at equal CPU time). Which of them matter is only known from single runs on the development
    seed. The audit's tighter dead-end rule (unread lists and numbers counted separately) is untested.
