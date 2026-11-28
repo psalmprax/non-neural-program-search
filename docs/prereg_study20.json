@@ -1,0 +1,69 @@
+{
+ "dev_seed": 100,
+ "test_seeds": [
+  6,
+  7,
+  8
+ ],
+ "trace": {
+  "guide": "lines",
+  "tag": "f1",
+  "budget": 10000,
+  "n_neg": 100,
+  "dedup": "set",
+  "last_type": 1
+ },
+ "cost": {
+  "w": 4.0,
+  "form": "lin",
+  "clip": 8.0
+ },
+ "T": 0.112,
+ "arms": {
+  "A0": {
+   "guide": "lines&nn",
+   "engine": {
+    "dedup": "pair",
+    "last_type": false
+   }
+  },
+  "A": {
+   "guide": "lines&nn",
+   "engine": {
+    "dedup": "set",
+    "last_type": true
+   }
+  },
+  "B": {
+   "guide": "lines&nn",
+   "engine": {
+    "dedup": "set",
+    "last_type": true
+   },
+   "variant": "all"
+  },
+  "C": {
+   "guide": "lines&nn",
+   "engine": {
+    "dedup": "set",
+    "last_type": true
+   },
+   "variant": "short"
+  },
+  "D": {
+   "guide": "lines",
+   "engine": {
+    "dedup": "set",
+    "last_type": true
+   }
+  },
+  "E": {
+   "guide": "lines",
+   "engine": {
+    "dedup": "set",
+    "last_type": true
+   },
+   "variant": "all"
+  }
+ }
+}
