@@ -82,6 +82,28 @@ where it already equals the target.
   partner that ZIPWITH(+) would need, and the reverse for subtraction, without writing an inverse by
   hand. The relations of the other variables to that partner are then a second view of the state.
 
+## The audit of commit 24a7074 (28 November, while study 22's test ran)
+
+Checked on the code and on development seed 100 (`src/explore23.py`, `results/explore23_summary.json`;
+exploratory, 300 tasks of 4 and 5 lines, engine and time limit of studies 20-22).
+
+| # | Finding | Verdict | Evidence | What fixing it gave on the development seed |
+|---|---|---|---|---|
+| 1 | The guides of studies 11-22 are trained on tasks whose lengths follow the generator, which rejects most long programs | **Confirmed** | Seed 100, 30,000 training tasks: 65.3% one line, 24.9% two, 7.4% three, 2.0% four, 0.46% five. 137 of the per-line guide's 44,218 training rows are at line 5 | A guide trained on 6,000 tasks of each length: guide alone 36.3% against 35.3%; with the hand-written state model 67.0% against 65.0% (5 lines: 58.7% against 53.3%). Real, and far from "massive" |
+| 1b | The guide's features are category codes passed as numbers, and a missing second input is padded with 0, which is also a code | **Confirmed in the code** | `deepcoder.task_features`, `nnps/domains.py` | Not tried |
+| 2 | The generated relations treat a number as a list of one element; with "best over the variables" one integer pins some relations at their maximum | **Confirmed** | The ratio of lengths against a one-element list is 1.0 for any target of two or more elements. 24% of the development tasks have an integer among the intermediate results, 8% an integer input | Separate slots for lists and numbers (`genrel.FastTypedRel`): 64.7% against 62.0% per candidate with the old guide, 64.7% against 64.7% with the balanced guide; at equal time 56.3% against 56.7% and 57.3% against 57.7%. No clear gain |
+| 2b | The selection does not see the types, so relations get chosen as stand-ins for a type | **Confirmed** (for example "length of HEAD(target) over length of x") | `results/selection22_test.json` | In the typed selection the trees see the target facts |
+| 2c | The generated transforms skip the language's limit of +-10,000 | **Confirmed** | `genrel.make_kit` | Study 22 limits them at +-10^15 so that C and Python agree; the language's own limit was not tried |
+| 3 | The dead-end rule of `engine3.py` could be tighter (counting unused lists and numbers separately; lists too short for the target; a state with fewer unused results dominates) | **The reasoning is right** | No function takes two numbers, and none turns two lists into a number | Not implemented |
+| 4 | The 14-19% of 5-line solutions that fail on fresh inputs are not caused by the state model | **Confirmed** | Same share per length in every arm of studies 20, 21 and 22 | n/a |
+
+The audit called findings 1 and 2 "the two biggest hidden bugs" and proposed this check. Both are real
+descriptions of the code. On the development seed each is worth between 0 and 2.7 points, which is
+inside the noise of 300 tasks. The measured weak spot remains the one in the previous section: programs
+whose last line is ZIPWITH with +, - or *.
+
+The audit's new design ("Q-SYNTH") is not assessed here.
+
 ## Claims about the code as software
 
 Spot checks confirm the list. None of it was changed in this session.

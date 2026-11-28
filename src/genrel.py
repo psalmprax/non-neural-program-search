@@ -479,3 +479,61 @@ class FastGradedTarget(DS.Relations):
             hit[cfg.n] = float(vtype == DC.L_)
             self.cache[sig] = hit
         return hit
+
+
+# ------------------------------------------------------------------ the same relations with a slot per variable type
+# An outside audit of study 22's code pointed out that treating a number as a list of one element lets one integer
+# in a state pin "best over the variables" at its maximum for some relations (the ratio of lengths, for one), which
+# hides what the lists say. The hand-written relations of study 20 keep separate slots per type. So does this class.
+class FastTypedRel:
+    """Target-only graded relations with separate slots for list variables and for number variables (-1 in the
+    slots of the other type). sel_lists, sel_numbers: the relations kept for each type (no "FIXT"). Facts about the
+    target: its type, its mean length, and for every transform T the share of examples in which T leaves it
+    unchanged."""
+
+    def __init__(self, sel_lists, sel_numbers, kit=None):
+        self.kit = kit or make_kit(CLAMP)
+        self.specs = {DC.L_: [tuple(s) for s in sel_lists], DC.I_: [tuple(s) for s in sel_numbers]}
+        allspecs = self.specs[DC.L_] + self.specs[DC.I_]
+        assert all(s[0] in KIND and s[0] != "FIXT" and s[2] == FS.IDT for s in allspecs)
+        self.tts = sorted({s[3] for s in allspecs} | {FS.IDT})
+        self.arr = {}
+        for ty, sp in self.specs.items():
+            n = len(sp)
+            self.arr[ty] = (n, (ctypes.c_int32 * max(n, 1))(*[KIND[s[0]] for s in sp]), (ctypes.c_int32 * max(n, 1))(*[s[1] for s in sp]),
+                            (ctypes.c_int32 * max(n, 1))(*[self.tts.index(s[3]) for s in sp]))
+        self.nL, self.nI = len(self.specs[DC.L_]), len(self.specs[DC.I_])
+        self.nrel, self.lib = self.nL + self.nI, _rk()
+        self.minus = (ctypes.c_double * max(self.nrel, 1))(*([-1.0] * max(self.nrel, 1)))
+        self.dummy = (ctypes.c_double * max(self.nrel, 1))()
+
+    def __call__(self, outs, out_type):
+        return FastTypedTarget(self, outs, out_type)
+
+
+class FastTypedTarget(DS.Relations):
+    def __init__(self, cfg, outs, out_type):
+        tgt = [as_list(o) for o in outs]
+        self.cfg, self.n_ex = cfg, len(tgt)
+        allT = [[f(x) for x in tgt] for f in cfg.kit.fn]
+        tr = {T: (tgt if T == FS.IDT else allT[T]) for T in cfg.tts}
+        self.tvals, self.toff = _flat([l for T in cfg.tts for l in tr[T]])
+        self.tred = (ctypes.c_int64 * (6 * len(cfg.tts) * self.n_ex))()
+        cfg.lib.rk_reduce(self.tvals, self.toff, len(cfg.tts) * self.n_ex, self.tred)
+        fix = [sum(l[e] == tgt[e] for e in range(self.n_ex)) / self.n_ex for l in allT]
+        self._setup(cfg.nrel, [float(out_type == DC.L_), sum(len(o) for o in tgt) / len(tgt)] + fix)
+
+    def relations(self, vals, vtype, sig=None):
+        sig = repr(vals) if sig is None else sig
+        hit = self.cache.get(sig)
+        if hit is None:
+            cfg = self.cfg
+            x, xoff = _flat([v if isinstance(v, list) else [v] for v in vals])
+            hit = self.REL()
+            ctypes.memmove(hit, cfg.minus, 8 * cfg.nrel)
+            n, kind, a, ti = cfg.arr[vtype]
+            if n:
+                out = hit if vtype == DC.L_ else ctypes.byref(hit, 8 * cfg.nL)
+                cfg.lib.rk_vector(self.n_ex, x, xoff, self.tvals, self.toff, self.tred, n, kind, a, ti, cfg.dummy, out)
+            self.cache[sig] = hit
+        return hit

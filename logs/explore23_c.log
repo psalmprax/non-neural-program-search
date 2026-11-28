@@ -1,0 +1,6 @@
+[07:21:49] model 1000 hand: {'trees': 489, 'auc_held_out': 0.8783682379279949, 'rows': 205325, 'positives': 9525, 'features': 89, 'features_s': 2.1457672119140625e-06, 'fit_s': 10.030967235565186, 'rounds_allowed': 600}
+[07:22:26] dev 1000 hand         L3 0.967 L4 0.753 L5 0.587 L45 0.670 all 0.769 at1000 0.616 us_per_cand 25.9 L45_time 0.623 all_time 0.731
+[07:23:17] graded selection: 41,620 rows of 600 tasks, 40,138 values, pool 40s, selection 10s; 240 of 805 relations selected, holding 86% of the gain
+[07:23:17] selected 240 (fast): kinds {'EQ': 61, 'LT': 103, 'CONST': 8, 'LREL': 55, 'COVT': 0, 'COVX': 0, 'LENR': 7, 'FIXX': 0, 'FIXT': 6}, without any transform 15; first: MINIMUM(tgt) subsequence of x, share of examples | tgt subset of x, share of examples | MAXIMUM(tgt) subsequence of x, share of examples | length of SUM(tgt) over length of x | length of HEAD(tgt) over length of x | len(tgt) = len(x), share of examples
+[07:24:11] model 1000 fast: {'trees': 580, 'auc_held_out': 0.878709685990914, 'rows': 205325, 'positives': 9525, 'features': 484, 'features_s': 7.2250072956085205, 'fit_s': 45.25622272491455, 'rounds_allowed': 600}
+[07:24:51] dev 1000 fast         L3 0.987 L4 0.747 L5 0.547 L45 0.647 all 0.760 at1000 0.600 us_per_cand 26.6 L45_time 0.577 all_time 0.709

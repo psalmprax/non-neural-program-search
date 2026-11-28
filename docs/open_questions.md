@@ -243,36 +243,38 @@ the order and the wiring are the search.
    and triples of lines that always equal a shorter form on random inputs, and ban the longer form. Known
    relatives: rewrite-rule inference and Popper's constraints from failures (already on this list for T2).
 
-**After studies 20 and 21 (28 November): what is open now**
+**After studies 20, 21 and 22 (28 November): what is open now**
 
-Study 20 put idea 1 into the search as a state model: 69.1% of 900 fresh 4- and 5-line tasks solved
-against 37.6% for the best guide alone. Study 21 replaced its hand-written relations by generated ones:
-61.6% with the generator unchanged, 65.3% with graded pooling, against 64.8% hand-written and 34.3%
-without a state model (three further seeds). What both leave open, in the order I would take it:
+Nine test seeds: a state model lifts the solved share of 4- and 5-line tasks from 34-38% to 65-69%
+(study 20). Its relations can be generated and selected by the system: 62-65% per candidate (study 21),
+and at the hand-written relations' speed when graded, target-only and compiled, where they are 4.4
+points behind the hand-written set at equal CPU time, all of it on 5-line tasks (study 22). What is
+open, in the order I would take it:
 
-1. **Make the generated relations cheap.** They cost 52 to 92 µs per candidate against 26, so at equal
-   CPU time they are far behind the hand-written ones (41.6-45.1% against 58.7%). Study 21 showed that
-   transforming the target alone is enough (no function has to be run on a state's variable) and that
-   graded pooling closes the gap per candidate. The untested combination: graded, target-only, computed
-   in compiled code. The test: equal CPU time against the hand-written relations.
-2. **Another language.** The procedure of study 21 names no language. Run it unchanged on the loop
-   language (`reglang.py`) or on a public benchmark language. Without this the state model is a
-   general method on paper only.
-3. **Steps that combine two computed results.** Reference programs without such a line: 88.5% solved at
-   4 lines, with one 71.2%, with two or more 50.0% (study 20, arm E). The state model sees one variable
-   at a time against the target. Candidates: for each two-argument function, the partner a variable
-   would need to give the target, as a second target for the relations (a sub-goal); or looking the
-   partner up among the values already made.
-4. **The cheap engine fixes of the second outside review** ([check](review_check.md)): no dead ends by
-   construction, a cost for the root, one argument order for commutative functions. Together 66.7%
-   against 65.0% on the development seed, easy tasks fast again. Small, sound, and worth registering
-   together with item 3.
-5. **The 41-46% of 5-line tasks still unsolved**, beyond items 3 and 4: a real distance (lines to go)
-   in place of yes/no; idea 2 (transfer matrices over abstract states, with probabilities); a search
-   over values that agree on the examples in place of program prefixes.
-6. **Longer programs.** 6 to 8 lines, where PCCoder reports its gains; the generator rejects most long
-   programs, and half of the solutions found are shorter than their reference, so the task sets need
-   building first, with a check that no shorter program exists.
+1. **Steps that combine two computed results.** Study 20, arm E, by the reference program's last line:
+   a one-argument function 87.6% solved at 4 lines, ZIPWITH with +, - or * 53.8%. The state model reads
+   one variable at a time, and when the target is a sum of two computed lists neither looks like the
+   target. A generic candidate: apply the language's own two-list functions to (target, variable).
+   ZIPWITH(-) of the target and a variable is the partner ZIPWITH(+) needs, with no inverse written by
+   hand; the relations of the other variables to that partner are a second view of the state.
+2. **A bundle of small, sound fixes, each measured on the development seed only:** no dead ends by
+   construction, a cost for the root, one argument order for commutative functions (together 66.7%
+   against 65.0%); a guide trained on tasks balanced by length (67.0% against 65.0% with the
+   hand-written state model); separate slots for lists and numbers in the generated relations (64.7%
+   against 62.0%, no gain at equal time). None is decisive alone; together with item 1 they are one
+   registered study with an arm for the fixes alone.
+3. **Another language.** Studies 21 and 22 name no language, but the other languages of this repository
+   already show the guide the current state, so they cannot test a state model added to a guide that
+   does not. The test needs either a public benchmark with typed straight-line programs or a variant of
+   this language with a different vocabulary, on which the hand-written relations no longer fit.
+4. **The 41-51% of 5-line tasks still unsolved**, beyond item 1: a real distance (lines to go) in
+   place of yes/no; idea 2 (transfer matrices over abstract states, with probabilities); a search over
+   values that agree on the examples in place of program prefixes.
+5. **Programs that fit the five examples and nothing else:** 14-19% of the 5-line solutions in every
+   arm. Candidates: prefer solutions without steps that change nothing on the examples; collect several
+   solutions and rank them.
+6. **Longer programs.** 6 to 8 lines, with a check that no shorter program gives the same outputs: half
+   of the solutions found are shorter than their reference.
 7. **A per-line network** as the matching control for the per-line trees of study 16, and the network
    with a numeric input for large values.
 8. **Wire the state model into `nnps`** and add it to the regression run.
