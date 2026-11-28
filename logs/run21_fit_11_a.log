@@ -1,0 +1,2 @@
+[05:42:09] model 11 graded: {'trees': 438, 'auc_held_out': 0.9111305350192651, 'rows': 199398, 'positives': 9479, 'features': 484, 'features_s': 90.97600650787354, 'fit_s': 37.807140827178955}
+[05:43:20] model 11 hard_t: {'trees': 600, 'auc_held_out': 0.8886406809247198, 'rows': 199398, 'positives': 9479, 'features': 483, 'features_s': 44.84902048110962, 'fit_s': 25.76986837387085}

@@ -1,6 +1,6 @@
 # Project log
 
-How the project got from its opening question to twenty studies, and what each step settled.
+How the project got from its opening question to twenty-one studies, and what each step settled.
 Full tables are in the [README](../README.md); this page is the short path through them.
 
 ## The opening question
@@ -27,7 +27,7 @@ Four parts, none of them neural. The deciding experiment was chosen up front: ca
 | A program library that grows | Study 2: mined sequences used as extra actions, without a learned guide, hurt (414 against 527 solved). Study 5: the same library used as feature programs gives the loop a head start. Study 7: as actions with a learned guide it helps on tasks with recurring structure (+23 to +32 of 1,000). |
 | Gated self-rewriting | Not built. What exists is narrower: each round the loop rebuilds its own features, trees and library from its own solutions. It does not rewrite its own code. |
 
-## The twenty studies
+## The twenty-one studies
 
 Every study fixed its pass/fail criteria before running on fresh seeds, and every reported solution
 was re-executed.
@@ -135,6 +135,17 @@ was re-executed.
    ([review check](review_check.md)); the valid ones changed the test design (two engine faults fixed,
    balanced program lengths, a fresh-input check) and corrected the record of studies 2, 3, 15, 16
    and 17.
+21. **Study 21: the system builds those relations itself.** The feature generator of study 4, unchanged,
+   was pointed at (variable, target) pairs, with the language's own functions as transforms and a
+   selection on the search's traces. On 900 fresh tasks of 4 and 5 lines it solved 61.6% against
+   34.3% with no state model and 64.8% with the hand-written relations: most of the gain, not all of
+   it, and the registered comparison with the hand-written set stayed inconclusive (-3.2 points
+   against a margin of 3). A graded variant added during development was level with the hand-written
+   set. Two things were learned on the way: running the language's functions on a state's variables
+   for the relations is a hidden look-ahead and adds nothing over transforming the target alone; and
+   the generated relations cost two to three and a half times the hand-written ones in time, which at
+   equal CPU time leaves them far behind. A second review of study 20 arrived meanwhile; its four
+   findings held on the stored results, and its cheap fixes gave 1.7 points on the development seed.
 
 ## What the project supports, and what it does not
 
@@ -150,9 +161,10 @@ was re-executed.
   n-gram and a small recurrent net trained on the same CPU.
 - **Not supported by study 18:** that counting replaces learned features. On payment tokens a
   20,000-weight recurrent net beats the same predictor.
-- **Supported on one language (study 20):** a model of the state a line produced, built from trees
-  on relations to the target, lifts the solved share of 4- and 5-line tasks from 38% to 69% and pays
-  for its time. The relations were written by hand.
+- **Supported on one language (studies 20 and 21, six test seeds):** a model of the state a line
+  produced, built from trees on relations to the target, lifts the solved share of 4- and 5-line tasks
+  from 34-38% to 65-69% and pays for its time. With relations the system generates and selects itself
+  it reaches 61-65%, at two to three and a half times the time per candidate.
 - **Not supported:** anything about superintelligence, about quantum-like speed, or about large scale.
   Programs are at most seven steps (five in study 11), training sets are 30,000 programs, and the
   neural baselines were trained on a CPU, not at published scale.

@@ -1,0 +1,8 @@
+[05:00:10] ref              L4 0.767 L5 0.533 L45 0.650 at35 0.057 at300 0.357 at1000 0.463 dead 6 us_per_cand 24 s_per_unsolved 0.245   {'live': 0, 'commute': 0, 'root_pen': 0.0, 'model': 'hand', 'lens': '45', 'w': 4.0}
+[05:00:45] live             L4 0.760 L5 0.560 L45 0.660 at35 0.057 at300 0.350 at1000 0.467 dead 2 us_per_cand 25 s_per_unsolved 0.254   {'live': 1, 'commute': 0, 'root_pen': 0.0, 'model': 'hand', 'lens': '45', 'w': 4.0}
+[05:01:20] live_commute     L4 0.773 L5 0.560 L45 0.667 at35 0.057 at300 0.353 at1000 0.470 dead 2 us_per_cand 26 s_per_unsolved 0.267   {'live': 1, 'commute': 1, 'root_pen': 0.0, 'model': 'hand', 'lens': '45', 'w': 4.0}
+[05:01:56] live_commute_r16 L4 0.773 L5 0.560 L45 0.667 at35 0.057 at300 0.353 at1000 0.470 dead 2 us_per_cand 27 s_per_unsolved 0.273   {'live': 1, 'commute': 1, 'root_pen': 16, 'model': 'hand', 'lens': '45', 'w': 4.0}
+[05:02:20] none_ref         L4 0.440 L5 0.267 L45 0.353 at35 0.147 at300 0.213 at1000 0.270 dead 0 us_per_cand 11 s_per_unsolved 0.106   {'live': 0, 'commute': 0, 'root_pen': 0.0, 'model': 'none', 'lens': '45', 'w': 4.0}
+[05:02:44] none_live_commute L4 0.440 L5 0.267 L45 0.353 at35 0.147 at300 0.213 at1000 0.273 dead 0 us_per_cand 11 s_per_unsolved 0.109   {'live': 1, 'commute': 1, 'root_pen': 0.0, 'model': 'none', 'lens': '45', 'w': 4.0}
+[05:02:52] model hand_bal: {'trees': 250, 'auc_held_out': 0.8625104545685178}; weights of off-path rows by depth {1: 6.82, 2: 0.985, 3: 0.302, 4: 0.817}
+[05:03:26] bal_live_commute L4 0.753 L5 0.567 L45 0.660 at35 0.057 at300 0.370 at1000 0.457 dead 5 us_per_cand 24 s_per_unsolved 0.248   {'live': 1, 'commute': 1, 'root_pen': 0.0, 'model': 'hand_bal', 'lens': '45', 'w': 4.0}

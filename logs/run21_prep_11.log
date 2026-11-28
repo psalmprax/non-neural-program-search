@@ -1,0 +1,4 @@
+[05:30:44] seed 11: tasks {'eval': 450, 'trace': 3000} in 2s
+/usr/local/lib/python3.13/site-packages/lightgbm/basic.py:668: UserWarning: Usage of np.ndarray subset (sliced data) is not recommended due to it will double the peak memory cost in LightGBM.
+  _log_warning(
+[05:35:12] seed 11: features 36s, line trees 207s, network 27s

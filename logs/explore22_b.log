@@ -1,0 +1,3 @@
+[05:04:49] live_commute_r32 L4 0.773 L5 0.560 L45 0.667 at35 0.170 at300 0.353 at1000 0.470 dead 2 us_per_cand 28 s_per_unsolved 0.279   {'live': 1, 'commute': 1, 'root_pen': 32, 'model': 'hand', 'lens': '45', 'w': 4.0}
+[05:05:28] live_commute_r48 L4 0.760 L5 0.567 L45 0.663 at35 0.197 at300 0.343 at1000 0.467 dead 27 us_per_cand 28 s_per_unsolved 0.276   {'live': 1, 'commute': 1, 'root_pen': 48, 'model': 'hand', 'lens': '45', 'w': 4.0}
+[05:06:04] commute_only     L4 0.780 L5 0.540 L45 0.660 at35 0.057 at300 0.360 at1000 0.470 dead 7 us_per_cand 26 s_per_unsolved 0.266   {'live': 0, 'commute': 1, 'root_pen': 0.0, 'model': 'hand', 'lens': '45', 'w': 4.0}

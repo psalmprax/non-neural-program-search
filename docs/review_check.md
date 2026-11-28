@@ -23,6 +23,39 @@ also names a consequence, the table says whether that consequence was measured.
 | 12 | Study 17's rule search repeats a rule four times | **Confirmed for the exploratory run only** | The registered result has three distinct rules | None for the registered result. The score should require newly covered frauds |
 | 13 | The exploratory distance check of 27 November used random competitors and a yes/no label, and its relations look one arithmetic step ahead | **Confirmed** (the first two were stated in the write-up) | `explore20_distance.py` | Study 20 trains on the states the real search visits. The relations are still hand-written and still look one arithmetic step ahead; the README says so |
 
+## The second review (28 November, after study 20)
+
+A follow-up from the same reviewer audited study 20's code and its 1,350 stored test results. Its four
+findings were checked on those results, and its cheap fixes were tried on development seed 100 with the
+hand-written state model (`src/engine3.py`, `src/explore22.py`; exploratory, 300 tasks of 4 and 5
+lines, solved within 10,000 candidates; study 20's engine: 65.0%).
+
+| # | Finding | Verdict | Evidence | Fix tried, and what it gave |
+|---|---|---|---|---|
+| 1 | With the state model the search returns programs with unused lines: a junk line can make a state look better, and its cost is not passed on | **Confirmed** | Solutions with a line nothing reads: 60 of 1,051 (arm B), 61 of 1,053 (arm E), none of 743 without the model | Not expanding states that hold more unused results than the remaining lines can read, and only lines that read every unused result on the last line: 66.0%, 5-line tasks 53.3% to 56.0%, solutions with unused lines 6 to 2 |
+| 2 | The root has no state cost, so every first line is tried before any second line | **Confirmed.** Costs tens of candidates per task, nothing at 10,000 | Of 260 tasks the guide alone solves in under 35 candidates, the state model needs 35 or more for 141. Solved within 35 candidates: 19.4% without the model, 8.8% with it | A cost of 32 for the root: solved within 35 candidates 5.7% to 17.0% on the development tasks (guide alone 14.7%), result at 10,000 unchanged. A cost of 16 changes nothing |
+| 3 | On-path states are 26% of the training rows at depth 1 and 1.5% at depth 3, so the model carries a penalty on deep states | **Numbers confirmed; no gain from removing it** | Training logs of seeds 6-8 | Weights that give every depth the same on-path share: 66.0% against 66.7% without them |
+| 4 | The newest variable's relations depend on the order of arrival while states are merged regardless of order; and there is no relation between two variables and the target | **Facts confirmed; the second half is the larger lead** | Reference programs in which no line combines two computed results: 88.5% solved at 4 lines, 66.4% at 5. One such line: 71.2% and 57.6%. Two or more: 50.0% and 52.3% | Not tried |
+| 5 | For ZIPWITH with +, *, minimum, maximum both argument orders are tried | **Confirmed** | `deepcoder.arg_choices` | One order only: 66.0% alone, 66.7% with fix 1 |
+
+Fixes 1, 2 and 5 together: 66.7% against 65.0%, and easy tasks are fast again. The reviewer's target
+for these fixes (5-line tasks from 59% to 72% at equal time) is not in sight from them: on the
+development seed they move 5-line tasks from 53.3% to 56.0%.
+
+The reviewer's notes on the first check:
+
+- Claim 3: agrees that the pruning is sound.
+- Claim 6: a wider look-up table does not test exact values for the network; accepted, the entry above
+  now says so.
+- Claim 11: skipping forbidden moves never moves a remaining candidate later than without rules; what
+  the reviewer adds is that renormalising would have moved the legal moves of such a state *earlier*.
+  Both statements hold; neither was measured.
+- A duplicated phrase in `docs/final_system.md`: fixed.
+
+Its new design ("DOQS") is not assessed here. One of its parts is concrete enough to test on its own:
+for ZIPWITH with minimum or maximum, look up the partner a variable needs by a bit mask of the positions
+where it already equals the target.
+
 ## Claims about the code as software
 
 Spot checks confirm the list. None of it was changed in this session.

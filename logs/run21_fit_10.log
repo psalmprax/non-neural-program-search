@@ -1,0 +1,5 @@
+[05:15:03] model 10 hand: {'trees': 498, 'auc_held_out': 0.8979942305714765, 'rows': 196772, 'positives': 9424, 'features': 89, 'features_s': 2.6226043701171875e-06, 'fit_s': 10.157831907272339}
+[05:16:38] model 10 hard: {'trees': 600, 'auc_held_out': 0.9153347125688532, 'rows': 196772, 'positives': 9424, 'features': 483, 'features_s': 70.92860174179077, 'fit_s': 23.523460865020752}
+[05:17:42] model 10 hard_t: {'trees': 439, 'auc_held_out': 0.8909754472666455, 'rows': 196772, 'positives': 9424, 'features': 483, 'features_s': 40.77715492248535, 'fit_s': 21.785079956054688}
+[05:19:46] model 10 graded: {'trees': 429, 'auc_held_out': 0.9209957204428809, 'rows': 196772, 'positives': 9424, 'features': 484, 'features_s': 83.8214042186737, 'fit_s': 39.38346242904663}
+[05:21:35] model 10 hand+hard: {'trees': 471, 'auc_held_out': 0.9274539737728762, 'rows': 196772, 'positives': 9424, 'features': 572, 'features_s': 83.03402781486511, 'fit_s': 25.13005781173706}
