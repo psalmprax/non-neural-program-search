@@ -1,0 +1,2 @@
+[03:01:17] model 7 lines f1 all: {'trees': 435, 'auc_held_out': 0.8991149313500595, 'rows': 198049, 'positives': 9533, 'variant': 'all', 'tasks': 3000, 'by_depth': {1: [4300, 12345], 2: [3162, 63116], 3: [1493, 98665], 4: [578, 14390]}}
+[03:01:18] model 7 lines f1 short: {'trees': 216, 'auc_held_out': 0.9166628807668717, 'rows': 40888, 'positives': 2743, 'variant': 'short', 'tasks': 1500, 'by_depth': {1: [1896, 8586], 2: [847, 29559], 3: [0, 0], 4: [0, 0]}}

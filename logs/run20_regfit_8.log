@@ -1,0 +1,2 @@
+[03:13:13] model 8 lines f1 all: {'trees': 398, 'auc_held_out': 0.8834205315238264, 'rows': 195742, 'positives': 9449, 'variant': 'all', 'tasks': 3000, 'by_depth': {1: [4275, 12302], 2: [3104, 62722], 3: [1483, 96703], 4: [587, 14566]}}
+[03:13:14] model 8 lines f1 short: {'trees': 251, 'auc_held_out': 0.9315997641647837, 'rows': 39049, 'positives': 2716, 'variant': 'short', 'tasks': 1500, 'by_depth': {1: [1887, 8136], 2: [829, 28197], 3: [0, 0], 4: [0, 0]}}

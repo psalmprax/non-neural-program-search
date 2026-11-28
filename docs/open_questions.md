@@ -211,7 +211,7 @@ ties rather than wins on accuracy.
      program given its last steps as well as its first. Useful only if the search ever works from
      both ends at once (meet in the middle), which it does not.
 
-**Ideas for the search engine, derived from its own failures (27 November; exploratory, not yet tested in search)**
+**Ideas for the search engine, derived from its own failures (27 November; idea 1 tested in study 20, see below)**
 
 Measured first (`explore20_distance.py oracle`, 60 tasks per length, 10,000 candidates): a *perfect* guide of the
 present kind, one that knows exactly which functions the program uses, solves 100% at three lines, 100% at four
@@ -242,6 +242,32 @@ the order and the wiring are the search.
 3. **Learn what never to try.** The loop only ever adds actions (macros). Its dual: mine prohibitions, pairs
    and triples of lines that always equal a shorter form on random inputs, and ban the longer form. Known
    relatives: rewrite-rule inference and Popper's constraints from failures (already on this list for T2).
+
+**After study 20 (28 November): idea 1 held; what it leaves open**
+
+Study 20 put idea 1 into the search as a state model and all five registered tests passed: 69.1% of 900
+fresh 4- and 5-line tasks solved against 37.6% for the best guide alone. What it used was simpler than
+the idea as written: a yes/no "on a path" model, not a distance, and no joining of two frontiers.
+
+1. **Let the system build the relations.** The 42 relations are hand-written for this language and
+   several look one arithmetic step ahead. Studies 4 and 5 generated features from the language itself.
+   The test: relations generated the same way (pairs of small feature programs applied to state and
+   target, compared), selected on the traces, against the hand-written set. Without this the state
+   model is a hand-made part.
+2. **The 41% of 5-line tasks still unsolved.** Candidates: a real distance (lines to go) in place of
+   yes/no; idea 2 (transfer matrices over abstract states, with probabilities, since with 0/1
+   transitions nearly every abstract state is one or two steps from the goal); answering the last line
+   by look-up (for a binary function, compute the partner the target needs and look it up among the
+   values already made); a search over values that agree on the examples in place of program prefixes.
+3. **Longer programs.** 6 to 8 lines, where PCCoder reports its gains; the generator rejects most long
+   programs, so the task sets need building first.
+4. **A per-line network** as the matching control for the per-line trees of study 16, and the network
+   with exact values (study 20 measured no gain from a wider value limit, on one seed).
+5. **Wire the state model into `nnps`** and add it to the regression run.
+6. **Software debts named by the outside review** ([check](review_check.md)): paths that only exist on
+   the development machine, settings nothing reads, unchecked allocations in the C code, no licence,
+   no packaging, script numbers that drifted from study numbers, an architecture page that stops at
+   study 8, no charts in the README.
 
 **Ideas taken from patents (search of 26 November, see prior work)**
 

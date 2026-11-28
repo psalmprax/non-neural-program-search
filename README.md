@@ -1,21 +1,24 @@
-# Non-neural proposers for program search: nineteen pre-registered studies
+# Non-neural proposers for program search: twenty pre-registered studies
 
 Question: can a non-neural "intuition" guide program search as well as a neural network, and does a
 self-improvement loop built on it compound?
 
 Status: a research record at toy scale. Every study fixed its pass/fail criteria before running on
-fresh seeds, and every reported solution was re-executed. Last run 27 November 2026.
+fresh seeds, and every reported solution was re-executed. Last run 28 November 2026.
 
 **Start here**
 
 - [What goes into the final system](docs/final_system.md): every tested component in one of five categories.
-- [Project log](docs/project_log.md): the path from the opening question to nineteen studies.
+- [Project log](docs/project_log.md): the path from the opening question to twenty studies.
 - [Architecture](docs/architecture.md): the system drawn as a layered network, and where each part
   lives in the code.
 - [Prior work](docs/prior_work.md): what was published before, with links.
 - [Open questions](docs/open_questions.md): what has not been tested.
 - [Study 19 as registered before the data](docs/prereg_study19.md): the context mixer on a public
   benchmark (enwik8); the results are in the write-up below.
+- [Study 20 as registered before the data](docs/prereg_study20.md): a state model inside the search.
+- [An outside code review, checked claim by claim](docs/review_check.md): what held, what did not,
+  and the corrections it led to in studies 2, 3, 15, 16 and 17.
 
 ![The system drawn as a layered network](docs/architecture.svg)
 
@@ -51,7 +54,7 @@ bits = model.bits(new_file)                # bits per character, everything lear
 | no neural part allowed (default) | boosted trees on generated features |
 | neural part allowed | trees & small neural net, geometric mean |
 | `non_neural_ensemble=True` | trees & tensor train |
-| DeepCoder-style language | per-line trees (study 16), with the network if allowed |
+| DeepCoder-style language | per-line trees (study 16), with the network if allowed. Study 20's state model is in `distsearch.py` and not yet part of the package |
 | operations without training data | description-based guide x matching (tensor train, or neural net if allowed) |
 | no training data | matching only; the chain loop always starts this way |
 | a stream of text that repeats itself inside documents (code, logs) | context mixer (study 18) |
@@ -75,7 +78,7 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
   conditionals does not change the picture. Look-ahead through the interpreter is the largest single
   gain per candidate checked. A neural architecture designed for raw examples learns from raw numbers
   what the hand-made and grammar features provide, which boosted trees cannot do from raw numbers.
-  Backward search and an SMT solver do not help.
+  Backward search (in the one design tried) and an SMT solver do not help.
 - **Study 4 (the system writes its own features, fresh seeds).** Features generated as tiny programs
   in the system's own language and selected from training data replace the hand-written feature set:
   +0.6, +1.9 and -0.6 points against it in three settings. The formal test came out inconclusive,
@@ -175,6 +178,16 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
   Transformer-based compressor. On the split of the neural language-modelling papers it needs
   1.444 bits per character frozen and 1.406 while it keeps learning, against 1.24 and 1.08 for a
   recurrent net with 46 million weights (L1 and L2 failed, as expected).
+- **Study 20 (a state model inside the search).** The guides never look at what a line of a program
+  produced. A second model does: boosted trees on relations between the state after a line and the
+  target, trained on the search's own traces. On 900 fresh tasks of 4 and 5 lines the best guide
+  solves 37.6% within 10,000 candidates and 69.1% with the state model (D1 passed, +31.6 points); at
+  equal CPU time 37.9% against 63.2% (D2 passed). A model trained only on programs of at most 3 lines
+  keeps most of the gain (D3 passed), the network adds nothing once the state model is there (D4
+  passed), and the gain holds when a solution must also be right on 20 fresh inputs (D5 passed). 41%
+  of the 5-line tasks stay unsolved. The relations are hand-written for this language, which is the
+  main limit. An outside code review arrived during development; its valid points went into the
+  test design and into corrections of earlier studies.
 - Nothing here is a new principle (see [prior work](docs/prior_work.md)), and nothing here says
   anything about superintelligence. It is a controlled toy-scale measurement; at this scale blind
   search run to completion is itself only about 10-20x slower in total time than the learned forward
@@ -191,6 +204,127 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
 | `docs/` | Project log, architecture, prior work, open questions. |
 
 The full write-up of each study follows, newest first.
+
+# Study 20: a state model inside the search (`distsearch.py`, `treeval.c`, `run20.py`, `analyze_study20.py`)
+
+Registered before the test data: [docs/prereg_study20.md](docs/prereg_study20.md) (commit `db7736f`).
+Raw results: `results/results20_test_{6,7,8}_0of1.json`, `results/summary_study20.json`.
+
+**Why.** Study 18 measured where the search of the DeepCoder-style language stops: the guides say which
+function is likely at which line, and the search never looks at what a line produced. Solved tasks
+fall from 86% at 3 lines to 41% at 5, and a perfect guide of that kind still leaves a third of the
+5-line tasks unsolved.
+
+**What was built.** A second model reads the state a line produced next to the target.
+
+- 42 relations between one variable and the target, averaged over the five examples: same multiset,
+  prefix, suffix, constant difference, how many target elements one arithmetic step reaches, and so
+  on. A state has 89 features: the best value of each relation over its variables, the relations of
+  its newest variable, five facts about the target. No depth, no program text.
+- Boosted trees, on-path against off-path, trained on the search's own traces: 3,000 fresh tasks per
+  seed, searched with the non-neural guide. About 196,000 states per seed, 9,500 of them on-path.
+  321 to 435 trees; on held-out trace tasks the model ranks an on-path state above an off-path one
+  88% to 90% of the time.
+- In the search a state with score z adds `4 x (8 - z)` to the cost of its children. One candidate is
+  still one executed line.
+
+**An outside review during development.** The user forwarded a code review while the settings were
+being chosen. Its valid points went into the registration: two faults of the search engine are fixed
+for every arm, the test set has 150 tasks of each length, and every solution is also run on 20 fresh
+inputs. [docs/review_check.md](docs/review_check.md) lists every claim with its verdict.
+
+## Result (seeds 6, 7, 8; 1,350 tasks, 450 of each length)
+
+Solved within 10,000 candidates, in percent.
+
+| arm | guide | state model | 3 lines | 4 lines | 5 lines | 4-5 lines | all |
+|---|---|---|---|---|---|---|---|
+| A0 | per-line trees & network, engine of studies 11-16 | no | 87.8 | 42.4 | 29.3 | 35.9 | 53.2 |
+| A | per-line trees & network (best guide of study 16) | no | 90.0 | 44.4 | 30.7 | 37.6 | 55.0 |
+| **B** | per-line trees & network | **yes** | **95.3** | **79.3** | **58.9** | **69.1** | **77.9** |
+| C | per-line trees & network | trained on short programs only | 94.7 | 75.1 | 55.3 | 65.2 | 75.0 |
+| D | per-line trees (no network) | no | 87.6 | 44.7 | 30.0 | 37.3 | 54.1 |
+| E | per-line trees (no network) | yes | 95.8 | 79.3 | 58.9 | 69.1 | 78.0 |
+
+| arm | within 0.112 s, 4-5 lines | within 0.112 s, all | solved and right on 20 fresh inputs, 4-5 lines | same, all | µs per candidate |
+|---|---|---|---|---|---|
+| A0 | 36.3 | 53.6 | 31.8 | 49.6 | 10.9 |
+| A | 37.9 | 55.3 | 33.2 | 51.3 | 10.7 |
+| **B** | **63.2** | **73.3** | **60.4** | **71.0** | 24.2 |
+| C | 59.8 | 71.0 | 57.1 | 68.7 | 21.4 |
+| D | 37.4 | 54.1 | 33.1 | 50.4 | 10.7 |
+| E | 63.6 | 73.7 | 61.2 | 71.7 | 24.5 |
+
+**Registered tests** (900 tasks of 4 and 5 lines; 95% interval from a paired bootstrap over tasks
+within seed):
+
+- **D1 passed.** State model on the best guide: 69.1% against 37.6%, **+31.6 points** (+28.4 to
+  +34.8). 294 tasks gained, 10 lost.
+- **D2 passed.** The same at equal CPU time, 0.112 s per task: 63.2% against 37.9%, +25.3 (+22.3 to
+  +28.4).
+- **D3 passed.** A state model that never saw a task longer than 3 lines or a state deeper than 2:
+  65.2% against 37.6%, +27.7 (+24.7 to +30.8).
+- **D4 passed.** No network anywhere, against the best guide with the network: 69.1% against 37.6%,
+  +31.6 (+28.4 to +34.8).
+- **D5 passed.** Counting only solutions that also give the reference program's output on 20 fresh
+  inputs: 60.4% against 33.2%, +27.2 (+24.1 to +30.4).
+
+Per seed, 4-5 lines: 35.0, 39.7, 38.0 without the state model; 65.3, 71.0, 71.0 with it.
+
+## What else the data shows (no pass mark)
+
+- **By length.** +5.3 points at 3 lines (+2.9 to +8.0), +34.9 at 4 lines (+30.2 to +39.6), +28.2 at
+  5 lines (+24.0 to +32.4). Over all 1,350 tasks 77.9% against 55.0%.
+- **Candidates.** On 4-5-line tasks the search with the state model solves after 296 candidates what
+  the best guide alone solves after 10,000. Solved after 100 / 1,000 / 10,000 candidates: 25.3 / 48.0
+  / 69.1% against 16.2 / 25.7 / 37.6%.
+- **Time.** A candidate costs 24 µs with the state model and 11 µs without. In 0.112 s the baseline
+  executes about 10,000 candidates and the state model about 4,600.
+- **The network adds nothing once the state model is there.** With it 69.1%, without it 69.1% (+0.0,
+  -1.2 to +1.2, 4-5 lines). Without the state model the network adds nothing on these tasks either
+  (-0.2, -1.6 to +1.1).
+- **Trained on short programs only:** 3.9 points below the full model (-5.9 to -1.9), 27.7 above no
+  model. Most of what the model knows does not depend on program length.
+- **The two engine fixes:** +1.9 points over all tasks (+1.2 to +2.6). Real, and small next to the
+  state model's +22.8.
+- **Fresh inputs.** 97% of the solutions of 3-line tasks hold on 20 fresh inputs, 92-94% at 4 lines,
+  81-82% at 5 lines, the same with and without the state model. Five examples leave room for programs
+  that fit them and nothing else, more so for long tasks.
+- **Solutions are often shorter than the reference.** Of the 1,051 solutions with the state model,
+  549 are shorter than the reference program, 430 as long, 72 longer (best guide alone: 491, 252, 0).
+  "A 5-line task" means the generator used 5 lines, not that 5 are needed.
+- **Passing the cost on is the mistake to avoid** (development seed). Added to a state's children
+  only: 63.7% of 4-5-line tasks. Added to all descendants as well: 36.3%, about the same as no model
+  (34.7%). The steps-to-go heuristic of study 2 was built the second way.
+- A second round of traces, collected under the state model, did not help (62.7% against 65.3% on
+  the development seed). A model trained on the other guide's traces works as well (65.0%).
+- 5,325 solutions re-executed.
+
+## What this does and does not show
+
+- **It moves the wall study 18 measured, and does not remove it.** 79% of the 4-line tasks solved
+  instead of 44%, 59% of the 5-line tasks instead of 31%. 21% and 41% stay unsolved within 10,000
+  candidates.
+- **The relations are hand-written for this language.** Studies 4 and 5 had the system generate its
+  own features; here it does not. Several relations look one arithmetic step ahead. Whether the
+  system can build such relations itself for a new language is untested and is the next question.
+- **Known idea, non-neural form.** A model over the states of a partial program is what PCCoder and
+  the value functions of Ellis et al. do with networks (see [prior work](docs/prior_work.md)). New
+  here is only that boosted trees on relations do it for this system, trained on its own traces.
+- **One language, 38 functions, at most 5 lines.** No published benchmark was run.
+- **Times belong to this implementation:** search loop and relations in Python, tree evaluation in
+  C. The candidate counts do not depend on it.
+- **The engine is about ten times faster than in studies 11-16 for every arm** (11 µs per candidate
+  against about 120): the ordered list of possible lines is built once per type sequence, each state
+  carries the set of its variables, and the cyclic garbage collector is off during a search. With
+  default settings it executes the same candidates as study 16's search.
+- **Not in the package yet.** `nnps` still plans the per-line guide alone for this language.
+- **Deviation from the registration:** the test of seed 8 ran while the second core was idle (seeds
+  6 and 7 ran side by side). Time per candidate was the same (10.5 against 10.8 µs).
+
+Reproduce: `scripts/queue_study20.sh 6 7 8`, then `python3 src/analyze_study20.py`. Checks of the new search
+(same candidates as study 16 with default settings, features and trees in C against Python and
+LightGBM, every returned program solves its task): `python3 src/test_distsearch.py`.
 
 # Study 19: the context mixer on a public benchmark, enwik8 (`run19.py`, `test_codec.py`, `analyze_study19.py`)
 
@@ -521,6 +655,13 @@ customer's history):
 
 - **S1 passed**: purified state minus 4-gram +0.034 AP (+0.027 to +0.043), minus HMM +0.016 (+0.011
   to +0.022). **S2 passed**: 4-gram & purified state minus 4-gram +0.014 (+0.011 to +0.018).
+- **Correction (28 November 2026, from an outside review, [checked here](docs/review_check.md)).** The
+  recurrent net's row is a training artefact, not a measure of the method. It was trained on pieces of
+  32 tokens, each ending with the end symbol, and then scored on whole customer streams: it learned to
+  expect the end after 32 tokens (study 18 measured 5.3 to 6.7 bits per token beyond 16 payments). A
+  recurrent net trained on whole streams was the best model on these tokens in study 18. All other
+  models here saw the same pieces; they cannot count to 32, so for them the cost is a slightly inflated
+  end probability. S1 and S2 did not involve the recurrent net.
 - Without labels every score is far below boosted trees (AP 0.956); history-based models are hurt
   because a third of customers have several frauds, so later frauds look familiar. The planned
   purified state at D=12 would have taken hours per fold on this CPU; D=8 with 1,500 training chunks
@@ -559,6 +700,15 @@ when every row is the same).
 - Presence trees and trees & network reproduced study 13 exactly on all three seeds.
 - The integrated system now uses the per-line guide by default on this language (with the network
   when one is allowed).
+- *Notes of 28 November 2026 ([review check](docs/review_check.md)).* (1) The network here and in study
+  11 encodes values clipped to +-64, as DeepCoder's encoding does for its own value range, while the
+  trees' features see exact values; a third of the tasks have output values beyond the limit. Raising
+  the limit to 256 or 1,024 changed the network guide by -1.4 to +2.4 points on development seed 100
+  (`explore20_nnclamp.py`, exploratory), so no handicap was measured, but the comparison was not
+  like for like. (2) There is no per-line network to match the per-line trees. (3) These 900 test
+  tasks are 664 / 190 / 46 tasks of 3 / 4 / 5 lines, so the table is mostly about 3-line programs;
+  study 20 uses 150 of each length. (4) The search told apart the same lines in a different order
+  and tried functions of the wrong type on the last line; fixing both adds about one point (study 20).
 
 **D1, the loop** (pools 10-14; development pool 100: plain 957, depth bands 947, depth bands &
 shared 954). Trees for depths 0, 1-2 and 3 or more, combined with the shared trees by a geometric
@@ -590,6 +740,12 @@ Sequence models, offline on study 14's splits (964 held-out programs):
 - Development pool only: Kraus with 4 operators at D=16, 3.329 bits (D=12: 3.322); Kraus started as an
   exact smoothed bigram (D=25), 3.420 real and 3.338 complex; averages instead of geometric means were
   slightly worse for every pair.
+- **Correction (28 November 2026, from an outside review, [checked here](docs/review_check.md)).** The
+  "bigram start" was not the bigram model. With one operator per symbol a bigram is not a valid
+  starting point, and the orthonormalisation step that makes it valid changes it: on a random table
+  with 25 symbols the starting predictions are 1.76 bits per symbol away from the bigram's. An exact
+  start needs as many operators per symbol as there are states. The two numbers above therefore say
+  nothing about starting from a bigram. No registered test used this start.
 - The geometric-mean ensemble of guides was the form that won on the scale test (study 13); inside the
   loop its gain is small and uneven across pools.
 - 19,252 reported solutions re-executed.
@@ -1260,6 +1416,11 @@ Eight of the 24 list primitives have exact inverses. A bidirectional policy (24 
 forward policy on 7-step programs: 82.2% vs 84.6%, a difference of -2.3 points (CI -4.0 to -0.8).
 **It hurts.** The larger action space costs more than the easier sub-problems return.
 
+*Note of 28 November 2026 ([review check](docs/review_check.md)).* This holds for this design: one
+policy receives the forward move and the backward move as two labels for the same situation, so it
+must split its probability between them, and both kinds of move share one queue. It is not a result
+about searching from both ends in general.
+
 ## C. Look-ahead (`lookahead.py`, `run3_reglook.py`)
 
 Execute every successor, score the resulting state with a boosted-tree scorer shared across
@@ -1418,6 +1579,11 @@ earlier search without duplicate-state pruning (its blind control was 515 / 404)
 | hypervector memory | prototype classifier; exact associative memory | G 0.87 / 0.84; 0.996 / 0.956 |
 | library learning | macros from own solutions, no prior | below blind search with the same budget |
 | checked self-rewriting | rewrite rules, bounded-exhaustive check | 178 of 576 token pairs redundant, 0 of 10,000 programs broken; helps blind search only |
+
+*Note of 28 November 2026 ([review check](docs/review_check.md)).* The steps-to-go heuristic added its
+cost to a state and to everything below it. Study 20 measured that form on another language: it loses
+almost the whole gain of a state model (36% against 64%; without a model 35%). So the line below is
+not evidence against a distance heuristic.
 
 Also tried in development without gain: steps-to-go heuristic, geometric-mean ensembles, a longer
 token history, retraining on the system's own shorter solutions (median effort down, solve rate at

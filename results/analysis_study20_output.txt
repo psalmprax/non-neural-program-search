@@ -1,0 +1,46 @@
+Study 20, test seeds [6, 7, 8]: 1350 tasks (450 of 3 lines, 450 of 4 lines, 450 of 5 lines); budget 10,000 candidates; time limit 0.112 s
+
+arm   3 lines  4 lines  5 lines     4-5     all | in time: 4-5    all | fresh: 4-5    all | right/solved | us/cand  guide
+A0       87.8     42.4     29.3    35.9    53.2 |         36.3   53.6 |       31.8   49.6 |         93.3 |    10.9  per-line trees & network, engine of studies 11-16
+A        90.0     44.4     30.7    37.6    55.0 |         37.9   55.3 |       33.2   51.3 |         93.1 |    10.7  per-line trees & network
+B        95.3     79.3     58.9    69.1    77.9 |         63.2   73.3 |       60.4   71.0 |         91.2 |    24.2  per-line trees & network + state model
+C        94.7     75.1     55.3    65.2    75.0 |         59.8   71.0 |       57.1   68.7 |         91.5 |    21.4  per-line trees & network + state model trained on short programs
+D        87.6     44.7     30.0    37.3    54.1 |         37.4   54.1 |       33.1   50.4 |         93.3 |    10.7  per-line trees (no network)
+E        95.8     79.3     58.9    69.1    78.0 |         63.6   73.7 |       61.2   71.7 |         91.9 |    24.5  per-line trees + state model (no network)
+
+Registered tests (900 tasks of 4 and 5 lines; paired bootstrap over tasks within seed, 10,000 resamples)
+  D1 B - A: 69.1% - 37.6% = +31.6 points (+28.4 to +34.8)  PASS   [solved within 10,000 candidates; tasks gained 294, lost 10]
+  D2 B - A: 63.2% - 37.9% = +25.3 points (+22.3 to +28.4)  PASS   [solved within 0.112 s of CPU time; tasks gained 244, lost 16]
+  D3 C - A: 65.2% - 37.6% = +27.7 points (+24.7 to +30.8)  PASS   [solved within 10,000 candidates, state model trained on short programs; tasks gained 263, lost 14]
+  D4 E - A: 69.1% - 37.6% = +31.6 points (+28.4 to +34.8)  PASS   [solved within 10,000 candidates, no network against the best guide; tasks gained 293, lost 9]
+  D5 B - A: 60.4% - 33.2% = +27.2 points (+24.1 to +30.4)  PASS   [solved within 10,000 candidates and right on 20 fresh inputs; tasks gained 261, lost 16]
+
+Descriptive (no pass mark)
+  B - A, all tasks: 77.9% - 55.0% = +22.8 (+20.5 to +25.2), 1350 tasks
+  B - A, 3 lines: 95.3% - 90.0% = +5.3 (+2.9 to +8.0), 450 tasks
+  B - A, 4 lines: 79.3% - 44.4% = +34.9 (+30.2 to +39.6), 450 tasks
+  B - A, 5 lines: 58.9% - 30.7% = +28.2 (+24.0 to +32.4), 450 tasks
+  B - A in time, all tasks: 73.3% - 55.3% = +18.0 (+15.8 to +20.3), 1350 tasks
+  A - A0 (the two engine fixes), all tasks: 55.0% - 53.2% = +1.9 (+1.2 to +2.6), 1350 tasks
+  A - A0, 4-5 lines: 37.6% - 35.9% = +1.7 (+0.9 to +2.6), 900 tasks
+  E - D (no network), 4-5 lines: 69.1% - 37.3% = +31.8 (+28.7 to +34.9), 900 tasks
+  E - D, all tasks: 78.0% - 54.1% = +23.9 (+21.6 to +26.3), 1350 tasks
+  E - B (dropping the network, with state model), 4-5 lines: 69.1% - 69.1% = +0.0 (-1.2 to +1.2), 900 tasks
+  C - B (short-programs model against full), 4-5 lines: 65.2% - 69.1% = -3.9 (-5.9 to -1.9), 900 tasks
+  D - A (dropping the network, no state model), 4-5 lines: 37.3% - 37.6% = -0.2 (-1.6 to +1.1), 900 tasks
+  B - A fresh inputs, all tasks: 71.0% - 51.3% = +19.8 (+17.5 to +22.1), 1350 tasks
+
+Solved against candidates (4-5 lines / all tasks)
+  A0     100: 16.2 / 22.9     200: 17.7 / 26.0     500: 21.9 / 32.4   1,000: 24.7 / 37.4   2,000: 27.7 / 42.4   5,000: 32.6 / 49.0  10,000: 35.9 / 53.2
+  A      100: 16.2 / 23.1     200: 17.9 / 26.1     500: 22.2 / 33.1   1,000: 25.7 / 38.7   2,000: 28.8 / 44.1   5,000: 34.1 / 50.5  10,000: 37.6 / 55.0
+  B      100: 25.3 / 37.7     200: 33.3 / 46.7     500: 41.7 / 55.0   1,000: 48.0 / 61.3   2,000: 55.3 / 67.3   5,000: 63.3 / 73.6  10,000: 69.1 / 77.9
+  C      100: 25.4 / 37.8     200: 32.9 / 45.9     500: 40.4 / 53.9   1,000: 46.2 / 58.9   2,000: 52.4 / 64.5   5,000: 59.9 / 71.0  10,000: 65.2 / 75.0
+  D      100: 16.3 / 22.9     200: 18.7 / 26.7     500: 21.6 / 32.1   1,000: 25.0 / 36.9   2,000: 29.3 / 43.4   5,000: 33.8 / 49.8  10,000: 37.3 / 54.1
+  E      100: 25.0 / 37.0     200: 32.7 / 45.6     500: 41.6 / 55.3   1,000: 48.2 / 61.3   2,000: 55.7 / 67.4   5,000: 64.6 / 74.4  10,000: 69.1 / 78.0
+  arm B solves as many tasks of 4-5 lines as arm A does in 10,000 candidates after 296 candidates
+  arm E solves as many tasks of 4-5 lines as arm A does in 10,000 candidates after 307 candidates
+  arm B solves as many tasks of all lengths as arm A does in 10,000 candidates after 501 candidates
+  arm E solves as many tasks of all lengths as arm A does in 10,000 candidates after 474 candidates
+
+Per seed, 4-5 lines, solved within 10,000 candidates: seed 6: A0 32.3, A 35.0, B 65.3, C 63.0, D 34.0, E 65.0; seed 7: A0 38.3, A 39.7, B 71.0, C 68.0, D 39.7, E 71.0; seed 8: A0 37.0, A 38.0, B 71.0, C 64.7, D 38.3, E 71.3
+Candidates executed in total: A0 7,678,557, A 7,547,886, B 3,936,823, C 4,275,998, D 7,719,974, E 3,881,386

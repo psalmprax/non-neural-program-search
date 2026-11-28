@@ -1,6 +1,6 @@
 # What goes into the final system
 
-Every component tested in studies 1-19, in one of five categories (as of 27 November 2026). A component counts as tested
+Every component tested in studies 1-20, in one of five categories (as of 28 November 2026). A component counts as tested
 only through a pre-registered comparison on fresh seeds or pools; "hybrid" says whether it was also
 tested combined with the best other component, and with what result.
 
@@ -19,6 +19,10 @@ predictions). Self-improvement loop: matching (no training) for the first round,
 pieces used as actions, practice tasks sampled from the system's own action distribution, and 600
 candidates per unsolved task per round. For languages with many or unseen operations, operations are
 scored by a description of what they do (tensor train with id dropout x matching). For predicting
+On the
+DeepCoder-style language a second model reads the state each executed line produced next to the
+target and makes the children of unpromising states more expensive (study 20; its relations are
+hand-written for that language). For predicting
 long symbol streams that repeat themselves inside a document (program text, logs), a context mixer:
 count tables, counts kept inside the current document, match models and one logistic regression.
 
@@ -28,6 +32,7 @@ The core and situational parts are integrated in `src/nnps/` (one `Config`, and 
 every module for the situation with its reason). Defaults are the core below; the optional parts are
 off unless switched on (`seq_dream`, `seq_prior`). `python3 -m nnps.regress` checks that the package
 reproduces the studies' stored results exactly.
+One core part is not in the package yet: the state model of study 20 (`distsearch.py`).
 
 | Part | In the package |
 |---|---|
@@ -36,6 +41,7 @@ reproduces the studies' stored results exactly.
 | Description-based guide x matching for unseen operations; matching alone without data | `nnps/domains.py`, chosen by the situation |
 | Optional sequence models (Kraus, 4-gram, ensembles) | `seqmodels.py`, reached through `Config.seq_dream` / `seq_prior` |
 | Long-context predictor for symbol streams (context mixer; side contexts for composite tokens; recurrent net if a neural part is allowed) | `nnps/sequence.py` (`System.sequence_model`, `python3 -m nnps seq`), on top of `ctxmix.c`, `tokctx.py`, `gru_char.py` |
+| State model for the DeepCoder-style language (study 20) | `distsearch.py`, `treeval.c`, `run20.py`; not yet in `nnps` |
 | Rejected parts | only in the study scripts |
 
 ## A. Core
@@ -48,6 +54,8 @@ reproduces the studies' stored results exactly.
 | Trees & neural net ensemble guide | 13, 15 | Scale test: 74.4% against 70.8% for trees alone (+3.7, +2.0 to +5.3; H1a passed). Inside the loop: 965.4 against 961.8, +8, 0, -2, +13, -1 (H5 inconclusive), so it is the default guide where a neural part is allowed, with trees alone as the fallback | This is the hybrid |
 | The library as feature programs (up to 40 features that use a library piece) | 5, 10 | Faster compounding early (study 5, passed), but random 2-3 step compositions give most of it and end level. It is part of the winning loop (studies 10-15) and was never removed from it, so its own share there is unmeasured | Yes: in the combined loop (studies 10, 13) |
 | Per-line guide on the DeepCoder-style language (function at line k) | 16 | 73.0% against 70.8% for presence trees (+2.2, +0.9 to +3.7; D2 passed); with the network 75.4%, level with trees & network (+1.0). Default there in `nnps` | Yes: with presence trees (worse) and with the network (best) |
+| State model in the search of the DeepCoder-style language: boosted trees on relations between the state a line produced and the target, trained on the search's own traces; its cost is added to a state's children only | 20 | 900 fresh tasks of 4 and 5 lines: 69.1% solved within 10,000 candidates against 37.6% for the best guide alone (+31.6, +28.4 to +34.8; D1 passed); at equal CPU time 63.2% against 37.9% (D2 passed); trained on programs of at most 3 lines 65.2% (D3 passed); right on 20 fresh inputs 60.4% against 33.2% (D5 passed). **The relations are hand-written for this language**, and the model is not yet wired into `nnps` | Yes: with per-line trees and with per-line trees & network, no difference (69.1% both; D4 passed) |
+| Search engine fixes: a state is the set of its variables (the same lines in another order count once); only functions of the output's type on the last line | 20 | +1.9 points over 1,350 tasks (+1.2 to +2.6). Pointed out by an outside review ([check](review_check.md)) | n/a |
 | Mined library pieces used as actions | 7 | +32 (tensor train) and +23 (trees) at the end of the loop on tasks with recurring structure, all five pools (H7a passed); slightly harmful without recurring structure | Yes: in the all-parts loop (study 13, passed) |
 | Matching (no training) for round 0 | 8 | 2.7 times as many tasks solved in round 0; head start +32 averaged over rounds (Z2 inconclusive) | Yes: in the all-parts loop (study 13, passed) |
 | Practice tasks from the system's own action distribution, with 600 candidates per task per round | 12, 13 | All parts together end at 961.8 of 1,000, above every other loop in all five pools (H2 passed) and +19.0 above the same compute spent on search alone (H2c passed) | This is the hybrid |
@@ -86,7 +94,9 @@ reproduces the studies' stored results exactly.
 | Component | Study | Why |
 |---|---|---|
 | Born-machine tensor network in chain form as the guide | 1 | Captured 86% / 45% of the neural gain; pass mark 90% |
-| Backward search; SMT solver | 3 | Did not help |
+| Backward search (one design: a single policy for forward and backward moves); SMT solver | 3 | Did not help. The backward result holds for that design only ([review check](review_check.md)) |
+| Passing a state's cost on to all its descendants | 2, 20 | Loses the state model's gain: 36.3% against 63.7% of 4-5-line tasks on the development seed (no model: 34.7%). The steps-to-go heuristic of study 2 was built this way |
+| A second round of traces collected under the state model | 20 | 62.7% against 65.3% on the development seed |
 | Library as actions with blind search | 7 | -77 tasks of 1,000 |
 | Per-operation trees for unseen operations | 6, 8 | 52.9% against 75.4% for description-based scoring |
 | Matching on generated features instead of hand-written ones | 9 | 2.8 points short (T2 failed); best variant 2.2 short on development |
