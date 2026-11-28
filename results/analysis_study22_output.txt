@@ -1,0 +1,47 @@
+Study 22, test seeds [12, 13, 14]: 1350 tasks (450 of 3 lines, 450 of 4 lines, 450 of 5 lines); budget 10,000 candidates; time limit 0.112 s
+
+arm   3 lines  4 lines  5 lines    4-5    all |  time: 4      5    4-5    all | fresh: 4-5 | us/cand hidden/cand  relations
+D        89.3     44.2     26.0   35.1   53.2 |     44.9   26.0   35.4   53.6 |       31.7 |    10.7        0.00  no state model
+E        96.4     79.8     54.7   67.2   77.0 |     74.7   48.7   61.7   72.4 |       61.0 |    24.7        0.00  hand-written relations (study 20)
+F        95.8     79.3     49.1   64.2   74.7 |     72.2   42.2   57.2   68.8 |       58.7 |    24.8        0.00  generated: graded, target only, compiled
+Gg       97.8     82.4     49.3   65.9   76.5 |     59.8   32.2   46.0   60.3 |       60.0 |    80.9        4.16  generated: graded, both sides, Python (arm Gg of study 21)
+
+Registered tests (900 tasks of 4 and 5 lines; paired bootstrap over tasks within seed, 10,000 resamples)
+  F1 F - E: 57.2% - 61.7% = -4.4 points (-6.8 to -2.1)  INCONCLUSIVE   [solved within 0.112 s of CPU time; generated against hand-written, pass above -3 points; tasks gained 38, lost 78]
+  F2 F - E: 64.2% - 67.2% = -3.0 points (-5.3 to -0.7)  INCONCLUSIVE   [solved within 10,000 candidates; generated against hand-written, pass above -3 points; tasks gained 45, lost 72]
+  F3 F - D: 57.2% - 35.4% = +21.8 points (+18.9 to +24.7)  PASS   [solved within 0.112 s of CPU time; against no state model; tasks gained 208, lost 12]
+  F4 F - Gg: 57.2% - 46.0% = +11.2 points (+8.9 to +13.7)  PASS   [solved within 0.112 s of CPU time; against study 21's graded relations; tasks gained 119, lost 18]
+  F5 F - D: 58.7% - 31.7% = +27.0 points (+23.9 to +30.0)  PASS   [solved within 10,000 candidates and right on 20 fresh inputs; tasks gained 252, lost 9]
+
+Descriptive (no pass mark), tasks of 4 and 5 lines unless said otherwise
+  E - D (hand-written, as studies 20 and 21): 67.2% - 35.1% = +32.1 (+29.0 to +35.2), 900 tasks
+  F - D: 64.2% - 35.1% = +29.1 (+26.0 to +32.2), 900 tasks
+  F - Gg (target only and compiled against both sides in Python): 64.2% - 65.9% = -1.7 (-3.8 to +0.4), 900 tasks
+  Gg - E (as in study 21): 65.9% - 67.2% = -1.3 (-3.8 to +1.1), 900 tasks
+  E - D in time: 61.7% - 35.4% = +26.2 (+23.1 to +29.2), 900 tasks
+  Gg - E in time: 46.0% - 61.7% = -15.7 (-18.3 to -13.0), 900 tasks
+  F - E right on fresh inputs: 58.7% - 61.0% = -2.3 (-4.7 to +0.0), 900 tasks
+  F - E, all tasks: 74.7% - 77.0% = -2.2 (-3.9 to -0.6), 1350 tasks
+  F - E in time, all tasks: 68.8% - 72.4% = -3.6 (-5.3 to -1.9), 1350 tasks
+  F - E, 3 lines: 95.8% - 96.4% = -0.7 (-2.4 to +0.9), 450 tasks
+  F - E, 4 lines: 79.3% - 79.8% = -0.4 (-3.3 to +2.7), 450 tasks
+  F - E, 5 lines: 49.1% - 54.7% = -5.6 (-9.1 to -2.0), 450 tasks
+  F - E in time, 4 lines: 72.2% - 74.7% = -2.4 (-5.8 to +0.7), 450 tasks
+  F - E in time, 5 lines: 42.2% - 48.7% = -6.4 (-9.8 to -3.1), 450 tasks
+  F within 0.112 s against E within 0.144 s (E's relation time removed): 57.2% - 63.7% = -6.4 (-8.8 to -4.2)
+
+Solved against candidates (4-5 lines / all tasks)
+  D      100: 16.1 / 22.7     200: 19.0 / 26.7     500: 22.3 / 31.7   1,000: 25.1 / 36.8   2,000: 28.2 / 42.5   5,000: 31.9 / 48.2  10,000: 35.1 / 53.2
+  E      100: 26.3 / 36.5     200: 34.0 / 46.6     500: 42.4 / 55.7   1,000: 48.8 / 61.5   2,000: 53.6 / 65.9   5,000: 62.1 / 72.8  10,000: 67.2 / 77.0
+  F      100: 23.0 / 33.4     200: 30.2 / 42.9     500: 38.4 / 51.4   1,000: 44.7 / 57.9   2,000: 50.7 / 63.7   5,000: 58.0 / 69.7  10,000: 64.2 / 74.7
+  Gg     100: 24.8 / 36.6     200: 31.2 / 45.3     500: 40.3 / 55.0   1,000: 46.1 / 60.4   2,000: 53.0 / 66.0   5,000: 61.1 / 72.7  10,000: 65.9 / 76.5
+Solved against CPU time, 4-5 lines
+  D   0.01 s: 24.7  0.02 s: 28.6  0.05 s: 31.4  0.112 s: 35.4
+  E   0.01 s: 36.0  0.02 s: 44.3  0.05 s: 52.8  0.112 s: 61.7
+  F   0.01 s: 33.7  0.02 s: 41.2  0.05 s: 50.7  0.112 s: 57.2
+  Gg  0.01 s:  4.8  0.02 s: 23.3  0.05 s: 35.8  0.112 s: 46.0
+
+Per seed, 4-5 lines, within 10,000 candidates: seed 12: D 30.0, E 61.7, F 61.0, Gg 62.7; seed 13: D 38.3, E 69.3, F 66.0, Gg 68.3; seed 14: D 37.0, E 70.7, F 65.7, Gg 66.7
+Per seed, 4-5 lines, within the time limit: seed 12: D 31.3, E 57.0, F 52.0, Gg 41.7; seed 13: D 38.0, E 63.0, F 61.0, Gg 47.3; seed 14: D 37.0, E 65.0, F 58.7, Gg 49.0
+Share of solutions right on 20 fresh inputs: D 94.3%, E 93.3%, F 93.7%, Gg 93.8%
+Solutions re-executed: D 727, E 1039, F 1010, Gg 1033; total 3809

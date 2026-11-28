@@ -1,0 +1,1 @@
+[07:05:24] model 14 graded: {'trees': 587, 'auc_held_out': 0.9178658430961434, 'rows': 198633, 'positives': 9491, 'features': 484, 'features_s': 64.53174757957458, 'fit_s': 42.098999977111816, 'rounds_allowed': 600}

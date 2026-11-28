@@ -1,6 +1,6 @@
 # Project log
 
-How the project got from its opening question to twenty-one studies, and what each step settled.
+How the project got from its opening question to twenty-two studies, and what each step settled.
 Full tables are in the [README](../README.md); this page is the short path through them.
 
 ## The opening question
@@ -27,7 +27,7 @@ Four parts, none of them neural. The deciding experiment was chosen up front: ca
 | A program library that grows | Study 2: mined sequences used as extra actions, without a learned guide, hurt (414 against 527 solved). Study 5: the same library used as feature programs gives the loop a head start. Study 7: as actions with a learned guide it helps on tasks with recurring structure (+23 to +32 of 1,000). |
 | Gated self-rewriting | Not built. What exists is narrower: each round the loop rebuilds its own features, trees and library from its own solutions. It does not rewrite its own code. |
 
-## The twenty-one studies
+## The twenty-two studies
 
 Every study fixed its pass/fail criteria before running on fresh seeds, and every reported solution
 was re-executed.
@@ -146,6 +146,14 @@ was re-executed.
    the generated relations cost two to three and a half times the hand-written ones in time, which at
    equal CPU time leaves them far behind. A second review of study 20 arrived meanwhile; its four
    findings held on the stored results, and its cheap fixes gave 1.7 points on the development seed.
+22. **Study 22: the generated relations made fast.** The reviewer's advice, and study 21's two side
+   results, pointed at one combination: graded pooling, transforms on the target only, compiled code.
+   It costs exactly what the hand-written relations cost per candidate. At equal CPU time it beats no
+   state model by 22 points and study 21's version by 11, and it is still 4.4 points behind the
+   hand-written relations, with the whole gap on 5-line tasks. So speed was half of the problem. A
+   further audit, received while the test ran, named a likely cause of the other half (numbers and
+   lists share the same slots) and something larger: the guides of studies 11 to 22 were trained on
+   sets in which one program in 200 has five lines.
 
 ## What the project supports, and what it does not
 

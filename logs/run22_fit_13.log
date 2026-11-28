@@ -1,0 +1,3 @@
+[06:47:27] model 13 hand: {'trees': 368, 'auc_held_out': 0.8817321575583076, 'rows': 198520, 'positives': 9557, 'features': 89, 'features_s': 3.5762786865234375e-06, 'fit_s': 7.915452003479004, 'rounds_allowed': 600}
+[06:48:16] model 13 fast: {'trees': 589, 'auc_held_out': 0.8863922574722874, 'rows': 198520, 'positives': 9557, 'features': 484, 'features_s': 6.371831893920898, 'fit_s': 41.25918793678284, 'rounds_allowed': 600}
+[06:50:15] model 13 graded: {'trees': 534, 'auc_held_out': 0.9143133345793861, 'rows': 198520, 'positives': 9557, 'features': 484, 'features_s': 73.09804964065552, 'fit_s': 45.31133842468262, 'rounds_allowed': 600}

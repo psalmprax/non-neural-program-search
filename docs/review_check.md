@@ -56,6 +56,32 @@ Its new design ("DOQS") is not assessed here. One of its parts is concrete enoug
 for ZIPWITH with minimum or maximum, look up the partner a variable needs by a bit mask of the positions
 where it already equals the target.
 
+## The reviewer's reaction to study 21 (28 November)
+
+- **"Graded plus target-only is the untested sweet spot."** Taken up as study 22
+  ([registration](prereg_study22.md)). On the development seed the combination costs what the
+  hand-written relations cost per candidate (25.0 against 24.8 µs) and is 3 to 4 points behind them, so
+  the reviewer's forecast "beats the hand-written set on every metric" is not what development shows;
+  the test seeds decide.
+- **"The loss sits in ZIPWITH with +, - and *."** Confirmed on study 20's stored results (arm E, seeds
+  6-8), by the kind of the reference program's last line:
+
+  | last line | 4 lines | 5 lines |
+  |---|---|---|
+  | a function of one argument | 87.6% of 249 | 63.1% of 222 |
+  | ZIPWITH with minimum or maximum | 87.0% of 54 | 51.3% of 76 |
+  | TAKE, DROP, ACCESS | 73.1% of 67 | 66.7% of 84 |
+  | ZIPWITH with +, - or * | 53.8% of 80 | 44.1% of 68 |
+
+  When the target is the sum or difference of two computed lists, neither list alone looks like the
+  target, and the state model reads one variable at a time.
+- **"Commutative functions: change the search's line list, never the generator's."** That is how
+  `engine3.py` does it; `deepcoder.arg_choices`, which the task generator also calls, is untouched.
+- **A generic form of the missing two-variable relation** (my note, untested): apply the language's own
+  two-list functions to (target, variable). ZIPWITH(-) of the target and a variable is exactly the
+  partner that ZIPWITH(+) would need, and the reverse for subtraction, without writing an inverse by
+  hand. The relations of the other variables to that partner are then a second view of the state.
+
 ## Claims about the code as software
 
 Spot checks confirm the list. None of it was changed in this session.
