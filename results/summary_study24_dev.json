@@ -1,0 +1,483 @@
+{
+ "tag": "dev",
+ "T": 0.077,
+ "seeds": {
+  "zero": [
+   100
+  ],
+  "matched": [
+   100
+  ]
+ },
+ "tasks": 1000,
+ "by_split": {
+  "OWN": {
+   "n": 1000,
+   "seeds": 1,
+   "zero_none": {
+    "right": 0.557,
+    "fits": 0.797,
+    "right_time": 0.555,
+    "fits_time": 0.796
+   },
+   "zero_pairs": {
+    "right": 0.573,
+    "fits": 0.929,
+    "right_time": 0.55,
+    "fits_time": 0.873
+   },
+   "zero_gen": {
+    "right": 0.607,
+    "fits": 0.93,
+    "right_time": 0.584,
+    "fits_time": 0.871
+   },
+   "matched_none": {
+    "right": 0.572,
+    "fits": 0.817,
+    "right_time": 0.574,
+    "fits_time": 0.819
+   },
+   "matched_pairs": {
+    "right": 0.617,
+    "fits": 0.946,
+    "right_time": 0.597,
+    "fits_time": 0.896
+   },
+   "matched_gen": {
+    "right": 0.616,
+    "fits": 0.937,
+    "right_time": 0.599,
+    "fits_time": 0.89
+   }
+  },
+  "  OWN 1 lines": {
+   "n": 200,
+   "seeds": 1,
+   "zero_none": {
+    "right": 0.975,
+    "fits": 1.0,
+    "right_time": 0.975,
+    "fits_time": 1.0
+   },
+   "zero_pairs": {
+    "right": 0.905,
+    "fits": 1.0,
+    "right_time": 0.905,
+    "fits_time": 1.0
+   },
+   "zero_gen": {
+    "right": 0.96,
+    "fits": 1.0,
+    "right_time": 0.96,
+    "fits_time": 1.0
+   },
+   "matched_none": {
+    "right": 0.965,
+    "fits": 1.0,
+    "right_time": 0.965,
+    "fits_time": 1.0
+   },
+   "matched_pairs": {
+    "right": 0.965,
+    "fits": 1.0,
+    "right_time": 0.965,
+    "fits_time": 1.0
+   },
+   "matched_gen": {
+    "right": 0.965,
+    "fits": 1.0,
+    "right_time": 0.965,
+    "fits_time": 1.0
+   }
+  },
+  "  OWN 2 lines": {
+   "n": 200,
+   "seeds": 1,
+   "zero_none": {
+    "right": 0.82,
+    "fits": 1.0,
+    "right_time": 0.82,
+    "fits_time": 1.0
+   },
+   "zero_pairs": {
+    "right": 0.79,
+    "fits": 1.0,
+    "right_time": 0.79,
+    "fits_time": 1.0
+   },
+   "zero_gen": {
+    "right": 0.825,
+    "fits": 1.0,
+    "right_time": 0.82,
+    "fits_time": 0.995
+   },
+   "matched_none": {
+    "right": 0.835,
+    "fits": 1.0,
+    "right_time": 0.835,
+    "fits_time": 1.0
+   },
+   "matched_pairs": {
+    "right": 0.825,
+    "fits": 1.0,
+    "right_time": 0.825,
+    "fits_time": 1.0
+   },
+   "matched_gen": {
+    "right": 0.815,
+    "fits": 1.0,
+    "right_time": 0.815,
+    "fits_time": 1.0
+   }
+  },
+  "  OWN 3 lines": {
+   "n": 200,
+   "seeds": 1,
+   "zero_none": {
+    "right": 0.56,
+    "fits": 0.885,
+    "right_time": 0.555,
+    "fits_time": 0.88
+   },
+   "zero_pairs": {
+    "right": 0.585,
+    "fits": 0.985,
+    "right_time": 0.56,
+    "fits_time": 0.94
+   },
+   "zero_gen": {
+    "right": 0.615,
+    "fits": 0.99,
+    "right_time": 0.59,
+    "fits_time": 0.945
+   },
+   "matched_none": {
+    "right": 0.59,
+    "fits": 0.925,
+    "right_time": 0.595,
+    "fits_time": 0.93
+   },
+   "matched_pairs": {
+    "right": 0.635,
+    "fits": 1.0,
+    "right_time": 0.63,
+    "fits_time": 0.98
+   },
+   "matched_gen": {
+    "right": 0.64,
+    "fits": 1.0,
+    "right_time": 0.62,
+    "fits_time": 0.965
+   }
+  },
+  "  OWN 4 lines": {
+   "n": 200,
+   "seeds": 1,
+   "zero_none": {
+    "right": 0.27,
+    "fits": 0.64,
+    "right_time": 0.265,
+    "fits_time": 0.64
+   },
+   "zero_pairs": {
+    "right": 0.365,
+    "fits": 0.905,
+    "right_time": 0.335,
+    "fits_time": 0.815
+   },
+   "zero_gen": {
+    "right": 0.405,
+    "fits": 0.925,
+    "right_time": 0.34,
+    "fits_time": 0.775
+   },
+   "matched_none": {
+    "right": 0.285,
+    "fits": 0.675,
+    "right_time": 0.29,
+    "fits_time": 0.68
+   },
+   "matched_pairs": {
+    "right": 0.43,
+    "fits": 0.935,
+    "right_time": 0.38,
+    "fits_time": 0.87
+   },
+   "matched_gen": {
+    "right": 0.425,
+    "fits": 0.915,
+    "right_time": 0.375,
+    "fits_time": 0.84
+   }
+  },
+  "  OWN 5 lines": {
+   "n": 200,
+   "seeds": 1,
+   "zero_none": {
+    "right": 0.16,
+    "fits": 0.46,
+    "right_time": 0.16,
+    "fits_time": 0.46
+   },
+   "zero_pairs": {
+    "right": 0.22,
+    "fits": 0.755,
+    "right_time": 0.16,
+    "fits_time": 0.61
+   },
+   "zero_gen": {
+    "right": 0.23,
+    "fits": 0.735,
+    "right_time": 0.21,
+    "fits_time": 0.64
+   },
+   "matched_none": {
+    "right": 0.185,
+    "fits": 0.485,
+    "right_time": 0.185,
+    "fits_time": 0.485
+   },
+   "matched_pairs": {
+    "right": 0.23,
+    "fits": 0.795,
+    "right_time": 0.185,
+    "fits_time": 0.63
+   },
+   "matched_gen": {
+    "right": 0.235,
+    "fits": 0.77,
+    "right_time": 0.22,
+    "fits_time": 0.645
+   }
+  },
+  "registered set": {
+   "n": 1000,
+   "seeds": 1,
+   "zero_none": {
+    "right": 0.557,
+    "fits": 0.797,
+    "right_time": 0.555,
+    "fits_time": 0.796
+   },
+   "zero_pairs": {
+    "right": 0.573,
+    "fits": 0.929,
+    "right_time": 0.55,
+    "fits_time": 0.873
+   },
+   "zero_gen": {
+    "right": 0.607,
+    "fits": 0.93,
+    "right_time": 0.584,
+    "fits_time": 0.871
+   },
+   "matched_none": {
+    "right": 0.572,
+    "fits": 0.817,
+    "right_time": 0.574,
+    "fits_time": 0.819
+   },
+   "matched_pairs": {
+    "right": 0.617,
+    "fits": 0.946,
+    "right_time": 0.597,
+    "fits_time": 0.896
+   },
+   "matched_gen": {
+    "right": 0.616,
+    "fits": 0.937,
+    "right_time": 0.599,
+    "fits_time": 0.89
+   }
+  }
+ },
+ "tests": {
+  "B1": {
+   "what": "the state model with pair relations on another group's tasks, trained on the benchmark's format",
+   "x": 0.617,
+   "y": 0.572,
+   "diff": 0.045,
+   "lo": 0.027,
+   "hi": 0.064,
+   "floor": 0.0,
+   "verdict": "PASS",
+   "n": 1000
+  },
+  "B2": {
+   "what": "the same with study 23's models unchanged",
+   "x": 0.573,
+   "y": 0.557,
+   "diff": 0.016,
+   "lo": -0.004,
+   "hi": 0.036,
+   "floor": 0.0,
+   "verdict": "INCONCLUSIVE",
+   "n": 1000
+  },
+  "B3": {
+   "what": "training on the benchmark's format against no retraining",
+   "x": 0.617,
+   "y": 0.573,
+   "diff": 0.044,
+   "lo": 0.025,
+   "hi": 0.063,
+   "floor": 0.0,
+   "verdict": "PASS",
+   "n": 1000
+  },
+  "B4": {
+   "what": "no hand-written relation against hand-written ones; pass above -3 points",
+   "x": 0.616,
+   "y": 0.617,
+   "diff": -0.001,
+   "lo": -0.013,
+   "hi": 0.011,
+   "floor": -0.03,
+   "verdict": "PASS",
+   "n": 1000
+  },
+  "B5": {
+   "what": "B1 at equal CPU time",
+   "x": 0.597,
+   "y": 0.574,
+   "diff": 0.023,
+   "lo": 0.006,
+   "hi": 0.04,
+   "floor": 0.0,
+   "verdict": "PASS",
+   "n": 1000
+  }
+ },
+ "descriptive": {
+  "OWN: matched pairs - matched none, right": {
+   "x": 0.617,
+   "y": 0.572,
+   "diff": 0.045,
+   "lo": 0.027,
+   "hi": 0.064,
+   "n": 1000
+  },
+  "OWN: zero pairs - zero none, right": {
+   "x": 0.573,
+   "y": 0.557,
+   "diff": 0.016,
+   "lo": -0.004,
+   "hi": 0.036,
+   "n": 1000
+  },
+  "OWN: matched pairs - zero pairs, right": {
+   "x": 0.617,
+   "y": 0.573,
+   "diff": 0.044,
+   "lo": 0.025,
+   "hi": 0.063,
+   "n": 1000
+  },
+  "OWN: matched gen - matched pairs, right": {
+   "x": 0.616,
+   "y": 0.617,
+   "diff": -0.001,
+   "lo": -0.013,
+   "hi": 0.011,
+   "n": 1000
+  },
+  "registered set: zero gen - zero pairs, right": {
+   "x": 0.607,
+   "y": 0.573,
+   "diff": 0.034,
+   "lo": 0.016,
+   "hi": 0.052,
+   "n": 1000
+  },
+  "registered set: matched gen - matched none, right": {
+   "x": 0.616,
+   "y": 0.572,
+   "diff": 0.044,
+   "lo": 0.027,
+   "hi": 0.062,
+   "n": 1000
+  },
+  "registered set: matched none - zero none, right": {
+   "x": 0.572,
+   "y": 0.557,
+   "diff": 0.015,
+   "lo": -0.001,
+   "hi": 0.031,
+   "n": 1000
+  },
+  "registered set: matched gen - zero gen, right": {
+   "x": 0.616,
+   "y": 0.607,
+   "diff": 0.009,
+   "lo": -0.008,
+   "hi": 0.026,
+   "n": 1000
+  },
+  "registered set: matched pairs - matched none, fits": {
+   "x": 0.946,
+   "y": 0.817,
+   "diff": 0.129,
+   "lo": 0.109,
+   "hi": 0.15,
+   "n": 1000
+  },
+  "registered set: zero pairs - zero none, right within the time limit": {
+   "x": 0.55,
+   "y": 0.555,
+   "diff": -0.005,
+   "lo": -0.024,
+   "hi": 0.014,
+   "n": 1000
+  },
+  "registered set: matched gen - matched pairs, right within the time limit": {
+   "x": 0.599,
+   "y": 0.597,
+   "diff": 0.002,
+   "lo": -0.011,
+   "hi": 0.015,
+   "n": 1000
+  },
+  "registered set, 4 lines: matched pairs - matched none, right": {
+   "x": 0.43,
+   "y": 0.285,
+   "diff": 0.145,
+   "lo": 0.085,
+   "hi": 0.205,
+   "n": 200
+  },
+  "registered set, 5 lines: matched pairs - matched none, right": {
+   "x": 0.23,
+   "y": 0.185,
+   "diff": 0.045,
+   "lo": 0.01,
+   "hi": 0.085,
+   "n": 200
+  }
+ },
+ "published": {
+  "source": "ExeDec paper (arXiv 2307.13883), table 2, DeepCoder, beam size 10, share of test tasks with a program that satisfies the examples",
+  "NONE": {
+   "ExeDec": 61.2,
+   "no-subgoal ablation": 64.7,
+   "Transformer": 53.6,
+   "Latent Programmer": 46.5
+  },
+  "average_of_the_five_generalization_splits": {
+   "ExeDec": 23.1,
+   "no-subgoal ablation": 18.1,
+   "Transformer": 5.7,
+   "Latent Programmer": 3.5
+  },
+  "note": "published neural results on NONE (programs that satisfy the 3 examples, beam size 10, models trained on the benchmark's own generator): ExeDec 61.2%, its ablation 64.7%, Transformer 53.6%, Latent Programmer 46.5%"
+ },
+ "by_kind": {},
+ "fits_that_are_right": {
+  "OWN zero none": 0.698870765370138,
+  "OWN zero pairs": 0.6167922497308934,
+  "OWN zero gen": 0.6526881720430108,
+  "OWN matched none": 0.7001223990208079,
+  "OWN matched pairs": 0.6522198731501057,
+  "OWN matched gen": 0.6574172892209178
+ }
+}

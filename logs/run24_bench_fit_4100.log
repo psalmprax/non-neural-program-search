@@ -1,0 +1,2 @@
+[05:50:41] model 4100 hand+pairs: {'trees': 557, 'auc_held_out': 0.8948887830422354, 'rows': 188124, 'positives': 9466, 'features': 169, 'features_s': 21.9542179107666}
+[05:52:57] model 4100 typed+genpairs: {'trees': 410, 'auc_held_out': 0.8871015870490822, 'rows': 188124, 'positives': 9466, 'features': 592, 'features_s': 69.13151860237122}

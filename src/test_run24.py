@@ -32,6 +32,25 @@ def test_new_format_and_fresh_inputs():
     print(f"   one-line programs that fit the 3 examples of some task and fail on fresh inputs: {n_wrong}")
 
 
+def test_benchmark_interpreter():
+    """Last, because the switch is for the whole process. Take and Drop as slices, the value bound of 50, and,
+    when the converted benchmark files are present, all 6,000 reference programs giving the files' outputs."""
+    import os
+    Q.bench()
+    take, drop, m4 = DC.NAMES.index("TAKE"), DC.NAMES.index("DROP"), DC.NAMES.index("MAP(*4)")
+    assert DC.apply(take, [-1, [1, 2, 3]]) == [1, 2] and DC.apply(drop, [-2, [1, 2, 3]]) == [2, 3] and DC.apply(drop, [-7, [4]]) == [4]
+    assert DC.apply(take, [2, [1, 2, 3]]) == [1, 2] and DC.apply(drop, [5, [1, 2, 3]]) == []
+    assert DC.apply(m4, [[12]]) == [48] and DC.apply(m4, [[13]]) is None and DC.apply(DC.NAMES.index("ACCESS"), [-1, [1, 2]]) is None
+    t = Q.make_dataset(50, 3, (3, 4), "bench")[7]
+    fr = Q.fresh_inputs(t, 11)
+    assert len(fr) == Q.N_FRESH and all(DC.run(list(t["prog"]), t["sig"], ins)[-1] == o for ins, o in fr)
+    assert Q.right_on(t, [[DC.NAMES[f], list(a)] for f, a in t["prog"]], fr)
+    if os.path.exists(f"{Q.CACHE}/exedec_tasks.json"):
+        ts = Q.bench_tasks()
+        assert len(ts) == 6000 and all(len(x["ins"]) == 3 and len(x["prog"]) <= DC.MAXT and DC.check(x, x["prog"]) for x in ts)
+        print(f"   {len(ts)} reference programs of the benchmark agree with the switched interpreter")
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

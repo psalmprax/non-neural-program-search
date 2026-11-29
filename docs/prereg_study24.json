@@ -1,0 +1,163 @@
+{
+ "study": 24,
+ "dev_seed": 100,
+ "benchmark": {
+  "repository": "github.com/google-deepmind/exedec",
+  "commit": "ef046ce2cc3fcd024e32f5dfe00e69700dac82ed",
+  "folder": "data/test_data/deepcoder",
+  "tasks": 6000,
+  "licence_of_data": "CC-BY 4.0",
+  "files_sha256_first_16": {
+   "NONE": "285a425c3a63bde4",
+   "LENGTH_GENERALIZATION": "5230506b594069f4",
+   "COMPOSE_DIFFERENT_CONCEPTS": "0acdb1d9a502278e",
+   "SWITCH_CONCEPT_ORDER": "6050bc79613d6fd3",
+   "COMPOSE_NEW_OP": "cb3159d22cf3e8e7",
+   "ADD_OP_FUNCTIONALITY": "814a7c6114c6efb2"
+  }
+ },
+ "seeds": {
+  "zero": [
+   15,
+   16,
+   17
+  ],
+  "matched": [
+   18,
+   19,
+   20
+  ]
+ },
+ "own_seed": 21,
+ "budget": 10000,
+ "T": 0.077,
+ "margin": 0.03,
+ "n_fresh": 20,
+ "arms": {
+  "none": "the per-line guide alone, fixed engine",
+  "pairs": "state model with the 42 hand-written relations and the 40 hand-chosen pair relations",
+  "gen": "state model with no hand-written relation: 240 generated relations and the system's own 40 pair relations"
+ },
+ "conditions": {
+  "zero": "guide and state models of study 23 for seeds 15, 16, 17, unchanged (trained on 5 examples, lists of 5 to 10 elements, values -20..20, this project's interpreter)",
+  "matched": "guide and state models trained with seeds 18, 19, 20 on this project's own tasks in the benchmark's format, under the benchmark's interpreter"
+ },
+ "splits_order": [
+  "NONE",
+  "LENGTH_GENERALIZATION",
+  "COMPOSE_DIFFERENT_CONCEPTS",
+  "SWITCH_CONCEPT_ORDER",
+  "COMPOSE_NEW_OP",
+  "ADD_OP_FUNCTIONALITY",
+  "OWN"
+ ],
+ "test_splits": [
+  "NONE",
+  "LENGTH_GENERALIZATION"
+ ],
+ "tests": [
+  {
+   "name": "B1",
+   "x": [
+    "matched",
+    "pairs"
+   ],
+   "y": [
+    "matched",
+    "none"
+   ],
+   "measure": "right",
+   "floor": 0.0,
+   "what": "the state model with pair relations on another group's tasks, trained on the benchmark's format"
+  },
+  {
+   "name": "B2",
+   "x": [
+    "zero",
+    "pairs"
+   ],
+   "y": [
+    "zero",
+    "none"
+   ],
+   "measure": "right",
+   "floor": 0.0,
+   "what": "the same with study 23's models unchanged"
+  },
+  {
+   "name": "B3",
+   "x": [
+    "matched",
+    "pairs"
+   ],
+   "y": [
+    "zero",
+    "pairs"
+   ],
+   "measure": "right",
+   "floor": 0.0,
+   "what": "training on the benchmark's format against no retraining"
+  },
+  {
+   "name": "B4",
+   "x": [
+    "matched",
+    "gen"
+   ],
+   "y": [
+    "matched",
+    "pairs"
+   ],
+   "measure": "right",
+   "floor": -0.03,
+   "what": "no hand-written relation against hand-written ones; pass above -3 points"
+  },
+  {
+   "name": "B5",
+   "x": [
+    "matched",
+    "pairs"
+   ],
+   "y": [
+    "matched",
+    "none"
+   ],
+   "measure": "right_time",
+   "floor": 0.0,
+   "what": "B1 at equal CPU time"
+  }
+ ],
+ "published": {
+  "source": "ExeDec paper (arXiv 2307.13883), table 2, DeepCoder, beam size 10, share of test tasks with a program that satisfies the examples",
+  "NONE": {
+   "ExeDec": 61.2,
+   "no-subgoal ablation": 64.7,
+   "Transformer": 53.6,
+   "Latent Programmer": 46.5
+  },
+  "average_of_the_five_generalization_splits": {
+   "ExeDec": 23.1,
+   "no-subgoal ablation": 18.1,
+   "Transformer": 5.7,
+   "Latent Programmer": 3.5
+  },
+  "note": "published neural results on NONE (programs that satisfy the 3 examples, beam size 10, models trained on the benchmark's own generator): ExeDec 61.2%, its ablation 64.7%, Transformer 53.6%, Latent Programmer 46.5%"
+ },
+ "zero_shot_files_sha256_first_16": {
+  "model23_1015_hand+pairs.npz": "ce84981401e90d76",
+  "model23_1015_typed+genpairs.npz": "f62b4141ea8b3b44",
+  "sel_1015_typed.json": "bb605cee807f96e8",
+  "sel_1015_pairs.json": "59fcd9452b198962",
+  "guides_1015.npz": "86c07467b2571738",
+  "model23_1016_hand+pairs.npz": "a1e86421a40792b5",
+  "model23_1016_typed+genpairs.npz": "5422aaabb054eb1f",
+  "sel_1016_typed.json": "8149c3b6b08db5c2",
+  "sel_1016_pairs.json": "ffe3b94d89db2874",
+  "guides_1016.npz": "668765b7cf3573d6",
+  "model23_1017_hand+pairs.npz": "e70f1714633a23d5",
+  "model23_1017_typed+genpairs.npz": "f17a75f020242fd2",
+  "sel_1017_typed.json": "fc1a5e8931a33e3c",
+  "sel_1017_pairs.json": "0f81c63ed91248bd",
+  "guides_1017.npz": "a8fa3410ee1f6a74"
+ }
+}
