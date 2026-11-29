@@ -1,0 +1,4 @@
+/usr/local/lib/python3.13/site-packages/lightgbm/basic.py:668: UserWarning: Usage of np.ndarray subset (sliced data) is not recommended due to it will double the peak memory cost in LightGBM.
+  _log_warning(
+[06:11:22] zero-shot guide of seed 15: largest difference from study 23's guide on that study's tasks 2.92e-08
+[06:11:22] guide zero 15 for test: 7000 tasks, tasks 23s, features and trees 625s

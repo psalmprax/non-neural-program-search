@@ -1,0 +1,7 @@
+[07:04:17] test matched 18 part 0/2: 500/3500 tasks; right on fresh inputs: none 0.446, pairs 0.640, gen 0.590
+[07:09:48] test matched 18 part 0/2: 1000/3500 tasks; right on fresh inputs: none 0.223, pairs 0.371, gen 0.333
+[07:11:37] test matched 18 part 0/2: 1500/3500 tasks; right on fresh inputs: none 0.283, pairs 0.470, gen 0.434
+[07:13:18] test matched 18 part 0/2: 2000/3500 tasks; right on fresh inputs: none 0.320, pairs 0.530, gen 0.503
+[07:15:03] test matched 18 part 0/2: 2500/3500 tasks; right on fresh inputs: none 0.334, pairs 0.563, gen 0.539
+[07:16:39] test matched 18 part 0/2: 3000/3500 tasks; right on fresh inputs: none 0.355, pairs 0.589, gen 0.565
+[07:17:27] test matched 18 part 0/2: 3500/3500 tasks; right on fresh inputs: none 0.384, pairs 0.593, gen 0.572

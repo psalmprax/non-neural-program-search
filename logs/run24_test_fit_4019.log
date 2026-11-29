@@ -1,0 +1,2 @@
+[06:38:33] model 4019 hand+pairs: {'trees': 552, 'auc_held_out': 0.9008981732084441, 'rows': 184713, 'positives': 9525, 'features': 169, 'features_s': 19.72464680671692}
+[06:40:43] model 4019 typed+genpairs: {'trees': 457, 'auc_held_out': 0.8839756071654322, 'rows': 184713, 'positives': 9525, 'features': 592, 'features_s': 70.2505271434784}

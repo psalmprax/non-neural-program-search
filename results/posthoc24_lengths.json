@@ -1,0 +1,146 @@
+{
+ "matched none OWN 3 lines": {
+  "same length, right": 164,
+  "shorter, wrong": 143,
+  "shorter, right": 176,
+  "same length, wrong": 69
+ },
+ "matched none OWN 4 lines": {
+  "shorter, wrong": 209,
+  "shorter, right": 152,
+  "same length, wrong": 1
+ },
+ "matched none OWN 5 lines": {
+  "shorter, wrong": 201,
+  "shorter, right": 105
+ },
+ "matched none benchmark 3 lines": {
+  "same length, right": 1760,
+  "same length, wrong": 265,
+  "shorter, wrong": 18,
+  "shorter, right": 27,
+  "longer, wrong": 5
+ },
+ "matched none benchmark 4 lines": {
+  "same length, wrong": 7,
+  "same length, right": 27,
+  "shorter, right": 22,
+  "shorter, wrong": 33
+ },
+ "matched pairs OWN 3 lines": {
+  "same length, right": 194,
+  "shorter, wrong": 138,
+  "longer, right": 6,
+  "shorter, right": 176,
+  "same length, wrong": 66,
+  "longer, wrong": 19
+ },
+ "matched pairs OWN 4 lines": {
+  "shorter, wrong": 220,
+  "same length, wrong": 50,
+  "same length, right": 118,
+  "shorter, right": 162,
+  "longer, wrong": 10,
+  "longer, right": 2
+ },
+ "matched pairs OWN 5 lines": {
+  "shorter, wrong": 291,
+  "same length, wrong": 40,
+  "shorter, right": 128,
+  "same length, right": 9
+ },
+ "matched pairs benchmark 3 lines": {
+  "same length, wrong": 408,
+  "same length, right": 3131,
+  "longer, right": 146,
+  "longer, wrong": 340,
+  "shorter, wrong": 18,
+  "shorter, right": 27
+ },
+ "matched pairs benchmark 4 lines": {
+  "same length, right": 2092,
+  "longer, wrong": 456,
+  "same length, wrong": 818,
+  "longer, right": 192,
+  "shorter, wrong": 35,
+  "shorter, right": 33
+ },
+ "matched pairs benchmark 5 lines": {
+  "same length, right": 360,
+  "same length, wrong": 486
+ },
+ "zero none OWN 3 lines": {
+  "same length, right": 145,
+  "shorter, wrong": 144,
+  "shorter, right": 176,
+  "same length, wrong": 53
+ },
+ "zero none OWN 4 lines": {
+  "shorter, wrong": 196,
+  "shorter, right": 148,
+  "same length, wrong": 1
+ },
+ "zero none OWN 5 lines": {
+  "shorter, wrong": 178,
+  "shorter, right": 93
+ },
+ "zero none benchmark 3 lines": {
+  "same length, right": 1343,
+  "longer, right": 4,
+  "same length, wrong": 206,
+  "shorter, wrong": 17,
+  "shorter, right": 28,
+  "longer, wrong": 1
+ },
+ "zero none benchmark 4 lines": {
+  "same length, right": 33,
+  "same length, wrong": 7,
+  "shorter, right": 22,
+  "shorter, wrong": 23
+ },
+ "zero none benchmark 5 lines": {
+  "same length, right": 2
+ },
+ "zero pairs OWN 3 lines": {
+  "same length, right": 184,
+  "shorter, wrong": 126,
+  "longer, right": 7,
+  "shorter, right": 159,
+  "same length, wrong": 76,
+  "longer, wrong": 35
+ },
+ "zero pairs OWN 4 lines": {
+  "shorter, wrong": 208,
+  "same length, wrong": 49,
+  "shorter, right": 147,
+  "same length, right": 93,
+  "longer, wrong": 30,
+  "longer, right": 7
+ },
+ "zero pairs OWN 5 lines": {
+  "shorter, wrong": 267,
+  "same length, wrong": 42,
+  "shorter, right": 115,
+  "same length, right": 9
+ },
+ "zero pairs benchmark 3 lines": {
+  "same length, right": 2870,
+  "longer, wrong": 363,
+  "longer, right": 151,
+  "same length, wrong": 379,
+  "shorter, wrong": 17,
+  "shorter, right": 25
+ },
+ "zero pairs benchmark 4 lines": {
+  "longer, wrong": 332,
+  "same length, wrong": 668,
+  "same length, right": 1736,
+  "longer, right": 167,
+  "shorter, right": 28,
+  "shorter, wrong": 28
+ },
+ "zero pairs benchmark 5 lines": {
+  "same length, wrong": 388,
+  "same length, right": 300
+ }
+}

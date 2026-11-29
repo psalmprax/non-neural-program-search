@@ -140,16 +140,25 @@ What follows: a pool typed by the kind of each variable (list or number), as the
 proposed for single variables, would remove the duplicates. The three speed points together are worth
 about 1 µs per candidate plus the double reduction. Both are left for after study 24.
 
-**The five checks asked for before study 24 is registered,** and where each stands. The benchmark
-files are not downloaded yet (see below), so what needs them is open.
+**The five checks asked for before study 24 is registered,** as they stood when the registration
+was committed (29 November, `47066c4`; details in [the registration](prereg_study24.md)).
 
-| # | Check | Status |
+| # | Check | Outcome |
 |---|---|---|
-| 1 | Run the benchmark's reference programs through `deepcoder.run` and require the same outputs (division of negative numbers, Take, Drop and Access at the edges, empty lists, bounds on intermediate values) | **Open: needs the files.** The paper gives the same 15 operations and 19 lambdas as this language (38 functions here) and says nothing about these edge cases |
-| 2 | Program lengths and input types against what the code assumes (`MAXT = 5`, three input signatures in `task_features`) | **Partly.** By the paper the programs have 1 to 4 lines, and 5 in the length-generalization test set, so `MAXT = 5` fits. Inputs are "at most 2, each an integer or a list": the audit is right that `task_features` raises on a signature outside (list), (list, number), (list, list). A (number, list) task can be handled exactly by reordering its inputs; counts need the files |
-| 3 | Make correctness on held-out inputs the primary measure, since 3 short examples are fitted by accident far more often | **Adopted, and measured on this project's own generator** (below): 67 to 71% of the programs that fit the 3 examples are right on fresh inputs, against 92 to 94% with 5 examples and longer lists |
-| 4 | Two training conditions, zero-shot (study 23's models unchanged) and matched (trained on own tasks in the benchmark's format, with no sight of its tasks); arms without state model, with pair relations, and with no hand-written relation | **Built** (`src/run24.py`) **and tried on the development seed** (below) |
+| 1 | Run the benchmark's reference programs through `deepcoder.run` and require the same outputs (division of negative numbers, Take, Drop and Access at the edges, empty lists, bounds on intermediate values) | **Done.** 5,978 of 6,000 gave the file's outputs as the interpreter was. The other 22 call Take or Drop with a negative number, which the benchmark treats as a Python slice. No value of any reference run leaves -50..50, so that is the benchmark's bound, where this project had 10,000. With both rules switched on (`run24.bench()`) all 6,000 agree. Division of negative numbers, odd and even and the argument order agreed from the start, as the audit suspected they might not. Access (5 uses) cannot be settled from the files; the stricter rule is kept |
+| 2 | Program lengths and input types against what the code assumes (`MAXT = 5`, three input signatures in `task_features`) | **Done.** No program has more than 5 lines (`NONE` has 200 of each length 1 to 5, which the paper does not say). 620 tasks give (number, list), on which `task_features` would have raised, as the audit said; they are renamed to (list, number). No task has three inputs or only a number |
+| 3 | Make correctness on held-out inputs the primary measure | **Adopted.** The files hold no extra examples, so a program is right when it equals the reference program on 20 fresh inputs. On own tasks in the benchmark's format two thirds of the programs that fit are right |
+| 4 | Two training conditions, zero-shot and matched; arms without state model, with pair relations, and with no hand-written relation | **Registered so**, with three training seeds per condition. The matched generator takes the format and nothing of the other generator's habits (41% of the benchmark's tasks have an input the program never uses; this project's generator has none) |
 | 5 | No speed changes before study 24 | **Followed** |
+
+**What study 24 then found** (registered `47066c4`, 6,000 benchmark tasks, three training seeds per
+condition): the state model with pair relations adds 13.8 points right on fresh inputs after
+retraining on the format and 12.0 with study 23's models unchanged; retraining adds 2.4. The audit's
+worry that relations trained on 5 examples would misfire on 3 is not borne out at that size. Its
+third check mattered most: on the benchmark 16 to 23% of the programs that fit are wrong on fresh
+inputs, and 57% on 5-line tasks. What nobody had asked about turned out larger than all of it: the
+benchmark's programs are shortest programs, this project's are not, and on tasks that need five
+lines the system gets 10% right ([README](../README.md), study 24).
 
 **The format alone, on this project's own generator** (exploratory; development seed 100; 300 tasks
 of 4 and 5 lines; 3 examples, lists of 1 to 5 elements, values from -50 to 50;
@@ -174,10 +183,9 @@ and equal to the reference program on 20 fresh inputs.
   built so that no shorter program fits their examples, so this number will differ there.
 - The zero-shot guide was checked against study 23's on the old tasks (largest difference 3e-08).
 
-**The download was not made.** The forwarded audit recommends approving it, and its text contains a
-reply to that effect, but the approval has to come from the owner's own words: the web tool asked
-for a confirmation that nobody answered, and the session's safety check refused a `git` fetch of the
-repository for the same reason. Nothing of the benchmark has been read.
+**The download** was not made on 28 November: the forwarded audit recommends approving it, but the
+approval has to come from the owner's own words. The owner gave it on 29 November; only the six
+DeepCoder test files were fetched, into a folder outside this repository.
 
 ## Claims about the code as software
 

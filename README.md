@@ -1,4 +1,4 @@
-# Non-neural proposers for program search: twenty-three pre-registered studies
+# Non-neural proposers for program search: twenty-four pre-registered studies
 
 Question: can a non-neural "intuition" guide program search as well as a neural network, and does a
 self-improvement loop built on it compound?
@@ -9,7 +9,7 @@ fresh seeds, and every reported solution was re-executed. Last run 28 November 2
 **Start here**
 
 - [What goes into the final system](docs/final_system.md): every tested component in one of five categories.
-- [Project log](docs/project_log.md): the path from the opening question to twenty-three studies.
+- [Project log](docs/project_log.md): the path from the opening question to twenty-four studies.
 - [Architecture](docs/architecture.md): the system drawn as a layered network, and where each part
   lives in the code.
 - [Prior work](docs/prior_work.md): what was published before, with links.
@@ -23,6 +23,8 @@ fresh seeds, and every reported solution was re-executed. Last run 28 November 2
   compiled code, at the hand-written relations' speed.
 - [Study 23 as registered before the data](docs/prereg_study23.md): steps that combine two computed
   results (relations between two variables and the target, a partner look-up, a bundle of fixes).
+- [Study 24 as registered before any search on the benchmark](docs/prereg_study24.md): another
+  group's tasks (the DeepCoder test problems of the ExeDec repository).
 - [Outside code reviews, checked claim by claim](docs/review_check.md): what held, what did not,
   the corrections they led to in studies 2, 3, 15, 16 and 17, and what their proposed fixes gave.
 
@@ -72,7 +74,7 @@ on pool 10, the trees and trees & neural net scale-test runs for seed 3, and stu
 `logs/regress_*.log`), and after study 16 the default per-line guides on the DeepCoder-style language as
 well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as the record of each study.
 
-## The twenty-three studies in brief
+## The twenty-four studies in brief
 
 - **Study 1 (failed).** A Born-machine tensor network in chain form captured 86% / 45% of the neural
   proposer's gain over blind search (pass mark 90%).
@@ -223,6 +225,17 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
   are 1.7 points behind the hand-chosen ones (P8 inconclusive). With no hand-written relation at all
   the system is 4.9 points behind the hand-written arm (P9 inconclusive) and 3.9 ahead of study 20's
   hand-written system at equal CPU time (P10 passed).
+- **Study 24 (another group's tasks).** The system of study 23, unchanged, on a public benchmark with
+  the same 38 functions and another format (6,000 tasks of the ExeDec repository; 3 examples, short
+  lists). Measured by programs that are right on fresh inputs, not merely fitting the examples. On
+  the 2,000 registered tasks the state model with pair relations brings **+13.8 points** over the
+  guide alone after retraining on the format (36.7% against 22.9%; B1 passed) and +12.0 with study
+  23's models unchanged (B2 passed); retraining adds 2.4 (B3 passed); at equal CPU time +6.9 (B5
+  passed); generated relations are 3.0 behind hand-written ones (B4 inconclusive). By length of the
+  benchmark's programs: 91% right at 2 lines, 79% at 3, 45% at 4, **10% at 5**; the guide alone gets
+  1% at 4 lines and nothing at 5. The benchmark's programs are shortest programs for their
+  examples, this project's are not: **in studies 20 to 23 most solutions to "5-line tasks" have
+  fewer than 5 lines** (73% in study 23).
 - Nothing here is a new principle (see [prior work](docs/prior_work.md)), and nothing here says
   anything about superintelligence. It is a controlled toy-scale measurement; at this scale blind
   search run to completion is itself only about 10-20x slower in total time than the learned forward
@@ -239,6 +252,136 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
 | `docs/` | Project log, architecture, prior work, open questions. |
 
 The full write-up of each study follows, newest first.
+
+# Study 24: another group's tasks (`exedec_convert.py`, `run24.py`, `analyze_study24.py`)
+
+Registered before any search on the benchmark: [docs/prereg_study24.md](docs/prereg_study24.md)
+(commit `47066c4`). Raw results: `results/results24_test_*.json`, `results/summary_study24.json`,
+`results/posthoc24_lengths.json`. Checks: `src/test_run24.py`. The benchmark's files are not in this
+repository.
+
+**Why.** Every result of studies 20 to 23 is on tasks from this project's own generator. An outside
+audit asked for a public benchmark and for five checks before it ([review check](docs/review_check.md)).
+
+**The benchmark.** The DeepCoder-domain test problems of the
+[ExeDec](https://github.com/google-deepmind/exedec) repository (ICLR 2024; data under CC-BY 4.0): six
+files of 1,000 tasks, written by another group's generator. They use exactly this language's 38
+functions, in another format: 3 examples per task instead of 5, lists of 0 to 5 elements instead of 5
+to 10, every value between -50 and 50. Five of the files hold something out of the benchmark's own
+training set; for a system trained elsewhere they are six test sets.
+
+**Before the registration** the reference programs were re-executed: 5,978 of 6,000 gave the file's
+outputs as this project's interpreter was; all 6,000 once Take and Drop treat a negative number as a
+Python slice does and every value is held within -50..50 (`run24.bench()`). 620 tasks with (number,
+list) inputs were renamed to (list, number). No search ran on any benchmark task before the
+registration was pushed.
+
+**Conditions and arms.** `zero`: guide and state models of study 23 for seeds 15 to 17, unchanged.
+`matched`: the same pipeline trained with seeds 18 to 20 on this project's own tasks in the
+benchmark's format; no task, program or example of the benchmark is used. Arms: `none` (the guide
+alone), `pairs` (state model with hand-written relations and pair relations), `gen` (state model
+with no hand-written relation). The system is that of study 23; nothing was added.
+
+**Measures.** *Right*: solved within 10,000 candidates by a program that equals the reference
+program on 20 fresh inputs. *Fits*: solved on the 3 examples, which is what the benchmark's paper
+counts. Per task, the mean over the three training seeds.
+
+## Result (7,000 tasks; share right / share that fits, in percent)
+
+| tasks | `zero none` | `zero pairs` | `zero gen` | `matched none` | `matched pairs` | `matched gen` |
+|---|---|---|---|---|---|---|
+| `NONE` | 44.6 / 47.9 | 60.4 / 72.7 | 59.2 / 71.2 | 45.8 / 49.7 | **63.3** / 77.2 | 60.3 / 73.0 |
+| `LENGTH_GENERALIZATION` | 0.0 / 0.0 | 8.3 / 19.0 | 6.4 / 15.8 | 0.0 / 0.0 | **10.1** / 23.7 | 7.0 / 16.8 |
+| `COMPOSE_DIFFERENT_CONCEPTS` | 38.6 / 42.4 | 62.9 / 81.8 | 63.2 / 81.2 | 41.1 / 45.9 | 67.2 / 87.1 | 65.1 / 84.3 |
+| `SWITCH_CONCEPT_ORDER` | 39.5 / 44.5 | 64.7 / 82.3 | 66.5 / 82.6 | 42.9 / 48.2 | 69.7 / 88.1 | 68.5 / 85.0 |
+| `COMPOSE_NEW_OP` | 36.0 / 39.7 | 64.6 / 78.6 | 62.3 / 76.2 | 40.7 / 44.2 | 70.9 / 88.3 | 66.9 / 82.9 |
+| `ADD_OP_FUNCTIONALITY` | 45.6 / 48.4 | 69.4 / 83.0 | 68.6 / 82.6 | 50.3 / 53.5 | 74.7 / 89.6 | 72.8 / 86.4 |
+| own tasks, same format (seed 21) | 54.1 / 77.8 | 58.1 / 91.8 | 58.0 / 89.8 | 55.5 / 80.7 | 62.3 / 94.3 | 61.4 / 93.4 |
+
+The benchmark's 6,000 tasks by the length of the reference program:
+
+| lines | tasks | `matched none` | `zero pairs` | `matched pairs` | `matched gen` |
+|---|---|---|---|---|---|
+| 1 | 380 | 97.5 / 100 | 97.6 / 100 | 97.1 / 100 | 97.2 / 100 |
+| 2 | 1,314 | 93.3 / 99.9 | 89.2 / 99.7 | 91.0 / 99.9 | 90.9 / 99.7 |
+| 3 | 1,402 | 42.5 / 49.3 | 72.4 / 90.5 | 78.6 / 96.8 | 76.2 / 94.1 |
+| 4 | 1,704 | 1.0 / 1.7 | 37.8 / 57.9 | **45.3** / 70.9 | 40.6 / 63.1 |
+| 5 | 1,200 | 0.0 / 0.0 | 8.3 / 19.1 | **10.0** / 23.5 | 6.8 / 16.7 |
+
+**Registered tests** (the 2,000 tasks of `NONE` and `LENGTH_GENERALIZATION`; share right; 95%
+interval from a paired bootstrap over tasks within file):
+
+- **B1 passed.** The state model with pair relations, trained on the benchmark's format: 36.7%
+  against 22.9% for the guide alone, **+13.8 points** (+12.4 to +15.2).
+- **B2 passed.** The same with study 23's models unchanged: 34.3% against 22.3%, **+12.0** (+10.7 to
+  +13.4).
+- **B3 passed.** Training on the benchmark's format against none: 36.7% against 34.3%, +2.4 (+1.3 to
+  +3.4).
+- **B4 inconclusive.** No hand-written relation against hand-written ones: 33.6% against 36.7%, -3.0
+  (-4.0 to -2.1). The interval lies on both sides of the 3-point margin and wholly below zero.
+- **B5 passed.** B1 at equal CPU time (0.077 s): 29.9% against 23.0%, +6.9 (+5.8 to +8.0).
+
+Per training seed, registered set, share right: `matched none` 22.8, 23.0, 22.9; `matched pairs`
+37.1, 36.4, 36.6; `zero pairs` 34.4, 34.6, 33.9.
+
+## What else the data shows (no pass mark)
+
+- **The guide alone solves none of the benchmark's 4- and 5-line tasks** (1.0% and 0.0% right), and
+  nearly all of its 1- and 2-line ones. The state model takes 3-line tasks from 42.5% to 78.6%,
+  4-line tasks from 1.0% to 45.3% and 5-line tasks from nothing to 10.0%.
+- **A benchmark task of 5 lines needs 5 lines; one of ours usually does not.** The benchmark's
+  reference programs are shortest programs for their examples. This project's generator does not
+  require that. After the fact (`results/posthoc24_lengths.json`): on own tasks in the benchmark's
+  format, 89.5% of the programs that fit a 5-line task have fewer lines than its reference program;
+  with the guide alone, all of them. On the benchmark, every program that fits a 5-line task has 5
+  lines. **The same holds for studies 20 to 23:** in study 23, 73% of the solutions to 5-line tasks
+  and 49% of those to 4-line tasks are shorter than the reference program (79% and 94% of them
+  right on fresh inputs). "Tasks of 4 and 5 lines" in those studies means the reference program has
+  that many lines, not that the task needs them.
+- **The other generator at equal length** (`matched pairs`, share right, benchmark `NONE` against own
+  tasks): 1 line 96.0 / 94.5; 2 lines 88.5 / 84.3; 3 lines 75.2 / 62.7; 4 lines 47.2 / 47.0; 5 lines
+  9.7 / 22.8. Up to 4 lines another group's tasks are no harder than this project's own; at 5
+  lines, where they need all 5, they are much harder.
+- **Fitting is not being right.** On the benchmark 77 to 84% of the programs that fit with the state
+  model are right, 43% on `LENGTH_GENERALIZATION`, 63 to 66% on own tasks. The system returns the first
+  program that fits. Programs longer than the reference are right 30% of the time, programs of the
+  reference's length 72 to 88% (3 and 4 lines).
+- **No retraining gets most of it.** Study 23's models, trained on 5 examples, longer lists and
+  another value range, bring +12.0; retraining on the format adds 2.4 on the registered set and 4.3
+  to 6.3 on the four other files.
+- **Generated relations are again about 3 points behind hand-written ones** (-3.0 matched, -1.6
+  zero-shot), as in studies 21 to 23. Against the guide alone they bring +10.7 (+9.5 to +12.0).
+- **Tasks with an input the program never uses are not the problem** (42.7% right against 33.3% for
+  the others, registered set, `matched pairs`), although this project's generator never makes one.
+- **Time.** 31 µs per candidate with the state model against 7.5 for the guide alone. At equal CPU
+  time the gain is +6.9 (B5); zero-shot +5.6 (+4.6 to +6.6).
+- **For orientation only:** the benchmark's paper reports, at beam size 10, 46.5% to 64.7% of the
+  `NONE` tasks with a program that fits, for four neural systems trained on the benchmark's own
+  generator. This system finds a program that fits for 77.2% (`matched pairs`), 72.7% without any
+  retraining, 49.7% with the guide alone. The budgets differ (10 programs against 10,000 candidates),
+  so this is not a comparison.
+- 81,256 solutions in 126,000 runs were re-executed on their examples and compared with the
+  reference program on fresh inputs.
+
+## What this does and does not show
+
+- **The state model is not tied to the generator it was built on.** On another group's tasks it
+  helps more than on this project's own (+13.8 against +6.7 on own tasks of the same format),
+  because those tasks cannot be solved by a shorter program.
+- **Five lines is the wall.** 10% right and 23.5% fitting on tasks that need five lines. Studies 20
+  to 23 did not show this, because their 5-line tasks mostly had shorter solutions.
+- **The system has no rule for choosing among programs that fit.** On five of the six files a sixth
+  to a quarter of the programs it returns are wrong on fresh inputs; on `LENGTH_GENERALIZATION` more
+  than half. That was known before the test and left unchanged.
+- **Same vocabulary.** The benchmark has this language's 38 functions. Another vocabulary is still
+  untested.
+- **The matched condition used facts about the benchmark's files:** list sizes, the range of the
+  number inputs, the value bound, the two Take/Drop rules, and that values must be mostly small. It
+  used none of its tasks. The zero-shot condition used nothing.
+- **No deviation from the registration.** No code changed between the registration and the results.
+
+Reproduce: fetch the six files, `python3 -I src/exedec_convert.py <folder> <cache>/exedec_tasks.json`,
+`scripts/run_study24.sh`, then `python3 src/analyze_study24.py`.
 
 # Study 23: steps that combine two computed results (`engine3.py`, `relkern.c`, `genrel.py`, `run23.py`, `analyze_study23.py`)
 
@@ -376,6 +519,14 @@ tasks of 4 and 5 lines):
   from `fix` in guide, engine and training traces at once.
 - **Same language.** The operations in the pair relations are those of this language's two-list
   functions. The next study is a public benchmark.
+- **Correction (29 November 2026, from study 24).** The tasks of this study and of studies 20 to 22
+  are named by the length of their reference program, and the generator does not make that
+  program a shortest one: 73% of this study's solutions to 5-line tasks and 49% of those to 4-line
+  tasks have fewer lines than the reference (79% and 94% of them right on fresh inputs). The
+  comparisons between arms stand, since all arms saw the same tasks. The open questions had noted
+  that half of the solutions are shorter than their reference; what that hides was not measured. The
+  levels do not carry over to tasks that need 5 lines: on a benchmark whose programs are shortest
+  ones the same system gets 10% of them right ([study 24](#study-24-another-groups-tasks-exedec_convertpy-run24py-analyze_study24py)).
 - **Nothing new in principle.** A network that learns which computed values to combine is published
   (CrossBeam), and so are inverses of operators for the last step (FlashMeta, Duet); see
   [prior work](docs/prior_work.md).
@@ -409,8 +560,9 @@ tasks of 4 and 5 lines, `results/dev24_summary.json`):
 
 The state model carries over without retraining. A third of the programs that fit three short
 examples are wrong on fresh inputs (8% with five examples and longer lists), so study 24 will count
-programs that are right, not programs that fit. No file of the benchmark has been read yet: the
-download waits for the owner's permission.
+programs that are right, not programs that fit. This check was made before the benchmark's files
+were downloaded and with this project's old interpreter; study 24 above is the registered test on
+the benchmark itself.
 
 # Study 22: the generated relations at the hand-written relations' speed (`relkern.c`, `genrel.py`, `run22.py`, `analyze_study22.py`)
 

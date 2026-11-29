@@ -1,0 +1,7 @@
+[07:19:43] test zero 16 part 1/2: 500/3500 tasks; right on fresh inputs: none 0.448, pairs 0.630, gen 0.594
+[07:25:04] test zero 16 part 1/2: 1000/3500 tasks; right on fresh inputs: none 0.224, pairs 0.350, gen 0.328
+[07:27:01] test zero 16 part 1/2: 1500/3500 tasks; right on fresh inputs: none 0.279, pairs 0.455, gen 0.441
+[07:29:02] test zero 16 part 1/2: 2000/3500 tasks; right on fresh inputs: none 0.308, pairs 0.502, gen 0.494
+[07:31:14] test zero 16 part 1/2: 2500/3500 tasks; right on fresh inputs: none 0.317, pairs 0.538, gen 0.527
+[07:33:04] test zero 16 part 1/2: 3000/3500 tasks; right on fresh inputs: none 0.344, pairs 0.568, gen 0.556
+[07:34:09] test zero 16 part 1/2: 3500/3500 tasks; right on fresh inputs: none 0.373, pairs 0.569, gen 0.559

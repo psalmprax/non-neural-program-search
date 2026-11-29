@@ -245,26 +245,31 @@ the order and the wiring are the search.
 
 **After studies 20, 21 and 22 (28 November): what is open now**
 
-Twelve test seeds: a state model lifts the solved share of 4- and 5-line tasks from 34-38% to 65-69%
-(study 20). Its relations can be generated and selected by the system: 62-65% per candidate (study 21),
-and at the hand-written relations' speed when graded, target-only and compiled (study 22). Relations
-between two variables and the target, on top of a bundle of small fixes, bring it to 75%; they close
-most of the gap on programs whose last line combines two computed lists (41% to 66%), and the system
-can choose them itself (study 23). What is open, in the order I would take it:
+Twelve test seeds on this project's own tasks and one public benchmark: a state model lifts the solved
+share of 4- and 5-line tasks from 34-38% to 65-69% (study 20). Its relations can be generated and
+selected by the system (studies 21, 22). Relations between two variables bring it to 75% (study 23).
+On another group's tasks with the same vocabulary the state model adds 12 to 14 points right on fresh
+inputs, and tasks that need five lines are at 10% (study 24). What is open, in the order I would take
+it:
 
-1. **A public benchmark, then another language.** Every result of studies 20 to 23 is on one generator
-   and one vocabulary. The closest public test set found so far: the DeepCoder-domain test problems of
-   the ExeDec repository (the same kind of line-by-line list programs, written by another group's
-   generator, three examples per task, shorter lists, published neural results: 46.5 to 64.7% without
-   a generalization split and 3.5 to 23.1% on average with one, at beam size 10; the paper checks a
-   program against the given examples and mentions no held-out ones). Prepared (`src/run24.py`, [review check](review_check.md)): the
-   pipeline runs on that format; on this project's own generator the state model carries over
-   without retraining (29% to 48% right on fresh inputs, 51% retrained), and a third of the programs
-   that fit three short examples are wrong on fresh inputs, so held-out correctness has to be the
-   measure. **Waiting for the owner's permission to download the files;** then the reference
-   programs are re-executed to check that the two interpreters agree, and study 24 is registered.
-   Next after that: a language with a different vocabulary, on which the hand-written relations no
-   longer fit, so that only the generated ones can be used.
+1. **Tasks that need five lines.** On the benchmark of study 24: 91% right at 2 lines, 79% at 3, 45%
+   at 4, 10% at 5, and for a 5-line task only 23.5% get any program that fits within 10,000
+   candidates. Studies 20 to 23 did not measure this: three quarters of their solved "5-line tasks"
+   were solved by shorter programs. What to try: a larger budget at equal accounting (how does the
+   share grow from 10,000 to 100,000 candidates?); training tasks whose reference program is a
+   shortest one, so that the guide and the state model learn what a 5-line search looks like; a
+   second round of traces collected with the state model on.
+1a. **Choosing among programs that fit.** The system returns the first program that fits. With 3
+   short examples 16 to 23% of those are wrong on fresh inputs on five of the benchmark's files and
+   57% on its 5-line tasks; programs longer than the reference are right 30% of the time. What to
+   try: keep searching for a shorter program after the first fit; prefer programs of the lowest
+   cost under the guide; ask for agreement on inputs the search makes up itself.
+1b. **Another vocabulary.** The benchmark has this language's 38 functions. A language on which the
+   hand-written relations no longer fit is still the test of whether the generated ones are enough.
+1c. **This project's generator against the benchmark's.** A third of the benchmark's tasks have an
+   input the program never uses, and nearly all return a list; the retrained condition of study 24
+   matched only the format. Training on tasks that share these habits, and on shortest programs,
+   was not tried, and would have used more of the benchmark than its format.
 2. **What is left of the two-variable weak spot.** Tasks that end in ZIPWITH with +, - or * are at
    66% against 77.5% for the rest. Untested: a partner look-up that also finds a longer list starting
    with the partner (the exact look-up of study 23 cost more than it found); pair relations on
@@ -279,17 +284,17 @@ can choose them itself (study 23). What is open, in the order I would take it:
    +2.7 at equal CPU time). Which of them matter is only known from single runs on the development
    seed. The audit's tighter dead-end rule (unread lists and numbers counted separately) is untested.
 3. **Generated relations of single variables are still about 3 points behind the hand-written ones**
-   (studies 21, 22 and 23: -3.2, -3.0, -3.2 per candidate), all of it on 5-line tasks in study 22.
-   The other languages of this repository already show the guide the current state, so they cannot
-   test this; item 1's second language can.
-4. **The 37% of 5-line tasks still unsolved** (study 23, per candidate; half at equal CPU time): a
-   real distance (lines to go) in place of yes/no; idea 2 (transfer matrices over abstract states, with probabilities); a search over
-   values that agree on the examples in place of program prefixes.
-5. **Programs that fit the five examples and nothing else:** 14-19% of the 5-line solutions in every
-   arm. Candidates: prefer solutions without steps that change nothing on the examples; collect several
-   solutions and rank them.
-6. **Longer programs.** 6 to 8 lines, with a check that no shorter program gives the same outputs: half
-   of the solutions found are shorter than their reference.
+   (studies 21 to 24: -3.2, -3.0, -3.2, -3.0), all of it on 5-line tasks in study 22. The other
+   languages of this repository already show the guide the current state, so they cannot test
+   this; item 1b's second vocabulary can.
+4. **Ideas for item 1 that have not been tried:** a real distance (lines to go) in place of yes/no;
+   idea 2 (transfer matrices over abstract states, with probabilities); a search over values that
+   agree on the examples in place of program prefixes.
+5. **Programs that fit the examples and nothing else:** now item 1a. On this project's own tasks with
+   five examples it was 14-19% of the 5-line solutions in every arm.
+6. **Longer programs.** 6 to 8 lines, on tasks whose reference program is a shortest one. Before
+   study 24 this item already said that half of the solutions found are shorter than their
+   reference; study 24 showed what that hides (item 1).
 7. **A per-line network** as the matching control for the per-line trees of study 16, and the network
    with a numeric input for large values.
 8. **Wire the state model into `nnps`** and add it to the regression run.

@@ -1,6 +1,6 @@
 # What goes into the final system
 
-Every component tested in studies 1-23, in one of five categories (as of 28 November 2026). A component counts as tested
+Every component tested in studies 1-24, in one of five categories (as of 28 November 2026). A component counts as tested
 only through a pre-registered comparison on fresh seeds or pools; "hybrid" says whether it was also
 tested combined with the best other component, and with what result.
 
@@ -21,7 +21,10 @@ candidates per unsolved task per round. For languages with many or unseen operat
 scored by a description of what they do (tensor train with id dropout x matching). On the DeepCoder-style language a second model reads the state each executed line produced next to
 the target and makes the children of unpromising states more expensive (study 20; its relations are
 hand-written for that language). Since study 23 that model also reads relations between two variables
-and the target, and the engine no longer expands states that can only be finished with dead lines. For predicting
+and the target, and the engine no longer expands states that can only be finished with dead lines.
+Study 24 ran that system unchanged on another group's tasks with the same vocabulary: the state model
+carries over (+12 to +14 points right on fresh inputs), and tasks that need five lines are mostly out
+of reach (10%). For predicting
 long symbol streams that repeat themselves inside a document (program text, logs), a context mixer:
 count tables, counts kept inside the current document, match models and one logistic regression.
 
@@ -57,6 +60,7 @@ One core part is not in the package yet: the state model of studies 20 to 23 (`d
 | Search engine fixes: a state is the set of its variables (the same lines in another order count once); only functions of the output's type on the last line | 20 | +1.9 points over 1,350 tasks (+1.2 to +2.6). Pointed out by an outside review ([check](review_check.md)) | n/a |
 | Relations between **two** variables and the target in the state model: in what share of the examples `op(r1(a), r2(b)) = r3(target)` holds, read off six numbers stored per variable, with no function run (40 relations; `rk_pairs` in `relkern.c`) | 23 | 900 fresh tasks of 4 and 5 lines: 75.3% against 68.1% without them (+7.2, +4.9 to +9.6; P1 passed); at equal CPU time 63.8% against 60.1% (+3.7; P2 passed); on the 172 tasks ending in ZIPWITH with +, - or * 66.3% against 41.3% (+25.0; P3 passed). With the fixes below, against study 20's system: +6.3 at equal CPU time (P5 passed), +9.3 on fresh inputs (P6 passed). 11 µs more per candidate | Yes: with the partner look-up (+0.7 per candidate, -2.0 at equal CPU time); with the system's own choice of relations (B) |
 | A bundle of small fixes: per-line guide trained on tasks balanced by length; no dead ends by construction; one argument order for commutative functions; a cost for the root; lines a solution does not need are dropped (`engine3.py`) | 23 | 68.1% against 65.1% for study 20's system (+3.0, +1.2 to +4.8; P4 passed); at equal CPU time +2.7 (+0.8 to +4.6). Not taken apart: the parts were only tried alone on the development seed ([check](review_check.md)) | Part of every other arm of study 23 |
+| The state model with pair relations on another group's tasks (the DeepCoder test problems of the ExeDec repository: same 38 functions, 3 examples, lists of 0 to 5 elements, values within -50..50) | 24 | 2,000 registered tasks, share right on fresh inputs: 36.7% against 22.9% for the guide alone after retraining on the format (+13.8, +12.4 to +15.2; B1 passed); 34.3% against 22.3% with study 23's models unchanged (+12.0; B2 passed); at equal CPU time +6.9 (B5 passed). By length of the benchmark's programs (all 6,000 tasks): 91% right at 2 lines, 79% at 3, 45% at 4, 10% at 5; the guide alone 93%, 43%, 1%, 0% | Retraining on the format adds 2.4 (B3 passed). Generated relations 3.0 behind hand-written ones (B4 inconclusive) |
 | Mined library pieces used as actions | 7 | +32 (tensor train) and +23 (trees) at the end of the loop on tasks with recurring structure, all five pools (H7a passed); slightly harmful without recurring structure | Yes: in the all-parts loop (study 13, passed) |
 | Matching (no training) for round 0 | 8 | 2.7 times as many tasks solved in round 0; head start +32 averaged over rounds (Z2 inconclusive) | Yes: in the all-parts loop (study 13, passed) |
 | Practice tasks from the system's own action distribution, with 600 candidates per task per round | 12, 13 | All parts together end at 961.8 of 1,000, above every other loop in all five pools (H2 passed) and +19.0 above the same compute spent on search alone (H2c passed) | This is the hybrid |
@@ -123,7 +127,9 @@ One core part is not in the package yet: the state model of studies 20 to 23 (`d
 |---|---|---|
 | A next-statement policy that reads the state (PCCoder itself) | Study 18 diagnosis | Studies 20 to 23 built a model of the state instead (5-line tasks: 26% with the guide alone in study 22, 63% in study 23); the policy form is untested |
 | A partner look-up that also finds longer lists starting with the partner; pair relations on transformed targets; a second round of traces collected with the pair relations switched on | Study 23 | Each named in the registration as not tested |
-| The state model on a public benchmark or another language | Studies 20 to 23 | Every result so far is on one generator and one vocabulary |
+| A rule for choosing among programs that fit (the shortest, or the one more examples agree with) | Study 24 | The system returns the first program that fits; with 3 short examples 16 to 23% of those are wrong on fresh inputs, 57% on 5-line tasks |
+| Tasks that need five lines | Study 24 | 10% right on the benchmark; studies 20 to 23 did not test this, because most of their 5-line tasks have shorter solutions |
+| The state model on another vocabulary | Studies 20 to 24 | The public benchmark has the same 38 functions |
 | Side contexts found by the system's own search instead of by hand | Study 18 | The feature search of study 4 applied to contexts, scored by validation bits |
 | Closing the 4% to lpaq9m on enwik8 (bit-history states, two correction stages, tuning on the file) | Study 19 | Engineering; changes no conclusion |
 | The mixer as a sequence prior over longer programs | Study 18 | Programs here are at most seven tokens; nothing to gain yet |

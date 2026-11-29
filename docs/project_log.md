@@ -1,6 +1,6 @@
 # Project log
 
-How the project got from its opening question to twenty-three studies, and what each step settled.
+How the project got from its opening question to twenty-four studies, and what each step settled.
 Full tables are in the [README](../README.md); this page is the short path through them.
 
 ## The opening question
@@ -27,7 +27,7 @@ Four parts, none of them neural. The deciding experiment was chosen up front: ca
 | A program library that grows | Study 2: mined sequences used as extra actions, without a learned guide, hurt (414 against 527 solved). Study 5: the same library used as feature programs gives the loop a head start. Study 7: as actions with a learned guide it helps on tasks with recurring structure (+23 to +32 of 1,000). |
 | Gated self-rewriting | Not built. What exists is narrower: each round the loop rebuilds its own features, trees and library from its own solutions. It does not rewrite its own code. |
 
-## The twenty-three studies
+## The twenty-four studies
 
 Every study fixed its pass/fail criteria before running on fresh seeds, and every reported solution
 was re-executed.
@@ -166,6 +166,17 @@ was re-executed.
    three were inconclusive. The look-up found programs and cost more than it found. The system's own choice of pair relations came within 1.7 points of the hand-chosen
    one, and for the first time an arm with no hand-written relation beat study 20's hand-written
    system at equal CPU time (+3.9). Every result is still on one generator and one vocabulary.
+24. **Study 24: another group's tasks.** The audit of study 23 asked for a public benchmark and for five
+   checks before it. The benchmark chosen has this language's 38 functions and was written by
+   another group's generator: 6,000 tasks with 3 examples, short lists and a value bound of 50. Its
+   reference programs were re-executed first (all agree once Take and Drop accept negative numbers
+   and values are held within 50), and the study was registered before any search ran on its tasks.
+   The system of study 23 was not changed. Two things came out. The state model carries over: on
+   the 2,000 registered tasks it adds 12 points right on fresh inputs with study 23's models
+   untouched and 14 after retraining on the format, and it takes the benchmark's 4-line tasks from
+   1% to 45%. And the project's own tasks had been easier than their name: the benchmark's programs
+   are shortest programs, the project's are not, and three quarters of the "5-line tasks" solved in
+   study 23 were solved by shorter programs. On tasks that need five lines the system gets 10%.
 
 ## What the project supports, and what it does not
 
@@ -181,6 +192,9 @@ was re-executed.
   n-gram and a small recurrent net trained on the same CPU.
 - **Not supported by study 18:** that counting replaces learned features. On payment tokens a
   20,000-weight recurrent net beats the same predictor.
+- **Supported on another group's tasks with the same vocabulary (study 24):** the state model adds 12
+  to 14 points right on fresh inputs on a public benchmark, with or without retraining. Tasks that
+  need five lines are at 10%, and nothing chooses among programs that fit.
 - **Supported on one language (studies 20 to 23, twelve test seeds):** a model of the state a line
   produced, built from trees on relations to the target, lifts the solved share of 4- and 5-line tasks
   from 34-38% to 65-69% and pays for its time. With relations between two variables as well, and a
