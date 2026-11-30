@@ -21,6 +21,14 @@ def test_plans():
     assert p.depth_guides == ""                                                # D1: no effect in the loop
     assert plan(Config(), Situation("deepcoder")).guide == "lines"            # D2 passed
     assert plan(Config(neural_allowed=True), Situation("deepcoder")).guide == "lines&nn"
+    # every plan names a guide its domain builds (30 November: two combinations used to name one it rejects)
+    for kw in (dict(non_neural_ensemble=True, depth_guides="off"), dict(non_neural_ensemble=True), dict(depth_guides="split&shared")):
+        assert plan(Config(**kw), Situation("deepcoder")).guide in ("trees", "trees&nn", "lines", "lines&nn"), kw
+    p = plan(Config(neural_allowed=True, depth_guides="split"), Situation("chain"))
+    assert not (p.depth_guides and p.guide != "trees")
+    p = plan(Config(non_neural_ensemble=True), Situation("deepcoder"))
+    assert "tensor train (study 15" not in p.explain()                    # the explanation matches the plan
+    assert plan(Config(seq_lambda=0.5), Situation("chain")).seq_lambda == 0.5
     assert plan(Config(depth_guides="off"), Situation("deepcoder")).guide == "trees"
 
 

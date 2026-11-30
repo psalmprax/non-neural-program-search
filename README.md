@@ -287,9 +287,13 @@ binary:
 - **`plain`**: every function costs 1, no learning.
 - **`guide`**: function costs from the per-line guide of studies 16-24. Its time per task (14-21 ms)
   counts against the budget.
-- **`val`**: a value scorer, 64 boosted trees of depth 4 on 50 relations between a new value and the
-  target, evaluated in C. It delays values that look unlike a step towards the target. A value's
-  penalty is not passed on to the values built from it.
+- **`val`**: a value scorer, 64 boosted trees of depth 4 on 50 inputs, evaluated in C: relations
+  between a new value and the target, and the number of the function that made the value. It
+  delays values that look unlike a step towards the target. (Corrected after an outside review: the
+  registration says a value's penalty is not passed on to the values built from it. It is, because a
+  line is tried in the bucket `cost + prio(arguments)` and a new value's bucket is never below that.
+  So a penalty carries down a chain of one-argument lines, and the penalties of two separate
+  arguments add up.)
 - **`guide+val`**: both.
 
 Tasks: 450 new ones (seed 26), each with 5 examples and certified by the exact search to need its
@@ -334,8 +338,11 @@ the scorer makes it worse.
   10.7%, `val` 23.3%.
 - **Shapes.** On 6-line tasks the scorer helps programs that reuse a result (7.9% → 20.8% within 3 s)
   and tree-shaped ones (15.7% → 30.5%).
-- **Fits that are right.** 57.8% for `plain`, 53.4-53.6% for the learned arms (within 3 s, all cells):
-  guidance reaches some program that fits sooner, and slightly less often the right one.
+- **Fits that are right.** Pooled over the three cells, 57.8% for `plain` and 53.4-53.6% for the
+  learned arms (within 3 s). Within each cell the scorer is not less precise: 41.1% against 38.2% on
+  6-line tasks, 43.8% against 42.5% with the benchmark's habits, 67.6% against 68.6% on 5-line tasks.
+  The pooled gap comes from where the fits are: most of `plain`'s are on the easier 5-line tasks (a
+  Simpson's paradox, pointed out by an outside review).
 
 ## What this does and does not show
 
@@ -346,9 +353,13 @@ the scorer makes it worse.
   wrong place: per line, in Python, with 600 trees.
 - **Where the plain search finishes, learning buys only speed.** On 5-line tasks the scorer is 12.7
   points ahead at 0.1 s and level from 1 s.
-- **The two kinds of guidance do not add up.** The guide alone helps (+8.4), but on top of the scorer
-  it costs 6.7 points. Function costs from the guide reorder the same values the scorer is already
-  ordering, and spend 14-21 ms per task doing it.
+- **The two kinds of guidance do not add up on 6-line tasks.** The guide alone helps (+8.4), but on
+  top of the scorer it costs 6.7 points. Its time is not the reason: the gap is the same without the
+  guide's time (−6.4) and at equal executed lines (−6.6). On 5-line tasks the two together are 3.1 to
+  4.8 points ahead of the scorer alone. The likely causes are in the search (an outside review): the
+  function costs (1 to 7 a line) outweigh the scorer's penalty (0 to 8 a value), a value keeps the
+  line count of its first derivation, so a cheap chain can shadow an expensive single line, and
+  the guide never saw a line beyond the fifth. Study 27 tests them.
 - **The levels are still low.** One in four 6-line tasks is right within 3 s, and about half the
   programs that fit five examples are wrong. Choosing among fits is still open.
 - **Scope.** One language, generated tasks, values within ±50. The arm with generated relations and

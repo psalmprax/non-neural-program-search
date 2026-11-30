@@ -110,6 +110,7 @@ def _logit_fit(v, y, iters=50):
 
 class TsetlinGuide:
     def __init__(self, B=1024, C=200, T=30, s=6.0, N=128, max_epochs=15, patience=3, seed=0):
+        assert 1 <= C <= 4096 and T > 0 and s > 1.0, "Tsetlin machine: 1-4096 clauses, threshold T > 0, specificity s > 1"
         self.B, self.C, self.T, self.s, self.N = B, C, T, s, N
         self.max_epochs, self.patience, self.seed = max_epochs, patience, seed
 
@@ -188,6 +189,7 @@ class PerLabelTsetlin:
     label), trained and stopped early label by label. Same automata and feedback as TsetlinGuide."""
 
     def __init__(self, K=128, C=200, T=30, s=6.0, N=128, max_epochs=15, patience=3, seed=0):
+        assert 1 <= C <= 4096 and T > 0 and s > 1.0, "Tsetlin machine: 1-4096 clauses, threshold T > 0, specificity s > 1"
         self.K, self.C, self.T, self.s, self.N = K, C, T, s, N
         self.max_epochs, self.patience, self.seed = max_epochs, patience, seed
 

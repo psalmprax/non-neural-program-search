@@ -28,12 +28,23 @@ def habit_names(K, major):
     return [f"hab{c}" for c in range(K) if c != major]
 
 
-def side_contexts(S, low_bits, major, names=NAMES, cap=None):
+def side_contexts(S, low_bits, major, names=NAMES, cap=None, K=None):
+    """K: the number of categories, fixed on the training stream. Given, every key has the same meaning on any
+    stream (a category unseen in training is coded like "no token"; products use a fixed multiplier). Not given,
+    K is taken from this stream, as in study 18, so keys of two streams agree only if both hold the same largest
+    category (kept so that study 18 runs as it ran)."""
     S = np.asarray(S)
     n, idx, real = len(S), np.arange(len(S)), np.asarray(S) >= 0
     first = np.maximum.accumulate(np.where(~real, idx, -1))                 # the boundary that opened the current stream
     h = np.where(real, S >> low_bits, -1)
-    K = int(h.max()) + 1
+    fixed = K is not None
+    if fixed:
+        K = int(K)
+        h = np.where(h >= K, -1, h)                                         # unseen in training: like no token
+        real = real & (h >= 0)
+    else:
+        K = int(h.max()) + 1
+    assert K <= 62, "side contexts keep one bit per category in a 64-bit number: at most 62 categories"
     BIG = 1 << 30
     since = np.full((n, K), BIG, dtype=np.int64)                             # tokens since the last occurrence of each category
     for c in range(K):
@@ -48,7 +59,7 @@ def side_contexts(S, low_bits, major, names=NAMES, cap=None):
             v = np.zeros(n, dtype=np.int64)
             for j in range(1, k + 1):
                 ok = (idx - j) > first
-                v = v * (K + 1) + np.where(ok, h[np.maximum(idx - j, 0)], K)
+                v = v * (K + 1) + np.where(ok & (h[np.maximum(idx - j, 0)] >= 0), h[np.maximum(idx - j, 0)], K)
             out[f"cat{k}"] = v
     for W in (8, 32):
         if f"set{W}" in names:
@@ -63,11 +74,15 @@ def side_contexts(S, low_bits, major, names=NAMES, cap=None):
     if "rate16" in names:
         cm = np.cumsum(real & (h != major))
         lo = np.maximum(idx - 17, first)
-        out["rate16"] = cm[np.maximum(idx - 1, 0)] - cm[np.maximum(lo, 0)]
+        if fixed:                                                           # counts before a stream with no boundary in front start at 0
+            cz = np.r_[0, cm]
+            out["rate16"] = cz[idx] - cz[lo + 1]
+        else:
+            out["rate16"] = cm[np.maximum(idx - 1, 0)] - cm[np.maximum(lo, 0)]
     if any("ntrate" in nm for nm in names):
         cm_ = np.cumsum(real & (h != major))
         seen = idx - first - 1
-        k = cm_[np.maximum(idx - 1, 0)] - cm_[np.maximum(first, 0)]
+        k = (np.r_[0, cm_][idx] - np.r_[0, cm_][first + 1]) if fixed else cm_[np.maximum(idx - 1, 0)] - cm_[np.maximum(first, 0)]
         rate = k / np.maximum(seen, 1)
         out["ntrate"] = np.where(seen < 10, 9, np.digitize(rate, [1e-9, 0.05, 0.10, 0.15, 0.20, 0.30, 0.50]))
     for nm in names:
@@ -84,6 +99,6 @@ def side_contexts(S, low_bits, major, names=NAMES, cap=None):
             a, b = nm.split("*")
             for part in (a, b):
                 if part not in out:
-                    out[part] = side_contexts(S, low_bits, major, [part], cap)[:, 0]
-            out[nm] = out[a] * (int(out[b].max()) + 1) + out[b]
+                    out[part] = side_contexts(S, low_bits, major, [part], cap, K if fixed else None)[:, 0]
+            out[nm] = out[a] * (1000003 if fixed else int(out[b].max()) + 1) + out[b]
     return np.stack([out[k] for k in names], 1).astype(np.int64)

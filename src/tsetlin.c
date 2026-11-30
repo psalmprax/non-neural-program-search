@@ -10,6 +10,8 @@
  */
 #include <math.h>
 #include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static uint64_t rs = 88172645463325252ULL;
@@ -60,6 +62,7 @@ void tm_epoch(int n, const int32_t *order, const uint64_t *x, const uint8_t *lv,
               int16_t *states, uint64_t *inc, int32_t *ninc) {
     double lg = log(1.0 - 1.0 / s);
     int o[4096];
+    if (C > 4096) { fprintf(stderr, "tsetlin.c: at most 4096 clauses\n"); abort(); }
     for (int ii = 0; ii < n; ii++) {
         int i = order[ii];
         const uint64_t *xi = x + (long)i * W;

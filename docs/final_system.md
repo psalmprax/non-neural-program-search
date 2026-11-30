@@ -1,6 +1,6 @@
 # What goes into the final system
 
-Every component tested in studies 1-24, in one of five categories (as of 28 November 2026). A component counts as tested
+Every component tested in studies 1-26, in one of five categories (as of 30 November 2026). A component counts as tested
 only through a pre-registered comparison on fresh seeds or pools; "hybrid" says whether it was also
 tested combined with the best other component, and with what result.
 
@@ -24,7 +24,10 @@ hand-written for that language). Since study 23 that model also reads relations 
 and the target, and the engine no longer expands states that can only be finished with dead lines.
 Study 24 ran that system unchanged on another group's tasks with the same vocabulary: the state model
 carries over (+12 to +14 points right on fresh inputs), and tasks that need five lines are mostly out
-of reach (10%). For predicting
+of reach (10%). Study 25 showed that a plain bottom-up search in C, which learns nothing, beats that
+search on CPU time (45% of the 5-line file within one second), and study 26 put a small learned value
+scorer inside the C search, which pays on tasks it has not finished (+13.8 points on 6-line tasks
+within one second). For predicting
 long symbol streams that repeat themselves inside a document (program text, logs), a context mixer:
 count tables, counts kept inside the current document, match models and one logistic regression.
 
@@ -34,7 +37,7 @@ The core and situational parts are integrated in `src/nnps/` (one `Config`, and 
 every module for the situation with its reason). Defaults are the core below; the optional parts are
 off unless switched on (`seq_dream`, `seq_prior`). `python3 -m nnps.regress` checks that the package
 reproduces the studies' stored results exactly.
-One core part is not in the package yet: the state model of studies 20 to 23 (`distsearch.py`, `engine3.py`, `genrel.py`, `relkern.c`).
+Not in the package yet: the state model of studies 20 to 23 (`distsearch.py`, `engine3.py`, `genrel.py`, `relkern.c`), and the searches in C of studies 25 and 26 (`oe.c`, `oeg.c`), which change again in study 27; they are wired in once that settles.
 
 | Part | In the package |
 |---|---|
@@ -73,7 +76,7 @@ One core part is not in the package yet: the state model of studies 20 to 23 (`d
 | The same in compiled code: graded relations that transform only the target (`relkern.c`), 240 selected of 805 | The form to use for generated relations | Same time per candidate as the hand-written relations (24.8 against 24.7 µs). 900 fresh tasks of 4 and 5 lines at equal CPU time: 57.2% against 35.4% with no state model (+21.8; F3 passed) and 46.0% for study 21's Python version (+11.2; F4 passed); against the hand-written relations 57.2% against 61.7% (-4.4, -6.8 to -2.1; F1 inconclusive against a 3-point margin). The gap is on 5-line tasks | n/a |
 | Pair relations chosen by the system: the 40 that boosted trees rank highest in a pool of 725 (every operation of the language's two-list functions x reducer x reducer x reducer) | When no hand-chosen set exists; also as a check on one | 73.7% against 75.3% for the hand-chosen 40 (-1.7, -3.4 to +0.1; P8 inconclusive against a 3-point margin); level at equal CPU time (-0.2). 11 to 15 of the 40 are among the hand-chosen ones; on every seed it found a relation for dropping the first n elements that the hand-chosen set lacks. With generated relations of single variables as well, so that no hand-written relation is left: 70.4% (-4.9 against the hand-written arm, -7.3 to -2.4; P9 inconclusive, below zero) and 61.3% against 57.4% for study 20's hand-written system at equal CPU time (+3.9; P10 passed) | Yes: on top of hand-written and of generated relations of single variables |
 | Plain bottom-up enumerator in C, no learning (`oe.c`): each value kept once, levels by number of lines | CPU time is the budget, programs of at most 5 lines, and the learned search runs in Python | 44.0% of 5-line tasks right within 0.31 s against 10.0% for the learned search (C1 passed), 77.3% of the benchmark's 6,000 tasks within 1 s (description); per executed line it is far behind (C3, C5 passed) | Yes (study 26): with a learned value scorer inside it, below |
-| Value scorer inside the bottom-up search (`oeg.c`): 64 boosted trees of depth 4 on 50 relations between a new value and the target, evaluated in C; a penalty that delays unlikely values, not passed on to the values built from them | CPU time is the budget and the plain search has not finished (programs longer than it reaches in time) | 6-line tasks within 1 s: 14.0% right against 0.2% (G1 +13.8, passed), within 3 s 25.3% against 11.6%; trained on programs of at most 5 lines; 12% slower per line; on 5-line tasks only faster at 0.1 s (G6 passed, G7 inconclusive) | The guide's function costs on top of it: −6.7 (G9) |
+| Value scorer inside the bottom-up search (`oeg.c`): 64 boosted trees of depth 4 on 50 relations between a new value and the target, evaluated in C; and the function that made the value; a penalty that delays unlikely values (it carries on through the bucket in which a line is tried) | CPU time is the budget and the plain search has not finished (programs longer than it reaches in time) | 6-line tasks within 1 s: 14.0% right against 0.2% (G1 +13.8, passed), within 3 s 25.3% against 11.6%; trained on programs of at most 5 lines; 12% slower per line; on 5-line tasks only faster at 0.1 s (G6 passed, G7 inconclusive) | The guide's function costs on top of it: −6.7 (G9) |
 | Description-based guide: tensor train with id dropout x matching | Many operations, some unseen in training | 82.9% trained / 79.3% unseen at 200 operations, level with the neural net with descriptions (T1 passed) | This is the hybrid (study 9) |
 | Neural net with descriptions | Same, when a neural part is allowed | 78.3% on unseen operations, best single guide there (study 6) | Yes (study 9): level with the hybrid |
 | Matching with no training at all | No training data yet | 69-93% against 21-51% blind at 24-200 operations (Z1 passed) | Yes: as round 0 of the loop (core) |

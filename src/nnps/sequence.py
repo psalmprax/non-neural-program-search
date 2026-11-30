@@ -67,7 +67,8 @@ class SequenceModel:
         if self.m is None:                                      # fixed on the training stream
             self.major = int(np.bincount(S[S >= 0] >> self.plan["low_bits"]).argmax())
             self.cap = int(np.percentile(seen[S >= 0], 95))
-        aux = tokctx.side_contexts(S, self.plan["low_bits"], self.major, list(SIDE), cap=self.cap)
+            self.K = int((S[S >= 0] >> self.plan["low_bits"]).max()) + 1   # categories: the same keys on every stream
+        aux = tokctx.side_contexts(S, self.plan["low_bits"], self.major, list(SIDE), cap=self.cap, K=self.K)
         return aux, np.stack([seen / 100.0, np.log1p(np.maximum(seen, 0)) / 5.0], 1)
 
     def fit(self, train):

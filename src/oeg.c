@@ -63,13 +63,13 @@ static float INBEST7, INBEST16;
 static void g_fit(void) {
     if (gcap >= capval) return;
     gcap = capval;
-    GPR = realloc(GPR, gcap * sizeof(uint16_t)); GBA = realloc(GBA, gcap * sizeof(uint16_t));
-    GN = realloc(GN, gcap); GFN = realloc(GFN, gcap);
-    GD = realloc(GD, gcap * sizeof(*GD));
-    GPA = realloc(GPA, gcap * sizeof(*GPA));
+    GPR = xr(realloc(GPR, gcap * sizeof(uint16_t))); GBA = xr(realloc(GBA, gcap * sizeof(uint16_t)));
+    GN = xr(realloc(GN, gcap)); GFN = xr(realloc(GFN, gcap));
+    GD = xr(realloc(GD, gcap * sizeof(*GD)));
+    GPA = xr(realloc(GPA, gcap * sizeof(*GPA)));
 }
 static void pool_add(int b, int t, uint32_t id) {
-    if (npool[b][t] == cappool[b][t]) { cappool[b][t] = cappool[b][t] ? 2 * cappool[b][t] : 256; POOL[b][t] = realloc(POOL[b][t], cappool[b][t] * sizeof(uint32_t)); }
+    if (npool[b][t] == cappool[b][t]) { cappool[b][t] = cappool[b][t] ? 2 * cappool[b][t] : 256; POOL[b][t] = xr(realloc(POOL[b][t], cappool[b][t] * sizeof(uint32_t))); }
     POOL[b][t][npool[b][t]++] = id;
 }
 static inline int g_in(uint32_t x, uint32_t a) { for (int i = 0; i < GN[a]; i++) if (GD[a][i] == x) return 1; return 0; }
@@ -180,13 +180,13 @@ static double score(const float *x) {
 void oeg_set_model(int nt, const int *root, const int *leafoff, int nnode, const int *feat, const double *thr, const int *left, const int *right,
                    int nleaf, const float *leaf, double init) {
     NT = nt;
-    T_ROOT = realloc(T_ROOT, nt * sizeof(int)); memcpy(T_ROOT, root, nt * sizeof(int));
-    T_LEAFOFF = realloc(T_LEAFOFF, nt * sizeof(int)); memcpy(T_LEAFOFF, leafoff, nt * sizeof(int));
-    T_FEAT = realloc(T_FEAT, nnode * sizeof(int)); memcpy(T_FEAT, feat, nnode * sizeof(int));
-    T_THR = realloc(T_THR, nnode * sizeof(double)); memcpy(T_THR, thr, nnode * sizeof(double));
-    T_LEFT = realloc(T_LEFT, nnode * sizeof(int)); memcpy(T_LEFT, left, nnode * sizeof(int));
-    T_RIGHT = realloc(T_RIGHT, nnode * sizeof(int)); memcpy(T_RIGHT, right, nnode * sizeof(int));
-    T_LEAF = realloc(T_LEAF, nleaf * sizeof(float)); memcpy(T_LEAF, leaf, nleaf * sizeof(float));
+    T_ROOT = xr(realloc(T_ROOT, nt * sizeof(int))); memcpy(T_ROOT, root, nt * sizeof(int));
+    T_LEAFOFF = xr(realloc(T_LEAFOFF, nt * sizeof(int))); memcpy(T_LEAFOFF, leafoff, nt * sizeof(int));
+    T_FEAT = xr(realloc(T_FEAT, nnode * sizeof(int))); memcpy(T_FEAT, feat, nnode * sizeof(int));
+    T_THR = xr(realloc(T_THR, nnode * sizeof(double))); memcpy(T_THR, thr, nnode * sizeof(double));
+    T_LEFT = xr(realloc(T_LEFT, nnode * sizeof(int))); memcpy(T_LEFT, left, nnode * sizeof(int));
+    T_RIGHT = xr(realloc(T_RIGHT, nnode * sizeof(int))); memcpy(T_RIGHT, right, nnode * sizeof(int));
+    T_LEAF = xr(realloc(T_LEAF, nleaf * sizeof(float))); memcpy(T_LEAF, leaf, nleaf * sizeof(float));
     T_INIT = init;
 }
 /* for the check against LightGBM: the features and the score of a value given as cells */
@@ -329,7 +329,7 @@ int oeg_search(int nin, const int8_t *in_types, const cell *in_cells, int ttype,
     if (TT == 0) for (int x = 0; x < NIN; x++) if (vtype(VARS[x]) == 0) { float f[NFT]; feats(VARS[x], -1, f); if (f[7] > INBEST7) INBEST7 = f[7]; if (f[16] > INBEST16) INBEST16 = f[16]; }
     TRACE = tcap > 0; TN = TNNEG = TSEEN = 0; TCAP = tcap; TCAPNEG = tcapneg; TSTRIDE = tstride > 0 ? tstride : 1; TX = tx; TY = ty; NPOS = npos;
     if (TRACE) {
-        POSREC = realloc(POSREC, (size_t)(npos ? npos : 1) * RS);
+        POSREC = xr(realloc(POSREC, (size_t)(npos ? npos : 1) * RS));
         for (int k = 0; k < npos; k++) { POSREC[(size_t)k * RS] = (uint8_t)pos_types[k]; memcpy(POSREC + (size_t)k * RS + 1, pos_cells + (size_t)k * NEX, (size_t)NEX * sizeof(cell)); }
     }
     GFOUND = 0;

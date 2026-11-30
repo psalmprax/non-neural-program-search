@@ -336,13 +336,24 @@ on 6-line tasks.
 
 ## Claims about the code as software
 
-Spot checks confirm the list. None of it was changed in this session.
+Spot checks confirm the list. Fixed on 30 November, after the rating above (no result changes; the
+analyses were rerun and their outputs are identical):
 
-- `run17.py`, `run18.py` and `banksim.py` create directories under `/home/claude` when imported.
-- `Config` has fields nothing reads (`seq_lambda`, `seed`); some combinations contradict each other.
-- `test_codec.py` prints its flipped-bit check without asserting it.
-- `ctxmix.c` and `tsetlin.c` do not check allocations or argument ranges.
-- No licence, no packaging file, no continuous integration; script numbers drifted from study numbers.
+- Side contexts take the number of categories from the training stream when the package calls them
+  (`tokctx.side_contexts(..., K=)`, `nnps/sequence.py`), so a test stream gets the same keys whatever
+  its own largest category; study 18's calls are unchanged (`test_side.py`).
+- The planner names only guides its domain builds and explains what it chose; `seq_lambda` reaches the
+  search; the unused `seed` field is gone; `python3 -m nnps seq` asks for missing folders
+  (`test_nnps.py`).
+- Every allocation in `oe.c`, `oeg.c` and `ctxmix.c` is checked; `cm_next_dist` no longer keeps the
+  caller's arrays, and `next_dist` checks their lengths; the Tsetlin machine refuses more than 4,096
+  clauses, T ≤ 0 or s ≤ 1.
+- `test_codec.py` asserts its flipped-bit check; five old test scripts, `analyze_study24.py` and
+  `seeds_check.py` do nothing on import; the analyses read the cache folder from `NNPS_CACHE20`.
+
+Not changed: `run17.py`, `run18.py` and `banksim.py` still create directories when imported, because
+their module level is the study itself; no licence, packaging file or continuous integration; script
+numbers drifted from study numbers.
 
 ## The two proposals
 

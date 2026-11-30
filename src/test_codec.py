@@ -55,7 +55,9 @@ def main(n=1_500_000):
     bad = bytearray(blob)
     bad[len(bad) // 2] ^= 1
     back = CX.ContextMixer(**TEXT).decompress(bytes(bad), terminator=term, delayed=True)
-    print("one flipped bit changes the decoded text:", not np.array_equal(back, sym))
+    flipped = not np.array_equal(back, sym)
+    print("one flipped bit changes the decoded text:", flipped)
+    ok = ok and flipped                                       # checked, not only printed (30 November)
     print("ok" if ok else "FAILED")
     return ok
 

@@ -38,6 +38,8 @@ if a.what == "plan":
                            n_ops=n_ops)).explain())
     raise SystemExit
 if a.what == "seq":
+    if not (a.train and a.test):
+        ap.error("seq needs --train and --test")
     import glob, os
     import numpy as np
     read = lambda p: [open(f, "rb").read() for f in (sorted(glob.glob(os.path.join(p, "**", "*" + a.ext), recursive=True)) if os.path.isdir(p) else [p])]

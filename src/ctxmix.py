@@ -186,6 +186,8 @@ class ContextMixer:
         return sym
 
     def next_dist(self, aux_row=None, feat_row=None):
+        assert aux_row is None or len(aux_row) == self.n_aux, f"aux_row needs {self.n_aux} side contexts"
+        assert feat_row is None or len(feat_row) == self.n_feat, f"feat_row needs {self.n_feat} numbers"
         out = np.zeros(self.V)
         ap = None if aux_row is None else np.ascontiguousarray(aux_row, dtype=np.int64).ctypes.data_as(ctypes.c_void_p)
         fp = None if feat_row is None else np.ascontiguousarray(feat_row, dtype=np.float64).ctypes.data_as(ctypes.c_void_p)

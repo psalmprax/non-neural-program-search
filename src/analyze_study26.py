@@ -16,7 +16,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, "..", "results")
-CACHE = "/home/claude/data/cache20"
+CACHE = os.environ.get("NNPS_CACHE20", "/home/claude/data/cache20")
 DEV = len(sys.argv) > 1 and sys.argv[1] == "dev"
 REGF = os.path.join(HERE, "..", "docs", "prereg_study26.json")
 REG = json.load(open(REGF)) if os.path.exists(REGF) else None

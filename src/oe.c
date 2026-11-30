@@ -23,9 +23,13 @@
  * Build: gcc -O2 -shared -fPIC -o liboe.so oe.c
  */
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+
+/* every allocation is checked: out of memory stops the process with a message instead of writing through NULL */
+static void *xr(void *p) { if (!p) { fprintf(stderr, "oe.c: out of memory\n"); abort(); } return p; }
 
 #define MAXLEN 10
 #define MAXEX 24
@@ -164,15 +168,15 @@ static void vs_reset(void) {
     RS = 1 + (size_t)NEX * sizeof(cell);
     nval = 0;
     if (VAL && capval > (1u << 20)) { free(VAL); VAL = NULL; }
-    if (!VAL) { capval = 1 << 16; VAL = malloc(capval * RS); }
-    else VAL = realloc(VAL, capval * RS);
+    if (!VAL) { capval = 1 << 16; VAL = xr(malloc(capval * RS)); }
+    else VAL = xr(realloc(VAL, capval * RS));
     if (HT && htcap > (1u << 21)) { free(HT); HT = NULL; }
-    if (!HT) { htcap = 1 << 17; HT = calloc(htcap, sizeof(uint32_t)); }
+    if (!HT) { htcap = 1 << 17; HT = xr(calloc(htcap, sizeof(uint32_t))); }
     else memset(HT, 0, htcap * sizeof(uint32_t));
 }
 static void vs_grow_table(void) {
     size_t nc = htcap * 2;
-    uint32_t *nt = calloc(nc, sizeof(uint32_t));
+    uint32_t *nt = xr(calloc(nc, sizeof(uint32_t)));
     for (size_t i = 0; i < nval; i++) {
         uint64_t h = hash_bytes(VAL + i * RS, RS) & (nc - 1);
         while (nt[h]) h = (h + 1) & (nc - 1);
@@ -189,7 +193,7 @@ static uint32_t vs_intern(const uint8_t *rec, int *isnew) {
         if (!memcmp(VAL + (size_t)id * RS, rec, RS)) { if (isnew) *isnew = 0; return id; }
         h = (h + 1) & (htcap - 1);
     }
-    if (nval == capval) { capval *= 2; VAL = realloc(VAL, capval * RS); }
+    if (nval == capval) { capval *= 2; VAL = xr(realloc(VAL, capval * RS)); }
     memcpy(VAL + nval * RS, rec, RS);
     HT[h] = (uint32_t)(nval + 1);
     if (isnew) *isnew = 1;
@@ -237,7 +241,7 @@ static skey *ST = NULL;
 static size_t stcap = 0, nst = 0;
 static void st_reset(void) {
     if (ST && stcap > (1u << 21)) { free(ST); ST = NULL; }
-    if (!ST) { stcap = 1 << 16; ST = calloc(stcap, sizeof(skey)); }
+    if (!ST) { stcap = 1 << 16; ST = xr(calloc(stcap, sizeof(skey))); }
     else memset(ST, 0, stcap * sizeof(skey));
     nst = 0;
 }
@@ -245,7 +249,7 @@ static uint64_t skey_hash(const skey *k) { return hash_bytes((const uint8_t *)k,
 static int st_insert(const skey *k);
 static void st_grow(void) {
     skey *old = ST; size_t oc = stcap;
-    stcap *= 2; ST = calloc(stcap, sizeof(skey)); nst = 0;
+    stcap *= 2; ST = xr(calloc(stcap, sizeof(skey))); nst = 0;
     for (size_t i = 0; i < oc; i++) if (old[i].n) st_insert(&old[i]);
     free(old);
 }
@@ -307,7 +311,7 @@ static int try_line(int f, int ia, int ib, int k, int d, unsigned unused) {
         int isnew;
         uint32_t id = vs_intern(REC, &isnew);
         if (isnew) {
-            if (nfits == capfits) { capfits = capfits ? 2 * capfits : 256; FITS = realloc(FITS, capfits * sizeof(uint32_t)); }
+            if (nfits == capfits) { capfits = capfits ? 2 * capfits : 256; FITS = xr(realloc(FITS, capfits * sizeof(uint32_t))); }
             FITS[nfits++] = id;
             if (!memcmp(REC, TARGET, RS)) REF_SEEN = 1;
         }
@@ -370,10 +374,10 @@ static void load(int nin, const int8_t *in_types, const cell *in_cells, int ttyp
     NEX = nex; NFIT = nfit;
     vs_reset();
     NIN = nin; TT = ttype; NV = 0;
-    free(TARGET); TARGET = malloc(RS); free(REC); REC = malloc(RS);
+    free(TARGET); TARGET = xr(malloc(RS)); free(REC); REC = xr(malloc(RS));
     TARGET[0] = (uint8_t)ttype; memcpy(TARGET + 1, target, (size_t)NEX * sizeof(cell));
     for (int j = 0; j < nin; j++) {
-        uint8_t *r = malloc(RS);
+        uint8_t *r = xr(malloc(RS));
         r[0] = (uint8_t)in_types[j]; memcpy(r + 1, in_cells + (size_t)j * NEX, (size_t)NEX * sizeof(cell));
         VARS[NV] = vs_intern(r, NULL); VT[NV] = in_types[j]; NV++;
         free(r);
@@ -424,11 +428,11 @@ static uint32_t FOUND[3]; static int FOUNDF, FOUNDLEV;
 static void meta_fit(void) {
     if (capmeta >= capval) return;
     capmeta = capval;
-    LEV = realloc(LEV, capmeta); DN = realloc(DN, capmeta);
-    DS = realloc(DS, capmeta * sizeof(*DS)); PAR = realloc(PAR, capmeta * sizeof(*PAR));
+    LEV = xr(realloc(LEV, capmeta)); DN = xr(realloc(DN, capmeta));
+    DS = xr(realloc(DS, capmeta * sizeof(*DS))); PAR = xr(realloc(PAR, capmeta * sizeof(*PAR)));
 }
 static void lv_add(int s, int t, uint32_t id) {
-    if (nlv[s][t] == caplv[s][t]) { caplv[s][t] = caplv[s][t] ? 2 * caplv[s][t] : 1024; LV[s][t] = realloc(LV[s][t], caplv[s][t] * sizeof(uint32_t)); }
+    if (nlv[s][t] == caplv[s][t]) { caplv[s][t] = caplv[s][t] ? 2 * caplv[s][t] : 1024; LV[s][t] = xr(realloc(LV[s][t], caplv[s][t] * sizeof(uint32_t))); }
     LV[s][t][nlv[s][t]++] = id;
 }
 static int in_d(uint32_t x, uint32_t a) { for (int i = 0; i < DN[a]; i++) if (DS[a][i] == x) return 1; return 0; }

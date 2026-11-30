@@ -27,6 +27,7 @@
  */
 #include <math.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -135,30 +136,39 @@ void *cm_new(int nbits, int n_models, const int *kind, const int *arg, const int
         if (m->limit > 1023) m->limit = 1023;
         size_t nb = (size_t)1 << m->hbits;
         m->tab = (Bucket *)aligned_alloc(64, nb * sizeof(Bucket));
+        if (!m->tab) goto fail;
         memset(m->tab, 0, nb * sizeof(Bucket));
         m->gen = m->local ? (uint32_t *)calloc(nb, sizeof(uint32_t)) : NULL;
+        if (m->local && !m->gen) goto fail;
         for (int a = 0; a < NNB; a++) for (int j = 0; j < NPB; j++) { m->cal[a][j] = squashf(-8.0f + 0.5f * j); m->caln[a][j] = 8.0f; }
         if (m->kind == 0 && !m->local && m->arg > c->max_ord) c->max_ord = m->arg;
     }
     c->cap_hist = 1 << 20; c->hist = (int32_t *)malloc(c->cap_hist * sizeof(int32_t));
+    if (!c->hist) goto fail;
     c->mm_min[0] = mm1; c->mm_min[1] = mm2; c->mm_gbits = mm_gbits; c->mm_lbits = 16;
     for (int k = 0; k < 2; k++) {
         c->mm_g[k] = (int64_t *)calloc((size_t)1 << c->mm_gbits, sizeof(int64_t));
         c->mm_l[k] = (int64_t *)calloc((size_t)1 << c->mm_lbits, sizeof(int64_t));
         c->mm_ls[k] = (uint64_t *)calloc((size_t)1 << c->mm_lbits, sizeof(uint64_t));
+        if (!c->mm_g[k] || !c->mm_l[k] || !c->mm_ls[k]) goto fail;
         for (int j = 0; j < NLB; j++) { c->mm_cal[k][j] = 0.6f + 0.35f * j / NLB; c->mm_caln[k][j] = 4.0f; }
     }
     c->n_sets = (c->max_ord + 2) * 5 * nbits;
     c->w = (double *)malloc((size_t)c->n_sets * c->n_in * sizeof(double));
     c->g2 = (double *)calloc((size_t)c->n_sets * c->n_in, sizeof(double));
+    if (!c->w || !c->g2) goto fail;
     for (long i = 0; i < (long)c->n_sets * c->n_in; i++) c->w[i] = ((i % c->n_in) >= n_models + 2) ? 0.0 : 0.3;
     c->wB = (double *)calloc((size_t)c->V * c->n_in, sizeof(double));
     c->g2B = (double *)calloc((size_t)c->V * c->n_in, sizeof(double));
     c->apm = (float *)malloc((size_t)65536 * NPB * sizeof(float));
+    if (!c->wB || !c->g2B || !c->apm) goto fail;
     for (long r = 0; r < 65536; r++) for (int j = 0; j < NPB; j++) c->apm[r * NPB + j] = squashf(-8.0f + 0.5f * j);
     for (int i = 0; i < 20; i++) c->recent[i] = -1;
     c->pline_start = -1; c->in_indent = 1; c->stream_id = 1; c->rng = 88172645463325252ULL;
     return c;
+fail:
+    cm_free(c);
+    return NULL;
 }
 
 void cm_free(void *h) {
@@ -173,7 +183,11 @@ void cm_set_lr(void *h, double lr) { ((CM *)h)->lr = lr; }
 void cm_set_opt(void *h, int opt) { ((CM *)h)->opt = opt; }   /* 0: constant step, 1: Adagrad */
 
 static void push_hist(CM *c, int32_t s) {
-    if (c->n_hist >= c->cap_hist) { c->cap_hist *= 2; c->hist = (int32_t *)realloc(c->hist, c->cap_hist * sizeof(int32_t)); }
+    if (c->n_hist >= c->cap_hist) {
+        int32_t *nh = (int32_t *)realloc(c->hist, 2 * c->cap_hist * sizeof(int32_t));
+        if (!nh) { fprintf(stderr, "ctxmix.c: out of memory\n"); abort(); }
+        c->hist = nh; c->cap_hist *= 2;
+    }
     c->hist[c->n_hist++] = s;
 }
 
@@ -581,4 +595,6 @@ void cm_next_dist(void *h, const int64_t *aux_row, const double *feat_row, doubl
     begin_symbol(c, aux_row);
     dist_rec(c, c->nbits, 0, 1.0, out);
     c->nocreate = 0; c->learn = learn; c->learn_mix = lmix;
+    c->feat_row = NULL;                                         /* the caller's arrays are not kept */
+    c->aux_row = NULL;
 }

@@ -362,7 +362,7 @@ class ChainLoop:
             for i, t in enumerate(pool):
                 if i in found:
                     continue
-                c, p, e = search(A, pol, proto.row, t, P.budget, eps=self.eps, cache=cache, prior=prior)
+                c, p, e = search(A, pol, proto.row, t, P.budget, eps=self.eps, cache=cache, prior=prior, lam=P.seq_lambda)
                 ex += e
                 if c is not None:
                     assert len(p) <= MAXLEN and [run(list(p), a) for a in t["ins"]] == t["outs"]   # re-execute every solution

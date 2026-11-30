@@ -31,7 +31,6 @@ class Config:
     seq_lambda: float = 0.25
     # search details shared by every language
     eps: float = 0.02                     # smoothing of the guide (studies 1-3)
-    seed: int = 0
 
     def to_dict(self):
         return asdict(self)
@@ -60,6 +59,7 @@ class Plan:
     seq_prior: str
     reasons: list = field(default_factory=list)
     depth_guides: str = ""
+    seq_lambda: float = 0.25              # weight of the sequence prior in the guide (study 14)
 
     def explain(self):
         lines = [f"domain {self.domain}: guide {self.guide}" + (f", loop of {self.rounds} rounds" if self.loop else "")]
@@ -86,28 +86,38 @@ def plan(cfg: Config, sit: Situation) -> Plan:
                  f"({'neural net' if cfg.neural_allowed else 'tensor train'} with id dropout; study 9, T1 passed)")
         return Plan(sit.domain, g, False, "", False, False, 0, cfg.budget, 0, "", "", R)
 
-    # the guide (core / situational)
-    if cfg.neural_allowed:
+    # the guide (core / situational); depth-specific guides first, since on the DeepCoder-style language they replace it
+    dg = cfg.depth_guides
+    if sit.domain == "deepcoder":
+        dg = "split" if dg == "auto" else dg
+        if dg not in ("split", "off"):
+            R.append(f"depth guides '{dg}' are not built for the DeepCoder-style language: the per-line guide is used")
+            dg = "split"
+    else:
+        dg = "" if dg in ("auto", "off") else dg
+    if sit.domain == "deepcoder" and dg == "split":
+        g = "lines&nn" if cfg.neural_allowed else "lines"
+        R.append("per-line guide: P(function at line k) from trees on (features, k) (study 16, D2 passed: 73.0% against "
+                 "70.8%)" + ("; with the network, geometric mean (75.4% against 74.4% for trees & network, level)" if cfg.neural_allowed else ""))
+        if cfg.non_neural_ensemble and not cfg.neural_allowed:
+            R.append("the trees & tensor-train ensemble is not built for this language; the per-line guide takes its place")
+    elif cfg.neural_allowed:
         g = "trees&nn"
         R.append("neural part allowed: trees & small neural net, geometric mean (study 13 H1a passed on the scale test; "
                  "study 15 H5 +3.6 in the loop, inconclusive)")
-    elif cfg.non_neural_ensemble:
+    elif cfg.non_neural_ensemble and sit.domain != "deepcoder":
         g = "trees&tt"
         R.append("no neural part, ensemble requested: trees & tensor train (study 15 H5 +1.6, inconclusive)")
     else:
         g = "trees"
         R.append("no neural part: boosted trees on generated features (studies 4, 11; S11 passed)")
-
-    dg = cfg.depth_guides
-    if sit.domain == "deepcoder":
-        dg = "split" if dg == "auto" else dg
-        if dg == "split":
-            g = "lines&nn" if cfg.neural_allowed else "lines"
-            R.append("per-line guide: P(function at line k) from trees on (features, k) (study 16, D2 passed: 73.0% against "
-                     "70.8%)" + ("; with the network, geometric mean (75.4% against 74.4% for trees & network, level)" if cfg.neural_allowed else ""))
-    else:
-        dg = "" if dg in ("auto", "off") else dg
-        if dg:
+        if cfg.non_neural_ensemble:
+            R.append("the trees & tensor-train ensemble is not built for the DeepCoder-style language: boosted trees alone")
+    if sit.domain != "deepcoder" and dg:
+        if g != "trees":
+            R.append(f"depth-specific guides ({dg}) are built from trees alone and are not used with the guide {g}")
+            dg = ""
+        else:
             R.append(f"depth-specific guides in the loop ({dg}; study 16, D1 inconclusive: no effect)")
     if dg == "off":
         dg = ""
@@ -129,4 +139,4 @@ def plan(cfg: Config, sit: Situation) -> Plan:
     if cfg.seq_prior:
         R.append(f"optional: sequence prior {cfg.seq_prior} in the guide (study 14; no gain shown)")
     return Plan(sit.domain, g, True, cfg.round0, cfg.library_actions, cfg.library_features, cfg.practice_tasks,
-                cfg.budget, cfg.rounds, cfg.seq_dream, cfg.seq_prior, R, dg)
+                cfg.budget, cfg.rounds, cfg.seq_dream, cfg.seq_prior, R, dg, cfg.seq_lambda)
