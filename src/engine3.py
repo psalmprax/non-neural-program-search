@@ -73,17 +73,22 @@ def partner_rules(trials=30, seed=0):
     return kept
 
 
-def search(task, PL, budget=10000, time_limit=None, model=None, eps=0.02, live=True, root_pen=0.0, commute=True, rel=None, trace=None, partner=None):
+def search(task, PL, budget=10000, time_limit=None, model=None, eps=0.02, live=True, root_pen=0.0, commute=True, rel=None, trace=None, partner=None,
+           fits=None, k=1, extra=0):
+    """fits (a list; 30 November 2026, exploratory): do not stop at the first program that fits. Every fitting
+    program is appended as (program, candidates so far, CPU so far); the search stops when k have been found or
+    `extra` candidates after the first. The result describes the first one, as without `fits`."""
     was = gc.isenabled()
     gc.disable()
     try:
-        return _search(task, PL, budget, time_limit, model, eps, live, root_pen, commute, model.rel if model is not None else (rel or DS.Target), trace, partner)
+        return _search(task, PL, budget, time_limit, model, eps, live, root_pen, commute, model.rel if model is not None else (rel or DS.Target), trace, partner,
+                       fits, k, extra)
     finally:
         if was:
             gc.enable()
 
 
-def _search(task, PL, budget, time_limit, model, eps, live, root_pen, commute, rel, trace, partner):
+def _search(task, PL, budget, time_limit, model, eps, live, root_pen, commute, rel, trace, partner, fits=None, k_fits=1, extra_n=0):
     NF, MAXT = DC.NF, DC.MAXT
     t0 = time.process_time()
     ins, outs = task["ins"], task["outs"]
@@ -140,7 +145,10 @@ def _search(task, PL, budget, time_limit, model, eps, live, root_pen, commute, r
     push_first(0.0, [list(x) for x in ins], list(task["sig"]), (), root_pen if model is not None else 0.0, (frozenset(sigs0), root_best, sigs0, frozenset()))
     n = 0
     while heap:
-        if n >= budget and (time_limit is None or time.process_time() - t0 >= time_limit):
+        if fits:
+            if n >= fits[0][1] + extra_n:
+                break
+        elif n >= budget and (time_limit is None or time.process_time() - t0 >= time_limit):
             break
         _, _, pcost, envs, types, prog, ch, k, pen, extra = heapq.heappop(heap)
         if k + 1 < len(ch):
@@ -159,7 +167,12 @@ def _search(task, PL, budget, time_limit, model, eps, live, root_pen, commute, r
         nprog = prog + ((f, args),)
         if vals == outs:
             el = time.process_time() - t0
-            return {"cands": n, "cpu": el, "prog": nprog, "n": n, "cpu_end": el, "hidden": hidden + (T.executions if T is not None else 0)}
+            if fits is None:
+                return {"cands": n, "cpu": el, "prog": nprog, "n": n, "cpu_end": el, "hidden": hidden + (T.executions if T is not None else 0)}
+            fits.append((nprog, n, el))
+            if len(fits) >= k_fits:
+                break
+            continue
         if last:
             continue
         sig = repr(vals)
@@ -211,6 +224,9 @@ def _search(task, PL, budget, time_limit, model, eps, live, root_pen, commute, r
             if model is not None:
                 npen = model.cost(z)
         push_first(pcost + c, nenvs, types + [DC.FUNCS[f][2]], nprog, npen, (nvset, best, sigs + (sig,), nun))
+    if fits:
+        p0, n0, c0 = fits[0]
+        return {"cands": n0, "cpu": c0, "prog": p0, "n": n, "cpu_end": time.process_time() - t0, "hidden": hidden + (T.executions if T is not None else 0)}
     return {"cands": None, "cpu": None, "prog": None, "n": n, "cpu_end": time.process_time() - t0, "hidden": hidden + (T.executions if T is not None else 0)}
 
 

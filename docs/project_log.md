@@ -178,6 +178,14 @@ was re-executed.
    are shortest programs, the project's are not, and three quarters of the "5-line tasks" solved in
    study 23 were solved by shorter programs. On tasks that need five lines the system gets 10%.
 
+   *After study 24 (30 November, exploratory, no study registered).* Three outside reviews asked
+   for checks before study 25. The stored results show that a rule for shorter programs cannot help
+   on 5-line tasks and that unread inputs do not hurt. On development tasks that need five lines, a
+   second round of traces with the state model on adds 4.3 points (11.3 → 15.7%), about half of
+   which more traces of the old kind also give; choosing among several fits by their agreement on
+   made-up inputs adds nothing. The comparison still missing is a plain bottom-up enumerator at equal
+   CPU time.
+
 ## What the project supports, and what it does not
 
 - **Supported at toy scale:** a search-based learner with no neural network can match a neural one

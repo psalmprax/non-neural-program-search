@@ -1,0 +1,1 @@
+[05:43:34] model r2b: {'trees': 596, 'auc_held_out': 0.9033512198272573, 'rows': 145174, 'positives': 10679, 'features': 169, 'fit_s': 17.554691314697266, 'parts': [5100]}

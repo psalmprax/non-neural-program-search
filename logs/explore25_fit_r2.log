@@ -1,0 +1,1 @@
+[05:29:06] model r2: {'trees': 600, 'auc_held_out': 0.905202454389888, 'rows': 145174, 'positives': 10679, 'features': 169, 'fit_s': 17.940540075302124, 'parts': [5100]}

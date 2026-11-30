@@ -383,6 +383,23 @@ Per training seed, registered set, share right: `matched none` 22.8, 23.0, 22.9;
 Reproduce: fetch the six files, `python3 -I src/exedec_convert.py <folder> <cache>/exedec_tasks.json`,
 `scripts/run_study24.sh`, then `python3 src/analyze_study24.py`.
 
+## After the study: three reviews and two development checks (exploratory, 30 November)
+
+No search on the benchmark and no study registered; details in the
+[review check](docs/review_check.md#three-reviews-of-study-24-and-of-the-proposed-study-25-30-november).
+
+- **From the stored results** (`src/explore25_stored.py`): every fit to a 5-line task has five
+  lines, so preferring shorter programs cannot help there; tasks with an unread input are not
+  harder; tasks whose output equals an input are 5 points harder. Study 24 searched all 6,000 tasks,
+  so no untouched benchmark task is left for a fresh test.
+- **A second round of traces** (`src/explore25.py`, development seed): on 253 development tasks
+  that need five lines (no program of four lines found by two searches of 100,000 candidates), the
+  state model trained on traces collected with itself switched on gets 15.7% right against 11.3%
+  for round one (+4.3, +0.7 to +8.0; three fits each); as many extra traces collected with the guide
+  alone give 13.6%. At equal CPU time all variants get 1-4%.
+- **Choosing among fits by agreement** on 20 made-up inputs: 12.6% against 12.3% for the first fit,
+  while one of the five fits is right on 19.0%.
+
 # Study 23: steps that combine two computed results (`engine3.py`, `relkern.c`, `genrel.py`, `run23.py`, `analyze_study23.py`)
 
 Registered before the test data: [docs/prereg_study23.md](docs/prereg_study23.md) (commit `92520c5`).

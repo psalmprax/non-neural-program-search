@@ -1,0 +1,774 @@
+{
+ "note": "read from the stored results of study 24; no search was run",
+ "lengths": {
+  "matched pairs | benchmark | 2 lines": {
+   "shorter, right": 63,
+   "shorter, wrong": 39,
+   "same length, right": 3477,
+   "same length, wrong": 210,
+   "longer, right": 49,
+   "longer, wrong": 99,
+   "fits": 3937
+  },
+  "matched pairs | benchmark | 3 lines": {
+   "shorter, right": 27,
+   "shorter, wrong": 18,
+   "same length, right": 3131,
+   "same length, wrong": 408,
+   "longer, right": 146,
+   "longer, wrong": 340,
+   "fits": 4070
+  },
+  "matched pairs | benchmark | 4 lines": {
+   "shorter, right": 33,
+   "shorter, wrong": 35,
+   "same length, right": 2092,
+   "same length, wrong": 818,
+   "longer, right": 192,
+   "longer, wrong": 456,
+   "fits": 3626
+  },
+  "matched pairs | benchmark | 5 lines": {
+   "shorter, right": 0,
+   "shorter, wrong": 0,
+   "same length, right": 360,
+   "same length, wrong": 486,
+   "longer, right": 0,
+   "longer, wrong": 0,
+   "fits": 846
+  },
+  "matched pairs | own tasks | 2 lines": {
+   "shorter, right": 195,
+   "shorter, wrong": 54,
+   "same length, right": 309,
+   "same length, wrong": 36,
+   "longer, right": 2,
+   "longer, wrong": 4,
+   "fits": 600
+  },
+  "matched pairs | own tasks | 3 lines": {
+   "shorter, right": 176,
+   "shorter, wrong": 138,
+   "same length, right": 194,
+   "same length, wrong": 66,
+   "longer, right": 6,
+   "longer, wrong": 19,
+   "fits": 599
+  },
+  "matched pairs | own tasks | 4 lines": {
+   "shorter, right": 162,
+   "shorter, wrong": 220,
+   "same length, right": 118,
+   "same length, wrong": 50,
+   "longer, right": 2,
+   "longer, wrong": 10,
+   "fits": 562
+  },
+  "matched pairs | own tasks | 5 lines": {
+   "shorter, right": 128,
+   "shorter, wrong": 291,
+   "same length, right": 9,
+   "same length, wrong": 40,
+   "longer, right": 0,
+   "longer, wrong": 0,
+   "fits": 468
+  },
+  "zero pairs | benchmark | 2 lines": {
+   "shorter, right": 61,
+   "shorter, wrong": 39,
+   "same length, right": 3387,
+   "same length, wrong": 203,
+   "longer, right": 67,
+   "longer, wrong": 172,
+   "fits": 3929
+  },
+  "zero pairs | benchmark | 3 lines": {
+   "shorter, right": 25,
+   "shorter, wrong": 17,
+   "same length, right": 2870,
+   "same length, wrong": 379,
+   "longer, right": 151,
+   "longer, wrong": 363,
+   "fits": 3805
+  },
+  "zero pairs | benchmark | 4 lines": {
+   "shorter, right": 28,
+   "shorter, wrong": 28,
+   "same length, right": 1736,
+   "same length, wrong": 668,
+   "longer, right": 167,
+   "longer, wrong": 332,
+   "fits": 2959
+  },
+  "zero pairs | benchmark | 5 lines": {
+   "shorter, right": 0,
+   "shorter, wrong": 0,
+   "same length, right": 300,
+   "same length, wrong": 388,
+   "longer, right": 0,
+   "longer, wrong": 0,
+   "fits": 688
+  },
+  "zero pairs | own tasks | 2 lines": {
+   "shorter, right": 157,
+   "shorter, wrong": 45,
+   "same length, right": 311,
+   "same length, wrong": 55,
+   "longer, right": 7,
+   "longer, wrong": 25,
+   "fits": 600
+  },
+  "zero pairs | own tasks | 3 lines": {
+   "shorter, right": 159,
+   "shorter, wrong": 126,
+   "same length, right": 184,
+   "same length, wrong": 76,
+   "longer, right": 7,
+   "longer, wrong": 35,
+   "fits": 587
+  },
+  "zero pairs | own tasks | 4 lines": {
+   "shorter, right": 147,
+   "shorter, wrong": 208,
+   "same length, right": 93,
+   "same length, wrong": 49,
+   "longer, right": 7,
+   "longer, wrong": 30,
+   "fits": 534
+  },
+  "zero pairs | own tasks | 5 lines": {
+   "shorter, right": 115,
+   "shorter, wrong": 267,
+   "same length, right": 9,
+   "same length, wrong": 42,
+   "longer, right": 0,
+   "longer, wrong": 0,
+   "fits": 433
+  },
+  "matched none | benchmark | 2 lines": {
+   "shorter, right": 63,
+   "shorter, wrong": 39,
+   "same length, right": 3611,
+   "same length, wrong": 224,
+   "longer, right": 2,
+   "longer, wrong": 1,
+   "fits": 3940
+  },
+  "matched none | benchmark | 3 lines": {
+   "shorter, right": 27,
+   "shorter, wrong": 18,
+   "same length, right": 1760,
+   "same length, wrong": 265,
+   "longer, right": 0,
+   "longer, wrong": 5,
+   "fits": 2075
+  },
+  "matched none | benchmark | 4 lines": {
+   "shorter, right": 22,
+   "shorter, wrong": 33,
+   "same length, right": 27,
+   "same length, wrong": 7,
+   "longer, right": 0,
+   "longer, wrong": 0,
+   "fits": 89
+  },
+  "matched none | own tasks | 2 lines": {
+   "shorter, right": 196,
+   "shorter, wrong": 56,
+   "same length, right": 305,
+   "same length, wrong": 43,
+   "longer, right": 0,
+   "longer, wrong": 0,
+   "fits": 600
+  },
+  "matched none | own tasks | 3 lines": {
+   "shorter, right": 176,
+   "shorter, wrong": 143,
+   "same length, right": 164,
+   "same length, wrong": 69,
+   "longer, right": 0,
+   "longer, wrong": 0,
+   "fits": 552
+  },
+  "matched none | own tasks | 4 lines": {
+   "shorter, right": 152,
+   "shorter, wrong": 209,
+   "same length, right": 0,
+   "same length, wrong": 1,
+   "longer, right": 0,
+   "longer, wrong": 0,
+   "fits": 362
+  },
+  "matched none | own tasks | 5 lines": {
+   "shorter, right": 105,
+   "shorter, wrong": 201,
+   "same length, right": 0,
+   "same length, wrong": 0,
+   "longer, right": 0,
+   "longer, wrong": 0,
+   "fits": 306
+  }
+ },
+ "unused_input": {
+  "share_of_tasks": {
+   "NONE": 0.41,
+   "LENGTH_GENERALIZATION": 0.308,
+   "COMPOSE_DIFFERENT_CONCEPTS": 0.401,
+   "SWITCH_CONCEPT_ORDER": 0.267,
+   "COMPOSE_NEW_OP": 0.388,
+   "ADD_OP_FUNCTIONALITY": 0.446,
+   "OWN": 0.0
+  },
+  "rows": [
+   {
+    "file": "NONE",
+    "lines": 1,
+    "group": "one input",
+    "n": 96,
+    "matched none right": 0.9652777777777778,
+    "matched none fits": 1.0,
+    "matched pairs right": 0.9618055555555557,
+    "matched pairs fits": 1.0,
+    "zero pairs right": 0.9722222222222222,
+    "zero pairs fits": 1.0
+   },
+   {
+    "file": "NONE",
+    "lines": 1,
+    "group": "two inputs, both read",
+    "n": 10,
+    "matched none right": 1.0,
+    "matched none fits": 1.0,
+    "matched pairs right": 1.0,
+    "matched pairs fits": 1.0,
+    "zero pairs right": 1.0,
+    "zero pairs fits": 1.0
+   },
+   {
+    "file": "NONE",
+    "lines": 1,
+    "group": "two inputs, one unread",
+    "n": 94,
+    "matched none right": 0.9680851063829787,
+    "matched none fits": 1.0,
+    "matched pairs right": 0.953900709219858,
+    "matched pairs fits": 1.0,
+    "zero pairs right": 0.9645390070921985,
+    "zero pairs fits": 1.0
+   },
+   {
+    "file": "NONE",
+    "lines": 2,
+    "group": "one input",
+    "n": 96,
+    "matched none right": 0.9236111111111112,
+    "matched none fits": 1.0,
+    "matched pairs right": 0.9166666666666666,
+    "matched pairs fits": 1.0,
+    "zero pairs right": 0.875,
+    "zero pairs fits": 1.0
+   },
+   {
+    "file": "NONE",
+    "lines": 2,
+    "group": "two inputs, both read",
+    "n": 20,
+    "matched none right": 0.8333333333333333,
+    "matched none fits": 0.9833333333333334,
+    "matched pairs right": 0.7166666666666666,
+    "matched pairs fits": 1.0,
+    "zero pairs right": 0.7999999999999999,
+    "zero pairs fits": 1.0
+   },
+   {
+    "file": "NONE",
+    "lines": 2,
+    "group": "two inputs, one unread",
+    "n": 84,
+    "matched none right": 0.9285714285714286,
+    "matched none fits": 1.0,
+    "matched pairs right": 0.888888888888889,
+    "matched pairs fits": 1.0,
+    "zero pairs right": 0.8730158730158729,
+    "zero pairs fits": 1.0
+   },
+   {
+    "file": "NONE",
+    "lines": 3,
+    "group": "one input",
+    "n": 96,
+    "matched none right": 0.5034722222222222,
+    "matched none fits": 0.6215277777777778,
+    "matched pairs right": 0.767361111111111,
+    "matched pairs fits": 0.9895833333333334,
+    "zero pairs right": 0.736111111111111,
+    "zero pairs fits": 0.920138888888889
+   },
+   {
+    "file": "NONE",
+    "lines": 3,
+    "group": "two inputs, both read",
+    "n": 22,
+    "matched none right": 0.3181818181818182,
+    "matched none fits": 0.3181818181818182,
+    "matched pairs right": 0.5454545454545454,
+    "matched pairs fits": 0.9242424242424242,
+    "zero pairs right": 0.5909090909090908,
+    "zero pairs fits": 0.7878787878787878
+   },
+   {
+    "file": "NONE",
+    "lines": 3,
+    "group": "two inputs, one unread",
+    "n": 82,
+    "matched none right": 0.3170731707317073,
+    "matched none fits": 0.36585365853658536,
+    "matched pairs right": 0.7886178861788616,
+    "matched pairs fits": 0.9512195121951219,
+    "zero pairs right": 0.7479674796747967,
+    "zero pairs fits": 0.9105691056910568
+   },
+   {
+    "file": "NONE",
+    "lines": 4,
+    "group": "one input",
+    "n": 96,
+    "matched none right": 0.0,
+    "matched none fits": 0.006944444444444444,
+    "matched pairs right": 0.517361111111111,
+    "matched pairs fits": 0.7569444444444445,
+    "zero pairs right": 0.3993055555555556,
+    "zero pairs fits": 0.59375
+   },
+   {
+    "file": "NONE",
+    "lines": 4,
+    "group": "two inputs, both read",
+    "n": 28,
+    "matched none right": 0.0,
+    "matched none fits": 0.0,
+    "matched pairs right": 0.17857142857142858,
+    "matched pairs fits": 0.34523809523809523,
+    "zero pairs right": 0.21428571428571427,
+    "zero pairs fits": 0.3809523809523809
+   },
+   {
+    "file": "NONE",
+    "lines": 4,
+    "group": "two inputs, one unread",
+    "n": 76,
+    "matched none right": 0.0,
+    "matched none fits": 0.0,
+    "matched pairs right": 0.5219298245614035,
+    "matched pairs fits": 0.6754385964912281,
+    "zero pairs right": 0.3947368421052631,
+    "zero pairs fits": 0.5263157894736842
+   },
+   {
+    "file": "NONE",
+    "lines": 5,
+    "group": "one input",
+    "n": 96,
+    "matched none right": 0.0,
+    "matched none fits": 0.0,
+    "matched pairs right": 0.13541666666666666,
+    "matched pairs fits": 0.27777777777777773,
+    "zero pairs right": 0.1284722222222222,
+    "zero pairs fits": 0.23611111111111113
+   },
+   {
+    "file": "NONE",
+    "lines": 5,
+    "group": "two inputs, both read",
+    "n": 30,
+    "matched none right": 0.0,
+    "matched none fits": 0.0,
+    "matched pairs right": 0.06666666666666667,
+    "matched pairs fits": 0.17777777777777778,
+    "zero pairs right": 0.04444444444444444,
+    "zero pairs fits": 0.13333333333333333
+   },
+   {
+    "file": "NONE",
+    "lines": 5,
+    "group": "two inputs, one unread",
+    "n": 74,
+    "matched none right": 0.0,
+    "matched none fits": 0.0,
+    "matched pairs right": 0.05855855855855856,
+    "matched pairs fits": 0.18018018018018017,
+    "zero pairs right": 0.04504504504504504,
+    "zero pairs fits": 0.17117117117117117
+   },
+   {
+    "file": "LENGTH_GENERALIZATION",
+    "lines": 5,
+    "group": "one input",
+    "n": 570,
+    "matched none right": 0.0,
+    "matched none fits": 0.0,
+    "matched pairs right": 0.10935672514619882,
+    "matched pairs fits": 0.26432748538011697,
+    "zero pairs right": 0.10292397660818713,
+    "zero pairs fits": 0.2286549707602339
+   },
+   {
+    "file": "LENGTH_GENERALIZATION",
+    "lines": 5,
+    "group": "two inputs, both read",
+    "n": 122,
+    "matched none right": 0.0,
+    "matched none fits": 0.0,
+    "matched pairs right": 0.040983606557377046,
+    "matched pairs fits": 0.11475409836065573,
+    "zero pairs right": 0.0273224043715847,
+    "zero pairs fits": 0.0901639344262295
+   },
+   {
+    "file": "LENGTH_GENERALIZATION",
+    "lines": 5,
+    "group": "two inputs, one unread",
+    "n": 308,
+    "matched none right": 0.0,
+    "matched none fits": 0.0,
+    "matched pairs right": 0.10822510822510821,
+    "matched pairs fits": 0.23376623376623376,
+    "zero pairs right": 0.06818181818181818,
+    "zero pairs fits": 0.158008658008658
+   },
+   {
+    "file": "all six files",
+    "lines": 1,
+    "group": "one input",
+    "n": 176,
+    "matched none right": 0.9810606060606062,
+    "matched none fits": 1.0,
+    "matched pairs right": 0.9791666666666667,
+    "matched pairs fits": 1.0,
+    "zero pairs right": 0.9848484848484848,
+    "zero pairs fits": 1.0
+   },
+   {
+    "file": "all six files",
+    "lines": 1,
+    "group": "two inputs, both read",
+    "n": 10,
+    "matched none right": 1.0,
+    "matched none fits": 1.0,
+    "matched pairs right": 1.0,
+    "matched pairs fits": 1.0,
+    "zero pairs right": 1.0,
+    "zero pairs fits": 1.0
+   },
+   {
+    "file": "all six files",
+    "lines": 1,
+    "group": "two inputs, one unread",
+    "n": 194,
+    "matched none right": 0.9690721649484536,
+    "matched none fits": 1.0,
+    "matched pairs right": 0.9621993127147765,
+    "matched pairs fits": 1.0,
+    "zero pairs right": 0.9673539518900344,
+    "zero pairs fits": 1.0
+   },
+   {
+    "file": "all six files",
+    "lines": 2,
+    "group": "one input",
+    "n": 691,
+    "matched none right": 0.9290882778581766,
+    "matched none fits": 1.0,
+    "matched pairs right": 0.9126869271587073,
+    "matched pairs fits": 1.0,
+    "zero pairs right": 0.8914616497829233,
+    "zero pairs fits": 0.999035214664737
+   },
+   {
+    "file": "all six files",
+    "lines": 2,
+    "group": "two inputs, both read",
+    "n": 113,
+    "matched none right": 0.8997050147492625,
+    "matched none fits": 0.9970501474926253,
+    "matched pairs right": 0.7994100294985251,
+    "matched pairs fits": 0.9882005899705015,
+    "zero pairs right": 0.7964601769911505,
+    "zero pairs fits": 0.9764011799410031
+   },
+   {
+    "file": "all six files",
+    "lines": 2,
+    "group": "two inputs, one unread",
+    "n": 510,
+    "matched none right": 0.9444444444444444,
+    "matched none fits": 0.9993464052287582,
+    "matched pairs right": 0.9320261437908497,
+    "matched pairs fits": 0.9993464052287582,
+    "zero pairs right": 0.9130718954248366,
+    "zero pairs fits": 0.9980392156862745
+   },
+   {
+    "file": "all six files",
+    "lines": 3,
+    "group": "one input",
+    "n": 726,
+    "matched none right": 0.5771349862258953,
+    "matched none fits": 0.6662075298438934,
+    "matched pairs right": 0.8186409550045912,
+    "matched pairs fits": 0.9912764003673094,
+    "zero pairs right": 0.7460973370064279,
+    "zero pairs fits": 0.9343434343434343
+   },
+   {
+    "file": "all six files",
+    "lines": 3,
+    "group": "two inputs, both read",
+    "n": 144,
+    "matched none right": 0.1435185185185185,
+    "matched none fits": 0.18055555555555555,
+    "matched pairs right": 0.537037037037037,
+    "matched pairs fits": 0.8518518518518517,
+    "zero pairs right": 0.5277777777777778,
+    "zero pairs fits": 0.7546296296296295
+   },
+   {
+    "file": "all six files",
+    "lines": 3,
+    "group": "two inputs, one unread",
+    "n": 532,
+    "matched none right": 0.2932330827067669,
+    "matched none fits": 0.34210526315789475,
+    "matched pairs right": 0.8076441102756893,
+    "matched pairs fits": 0.9667919799498745,
+    "zero pairs right": 0.7474937343358397,
+    "zero pairs fits": 0.9047619047619047
+   },
+   {
+    "file": "all six files",
+    "lines": 4,
+    "group": "one input",
+    "n": 891,
+    "matched none right": 0.016086793864571642,
+    "matched none fits": 0.029180695847362513,
+    "matched pairs right": 0.5140291806958474,
+    "matched pairs fits": 0.7770295548073325,
+    "zero pairs right": 0.4339693228582117,
+    "zero pairs fits": 0.652450430228208
+   },
+   {
+    "file": "all six files",
+    "lines": 4,
+    "group": "two inputs, both read",
+    "n": 211,
+    "matched none right": 0.0,
+    "matched none fits": 0.0,
+    "matched pairs right": 0.2559241706161137,
+    "matched pairs fits": 0.4723538704581358,
+    "zero pairs right": 0.22274881516587677,
+    "zero pairs fits": 0.4218009478672986
+   },
+   {
+    "file": "all six files",
+    "lines": 4,
+    "group": "two inputs, one unread",
+    "n": 602,
+    "matched none right": 0.0033222591362126247,
+    "matched none fits": 0.006090808416389811,
+    "matched pairs right": 0.4324473975636766,
+    "matched pairs fits": 0.6921373200442967,
+    "zero pairs right": 0.3488372093023256,
+    "zero pairs fits": 0.5249169435215947
+   },
+   {
+    "file": "all six files",
+    "lines": 5,
+    "group": "one input",
+    "n": 666,
+    "matched none right": 0.0,
+    "matched none fits": 0.0,
+    "matched pairs right": 0.1131131131131131,
+    "matched pairs fits": 0.26626626626626626,
+    "zero pairs right": 0.1066066066066066,
+    "zero pairs fits": 0.22972972972972974
+   },
+   {
+    "file": "all six files",
+    "lines": 5,
+    "group": "two inputs, both read",
+    "n": 152,
+    "matched none right": 0.0,
+    "matched none fits": 0.0,
+    "matched pairs right": 0.046052631578947366,
+    "matched pairs fits": 0.12719298245614033,
+    "zero pairs right": 0.030701754385964907,
+    "zero pairs fits": 0.09868421052631578
+   },
+   {
+    "file": "all six files",
+    "lines": 5,
+    "group": "two inputs, one unread",
+    "n": 382,
+    "matched none right": 0.0,
+    "matched none fits": 0.0,
+    "matched pairs right": 0.09860383944153575,
+    "matched pairs fits": 0.22338568935427572,
+    "zero pairs right": 0.06369982547993018,
+    "zero pairs fits": 0.16055846422338568
+   }
+  ],
+  "NONE | matched pairs | unread minus both read, equal length": 0.16094397160958215,
+  "NONE | zero pairs | unread minus both read, equal length": 0.08756037891863964,
+  "NONE | matched none | unread minus both read, equal length": 0.014192933860811413,
+  "all six files | matched pairs | unread minus both read, equal length": 0.15684002709459616,
+  "all six files | zero pairs | unread minus both read, equal length": 0.12080971335768445,
+  "all six files | matched none | unread minus both read, equal length": 0.04286693829506148
+ },
+ "shapes": {
+  "NONE | 3 lines": {
+   "n": 200,
+   "last line reads only results of at most 2 lines (or inputs)": 1.0,
+   "by sizes of the computed arguments of the last line": {
+    "[2]": 155,
+    "[1, 1]": 24,
+    "[2, 1]": 19,
+    "[2, 2]": 2
+   },
+   "matched pairs right, that shape": 0.7516666666666666,
+   "matched pairs right, other shapes": NaN,
+   "matched none right, that shape": 0.4066666666666666,
+   "matched none right, other shapes": NaN
+  },
+  "NONE | 4 lines": {
+   "n": 200,
+   "last line reads only results of at most 2 lines (or inputs)": 0.21,
+   "by sizes of the computed arguments of the last line": {
+    "[3]": 111,
+    "[3, 1]": 30,
+    "[2, 1]": 29,
+    "[3, 2]": 16,
+    "[2, 2]": 13,
+    "[3, 3]": 1
+   },
+   "matched pairs right, that shape": 0.5079365079365079,
+   "matched pairs right, other shapes": 0.4620253164556962,
+   "matched none right, that shape": 0.0,
+   "matched none right, other shapes": 0.0
+  },
+  "NONE | 5 lines": {
+   "n": 200,
+   "last line reads only results of at most 2 lines (or inputs)": 0.06,
+   "by sizes of the computed arguments of the last line": {
+    "[4]": 76,
+    "[3, 1]": 27,
+    "[3, 2]": 24,
+    "[4, 1]": 24,
+    "[4, 2]": 13,
+    "[2, 2]": 12,
+    "[3, 3]": 10,
+    "[4, 3]": 9,
+    "[4, 4]": 5
+   },
+   "matched pairs right, that shape": 0.08333333333333333,
+   "matched pairs right, other shapes": 0.09751773049645389,
+   "matched none right, that shape": 0.0,
+   "matched none right, other shapes": 0.0
+  },
+  "LENGTH_GENERALIZATION | 5 lines": {
+   "n": 1000,
+   "last line reads only results of at most 2 lines (or inputs)": 0.082,
+   "by sizes of the computed arguments of the last line": {
+    "[4]": 357,
+    "[3, 2]": 151,
+    "[3, 1]": 142,
+    "[4, 1]": 103,
+    "[2, 2]": 82,
+    "[4, 2]": 70,
+    "[3, 3]": 44,
+    "[4, 3]": 41,
+    "[4, 4]": 10
+   },
+   "matched pairs right, that shape": 0.1056910569105691,
+   "matched pairs right, other shapes": 0.10021786492374728,
+   "matched none right, that shape": 0.0,
+   "matched none right, other shapes": 0.0
+  },
+  "all six files | 3 lines": {
+   "n": 1402,
+   "last line reads only results of at most 2 lines (or inputs)": 1.0,
+   "by sizes of the computed arguments of the last line": {
+    "[2]": 994,
+    "[1, 1]": 202,
+    "[2, 1]": 184,
+    "[2, 2]": 22
+   },
+   "matched pairs right, that shape": 0.7855444602948171,
+   "matched pairs right, other shapes": NaN,
+   "matched none right, that shape": 0.424869234427009,
+   "matched none right, other shapes": NaN
+  },
+  "all six files | 4 lines": {
+   "n": 1704,
+   "last line reads only results of at most 2 lines (or inputs)": 0.3163145539906103,
+   "by sizes of the computed arguments of the last line": {
+    "[3]": 847,
+    "[2, 1]": 384,
+    "[3, 1]": 173,
+    "[2, 2]": 155,
+    "[3, 2]": 111,
+    "[3, 3]": 34
+   },
+   "matched pairs right, that shape": 0.45454545454545453,
+   "matched pairs right, other shapes": 0.45264663805436334,
+   "matched none right, that shape": 0.00927643784786642,
+   "matched none right, other shapes": 0.009728183118741058
+  },
+  "all six files | 5 lines": {
+   "n": 1200,
+   "last line reads only results of at most 2 lines (or inputs)": 0.07833333333333334,
+   "by sizes of the computed arguments of the last line": {
+    "[4]": 433,
+    "[3, 2]": 175,
+    "[3, 1]": 169,
+    "[4, 1]": 127,
+    "[2, 2]": 94,
+    "[4, 2]": 83,
+    "[3, 3]": 54,
+    "[4, 3]": 50,
+    "[4, 4]": 15
+   },
+   "matched pairs right, that shape": 0.10283687943262408,
+   "matched pairs right, other shapes": 0.0997588908981314,
+   "matched none right, that shape": 0.0,
+   "matched none right, other shapes": 0.0
+  }
+ },
+ "output_equal_to_input": {
+  "share_of_tasks": {
+   "NONE": 0.334,
+   "LENGTH_GENERALIZATION": 0.316,
+   "COMPOSE_DIFFERENT_CONCEPTS": 0.308,
+   "SWITCH_CONCEPT_ORDER": 0.32,
+   "COMPOSE_NEW_OP": 0.406,
+   "ADD_OP_FUNCTIONALITY": 0.411,
+   "OWN": 0.0
+  },
+  "all six files | matched pairs | with minus without, equal length": -0.04939078888308898,
+  "all six files | zero pairs | with minus without, equal length": -0.05696754142930347,
+  "all six files | matched none | with minus without, equal length": -0.02735884400802922
+ },
+ "fits_reading_the_unread_input": {
+  "matched pairs": {
+   "right fits, reads it: False": 4169,
+   "right fits, reads it: True": 0,
+   "wrong fits, reads it: False": 965,
+   "wrong fits, reads it: True": 26
+  },
+  "zero pairs": {
+   "right fits, reads it: False": 3856,
+   "right fits, reads it: True": 0,
+   "wrong fits, reads it: False": 790,
+   "wrong fits, reads it: True": 39
+  }
+ }
+}

@@ -255,21 +255,32 @@ it:
 1. **Tasks that need five lines.** On the benchmark of study 24: 91% right at 2 lines, 79% at 3, 45%
    at 4, 10% at 5, and for a 5-line task only 23.5% get any program that fits within 10,000
    candidates. Studies 20 to 23 did not measure this: three quarters of their solved "5-line tasks"
-   were solved by shorter programs. What to try: a larger budget at equal accounting (how does the
-   share grow from 10,000 to 100,000 candidates?); training tasks whose reference program is a
-   shortest one, so that the guide and the state model learn what a 5-line search looks like; a
-   second round of traces collected with the state model on.
+   were solved by shorter programs. Tried on development tasks (30 November, `explore25.py`): a
+   second round of traces collected with the state model on adds 4.3 points on tasks that need five
+   lines (11.3 → 15.7%), of which 2.2 also come from simply collecting more traces with the guide
+   alone; at equal CPU time every variant gets 1-4% ([review check](review_check.md)). Not tried: a
+   plain bottom-up enumerator at equal CPU time (the comparison this project has never made; also
+   the tool for an exact "needs five lines" filter); a larger budget at equal accounting; training
+   tasks whose reference program is a shortest one.
 1a. **Choosing among programs that fit.** The system returns the first program that fits. With 3
    short examples 16 to 23% of those are wrong on fresh inputs on five of the benchmark's files and
-   57% on its 5-line tasks; programs longer than the reference are right 30% of the time. What to
-   try: keep searching for a shorter program after the first fit; prefer programs of the lowest
-   cost under the guide; ask for agreement on inputs the search makes up itself.
+   57% on its 5-line tasks; programs longer than the reference are right 30% of the time. On the
+   benchmark's 5-line tasks every fit already has five lines, so a rule for shorter programs cannot
+   help there. Agreement among up to five fits on 20 made-up inputs was tried on development tasks
+   and changed nothing (+0.4 points): the wrong fits agree among themselves. One of the five fits is
+   right on 19% of the tasks that need five lines, against 12% for the first fit, so a better rule
+   has room. Not tried: made-up inputs chosen to split the fits (the inputs on which they disagree
+   most), and counting how often three examples leave several different shortest programs.
 1b. **Another vocabulary.** The benchmark has this language's 38 functions. A language on which the
    hand-written relations no longer fit is still the test of whether the generated ones are enough.
 1c. **This project's generator against the benchmark's.** A third of the benchmark's tasks have an
    input the program never uses, and nearly all return a list; the retrained condition of study 24
-   matched only the format. Training on tasks that share these habits, and on shortest programs,
-   was not tried, and would have used more of the benchmark than its format.
+   matched only the format. The stored results show that unread inputs do not hurt (two-input tasks
+   with one input unread are solved more often than those that read both, at equal length), while
+   outputs equal to an input cost about 5 points. Training on shortest programs was not tried.
+1d. **Why generated relations stay 3 points behind (studies 21-24: −3.2, −3.0, −3.2, −3.0).** The
+   generated pool lacks some kinds the hand-written relations have (contiguous slice, element-wise
+   shift and ratio, coverage) and reduces an empty list to 0. Adding those kinds is a cheap test.
 2. **What is left of the two-variable weak spot.** Tasks that end in ZIPWITH with +, - or * are at
    66% against 77.5% for the rest. Untested: a partner look-up that also finds a longer list starting
    with the partner (the exact look-up of study 23 cost more than it found); pair relations on

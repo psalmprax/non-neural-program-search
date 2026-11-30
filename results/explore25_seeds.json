@@ -1,0 +1,94 @@
+{
+ "tasks": 253,
+ "per model family (3 tree seeds each)": {
+  "r1 right": 11.3,
+  "r1 fits": 32.3,
+  "r1 right_cpu": 2.0,
+  "r2 right": 15.7,
+  "r2 fits": 40.1,
+  "r2 right_cpu": 4.0,
+  "r12 right": 12.9,
+  "r12 fits": 35.4,
+  "r12 right_cpu": 2.9,
+  "r1x2 right": 13.6,
+  "r1x2 fits": 37.9,
+  "r1x2 right_cpu": 0.9
+ },
+ "differences (mean, 95% interval)": {
+  "r2 - r1 right": [
+   4.3,
+   0.7,
+   8.0
+  ],
+  "r2 - r1 fits": [
+   7.8,
+   3.3,
+   12.4
+  ],
+  "r2 - r1 right_cpu": [
+   2.0,
+   0.1,
+   4.0
+  ],
+  "r1x2 - r1 right": [
+   2.2,
+   -0.1,
+   4.9
+  ],
+  "r1x2 - r1 fits": [
+   5.7,
+   2.8,
+   8.8
+  ],
+  "r1x2 - r1 right_cpu": [
+   -1.1,
+   -2.6,
+   0.4
+  ],
+  "r2 - r1x2 right": [
+   2.1,
+   -1.4,
+   5.8
+  ],
+  "r2 - r1x2 fits": [
+   2.1,
+   -2.8,
+   7.2
+  ],
+  "r2 - r1x2 right_cpu": [
+   3.0,
+   0.9,
+   5.3
+  ],
+  "r12 - r1 right": [
+   1.6,
+   -0.7,
+   4.0
+  ],
+  "r12 - r1 fits": [
+   3.2,
+   0.3,
+   6.1
+  ],
+  "r12 - r1 right_cpu": [
+   0.9,
+   -0.7,
+   2.6
+  ],
+  "r2 - r12 right": [
+   2.8,
+   -0.4,
+   6.1
+  ],
+  "r2 - r12 fits": [
+   4.6,
+   0.8,
+   8.6
+  ],
+  "r2 - r12 right_cpu": [
+   1.1,
+   -0.5,
+   2.8
+  ]
+ }
+}

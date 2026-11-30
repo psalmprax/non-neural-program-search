@@ -2,6 +2,8 @@
 1. With the options off it executes the same candidates as distsearch.search(dedup="set", last_type=True).
 2. With them on, every returned program solves its task and has no dead line beyond those of a direct hit.
 3. On small budgets where the plain engine exhausts the space, the pruned engine solves the same tasks.
+4. With `fits` (keep searching after the first fit) the first program and its count are unchanged and every
+   kept program fits.
 """
 import numpy as np
 import deepcoder as DC, distsearch as DS, engine3 as E3
@@ -34,6 +36,21 @@ def test_solutions_hold_and_no_task_lost():
         gained += a["prog"] is None and b["prog"] is not None
     print(f"   60 tasks at 4,000 candidates: solved before and not with the options: {lost}; the other way round: {gained}")
     assert lost <= 2
+
+
+def test_more_fits_same_first():
+    rng = np.random.default_rng(2)
+    tasks = DC.make_dataset(40, 803, (2, 3, 4))
+    kept = 0
+    for t, pl in zip(tasks, _guides(tasks, rng)):
+        a = E3.search(t, pl, 3000)
+        fits = []
+        b = E3.search(t, pl, 3000, fits=fits, k=4, extra=2000)
+        assert a["prog"] == b["prog"] and a["cands"] == b["cands"]
+        assert len(fits) <= 4 and all(DC.check(t, list(p)) for p, _, _ in fits)
+        assert (a["prog"] is None) == (not fits)
+        kept += len(fits)
+    print(f"   40 tasks: {kept} fitting programs kept")
 
 
 if __name__ == "__main__":

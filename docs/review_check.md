@@ -187,6 +187,96 @@ and equal to the reference program on 20 fresh inputs.
 approval has to come from the owner's own words. The owner gave it on 29 November; only the six
 DeepCoder test files were fetched, into a folder outside this repository.
 
+## Three reviews of study 24 and of the proposed study 25 (30 November)
+
+Three outside reviews came in together: a review of study 24 with four changes to the first plan
+for study 25, a long proposal for a new design ("Track A" and "Track B"), and a review of the second
+plan (several rounds of search and retraining) that advised against registering it. All three ask
+for the same first step: look at the stored results and run cheap development checks before
+anything is registered. That was done; no study 25 is registered. Scripts:
+`src/explore25_stored.py` (stored results of study 24 only; no search) and `src/explore25.py`
+(development seed 100 only; no task of the benchmark). Results: `results/explore25_stored.json`,
+`results/explore25_summary.json`, `results/explore25_seeds.json`.
+
+**Claims checked**
+
+| Claim | Verdict |
+|---|---|
+| The numbers quoted from study 24 (+12.0, +13.8, +6.9, 1% → 45% at 4 lines, 57% of 5-line fits wrong) | **Confirmed** |
+| "Searching on for a shorter program" cannot help on the benchmark's 5-line tasks | **Confirmed.** All 846 fits there (three seeds, matched condition, pair relations) have five lines |
+| The state model's training traces are collected with the guide alone, so they hold few deep wrong states | **Confirmed.** Round one has 1,119 wrong states with four lines among 178,658 wrong states |
+| The generator never leaves an input unread; the search does not force every input to be read | **Confirmed** (`deepcoder.make_task`; `engine3` starts with no unread variables) |
+| Unread inputs hurt the state model ("pollute" its features) | **Not supported.** Among two-input tasks, those with one input unread are solved right *more* often than those that read both, at equal length: +15.7 points (matched), +12.1 (zero-shot) |
+| Wrong 5-line programs "often" read the input the reference leaves alone | **Not supported.** 26 of 991 wrong fits on such tasks do; no right fit does |
+| Study 24 searched 2,000 of the 6,000 tasks, so 4,000 are untouched for study 25 | **Wrong.** Study 24 searched all 6,000 (the registered tests used 2,000; all six files are reported). No untouched benchmark task remains. A fresh test set has to come from a generator; the benchmark can still serve as a yardstick that nothing is tuned on, if that is said |
+| Code facts of the design proposal: a function's probability is split evenly over its argument choices; the guide's features have two zero-padded input slots and use the line number; exact differences are clipped to ±20; empty lists reduce to 0 in `relkern.c`; the generated pool lacks the contiguous-slice, element-wise and coverage kinds of the hand-written relations | **Confirmed** in the code |
+| That missing kinds are *the* reason generated relations trail by 3 points | **Untested.** A plausible explanation, cheap to test |
+| A complete table of 2-line values plus inverse steps "solves 100%" of 1-3-line tasks and of 5-line programs built as two 2-line halves, in under 0.5 ms | **A forecast; nothing measured.** That shape is rare: only 7.8% of the benchmark's 5-line programs end in a line whose computed arguments need at most two lines each; 36% end in a one-argument line on a 4-line result; 57% reuse an intermediate result, so counting lines by expression size overcounts them (the proposal's own point about ancestor sets) |
+| Two sound pruning rules: with a number as output, more unread lists than lines left is a dead end; no list function of this language lengthens a list | **Correct as far as reasoning shows** (no function that returns a number reads two lists). Neither measured |
+| Labels come from the reference program (`distsearch.collect`), so a loop either "cheats" or trains on the 57% wrong fits | **Half right.** The labels do come from the reference program, but only on tasks the system generates itself, whose program is free; no proposal trains on the benchmark's tasks, so the 57% would not enter |
+| Study 20's development already tried a second round (4-5-line tasks: 62.7, 62.7, 60.3% against 63.3 and 65.0% for one round) | **Confirmed** (`results/dev20_summary.json`) |
+| The loop on the `chain` language went from 674 to 961.8 (studies 12-13); 572 of 9,445 positives at depth 4 in study 20 | **Confirmed** (the README line number given points at another table) |
+
+**What the stored results of study 24 say** (`explore25_stored.py`)
+
+- On 4-line tasks a fit longer than the reference is wrong 70% of the time (456 of 648), one of the
+  reference's length 28% (818 of 2,910). On 5-line tasks every fit has five lines.
+- Tasks with an output equal to one of the inputs (this generator makes none) are solved right
+  less often, at equal length: −4.9 points (matched), −5.7 (zero-shot).
+
+**Development check 1: a second round of traces** (`explore25.py`)
+
+Development tasks that need five lines ("gen5"): 1,500 5-line tasks in the benchmark's format from
+this project's generator; the 253 for which two searches of 100,000 candidates each (guide alone,
+and with the round-one state model), allowed at most four lines, found no program that fits. As a
+yardstick they behave like the benchmark's 5-line file: round one gets 12.3% right on them, against
+10.1% on `LENGTH_GENERALIZATION` in study 24. Four trainings of the state model, each fitted with
+three seeds of the boosted trees (rows of 3,000 trace tasks each):
+
+| training | right | fits | right at equal CPU time |
+|---|---|---|---|
+| r1: study 24's matched rows (guide alone) | 11.3 | 32.3 | 2.0 |
+| r2: new tasks, traces with r1 switched on | 15.7 | 40.1 | 4.0 |
+| r12: rows of r1 and r2 | 12.9 | 35.4 | 2.9 |
+| r1x2: rows of r1 and of 3,000 more tasks under the guide alone (same number of trace tasks as r12) | 13.6 | 37.9 | 0.9 |
+
+r2 − r1: +4.3 points right (+0.7 to +8.0); r1x2 − r1: +2.2 (−0.1 to +4.9); r2 − r1x2: +2.1 (−1.4 to
++5.8). Three fits of the same rows differ by up to 2.3 points. On the 400 own tasks of 4-5 lines
+(most of which have shorter solutions; one fit each) nothing changes (32.8 to 33.8%). The traces with the state
+model on do hold the deep wrong states that round one lacks (10,807 with four lines, against
+1,119). So a second round adds a few points on tasks that need five lines, and at most half of that
+is due to the traces being collected with the state model on rather than to there being more of
+them. At equal CPU time every variant gets 1-4% of these tasks.
+
+**Development check 2: choosing among programs that fit**
+
+The search goes on after the first fit (up to 5 fits, at most 10,000 more candidates; round-one
+model), the fits are run on 20 made-up inputs of the task's format (made without the reference
+program), and the largest group of fits that agree is chosen.
+
+| tasks | with a fit | first fit | shortest | largest agreeing group | any of the fits right |
+|---|---|---|---|---|---|
+| gen5 (253) | 83 | 12.3 | 12.3 | 12.6 | 19.0 |
+| own, 4-5 lines (400) | 346 | 32.8 | 34.2 | 33.2 | 42.2 |
+
+Agreement − first fit: +0.4 (−0.8 to +1.6) on gen5. The made-up inputs separate right from wrong
+programs well (right fits fall into more than one group on 1 of 83 and 13 of 346 tasks), but the
+wrong fits agree among themselves just as often: on 110 of the 346 own tasks all five fits agree on
+all 20 inputs. Choosing has head-room (12 → 19% on gen5) that agreement does not reach.
+
+**What this changes**
+
+- Study 25 as last proposed (rounds of retraining on 5-line tasks) would measure a gain of a few
+  points that is mostly "more traces". Not registered.
+- Neither a length rule nor agreement on made-up inputs is worth a registered test as it stands.
+- The generator's habits are not the cause of the 5-line wall: unread inputs do not hurt, outputs
+  equal to an input cost about 5 points.
+- What the project has never measured is a plain bottom-up enumerator (values that agree on the
+  examples kept once, exact line counts with shared results) at equal CPU time. It is also the tool
+  for an exact "needs five lines" filter (gen5 relies on two searches) and for counting how often
+  three examples leave several different shortest programs. Its parts are published
+  ([prior work](prior_work.md): BUSTLE and CrossBeam search bottom-up); the comparison here is not.
+
 ## Claims about the code as software
 
 Spot checks confirm the list. None of it was changed in this session.

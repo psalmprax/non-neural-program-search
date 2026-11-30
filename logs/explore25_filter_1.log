@@ -1,0 +1,8 @@
+[05:21:09] filter 1/2: 100 tasks, 19 need five lines, 70s CPU
+[05:22:26] filter 1/2: 200 tasks, 37 need five lines, 147s CPU
+[05:23:57] filter 1/2: 300 tasks, 59 need five lines, 237s CPU
+[05:25:01] filter 1/2: 400 tasks, 72 need five lines, 300s CPU
+[05:25:57] filter 1/2: 500 tasks, 84 need five lines, 356s CPU
+[05:26:59] filter 1/2: 600 tasks, 99 need five lines, 418s CPU
+[05:28:21] filter 1/2: 700 tasks, 119 need five lines, 499s CPU
+[05:28:48] filter 1/2 done: 750 tasks, 125 need five lines
