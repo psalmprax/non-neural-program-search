@@ -209,13 +209,25 @@ anything is registered. That was done; no study 25 is registered. Scripts:
 | Unread inputs hurt the state model ("pollute" its features) | **Not supported.** Among two-input tasks, those with one input unread are solved right *more* often than those that read both, at equal length: +15.7 points (matched), +12.1 (zero-shot) |
 | Wrong 5-line programs "often" read the input the reference leaves alone | **Not supported.** 26 of 991 wrong fits on such tasks do; no right fit does |
 | Study 24 searched 2,000 of the 6,000 tasks, so 4,000 are untouched for study 25 | **Wrong.** Study 24 searched all 6,000 (the registered tests used 2,000; all six files are reported). No untouched benchmark task remains. A fresh test set has to come from a generator; the benchmark can still serve as a yardstick that nothing is tuned on, if that is said |
-| Code facts of the design proposal: a function's probability is split evenly over its argument choices; the guide's features have two zero-padded input slots and use the line number; exact differences are clipped to ±20; empty lists reduce to 0 in `relkern.c`; the generated pool lacks the contiguous-slice, element-wise and coverage kinds of the hand-written relations | **Confirmed** in the code |
+| Code facts of the design proposal: a function's probability is split evenly over its argument choices; the guide's features have two zero-padded input slots and use the line number; exact differences are clipped to ±20; empty lists reduce to 0 in `relkern.c`; the generated pool has no contiguous-slice or element-wise kinds, which the hand-written relations have | **Confirmed** in the code. Coverage kinds (share of elements found) are not missing: they are in `genrel.py` and were dropped in study 21's development because they did not help ([prereg_study21.md](prereg_study21.md), note 2) |
 | That missing kinds are *the* reason generated relations trail by 3 points | **Untested.** A plausible explanation, cheap to test |
 | A complete table of 2-line values plus inverse steps "solves 100%" of 1-3-line tasks and of 5-line programs built as two 2-line halves, in under 0.5 ms | **A forecast; nothing measured.** That shape is rare: only 7.8% of the benchmark's 5-line programs end in a line whose computed arguments need at most two lines each; 36% end in a one-argument line on a 4-line result; 57% reuse an intermediate result, so counting lines by expression size overcounts them (the proposal's own point about ancestor sets) |
-| Two sound pruning rules: with a number as output, more unread lists than lines left is a dead end; no list function of this language lengthens a list | **Correct as far as reasoning shows** (no function that returns a number reads two lists). Neither measured |
+| Two sound pruning rules: with a number as output, more unread lists than lines left is a dead end; no list function of this language lengthens a list | **Correct as far as reasoning shows** (no function that returns a number reads two lists). The second is a rule for the last line only: a short list in the middle can still feed SUM or HEAD. Neither measured |
 | Labels come from the reference program (`distsearch.collect`), so a loop either "cheats" or trains on the 57% wrong fits | **Half right.** The labels do come from the reference program, but only on tasks the system generates itself, whose program is free; no proposal trains on the benchmark's tasks, so the 57% would not enter |
 | Study 20's development already tried a second round (4-5-line tasks: 62.7, 62.7, 60.3% against 63.3 and 65.0% for one round) | **Confirmed** (`results/dev20_summary.json`) |
 | The loop on the `chain` language went from 674 to 961.8 (studies 12-13); 572 of 9,445 positives at depth 4 in study 20 | **Confirmed** (the README line number given points at another table) |
+
+A fourth document, a status comparison written against `fff37f4` (before these checks), adds four
+points. All four hold: coverage kinds were tried and dropped in study 21 (corrected in the table);
+the length rule holds on the last line only (corrected); the unread-input numbers in
+`analysis_study24_output.txt` pool lengths (27.2% against 20.5% for the guide alone, mostly because
+unread inputs are common among short programs), which the within-length comparison below replaces;
+and the loop that worked on the `chain` language (studies 12-13) trained on the programs the system
+had found itself (`nnps/chain.py`), while the DeepCoder state model learns from the generator's own
+programs plus the traces of its search. A second round here is therefore closer to DAgger with free
+labels than to the `chain` loop's self-training. Its request for a 5-example yardstick was not
+followed: gen5 keeps the benchmark's 3 examples and counts a program right only on 20 fresh inputs,
+which keeps search reach (fits) apart from ambiguity (fits that are wrong).
 
 **What the stored results of study 24 say** (`explore25_stored.py`)
 

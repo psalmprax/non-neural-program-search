@@ -280,7 +280,8 @@ it:
    outputs equal to an input cost about 5 points. Training on shortest programs was not tried.
 1d. **Why generated relations stay 3 points behind (studies 21-24: −3.2, −3.0, −3.2, −3.0).** The
    generated pool lacks some kinds the hand-written relations have (contiguous slice, element-wise
-   shift and ratio, coverage) and reduces an empty list to 0. Adding those kinds is a cheap test.
+   shift and ratio) and reduces an empty list to 0; coverage kinds were tried in study 21's
+   development and dropped. Adding the missing kinds is a cheap test.
 2. **What is left of the two-variable weak spot.** Tasks that end in ZIPWITH with +, - or * are at
    66% against 77.5% for the rest. Untested: a partner look-up that also finds a longer list starting
    with the partner (the exact look-up of study 23 cost more than it found); pair relations on
