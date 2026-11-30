@@ -231,7 +231,7 @@ was re-executed.
   from 34-38% to 65-69% and pays for its time. With relations between two variables as well, and a
   bundle of small fixes, it reaches 75% (study 23). With relations the system generates and selects
   itself it reaches 61-65% (studies 21 and 22) and 70% with pair relations (study 23); since study 22
-  they cost no more time than hand-written ones.
+  they cost no more time than the hand-written ones, which run in Python (study 22 also reports the comparison without their time).
 - **Supported in one language (study 26):** inside the same fast bottom-up search, a small learned
   value scorer makes it better per CPU second on tasks it has not finished: +13.8 points on 6-line
   tasks within one second, trained only on programs of at most five lines.

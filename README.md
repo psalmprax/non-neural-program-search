@@ -1464,7 +1464,7 @@ customer's history):
 
 **Part C, hybrids.** The pre-registered rule picked the sequence score with the best validation AP,
 the unigram: as a rule condition it changed nothing (H-a inconclusive, +0.000) and as a feature it
-did not help boosted trees (H-b failed, -0.006 F1). Exploratory, with the purified-state score
+did not help boosted trees (H-b failed, -0.006 F1, under the study's rule "fail if behind on average"; its interval, -0.014 to +0.001, crosses zero, so under the rule of later studies it is inconclusive). Exploratory, with the purified-state score
 instead: boosted trees reach F1 0.907 against 0.891 (+0.016, +0.007 to +0.025) and AP 0.966 against
 0.956. The context-aware score adds information the trees lack, but standalone AP was the wrong way
 to pick it; this needs confirming on fresh data before it counts.

@@ -307,6 +307,33 @@ followed is in [prereg_study26.md](prereg_study26.md). Its predictions against w
 | Five examples lift the share of fits that are right to 75-85% | 57.8% for the plain search, 53-54% for the learned arms |
 | A compact scorer in C cuts the learned search's cost from 700 times to 2-6 times | 12% slower per executed line |
 
+## An outside rating of `fff37f4` (30 November): 6.5 of 10
+
+A rating of the code, logs and results as of study 24 (8.0 as a research code base, 4.5 as integrated
+software), with a list of defects. Checked against the code and data of `a46f81d`:
+
+| Claim | Verdict |
+|---|---|
+| A fit counts as right if no valid fresh input was found (`run20.generalizes`, `run24.right_on`) | **True of the code, never happened.** Every test task of studies 24 (7,000), 25 (800) and 26 (450) has 20 fresh inputs, and so do the 5,400 evaluation tasks of seeds 6-17. Not changed: the study scripts are the record |
+| The intervals resample tasks only and ignore the spread between training seeds | **True of the method.** Every registered test of studies 24, 25 and 26 points the same way for each seed or run on its own (`src/seeds_check.py`, `results/seeds_check.json`; study 24 recomputed the same way). The one soft spot is G9, whose third run touches zero (−6.0, −12.0 to +0.0) |
+| `analyze_study24.py` reads `NNPS_CACHE`, not `NNPS_CACHE20`, and skips the breakdown by kind | **True of the code, harmless here:** both default to the same folder, and the breakdown is in the output |
+| Studies 17 and 18 call a test failed when it is behind on average, even if the interval crosses zero | **True.** It was study 18's registered rule, and its three failures all have intervals below zero. Study 17's H-b (−0.006, −0.014 to +0.001) crosses zero: the README now says so |
+| Study 22 compares generated relations in C with hand-written ones in Python | **True, and handled there:** study 22 also reports the comparison without the hand-written relations' time (−6.4), and the generated ones stay behind |
+| Non-minimal tasks inflated the levels of studies 11-23; held-out AUC chose pair relations that lost in the search | **True**, reported since studies 24 and 23 |
+| A use-after-free in `ctxmix.py` (`np.ascontiguousarray(...).ctypes.data_as`) | **Wrong:** NumPy's `data_as` keeps a reference to the array for as long as the pointer lives |
+| A fixed output buffer in `ctxmix.py` | **Guarded:** the coder stops writing at the buffer's end and `compress` asserts on it |
+| Side contexts hash categories with a count `K` computed again on each stream (`tokctx.side_contexts`) | **True:** a test stream whose largest category differs from training would scramble the trained keys |
+| The planner of `src/nnps/` emits guides the domains reject (`trees&tt` on the DeepCoder-style language, the per-depth split with a neural net on the chain language), its explanation can contradict the plan, and `seq_lambda` is never read | **True** |
+| `src/nnps/` stops at study 18 | **True**; studies 19-26 are not in the package |
+| Unchecked allocations in `ctxmix.c`; an unchecked `o[4096]` in `tsetlin.c` | **True** (no failure seen in the runs) |
+| Old test files run their work on import; `test_codec.py` asserts nothing | **True:** they are scripts |
+| `requirements.txt` calls JAX "study 3 only" | **True:** the tensor-train guide of many operations uses it too. Corrected; matplotlib added for the charts |
+| `memory_mb()` under-reports the compressor's memory | **True of the function** (it counts the hash tables only); the 4.4 GB in the README is measured |
+
+The rating's points on capability are older than studies 25 and 26: a plain enumerator in C gets
+45% of the benchmark's 5-line file right in one second, and a learned scorer inside it adds 13.8 points
+on 6-line tasks.
+
 ## Claims about the code as software
 
 Spot checks confirm the list. None of it was changed in this session.

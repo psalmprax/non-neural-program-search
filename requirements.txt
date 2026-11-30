@@ -3,7 +3,9 @@ numpy==2.5.3
 scipy==1.18.1
 scikit-learn==1.9.1
 lightgbm==4.7.0
-# study 3 only
+# study 3, and the tensor-train guide of many operations (manylearn.py, also with neural_allowed=False)
 jax==0.12.1
 jaxlib==0.12.1
 z3-solver==5.4.1.0
+# charts of studies 25 and 26
+matplotlib==3.11.2
