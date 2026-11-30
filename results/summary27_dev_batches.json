@@ -1,0 +1,442 @@
+{
+ "b1_s26_1 | plain": {
+  "bench 5": {
+   "right 1": 75.0,
+   "fits 1": 97.5,
+   "right 3": 75.0,
+   "fits 3": 97.5
+  },
+  "bench 6": {
+   "right 1": 0.0,
+   "fits 1": 5.0,
+   "right 3": 12.5,
+   "fits 3": 30.0
+  },
+  "habits 6": {
+   "right 1": 0.0,
+   "fits 1": 0.0,
+   "right 3": 2.5,
+   "fits 3": 22.5
+  }
+ },
+ "b1_s26_1 | val_hand": {
+  "bench 5": {
+   "right 1": 65.0,
+   "fits 1": 90.0,
+   "right 3": 67.5,
+   "fits 3": 92.5
+  },
+  "bench 6": {
+   "right 1": 17.5,
+   "fits 1": 47.5,
+   "right 3": 20.0,
+   "fits 3": 60.0
+  },
+  "habits 6": {
+   "right 1": 15.0,
+   "fits 1": 37.5,
+   "right 3": 30.0,
+   "fits 3": 60.0
+  }
+ },
+ "b1_s26_1 | val_gen": {
+  "bench 5": {
+   "right 1": 57.5,
+   "fits 1": 87.5,
+   "right 3": 60.0,
+   "fits 3": 90.0
+  },
+  "bench 6": {
+   "right 1": 15.0,
+   "fits 1": 40.0,
+   "right 3": 20.0,
+   "fits 3": 55.0
+  },
+  "habits 6": {
+   "right 1": 10.0,
+   "fits 1": 25.0,
+   "right 3": 30.0,
+   "fits 3": 55.0
+  }
+ },
+ "b1_s26_1 | val_genx": {
+  "bench 5": {
+   "right 1": 62.5,
+   "fits 1": 90.0,
+   "right 3": 65.0,
+   "fits 3": 92.5
+  },
+  "bench 6": {
+   "right 1": 7.5,
+   "fits 1": 12.5,
+   "right 3": 22.5,
+   "fits 3": 37.5
+  },
+  "habits 6": {
+   "right 1": 5.0,
+   "fits 1": 15.0,
+   "right 3": 10.0,
+   "fits 3": 35.0
+  }
+ },
+ "b1_s26_1 | guide+val_hand": {
+  "bench 5": {
+   "right 1": 62.5,
+   "fits 1": 92.5,
+   "right 3": 65.0,
+   "fits 3": 95.0
+  },
+  "bench 6": {
+   "right 1": 15.0,
+   "fits 1": 42.5,
+   "right 3": 20.0,
+   "fits 3": 57.5
+  },
+  "habits 6": {
+   "right 1": 2.5,
+   "fits 1": 15.0,
+   "right 3": 27.5,
+   "fits 3": 50.0
+  }
+ },
+ "b1_s26_1 | guide+val_gen": {
+  "bench 5": {
+   "right 1": 55.0,
+   "fits 1": 90.0,
+   "right 3": 57.5,
+   "fits 3": 92.5
+  },
+  "bench 6": {
+   "right 1": 7.5,
+   "fits 1": 27.5,
+   "right 3": 15.0,
+   "fits 3": 52.5
+  },
+  "habits 6": {
+   "right 1": 2.5,
+   "fits 1": 7.5,
+   "right 3": 12.5,
+   "fits 3": 32.5
+  }
+ },
+ "b2_one_1 | plain": {
+  "bench 5": {
+   "right 1": 75.0,
+   "fits 1": 97.5,
+   "right 3": 75.0,
+   "fits 3": 97.5
+  },
+  "bench 6": {
+   "right 1": 0.0,
+   "fits 1": 5.0,
+   "right 3": 12.5,
+   "fits 3": 27.5
+  },
+  "habits 6": {
+   "right 1": 0.0,
+   "fits 1": 0.0,
+   "right 3": 2.5,
+   "fits 3": 22.5
+  }
+ },
+ "b2_one_1 | val_hand": {
+  "bench 5": {
+   "right 1": 67.5,
+   "fits 1": 92.5,
+   "right 3": 67.5,
+   "fits 3": 92.5
+  },
+  "bench 6": {
+   "right 1": 17.5,
+   "fits 1": 47.5,
+   "right 3": 20.0,
+   "fits 3": 60.0
+  },
+  "habits 6": {
+   "right 1": 15.0,
+   "fits 1": 37.5,
+   "right 3": 27.5,
+   "fits 3": 57.5
+  }
+ },
+ "b2_one_1 | guide+val_hand": {
+  "bench 5": {
+   "right 1": 62.5,
+   "fits 1": 92.5,
+   "right 3": 65.0,
+   "fits 3": 95.0
+  },
+  "bench 6": {
+   "right 1": 15.0,
+   "fits 1": 42.5,
+   "right 3": 20.0,
+   "fits 3": 57.5
+  },
+  "habits 6": {
+   "right 1": 5.0,
+   "fits 1": 17.5,
+   "right 3": 27.5,
+   "fits 3": 50.0
+  }
+ },
+ "b3_dag_1 | plain": {
+  "bench 5": {
+   "right 1": 75.0,
+   "fits 1": 97.5,
+   "right 3": 75.0,
+   "fits 3": 97.5
+  },
+  "bench 6": {
+   "right 1": 0.0,
+   "fits 1": 2.5,
+   "right 3": 12.5,
+   "fits 3": 27.5
+  },
+  "habits 6": {
+   "right 1": 0.0,
+   "fits 1": 0.0,
+   "right 3": 2.5,
+   "fits 3": 22.5
+  }
+ },
+ "b3_dag_1 | val_hand": {
+  "bench 5": {
+   "right 1": 67.5,
+   "fits 1": 92.5,
+   "right 3": 67.5,
+   "fits 3": 92.5
+  },
+  "bench 6": {
+   "right 1": 17.5,
+   "fits 1": 47.5,
+   "right 3": 20.0,
+   "fits 3": 57.5
+  },
+  "habits 6": {
+   "right 1": 15.0,
+   "fits 1": 37.5,
+   "right 3": 30.0,
+   "fits 3": 60.0
+  }
+ },
+ "b3_dag_1 | guide+val_hand": {
+  "bench 5": {
+   "right 1": 62.5,
+   "fits 1": 92.5,
+   "right 3": 65.0,
+   "fits 3": 95.0
+  },
+  "bench 6": {
+   "right 1": 15.0,
+   "fits 1": 42.5,
+   "right 3": 20.0,
+   "fits 3": 57.5
+  },
+  "habits 6": {
+   "right 1": 2.5,
+   "fits 1": 15.0,
+   "right 3": 27.5,
+   "fits 3": 50.0
+  }
+ },
+ "b4_one+dag_1 | plain": {
+  "bench 5": {
+   "right 1": 75.0,
+   "fits 1": 97.5,
+   "right 3": 75.0,
+   "fits 3": 97.5
+  },
+  "bench 6": {
+   "right 1": 0.0,
+   "fits 1": 5.0,
+   "right 3": 12.5,
+   "fits 3": 25.0
+  },
+  "habits 6": {
+   "right 1": 0.0,
+   "fits 1": 0.0,
+   "right 3": 7.5,
+   "fits 3": 27.5
+  }
+ },
+ "b4_one+dag_1 | val_hand": {
+  "bench 5": {
+   "right 1": 67.5,
+   "fits 1": 92.5,
+   "right 3": 67.5,
+   "fits 3": 92.5
+  },
+  "bench 6": {
+   "right 1": 17.5,
+   "fits 1": 47.5,
+   "right 3": 20.0,
+   "fits 3": 60.0
+  },
+  "habits 6": {
+   "right 1": 15.0,
+   "fits 1": 37.5,
+   "right 3": 30.0,
+   "fits 3": 62.5
+  }
+ },
+ "b4_one+dag_1 | guide+val_hand": {
+  "bench 5": {
+   "right 1": 62.5,
+   "fits 1": 92.5,
+   "right 3": 65.0,
+   "fits 3": 95.0
+  },
+  "bench 6": {
+   "right 1": 15.0,
+   "fits 1": 42.5,
+   "right 3": 20.0,
+   "fits 3": 57.5
+  },
+  "habits 6": {
+   "right 1": 5.0,
+   "fits 1": 17.5,
+   "right 3": 27.5,
+   "fits 3": 50.0
+  }
+ },
+ "b4_one+dag_1 | val_gen": {
+  "bench 5": {
+   "right 1": 57.5,
+   "fits 1": 87.5,
+   "right 3": 60.0,
+   "fits 3": 90.0
+  },
+  "bench 6": {
+   "right 1": 15.0,
+   "fits 1": 40.0,
+   "right 3": 20.0,
+   "fits 3": 52.5
+  },
+  "habits 6": {
+   "right 1": 10.0,
+   "fits 1": 25.0,
+   "right 3": 30.0,
+   "fits 3": 55.0
+  }
+ },
+ "b5_s26_1 | guide+val_hand@g05": {
+  "bench 5": {
+   "right 1": 65.0,
+   "fits 1": 95.0,
+   "right 3": 65.0,
+   "fits 3": 95.0
+  },
+  "bench 6": {
+   "right 1": 15.0,
+   "fits 1": 42.5,
+   "right 3": 27.5,
+   "fits 3": 62.5
+  },
+  "habits 6": {
+   "right 1": 15.0,
+   "fits 1": 32.5,
+   "right 3": 27.5,
+   "fits 3": 52.5
+  }
+ },
+ "b5_s26_1 | guide+val_hand@g025": {
+  "bench 5": {
+   "right 1": 65.0,
+   "fits 1": 90.0,
+   "right 3": 65.0,
+   "fits 3": 90.0
+  },
+  "bench 6": {
+   "right 1": 20.0,
+   "fits 1": 50.0,
+   "right 3": 25.0,
+   "fits 3": 60.0
+  },
+  "habits 6": {
+   "right 1": 15.0,
+   "fits 1": 35.0,
+   "right 3": 30.0,
+   "fits 3": 65.0
+  }
+ },
+ "b5_s26_1 | guide+val_hand@pres": {
+  "bench 5": {
+   "right 1": 52.5,
+   "fits 1": 87.5,
+   "right 3": 52.5,
+   "fits 3": 87.5
+  },
+  "bench 6": {
+   "right 1": 20.0,
+   "fits 1": 40.0,
+   "right 3": 27.5,
+   "fits 3": 57.5
+  },
+  "habits 6": {
+   "right 1": 5.0,
+   "fits 1": 25.0,
+   "right 3": 27.5,
+   "fits 3": 55.0
+  }
+ },
+ "b5_s26_1 | guide+val_hand@g05c2": {
+  "bench 5": {
+   "right 1": 65.0,
+   "fits 1": 95.0,
+   "right 3": 65.0,
+   "fits 3": 95.0
+  },
+  "bench 6": {
+   "right 1": 15.0,
+   "fits 1": 45.0,
+   "right 3": 27.5,
+   "fits 3": 65.0
+  },
+  "habits 6": {
+   "right 1": 15.0,
+   "fits 1": 32.5,
+   "right 3": 27.5,
+   "fits 3": 52.5
+  }
+ },
+ "speed_s26_1 | val_hand": {
+  "bench 5": {
+   "right 1": 57.1,
+   "fits 1": 100.0,
+   "right 3": 57.1,
+   "fits 3": 100.0
+  },
+  "bench 6": {
+   "right 1": 42.9,
+   "fits 1": 57.1,
+   "right 3": 42.9,
+   "fits 3": 71.4
+  },
+  "habits 6": {
+   "right 1": 16.7,
+   "fits 1": 16.7,
+   "right 3": 66.7,
+   "fits 3": 66.7
+  }
+ },
+ "speed_s26_1 | val_gen": {
+  "bench 5": {
+   "right 1": 42.9,
+   "fits 1": 100.0,
+   "right 3": 42.9,
+   "fits 3": 100.0
+  },
+  "bench 6": {
+   "right 1": 28.6,
+   "fits 1": 57.1,
+   "right 3": 28.6,
+   "fits 3": 71.4
+  },
+  "habits 6": {
+   "right 1": 16.7,
+   "fits 1": 16.7,
+   "right 3": 50.0,
+   "fits 3": 50.0
+  }
+ }
+}

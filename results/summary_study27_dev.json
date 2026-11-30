@@ -1,0 +1,400 @@
+{
+ "sets": {
+  "dev": 120,
+  "dev2": 240
+ },
+ "cells": {
+  "bench 6": {
+   "tasks": 120,
+   "plain": {
+    "tasks": 120,
+    "right 0.1 s": 0.0,
+    "right 0.31 s": 0.0,
+    "right 1 s": 0.0,
+    "right 3 s": 10.8,
+    "fits 1 s": 4.2
+   },
+   "val_hand": {
+    "tasks": 120,
+    "right 0.1 s": 0.8,
+    "right 0.31 s": 6.7,
+    "right 1 s": 13.3,
+    "right 3 s": 19.2,
+    "fits 1 s": 41.7
+   },
+   "val_gen": {
+    "tasks": 120,
+    "right 0.1 s": 2.5,
+    "right 0.31 s": 4.2,
+    "right 1 s": 13.3,
+    "right 3 s": 20.0,
+    "fits 1 s": 36.7
+   },
+   "val_genx": {
+    "tasks": 120,
+    "right 0.1 s": 1.7,
+    "right 0.31 s": 4.2,
+    "right 1 s": 6.7,
+    "right 3 s": 17.5,
+    "fits 1 s": 15.0
+   },
+   "guide+val_hand": {
+    "tasks": 120,
+    "right 0.1 s": 0.0,
+    "right 0.31 s": 1.7,
+    "right 1 s": 9.2,
+    "right 3 s": 23.3,
+    "fits 1 s": 35.8
+   },
+   "guide+val_hand@g05": {
+    "tasks": 120,
+    "right 0.1 s": 0.8,
+    "right 0.31 s": 5.0,
+    "right 1 s": 13.3,
+    "right 3 s": 26.7,
+    "fits 1 s": 41.7
+   },
+   "guide+val_hand@g025": {
+    "tasks": 120,
+    "right 0.1 s": 3.3,
+    "right 0.31 s": 6.7,
+    "right 1 s": 13.3,
+    "right 3 s": 25.8,
+    "fits 1 s": 44.2
+   },
+   "guide+val_hand@pres": {
+    "tasks": 40,
+    "right 0.1 s": 2.5,
+    "right 0.31 s": 2.5,
+    "right 1 s": 20.0,
+    "right 3 s": 27.5,
+    "fits 1 s": 40.0
+   },
+   "guide+val_hand@g05c2": {
+    "tasks": 40,
+    "right 0.1 s": 0.0,
+    "right 0.31 s": 10.0,
+    "right 1 s": 15.0,
+    "right 3 s": 27.5,
+    "fits 1 s": 45.0
+   },
+   "guide+val_gen": {
+    "tasks": 40,
+    "right 0.1 s": 0.0,
+    "right 0.31 s": 0.0,
+    "right 1 s": 7.5,
+    "right 3 s": 15.0,
+    "fits 1 s": 27.5
+   },
+   "guide+val_gen@g05": {
+    "tasks": 80,
+    "right 0.1 s": 1.2,
+    "right 0.31 s": 2.5,
+    "right 1 s": 10.0,
+    "right 3 s": 20.0,
+    "fits 1 s": 30.0
+   }
+  },
+  "habits 6": {
+   "tasks": 120,
+   "plain": {
+    "tasks": 120,
+    "right 0.1 s": 0.0,
+    "right 0.31 s": 0.0,
+    "right 1 s": 0.8,
+    "right 3 s": 13.3,
+    "fits 1 s": 0.8
+   },
+   "val_hand": {
+    "tasks": 120,
+    "right 0.1 s": 0.8,
+    "right 0.31 s": 7.5,
+    "right 1 s": 12.5,
+    "right 3 s": 23.3,
+    "fits 1 s": 35.0
+   },
+   "val_gen": {
+    "tasks": 120,
+    "right 0.1 s": 0.8,
+    "right 0.31 s": 2.5,
+    "right 1 s": 6.7,
+    "right 3 s": 23.3,
+    "fits 1 s": 24.2
+   },
+   "val_genx": {
+    "tasks": 120,
+    "right 0.1 s": 0.8,
+    "right 0.31 s": 2.5,
+    "right 1 s": 4.2,
+    "right 3 s": 13.3,
+    "fits 1 s": 18.3
+   },
+   "guide+val_hand": {
+    "tasks": 120,
+    "right 0.1 s": 0.0,
+    "right 0.31 s": 2.5,
+    "right 1 s": 5.8,
+    "right 3 s": 23.3,
+    "fits 1 s": 24.2
+   },
+   "guide+val_hand@g05": {
+    "tasks": 120,
+    "right 0.1 s": 0.8,
+    "right 0.31 s": 1.7,
+    "right 1 s": 9.2,
+    "right 3 s": 24.2,
+    "fits 1 s": 32.5
+   },
+   "guide+val_hand@g025": {
+    "tasks": 120,
+    "right 0.1 s": 1.7,
+    "right 0.31 s": 5.0,
+    "right 1 s": 10.0,
+    "right 3 s": 23.3,
+    "fits 1 s": 34.2
+   },
+   "guide+val_hand@pres": {
+    "tasks": 40,
+    "right 0.1 s": 0.0,
+    "right 0.31 s": 2.5,
+    "right 1 s": 5.0,
+    "right 3 s": 27.5,
+    "fits 1 s": 25.0
+   },
+   "guide+val_hand@g05c2": {
+    "tasks": 40,
+    "right 0.1 s": 2.5,
+    "right 0.31 s": 7.5,
+    "right 1 s": 15.0,
+    "right 3 s": 27.5,
+    "fits 1 s": 32.5
+   },
+   "guide+val_gen": {
+    "tasks": 40,
+    "right 0.1 s": 0.0,
+    "right 0.31 s": 2.5,
+    "right 1 s": 2.5,
+    "right 3 s": 12.5,
+    "fits 1 s": 7.5
+   },
+   "guide+val_gen@g05": {
+    "tasks": 80,
+    "right 0.1 s": 0.0,
+    "right 0.31 s": 1.2,
+    "right 1 s": 6.2,
+    "right 3 s": 18.8,
+    "fits 1 s": 23.8
+   }
+  },
+  "bench 5": {
+   "tasks": 120,
+   "plain": {
+    "tasks": 120,
+    "right 0.1 s": 18.3,
+    "right 0.31 s": 55.8,
+    "right 1 s": 65.0,
+    "right 3 s": 65.8,
+    "fits 1 s": 96.7
+   },
+   "val_hand": {
+    "tasks": 120,
+    "right 0.1 s": 33.3,
+    "right 0.31 s": 50.8,
+    "right 1 s": 56.7,
+    "right 3 s": 58.3,
+    "fits 1 s": 91.7
+   },
+   "val_gen": {
+    "tasks": 120,
+    "right 0.1 s": 20.0,
+    "right 0.31 s": 44.2,
+    "right 1 s": 54.2,
+    "right 3 s": 55.8,
+    "fits 1 s": 90.0
+   },
+   "val_genx": {
+    "tasks": 120,
+    "right 0.1 s": 17.5,
+    "right 0.31 s": 42.5,
+    "right 1 s": 55.0,
+    "right 3 s": 56.7,
+    "fits 1 s": 90.0
+   },
+   "guide+val_hand": {
+    "tasks": 120,
+    "right 0.1 s": 31.7,
+    "right 0.31 s": 53.3,
+    "right 1 s": 55.8,
+    "right 3 s": 56.7,
+    "fits 1 s": 93.3
+   },
+   "guide+val_hand@g05": {
+    "tasks": 120,
+    "right 0.1 s": 35.8,
+    "right 0.31 s": 53.3,
+    "right 1 s": 55.8,
+    "right 3 s": 55.8,
+    "fits 1 s": 92.5
+   },
+   "guide+val_hand@g025": {
+    "tasks": 120,
+    "right 0.1 s": 35.8,
+    "right 0.31 s": 54.2,
+    "right 1 s": 57.5,
+    "right 3 s": 57.5,
+    "fits 1 s": 90.0
+   },
+   "guide+val_hand@pres": {
+    "tasks": 40,
+    "right 0.1 s": 32.5,
+    "right 0.31 s": 50.0,
+    "right 1 s": 52.5,
+    "right 3 s": 52.5,
+    "fits 1 s": 87.5
+   },
+   "guide+val_hand@g05c2": {
+    "tasks": 40,
+    "right 0.1 s": 35.0,
+    "right 0.31 s": 62.5,
+    "right 1 s": 65.0,
+    "right 3 s": 65.0,
+    "fits 1 s": 95.0
+   },
+   "guide+val_gen": {
+    "tasks": 40,
+    "right 0.1 s": 10.0,
+    "right 0.31 s": 47.5,
+    "right 1 s": 55.0,
+    "right 3 s": 57.5,
+    "fits 1 s": 90.0
+   },
+   "guide+val_gen@g05": {
+    "tasks": 80,
+    "right 0.1 s": 23.8,
+    "right 0.31 s": 48.8,
+    "right 1 s": 53.8,
+    "right 3 s": 53.8,
+    "fits 1 s": 91.2
+   }
+  }
+ },
+ "estimates": {
+  "H1": {
+   "what": "6-line tasks, 1 CPU s: generated scorer minus plain (right)",
+   "tasks": 120,
+   "difference and interval": [
+    13.3,
+    7.5,
+    20.0
+   ]
+  },
+  "H2": {
+   "what": "6-line tasks, 1 CPU s: generated scorer minus plain (fits)",
+   "tasks": 120,
+   "difference and interval": [
+    32.5,
+    24.2,
+    40.8
+   ]
+  },
+  "H3": {
+   "what": "6-line tasks, 3 CPU s: generated scorer minus plain (right)",
+   "tasks": 120,
+   "difference and interval": [
+    9.2,
+    2.5,
+    16.7
+   ]
+  },
+  "H4": {
+   "what": "habits 6-line tasks, 1 CPU s: generated scorer minus plain (right)",
+   "tasks": 120,
+   "difference and interval": [
+    5.8,
+    1.7,
+    10.8
+   ]
+  },
+  "H5": {
+   "what": "6-line tasks, 1 CPU s: generated minus hand-written scorer (right)",
+   "tasks": 120,
+   "difference and interval": [
+    0.0,
+    -4.2,
+    4.2
+   ]
+  },
+  "H6": {
+   "what": "habits 6-line tasks, 1 CPU s: generated minus hand-written scorer (right)",
+   "tasks": 120,
+   "difference and interval": [
+    -5.8,
+    -10.8,
+    -1.7
+   ]
+  },
+  "H7": {
+   "what": "6-line tasks, 1 CPU s: generated scorer with minus without the function (right)",
+   "tasks": 120,
+   "difference and interval": [
+    6.7,
+    0.8,
+    12.5
+   ]
+  },
+  "H8": {
+   "what": "habits 6-line tasks, 3 CPU s: generated scorer with minus without the function (right)",
+   "tasks": 120,
+   "difference and interval": [
+    10.0,
+    3.3,
+    17.5
+   ]
+  },
+  "H9": {
+   "what": "6-line tasks, 1 CPU s: scaled guide + hand scorer minus hand scorer (right)",
+   "tasks": 120,
+   "difference and interval": [
+    0.0,
+    -5.8,
+    5.8
+   ]
+  },
+  "H10": {
+   "what": "habits 6-line tasks, 1 CPU s: scaled guide + hand scorer minus hand scorer (right)",
+   "tasks": 120,
+   "difference and interval": [
+    -2.5,
+    -7.5,
+    2.5
+   ]
+  },
+  "H11": {
+   "what": "6-line tasks, 3 CPU s: scaled guide + hand scorer minus hand scorer (right)",
+   "tasks": 120,
+   "difference and interval": [
+    6.7,
+    1.7,
+    12.5
+   ]
+  },
+  "H12": {
+   "what": "5-line tasks, 1 CPU s: generated scorer minus plain (right)",
+   "tasks": 120,
+   "difference and interval": [
+    -10.8,
+    -19.2,
+    -3.3
+   ]
+  },
+  "H13": {
+   "what": "6-line tasks, 1 CPU s: hand scorer minus plain (right), study 26's G1 again",
+   "tasks": 120,
+   "difference and interval": [
+    13.3,
+    7.5,
+    20.0
+   ]
+  }
+ }
+}

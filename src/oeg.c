@@ -29,6 +29,8 @@
 #define GA 5                                        /* most lines of a value kept as an argument */
 #define MAXB 512
 #define NFT 50
+#define NFTMAX 320                                  /* the widest feature vector: the generated pool and the function */
+#define NPOOL 292                                   /* generated relations: see gen_feats */
 
 static int GCOST[NFUN];
 static int MAXL = GL;
@@ -42,7 +44,12 @@ static int PMAX = 0, USE_MODEL = 0;
 static long long NSCORED;
 /* per value */
 static uint16_t *GPR = NULL, *GBA = NULL;
-static uint8_t *GN = NULL, *GFN = NULL;
+static uint8_t *GN = NULL, *GFN = NULL, *GOWN = NULL;   /* lines, function, cost of the line that made the value */
+/* study 27 switches (0 = study 26): FEATMODE 0 hand-written relations, 1 every generated relation (traces),
+ * 2 the selected generated relations; GEN_FN: the function that made the value as one more input (modes 1, 2);
+ * ONELINE: every one-line value is made before the buckets start, so a cheap longer derivation cannot be found
+ * first; DAGBASE: a value's base cost counts each line it needs once (shared lines are not counted twice). */
+static int FEATMODE = 0, GEN_FN = 1, ONELINE = 0, DAGBASE = 0, NSEL = 0, SEL[NPOOL];
 static int32_t (*GPA)[2] = NULL;
 static uint32_t (*GD)[GA] = NULL;
 static size_t gcap = 0;
@@ -65,6 +72,7 @@ static void g_fit(void) {
     gcap = capval;
     GPR = xr(realloc(GPR, gcap * sizeof(uint16_t))); GBA = xr(realloc(GBA, gcap * sizeof(uint16_t)));
     GN = xr(realloc(GN, gcap)); GFN = xr(realloc(GFN, gcap));
+    GOWN = xr(realloc(GOWN, gcap));
     GD = xr(realloc(GD, gcap * sizeof(*GD)));
     GPA = xr(realloc(GPA, gcap * sizeof(*GPA)));
 }
@@ -194,6 +202,111 @@ static const cell *EXT;
 static const cell *cell_of_ext(int e) { return EXT + e; }
 double oeg_score_cells(int tv, const cell *v, float *x) { EXT = v; feats_of(tv, cell_of_ext, x); x[47] = -1; return NT ? score(x) : 0.0; }
 
+/* ------------------------------------------------------------------------------------------- generated relations
+ * Made from the language, not written for it: the target is passed through each of the language's one-argument
+ * functions (and kept as it is), once per task, and a value is compared with each result by the comparisons that
+ * fit the two types. Slots: the target itself if it is a list (11 comparisons) or a number (5), then the 21
+ * list-to-list functions (11 each) and the 9 list-to-number functions (5 each), all in the language's order.
+ * Comparisons of a list slot: equal, same length, same multiset, value's set within the slot's, slot's set within
+ * the value's, value a prefix of the slot, slot a prefix of the value, value a suffix of the slot, share of
+ * aligned equal positions; for a number value: the value occurs in the slot, the value is the slot's length.
+ * Comparisons of a number slot: the slot occurs in a list value, a list value's length is the slot; for a number
+ * value: equal, smaller, larger. Each is the share of examples where it holds; -1 where it does not apply. */
+static int SLOTF[1 + 1 + 21 + 9];                    /* function of each slot (-1: the target itself) */
+static int NSLOT = 0, SLOTT[32], SLOTOK[32];
+static cell SLOTC[32][MAXEX], SLOTS[32][MAXEX];          /* the slots, and sorted */
+static void isort(cell *c) { for (int i = 1; i < c->len; i++) { int8_t k = c->v[i]; int j = i - 1; while (j >= 0 && c->v[j] > k) { c->v[j + 1] = c->v[j]; j--; } c->v[j + 1] = k; } }
+static int RSLOT[NPOOL], RKIND[NPOOL];
+static void gen_layout(void) {
+    if (NSLOT) return;
+    int k = 0, j = 0;
+    SLOTF[k] = -1; SLOTT[k++] = 0;                    /* the target, a list */
+    SLOTF[k] = -1; SLOTT[k++] = 1;                    /* the target, a number */
+    for (int f = 0; f < NFUN; f++) if (T1[f] < 0 && T0[f] == 0 && RT[f] == 0) { SLOTF[k] = f; SLOTT[k++] = 0; }
+    for (int f = 0; f < NFUN; f++) if (T1[f] < 0 && T0[f] == 0 && RT[f] == 1) { SLOTF[k] = f; SLOTT[k++] = 1; }
+    NSLOT = k;
+    for (int sl = 0; sl < NSLOT; sl++) {
+        int nk = SLOTT[sl] == 0 ? 11 : 5;
+        for (int q = 0; q < nk; q++) { RSLOT[j] = sl; RKIND[j] = q; j++; }
+    }
+    if (j != NPOOL) { fprintf(stderr, "oeg.c: %d generated relations, expected %d\n", j, NPOOL); abort(); }
+}
+int oeg_pool_size(void) { gen_layout(); return NPOOL; }
+void oeg_pool_layout(int *slotf, int *slott, int *rslot, int *rkind) {
+    gen_layout();
+    for (int i = 0; i < NSLOT; i++) { slotf[i] = SLOTF[i]; slott[i] = SLOTT[i]; }
+    for (int j = 0; j < NPOOL; j++) { rslot[j] = RSLOT[j]; rkind[j] = RKIND[j]; }
+}
+static void gen_task(void) {                          /* the slots of this task's target */
+    gen_layout();
+    for (int sl = 0; sl < NSLOT; sl++) {
+        SLOTOK[sl] = 1;
+        for (int e = 0; e < NEX && SLOTOK[sl]; e++) {
+            const cell *y = (const cell *)(TARGET + 1 + (size_t)e * sizeof(cell));
+            if (SLOTF[sl] < 0) { if (TT != SLOTT[sl]) SLOTOK[sl] = 0; else SLOTC[sl][e] = *y; }
+            else if (TT != 0 || !ap(SLOTF[sl], y, NULL, &SLOTC[sl][e])) SLOTOK[sl] = 0;
+            if (SLOTOK[sl]) { SLOTS[sl][e] = SLOTC[sl][e]; isort(&SLOTS[sl][e]); }
+        }
+    }
+}
+static float rel_one(int j, int tv, const cell *const *VC, const cell *VS) {   /* VS: the value's cells sorted */
+    int sl = RSLOT[j], q = RKIND[j];
+    if (!SLOTOK[sl]) return -1.0f;
+    int ts = SLOTT[sl];
+    /* which value type each comparison takes */
+    int need = ts == 0 ? (q < 9 ? 0 : 1) : (q < 2 ? 0 : 1);
+    if (tv != need) return -1.0f;
+    float acc = 0;
+    for (int e = 0; e < NEX; e++) {
+        const cell *v = VC[e], *t = &SLOTC[sl][e];
+        float h = 0;
+        if (ts == 0 && need == 0) {
+            switch (q) {
+            case 0: h = v->len == t->len && !memcmp(v->v, t->v, v->len); break;
+            case 1: h = v->len == t->len; break;
+            case 2: h = v->len == t->len && !memcmp(VS[e].v, SLOTS[sl][e].v, v->len); break;
+            case 3: h = subset_set(v, t); break;
+            case 4: h = subset_set(t, v); break;
+            case 5: h = is_prefix(v, t); break;
+            case 6: h = is_prefix(t, v); break;
+            case 7: h = is_suffix(v, t); break;
+            default: h = align_eq(v, t);
+            }
+        } else if (ts == 0) {
+            h = q == 9 ? has(t, v->v[0]) : v->v[0] == t->len;
+        } else if (need == 0) {
+            h = q == 0 ? has(v, t->v[0]) : v->len == t->v[0];
+        } else {
+            int a = v->v[0], b = t->v[0];
+            h = q == 2 ? a == b : q == 3 ? a < b : a > b;
+        }
+        acc += h;
+    }
+    return acc / NEX;
+}
+static int gen_feats(uint32_t id, int fn, float *x) {      /* returns the width */
+    FEAT_ID = id;
+    int tv = vtype(id), w = 0;
+    const cell *vc[MAXEX]; cell vs[MAXEX];
+    for (int e = 0; e < NEX; e++) { vc[e] = vcell(id, e); vs[e] = *vc[e]; if (tv == 0) isort(&vs[e]); }
+    if (FEATMODE == 1) for (int j = 0; j < NPOOL; j++) x[w++] = rel_one(j, tv, vc, vs);
+    else for (int i = 0; i < NSEL; i++) x[w++] = rel_one(SEL[i], tv, vc, vs);
+    if (GEN_FN) x[w++] = (float)fn;
+    return w;
+}
+/* for the check against Python: every generated relation of a value given as cells (the slots of the last search) */
+void oeg_gen_cells(int tv, const cell *v, float *x) {
+    const cell *vc[MAXEX]; cell vs[MAXEX];
+    for (int e = 0; e < NEX; e++) { vc[e] = v + e; vs[e] = v[e]; if (tv == 0) isort(&vs[e]); }
+    for (int j = 0; j < NPOOL; j++) x[j] = rel_one(j, tv, vc, vs);
+}
+void oeg_set_mode(int featmode, int gen_fn, int oneline, int dagbase, int nsel, const int *sel) {
+    FEATMODE = featmode; GEN_FN = gen_fn; ONELINE = oneline; DAGBASE = dagbase;
+    NSEL = nsel > NPOOL ? NPOOL : nsel;
+    for (int i = 0; i < NSEL; i++) SEL[i] = sel[i];
+}
+int oeg_width(void) { return FEATMODE == 0 ? NFT : (FEATMODE == 1 ? NPOOL : NSEL) + GEN_FN; }
+
 /* ------------------------------------------------------------------------------------------- search */
 static int g_try(int f, uint32_t a, uint32_t b, int binary, int reuse) {
     /* reuse: 0 two separate values; 1 b is among a's lines; 2 a is among b's lines (only the cost differs) */
@@ -217,13 +330,16 @@ static int g_try(int f, uint32_t a, uint32_t b, int binary, int reuse) {
     GN[id] = (uint8_t)nu; for (int i = 0; i < nu; i++) GD[id][i] = u[i];
     GFN[id] = (uint8_t)f; GPA[id][0] = (int32_t)a; GPA[id][1] = binary ? (int32_t)b : -1;
     int base = GCOST[f] + (reuse == 2 ? GBA[b] : GBA[a]) + (binary && !reuse ? GBA[b] : 0);
+    if (DAGBASE) { base = GCOST[f]; for (int i = 0; i < nu - 1; i++) base += GOWN[u[i]]; }   /* u: the lines, then the value */
+    GOWN[id] = (uint8_t)GCOST[f];
     if (base > 65000) base = 65000;
     GBA[id] = (uint16_t)base;
     if (!memcmp(REC, TARGET, 1 + (size_t)NFIT * sizeof(cell))) { GFOUND = 2; GFA = id; GLINES = nu; return 1; }
     int pen = 0;
-    float x[NFT];
+    float x[NFTMAX];
     int need_x = USE_MODEL || TRACE;
-    if (need_x) feats(id, f, x);
+    int width = NFT;
+    if (need_x) { if (FEATMODE == 0) feats(id, f, x); else width = gen_feats(id, f, x); }
     if (USE_MODEL) {
         double z = score(x);
         NSCORED++;
@@ -234,7 +350,7 @@ static int g_try(int f, uint32_t a, uint32_t b, int binary, int reuse) {
         int pos = 0;
         for (int k = 0; k < NPOS && !pos; k++) pos = !memcmp(REC, POSREC + (size_t)k * RS, RS);
         int keep = pos || (TNNEG < TCAPNEG && (TSEEN++ % TSTRIDE) == 0);
-        if (keep && TN < TCAP) { memcpy(TX + (size_t)TN * NFT, x, sizeof(x)); TY[TN++] = (int8_t)pos; if (!pos) TNNEG++; }
+        if (keep && TN < TCAP) { memcpy(TX + (size_t)TN * width, x, (size_t)width * sizeof(float)); TY[TN++] = (int8_t)pos; if (!pos) TNNEG++; }
     }
     int pr = base + pen;
     if (pr < CURB) pr = CURB;
@@ -249,6 +365,7 @@ static int g_bucket(int B) {
         int r = B - c;
         if (T1[f] < 0) {
             int t = T0[f];
+            if (ONELINE && r == 0) continue;               /* bucket 0 holds the inputs only: made before */
             for (size_t i = 0; i < npool[r][t]; i++) { int q = g_try(f, POOL[r][t][i], 0, 0, 0); if (q) return q; }
             continue;
         }
@@ -271,6 +388,7 @@ static int g_bucket(int B) {
         for (int pa = 0; pa <= r; pa++) {
             int pb = r - pa;
             if (COMM[f] && pa > pb) continue;
+            if (ONELINE && pa == 0 && pb == 0) continue;
             for (size_t i = 0; i < npool[pa][ta]; i++) {
                 uint32_t a = POOL[pa][ta][i];
                 for (size_t j = 0; j < npool[pb][tb]; j++) {
@@ -323,7 +441,8 @@ int oeg_search(int nin, const int8_t *in_types, const cell *in_cells, int ttype,
     for (int i = 0; i < NFUN; i++) GCOST[i] = cost ? (cost[i] < 1 ? 1 : cost[i]) : 1;
     USE_MODEL = use_model && NT > 0; WPEN = wpen; ZREF = zref; PMAX = pmax; NSCORED = 0;
     for (int b = 0; b < MAXB; b++) npool[b][0] = npool[b][1] = 0;
-    for (int x = 0; x < NIN; x++) { uint32_t id = VARS[x]; GN[id] = 0; GBA[id] = 0; GPR[id] = 0; GFN[id] = 255; GPA[id][0] = GPA[id][1] = -1; pool_add(0, vtype(id), id); }
+    for (int x = 0; x < NIN; x++) { uint32_t id = VARS[x]; GN[id] = 0; GBA[id] = 0; GPR[id] = 0; GFN[id] = 255; GOWN[id] = 0; GPA[id][0] = GPA[id][1] = -1; pool_add(0, vtype(id), id); }
+    gen_task();
     /* the best input on relations 7 and 16 (progress features) */
     INBEST7 = INBEST16 = 0;
     if (TT == 0) for (int x = 0; x < NIN; x++) if (vtype(VARS[x]) == 0) { float f[NFT]; feats(VARS[x], -1, f); if (f[7] > INBEST7) INBEST7 = f[7]; if (f[16] > INBEST16) INBEST16 = f[16]; }
@@ -334,7 +453,19 @@ int oeg_search(int nin, const int8_t *in_types, const cell *in_cells, int ttype,
     }
     GFOUND = 0;
     int r = 0, B;
-    for (B = 1; B < MAXB; B++) {
+    if (ONELINE) {                                       /* every line on inputs alone, before the buckets */
+        CURB = 0;
+        for (int pi = 0; pi < NFUN && !r; pi++) {
+            int f = PERM[pi];
+            for (int x = 0; x < NIN && !r; x++) {
+                if (vtype(VARS[x]) != T0[f]) continue;
+                if (T1[f] < 0) { r = g_try(f, VARS[x], 0, 0, 0); continue; }
+                for (int y = (COMM[f] ? x : 0); y < NIN && !r; y++)
+                    if (vtype(VARS[y]) == T1[f]) r = g_try(f, VARS[x], VARS[y], 1, 0);
+            }
+        }
+    }
+    for (B = 1; B < MAXB && !r; B++) {
         CURB = B;
         r = g_bucket(B);
         if (r) break;

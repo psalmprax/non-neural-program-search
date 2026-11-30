@@ -6,6 +6,8 @@
 4. Guidance changes the order only: with every arm, a task with a 1-line answer gets a 1-line answer.
 5. A last line has the output's type: a number never stands in for a one-element list (found in the test of
    study 26 and fixed then).
+6. (study 27) The generated relations computed in C equal an independent Python version, on the values of every
+   line of random programs; and the pool's layout is the one documented.
 """
 import random
 
@@ -97,6 +99,58 @@ def test_last_line_type():
     for kw in (dict(), dict(cost=[1 + (f % 3) for f in range(DC.NF)])):
         r = oeg.search(dict(t, outs=[[x[0][-1]] for x in t["ins"]]), maxl=1, time_limit=2, **kw)
         assert r["prog"] is None or DC.FUNCS[r["prog"][-1][0]][2] == DC.L_
+
+
+def _py_gen(vals, tv, t):
+    """The 292 generated relations in Python: slots are the target and the one-argument list functions applied to it."""
+    tgt, tt = t["outs"], t["out_type"]
+    slots = [(None, DC.L_), (None, DC.I_)]
+    slots += [(f, DC.L_) for f in range(DC.NF) if DC.FUNCS[f][1] == (DC.L_,) and DC.FUNCS[f][2] == DC.L_]
+    slots += [(f, DC.I_) for f in range(DC.NF) if DC.FUNCS[f][1] == (DC.L_,) and DC.FUNCS[f][2] == DC.I_]
+    out = []
+    for f, st in slots:
+        if f is None:
+            sv = list(tgt) if tt == st else None
+        else:
+            sv = [DC.apply(f, [y]) for y in tgt] if tt == DC.L_ else None
+            if sv is not None and any(s is None for s in sv):
+                sv = None
+        for q in range(11 if st == DC.L_ else 5):
+            need = (DC.L_ if q < 9 else DC.I_) if st == DC.L_ else (DC.L_ if q < 2 else DC.I_)
+            if sv is None or tv != need:
+                out.append(-1.0)
+                continue
+            acc = 0.0
+            for v, s in zip(vals, sv):
+                if st == DC.L_ and need == DC.L_:
+                    h = [v == s, len(v) == len(s), sorted(v) == sorted(s), set(v) <= set(s), set(s) <= set(v),
+                         v == s[:len(v)], s == v[:len(s)], len(v) <= len(s) and v == s[len(s) - len(v):],
+                         (sum(a == b for a, b in zip(v, s)) / max(len(v), len(s))) if max(len(v), len(s)) else 1.0][q]
+                elif st == DC.L_:
+                    h = [v in s, v == len(s)][q - 9]
+                elif need == DC.L_:
+                    h = [s in v, len(v) == s][q]
+                else:
+                    h = [v == s, v < s, v > s][q - 2]
+                acc += float(h)
+            out.append(acc / len(vals))
+    return np.array(out, dtype=np.float32)
+
+
+def test_generated_relations():
+    names = oeg.pool_names()
+    assert len(names) == 292 and names[0] == "value equal target [list]" and names[11] == "value contains target [number]"
+    worst, n = 0.0, 0
+    for t in _tasks(60, 44, (2, 3, 4)):
+        env = [DC.run(t["prog"], t["sig"], ins) for ins in t["ins"]]
+        for k in range(len(t["prog"])):
+            vals = [e[len(t["sig"]) + k] for e in env]
+            typ = DC.FUNCS[t["prog"][k][0]][2]
+            c = oeg.gen_features(vals, typ, t)
+            p = _py_gen(vals, typ, t)
+            worst = max(worst, float(np.abs(c - p).max()))
+            n += 1
+    assert worst < 1e-6 and n > 150, (worst, n)
 
 
 if __name__ == "__main__":

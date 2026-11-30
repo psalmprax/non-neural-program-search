@@ -1,0 +1,254 @@
+{
+ "study": 27,
+ "registered": "2026-11-30",
+ "test_task_seed": 30,
+ "test_tag": "test27",
+ "tasks_per_cell": 150,
+ "cells": [
+  "bench 6",
+  "bench 5",
+  "habits 6"
+ ],
+ "examples": 5,
+ "training_seeds": [
+  27,
+  28,
+  29
+ ],
+ "orders": [
+  1,
+  2,
+  3
+ ],
+ "settings": {
+  "gs": 1.0,
+  "cmax": 6,
+  "wpen": 1.0,
+  "zref": -2.0,
+  "pmax": 8,
+  "t_max": 3.0,
+  "n_trees": 64,
+  "leaves": 16,
+  "depth": 4
+ },
+ "guide_setting_g025": {
+  "gs": 0.25,
+  "cmax": 6,
+  "how": "max"
+ },
+ "generated": {
+  "pool": 292,
+  "chosen": 50,
+  "choice": "most total gain in 200-round boosted trees on all 292, training traces of the seed"
+ },
+ "arms": {
+  "plain": "every cost 1, no scorer",
+  "val_hand": "study 26's scorer (50 hand-written relations and the function)",
+  "val_gen": "scorer on 50 generated relations and the function",
+  "val_genx": "scorer on 50 generated relations",
+  "guide+val_hand@g025": "guide costs 1 + min(6, floor(0.25 * -log p)), time charged; hand scorer"
+ },
+ "measure": "right: fits the 5 examples within the budget and gives the reference output on 20 fresh inputs; mean over 3 runs",
+ "statistics": "paired bootstrap over tasks, 10,000 resamples, 95% interval; a ahead if above 0, b ahead if below, else inconclusive",
+ "tests": [
+  {
+   "id": "H1",
+   "split": "bench",
+   "length": 6,
+   "budget": [
+    "cpu",
+    1.0
+   ],
+   "a": "val_gen",
+   "b": "plain",
+   "what_measured": "right",
+   "what": "6-line tasks, 1 CPU s: generated scorer minus plain (right)",
+   "forecast": "val_gen ahead (+13.3)"
+  },
+  {
+   "id": "H2",
+   "split": "bench",
+   "length": 6,
+   "budget": [
+    "cpu",
+    1.0
+   ],
+   "a": "val_gen",
+   "b": "plain",
+   "what_measured": "fits",
+   "what": "6-line tasks, 1 CPU s: generated scorer minus plain (fits)",
+   "forecast": "val_gen ahead (+32.5)"
+  },
+  {
+   "id": "H3",
+   "split": "bench",
+   "length": 6,
+   "budget": [
+    "cpu",
+    3.0
+   ],
+   "a": "val_gen",
+   "b": "plain",
+   "what_measured": "right",
+   "what": "6-line tasks, 3 CPU s: generated scorer minus plain (right)",
+   "forecast": "val_gen ahead (+9.2)"
+  },
+  {
+   "id": "H4",
+   "split": "habits",
+   "length": 6,
+   "budget": [
+    "cpu",
+    1.0
+   ],
+   "a": "val_gen",
+   "b": "plain",
+   "what_measured": "right",
+   "what": "habits 6-line tasks, 1 CPU s: generated scorer minus plain (right)",
+   "forecast": "val_gen ahead (+5.8)"
+  },
+  {
+   "id": "H5",
+   "split": "bench",
+   "length": 6,
+   "budget": [
+    "cpu",
+    1.0
+   ],
+   "a": "val_gen",
+   "b": "val_hand",
+   "what_measured": "right",
+   "what": "6-line tasks, 1 CPU s: generated minus hand-written scorer (right)",
+   "forecast": "inconclusive (0.0)"
+  },
+  {
+   "id": "H6",
+   "split": "habits",
+   "length": 6,
+   "budget": [
+    "cpu",
+    1.0
+   ],
+   "a": "val_gen",
+   "b": "val_hand",
+   "what_measured": "right",
+   "what": "habits 6-line tasks, 1 CPU s: generated minus hand-written scorer (right)",
+   "forecast": "val_hand ahead (-5.8)"
+  },
+  {
+   "id": "H7",
+   "split": "bench",
+   "length": 6,
+   "budget": [
+    "cpu",
+    1.0
+   ],
+   "a": "val_gen",
+   "b": "val_genx",
+   "what_measured": "right",
+   "what": "6-line tasks, 1 CPU s: generated scorer with minus without the function (right)",
+   "forecast": "val_gen ahead (+6.7)"
+  },
+  {
+   "id": "H8",
+   "split": "habits",
+   "length": 6,
+   "budget": [
+    "cpu",
+    3.0
+   ],
+   "a": "val_gen",
+   "b": "val_genx",
+   "what_measured": "right",
+   "what": "habits 6-line tasks, 3 CPU s: generated scorer with minus without the function (right)",
+   "forecast": "val_gen ahead (+10.0)"
+  },
+  {
+   "id": "H9",
+   "split": "bench",
+   "length": 6,
+   "budget": [
+    "cpu",
+    1.0
+   ],
+   "a": "guide+val_hand@g025",
+   "b": "val_hand",
+   "what_measured": "right",
+   "what": "6-line tasks, 1 CPU s: scaled guide + hand scorer minus hand scorer (right)",
+   "forecast": "inconclusive (0.0)"
+  },
+  {
+   "id": "H10",
+   "split": "habits",
+   "length": 6,
+   "budget": [
+    "cpu",
+    1.0
+   ],
+   "a": "guide+val_hand@g025",
+   "b": "val_hand",
+   "what_measured": "right",
+   "what": "habits 6-line tasks, 1 CPU s: scaled guide + hand scorer minus hand scorer (right)",
+   "forecast": "inconclusive (-2.5)"
+  },
+  {
+   "id": "H11",
+   "split": "bench",
+   "length": 6,
+   "budget": [
+    "cpu",
+    3.0
+   ],
+   "a": "guide+val_hand@g025",
+   "b": "val_hand",
+   "what_measured": "right",
+   "what": "6-line tasks, 3 CPU s: scaled guide + hand scorer minus hand scorer (right)",
+   "forecast": "guide+val_hand@g025 ahead (+6.7)"
+  },
+  {
+   "id": "H12",
+   "split": "bench",
+   "length": 5,
+   "budget": [
+    "cpu",
+    1.0
+   ],
+   "a": "val_gen",
+   "b": "plain",
+   "what_measured": "right",
+   "what": "5-line tasks, 1 CPU s: generated scorer minus plain (right)",
+   "forecast": "plain ahead (-10.8)"
+  },
+  {
+   "id": "H13",
+   "split": "bench",
+   "length": 6,
+   "budget": [
+    "cpu",
+    1.0
+   ],
+   "a": "val_hand",
+   "b": "plain",
+   "what_measured": "right",
+   "what": "6-line tasks, 1 CPU s: hand scorer minus plain (right), study 26's G1 again",
+   "forecast": "val_hand ahead (+13.3)"
+  }
+ ],
+ "code_sha256": {
+  "src/oeg.c": "cc761076ee31a3e7e623b4dcfdb875e80e29b90b4d94311b5955ace561d8a34a",
+  "src/oeg.py": "9b1b32fae8fd0affcab00adcbeb5f73f082a8a96a68c10f57bba87d2225d4f9c",
+  "src/oe.c": "9e1fe34b4107c9d4974326697fc402c587d47c31bd3c5ce5bb79c8b605adef6c",
+  "src/oe.py": "76e566303f67d74f8dd793254f5ea37ffab4d6db80751d8e4683fad933761b95",
+  "src/run27.py": "6b001f329ddc72eb88cacb6519c8afc0bac47b736052838e1c55135fe24f38af",
+  "src/run26.py": "23a6b02026f16c439ed9e714966d6438bb8e1877484f9bdece8bd99f25b0b0ad",
+  "src/run25.py": "72907e901cb83ee187b2547879f91b486b6a7cc1619b1144a42612647577b38e",
+  "src/run24.py": "43303d1a447efe2ece6c0d5ea81a68246898bc5f619e620c5010861034b6b11c",
+  "src/run20.py": "514a9cfa0b4388d4f7d0d7b47ec7d0461f625240e89d6bb5712e3de95a1a4bde",
+  "src/deepcoder.py": "b671d18956461131228ab9f1b319f4197faf6ad529c3c56f9231377450f49269",
+  "src/analyze_study27.py": "935ddb53b5e10f8531b07214dbdfcf94a1c760b5c502ce3d039a9873e94c8454",
+  "src/analyze_study26.py": "2e28b004c4d9b8682f4b02c541ee214c95b9f84f6230b5d6bdb5a4c8ada459af",
+  "src/test_oeg.py": "986d080ff4ad8a4b01ededebefb18be582450a1b9dbddd4c9ccbe5e32d6ed677",
+  "src/dev27.py": "108dbbe94410c438dca842e4c0024214e116c7e13990078d5eedf28c54733727",
+  "scripts/run_study27.sh": "144890d0fd9dc92cb456e29b52bcf1362d8d40b0d5621dd6431cd94f05fd5783"
+ }
+}

@@ -62,7 +62,7 @@ def make_task(rng, L, habits):
         return t
 
 
-def tasks(tag, seed, n):
+def tasks(tag, seed, n, off=600):
     R24.bench()
     oe.setup()
     f = f"{CACHE}/tasks26_{tag}.pkl"
@@ -70,7 +70,7 @@ def tasks(tag, seed, n):
     base = 200000 + 1000 * seed
     out, info = [], {}
     for split, L in CELLS:
-        rng = random.Random(base + 600 + (10 if split == "habits" else 0) + L)
+        rng = random.Random(base + off + (10 if split == "habits" else 0) + L)    # off: 600 in study 26; study 27 adds a second development set
         kept = tried = 0
         t0 = time.time()
         while kept < n:
