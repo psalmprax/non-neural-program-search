@@ -202,6 +202,8 @@ static int g_try(int f, uint32_t a, uint32_t b, int binary, int reuse) {
     if (binary) for (int i = 0; i < GN[b]; i++) if (!g_in(GD[b][i], a)) u[nu++] = GD[b][i];
     int lines = nu + 1;
     if (lines > MAXL) return 0;                       /* too many lines: not run, not counted */
+    if (lines == MAXL && RT[f] != TT) return 0;       /* a last line must have the output's type (as in oe.c); added after
+                                                         the registration: a number and a one-element list have equal cells */
     NEXEC++;
     if (over()) return -1;
     int last = lines == MAXL;

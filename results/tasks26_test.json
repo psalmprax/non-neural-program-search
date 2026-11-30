@@ -1,0 +1,21 @@
+{
+ "seed": 26,
+ "n": 150,
+ "cells": {
+  "bench 6": {
+   "made": 940,
+   "kept": 150,
+   "seconds": 649
+  },
+  "bench 5": {
+   "made": 584,
+   "kept": 150,
+   "seconds": 17
+  },
+  "habits 6": {
+   "made": 1142,
+   "kept": 150,
+   "seconds": 857
+  }
+ }
+}

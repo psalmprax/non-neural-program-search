@@ -1,6 +1,6 @@
 # Project log
 
-How the project got from its opening question to twenty-five studies, and what each step settled.
+How the project got from its opening question to twenty-six studies, and what each step settled.
 Full tables are in the [README](../README.md); this page is the short path through them.
 
 ## The opening question
@@ -27,7 +27,7 @@ Four parts, none of them neural. The deciding experiment was chosen up front: ca
 | A program library that grows | Study 2: mined sequences used as extra actions, without a learned guide, hurt (414 against 527 solved). Study 5: the same library used as feature programs gives the loop a head start. Study 7: as actions with a learned guide it helps on tasks with recurring structure (+23 to +32 of 1,000). |
 | Gated self-rewriting | Not built. What exists is narrower: each round the loop rebuilds its own features, trees and library from its own solutions. It does not rewrite its own code. |
 
-## The twenty-five studies
+## The twenty-six studies
 
 Every study fixed its pass/fail criteria before running on fresh seeds, and every reported solution
 was re-executed.
@@ -197,6 +197,17 @@ was re-executed.
    gets 46% of fresh 5-line tasks and 45% of the benchmark's 5-line file right. What it cannot do
    either is choose among the programs that fit three examples: about half of them are wrong, about
    as many as a uniform pick would give.
+26. **Study 26: learning inside the fast search.** Study 25 had compared a learned search in Python
+   with a plain one in C. An outside review asked for the comparison with everything else held fixed.
+   The bottom-up search was rebuilt to work through cost buckets, so a guide could set function
+   costs and a value scorer could delay values, all in the same C binary. The scorer had 64 small
+   trees on 50 relations to the target. The tasks had five examples and needed six lines, where the
+   plain search had not finished within a second. There the value scorer got 14.0% right within one
+   CPU second against 0.2%, and 25.3% against 11.6% within three. It cost 12% of the speed and had
+   never seen a 6-line program. On 5-line tasks, which the plain search finishes, it only bought
+   speed. The guide's function costs helped alone but hurt on top of the scorer. A bug surfaced in
+   the test (a number and a one-element list looked alike on the last line); it was fixed and the test
+   rerun from the start.
 
 ## What the project supports, and what it does not
 
@@ -221,7 +232,11 @@ was re-executed.
   bundle of small fixes, it reaches 75% (study 23). With relations the system generates and selects
   itself it reaches 61-65% (studies 21 and 22) and 70% with pair relations (study 23); since study 22
   they cost no more time than hand-written ones.
-- **Not supported by study 25:** that the learned search is the better search per CPU second. Per
+- **Supported in one language (study 26):** inside the same fast bottom-up search, a small learned
+  value scorer makes it better per CPU second on tasks it has not finished: +13.8 points on 6-line
+  tasks within one second, trained only on programs of at most five lines.
+- **Not supported by study 25:** that the learned search of studies 20 to 24 is the better search
+  per CPU second. Per
   executed line it is far better than a plain enumerator; written in Python with C kernels, it is far
   slower than the same enumerator written in C, and on tasks that need five lines it would stay behind
   even 10 times faster.

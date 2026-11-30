@@ -1,0 +1,1 @@
+[17:59:11] scorer26 23: {'seed': 23, 'rows': 202573, 'positive': 5769, 'auc_heldout': 0.9005986706864868, 'fit_s': 1.4058513641357422}; raw score range -7.96..5.12

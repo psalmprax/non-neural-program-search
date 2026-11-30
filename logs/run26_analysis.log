@@ -1,0 +1,52 @@
+
+bench, 5-line tasks (150): share right (fits), percent
+  budget                    plain            guide              val        guide+val
+  cpu 0.05             2.9 ( 5.1)      15.1 (24.2)      21.8 (40.4)      10.9 (23.1)
+  cpu 0.1             22.2 (35.1)      34.9 (55.6)      34.9 (58.0)      31.6 (52.0)
+  cpu 0.31            53.8 (79.6)      57.6 (83.1)      59.8 (87.6)      60.4 (85.8)
+  cpu 1               63.8 (92.4)      62.7 (90.4)      63.3 (93.6)      66.4 (94.0)
+  cpu 3               65.1 (94.9)      65.3 (93.6)      64.0 (94.7)      67.8 (95.6)
+  search 1            63.8 (92.4)      62.7 (90.7)      63.3 (93.6)      66.7 (94.2)
+  exec 1e+06          24.9 (39.8)      36.4 (56.9)      43.6 (69.1)      48.4 (73.1)
+  exec 1e+07          63.3 (92.2)      63.3 (91.1)      63.3 (93.1)      66.7 (94.4)
+  right at 3 s, reuses a result: {'tasks': 64, 'plain': 58.3, 'guide': 60.4, 'val': 60.4, 'guide+val': 63.5}
+  right at 3 s, tree-shaped: {'tasks': 86, 'plain': 70.2, 'guide': 69.0, 'val': 66.7, 'guide+val': 70.9}
+
+bench, 6-line tasks (150): share right (fits), percent
+  budget                    plain            guide              val        guide+val
+  cpu 0.05             0.0 ( 0.0)       0.2 ( 0.9)       1.1 ( 4.0)       0.0 ( 1.1)
+  cpu 0.1              0.0 ( 0.0)       0.7 ( 2.7)       2.9 ( 7.6)       0.4 ( 3.3)
+  cpu 0.31             0.0 ( 0.0)       2.4 (12.0)       4.9 (16.0)       3.6 (13.6)
+  cpu 1                0.2 ( 1.8)       8.7 (24.9)      14.0 (38.7)       7.3 (27.6)
+  cpu 3               11.6 (30.4)      17.1 (48.2)      25.3 (61.6)      20.9 (56.2)
+  search 1             0.2 ( 1.8)       8.9 (25.3)      14.0 (38.7)       7.6 (28.7)
+  exec 1e+06           0.0 ( 0.0)       1.6 ( 7.8)       6.9 (19.6)       4.2 (16.0)
+  exec 1e+07           4.9 (13.8)      10.7 (33.3)      23.3 (57.3)      16.7 (49.8)
+  right at 3 s, reuses a result: {'tasks': 80, 'plain': 7.9, 'guide': 13.8, 'val': 20.8, 'guide+val': 17.1}
+  right at 3 s, tree-shaped: {'tasks': 70, 'plain': 15.7, 'guide': 21.0, 'val': 30.5, 'guide+val': 25.2}
+
+habits, 6-line tasks (150): share right (fits), percent
+  budget                    plain            guide              val        guide+val
+  cpu 0.05             0.0 ( 0.0)       0.0 ( 0.9)       0.2 ( 1.3)       0.0 ( 0.9)
+  cpu 0.1              0.0 ( 0.0)       0.2 ( 2.4)       1.3 ( 5.1)       0.0 ( 2.4)
+  cpu 0.31             0.0 ( 0.0)       2.9 (11.1)       3.8 (14.7)       2.0 (11.8)
+  cpu 1                0.9 ( 1.6)       8.2 (25.3)      14.0 (36.4)      10.0 (30.0)
+  cpu 3               11.6 (27.3)      20.2 (50.4)      26.7 (60.9)      23.6 (57.8)
+  search 1             0.9 ( 1.6)       8.4 (25.8)      14.0 (36.4)      10.0 (30.0)
+  exec 1e+06           0.0 ( 0.0)       1.3 ( 7.6)       5.3 (18.7)       3.1 (15.6)
+  exec 1e+07           4.9 (12.0)      11.3 (33.6)      22.0 (52.2)      17.1 (46.4)
+  right at 3 s, reuses a result: {'tasks': 86, 'plain': 9.3, 'guide': 17.1, 'val': 26.0, 'guide+val': 22.5}
+  right at 3 s, tree-shaped: {'tasks': 64, 'plain': 14.6, 'guide': 24.5, 'val': 27.6, 'guide+val': 25.0}
+G1: 6-line tasks, 1 CPU s end to end: value scorer minus plain (right): +13.8 (+9.3 to +18.7) on 150 tasks -> val ahead
+G2: 6-line tasks, 1 s: guide and scorer minus plain (right): +7.1 (+3.8 to +10.7) on 150 tasks -> guide+val ahead
+G3: 6-line tasks, 1 s: guide minus plain (right): +8.4 (+4.9 to +12.4) on 150 tasks -> guide ahead
+G4: 6-line tasks, 3 s: value scorer minus plain (right): +13.8 (+7.1 to +20.7) on 150 tasks -> val ahead
+G5: 6-line tasks with the benchmark's habits, 1 s: value scorer minus plain (right): +13.1 (+8.9 to +17.8) on 150 tasks -> val ahead
+G6: 5-line tasks, 0.1 s: value scorer minus plain (right): +12.7 (+6.4 to +18.9) on 150 tasks -> val ahead
+G7: 5-line tasks, 1 s: value scorer minus plain (right): -0.4 (-5.1 to +4.4) on 150 tasks -> inconclusive
+G8: 6-line tasks, 1 s: value scorer minus plain (fits): +36.9 (+30.2 to +43.6) on 150 tasks -> val ahead
+G9: 6-line tasks, 1 s: guide and scorer minus scorer alone (right): -6.7 (-11.3 to -2.2) on 150 tasks -> val ahead
+
+right among fits (3 s): {'plain': 57.8, 'guide': 53.4, 'val': 53.4, 'guide+val': 53.6}
+executed lines per CPU second: {'plain': 5491636, 'guide': 7566191, 'val': 4842188, 'guide+val': 4495133}
+values scored per CPU second: {'plain': 0, 'guide': 0, 'val': 435881, 'guide+val': 437135}

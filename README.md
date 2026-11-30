@@ -1,4 +1,4 @@
-# Non-neural proposers for program search: twenty-five pre-registered studies
+# Non-neural proposers for program search: twenty-six pre-registered studies
 
 Question: can a non-neural "intuition" guide program search as well as a neural network, and does a
 self-improvement loop built on it compound?
@@ -9,7 +9,7 @@ fresh seeds, and every reported solution was re-executed. Last run 30 November 2
 **Start here**
 
 - [What goes into the final system](docs/final_system.md): every tested component in one of five categories.
-- [Project log](docs/project_log.md): the path from the opening question to twenty-five studies.
+- [Project log](docs/project_log.md): the path from the opening question to twenty-six studies.
 - [Architecture](docs/architecture.md): the system drawn as a layered network, and where each part
   lives in the code.
 - [Prior work](docs/prior_work.md): what was published before, with links.
@@ -27,6 +27,8 @@ fresh seeds, and every reported solution was re-executed. Last run 30 November 2
   group's tasks (the DeepCoder test problems of the ExeDec repository).
 - [Study 25 as registered before any test task existed](docs/prereg_study25.md): a plain enumerator
   that keeps each value once, against the learned search.
+- [Study 26 as registered before any test task existed](docs/prereg_study26.md): the same fast search
+  with learned guidance and without.
 - [Outside code reviews, checked claim by claim](docs/review_check.md): what held, what did not,
   the corrections they led to in studies 2, 3, 15, 16 and 17, and what their proposed fixes gave.
 
@@ -76,7 +78,7 @@ on pool 10, the trees and trees & neural net scale-test runs for seed 3, and stu
 `logs/regress_*.log`), and after study 16 the default per-line guides on the DeepCoder-style language as
 well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as the record of each study.
 
-## The twenty-five studies in brief
+## The twenty-six studies in brief
 
 - **Study 1 (failed).** A Born-machine tensor network in chain form captured 86% / 45% of the neural
   proposer's gain over blind search (pass mark 90%).
@@ -246,9 +248,16 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
   fall 14 points short (C8). **The 5-line wall of study 24 was mostly search speed:** in 1 s the plain
   search gets 46% of fresh 5-line tasks and 45% of the benchmark's 5-line file right. About half of
   the 5-line programs that fit three examples are wrong, for every arm.
+- **Study 26 (learning inside the fast search).** The bottom-up search of study 25, ordered by cost,
+  with and without learned guidance, all in C. On 450 new 5-example tasks, a value scorer (64 small
+  trees, trained on programs of at most 5 lines) gets 14.0% of 6-line tasks right within 1 CPU
+  second against 0.2% for the same search without it (G1, +13.8), and 25.3% against 11.6% within 3 s.
+  It costs 12% of the speed. Where the plain search finishes (5-line tasks, 1 s) it adds nothing. The
+  guide's function costs help alone but hurt on top of the scorer (G9, −6.7).
 - Nothing here is a new principle (see [prior work](docs/prior_work.md)), and nothing here says
-  anything about superintelligence. It is a controlled toy-scale measurement, and at this scale a
-  plain enumerator written in C beats the learned search on CPU time (study 25).
+  anything about superintelligence. It is a controlled toy-scale measurement. At this scale a plain
+  enumerator written in C beats the learned search of studies 20-24 on CPU time (study 25), and a
+  small learned scorer inside that enumerator beats the enumerator (study 26).
 
 ## Repository layout
 
@@ -261,6 +270,104 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
 | `docs/` | Project log, architecture, prior work, open questions. |
 
 The full write-up of each study follows, newest first.
+
+# Study 26: learned guidance inside the fast search (`oeg.c`, `run26.py`, `analyze_study26.py`)
+
+Registered before any test task existed: [docs/prereg_study26.md](docs/prereg_study26.md) (commit
+`f3365b2`). Raw results: `results/results26_test_*.json`, `results/summary_study26.json`,
+`results/analysis_study26_output.txt`. Checks: `src/test_oeg.py`.
+
+![Share right per CPU second, with and without learned guidance, on 6-line and 5-line tasks](docs/study26.svg)
+
+Study 25 set a learned search in Python against a plain search in C. This study holds both the language
+and the search fixed. `oeg.c` is the bottom-up search of study 25 working through cost buckets, so
+that learning can change its order without changing anything else. All four arms run in the same
+binary:
+
+- **`plain`**: every function costs 1, no learning.
+- **`guide`**: function costs from the per-line guide of studies 16-24. Its time per task (14-21 ms)
+  counts against the budget.
+- **`val`**: a value scorer, 64 boosted trees of depth 4 on 50 relations between a new value and the
+  target, evaluated in C. It delays values that look unlike a step towards the target. A value's
+  penalty is not passed on to the values built from it.
+- **`guide+val`**: both.
+
+Tasks: 450 new ones (seed 26), each with 5 examples and certified by the exact search to need its
+length. There are 150 that need 6 lines, 150 that need 5, and 150 that need 6 with the benchmark's
+habits. The guide and the scorer were trained on generated tasks of at most 5 lines, so the 6-line
+tasks also test whether they carry over to longer programs. Each run uses one of three orders of the
+functions, and the learned arms use the training seed that goes with it.
+
+## Result (share right, percent; 150 tasks per row; mean of three runs)
+
+| tasks | budget | `plain` | `guide` | `val` | `guide+val` |
+|---|---|---|---|---|---|
+| 6 lines | 0.31 CPU s | 0.0 | 2.4 | **4.9** | 3.6 |
+| 6 lines | 1 CPU s | 0.2 | 8.7 | **14.0** | 7.3 |
+| 6 lines | 3 CPU s | 11.6 | 17.1 | **25.3** | 20.9 |
+| 6 lines, benchmark's habits | 1 CPU s | 0.9 | 8.2 | **14.0** | 10.0 |
+| 6 lines, benchmark's habits | 3 CPU s | 11.6 | 20.2 | **26.7** | 23.6 |
+| 5 lines | 0.1 CPU s | 22.2 | 34.9 | **34.9** | 31.6 |
+| 5 lines | 1 CPU s | 63.8 | 62.7 | 63.3 | **66.4** |
+
+| test | difference | result |
+|---|---|---|
+| G1 | 6 lines, 1 s: `val` − `plain` | +13.8 (+9.3 to +18.7): **`val` ahead** |
+| G2 | 6 lines, 1 s: `guide+val` − `plain` | +7.1 (+3.8 to +10.7): **`guide+val` ahead** |
+| G3 | 6 lines, 1 s: `guide` − `plain` | +8.4 (+4.9 to +12.4): **`guide` ahead** |
+| G4 | 6 lines, 3 s: `val` − `plain` | +13.8 (+7.1 to +20.7): **`val` ahead** |
+| G5 | 6 lines with the benchmark's habits, 1 s: `val` − `plain` | +13.1 (+8.9 to +17.8): **`val` ahead** |
+| G6 | 5 lines, 0.1 s: `val` − `plain` | +12.7 (+6.4 to +18.9): **`val` ahead** |
+| G7 | 5 lines, 1 s: `val` − `plain` | −0.4 (−5.1 to +4.4): inconclusive |
+| G8 | 6 lines, 1 s, programs that fit: `val` − `plain` | +36.9 (+30.2 to +43.6): **`val` ahead** |
+| G9 | 6 lines, 1 s: `guide+val` − `val` | −6.7 (−11.3 to −2.2): **`val` ahead** |
+
+Eight tests went as forecast from development. G9 had been forecast inconclusive: adding the guide to
+the scorer makes it worse.
+
+## What else the data shows (no pass mark)
+
+- **Cost of the scorer.** The plain search runs 5.5 million lines per CPU second, `val` 4.8 million,
+  and `val` scores 436,000 new values per second. Learning costs 12% of the speed here, against a
+  factor of 700 in study 25.
+- **The same holds per executed line.** Within 10 million lines, 6-line tasks: `plain` 4.9%, `guide`
+  10.7%, `val` 23.3%.
+- **Shapes.** On 6-line tasks the scorer helps programs that reuse a result (7.9% → 20.8% within 3 s)
+  and tree-shaped ones (15.7% → 30.5%).
+- **Fits that are right.** 57.8% for `plain`, 53.4-53.6% for the learned arms (within 3 s, all cells):
+  guidance reaches some program that fits sooner, and slightly less often the right one.
+
+## What this does and does not show
+
+- **Inside the same fast search, learning pays per CPU second** where the plain search has not yet
+  finished: on tasks that need six lines the value scorer is 13.8 points ahead at 1 s and at 3 s,
+  and 13.1 with the benchmark's habits. It never saw a 6-line task in training. Study 25's verdict
+  (a plain enumerator beats the learned search on CPU time) was a verdict on putting learning in the
+  wrong place: per line, in Python, with 600 trees.
+- **Where the plain search finishes, learning buys only speed.** On 5-line tasks the scorer is 12.7
+  points ahead at 0.1 s and level from 1 s.
+- **The two kinds of guidance do not add up.** The guide alone helps (+8.4), but on top of the scorer
+  it costs 6.7 points. Function costs from the guide reorder the same values the scorer is already
+  ordering, and spend 14-21 ms per task doing it.
+- **The levels are still low.** One in four 6-line tasks is right within 3 s, and about half the
+  programs that fit five examples are wrong. Choosing among fits is still open.
+- **Scope.** One language, generated tasks, values within ±50. The arm with generated relations and
+  the regime with larger values, both proposed in the review, were not built. A value scorer guiding
+  a bottom-up search is what BUSTLE does with a neural model
+  ([prior work](docs/prior_work.md)); here it is 64 trees, and nothing is new in principle.
+- **Two deviations from the registration.** (1) One line was added to `oeg.c` after the registration.
+  The first test run stopped at its own check: the `guide` arm had returned a 6-line program ending
+  in LAST for a task whose outputs were one-element lists, because a number and a one-element list
+  have the same cells. A last line must now have the output's type, as in `oe.c`. Every test run was
+  restarted with the fix, nothing from before it was kept, and `test_oeg.py` checks it. (2) The runs
+  were started by `scripts/run_study26b.sh`, because the registered script started a run as soon as a
+  guide's predictions existed, before its timing file (two runs failed on the missing file). Tasks,
+  guides, traces and scorers come from the registered script. The development figures in the
+  registration were made before the fix. That bug could only produce a wrong program, which the
+  check would have stopped, so they differ at most in the count of executed lines.
+
+Reproduce: `scripts/run_study26.sh` (tasks, guides, traces, scorers), then `scripts/run_study26b.sh`,
+`python3 src/analyze_study26.py` and `python3 src/chart_study26.py`.
 
 # Study 25: a plain enumerator against the learned search (`oe.c`, `run25.py`, `analyze_study25.py`)
 

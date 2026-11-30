@@ -296,6 +296,17 @@ unread-input comparison. How each was followed is in [prereg_study25.md](prereg_
 fifth changed one finding above (unread inputs cost about 2 points, not nothing). The study's result
 is in the README.
 
+**The review that recommended study 26 (30 November).** It asked for learned guidance inside the C
+bottom-up search, on tasks that the plain search does not finish, with five details. How each was
+followed is in [prereg_study26.md](prereg_study26.md). Its predictions against what was measured:
+
+| Prediction | Measured |
+|---|---|
+| Certifying a 6-line task with 5 examples takes 1.5-4 s | 1-3 s for a task that passes; about 1 in 6 to 1 in 8 generated tasks passes |
+| The plain search gets 0-10% of such tasks within 0.31-1 s | 0.0% at 0.31 s, 0.2% at 1 s |
+| Five examples lift the share of fits that are right to 75-85% | 57.8% for the plain search, 53-54% for the learned arms |
+| A compact scorer in C cuts the learned search's cost from 700 times to 2-6 times | 12% slower per executed line |
+
 ## Claims about the code as software
 
 Spot checks confirm the list. None of it was changed in this session.

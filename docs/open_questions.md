@@ -254,7 +254,13 @@ learns nothing, gets 44% of fresh 5-line tasks right within 0.31 CPU seconds aga
 learned search, while the learned search is far ahead per executed line (study 25). What is open, in
 the order I would take it:
 
-0. **Learning inside a fast search.** Study 25 leaves two ways to make learning pay on CPU time.
+0. **Learning inside a fast search: (a) done in study 26.** A value scorer of 64 small trees inside the
+   C bottom-up search adds 13.8 points on 6-line tasks within one CPU second and costs 12% of the speed.
+   Open from there: why the guide's function costs hurt on top of the scorer (−6.7 points); a second
+   round of scorer traces collected with the scorer on; the scorer with relations the system
+   generates itself (not built); values beyond ±50 and longer lists (needs wider numbers in `oe.c`);
+   a second vocabulary. What study 25 said before:
+   Study 25 leaves two ways to make learning pay on CPU time.
    (a) Put the state model into the bottom-up search, to rank which values to combine first (what
    BUSTLE and CrossBeam do with learned models); the plain search there tries 21 million lines a
    second, so a model has to be cheap or used rarely, for example once per value instead of once

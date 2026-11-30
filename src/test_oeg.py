@@ -4,6 +4,8 @@
    with every cost 1 and no scorer it has the exact search's length on most tasks.
 3. Trace labels: the positive rows are values equal to a line of the reference program.
 4. Guidance changes the order only: with every arm, a task with a 1-line answer gets a 1-line answer.
+5. A last line has the output's type: a number never stands in for a one-element list (found in the test of
+   study 26 and fixed then).
 """
 import random
 
@@ -85,6 +87,16 @@ def test_one_line_answers():
         for kw in (dict(), dict(model=True, wpen=1.0, zref=-2.0, pmax=8), dict(cost=[5] * DC.NF)):
             r = oeg.search(t, maxl=6, time_limit=5, **kw)
             assert r["lines"] == 1
+
+
+def test_last_line_type():
+    # outputs are one-element lists equal to the last element of the input: LAST gives the same cells as a number
+    t = {"sig": [DC.L_], "prog": [(DC.NAMES.index("REVERSE"), (0,)), (DC.NAMES.index("TAKE"), (0, 1))], "out_type": DC.L_,
+         "ins": [[[4, 1, 3]], [[2, 5]], [[0, 7, 1, 2]], [[6, 6]], [[3, 1, 9]]], "outs": None}
+    t["sig"] = [DC.L_]
+    for kw in (dict(), dict(cost=[1 + (f % 3) for f in range(DC.NF)])):
+        r = oeg.search(dict(t, outs=[[x[0][-1]] for x in t["ins"]]), maxl=1, time_limit=2, **kw)
+        assert r["prog"] is None or DC.FUNCS[r["prog"][-1][0]][2] == DC.L_
 
 
 if __name__ == "__main__":

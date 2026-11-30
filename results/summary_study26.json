@@ -1,0 +1,583 @@
+{
+ "tag": "test",
+ "cells": {
+  "bench 5": {
+   "tasks": 150,
+   "plain": {
+    "cpu 0.05": {
+     "right": 2.9,
+     "fits": 5.1
+    },
+    "cpu 0.1": {
+     "right": 22.2,
+     "fits": 35.1
+    },
+    "cpu 0.31": {
+     "right": 53.8,
+     "fits": 79.6
+    },
+    "cpu 1": {
+     "right": 63.8,
+     "fits": 92.4
+    },
+    "cpu 3": {
+     "right": 65.1,
+     "fits": 94.9
+    },
+    "search 1": {
+     "right": 63.8,
+     "fits": 92.4
+    },
+    "exec 1e+06": {
+     "right": 24.9,
+     "fits": 39.8
+    },
+    "exec 1e+07": {
+     "right": 63.3,
+     "fits": 92.2
+    }
+   },
+   "guide": {
+    "cpu 0.05": {
+     "right": 15.1,
+     "fits": 24.2
+    },
+    "cpu 0.1": {
+     "right": 34.9,
+     "fits": 55.6
+    },
+    "cpu 0.31": {
+     "right": 57.6,
+     "fits": 83.1
+    },
+    "cpu 1": {
+     "right": 62.7,
+     "fits": 90.4
+    },
+    "cpu 3": {
+     "right": 65.3,
+     "fits": 93.6
+    },
+    "search 1": {
+     "right": 62.7,
+     "fits": 90.7
+    },
+    "exec 1e+06": {
+     "right": 36.4,
+     "fits": 56.9
+    },
+    "exec 1e+07": {
+     "right": 63.3,
+     "fits": 91.1
+    }
+   },
+   "val": {
+    "cpu 0.05": {
+     "right": 21.8,
+     "fits": 40.4
+    },
+    "cpu 0.1": {
+     "right": 34.9,
+     "fits": 58.0
+    },
+    "cpu 0.31": {
+     "right": 59.8,
+     "fits": 87.6
+    },
+    "cpu 1": {
+     "right": 63.3,
+     "fits": 93.6
+    },
+    "cpu 3": {
+     "right": 64.0,
+     "fits": 94.7
+    },
+    "search 1": {
+     "right": 63.3,
+     "fits": 93.6
+    },
+    "exec 1e+06": {
+     "right": 43.6,
+     "fits": 69.1
+    },
+    "exec 1e+07": {
+     "right": 63.3,
+     "fits": 93.1
+    }
+   },
+   "guide+val": {
+    "cpu 0.05": {
+     "right": 10.9,
+     "fits": 23.1
+    },
+    "cpu 0.1": {
+     "right": 31.6,
+     "fits": 52.0
+    },
+    "cpu 0.31": {
+     "right": 60.4,
+     "fits": 85.8
+    },
+    "cpu 1": {
+     "right": 66.4,
+     "fits": 94.0
+    },
+    "cpu 3": {
+     "right": 67.8,
+     "fits": 95.6
+    },
+    "search 1": {
+     "right": 66.7,
+     "fits": 94.2
+    },
+    "exec 1e+06": {
+     "right": 48.4,
+     "fits": 73.1
+    },
+    "exec 1e+07": {
+     "right": 66.7,
+     "fits": 94.4
+    }
+   },
+   "right at cpu 3, reuses a result": {
+    "tasks": 64,
+    "plain": 58.3,
+    "guide": 60.4,
+    "val": 60.4,
+    "guide+val": 63.5
+   },
+   "right at cpu 3, tree-shaped": {
+    "tasks": 86,
+    "plain": 70.2,
+    "guide": 69.0,
+    "val": 66.7,
+    "guide+val": 70.9
+   }
+  },
+  "bench 6": {
+   "tasks": 150,
+   "plain": {
+    "cpu 0.05": {
+     "right": 0.0,
+     "fits": 0.0
+    },
+    "cpu 0.1": {
+     "right": 0.0,
+     "fits": 0.0
+    },
+    "cpu 0.31": {
+     "right": 0.0,
+     "fits": 0.0
+    },
+    "cpu 1": {
+     "right": 0.2,
+     "fits": 1.8
+    },
+    "cpu 3": {
+     "right": 11.6,
+     "fits": 30.4
+    },
+    "search 1": {
+     "right": 0.2,
+     "fits": 1.8
+    },
+    "exec 1e+06": {
+     "right": 0.0,
+     "fits": 0.0
+    },
+    "exec 1e+07": {
+     "right": 4.9,
+     "fits": 13.8
+    }
+   },
+   "guide": {
+    "cpu 0.05": {
+     "right": 0.2,
+     "fits": 0.9
+    },
+    "cpu 0.1": {
+     "right": 0.7,
+     "fits": 2.7
+    },
+    "cpu 0.31": {
+     "right": 2.4,
+     "fits": 12.0
+    },
+    "cpu 1": {
+     "right": 8.7,
+     "fits": 24.9
+    },
+    "cpu 3": {
+     "right": 17.1,
+     "fits": 48.2
+    },
+    "search 1": {
+     "right": 8.9,
+     "fits": 25.3
+    },
+    "exec 1e+06": {
+     "right": 1.6,
+     "fits": 7.8
+    },
+    "exec 1e+07": {
+     "right": 10.7,
+     "fits": 33.3
+    }
+   },
+   "val": {
+    "cpu 0.05": {
+     "right": 1.1,
+     "fits": 4.0
+    },
+    "cpu 0.1": {
+     "right": 2.9,
+     "fits": 7.6
+    },
+    "cpu 0.31": {
+     "right": 4.9,
+     "fits": 16.0
+    },
+    "cpu 1": {
+     "right": 14.0,
+     "fits": 38.7
+    },
+    "cpu 3": {
+     "right": 25.3,
+     "fits": 61.6
+    },
+    "search 1": {
+     "right": 14.0,
+     "fits": 38.7
+    },
+    "exec 1e+06": {
+     "right": 6.9,
+     "fits": 19.6
+    },
+    "exec 1e+07": {
+     "right": 23.3,
+     "fits": 57.3
+    }
+   },
+   "guide+val": {
+    "cpu 0.05": {
+     "right": 0.0,
+     "fits": 1.1
+    },
+    "cpu 0.1": {
+     "right": 0.4,
+     "fits": 3.3
+    },
+    "cpu 0.31": {
+     "right": 3.6,
+     "fits": 13.6
+    },
+    "cpu 1": {
+     "right": 7.3,
+     "fits": 27.6
+    },
+    "cpu 3": {
+     "right": 20.9,
+     "fits": 56.2
+    },
+    "search 1": {
+     "right": 7.6,
+     "fits": 28.7
+    },
+    "exec 1e+06": {
+     "right": 4.2,
+     "fits": 16.0
+    },
+    "exec 1e+07": {
+     "right": 16.7,
+     "fits": 49.8
+    }
+   },
+   "right at cpu 3, reuses a result": {
+    "tasks": 80,
+    "plain": 7.9,
+    "guide": 13.8,
+    "val": 20.8,
+    "guide+val": 17.1
+   },
+   "right at cpu 3, tree-shaped": {
+    "tasks": 70,
+    "plain": 15.7,
+    "guide": 21.0,
+    "val": 30.5,
+    "guide+val": 25.2
+   }
+  },
+  "habits 6": {
+   "tasks": 150,
+   "plain": {
+    "cpu 0.05": {
+     "right": 0.0,
+     "fits": 0.0
+    },
+    "cpu 0.1": {
+     "right": 0.0,
+     "fits": 0.0
+    },
+    "cpu 0.31": {
+     "right": 0.0,
+     "fits": 0.0
+    },
+    "cpu 1": {
+     "right": 0.9,
+     "fits": 1.6
+    },
+    "cpu 3": {
+     "right": 11.6,
+     "fits": 27.3
+    },
+    "search 1": {
+     "right": 0.9,
+     "fits": 1.6
+    },
+    "exec 1e+06": {
+     "right": 0.0,
+     "fits": 0.0
+    },
+    "exec 1e+07": {
+     "right": 4.9,
+     "fits": 12.0
+    }
+   },
+   "guide": {
+    "cpu 0.05": {
+     "right": 0.0,
+     "fits": 0.9
+    },
+    "cpu 0.1": {
+     "right": 0.2,
+     "fits": 2.4
+    },
+    "cpu 0.31": {
+     "right": 2.9,
+     "fits": 11.1
+    },
+    "cpu 1": {
+     "right": 8.2,
+     "fits": 25.3
+    },
+    "cpu 3": {
+     "right": 20.2,
+     "fits": 50.4
+    },
+    "search 1": {
+     "right": 8.4,
+     "fits": 25.8
+    },
+    "exec 1e+06": {
+     "right": 1.3,
+     "fits": 7.6
+    },
+    "exec 1e+07": {
+     "right": 11.3,
+     "fits": 33.6
+    }
+   },
+   "val": {
+    "cpu 0.05": {
+     "right": 0.2,
+     "fits": 1.3
+    },
+    "cpu 0.1": {
+     "right": 1.3,
+     "fits": 5.1
+    },
+    "cpu 0.31": {
+     "right": 3.8,
+     "fits": 14.7
+    },
+    "cpu 1": {
+     "right": 14.0,
+     "fits": 36.4
+    },
+    "cpu 3": {
+     "right": 26.7,
+     "fits": 60.9
+    },
+    "search 1": {
+     "right": 14.0,
+     "fits": 36.4
+    },
+    "exec 1e+06": {
+     "right": 5.3,
+     "fits": 18.7
+    },
+    "exec 1e+07": {
+     "right": 22.0,
+     "fits": 52.2
+    }
+   },
+   "guide+val": {
+    "cpu 0.05": {
+     "right": 0.0,
+     "fits": 0.9
+    },
+    "cpu 0.1": {
+     "right": 0.0,
+     "fits": 2.4
+    },
+    "cpu 0.31": {
+     "right": 2.0,
+     "fits": 11.8
+    },
+    "cpu 1": {
+     "right": 10.0,
+     "fits": 30.0
+    },
+    "cpu 3": {
+     "right": 23.6,
+     "fits": 57.8
+    },
+    "search 1": {
+     "right": 10.0,
+     "fits": 30.0
+    },
+    "exec 1e+06": {
+     "right": 3.1,
+     "fits": 15.6
+    },
+    "exec 1e+07": {
+     "right": 17.1,
+     "fits": 46.4
+    }
+   },
+   "right at cpu 3, reuses a result": {
+    "tasks": 86,
+    "plain": 9.3,
+    "guide": 17.1,
+    "val": 26.0,
+    "guide+val": 22.5
+   },
+   "right at cpu 3, tree-shaped": {
+    "tasks": 64,
+    "plain": 14.6,
+    "guide": 24.5,
+    "val": 27.6,
+    "guide+val": 25.0
+   }
+  }
+ },
+ "tests": {
+  "G1": {
+   "what": "6-line tasks, 1 CPU s end to end: value scorer minus plain (right)",
+   "difference": 13.8,
+   "interval": [
+    9.3,
+    18.7
+   ],
+   "tasks": 150,
+   "outcome": "val ahead",
+   "forecast": "val ahead"
+  },
+  "G2": {
+   "what": "6-line tasks, 1 s: guide and scorer minus plain (right)",
+   "difference": 7.1,
+   "interval": [
+    3.8,
+    10.7
+   ],
+   "tasks": 150,
+   "outcome": "guide+val ahead",
+   "forecast": "guide+val ahead"
+  },
+  "G3": {
+   "what": "6-line tasks, 1 s: guide minus plain (right)",
+   "difference": 8.4,
+   "interval": [
+    4.9,
+    12.4
+   ],
+   "tasks": 150,
+   "outcome": "guide ahead",
+   "forecast": "guide ahead"
+  },
+  "G4": {
+   "what": "6-line tasks, 3 s: value scorer minus plain (right)",
+   "difference": 13.8,
+   "interval": [
+    7.1,
+    20.7
+   ],
+   "tasks": 150,
+   "outcome": "val ahead",
+   "forecast": "val ahead"
+  },
+  "G5": {
+   "what": "6-line tasks with the benchmark's habits, 1 s: value scorer minus plain (right)",
+   "difference": 13.1,
+   "interval": [
+    8.9,
+    17.8
+   ],
+   "tasks": 150,
+   "outcome": "val ahead",
+   "forecast": "val ahead"
+  },
+  "G6": {
+   "what": "5-line tasks, 0.1 s: value scorer minus plain (right)",
+   "difference": 12.7,
+   "interval": [
+    6.4,
+    18.9
+   ],
+   "tasks": 150,
+   "outcome": "val ahead",
+   "forecast": "val ahead"
+  },
+  "G7": {
+   "what": "5-line tasks, 1 s: value scorer minus plain (right)",
+   "difference": -0.4,
+   "interval": [
+    -5.1,
+    4.4
+   ],
+   "tasks": 150,
+   "outcome": "inconclusive",
+   "forecast": "inconclusive"
+  },
+  "G8": {
+   "what": "6-line tasks, 1 s: value scorer minus plain (fits)",
+   "difference": 36.9,
+   "interval": [
+    30.2,
+    43.6
+   ],
+   "tasks": 150,
+   "outcome": "val ahead",
+   "forecast": "val ahead"
+  },
+  "G9": {
+   "what": "6-line tasks, 1 s: guide and scorer minus scorer alone (right)",
+   "difference": -6.7,
+   "interval": [
+    -11.3,
+    -2.2
+   ],
+   "tasks": 150,
+   "outcome": "val ahead",
+   "forecast": "inconclusive"
+  }
+ },
+ "right among fits (3 s, all cells)": {
+  "plain": 57.8,
+  "guide": 53.4,
+  "val": 53.4,
+  "guide+val": 53.6
+ },
+ "values scored per CPU second": {
+  "plain": 0,
+  "guide": 0,
+  "val": 435881,
+  "guide+val": 437135
+ },
+ "executed lines per CPU second": {
+  "plain": 5491636,
+  "guide": 7566191,
+  "val": 4842188,
+  "guide+val": 4495133
+ }
+}
