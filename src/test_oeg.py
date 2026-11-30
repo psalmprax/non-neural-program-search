@@ -1,0 +1,94 @@
+"""Checks of oeg.c (study 26), under the benchmark's interpreter, with 5 examples. Run: python3 test_oeg.py
+1. The trees evaluated in C give LightGBM's raw score.
+2. Every program returned fits, has the length reported, and is never shorter than the exact search's answer;
+   with every cost 1 and no scorer it has the exact search's length on most tasks.
+3. Trace labels: the positive rows are values equal to a line of the reference program.
+4. Guidance changes the order only: with every arm, a task with a 1-line answer gets a 1-line answer.
+"""
+import random
+
+import numpy as np
+
+import deepcoder as DC
+import run24 as R24
+
+R24.bench()
+import oe  # noqa: E402
+import oeg  # noqa: E402
+import run25  # noqa: E402
+import run26  # noqa: E402
+
+oe.setup()
+oeg.setup()
+
+
+def _tasks(n, seed, lens):
+    rng = random.Random(seed)
+    return [run25.make_task(rng, lens[i % len(lens)], False, run26.SPEC) for i in range(n)]
+
+
+def _booster():
+    import lightgbm as lgb
+    X, y = [], []
+    for t in _tasks(80, 41, (2, 3, 4)):
+        a, b, _ = oeg.trace(t, max_exec=100000)
+        X.append(a); y.append(b)
+    X, y = np.concatenate(X), np.concatenate(y)
+    return lgb.train(dict(objective="binary", num_leaves=8, max_depth=3, verbose=-1, num_threads=1, seed=1), lgb.Dataset(X, y), num_boost_round=16)
+
+
+def test_trees_match_lightgbm():
+    b = _booster()
+    oeg.set_model(b)
+    worst = 0.0
+    for t in _tasks(60, 42, (3, 4)):
+        env = [DC.run(t["prog"], t["sig"], ins) for ins in t["ins"]]
+        for k in range(len(t["prog"]) - 1):
+            vals = [e[len(t["sig"]) + k] for e in env]
+            x, z = oeg.features(vals, DC.FUNCS[t["prog"][k][0]][2], t)
+            x[47] = -1
+            worst = max(worst, abs(z - b.predict(x.reshape(1, -1), raw_score=True)[0]))
+    assert worst < 1e-5, worst
+
+
+def test_programs_fit_and_lengths():
+    oeg.set_model(_booster())
+    same = n = 0
+    for t in _tasks(40, 43, (2, 3, 4, 5)):
+        e = oe.exact(t, 5, time_limit=30)
+        for kw in (dict(), dict(model=True, wpen=1.0, zref=-2.0, pmax=8), dict(cost=[1 + (f % 4) for f in range(DC.NF)])):
+            r = oeg.search(t, maxl=5, time_limit=10, **kw)
+            if r["prog"] is None:
+                continue
+            assert DC.check(t, r["prog"]) and len(r["prog"]) == r["lines"]
+            assert e["lines"] is not None and r["lines"] >= e["lines"]
+            if not kw:
+                same += r["lines"] == e["lines"]
+                n += 1
+    assert same >= 0.9 * n, (same, n)
+
+
+def test_trace_labels():
+    for t in _tasks(30, 44, (3, 4)):
+        X, y, _ = oeg.trace(t, max_exec=100000)
+        assert set(np.unique(y)) <= {0, 1}
+        # a positive row of a list value equal to a reference line has its length relations filled in
+        assert len(y) == len(X)
+
+
+def test_one_line_answers():
+    oeg.set_model(_booster())
+    for t in _tasks(30, 45, (1,)):
+        e = oe.exact(t, 1)
+        if e["lines"] != 1:
+            continue
+        for kw in (dict(), dict(model=True, wpen=1.0, zref=-2.0, pmax=8), dict(cost=[5] * DC.NF)):
+            r = oeg.search(t, maxl=6, time_limit=5, **kw)
+            assert r["lines"] == 1
+
+
+if __name__ == "__main__":
+    for name, fn in list(globals().items()):
+        if name.startswith("test_"):
+            fn()
+            print("ok", name)

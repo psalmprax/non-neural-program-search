@@ -1,0 +1,174 @@
+{
+ "study": 26,
+ "registered": "2026-11-30",
+ "test_task_seed": 26,
+ "tasks_per_cell": 150,
+ "cells": [
+  "bench 6",
+  "bench 5",
+  "habits 6"
+ ],
+ "examples": 5,
+ "training_seeds": [
+  23,
+  24,
+  25
+ ],
+ "orders": [
+  1,
+  2,
+  3
+ ],
+ "settings": {
+  "gs": 1.0,
+  "cmax": 6,
+  "wpen": 1.0,
+  "zref": -2.0,
+  "pmax": 8,
+  "t_max": 3.0,
+  "n_trees": 64,
+  "leaves": 16,
+  "depth": 4
+ },
+ "arms": {
+  "plain": "every cost 1, no scorer",
+  "guide": "costs from the per-line guide (its time charged)",
+  "val": "every cost 1, value scorer penalty",
+  "guide+val": "both"
+ },
+ "measure": "right: fits the 5 examples within the budget and gives the reference output on 20 fresh inputs; mean over 3 runs",
+ "statistics": "paired bootstrap over tasks, 10,000 resamples, 95% interval; a ahead if above 0, b ahead if below, else inconclusive",
+ "tests": [
+  {
+   "id": "G1",
+   "split": "bench",
+   "length": 6,
+   "budget": [
+    "cpu",
+    1.0
+   ],
+   "a": "val",
+   "b": "plain",
+   "what": "6-line tasks, 1 CPU s end to end: value scorer minus plain (right)",
+   "forecast": "val ahead"
+  },
+  {
+   "id": "G2",
+   "split": "bench",
+   "length": 6,
+   "budget": [
+    "cpu",
+    1.0
+   ],
+   "a": "guide+val",
+   "b": "plain",
+   "what": "6-line tasks, 1 s: guide and scorer minus plain (right)",
+   "forecast": "guide+val ahead"
+  },
+  {
+   "id": "G3",
+   "split": "bench",
+   "length": 6,
+   "budget": [
+    "cpu",
+    1.0
+   ],
+   "a": "guide",
+   "b": "plain",
+   "what": "6-line tasks, 1 s: guide minus plain (right)",
+   "forecast": "guide ahead"
+  },
+  {
+   "id": "G4",
+   "split": "bench",
+   "length": 6,
+   "budget": [
+    "cpu",
+    3.0
+   ],
+   "a": "val",
+   "b": "plain",
+   "what": "6-line tasks, 3 s: value scorer minus plain (right)",
+   "forecast": "val ahead"
+  },
+  {
+   "id": "G5",
+   "split": "habits",
+   "length": 6,
+   "budget": [
+    "cpu",
+    1.0
+   ],
+   "a": "val",
+   "b": "plain",
+   "what": "6-line tasks with the benchmark's habits, 1 s: value scorer minus plain (right)",
+   "forecast": "val ahead"
+  },
+  {
+   "id": "G6",
+   "split": "bench",
+   "length": 5,
+   "budget": [
+    "cpu",
+    0.1
+   ],
+   "a": "val",
+   "b": "plain",
+   "what": "5-line tasks, 0.1 s: value scorer minus plain (right)",
+   "forecast": "val ahead"
+  },
+  {
+   "id": "G7",
+   "split": "bench",
+   "length": 5,
+   "budget": [
+    "cpu",
+    1.0
+   ],
+   "a": "val",
+   "b": "plain",
+   "what": "5-line tasks, 1 s: value scorer minus plain (right)",
+   "forecast": "inconclusive"
+  },
+  {
+   "id": "G8",
+   "split": "bench",
+   "length": 6,
+   "budget": [
+    "cpu",
+    1.0
+   ],
+   "a": "val",
+   "b": "plain",
+   "what_measured": "fits",
+   "what": "6-line tasks, 1 s: value scorer minus plain (fits)",
+   "forecast": "val ahead"
+  },
+  {
+   "id": "G9",
+   "split": "bench",
+   "length": 6,
+   "budget": [
+    "cpu",
+    1.0
+   ],
+   "a": "guide+val",
+   "b": "val",
+   "what": "6-line tasks, 1 s: guide and scorer minus scorer alone (right)",
+   "forecast": "inconclusive"
+  }
+ ],
+ "development_summary": "results/summary_study26_dev.json",
+ "code_sha256": {
+  "oe.c": "60cefecfece005c3bdc694b722899cee34a0801e2e6a628b9cb86673fba8dd0e",
+  "oe.py": "76e566303f67d74f8dd793254f5ea37ffab4d6db80751d8e4683fad933761b95",
+  "oeg.c": "90073fb79e4026afe0ffb80c9f6c3c15cf25594ecb01d4a6e651f359fbfeb8f6",
+  "oeg.py": "269646f477a4816db1ae2ddd2e6802d06d2aca036c629b0310c5ef98afbb77c4",
+  "run26.py": "00b42bf710a3096c4907398b6c9c354168e1bb223f566c18a85731902a6fa80f",
+  "run25.py": "72907e901cb83ee187b2547879f91b486b6a7cc1619b1144a42612647577b38e",
+  "run24.py": "43303d1a447efe2ece6c0d5ea81a68246898bc5f619e620c5010861034b6b11c",
+  "analyze_study26.py": "13471de41e71d9c59c79611553512d72f7ece3731005ab3cd23f00a2bf5242ed",
+  "test_oeg.py": "7833a4a89226b2eac0ad576ae73d27b6728c25d22c5acc7013842ee11295ca97",
+  "scripts/run_study26.sh": "4525f6ae3c393b6426a6eb67d47e05784649c4041d3cc289093d19a5c15fdc41"
+ }
+}
