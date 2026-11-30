@@ -1,15 +1,15 @@
-# Non-neural proposers for program search: twenty-four pre-registered studies
+# Non-neural proposers for program search: twenty-five pre-registered studies
 
 Question: can a non-neural "intuition" guide program search as well as a neural network, and does a
 self-improvement loop built on it compound?
 
 Status: a research record at toy scale. Every study fixed its pass/fail criteria before running on
-fresh seeds, and every reported solution was re-executed. Last run 28 November 2026.
+fresh seeds, and every reported solution was re-executed. Last run 30 November 2026.
 
 **Start here**
 
 - [What goes into the final system](docs/final_system.md): every tested component in one of five categories.
-- [Project log](docs/project_log.md): the path from the opening question to twenty-four studies.
+- [Project log](docs/project_log.md): the path from the opening question to twenty-five studies.
 - [Architecture](docs/architecture.md): the system drawn as a layered network, and where each part
   lives in the code.
 - [Prior work](docs/prior_work.md): what was published before, with links.
@@ -25,6 +25,8 @@ fresh seeds, and every reported solution was re-executed. Last run 28 November 2
   results (relations between two variables and the target, a partner look-up, a bundle of fixes).
 - [Study 24 as registered before any search on the benchmark](docs/prereg_study24.md): another
   group's tasks (the DeepCoder test problems of the ExeDec repository).
+- [Study 25 as registered before any test task existed](docs/prereg_study25.md): a plain enumerator
+  that keeps each value once, against the learned search.
 - [Outside code reviews, checked claim by claim](docs/review_check.md): what held, what did not,
   the corrections they led to in studies 2, 3, 15, 16 and 17, and what their proposed fixes gave.
 
@@ -74,7 +76,7 @@ on pool 10, the trees and trees & neural net scale-test runs for seed 3, and stu
 `logs/regress_*.log`), and after study 16 the default per-line guides on the DeepCoder-style language as
 well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as the record of each study.
 
-## The twenty-four studies in brief
+## The twenty-five studies in brief
 
 - **Study 1 (failed).** A Born-machine tensor network in chain form captured 86% / 45% of the neural
   proposer's gain over blind search (pass mark 90%).
@@ -236,10 +238,17 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
   1% at 4 lines and nothing at 5. The benchmark's programs are shortest programs for their
   examples, this project's are not: **in studies 20 to 23 most solutions to "5-line tasks" have
   fewer than 5 lines** (73% in study 23).
+- **Study 25 (a plain enumerator).** A bottom-up search in C that learns nothing and keeps each
+  value once, against study 24's system on 800 new tasks certified to need 4 or 5 lines. Per executed
+  line the learned search is far ahead (5-line tasks within 100,000 lines: 30.0% right against 0%;
+  C3, C4, C5, C7 passed). Per CPU second as built the plain search is far ahead (5-line tasks within
+  0.31 s: 44.0% against 10.0%; C1, C2, C6 passed), and even a learned search 10 times faster would
+  fall 14 points short (C8). **The 5-line wall of study 24 was mostly search speed:** in 1 s the plain
+  search gets 46% of fresh 5-line tasks and 45% of the benchmark's 5-line file right. About half of
+  the 5-line programs that fit three examples are wrong, for every arm.
 - Nothing here is a new principle (see [prior work](docs/prior_work.md)), and nothing here says
-  anything about superintelligence. It is a controlled toy-scale measurement; at this scale blind
-  search run to completion is itself only about 10-20x slower in total time than the learned forward
-  search.
+  anything about superintelligence. It is a controlled toy-scale measurement, and at this scale a
+  plain enumerator written in C beats the learned search on CPU time (study 25).
 
 ## Repository layout
 
@@ -252,6 +261,102 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
 | `docs/` | Project log, architecture, prior work, open questions. |
 
 The full write-up of each study follows, newest first.
+
+# Study 25: a plain enumerator against the learned search (`oe.c`, `run25.py`, `analyze_study25.py`)
+
+Registered before any test task existed: [docs/prereg_study25.md](docs/prereg_study25.md) (commit
+`e2a0a56`). Raw results: `results/results25_test_*.json`, `results/summary_study25.json`,
+`results/analysis_study25_output.txt`; the benchmark, described only: `results/exedec25_summary.json`.
+Checks: `src/test_oe.py`.
+
+![Share right on tasks that need five lines, per CPU second and per executed line](docs/study25.svg)
+
+Studies 11 to 24 compared learned searches with each other. This study compares the system of study
+24 with the standard search that learns nothing: an enumerator that keeps each distinct value once.
+It is written in C (`oe.c`); its interpreter agrees with `deepcoder.py` on 152,000 random calls.
+
+- **`bu`** (the baseline): bottom-up, level by level, each value kept once.
+- **`exact`**: every program of 1, 2, ... lines, program states kept once. It finds a shortest
+  program by construction and certifies the tasks.
+- **`none`, `pairs`**: study 24's matched system (guide alone; guide and state model), unchanged.
+
+Tasks: 800 new ones (seed 22) from this project's generator in the benchmark's format, each certified
+by the exact search to need its length: 200 each of 4 and 5 lines, as generated in study 24
+("bench") and with the benchmark's habits (an input may go unread, an output may equal an input).
+Right = solved within the budget by a program that gives the reference program's output on 20 fresh
+inputs; mean over three training seeds or three orders of the functions.
+
+## Result (share right, percent; 200 tasks per row)
+
+| tasks | budget | `bu` | `exact` | `none` | `pairs` |
+|---|---|---|---|---|---|
+| 5 lines | 10,000 executed lines | 0.0 | 0.0 | 0.0 | **11.0** |
+| 5 lines | 100,000 executed lines | 0.0 | 0.0 | 0.0 | **30.0** |
+| 5 lines | 0.077 CPU s | **23.8** | 1.8 | 0.0 | 3.2 |
+| 5 lines | 0.31 CPU s | **44.0** | 12.2 | 0.0 | 10.0 |
+| 5 lines | 1 CPU s | **46.3** | 35.0 | 0.0 | 19.0 |
+| 4 lines | 10,000 executed lines | 0.0 | 0.0 | 1.5 | **50.2** |
+| 4 lines | 0.31 CPU s | 64.5 | **67.5** | 9.8 | 48.7 |
+| 5 lines, benchmark's habits | 0.31 CPU s | **53.3** | 13.7 | 0.0 | 10.2 |
+
+CPU time is end to end: the learned arms include the guide's time for one task (7 to 11 ms).
+
+| test | difference | result |
+|---|---|---|
+| C1 | 5 lines, 0.31 s: `bu` − `pairs` | +34.0 (+27.7 to +40.3): **`bu` ahead** |
+| C2 | 4 lines, 0.31 s: `bu` − `pairs` | +15.8 (+9.3 to +22.3): **`bu` ahead** |
+| C3 | 5 lines, 10,000 lines: `pairs` − `bu` | +11.0 (+7.5 to +14.7): **`pairs` ahead** |
+| C4 | 4 lines, 10,000 lines: `pairs` − `bu` | +50.2 (+43.8 to +56.3): **`pairs` ahead** |
+| C5 | 5 lines, 100,000 lines: `pairs` − `bu` | +30.0 (+24.5 to +35.7): **`pairs` ahead** |
+| C6 | 5 lines with the benchmark's habits, 0.31 s: `bu` − `pairs` | +43.2 (+36.3 to +49.8): **`bu` ahead** |
+| C7 | the same tasks, 100,000 lines: `pairs` − `bu` | +34.0 (+28.3 to +39.5): **`pairs` ahead** |
+| C8 | 5 lines: `pairs` at 100,000 lines − `bu` at 0.31 s | −14.0 (−19.8 to −8.2): **`bu` ahead** |
+
+Seven tests went as forecast from development. The eighth (C8) had been forecast inconclusive and came
+out clearly against the learned search.
+
+## What else the data shows (no pass mark)
+
+- **Speed.** One executed line costs 46 ns in `bu`, 81 ns in `exact`, 9.4 µs with the guide alone and
+  32.5 µs with the state model: `bu` tries about 700 lines for each one `pairs` tries.
+- **The benchmark (description only; study 24 searched all its tasks).** `bu` gets 77.3% of the 6,000
+  tasks right within 1 s, and 45.0% of the 5-line file. Study 24's matched system got 59.3% and
+  10.1% within 10,000 candidates. Across the 4,800 benchmark tasks of 1-4 lines, the exact search was
+  never longer than the reference program, and on 75 of them it was shorter.
+- **Three examples leave several programs.** Mode C of `oe.c` counts the different programs of the
+  shortest length that fit, by their values on the 20 fresh inputs. On the 5-line tasks made as in
+  study 24 (47 counted to the end) the median is 4, only 28% have one, and a uniform pick among them
+  would be right 41% of the time (59% with the benchmark's habits, 60% on 4-line tasks). The arms do
+  not choose much better: of the programs they return on those 5-line tasks, 51% (`bu`, 1 s), 49%
+  (`exact`, 1 s) and 42% (`pairs`, 100,000 lines) are right. The reference program was among the counted fits on every
+  one of the 493 tasks counted to the end.
+- **The bottom-up search's shortcut.** It counts shared results only when one argument contains the
+  other, so on 1-6% of runs it returns a longer program than the exact search, or none.
+
+## What this does and does not show
+
+- **Per executed line, learning wins by far.** Within 100,000 lines the learned search gets 30% of
+  the 5-line tasks right and the plain searches get none.
+- **Per CPU second, as built, the plain search wins by far.** It is 700 times faster per line, and
+  C8 shows that a learned search 10 times faster than this one (100,000 candidates in 0.31 s instead
+  of about 9,500) would still fall 14 points short on 5-line tasks. To beat it, the learned search would have to be written in C as well, and its
+  state model would have to cost much less than it does now.
+- **The 5-line wall of study 24 was mostly a wall of search speed.** In 1 CPU second a plain
+  enumerator gets 46% of fresh 5-line tasks right and 45% of the benchmark's 5-line file.
+- **Choosing among fits is the next limit.** About half of the 5-line programs that fit are wrong,
+  about as many as a uniform pick would give. No arm, learned or not, chooses better than chance.
+- **Scope.** One language, three examples per task, CPU only. The comparison per CPU second is between
+  implementations: C against Python with C kernels. Bottom-up enumeration that keeps each value once
+  is the standard search, and BUSTLE and CrossBeam add learning to it
+  ([prior work](docs/prior_work.md)); nothing here is new in principle.
+- **No deviation from the registration; one correction to its text.** The test ran with the
+  registered code (hashes in `prereg_study25.json`). The registration describes C8 as asking about a
+  learned search "100 times faster than this one"; at 32.5 µs a candidate it tries about 9,500
+  candidates in 0.31 s, so 100,000 candidates means about 10 times faster. The test is the one
+  registered; only that description was wrong. The benchmark summary (`exedec25.py`) was written after
+  the registration and only reads results.
+
+Reproduce: `scripts/run_study25.sh`, then `python3 src/analyze_study25.py` and `python3 src/exedec25.py`.
 
 # Study 24: another group's tasks (`exedec_convert.py`, `run24.py`, `analyze_study24.py`)
 

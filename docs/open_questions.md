@@ -249,19 +249,25 @@ Twelve test seeds on this project's own tasks and one public benchmark: a state 
 share of 4- and 5-line tasks from 34-38% to 65-69% (study 20). Its relations can be generated and
 selected by the system (studies 21, 22). Relations between two variables bring it to 75% (study 23).
 On another group's tasks with the same vocabulary the state model adds 12 to 14 points right on fresh
-inputs, and tasks that need five lines are at 10% (study 24). What is open, in the order I would take
-it:
+inputs, and tasks that need five lines are at 10% (study 24). A plain enumerator written in C, which
+learns nothing, gets 44% of fresh 5-line tasks right within 0.31 CPU seconds against 10% for the
+learned search, while the learned search is far ahead per executed line (study 25). What is open, in
+the order I would take it:
 
-1. **Tasks that need five lines.** On the benchmark of study 24: 91% right at 2 lines, 79% at 3, 45%
-   at 4, 10% at 5, and for a 5-line task only 23.5% get any program that fits within 10,000
-   candidates. Studies 20 to 23 did not measure this: three quarters of their solved "5-line tasks"
-   were solved by shorter programs. Tried on development tasks (30 November, `explore25.py`): a
-   second round of traces collected with the state model on adds 4.3 points on tasks that need five
-   lines (11.3 → 15.7%), of which 2.2 also come from simply collecting more traces with the guide
-   alone; at equal CPU time every variant gets 1-4% ([review check](review_check.md)). Not tried: a
-   plain bottom-up enumerator at equal CPU time (the comparison this project has never made; also
-   the tool for an exact "needs five lines" filter); a larger budget at equal accounting; training
-   tasks whose reference program is a shortest one.
+0. **Learning inside a fast search.** Study 25 leaves two ways to make learning pay on CPU time.
+   (a) Put the state model into the bottom-up search, to rank which values to combine first (what
+   BUSTLE and CrossBeam do with learned models); the plain search there tries 21 million lines a
+   second, so a model has to be cheap or used rarely, for example once per value instead of once
+   per line. (b) Write the learned top-down search in C: C8 says it would need to be more than 10
+   times faster per candidate than now, and its state model now costs about 23 µs a candidate, so
+   the trees would have to shrink too. (a) starts from the stronger search.
+1. **Tasks that need five lines.** Study 25: the wall of study 24 (10% right) was mostly search speed.
+   A plain enumerator in C gets 46% of fresh 5-line tasks and 45% of the benchmark's 5-line file
+   right within one second, and finds a program that fits for about 90%. Before that, on
+   development tasks (30 November, `explore25.py`), a second round of traces collected with the state
+   model on added 4.3 points (11.3 → 15.7%), of which 2.2 also came from simply collecting more traces
+   with the guide alone ([review check](review_check.md)). Not tried: training tasks whose reference
+   program is a shortest one (the exact search of `oe.c` can now certify them).
 1a. **Choosing among programs that fit.** The system returns the first program that fits. With 3
    short examples 16 to 23% of those are wrong on fresh inputs on five of the benchmark's files and
    57% on its 5-line tasks; programs longer than the reference are right 30% of the time. On the
@@ -269,8 +275,11 @@ it:
    help there. Agreement among up to five fits on 20 made-up inputs was tried on development tasks
    and changed nothing (+0.4 points): the wrong fits agree among themselves. One of the five fits is
    right on 19% of the tasks that need five lines, against 12% for the first fit, so a better rule
-   has room. Not tried: made-up inputs chosen to split the fits (the inputs on which they disagree
-   most), and counting how often three examples leave several different shortest programs.
+   has room. Counted in study 25 (mode C of `oe.c`): on 5-line tasks three examples leave a median of
+   4 different shortest programs, a uniform pick among them is right 41% of the time, and no arm,
+   learned or not, does much better (42-51% of the programs returned are right). Not tried: a prior
+   over programs learned from many tasks, used to rank the shortest fits; made-up inputs chosen to
+   split the fits (the inputs on which they disagree most).
 1b. **Another vocabulary.** The benchmark has this language's 38 functions. A language on which the
    hand-written relations no longer fit is still the test of whether the generated ones are enough.
 1c. **This project's generator against the benchmark's.** A third of the benchmark's tasks have an

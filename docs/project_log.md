@@ -1,6 +1,6 @@
 # Project log
 
-How the project got from its opening question to twenty-four studies, and what each step settled.
+How the project got from its opening question to twenty-five studies, and what each step settled.
 Full tables are in the [README](../README.md); this page is the short path through them.
 
 ## The opening question
@@ -27,7 +27,7 @@ Four parts, none of them neural. The deciding experiment was chosen up front: ca
 | A program library that grows | Study 2: mined sequences used as extra actions, without a learned guide, hurt (414 against 527 solved). Study 5: the same library used as feature programs gives the loop a head start. Study 7: as actions with a learned guide it helps on tasks with recurring structure (+23 to +32 of 1,000). |
 | Gated self-rewriting | Not built. What exists is narrower: each round the loop rebuilds its own features, trees and library from its own solutions. It does not rewrite its own code. |
 
-## The twenty-four studies
+## The twenty-five studies
 
 Every study fixed its pass/fail criteria before running on fresh seeds, and every reported solution
 was re-executed.
@@ -185,6 +185,18 @@ was re-executed.
    which more traces of the old kind also give; choosing among several fits by their agreement on
    made-up inputs adds nothing. The comparison still missing is a plain bottom-up enumerator at equal
    CPU time.
+25. **Study 25: a plain enumerator.** Every learned search so far had been compared with other learned
+   searches. Three outside reviews asked for the standard search that learns nothing: a bottom-up
+   enumerator that keeps each distinct value once. Written in C, with an exhaustive variant that also
+   certifies that a task needs its length, it was set against study 24's system on 800 new tasks.
+   Both sides of the comparison came out clearly. Per executed line the learned search is far ahead:
+   within 100,000 lines it gets 30% of the 5-line tasks right, the enumerator none. Per CPU second,
+   as built, the enumerator is far ahead (44% against 10% within 0.31 s), because it is 700 times
+   faster per line, and a learned search 10 times faster than this one would still be 14 points
+   behind. So the 5-line wall of study 24 was mostly a wall of speed: in one second the enumerator
+   gets 46% of fresh 5-line tasks and 45% of the benchmark's 5-line file right. What it cannot do
+   either is choose among the programs that fit three examples: about half of them are wrong, about
+   as many as a uniform pick would give.
 
 ## What the project supports, and what it does not
 
@@ -209,6 +221,10 @@ was re-executed.
   bundle of small fixes, it reaches 75% (study 23). With relations the system generates and selects
   itself it reaches 61-65% (studies 21 and 22) and 70% with pair relations (study 23); since study 22
   they cost no more time than hand-written ones.
+- **Not supported by study 25:** that the learned search is the better search per CPU second. Per
+  executed line it is far better than a plain enumerator; written in Python with C kernels, it is far
+  slower than the same enumerator written in C, and on tasks that need five lines it would stay behind
+  even 10 times faster.
 - **Not supported:** anything about superintelligence, about quantum-like speed, or about large scale.
   Programs are at most seven steps (five in study 11), training sets are 30,000 programs, and the
   neural baselines were trained on a CPU, not at published scale.

@@ -289,6 +289,13 @@ all 20 inputs. Choosing has head-room (12 → 19% on gen5) that agreement does n
   three examples leave several different shortest programs. Its parts are published
   ([prior work](prior_work.md): BUSTLE and CrossBeam search bottom-up); the comparison here is not.
 
+**The review that recommended study 25 (30 November).** It asked for a plain bottom-up enumerator as
+study 25, with five details: three modes of the enumerator, both sides of the language question,
+three time budgets, fresh certified tasks of two kinds with three function orders, and a fairer
+unread-input comparison. How each was followed is in [prereg_study25.md](prereg_study25.md); the
+fifth changed one finding above (unread inputs cost about 2 points, not nothing). The study's result
+is in the README.
+
 ## Claims about the code as software
 
 Spot checks confirm the list. None of it was changed in this session.
