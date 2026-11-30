@@ -180,7 +180,7 @@ was re-executed.
 
    *After study 24 (30 November, exploratory, no study registered).* Three outside reviews asked
    for checks before study 25. The stored results show that a rule for shorter programs cannot help
-   on 5-line tasks and that unread inputs do not hurt. On development tasks that need five lines, a
+   on 5-line tasks and that unread inputs cost only about 2 points. On development tasks that need five lines, a
    second round of traces with the state model on adds 4.3 points (11.3 → 15.7%), about half of
    which more traces of the old kind also give; choosing among several fits by their agreement on
    made-up inputs adds nothing. The comparison still missing is a plain bottom-up enumerator at equal

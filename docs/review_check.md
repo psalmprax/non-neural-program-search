@@ -206,7 +206,7 @@ anything is registered. That was done; no study 25 is registered. Scripts:
 | "Searching on for a shorter program" cannot help on the benchmark's 5-line tasks | **Confirmed.** All 846 fits there (three seeds, matched condition, pair relations) have five lines |
 | The state model's training traces are collected with the guide alone, so they hold few deep wrong states | **Confirmed.** Round one has 1,119 wrong states with four lines among 178,658 wrong states |
 | The generator never leaves an input unread; the search does not force every input to be read | **Confirmed** (`deepcoder.make_task`; `engine3` starts with no unread variables) |
-| Unread inputs hurt the state model ("pollute" its features) | **Not supported.** Among two-input tasks, those with one input unread are solved right *more* often than those that read both, at equal length: +15.7 points (matched), +12.1 (zero-shot) |
+| Unread inputs hurt the state model ("pollute" its features) | **Small.** Among two-input tasks, those with one input unread are solved right *more* often than those that read both, at equal length (+15.7 points matched, +12.1 zero-shot), but reading both inputs is the hard case. Against tasks with a single list input, the fairer comparison (asked for by a later review), unread-input tasks are 2.4 points behind with the state model (2.7 zero-shot) and 6.9 with the guide alone |
 | Wrong 5-line programs "often" read the input the reference leaves alone | **Not supported.** 26 of 991 wrong fits on such tasks do; no right fit does |
 | Study 24 searched 2,000 of the 6,000 tasks, so 4,000 are untouched for study 25 | **Wrong.** Study 24 searched all 6,000 (the registered tests used 2,000; all six files are reported). No untouched benchmark task remains. A fresh test set has to come from a generator; the benchmark can still serve as a yardstick that nothing is tuned on, if that is said |
 | Code facts of the design proposal: a function's probability is split evenly over its argument choices; the guide's features have two zero-padded input slots and use the line number; exact differences are clipped to ±20; empty lists reduce to 0 in `relkern.c`; the generated pool has no contiguous-slice or element-wise kinds, which the hand-written relations have | **Confirmed** in the code. Coverage kinds (share of elements found) are not missing: they are in `genrel.py` and were dropped in study 21's development because they did not help ([prereg_study21.md](prereg_study21.md), note 2) |
@@ -281,8 +281,8 @@ all 20 inputs. Choosing has head-room (12 → 19% on gen5) that agreement does n
 - Study 25 as last proposed (rounds of retraining on 5-line tasks) would measure a gain of a few
   points that is mostly "more traces". Not registered.
 - Neither a length rule nor agreement on made-up inputs is worth a registered test as it stands.
-- The generator's habits are not the cause of the 5-line wall: unread inputs do not hurt, outputs
-  equal to an input cost about 5 points.
+- The generator's habits are not the cause of the 5-line wall: unread inputs cost about 2 points,
+  outputs equal to an input about 5.
 - What the project has never measured is a plain bottom-up enumerator (values that agree on the
   examples kept once, exact line counts with shared results) at equal CPU time. It is also the tool
   for an exact "needs five lines" filter (gen5 relies on two searches) and for counting how often

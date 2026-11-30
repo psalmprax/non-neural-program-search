@@ -275,9 +275,9 @@ it:
    hand-written relations no longer fit is still the test of whether the generated ones are enough.
 1c. **This project's generator against the benchmark's.** A third of the benchmark's tasks have an
    input the program never uses, and nearly all return a list; the retrained condition of study 24
-   matched only the format. The stored results show that unread inputs do not hurt (two-input tasks
-   with one input unread are solved more often than those that read both, at equal length), while
-   outputs equal to an input cost about 5 points. Training on shortest programs was not tried.
+   matched only the format. The stored results show that unread inputs cost about 2 points against
+   tasks with a single list input of the same length (6.9 for the guide alone), and outputs equal to
+   an input about 5. Training on shortest programs was not tried.
 1d. **Why generated relations stay 3 points behind (studies 21-24: −3.2, −3.0, −3.2, −3.0).** The
    generated pool lacks some kinds the hand-written relations have (contiguous slice, element-wise
    shift and ratio) and reduces an empty list to 0; coverage kinds were tried in study 21's

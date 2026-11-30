@@ -389,8 +389,9 @@ No search on the benchmark and no study registered; details in the
 [review check](docs/review_check.md#three-reviews-of-study-24-and-of-the-proposed-study-25-30-november).
 
 - **From the stored results** (`src/explore25_stored.py`): every fit to a 5-line task has five
-  lines, so preferring shorter programs cannot help there; tasks with an unread input are not
-  harder; tasks whose output equals an input are 5 points harder. Study 24 searched all 6,000 tasks,
+  lines, so preferring shorter programs cannot help there; tasks with an unread input are about 2
+  points harder than one-input tasks of the same length; tasks whose output equals an input are 5
+  points harder. Study 24 searched all 6,000 tasks,
   so no untouched benchmark task is left for a fresh test.
 - **A second round of traces** (`src/explore25.py`, development seed): on 253 development tasks
   that need five lines (no program of four lines found by two searches of 100,000 candidates), the

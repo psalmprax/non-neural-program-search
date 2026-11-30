@@ -618,11 +618,17 @@
    }
   ],
   "NONE | matched pairs | unread minus both read, equal length": 0.16094397160958215,
+  "NONE | matched pairs | unread minus one list input, equal length": -0.01627710027100276,
   "NONE | zero pairs | unread minus both read, equal length": 0.08756037891863964,
+  "NONE | zero pairs | unread minus one list input, equal length": -0.01570121951219516,
   "NONE | matched none | unread minus both read, equal length": 0.014192933860811413,
+  "NONE | matched none | unread minus one list input, equal length": -0.03561991869918699,
   "all six files | matched pairs | unread minus both read, equal length": 0.15684002709459616,
+  "all six files | matched pairs | unread minus one list input, equal length": -0.024354382923263033,
   "all six files | zero pairs | unread minus both read, equal length": 0.12080971335768445,
-  "all six files | matched none | unread minus both read, equal length": 0.04286693829506148
+  "all six files | zero pairs | unread minus one list input, equal length": -0.02677332056998105,
+  "all six files | matched none | unread minus both read, equal length": 0.04286693829506148,
+  "all six files | matched none | unread minus one list input, equal length": -0.06948155461189405
  },
  "shapes": {
   "NONE | 3 lines": {

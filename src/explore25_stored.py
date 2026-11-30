@@ -136,6 +136,17 @@ def main():
             diff = float(np.average(d, weights=w))
             out["unused_input"][f"{f} | {c} {k} | unread minus both read, equal length"] = diff
             print(f"   {f:14s} {c:7s} {k:5s}: one unread minus both read, at equal program length: {100*diff:+.1f} points")
+            # against tasks with one list input only (asked by the review of 30 November: the two-input tasks that read
+            # both inputs are a hard group)
+            one_l = np.array([tuple(t["sig"]) == (DC.L_,) for t in ts])
+            d, w = [], []
+            for ln in (1, 2, 3, 4, 5):
+                a, b = fm & (L == ln) & two & un, fm & (L == ln) & one_l
+                if a.sum() >= 5 and b.sum() >= 5:
+                    d.append(rate(c, k, a)[0] - rate(c, k, b)[0]); w.append(min(a.sum(), b.sum()))
+            diff = float(np.average(d, weights=w))
+            out["unused_input"][f"{f} | {c} {k} | unread minus one list input, equal length"] = diff
+            print(f"   {f:14s} {c:7s} {k:5s}: one unread minus a single list input, at equal program length: {100*diff:+.1f} points")
 
     # ---- 3. shapes of the benchmark's reference programs
     print("\n3. Shape of the benchmark's reference programs: the last line")

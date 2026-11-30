@@ -1,0 +1,160 @@
+{
+ "study": 25,
+ "registered": "2026-11-30",
+ "test_task_seed": 22,
+ "tasks_per_cell": 200,
+ "cells": [
+  "bench 4",
+  "bench 5",
+  "habits 4",
+  "habits 5"
+ ],
+ "training_seeds": [
+  18,
+  19,
+  20
+ ],
+ "orders": [
+  1,
+  2,
+  3
+ ],
+ "learned_budget": 100000,
+ "oe_time": 1.0,
+ "arms": {
+  "bu": "bottom-up search in C, no learning (oe.c mode A)",
+  "exact": "exhaustive search in C, no learning (oe.c mode B)",
+  "none": "study 24 matched guide alone (engine3)",
+  "pairs": "study 24 matched guide and state model with pair relations"
+ },
+ "measure": "solved within the budget by a program that fits the 3 examples and gives the reference program's output on 20 fresh inputs; per task the mean over 3 training seeds or 3 orders",
+ "statistics": "paired bootstrap over tasks, 10,000 resamples, 95% interval; first-named arm ahead if the interval is above 0, behind if below, inconclusive otherwise",
+ "tests": [
+  {
+   "id": "C1",
+   "split": "bench",
+   "length": 5,
+   "budget": [
+    "cpu",
+    0.31
+   ],
+   "a": "bu",
+   "b": "pairs",
+   "what": "5-line tasks, 0.31 CPU seconds end to end: bottom-up minus learned (pairs)",
+   "forecast": "bu ahead"
+  },
+  {
+   "id": "C2",
+   "split": "bench",
+   "length": 4,
+   "budget": [
+    "cpu",
+    0.31
+   ],
+   "a": "bu",
+   "b": "pairs",
+   "what": "4-line tasks, 0.31 CPU seconds end to end: bottom-up minus learned (pairs)",
+   "forecast": "bu ahead"
+  },
+  {
+   "id": "C3",
+   "split": "bench",
+   "length": 5,
+   "budget": [
+    "exec",
+    10000
+   ],
+   "a": "pairs",
+   "b": "bu",
+   "what": "5-line tasks, 10,000 executed lines: learned (pairs) minus bottom-up",
+   "forecast": "pairs ahead"
+  },
+  {
+   "id": "C4",
+   "split": "bench",
+   "length": 4,
+   "budget": [
+    "exec",
+    10000
+   ],
+   "a": "pairs",
+   "b": "bu",
+   "what": "4-line tasks, 10,000 executed lines: learned (pairs) minus bottom-up",
+   "forecast": "pairs ahead"
+  },
+  {
+   "id": "C5",
+   "split": "bench",
+   "length": 5,
+   "budget": [
+    "exec",
+    100000
+   ],
+   "a": "pairs",
+   "b": "bu",
+   "what": "5-line tasks, 100,000 executed lines: learned (pairs) minus bottom-up",
+   "forecast": "pairs ahead"
+  },
+  {
+   "id": "C6",
+   "split": "habits",
+   "length": 5,
+   "budget": [
+    "cpu",
+    0.31
+   ],
+   "a": "bu",
+   "b": "pairs",
+   "what": "5-line tasks with the benchmark's habits, 0.31 CPU seconds end to end: bottom-up minus learned (pairs)",
+   "forecast": "bu ahead"
+  },
+  {
+   "id": "C7",
+   "split": "habits",
+   "length": 5,
+   "budget": [
+    "exec",
+    100000
+   ],
+   "a": "pairs",
+   "b": "bu",
+   "what": "5-line tasks with the benchmark's habits, 100,000 executed lines: learned (pairs) minus bottom-up",
+   "forecast": "pairs ahead"
+  },
+  {
+   "id": "C8",
+   "split": "bench",
+   "length": 5,
+   "budget": [
+    "exec",
+    100000
+   ],
+   "budget_b": [
+    "cpu",
+    0.31
+   ],
+   "a": "pairs",
+   "b": "bu",
+   "what": "5-line tasks: learned (pairs) within 100,000 executed lines minus bottom-up within 0.31 CPU seconds (would a learned search 100 times faster than now be enough?)",
+   "forecast": "bu ahead"
+  }
+ ],
+ "ambiguity": {
+  "tasks": "all 4-line tasks and the first 50 of each 5-line cell",
+  "cap_seconds": 30
+ },
+ "exedec": "descriptive only, order 1, both C arms, study 24's fresh inputs",
+ "development_seed": 100,
+ "development_summary": "results/summary_study25_dev.json",
+ "code_sha256": {
+  "oe.c": "60cefecfece005c3bdc694b722899cee34a0801e2e6a628b9cb86673fba8dd0e",
+  "oe.py": "76e566303f67d74f8dd793254f5ea37ffab4d6db80751d8e4683fad933761b95",
+  "run25.py": "72907e901cb83ee187b2547879f91b486b6a7cc1619b1144a42612647577b38e",
+  "analyze_study25.py": "96c4633fca4491b135f55d71694dcd5394cd2d4da03eb8c97c42b7d70a3d6057",
+  "test_oe.py": "b0efb81c88672d59e3263759c0f37b447078fadb372043c83e2e8619d5287d03",
+  "engine3.py": "954455535f928bba7c24a7d51f3708db98c7a0ea3635d4604a9665ee2774f5b8",
+  "run24.py": "43303d1a447efe2ece6c0d5ea81a68246898bc5f619e620c5010861034b6b11c",
+  "run23.py": "98f90c0d4df3e6ce92dee2fa83213b4eeb993e0356c499b953b470fa8a2c7b66",
+  "scripts/run_study25.sh": "98f77952a516e99206b490cfbe9bc8a81685c5878ccdadc55e39a32323bdbca2"
+ }
+}
