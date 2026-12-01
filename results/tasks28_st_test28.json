@@ -1,0 +1,17 @@
+{
+ "vocabulary": "st",
+ "seed": 31,
+ "n": 100,
+ "cells": {
+  "6": {
+   "made": 2142,
+   "kept": 100,
+   "seconds": 787
+  },
+  "5": {
+   "made": 1031,
+   "kept": 100,
+   "seconds": 18
+  }
+ }
+}

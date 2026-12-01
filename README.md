@@ -1,4 +1,4 @@
-# Non-neural proposers for program search: twenty-seven pre-registered studies
+# Non-neural proposers for program search: twenty-eight pre-registered studies
 
 Question: can a non-neural "intuition" guide program search as well as a neural network, and does a
 self-improvement loop built on it compound?
@@ -9,7 +9,7 @@ fresh seeds, and every reported solution was re-executed. Last run 1 December 20
 **Start here**
 
 - [What goes into the final system](docs/final_system.md): every tested component in one of five categories.
-- [Project log](docs/project_log.md): the path from the opening question to twenty-seven studies.
+- [Project log](docs/project_log.md): the path from the opening question to twenty-eight studies.
 - [Architecture](docs/architecture.md): the system drawn as a layered network, and where each part
   lives in the code.
 - [Prior work](docs/prior_work.md): what was published before, with links.
@@ -31,6 +31,8 @@ fresh seeds, and every reported solution was re-executed. Last run 1 December 20
   with learned guidance and without.
 - [Study 27 as registered before any test task existed](docs/prereg_study27.md): the value scorer on
   relations the system makes from the language, and the guide's cost scale.
+- [Study 28 as registered before any test task existed](docs/prereg_study28.md): the method in three new
+  vocabularies (integer lists with large values, strings, bit-vectors), and one scorer for all of them.
 - [Outside code reviews, checked claim by claim](docs/review_check.md): what held, what did not,
   the corrections they led to in studies 2, 3, 15, 16 and 17, and what their proposed fixes gave.
 
@@ -80,7 +82,7 @@ on pool 10, the trees and trees & neural net scale-test runs for seed 3, and stu
 `logs/regress_*.log`), and after study 16 the default per-line guides on the DeepCoder-style language as
 well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as the record of each study.
 
-## The twenty-seven studies in brief
+## The twenty-eight studies in brief
 
 - **Study 1 (failed).** A Born-machine tensor network in chain form captured 86% / 45% of the neural
   proposer's gain over blind search (pass mark 90%).
@@ -263,11 +265,20 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
   benchmark's habits) and is 5 points behind the hand-written relations (H5, H6), about half of it
   speed. With the guide's costs scaled by 0.25, guide and scorer together are 4.0 points ahead of the
   scorer alone (H9), where study 26 had them 6.7 behind.
+- **Study 28 (three new vocabularies).** The same search and method, rebuilt as one engine for any
+  vocabulary, on integer lists with values up to ±10,000, strings, and 32-bit bit-vectors (600 new tasks). On
+  the hardest cell the scorer on relations generated from each vocabulary beats the plain search per CPU
+  second on strings (**31.7% against 0% right within 1 s**, 46.3% against 11.0% within 3 s) and integer lists
+  (+6.3 at 1 s, +20.0 at 3 s). On bit-vectors it does not (−0.7 and +2.7), although it is ahead per executed
+  line. One scorer for all three vocabularies is worse than each one's own (−12.0 strings, −5.7 integer
+  lists), so no hybrid is needed. Trained only on the other two vocabularies it still beats the plain search
+  on integer lists (+7.7) and strings (+6.7) at 3 s.
 - Nothing here is a new principle (see [prior work](docs/prior_work.md)), and nothing here says
   anything about superintelligence. It is a controlled toy-scale measurement. At this scale a plain
   enumerator written in C beats the learned search of studies 20-24 on CPU time (study 25), and a
   small learned scorer inside that enumerator beats the enumerator (study 26), also when its
-  relations are made from the language rather than written for it (study 27).
+  relations are made from the language rather than written for it (study 27), and in two of three other
+  vocabularies (study 28: strings and integer lists, not bit-vectors).
 
 ## Repository layout
 
@@ -280,6 +291,144 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
 | `docs/` | Project log, architecture, prior work, open questions. |
 
 The full write-up of each study follows, newest first.
+
+# Study 28: the method in three new vocabularies, and one scorer for all (`xe.c`, `run28.py`, `analyze_study28.py`)
+
+Registered before any test task existed: [docs/prereg_study28.md](docs/prereg_study28.md) (commit
+`afa2c03`). Raw results: `results/results28_*_test28_*.json`, `results/summary_study28.json`,
+`results/analysis_study28_output.txt`; checks after the test: `results/check28.json` (`src/check28.py`).
+Checks of the code: `src/test_xe.py`.
+
+![Share right per CPU second on the hardest cell of each vocabulary](docs/study28.svg)
+
+Studies 26 and 27 were one vocabulary, DeepCoder's 38 functions on short integer lists. Here the search of
+studies 25-27 is rebuilt as one engine, `xe.c`, into which a vocabulary is plugged at compile time. On the
+DeepCoder language it reproduces `oeg.c` and `oe.c` exactly. Three new vocabularies, each with a C
+interpreter checked against a Python one:
+
+- **`il`, integer lists** with values up to ±10,000 and a new function set (prefix sums, differences, last
+  digit, every other element, argmax, unique, take, add to each, zip, concatenate; 38 functions).
+- **`st`, strings** of up to 24 characters (case, words, text before and after a comma, dash, @ or dot,
+  digits only, initials, left, right, find, joins; 38 functions).
+- **`bv`, 32-bit bit-vectors** (not, negate, shifts, lowest set bit, popcount, and, or, xor, add, multiply,
+  unsigned min; 30 functions; nothing crashes).
+
+The method is the same in each, with every choice redone on the vocabulary's own development seed. Relations
+come from the target passed through each one-argument function, compared with a new value by one generic
+set of 22 comparisons, written once for sequences and numbers in general. Five arms in one binary:
+
+- **`plain`**: no learning.
+- **`gen`**: 64 trees on the 50 generated relations with the most gain, and the function that made the value.
+- **`uni`**: 64 trees on 69 vocabulary-free features (each comparison on the target itself, and its maximum
+  and mean over the transformed slots), trained on the vocabulary's own traces.
+- **`uni_pool`**: the same features, trained on the traces of all three vocabularies: one scorer for all.
+- **`uni_loo`**: the same, trained on the other two vocabularies only, so the vocabulary is never seen.
+
+Tasks: 600 new ones (seed 31), with 5 examples, certified to need their length. Per vocabulary, 100 at
+the length where the plain search mostly had not finished within a second in development (`il` and `st`: 6
+lines, `bv`: 5) and 100 one line shorter. Training seeds 32, 33, 34, one per run, three runs.
+
+## Result (share right, percent; 100 tasks per row; mean of three runs)
+
+| tasks | budget | `plain` | `gen` | `uni` | `uni_pool` | `uni_loo` |
+|---|---|---|---|---|---|---|
+| strings, 6 lines | 1 CPU s | 0.0 | **31.7** | 25.0 | 11.3 | 3.0 |
+| strings, 6 lines | 3 CPU s | 11.0 | **46.3** | 38.0 | 26.0 | 17.7 |
+| strings, 5 lines | 0.1 CPU s | 4.3 | **38.3** | 26.0 | 16.0 | 4.0 |
+| strings, 5 lines | 1 CPU s | 58.3 | **59.7** | 57.7 | 56.7 | 52.0 |
+| integer lists, 6 lines | 1 CPU s | 0.0 | **6.3** | 5.3 | 2.0 | 2.3 |
+| integer lists, 6 lines | 3 CPU s | 0.3 | **20.3** | 12.7 | 7.0 | 8.0 |
+| integer lists, 5 lines | 0.1 CPU s | 1.7 | **21.0** | 10.7 | 8.3 | 9.3 |
+| integer lists, 5 lines | 1 CPU s | **68.3** | 62.0 | 61.7 | 62.3 | 58.3 |
+| bit-vectors, 5 lines | 1 CPU s | **20.3** | 19.7 | 12.0 | 8.0 | 11.0 |
+| bit-vectors, 5 lines | 3 CPU s | 30.7 | **33.3** | 29.7 | 30.3 | 30.3 |
+| bit-vectors, 4 lines | 0.1 CPU s | **54.0** | 45.0 | 41.0 | 38.7 | 37.3 |
+| bit-vectors, 4 lines | 1 CPU s | 74.0 | **76.0** | **76.0** | 75.7 | 71.3 |
+
+| test | difference | result | forecast |
+|---|---|---|---|
+| ST1 | strings, 6 lines, 1 s: `gen` − `plain` | +31.7 (+24.3 to +39.3): **`gen` ahead** | ahead |
+| ST2 | strings, 6 lines, 3 s: `gen` − `plain` | +35.3 (+27.0 to +43.7): **`gen` ahead** | ahead |
+| ST3 | strings, 5 lines, 1 s: `gen` − `plain` | +1.3 (−4.3 to +7.0): inconclusive | ahead (missed) |
+| ST4 | strings, 6 lines, 3 s: `uni_loo` − `plain` | +6.7 (+1.7 to +11.7): **`uni_loo` ahead** | inconclusive (missed) |
+| ST5 | strings, 6 lines, 3 s: `uni_pool` − `uni` | −12.0 (−18.0 to −6.3): **`uni` ahead** | inconclusive (missed) |
+| ST6 | strings, 6 lines, 3 s: `gen` − `uni` | +8.3 (+2.0 to +14.7): **`gen` ahead** | inconclusive (missed) |
+| IL1 | integer lists, 6 lines, 1 s: `gen` − `plain` | +6.3 (+2.7 to +10.3): **`gen` ahead** | ahead |
+| IL2 | integer lists, 6 lines, 3 s: `gen` − `plain` | +20.0 (+13.3 to +27.0): **`gen` ahead** | ahead |
+| IL3 | integer lists, 5 lines, 1 s: `gen` − `plain` | −6.3 (−11.3 to −2.0): **`plain` ahead** | inconclusive (missed) |
+| IL4 | integer lists, 6 lines, 3 s: `uni_loo` − `plain` | +7.7 (+3.7 to +12.0): **`uni_loo` ahead** | ahead |
+| IL5 | integer lists, 6 lines, 3 s: `uni_pool` − `uni` | −5.7 (−9.7 to −2.0): **`uni` ahead** | `uni` ahead |
+| IL6 | integer lists, 6 lines, 3 s: `gen` − `uni` | +7.7 (+3.7 to +12.0): **`gen` ahead** | inconclusive (missed) |
+| BV1 | bit-vectors, 5 lines, 1 s: `gen` − `plain` | −0.7 (−6.3 to +5.3): inconclusive | inconclusive |
+| BV2 | bit-vectors, 5 lines, 3 s: `gen` − `plain` | +2.7 (−2.0 to +7.3): inconclusive | `plain` ahead (missed) |
+| BV3 | bit-vectors, 4 lines, 1 s: `gen` − `plain` | +2.0 (−2.7 to +7.0): inconclusive | inconclusive |
+| BV4 | bit-vectors, 5 lines, 3 s: `uni_loo` − `plain` | −0.3 (−4.0 to +3.3): inconclusive | inconclusive |
+| BV5 | bit-vectors, 5 lines, 3 s: `uni_pool` − `uni` | +0.7 (−3.3 to +4.7): inconclusive | inconclusive |
+| BV6 | bit-vectors, 5 lines, 3 s: `gen` − `uni` | +3.7 (−1.3 to +8.7): inconclusive | inconclusive |
+
+Eleven of the eighteen went as forecast. Development (60 tasks per cell, one run) was too small to see
+differences of 6-12 points: five of the seven misses are differences it had called inconclusive and the
+test found, three of them in the direction development had pointed.
+
+## What else the data shows (no pass mark; `results/check28.json`)
+
+- **Each run on its own.** ST1, ST2, IL2 and IL4 hold in each of the three runs. IL1 holds in two (the first
+  run's interval touches zero), IL5, IL6 and ST5 in two, ST4 and ST6 in one. No bit-vector test moves away
+  from zero in any run.
+- **Bit-vectors: ahead per line, level per second.** Within 10 million executed lines `gen` is 11.3 points
+  ahead of `plain` on 5-line tasks (+6.0 to +17.0), and within a million lines 15.7 ahead on 4-line tasks.
+  Per CPU second that disappears. A bit-vector line is so cheap that the plain search runs 8.2 million of them
+  a second, against 5.3 million with the scorer. On integer lists a line costs about three times as much
+  (2.7 million a second), and on strings the plain search runs 5.5 million.
+- **Where the plain search finishes, learning only buys speed.** On the shorter cells `gen` is far ahead at
+  0.1 s on strings (+34.0) and integer lists (+19.3), and level or behind from 1 s. On integer lists it is
+  6.3 points behind at 1 s.
+- **Speed.** Executed lines per CPU second: strings `plain` 5.5 million, `gen` 1.8, the universal arms
+  1.2-1.4; integer lists 2.7, 2.2, 1.3-1.4; bit-vectors 8.2, 5.3, 4.7-5.1.
+- **Scorers.** Held-out AUC on the training traces: `gen` 0.856-0.878 (integer lists), 0.946-0.954
+  (strings), 0.864-0.895 (bit-vectors); `uni` 0.841-0.858, 0.943-0.950, 0.815-0.854. Trained without the
+  vocabulary, on its traces: 0.772-0.797, 0.852-0.883, 0.667-0.699. Of the 50 relations, 30 (integer lists),
+  23 (strings) and 38 (bit-vectors) were chosen on all three training seeds.
+- **Fits that are right, within 3 s** (pooled over a vocabulary's two cells, so the mix of cells differs
+  between arms): strings `plain` 63.7%, learned arms 66.9-67.4%; integer lists 79.0% against 72.8-74.3%;
+  bit-vectors 73.1% against 73.6-74.6%.
+
+## What this does and does not show
+
+- **Which vocabulary gains most: strings.** On 6-line string tasks the scorer on generated relations gets
+  31.7% right within one CPU second where the plain search gets none, and 46.3% against 11.0% within three, in
+  every run. That is larger than any gain measured on DeepCoder (at most +16.0 at 1 s, study 27's H13). Integer lists with
+  large values gain on 6-line tasks (+6.3 at 1 s, +20.0 at 3 s). Bit-vectors do not gain per CPU second.
+- **Where it does not pay, and why.** The scorer pays when a line is expensive compared with scoring a value
+  and the plain search has not finished. On bit-vectors a line is cheap and values rarely coincide, so the plain
+  search out-runs the scorer, although per executed line the scorer is ahead there too. Development had
+  forecast a loss there (BV2); the test shows a draw.
+- **No hybrid is needed.** One scorer trained on all three vocabularies is worse than each vocabulary's own
+  scorer on the same features: by 12.0 points on strings and 5.7 on integer lists, level on bit-vectors. So
+  pooling the vocabularies dilutes rather than helps.
+- **But the vocabulary-free features carry to a vocabulary never seen.** Trained only on the other two
+  vocabularies, the scorer still beats the plain search on 6-line tasks at 3 s on integer lists (+7.7, every
+  run) and strings (+6.7, one run of three on its own), and draws on bit-vectors. A new vocabulary therefore
+  gets something from a scorer trained elsewhere, before it has any traces of its own. Trained on its own
+  traces it gets much more.
+- **The vocabulary's own relations beat the vocabulary-free features**, by 7.7 (integer lists) and 8.3 points
+  (strings), and are faster.
+- **Scope.** Three vocabularies built for this study, each with an input sampler of its own design, and
+  generated tasks; values and strings are short. The 22 comparisons were chosen by hand once, for sequences
+  and numbers in general. Nothing is new in principle: BUSTLE learned a value scorer for bottom-up search
+  over string programs with a neural model ([prior work](docs/prior_work.md)); here it is 64 small trees in C,
+  measured per CPU second against the same search without it.
+- **One deviation from the registration.** In the test, two bit-vector runs hung on 4-line tasks. The search
+  rejected candidates with too many lines without ever reading the clock, so the 3-second limit never fired
+  (one run had already gone 60 s, the two hung ones about 40 minutes). The clock is now read every 4,096
+  rejections too (`xe.c`, commit `f8a2b2f`). That changes only when a search stops, and only after its limit,
+  so no registered measure of a finished run changes. Rerun with the fix, 92 of 92 finished runs came out
+  identical. The runs already in the result files were kept, and the two hung tasks were run again. The same
+  flaw in `oeg.c` let runs in studies 26 and 27 overrun by at most 1.7 s; no test run of studies 26-28 found
+  a program after its 3 seconds, so no reported figure changes. The machine restarted twice during development (not during the test); every step resumes
+  from its files.
+
+Reproduce: `scripts/run_study28.sh`, then `python3 src/check28.py` and `python3 src/chart_study28.py`.
 
 # Study 27: relations made from the language, inside the fast search (`oeg.c`, `run27.py`, `analyze_study27.py`)
 

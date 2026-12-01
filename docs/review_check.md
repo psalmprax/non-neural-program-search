@@ -354,6 +354,13 @@ match) study 26's win with zero hand-written features". They reproduce the win o
 and do not match the hand-written relations. "Zero hand-written features" is too strong: the 16
 comparisons were chosen by hand, once, for lists and numbers in general.
 
+## The search's time limit (found in study 28's test)
+
+Not from a review: two bit-vector runs of study 28's test hung, because the search rejected candidates with
+too many lines without reading the clock. The same code is in `oeg.c`, where it let runs of studies 26
+and 27 overrun their 3 seconds by at most 1.7 s. No test run of studies 26-28 found a program after its 3
+seconds, so no reported figure changes. `xe.c` now reads the clock on rejections too; `oeg.c` is left as it was run.
+
 ## Claims about the code as software
 
 Spot checks confirm the list. Fixed on 30 November, after the rating above (no result changes; the

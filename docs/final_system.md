@@ -1,6 +1,6 @@
 # What goes into the final system
 
-Every component tested in studies 1-27, in one of five categories (as of 1 December 2026). A component counts as tested
+Every component tested in studies 1-28, in one of five categories (as of 1 December 2026). A component counts as tested
 only through a pre-registered comparison on fresh seeds or pools; "hybrid" says whether it was also
 tested combined with the best other component, and with what result.
 
@@ -28,7 +28,8 @@ of reach (10%). Study 25 showed that a plain bottom-up search in C, which learns
 search on CPU time (45% of the 5-line file within one second), and study 26 put a small learned value
 scorer inside the C search, which pays on tasks it has not finished (+13.8 points on 6-line tasks
 within one second); with relations the system makes from the language it still pays (+10.7, study
-27), 5 points less than with hand-written ones. For predicting
+27), 5 points less than with hand-written ones; and the same method, rebuilt for any vocabulary, pays on
+strings (+31.7) and integer lists with large values (+20.0 at 3 s) but not on bit-vectors (study 28). For predicting
 long symbol streams that repeat themselves inside a document (program text, logs), a context mixer:
 count tables, counts kept inside the current document, match models and one logistic regression.
 
@@ -38,7 +39,7 @@ The core and situational parts are integrated in `src/nnps/` (one `Config`, and 
 every module for the situation with its reason). Defaults are the core below; the optional parts are
 off unless switched on (`seq_dream`, `seq_prior`). `python3 -m nnps.regress` checks that the package
 reproduces the studies' stored results exactly.
-Not in the package yet: the state model of studies 20 to 23 (`distsearch.py`, `engine3.py`, `genrel.py`, `relkern.c`), and the searches in C of studies 25 to 27 (`oe.c`, `oeg.c`); they are wired in after study 28 (a second vocabulary), which may change them again.
+Not in the package yet: the state model of studies 20 to 23 (`distsearch.py`, `engine3.py`, `genrel.py`, `relkern.c`), and the searches in C of studies 25 to 28 (`oe.c`, `oeg.c`, and `xe.c`, which replaces both for any vocabulary); they are the next thing to wire in.
 
 | Part | In the package |
 |---|---|
@@ -79,6 +80,8 @@ Not in the package yet: the state model of studies 20 to 23 (`distsearch.py`, `e
 | Plain bottom-up enumerator in C, no learning (`oe.c`): each value kept once, levels by number of lines | CPU time is the budget, programs of at most 5 lines, and the learned search runs in Python | 44.0% of 5-line tasks right within 0.31 s against 10.0% for the learned search (C1 passed), 77.3% of the benchmark's 6,000 tasks within 1 s (description); per executed line it is far behind (C3, C5 passed) | Yes (study 26): with a learned value scorer inside it, below |
 | Value scorer inside the bottom-up search (`oeg.c`): 64 boosted trees of depth 4 on 50 relations between a new value and the target, evaluated in C; and the function that made the value; a penalty that delays unlikely values (it carries on through the bucket in which a line is tried) | CPU time is the budget and the plain search has not finished (programs longer than it reaches in time) | 6-line tasks within 1 s: 14.0% right against 0.2% (G1 +13.8, passed), within 3 s 25.3% against 11.6%; trained on programs of at most 5 lines; 12% slower per line; on 5-line tasks only faster at 0.1 s (G6 passed, G7 inconclusive) | The guide's function costs on top of it: −6.7 (G9); with the costs scaled by 0.25, +4.0 at 1 s (study 27, H9) |
 | The same scorer on relations the system makes from the language (`oeg.c`, `gen_feats`): the target passed through each one-argument function, compared with a new value by 16 generic comparisons (292 relations), the 50 with the most gain in boosted trees, and the function that made the value | A language with no hand-written relations | 6-line tasks within 1 s: 10.7% right against 0.0% for the plain search (H1, passed), 15.6% against 1.1% with the benchmark's habits (H4); 5.3 and 5.1 points behind the hand-written relations (H5, H6), about half of it speed (3.5 against 4.9 million lines per second); without the function 5.6 points less (H7) | Not combined with the hand-written relations or the guide |
+| The search for any vocabulary (`xe.c`): the engine of studies 25-27 with the vocabulary plugged in at compile time; relations from one generic set of 22 comparisons; the scorer on 50 of them per vocabulary | A vocabulary where a line costs more than scoring a value and the plain search has not finished | 6-line string tasks within 1 s: 31.7% right against 0.0% (ST1, passed), 46.3% against 11.0% within 3 s; 6-line integer-list tasks within 3 s: 20.3% against 0.3% (IL2); bit-vectors: no difference per CPU second (BV1, BV2), although ahead per executed line | Not with the guide |
+| A scorer on vocabulary-free features (each comparison summarized over the slots), trained on other vocabularies | A new vocabulary with no traces of its own yet | Trained without the vocabulary, 6-line tasks within 3 s: +7.7 over the plain search on integer lists, +6.7 on strings, a draw on bit-vectors (IL4, ST4, BV4); trained on all three vocabularies it is behind each vocabulary's own scorer (−5.7, −12.0; IL5, ST5) | It is the hybrid; not better than the vocabulary's own scorer |
 | Description-based guide: tensor train with id dropout x matching | Many operations, some unseen in training | 82.9% trained / 79.3% unseen at 200 operations, level with the neural net with descriptions (T1 passed) | This is the hybrid (study 9) |
 | Neural net with descriptions | Same, when a neural part is allowed | 78.3% on unseen operations, best single guide there (study 6) | Yes (study 9): level with the hybrid |
 | Matching with no training at all | No training data yet | 69-93% against 21-51% blind at 24-200 operations (Z1 passed) | Yes: as round 0 of the loop (core) |

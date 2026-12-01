@@ -259,12 +259,14 @@ the order I would take it:
    of the speed (study 26). With relations the system makes from the language it adds 10.7 and is 5
    points behind the hand-written relations, about half of it speed (study 27). The guide's loss on
    top of the scorer was its cost scale: scaled by 0.25 it adds 4.0 (study 27). Open from there:
-   **a second vocabulary** (study 28, next), where only the procedure carries over (make the pool
-   from the new language, choose on its own development seed), not the 50 relations or the settings
-   chosen here; values beyond ±50 and longer lists (needs wider numbers in `oe.c`); a faster form of
-   the generated relations (they lead the search to lines that make more new values); a second round
-   of scorer traces collected with the scorer on; choosing among fits (item 1a). What study 25 said
-   before:
+   a second vocabulary: **done in study 28** with three (integer lists with values up to ±10,000,
+   strings, bit-vectors) on one engine (`xe.c`). The method pays on strings and integer lists and not
+   on bit-vectors, where lines are too cheap; one scorer for all vocabularies is worse than each one's
+   own, and one trained without the vocabulary still helps on two of three. Open from there: making
+   the scorer cheap enough for vocabularies with cheap lines (score only some values, or fewer trees);
+   vocabularies with constants taken from the examples (real spreadsheet string tasks need them);
+   longer strings and lists; a second round of scorer traces collected with the scorer on; choosing
+   among fits (item 1a); wiring `xe.c` into `src/nnps/`. What study 25 said before:
    Study 25 leaves two ways to make learning pay on CPU time.
    (a) Put the state model into the bottom-up search, to rank which values to combine first (what
    BUSTLE and CrossBeam do with learned models); the plain search there tries 21 million lines a
@@ -291,8 +293,8 @@ the order I would take it:
    learned or not, does much better (42-51% of the programs returned are right). Not tried: a prior
    over programs learned from many tasks, used to rank the shortest fits; made-up inputs chosen to
    split the fits (the inputs on which they disagree most).
-1b. **Another vocabulary.** The benchmark has this language's 38 functions. A language on which the
-   hand-written relations no longer fit is still the test of whether the generated ones are enough.
+1b. **Another vocabulary: done (study 28).** In three vocabularies with no hand-written relations the
+   generated ones are enough to beat the plain search on two (strings, integer lists).
 1c. **This project's generator against the benchmark's.** A third of the benchmark's tasks have an
    input the program never uses, and nearly all return a list; the retrained condition of study 24
    matched only the format. The stored results show that unread inputs cost about 2 points against

@@ -1,6 +1,6 @@
 # Project log
 
-How the project got from its opening question to twenty-seven studies, and what each step settled.
+How the project got from its opening question to twenty-eight studies, and what each step settled.
 Full tables are in the [README](../README.md); this page is the short path through them.
 
 ## The opening question
@@ -27,7 +27,7 @@ Four parts, none of them neural. The deciding experiment was chosen up front: ca
 | A program library that grows | Study 2: mined sequences used as extra actions, without a learned guide, hurt (414 against 527 solved). Study 5: the same library used as feature programs gives the loop a head start. Study 7: as actions with a learned guide it helps on tasks with recurring structure (+23 to +32 of 1,000). |
 | Gated self-rewriting | Not built. What exists is narrower: each round the loop rebuilds its own features, trees and library from its own solutions. It does not rewrite its own code. |
 
-## The twenty-seven studies
+## The twenty-eight studies
 
 Every study fixed its pass/fail criteria before running on fresh seeds, and every reported solution
 was re-executed.
@@ -219,6 +219,18 @@ was re-executed.
    settled study 26's puzzle in development: of four proposed causes only the guide's cost scale
    mattered, and scaled by 0.25 the guide added 4.0 points on top of the scorer instead of costing
    6.7.
+28. **Study 28: three new vocabularies.** Everything so far was one vocabulary, so a skeptic could call it
+   tuning to DeepCoder. The search was rebuilt as one engine into which a vocabulary is plugged. It
+   reproduces the old engine exactly on DeepCoder. Three new vocabularies were written for it: integer
+   lists with values up to ±10,000, strings, and 32-bit bit-vectors. The method was redone on each
+   vocabulary's own development seed, with nothing carried over but the procedure and one generic set of
+   comparisons. On 600 new tasks it paid most on strings: 31.7% of 6-line tasks right within a second
+   against none for the plain search. It paid on integer lists (+20.0 at 3 s) and not on bit-vectors, where a
+   line is so cheap that the plain search out-runs any scorer, although the scorer is ahead per line there
+   too. The question of a hybrid had a clear answer. One scorer on vocabulary-free features, trained on all
+   three vocabularies, was worse than each vocabulary's own. Trained without a vocabulary at all, it still
+   beat the plain search on two of the three. The test also found a flaw: the search did not read the clock
+   while rejecting candidates, and two bit-vector runs hung. It was fixed without changing any finished run.
 
 ## What the project supports, and what it does not
 
@@ -248,6 +260,10 @@ was re-executed.
   tasks within one second, trained only on programs of at most five lines. With relations the
   system makes from the language instead of hand-written ones it still does (+10.7, study 27), 5
   points less well.
+- **Supported in three more vocabularies, two of three (study 28):** the same method, redone per
+  vocabulary, beats the plain search per CPU second on strings (+31.7 points at 1 s on 6-line tasks) and
+  integer lists with large values (+20.0 at 3 s), and not on bit-vectors (a draw). A vocabulary-free scorer
+  trained on other vocabularies helps on a new one (+7.7 and +6.7), less than one trained on it.
 - **Not supported by study 25:** that the learned search of studies 20 to 24 is the better search
   per CPU second. Per
   executed line it is far better than a plain enumerator; written in Python with C kernels, it is far

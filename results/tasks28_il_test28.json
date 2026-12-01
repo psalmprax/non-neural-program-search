@@ -1,0 +1,17 @@
+{
+ "vocabulary": "il",
+ "seed": 31,
+ "n": 100,
+ "cells": {
+  "6": {
+   "made": 591,
+   "kept": 100,
+   "seconds": 560
+  },
+  "5": {
+   "made": 367,
+   "kept": 100,
+   "seconds": 10
+  }
+ }
+}

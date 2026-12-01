@@ -1,0 +1,17 @@
+{
+ "vocabulary": "bv",
+ "seed": 31,
+ "n": 100,
+ "cells": {
+  "5": {
+   "made": 433,
+   "kept": 100,
+   "seconds": 41
+  },
+  "4": {
+   "made": 310,
+   "kept": 100,
+   "seconds": 2
+  }
+ }
+}
