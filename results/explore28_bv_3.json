@@ -1,0 +1,17 @@
+{
+ "vocabulary": "bv",
+ "length": 3,
+ "made": 42,
+ "kept": 20,
+ "cert_timeouts": 0,
+ "cert_s_median": 0.00023691349999999112,
+ "cert_s_max": 0.001064511000000004,
+ "lines_per_s": 12121.0,
+ "fits 0.1": 95.0,
+ "right 0.1": 65.0,
+ "fits 1": 95.0,
+ "right 1": 65.0,
+ "fits 3": 95.0,
+ "right 3": 65.0,
+ "fresh min": 20
+}

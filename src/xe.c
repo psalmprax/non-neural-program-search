@@ -1,0 +1,655 @@
+/* xe.c - study 28: the search of studies 25-27 for any vocabulary.
+ *
+ * The same engine as oe.c (exact search, mode B) and oeg.c (bottom-up search ordered by cost, value scorer,
+ * generated relations, traces), with the vocabulary plugged in at compile time:
+ *     gcc -O2 -shared -fPIC -DDOM='"dom_il.h"' -o libxe_il.so xe.c -lm
+ * A vocabulary header is included twice. With DOM_PART 1 it defines ELEM (the element type of a cell), MAXLEN
+ * and NFUN; with DOM_PART 2 the function table (RT, T0, T1, COMM: result and argument types, 0 sequence,
+ * 1 number, -1 none), the interpreter ap() and dom_setup(). Every vocabulary has the same two types: a sequence
+ * (a list of numbers or a string of characters) and a number.
+ *
+ * A value is held per example as a cell {len, v[MAXLEN]} of ELEMs; a number is a cell of length 1; a crash on an
+ * extra example (fresh inputs, mode C only) is the length CRASH. len has the type ELEM, so a cell has no padding
+ * and compares byte by byte.
+ *
+ * What is the same in every vocabulary (study 28): the search, the value store, the scorer and its penalty, and
+ * the way relations are made. Relations: the target is passed through each of the vocabulary's one-argument
+ * functions that take the target's type (and kept as it is); a new value is compared with each result by one
+ * fixed set of generic comparisons (14 for a sequence slot, 8 for a number slot; see rel_one). The universal
+ * features summarize each comparison kind over the slots (the target itself, the maximum and the mean over the
+ * transformed slots), so their width does not depend on the vocabulary.
+ */
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <math.h>
+
+static void *xr(void *p) { if (!p) { fprintf(stderr, "xe.c: out of memory\n"); abort(); } return p; }
+
+#define MAXEX 24
+#define CRASH (-2)
+#define MAXV 8           /* inputs (at most 2) + lines (at most 6) */
+
+#define DOM_PART 1
+#include DOM
+#undef DOM_PART
+typedef struct { ELEM len; ELEM v[MAXLEN]; } cell;
+#define DOM_PART 2
+#include DOM
+#undef DOM_PART
+
+/* for the parity check against the Python interpreter: one function on one example; 1 = a value, 0 = a crash */
+int xe_apply(int f, const cell *a, const cell *b, cell *o) { return ap(f, a, T1[f] >= 0 ? b : NULL, o); }
+int xe_nfun(void) { return NFUN; }
+int xe_cellsize(void) { return (int)sizeof(cell); }
+void xe_types(int8_t *rt, int8_t *t0, int8_t *t1, int8_t *comm) {
+    for (int f = 0; f < NFUN; f++) { rt[f] = RT[f]; t0[f] = T0[f]; t1[f] = T1[f]; comm[f] = COMM[f]; }
+}
+
+/* ------------------------------------------------------------------------------------------- value store */
+static int NEX = 3, NFIT = 3;
+static size_t RS;
+static uint8_t *VAL = NULL;
+static size_t nval = 0, capval = 0;
+static uint32_t *HT = NULL;
+static size_t htcap = 0;
+
+static uint64_t hash_bytes(const uint8_t *p, size_t n) {
+    uint64_t h = 1469598103934665603ULL;
+    for (size_t i = 0; i < n; i++) { h ^= p[i]; h *= 1099511628211ULL; }
+    return h ^ (h >> 29);
+}
+static void vs_reset(void) {
+    RS = 1 + (size_t)NEX * sizeof(cell);
+    nval = 0;
+    if (VAL && capval > (1u << 20)) { free(VAL); VAL = NULL; }
+    if (!VAL) { capval = 1 << 16; VAL = xr(malloc(capval * RS)); }
+    else VAL = xr(realloc(VAL, capval * RS));
+    if (HT && htcap > (1u << 21)) { free(HT); HT = NULL; }
+    if (!HT) { htcap = 1 << 17; HT = xr(calloc(htcap, sizeof(uint32_t))); }
+    else memset(HT, 0, htcap * sizeof(uint32_t));
+}
+static void vs_grow_table(void) {
+    size_t nc = htcap * 2;
+    uint32_t *nt = xr(calloc(nc, sizeof(uint32_t)));
+    for (size_t i = 0; i < nval; i++) {
+        uint64_t h = hash_bytes(VAL + i * RS, RS) & (nc - 1);
+        while (nt[h]) h = (h + 1) & (nc - 1);
+        nt[h] = (uint32_t)(i + 1);
+    }
+    free(HT); HT = nt; htcap = nc;
+}
+static uint32_t vs_intern(const uint8_t *rec, int *isnew) {
+    if (2 * (nval + 1) > htcap) vs_grow_table();
+    uint64_t h = hash_bytes(rec, RS) & (htcap - 1);
+    while (HT[h]) {
+        uint32_t id = HT[h] - 1;
+        if (!memcmp(VAL + (size_t)id * RS, rec, RS)) { if (isnew) *isnew = 0; return id; }
+        h = (h + 1) & (htcap - 1);
+    }
+    if (nval == capval) { capval *= 2; VAL = xr(realloc(VAL, capval * RS)); }
+    memcpy(VAL + nval * RS, rec, RS);
+    HT[h] = (uint32_t)(nval + 1);
+    if (isnew) *isnew = 1;
+    return (uint32_t)nval++;
+}
+static inline const cell *vcell(uint32_t id, int e) { return (const cell *)(VAL + (size_t)id * RS + 1 + (size_t)e * sizeof(cell)); }
+static inline int vtype(uint32_t id) { return VAL[(size_t)id * RS]; }
+
+/* ------------------------------------------------------------------------------------------- budgets */
+static long long NEXEC, MAXEXEC;
+static double T0CPU, TLIM;
+static int STOP;
+static inline double cpu(void) { return (double)clock() / CLOCKS_PER_SEC; }
+static inline int over(void) {
+    if (STOP) return 1;
+    if (MAXEXEC > 0 && NEXEC >= MAXEXEC) { STOP = 1; return 1; }
+    if (TLIM > 0 && (NEXEC & 1023) == 0 && cpu() - T0CPU >= TLIM) { STOP = 1; return 1; }
+    return 0;
+}
+
+/* ------------------------------------------------------------------------------------------- task */
+static int NIN, TT;
+static uint8_t *TARGET = NULL, *REC = NULL;
+static int PERM[NFUN];
+static uint32_t VARS[MAXV];
+static int8_t VT[MAXV];
+static int NV;
+
+static int exec_line(int f, uint32_t a, uint32_t b, uint8_t *rec, int last) {
+    rec[0] = (uint8_t)RT[f];
+    cell *o = (cell *)(rec + 1);
+    for (int e = 0; e < NEX; e++) {
+        const cell *ca = vcell(a, e), *cb = T1[f] >= 0 ? vcell(b, e) : NULL;
+        int ok = ap(f, ca, cb, o + e);
+        if (!ok) {
+            if (e < NFIT) return 0;
+            memset(o + e, 0, sizeof(cell)); o[e].len = CRASH;
+        }
+        if (last && e < NFIT && memcmp(o + e, TARGET + 1 + (size_t)e * sizeof(cell), sizeof(cell))) return 0;
+    }
+    return 1;
+}
+
+static void load(int nin, const int8_t *in_types, const cell *in_cells, int ttype, const cell *target, int nex, int nfit, const int *perm) {
+    NEX = nex; NFIT = nfit;
+    vs_reset();
+    NIN = nin; TT = ttype; NV = 0;
+    free(TARGET); TARGET = xr(malloc(RS)); free(REC); REC = xr(malloc(RS));
+    TARGET[0] = (uint8_t)ttype; memcpy(TARGET + 1, target, (size_t)NEX * sizeof(cell));
+    for (int j = 0; j < nin; j++) {
+        uint8_t *r = xr(malloc(RS));
+        r[0] = (uint8_t)in_types[j]; memcpy(r + 1, in_cells + (size_t)j * NEX, (size_t)NEX * sizeof(cell));
+        VARS[NV] = vs_intern(r, NULL); VT[NV] = in_types[j]; NV++;
+        free(r);
+    }
+    for (int i = 0; i < NFUN; i++) PERM[i] = perm ? perm[i] : i;
+}
+
+/* ------------------------------------------------------------------------------------------- mode B / C (oe.c) */
+typedef struct { uint8_t n, unused; uint32_t ids[6]; } skey;
+static skey *ST = NULL;
+static size_t stcap = 0, nst = 0;
+static void st_reset(void) {
+    if (ST && stcap > (1u << 21)) { free(ST); ST = NULL; }
+    if (!ST) { stcap = 1 << 16; ST = xr(calloc(stcap, sizeof(skey))); }
+    else memset(ST, 0, stcap * sizeof(skey));
+    nst = 0;
+}
+static int st_insert(const skey *k);
+static void st_grow(void) {
+    skey *old = ST; size_t oc = stcap;
+    stcap *= 2; ST = xr(calloc(stcap, sizeof(skey))); nst = 0;
+    for (size_t i = 0; i < oc; i++) if (old[i].n) st_insert(&old[i]);
+    free(old);
+}
+static int st_insert(const skey *k) {
+    if (2 * (nst + 1) > stcap) st_grow();
+    uint64_t h = hash_bytes((const uint8_t *)k, sizeof(skey)) & (stcap - 1);
+    while (ST[h].n) {
+        if (!memcmp(&ST[h], k, sizeof(skey))) return 0;
+        h = (h + 1) & (stcap - 1);
+    }
+    ST[h] = *k; nst++;
+    return 1;
+}
+static int PROG[MAXV][3], BEST[MAXV][3], BESTN;
+static long long EXEC_AT_FIT;
+static int COUNT_MODE;
+static uint32_t *FITS = NULL;
+static size_t nfits = 0, capfits = 0;
+static int REF_SEEN;
+
+static void make_key(skey *k, unsigned unused) {
+    int m = NV - NIN, idx[MAXV];
+    for (int i = 0; i < m; i++) idx[i] = NIN + i;
+    for (int i = 1; i < m; i++) { int x = idx[i], j = i - 1; while (j >= 0 && VARS[idx[j]] > VARS[x]) { idx[j + 1] = idx[j]; j--; } idx[j + 1] = x; }
+    memset(k, 0, sizeof(skey));
+    k->n = (uint8_t)(m + 1);
+    for (int i = 0; i < m; i++) { k->ids[i] = VARS[idx[i]]; if (unused >> (idx[i] - NIN) & 1) k->unused |= (uint8_t)(1 << i); }
+}
+static int popc(unsigned x) { int c = 0; while (x) { c += x & 1; x >>= 1; } return c; }
+static void record_fit(int depth) { if (!BESTN) { BESTN = depth; memcpy(BEST, PROG, sizeof(PROG)); EXEC_AT_FIT = NEXEC; } }
+static int dfs(int k, int d, unsigned unused);
+static int try_line(int f, int ia, int ib, int k, int d, unsigned unused) {
+    int last = (k == d - 1);
+    NEXEC++;
+    if (over()) return -1;
+    uint32_t a = VARS[ia], b = ib >= 0 ? VARS[ib] : 0;
+    if (!exec_line(f, a, b, REC, last)) return 0;
+    PROG[k][0] = f; PROG[k][1] = ia; PROG[k][2] = ib;
+    if (last) {
+        if (!COUNT_MODE) { record_fit(d); return 1; }
+        int isnew;
+        uint32_t id = vs_intern(REC, &isnew);
+        if (isnew) {
+            if (nfits == capfits) { capfits = capfits ? 2 * capfits : 256; FITS = xr(realloc(FITS, capfits * sizeof(uint32_t))); }
+            FITS[nfits++] = id;
+            if (!memcmp(REC, TARGET, RS)) REF_SEEN = 1;
+        }
+        record_fit(d);
+        return 0;
+    }
+    int isnew;
+    uint32_t id = vs_intern(REC, &isnew);
+    if (!isnew) for (int i = 0; i < NV; i++) if (VARS[i] == id) return 0;
+    unsigned nun = unused;
+    if (ia >= NIN) nun &= ~(1u << (ia - NIN));
+    if (ib >= NIN) nun &= ~(1u << (ib - NIN));
+    nun |= 1u << (NV - NIN);
+    int left = d - (k + 1);
+    if (popc(nun) > left + 1) return 0;
+    VARS[NV] = id; VT[NV] = RT[f]; NV++;
+    skey key; make_key(&key, nun);
+    int r = 0;
+    if (st_insert(&key)) r = dfs(k + 1, d, nun);
+    NV--;
+    return r;
+}
+static int dfs(int k, int d, unsigned unused) {
+    int last = (k == d - 1);
+    int need[2], nneed = 0;
+    if (last) {
+        for (int i = 0; i < NV - NIN; i++) if (unused >> i & 1) need[nneed++] = NIN + i;
+        if (nneed > 2) return 0;
+    }
+    for (int pi = 0; pi < NFUN; pi++) {
+        int f = PERM[pi];
+        if (last && RT[f] != TT) continue;
+        if (last && nneed == 2 && T1[f] < 0) continue;
+        for (int ia = 0; ia < NV; ia++) {
+            if (VT[ia] != T0[f]) continue;
+            if (T1[f] < 0) {
+                if (last && nneed && !(nneed == 1 && need[0] == ia)) continue;
+                int r = try_line(f, ia, -1, k, d, unused);
+                if (r) return r;
+                continue;
+            }
+            for (int ib = (COMM[f] ? ia : 0); ib < NV; ib++) {
+                if (VT[ib] != T1[f]) continue;
+                if (last && nneed) {
+                    int hit0 = need[0] == ia || need[0] == ib;
+                    int hit1 = nneed < 2 || need[1] == ia || need[1] == ib;
+                    if (!(hit0 && hit1)) continue;
+                }
+                int r = try_line(f, ia, ib, k, d, unused);
+                if (r) return r;
+            }
+        }
+    }
+    return 0;
+}
+int xe_exact(int nin, const int8_t *in_types, const cell *in_cells, int ttype, const cell *target, int nex, int nfit,
+             int maxd, int count, long long max_exec, double time_limit, const int *perm, long long *out, double *cpu_out) {
+    load(nin, in_types, in_cells, ttype, target, nex, nfit, perm);
+    NEXEC = 0; MAXEXEC = max_exec; TLIM = time_limit; STOP = 0; T0CPU = cpu();
+    BESTN = 0; EXEC_AT_FIT = 0; COUNT_MODE = count; nfits = 0; REF_SEEN = 0;
+    int done = 0;
+    for (int d = 1; d <= maxd; d++) {
+        st_reset();
+        int r = dfs(0, d, 0);
+        if (r < 0 || STOP) break;
+        done = d;
+        if (BESTN) break;
+    }
+    memset(out, 0, 64 * sizeof(long long));
+    out[0] = BESTN; out[1] = NEXEC; out[2] = EXEC_AT_FIT; out[3] = (long long)nfits; out[4] = REF_SEEN; out[5] = STOP; out[6] = (long long)nval; out[7] = done;
+    for (int i = 0; i < BESTN; i++) for (int j = 0; j < 3; j++) out[8 + 3 * i + j] = BEST[i][j];
+    *cpu_out = cpu() - T0CPU;
+    return BESTN;
+}
+
+/* ------------------------------------------------------------------------------------------- the search of oeg.c */
+#define GL 6
+#define GA 5
+#define MAXB 512
+#define MAXSLOT (2 + NFUN)
+#define NKS 14                                      /* comparisons of a sequence slot */
+#define NKN 8                                       /* comparisons of a number slot */
+#define NUNI (3 * (NKS + NKN) + 3)                  /* universal features */
+#define NFTMAX (MAXSLOT * NKS + 8)
+
+static int GCOST[NFUN];
+static int MAXL = GL;
+static int NT = 0;
+static int *T_ROOT = NULL, *T_FEAT = NULL, *T_LEFT = NULL, *T_RIGHT = NULL, *T_LEAFOFF = NULL;
+static double *T_THR = NULL;
+static float *T_LEAF = NULL;
+static double T_INIT = 0.0, WPEN = 0.0, ZREF = 0.0;
+static int PMAX = 0, USE_MODEL = 0;
+static long long NSCORED;
+static uint16_t *GPR = NULL, *GBA = NULL;
+static uint8_t *GN = NULL, *GFN = NULL;
+static int32_t (*GPA)[2] = NULL;
+static uint32_t (*GD)[GA] = NULL;
+static size_t gcap = 0;
+static uint32_t *POOL[MAXB][2];
+static size_t npool[MAXB][2], cappool[MAXB][2];
+static int GFOUND, GFF, GLINES;
+static uint32_t GFA, GFB;
+static int CURB;
+/* features: FEATMODE 1 every generated relation, 2 the selected ones, 3 the universal features; GEN_FN: the
+ * function that made the value as one more input (modes 1 and 2) */
+static int FEATMODE = 1, GEN_FN = 1, NSEL = 0, SEL[NFTMAX];
+static int TRACE = 0, NPOS = 0, TSTRIDE = 1, TCAP = 0, TCAPNEG = 0;
+static uint8_t *POSREC = NULL;
+static float *TX = NULL;
+static int8_t *TY = NULL;
+static int TN = 0, TNNEG = 0, TSEEN = 0;
+
+static void g_fit(void) {
+    if (gcap >= capval) return;
+    gcap = capval;
+    GPR = xr(realloc(GPR, gcap * sizeof(uint16_t))); GBA = xr(realloc(GBA, gcap * sizeof(uint16_t)));
+    GN = xr(realloc(GN, gcap)); GFN = xr(realloc(GFN, gcap));
+    GD = xr(realloc(GD, gcap * sizeof(*GD)));
+    GPA = xr(realloc(GPA, gcap * sizeof(*GPA)));
+}
+static void pool_add(int b, int t, uint32_t id) {
+    if (npool[b][t] == cappool[b][t]) { cappool[b][t] = cappool[b][t] ? 2 * cappool[b][t] : 256; POOL[b][t] = xr(realloc(POOL[b][t], cappool[b][t] * sizeof(uint32_t))); }
+    POOL[b][t][npool[b][t]++] = id;
+}
+static inline int g_in(uint32_t x, uint32_t a) { for (int i = 0; i < GN[a]; i++) if (GD[a][i] == x) return 1; return 0; }
+
+/* ------------------------------------------------------------------------------------------- generic comparisons */
+static int has(const cell *c, long x) { for (int i = 0; i < c->len; i++) if (c->v[i] == x) return 1; return 0; }
+static int seq_eq(const ELEM *a, const ELEM *b, int n) { for (int i = 0; i < n; i++) if (a[i] != b[i]) return 0; return 1; }
+static int is_prefix(const cell *p, const cell *s) { return p->len <= s->len && seq_eq(p->v, s->v, p->len); }
+static int is_suffix(const cell *p, const cell *s) { return p->len <= s->len && seq_eq(p->v, s->v + s->len - p->len, p->len); }
+static int is_contig(const cell *p, const cell *s) {
+    if (p->len == 0) return 1;
+    for (int i = 0; i + p->len <= s->len; i++) if (seq_eq(p->v, s->v + i, p->len)) return 1;
+    return 0;
+}
+static int subset_set(const cell *a, const cell *b) { for (int i = 0; i < a->len; i++) if (!has(b, a->v[i])) return 0; return 1; }
+static float align_eq(const cell *a, const cell *b) {
+    int m = a->len < b->len ? a->len : b->len, M = a->len > b->len ? a->len : b->len, k = 0;
+    for (int i = 0; i < m; i++) k += a->v[i] == b->v[i];
+    return M ? (float)k / M : 1.0f;
+}
+static void isort(cell *c) { for (int i = 1; i < c->len; i++) { ELEM k = c->v[i]; int j = i - 1; while (j >= 0 && c->v[j] > k) { c->v[j + 1] = c->v[j]; j--; } c->v[j + 1] = k; } }
+static inline uint32_t bits(long x) { return (uint32_t)(int32_t)x; }
+static int bitcount(uint32_t x) { int c = 0; while (x) { x &= x - 1; c++; } return c; }
+
+/* slots: 0 the target as a sequence, 1 the target as a number, then f(target) for each one-argument function f
+ * that takes a sequence, then for each one-argument function that takes a number, in the vocabulary's order */
+static int NSLOT = 0, SLOTF[MAXSLOT], SLOTT[MAXSLOT], SLOTNEED[MAXSLOT], SLOTOK[MAXSLOT];
+static cell SLOTC[MAXSLOT][MAXEX], SLOTSRT[MAXSLOT][MAXEX];
+static int NPOOL = 0, RSLOT[NFTMAX], RKIND[NFTMAX];
+static void gen_layout(void) {
+    if (NSLOT) return;
+    int k = 0, j = 0;
+    SLOTF[k] = -1; SLOTT[k] = 0; SLOTNEED[k++] = 0;
+    SLOTF[k] = -1; SLOTT[k] = 1; SLOTNEED[k++] = 1;
+    for (int need = 0; need < 2; need++)
+        for (int f = 0; f < NFUN; f++) if (T1[f] < 0 && T0[f] == need) { SLOTF[k] = f; SLOTT[k] = RT[f]; SLOTNEED[k++] = need; }
+    NSLOT = k;
+    for (int sl = 0; sl < NSLOT; sl++) {
+        int nk = SLOTT[sl] == 0 ? NKS : NKN;
+        for (int q = 0; q < nk; q++) { RSLOT[j] = sl; RKIND[j] = q; j++; }
+    }
+    NPOOL = j;
+}
+int xe_pool_size(void) { gen_layout(); return NPOOL; }
+int xe_universal_size(void) { return NUNI; }
+void xe_pool_layout(int *nslot, int *slotf, int *slott, int *slotneed, int *rslot, int *rkind) {
+    gen_layout();
+    *nslot = NSLOT;
+    for (int i = 0; i < NSLOT; i++) { slotf[i] = SLOTF[i]; slott[i] = SLOTT[i]; slotneed[i] = SLOTNEED[i]; }
+    for (int j = 0; j < NPOOL; j++) { rslot[j] = RSLOT[j]; rkind[j] = RKIND[j]; }
+}
+static void gen_task(void) {
+    gen_layout();
+    for (int sl = 0; sl < NSLOT; sl++) {
+        SLOTOK[sl] = TT == SLOTNEED[sl];
+        for (int e = 0; e < NEX && SLOTOK[sl]; e++) {
+            const cell *y = (const cell *)(TARGET + 1 + (size_t)e * sizeof(cell));
+            if (SLOTF[sl] < 0) SLOTC[sl][e] = *y;
+            else if (!ap(SLOTF[sl], y, NULL, &SLOTC[sl][e])) SLOTOK[sl] = 0;
+            if (SLOTOK[sl]) { SLOTSRT[sl][e] = SLOTC[sl][e]; isort(&SLOTSRT[sl][e]); }
+        }
+    }
+}
+/* the value type a comparison takes: sequence slot kinds 0-11 a sequence, 12-13 a number; number slot kinds 0-1 a
+ * sequence, 2-7 a number */
+static inline int kind_need(int ts, int q) { return ts == 0 ? (q < 12 ? 0 : 1) : (q < 2 ? 0 : 1); }
+static float rel_one(int j, int tv, const cell *const *VC, const cell *VS) {
+    int sl = RSLOT[j], q = RKIND[j];
+    if (!SLOTOK[sl]) return -1.0f;
+    int ts = SLOTT[sl];
+    if (tv != kind_need(ts, q)) return -1.0f;
+    float acc = 0;
+    for (int e = 0; e < NEX; e++) {
+        const cell *v = VC[e], *t = &SLOTC[sl][e];
+        float h = 0;
+        if (ts == 0 && tv == 0) {
+            switch (q) {
+            case 0: h = v->len == t->len && seq_eq(v->v, t->v, v->len); break;            /* equal */
+            case 1: h = v->len == t->len; break;                                           /* same length */
+            case 2: h = v->len == t->len && seq_eq(VS[e].v, SLOTSRT[sl][e].v, v->len); break;   /* same multiset */
+            case 3: h = subset_set(v, t); break;                                           /* value's set within */
+            case 4: h = subset_set(t, v); break;                                           /* value's set contains */
+            case 5: h = is_prefix(v, t); break;                                            /* value a prefix */
+            case 6: h = is_prefix(t, v); break;                                            /* value has the slot as prefix */
+            case 7: h = is_suffix(v, t); break;
+            case 8: h = is_suffix(t, v); break;
+            case 9: h = align_eq(v, t); break;                                             /* share of equal positions */
+            case 10: h = is_contig(v, t); break;                                           /* value a contiguous part */
+            default: h = is_contig(t, v);                                                  /* value contains the slot */
+            }
+        } else if (ts == 0) {
+            h = q == 12 ? has(t, v->v[0]) : v->v[0] == t->len;                             /* occurs in; is the length of */
+        } else if (tv == 0) {
+            h = q == 0 ? has(v, t->v[0]) : v->len == t->v[0];                               /* contains; length is */
+        } else {
+            long a = v->v[0], b = t->v[0];
+            uint32_t ua = bits(a), ub = bits(b);
+            switch (q) {
+            case 2: h = a == b; break;
+            case 3: h = a < b; break;
+            case 4: h = a > b; break;
+            case 5: h = (ua & ~ub) == 0; break;                                             /* value's bits within */
+            case 6: h = (ub & ~ua) == 0; break;                                             /* value's bits contain */
+            default: h = 1.0f - bitcount(ua ^ ub) / 32.0f;                                 /* share of equal bits */
+            }
+        }
+        acc += h;
+    }
+    return acc / NEX;
+}
+/* universal features: for each of the 22 comparison kinds (14 of a sequence slot, then 8 of a number slot) its
+ * value on the target itself, its maximum and its mean over the transformed slots (-1 where none applies); then
+ * the value's type, the target's type and the number of arguments of the function that made the value */
+static void universal(const float *pool, int tv, int fn, float *x) {
+    for (int k = 0; k < NKS + NKN; k++) { x[3 * k] = -1.0f; x[3 * k + 1] = -1.0f; x[3 * k + 2] = -1.0f; }
+    float sum[NKS + NKN] = {0}; int cnt[NKS + NKN] = {0};
+    for (int j = 0; j < NPOOL; j++) {
+        float r = pool[j];
+        if (r < 0) continue;
+        int sl = RSLOT[j], k = (SLOTT[sl] == 0 ? 0 : NKS) + RKIND[j];
+        if (SLOTF[sl] < 0) { x[3 * k] = r; continue; }
+        if (r > x[3 * k + 1]) x[3 * k + 1] = r;
+        sum[k] += r; cnt[k]++;
+    }
+    for (int k = 0; k < NKS + NKN; k++) if (cnt[k]) x[3 * k + 2] = sum[k] / cnt[k];
+    x[3 * (NKS + NKN)] = (float)tv; x[3 * (NKS + NKN) + 1] = (float)TT; x[3 * (NKS + NKN) + 2] = fn >= 0 ? (T1[fn] >= 0 ? 2.0f : 1.0f) : 0.0f;
+}
+static int feats(uint32_t id, int fn, float *x) {      /* returns the width */
+    int tv = vtype(id), w = 0;
+    const cell *vc[MAXEX]; cell vs[MAXEX];
+    for (int e = 0; e < NEX; e++) { vc[e] = vcell(id, e); vs[e] = *vc[e]; if (tv == 0) isort(&vs[e]); }
+    if (FEATMODE == 1) for (int j = 0; j < NPOOL; j++) x[w++] = rel_one(j, tv, vc, vs);
+    else if (FEATMODE == 2) for (int i = 0; i < NSEL; i++) x[w++] = rel_one(SEL[i], tv, vc, vs);
+    else {
+        float pool[NFTMAX];
+        for (int j = 0; j < NPOOL; j++) pool[j] = rel_one(j, tv, vc, vs);
+        universal(pool, tv, fn, x);
+        return NUNI;
+    }
+    if (GEN_FN) x[w++] = (float)fn;
+    return w;
+}
+/* for the checks: every relation (and the universal features) of a value given as cells, with the slots of the
+ * last search */
+void xe_rel_cells(int tv, const cell *v, int fn, float *pool, float *uni) {
+    const cell *vc[MAXEX]; cell vs[MAXEX];
+    for (int e = 0; e < NEX; e++) { vc[e] = v + e; vs[e] = v[e]; if (tv == 0) isort(&vs[e]); }
+    for (int j = 0; j < NPOOL; j++) pool[j] = rel_one(j, tv, vc, vs);
+    universal(pool, tv, fn, uni);
+}
+void xe_set_mode(int featmode, int gen_fn, int nsel, const int *sel) {
+    gen_layout();
+    FEATMODE = featmode; GEN_FN = gen_fn;
+    NSEL = nsel > NPOOL ? NPOOL : nsel;
+    for (int i = 0; i < NSEL; i++) SEL[i] = sel[i];
+}
+int xe_width(void) { gen_layout(); return FEATMODE == 3 ? NUNI : (FEATMODE == 1 ? NPOOL : NSEL) + GEN_FN; }
+
+static double score(const float *x) {
+    double z = T_INIT;
+    for (int t = 0; t < NT; t++) {
+        int node = T_ROOT[t];
+        while (node >= 0) node = (double)x[T_FEAT[node]] <= T_THR[node] ? T_LEFT[node] : T_RIGHT[node];
+        z += T_LEAF[T_LEAFOFF[t] + ~node];
+    }
+    return z;
+}
+void xe_set_model(int nt, const int *root, const int *leafoff, int nnode, const int *feat, const double *thr, const int *left, const int *right,
+                  int nleaf, const float *leaf, double init) {
+    NT = nt;
+    T_ROOT = xr(realloc(T_ROOT, (nt ? nt : 1) * sizeof(int))); memcpy(T_ROOT, root, nt * sizeof(int));
+    T_LEAFOFF = xr(realloc(T_LEAFOFF, (nt ? nt : 1) * sizeof(int))); memcpy(T_LEAFOFF, leafoff, nt * sizeof(int));
+    T_FEAT = xr(realloc(T_FEAT, (nnode ? nnode : 1) * sizeof(int))); memcpy(T_FEAT, feat, nnode * sizeof(int));
+    T_THR = xr(realloc(T_THR, (nnode ? nnode : 1) * sizeof(double))); memcpy(T_THR, thr, nnode * sizeof(double));
+    T_LEFT = xr(realloc(T_LEFT, (nnode ? nnode : 1) * sizeof(int))); memcpy(T_LEFT, left, nnode * sizeof(int));
+    T_RIGHT = xr(realloc(T_RIGHT, (nnode ? nnode : 1) * sizeof(int))); memcpy(T_RIGHT, right, nnode * sizeof(int));
+    T_LEAF = xr(realloc(T_LEAF, (nleaf ? nleaf : 1) * sizeof(float))); memcpy(T_LEAF, leaf, nleaf * sizeof(float));
+    T_INIT = init;
+}
+/* the raw score of a feature vector (check against LightGBM) */
+double xe_score(const float *x) { return NT ? score(x) : 0.0; }
+
+/* ------------------------------------------------------------------------------------------- search */
+static int g_try(int f, uint32_t a, uint32_t b, int binary, int reuse) {
+    uint32_t u[2 * GA + 1]; int nu = 0;
+    for (int i = 0; i < GN[a]; i++) u[nu++] = GD[a][i];
+    if (binary) for (int i = 0; i < GN[b]; i++) if (!g_in(GD[b][i], a)) u[nu++] = GD[b][i];
+    int lines = nu + 1;
+    if (lines > MAXL) return 0;
+    if (lines == MAXL && RT[f] != TT) return 0;
+    NEXEC++;
+    if (over()) return -1;
+    int last = lines == MAXL;
+    if (!exec_line(f, a, b, REC, last)) return 0;
+    if (last) { GFOUND = 1; GFF = f; GFA = a; GFB = b; GLINES = lines; return 1; }
+    int isnew;
+    uint32_t id = vs_intern(REC, &isnew);
+    if (!isnew) return 0;
+    g_fit();
+    u[nu++] = id;
+    GN[id] = (uint8_t)nu; for (int i = 0; i < nu; i++) GD[id][i] = u[i];
+    GFN[id] = (uint8_t)f; GPA[id][0] = (int32_t)a; GPA[id][1] = binary ? (int32_t)b : -1;
+    int base = GCOST[f] + (reuse == 2 ? GBA[b] : GBA[a]) + (binary && !reuse ? GBA[b] : 0);
+    if (base > 65000) base = 65000;
+    GBA[id] = (uint16_t)base;
+    if (!memcmp(REC, TARGET, 1 + (size_t)NFIT * sizeof(cell))) { GFOUND = 2; GFA = id; GLINES = nu; return 1; }
+    int pen = 0;
+    float x[NFTMAX];
+    int width = 0;
+    if (USE_MODEL || TRACE) width = feats(id, f, x);
+    if (USE_MODEL) {
+        double z = score(x);
+        NSCORED++;
+        double p = WPEN * (ZREF - z);
+        pen = p <= 0 ? 0 : (p >= PMAX ? PMAX : (int)(p + 0.5));
+    }
+    if (TRACE) {
+        int pos = 0;
+        for (int k = 0; k < NPOS && !pos; k++) pos = !memcmp(REC, POSREC + (size_t)k * RS, RS);
+        int keep = pos || (TNNEG < TCAPNEG && (TSEEN++ % TSTRIDE) == 0);
+        if (keep && TN < TCAP) { memcpy(TX + (size_t)TN * width, x, (size_t)width * sizeof(float)); TY[TN++] = (int8_t)pos; if (!pos) TNNEG++; }
+    }
+    int pr = base + pen;
+    if (pr < CURB) pr = CURB;
+    if (nu < MAXL && nu <= GA && pr < MAXB) { GPR[id] = (uint16_t)pr; pool_add(pr, RT[f], id); }
+    return 0;
+}
+static int g_bucket(int B) {
+    for (int pi = 0; pi < NFUN; pi++) {
+        int f = PERM[pi], c = GCOST[f];
+        if (c > B) continue;
+        int r = B - c;
+        if (T1[f] < 0) {
+            int t = T0[f];
+            for (size_t i = 0; i < npool[r][t]; i++) { int q = g_try(f, POOL[r][t][i], 0, 0, 0); if (q) return q; }
+            continue;
+        }
+        int ta = T0[f], tb = T1[f];
+        for (int place = 0; place < 2; place++) {
+            if (COMM[f] && place == 1) break;
+            int tbig = place == 0 ? ta : tb, tsmall = place == 0 ? tb : ta;
+            for (size_t i = 0; i < npool[r][tbig]; i++) {
+                uint32_t a = POOL[r][tbig][i];
+                for (int k = 0; k < GN[a]; k++) {
+                    uint32_t b = GD[a][k];
+                    if (vtype(b) != tsmall) continue;
+                    int q = place == 0 ? g_try(f, a, b, 1, 1) : g_try(f, b, a, 1, 2);
+                    if (q) return q;
+                }
+            }
+        }
+        for (int pa = 0; pa <= r; pa++) {
+            int pb = r - pa;
+            if (COMM[f] && pa > pb) continue;
+            for (size_t i = 0; i < npool[pa][ta]; i++) {
+                uint32_t a = POOL[pa][ta][i];
+                for (size_t j = 0; j < npool[pb][tb]; j++) {
+                    uint32_t b = POOL[pb][tb][j];
+                    if (COMM[f] && pa == pb && b < a) continue;
+                    if ((GN[a] && g_in(b, a)) || (GN[b] && g_in(a, b))) continue;
+                    if (GN[a] + GN[b] + 1 > MAXL + 4) continue;
+                    int q = g_try(f, a, b, 1, 0);
+                    if (q) return q;
+                }
+            }
+        }
+    }
+    return 0;
+}
+static void prog_out(long long *out) {
+    uint32_t lines[2 * GA + 2]; int n = 0;
+    if (GFOUND == 1) {
+        for (int k = 0; k < 2; k++) {
+            if (k == 1 && T1[GFF] < 0) break;
+            uint32_t a = k ? GFB : GFA;
+            for (int i = 0; i < GN[a]; i++) { int dup = 0; for (int j = 0; j < n; j++) dup |= lines[j] == GD[a][i]; if (!dup) lines[n++] = GD[a][i]; }
+        }
+    } else {
+        for (int i = 0; i < GN[GFA]; i++) lines[n++] = GD[GFA][i];
+    }
+    for (int i = 1; i < n; i++) { uint32_t x = lines[i]; int j = i - 1; while (j >= 0 && lines[j] > x) { lines[j + 1] = lines[j]; j--; } lines[j + 1] = x; }
+    int m = 0;
+    #define GPOS(id) ({ int _p = -1; for (int _x = 0; _x < NIN; _x++) if (VARS[_x] == (uint32_t)(id)) _p = _x; for (int _j = 0; _j < n; _j++) if (lines[_j] == (uint32_t)(id)) _p = NIN + _j; _p; })
+    for (int i = 0; i < n; i++) {
+        uint32_t v = lines[i];
+        out[8 + 3 * m] = GFN[v]; out[9 + 3 * m] = GPOS(GPA[v][0]); out[10 + 3 * m] = GPA[v][1] >= 0 ? GPOS(GPA[v][1]) : -1;
+        m++;
+    }
+    if (GFOUND == 1) { out[8 + 3 * m] = GFF; out[9 + 3 * m] = GPOS(GFA); out[10 + 3 * m] = T1[GFF] >= 0 ? GPOS(GFB) : -1; m++; }
+    out[0] = m;
+}
+/* out: [0] lines found (0 none), [1] executions, [2] executions at the fit, [5] stopped by a budget, [6] values stored,
+ * [7] last bucket reached, [8..] the program (3 numbers a line), [40] values scored, [41] trace rows. */
+int xe_search(int nin, const int8_t *in_types, const cell *in_cells, int ttype, const cell *target, int nex, int maxl, const int *cost,
+              int use_model, double wpen, double zref, int pmax, long long max_exec, double time_limit, const int *perm,
+              int npos, const cell *pos_cells, const int8_t *pos_types, float *tx, int8_t *ty, int tcap, int tcapneg, int tstride,
+              long long *out, double *cpu_out) {
+    load(nin, in_types, in_cells, ttype, target, nex, nex, perm);
+    g_fit();
+    NEXEC = 0; MAXEXEC = max_exec; TLIM = time_limit; STOP = 0; T0CPU = cpu();
+    MAXL = maxl > GL ? GL : maxl;
+    for (int i = 0; i < NFUN; i++) GCOST[i] = cost ? (cost[i] < 1 ? 1 : cost[i]) : 1;
+    USE_MODEL = use_model && NT > 0; WPEN = wpen; ZREF = zref; PMAX = pmax; NSCORED = 0;
+    for (int b = 0; b < MAXB; b++) npool[b][0] = npool[b][1] = 0;
+    for (int x = 0; x < NIN; x++) { uint32_t id = VARS[x]; GN[id] = 0; GBA[id] = 0; GPR[id] = 0; GFN[id] = 255; GPA[id][0] = GPA[id][1] = -1; pool_add(0, vtype(id), id); }
+    gen_task();
+    TRACE = tcap > 0; TN = TNNEG = TSEEN = 0; TCAP = tcap; TCAPNEG = tcapneg; TSTRIDE = tstride > 0 ? tstride : 1; TX = tx; TY = ty; NPOS = npos;
+    if (TRACE) {
+        POSREC = xr(realloc(POSREC, (size_t)(npos ? npos : 1) * RS));
+        for (int k = 0; k < npos; k++) { POSREC[(size_t)k * RS] = (uint8_t)pos_types[k]; memcpy(POSREC + (size_t)k * RS + 1, pos_cells + (size_t)k * NEX, (size_t)NEX * sizeof(cell)); }
+    }
+    GFOUND = 0;
+    int r = 0, B;
+    for (B = 1; B < MAXB && !r; B++) {
+        CURB = B;
+        r = g_bucket(B);
+        if (r) break;
+    }
+    memset(out, 0, 64 * sizeof(long long));
+    out[1] = NEXEC; out[5] = STOP; out[6] = (long long)nval; out[7] = B; out[40] = NSCORED; out[41] = TN;
+    if (r == 1) { prog_out(out); out[2] = NEXEC; }
+    *cpu_out = cpu() - T0CPU;
+    return (int)out[0];
+}

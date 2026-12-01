@@ -1,0 +1,241 @@
+"""Python side of xe.c (study 28): the search of studies 25-27 for any vocabulary.
+
+  E = xe.Engine(V)                  V: a vocabulary module (voc_il, voc_st, voc_bv, voc_dc)
+  E.exact(task, maxd)               a shortest program of at most maxd lines, or None (certifies a task's length)
+  E.search(task, cost, model, ...)  bottom-up search ordered by cost, with the value scorer or without
+  E.trace(task, ...)                features and labels of new values (training the scorer)
+  E.set_mode(features, fn, sel)     "pool" every generated relation, "gen" the selected ones, "uni" the universal
+  E.set_model(booster)              a LightGBM booster written into C arrays
+"""
+import ctypes
+import os
+import subprocess
+
+import numpy as np
+
+import vocab
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+MAXEX, CRASH = 24, -2
+LK = ["equal", "same length", "same multiset", "set within", "set contains", "prefix of", "has prefix", "suffix of", "has suffix",
+      "aligned share", "part of", "contains", "occurs in", "is length of"]
+NK = ["contains", "length is", "equal", "smaller", "larger", "bits within", "bits contain", "equal bits"]
+
+
+class Engine:
+    def __init__(self, V):
+        self.V = V
+        E, M = V.ELEM, V.MAXLEN
+
+        class Cell(ctypes.Structure):
+            _fields_ = [("len", E), ("v", E * M)]
+        self.Cell = Cell
+        so, src, dom = (os.path.join(HERE, f"libxe_{V.NAME}.so"), os.path.join(HERE, "xe.c"), os.path.join(HERE, f"dom_{V.NAME}.h"))
+        if not os.path.exists(so) or max(os.path.getmtime(src), os.path.getmtime(dom)) > os.path.getmtime(so):
+            subprocess.check_call(["gcc", "-O2", "-shared", "-fPIC", f"-DDOM=\"dom_{V.NAME}.h\"", "-o", so, src, "-lm"], cwd=HERE)
+        lib = ctypes.CDLL(so)
+        P, I, D, LL, F, I8 = ctypes.POINTER, ctypes.c_int, ctypes.c_double, ctypes.c_longlong, ctypes.c_float, ctypes.c_int8
+        lib.xe_apply.argtypes = [I, P(Cell), P(Cell), P(Cell)]
+        lib.xe_dom_setup.argtypes = [ctypes.c_long, ctypes.c_long]
+        lib.xe_exact.argtypes = [I, P(I8), P(Cell), I, P(Cell), I, I, I, I, LL, D, P(I), P(LL), P(D)]
+        lib.xe_search.argtypes = [I, P(I8), P(Cell), I, P(Cell), I, I, P(I), I, D, D, I, LL, D, P(I),
+                                  I, P(Cell), P(I8), P(F), P(I8), I, I, I, P(LL), P(D)]
+        lib.xe_set_model.argtypes = [I, P(I), P(I), I, P(I), P(D), P(I), P(I), I, P(F), D]
+        lib.xe_set_mode.argtypes = [I, I, I, P(I)]
+        lib.xe_rel_cells.argtypes = [I, P(Cell), I, P(F), P(F)]
+        lib.xe_score.argtypes = [P(F)]
+        lib.xe_score.restype = D
+        lib.xe_pool_layout.argtypes = [P(I)] * 6
+        self.lib = lib
+        assert lib.xe_nfun() == len(V.FUNCS) and lib.xe_cellsize() == ctypes.sizeof(Cell)
+        rt, t0, t1, cm = [(I8 * len(V.FUNCS))() for _ in range(4)]
+        lib.xe_types(rt, t0, t1, cm)
+        T = {"L": 0, "I": 1}
+        for f, (name, args, ret, _) in enumerate(V.FUNCS):
+            assert rt[f] == T[ret] and t0[f] == T[args[0]] and t1[f] == (T[args[1]] if len(args) > 1 else -1), (V.NAME, name)
+        self.npool = lib.xe_pool_size()
+        self.nuni = lib.xe_universal_size()
+        lib.xe_dom_setup(*V.DOM_SETUP)
+        self.mode = ("pool", True, [])
+
+    # ------------------------------------------------------------------ cells
+    def cell(self, v, typ):
+        c = self.Cell()
+        if v is None:
+            c.len = CRASH
+            return c
+        if typ == "L":
+            codes = self.V.to_codes(v)
+            assert len(codes) <= self.V.MAXLEN, (v, self.V.MAXLEN)
+            c.len = len(codes)
+            for i, a in enumerate(codes):
+                c.v[i] = a
+        else:
+            c.len = 1
+            c.v[0] = v
+        return c
+
+    def uncell(self, c, typ):
+        if c.len == CRASH:
+            return None
+        return self.V.from_codes([c.v[i] for i in range(c.len)]) if typ == "L" else c.v[0]
+
+    def apply(self, f, args):
+        """One function through the C interpreter (parity check)."""
+        V = self.V
+        a = self.cell(args[0], V.FUNCS[f][1][0])
+        b = self.cell(args[1], V.FUNCS[f][1][1]) if len(args) > 1 else self.Cell()
+        o = self.Cell()
+        ok = self.lib.xe_apply(f, ctypes.byref(a), ctypes.byref(b), ctypes.byref(o))
+        return self.uncell(o, V.FUNCS[f][2]) if ok else None
+
+    def arrays(self, task, fresh=None):
+        ins = list(task["ins"]) + [x for x, _ in (fresh or [])]
+        outs = list(task["outs"]) + [y for _, y in (fresh or [])]
+        nex, nin = len(ins), len(task["sig"])
+        assert nex <= MAXEX
+        types = (ctypes.c_int8 * nin)(*[0 if t == "L" else 1 for t in task["sig"]])
+        cells = (self.Cell * (nin * nex))()
+        for j in range(nin):
+            for e in range(nex):
+                cells[j * nex + e] = self.cell(ins[e][j], task["sig"][j])
+        tgt = (self.Cell * nex)()
+        for e in range(nex):
+            tgt[e] = self.cell(outs[e], task["out_type"])
+        return nin, types, cells, 0 if task["out_type"] == "L" else 1, tgt, nex
+
+    @staticmethod
+    def _result(out, cpu, extra=()):
+        n = int(out[0])
+        prog = []
+        for i in range(n):
+            f, a, b = (int(out[8 + 3 * i + j]) for j in range(3))
+            prog.append((f, (a,) if b < 0 else (a, b)))
+        r = {"lines": n or None, "prog": prog or None, "exec": int(out[1]), "exec_fit": int(out[2]) if n else None, "stopped": bool(out[5]),
+             "values": int(out[6]), "done": int(out[7]), "cpu": float(cpu)}
+        for k, i in extra:
+            r[k] = int(out[i])
+        return r
+
+    def _perm(self, perm):
+        nf = len(self.V.FUNCS)
+        return (ctypes.c_int * nf)(*(perm if perm is not None else range(nf)))
+
+    # ------------------------------------------------------------------ searches
+    def exact(self, task, maxd, fresh=None, count=False, max_exec=0, time_limit=0.0, perm=None):
+        nin, types, cells, tt, tgt, nex = self.arrays(task, fresh)
+        out, cpu = (ctypes.c_longlong * 64)(), ctypes.c_double()
+        self.lib.xe_exact(nin, types, cells, tt, tgt, nex, len(task["ins"]), maxd, int(count), int(max_exec), float(time_limit), self._perm(perm), out, ctypes.byref(cpu))
+        return self._result(out, cpu.value, (("distinct", 3), ("ref_seen", 4)) if count else ())
+
+    def _costs(self, cost):
+        nf = len(self.V.FUNCS)
+        return (ctypes.c_int * nf)(*([int(c) for c in cost] if cost is not None else [1] * nf))
+
+    def search(self, task, cost=None, model=False, wpen=1.0, zref=-2.0, pmax=8, maxl=6, max_exec=0, time_limit=0.0, perm=None):
+        nin, types, cells, tt, tgt, nex = self.arrays(task)
+        out, cpu = (ctypes.c_longlong * 64)(), ctypes.c_double()
+        self.lib.xe_search(nin, types, cells, tt, tgt, nex, maxl, self._costs(cost), int(model), float(wpen), float(zref), int(pmax), int(max_exec),
+                           float(time_limit), self._perm(perm), 0, None, None, None, None, 0, 0, 1, out, ctypes.byref(cpu))
+        r = self._result(out, cpu.value)
+        r["scored"] = int(out[40])
+        return r
+
+    def width(self):
+        return self.lib.xe_width()
+
+    def trace(self, task, maxl=6, max_exec=300000, cap=600, capneg=200, stride=37, model=False, wpen=1.0, zref=-2.0, pmax=8, perm=None):
+        """Features and labels of the new values of one search: 1 for a value equal to a line of the reference
+        program (not the last), else 0 (every stride-th, at most capneg)."""
+        V = self.V
+        nin, types, cells, tt, tgt, nex = self.arrays(task)
+        env = [vocab.run(V, task["prog"], task["sig"], ins) for ins in task["ins"]]
+        n_in = len(task["sig"])
+        pos = []
+        for k in range(len(task["prog"]) - 1):
+            typ = V.FUNCS[task["prog"][k][0]][2]
+            pos.append(([e[n_in + k] for e in env], typ))
+        pc = (self.Cell * max(1, len(pos) * nex))()
+        pt = (ctypes.c_int8 * max(1, len(pos)))()
+        for k, (vals, typ) in enumerate(pos):
+            pt[k] = 0 if typ == "L" else 1
+            for e in range(nex):
+                pc[k * nex + e] = self.cell(vals[e], typ)
+        W = self.width()
+        X = (ctypes.c_float * (cap * W))()
+        Y = (ctypes.c_int8 * cap)()
+        out, cpu = (ctypes.c_longlong * 64)(), ctypes.c_double()
+        self.lib.xe_search(nin, types, cells, tt, tgt, nex, maxl, self._costs(None), int(model), float(wpen), float(zref), int(pmax), int(max_exec), 0.0,
+                           self._perm(perm), len(pos), pc, pt, X, Y, cap, capneg, stride, out, ctypes.byref(cpu))
+        n = int(out[41])
+        return (np.frombuffer(X, dtype=np.float32, count=n * W).reshape(n, W).copy(), np.frombuffer(Y, dtype=np.int8, count=n).copy(),
+                self._result(out, cpu.value))
+
+    # ------------------------------------------------------------------ features and scorer
+    def set_mode(self, features="pool", fn=True, sel=()):
+        m = {"pool": 1, "gen": 2, "uni": 3}[features]
+        sel = list(sel)
+        self.lib.xe_set_mode(m, int(fn), len(sel), (ctypes.c_int * max(1, len(sel)))(*sel))
+        self.mode = (features, fn, sel)
+
+    def layout(self):
+        n = self.npool
+        ns = ctypes.c_int()
+        sf, st, sn = [(ctypes.c_int * 128)() for _ in range(3)]
+        rs, rk = (ctypes.c_int * n)(), (ctypes.c_int * n)()
+        self.lib.xe_pool_layout(ctypes.byref(ns), sf, st, sn, rs, rk)
+        return [(sf[i], st[i], sn[i]) for i in range(ns.value)], list(rs), list(rk)
+
+    def pool_names(self):
+        slots, rs, rk = self.layout()
+        names = self.V.NAMES
+        out = []
+        for j in range(self.npool):
+            f, st, need = slots[rs[j]]
+            slot = (f"target [{'list' if st == 0 else 'number'}]" if f < 0 else f"{names[f]}(target)")
+            out.append(f"value {LK[rk[j]] if st == 0 else NK[rk[j]]} {slot}")
+        return out
+
+    def universal_names(self):
+        kinds = [f"seq-slot {k}" for k in LK] + [f"num-slot {k}" for k in NK]
+        out = []
+        for k in kinds:
+            out += [f"{k}: target", f"{k}: max over functions", f"{k}: mean over functions"]
+        return out + ["value type", "target type", "arguments of the function"]
+
+    def rel(self, value, typ, task, fn=-1):
+        """Every relation and the universal features of a value (its values on the task's examples), for checks."""
+        nin, types, cells, tt, tgt, nex = self.arrays(task)
+        self.lib.xe_search(nin, types, cells, tt, tgt, nex, 6, None, 0, 0.0, 0.0, 0, 1, 0.0, self._perm(None),
+                           0, None, None, None, None, 0, 0, 1, (ctypes.c_longlong * 64)(), ctypes.byref(ctypes.c_double()))
+        v = (self.Cell * nex)(*[self.cell(x, typ) for x in value])
+        p, u = (ctypes.c_float * self.npool)(), (ctypes.c_float * self.nuni)()
+        self.lib.xe_rel_cells(0 if typ == "L" else 1, v, fn, p, u)
+        return np.array(list(p), dtype=np.float32), np.array(list(u), dtype=np.float32)
+
+    def set_model(self, booster):
+        dump = booster.dump_model()
+        feat, thr, left, right, leaf, root, leafoff = [], [], [], [], [], [], []
+        for tr in dump["tree_info"]:
+            base_l = len(leaf)
+            leafoff.append(base_l)
+
+            def walk(nd):
+                if "split_feature" not in nd:
+                    k = len(leaf) - base_l
+                    leaf.append(nd["leaf_value"])
+                    return ~k
+                assert nd["decision_type"] == "<="
+                i = len(feat)
+                feat.append(nd["split_feature"]); thr.append(nd["threshold"]); left.append(0); right.append(0)
+                left[i] = walk(nd["left_child"])
+                right[i] = walk(nd["right_child"])
+                return i
+            root.append(walk(tr["tree_structure"]))
+        A = lambda xs, t: (t * max(len(xs), 1))(*xs)
+        self.lib.xe_set_model(len(root), A(root, ctypes.c_int), A(leafoff, ctypes.c_int), len(feat), A(feat, ctypes.c_int), A(thr, ctypes.c_double),
+                              A(left, ctypes.c_int), A(right, ctypes.c_int), len(leaf), A(leaf, ctypes.c_float), 0.0)
+
+    def score(self, x):
+        x = np.ascontiguousarray(x, dtype=np.float32)
+        return self.lib.xe_score(x.ctypes.data_as(ctypes.POINTER(ctypes.c_float)))

@@ -1,0 +1,17 @@
+{
+ "vocabulary": "st",
+ "length": 3,
+ "made": 52,
+ "kept": 20,
+ "cert_timeouts": 0,
+ "cert_s_median": 0.00023444350000001446,
+ "cert_s_max": 0.0004449740000000424,
+ "lines_per_s": 19262.0,
+ "fits 0.1": 95.0,
+ "right 0.1": 70.0,
+ "fits 1": 95.0,
+ "right 1": 70.0,
+ "fits 3": 95.0,
+ "right 3": 70.0,
+ "fresh min": 20
+}

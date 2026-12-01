@@ -1,0 +1,17 @@
+{
+ "vocabulary": "il",
+ "length": 6,
+ "made": 128,
+ "kept": 20,
+ "cert_timeouts": 0,
+ "cert_s_median": 2.3770679060000006,
+ "cert_s_max": 18.625057271000003,
+ "lines_per_s": 1938961.0666666667,
+ "fits 0.1": 0.0,
+ "right 0.1": 0.0,
+ "fits 1": 0.0,
+ "right 1": 0.0,
+ "fits 3": 0.0,
+ "right 3": 0.0,
+ "fresh min": 20
+}
