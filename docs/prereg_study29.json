@@ -1,0 +1,1009 @@
+{
+ "study": 29,
+ "registered": "2026-12-02",
+ "test_task_seed": 35,
+ "test_tag": "test29",
+ "tasks_per_cell": 100,
+ "examples": 5,
+ "hard": {
+  "il": 6,
+  "st": 6,
+  "bv": 5
+ },
+ "cells": {
+  "il": [
+   6,
+   5
+  ],
+  "st": [
+   6,
+   5
+  ],
+  "bv": [
+   5,
+   4
+  ]
+ },
+ "training_seeds": [
+  32,
+  33,
+  34
+ ],
+ "orders": [
+  1,
+  2,
+  3
+ ],
+ "settings": {
+  "wpen": 1.0,
+  "zref": -3.0,
+  "pmax": 8,
+  "t_max": 3.0,
+  "n_trees": 64,
+  "leaves": 16,
+  "depth": 4,
+  "k_sel": 50,
+  "n_per_len": 750,
+  "lam_static": 0.5,
+  "lam_t0": 0.5,
+  "t0_trees": 200,
+  "pool_trees": 192,
+  "cost_cap": 64,
+  "restart": 1
+ },
+ "arms": {
+  "plain": "unit costs, the k-th function order, no scorer",
+  "static": "costs 1 + round(0.5 log2(p_max / p_f)) from function frequencies in the training programs; most frequent first",
+  "t0": "the same costs and order from per-task probabilities predicted from the examples before the search (LightGBM, 200 trees); its CPU time is charged",
+  "gen": "study 28's scorer: 50 generated relations and the function, 64 trees; zref -3",
+  "gen_static": "gen with static's costs and order",
+  "alt": "one bucket of the plain order, then one of gen's, over one value store",
+  "uni_m": "universal features, the vocabulary's own rows only, as many as it gives the pool; 64 trees",
+  "pool": "universal features, all three vocabularies, equal rows; 64 trees (study 28's uni_pool)",
+  "pool3": "as pool, 192 trees",
+  "pool3_id": "as pool3, with the vocabulary as a feature",
+  "loo3": "universal features, the other two vocabularies only; 192 trees",
+  "plain_nr, gen_nr (computed)": "the plain and gen runs without the restart: a run that restarted counts as no program",
+  "portfolio (computed)": "plain and gen with separate stores sharing the CPU equally: solved by b if either solves by b / 2"
+ },
+ "every arm": "if a search goes through every candidate without a fit, it starts again keeping a copy of a value found again with as many or fewer lines but other ones, for the rest of the budget",
+ "measure": "right: fits the 5 examples within the budget and gives the reference output on 20 fresh inputs; mean over 3 runs",
+ "statistics": "paired bootstrap over tasks, 10,000 resamples, 95% interval and two-sided p; primary tests (P1-P6) by Holm over the six at 0.05; other tests by their interval",
+ "tests": [
+  {
+   "id": "P1",
+   "vocabulary": "il",
+   "length": 6,
+   "a": "gen",
+   "b": "static",
+   "budget": 3.0,
+   "primary": true,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": 7.8,
+    "interval": [
+     -1.1,
+     17.8
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "P2",
+   "vocabulary": "st",
+   "length": 6,
+   "a": "gen",
+   "b": "static",
+   "budget": 3.0,
+   "primary": true,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": 14.4,
+    "interval": [
+     -1.1,
+     31.1
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "P3",
+   "vocabulary": "bv",
+   "length": 5,
+   "a": "gen",
+   "b": "static",
+   "budget": 3.0,
+   "primary": true,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": 2.2,
+    "interval": [
+     -4.4,
+     11.1
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "P4",
+   "vocabulary": "il",
+   "length": 6,
+   "a": "gen",
+   "b": "t0",
+   "budget": 3.0,
+   "primary": true,
+   "forecast": "a ahead",
+   "development": {
+    "difference": 14.4,
+    "interval": [
+     5.6,
+     25.6
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "P5",
+   "vocabulary": "st",
+   "length": 6,
+   "a": "gen",
+   "b": "t0",
+   "budget": 3.0,
+   "primary": true,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": 21.1,
+    "interval": [
+     5.6,
+     37.8
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "P6",
+   "vocabulary": "bv",
+   "length": 5,
+   "a": "gen",
+   "b": "t0",
+   "budget": 3.0,
+   "primary": true,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": 5.6,
+    "interval": [
+     -3.3,
+     16.7
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "R1",
+   "vocabulary": "il",
+   "length": 6,
+   "a": "gen",
+   "b": "plain",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "a ahead",
+   "development": {
+    "difference": 14.4,
+    "interval": [
+     5.6,
+     25.6
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "R2",
+   "vocabulary": "st",
+   "length": 6,
+   "a": "gen",
+   "b": "plain",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "a ahead",
+   "development": {
+    "difference": 20.0,
+    "interval": [
+     6.7,
+     34.4
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "R3",
+   "vocabulary": "bv",
+   "length": 5,
+   "a": "gen",
+   "b": "plain",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": 1.1,
+    "interval": [
+     -2.2,
+     4.4
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "R4",
+   "vocabulary": "il",
+   "length": 6,
+   "a": "gen",
+   "b": "plain",
+   "budget": 1.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": 5.6,
+    "interval": [
+     0.0,
+     13.3
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "R5",
+   "vocabulary": "st",
+   "length": 6,
+   "a": "gen",
+   "b": "plain",
+   "budget": 1.0,
+   "primary": false,
+   "forecast": "a ahead",
+   "development": {
+    "difference": 24.4,
+    "interval": [
+     12.2,
+     37.8
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "R6",
+   "vocabulary": "bv",
+   "length": 5,
+   "a": "gen",
+   "b": "plain",
+   "budget": 1.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": -5.6,
+    "interval": [
+     -13.3,
+     1.1
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "B1",
+   "vocabulary": "il",
+   "length": 6,
+   "a": "static",
+   "b": "plain",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": 6.7,
+    "interval": [
+     0.0,
+     16.7
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "B2",
+   "vocabulary": "st",
+   "length": 6,
+   "a": "static",
+   "b": "plain",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": 5.6,
+    "interval": [
+     -5.6,
+     17.8
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "B3",
+   "vocabulary": "bv",
+   "length": 5,
+   "a": "static",
+   "b": "plain",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": -1.1,
+    "interval": [
+     -6.7,
+     3.3
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "B4",
+   "vocabulary": "il",
+   "length": 6,
+   "a": "t0",
+   "b": "plain",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": 0.0,
+    "interval": [
+     0.0,
+     0.0
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "B5",
+   "vocabulary": "st",
+   "length": 6,
+   "a": "t0",
+   "b": "plain",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": -1.1,
+    "interval": [
+     -15.6,
+     13.3
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "B6",
+   "vocabulary": "bv",
+   "length": 5,
+   "a": "t0",
+   "b": "plain",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": -4.4,
+    "interval": [
+     -13.3,
+     2.2
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "C1",
+   "vocabulary": "il",
+   "length": 6,
+   "a": "gen_static",
+   "b": "gen",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": -4.4,
+    "interval": [
+     -13.3,
+     4.4
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "C2",
+   "vocabulary": "st",
+   "length": 6,
+   "a": "gen_static",
+   "b": "gen",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": -1.1,
+    "interval": [
+     -15.6,
+     13.3
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "C3",
+   "vocabulary": "bv",
+   "length": 5,
+   "a": "gen_static",
+   "b": "gen",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": 1.1,
+    "interval": [
+     -2.2,
+     5.6
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "A1",
+   "vocabulary": "il",
+   "length": 6,
+   "a": "alt",
+   "b": "gen",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "b ahead",
+   "development": {
+    "difference": -11.1,
+    "interval": [
+     -21.1,
+     -3.3
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "A2",
+   "vocabulary": "st",
+   "length": 6,
+   "a": "alt",
+   "b": "gen",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": -10.0,
+    "interval": [
+     -22.2,
+     1.1
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "A3",
+   "vocabulary": "bv",
+   "length": 5,
+   "a": "alt",
+   "b": "gen",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": -5.6,
+    "interval": [
+     -15.6,
+     2.2
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "A4",
+   "vocabulary": "il",
+   "length": 6,
+   "a": "portfolio",
+   "b": "gen",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "b ahead",
+   "development": {
+    "difference": -7.8,
+    "interval": [
+     -14.4,
+     -2.2
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "A5",
+   "vocabulary": "st",
+   "length": 6,
+   "a": "portfolio",
+   "b": "gen",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "b ahead",
+   "development": {
+    "difference": -11.1,
+    "interval": [
+     -18.9,
+     -4.4
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "A6",
+   "vocabulary": "bv",
+   "length": 5,
+   "a": "portfolio",
+   "b": "gen",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": -1.1,
+    "interval": [
+     -6.7,
+     3.3
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "A7",
+   "vocabulary": "il",
+   "length": 6,
+   "a": "portfolio",
+   "b": "plain",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": 6.7,
+    "interval": [
+     0.0,
+     15.6
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "A8",
+   "vocabulary": "st",
+   "length": 6,
+   "a": "portfolio",
+   "b": "plain",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": 8.9,
+    "interval": [
+     -3.3,
+     21.1
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "A9",
+   "vocabulary": "bv",
+   "length": 5,
+   "a": "portfolio",
+   "b": "plain",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": -0.0,
+    "interval": [
+     -5.6,
+     4.4
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "E1",
+   "vocabulary": "il",
+   "length": 5,
+   "a": "plain",
+   "b": "plain_nr",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "a ahead",
+   "development": {
+    "difference": 10.0,
+    "interval": [
+     2.2,
+     20.0
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "E2",
+   "vocabulary": "st",
+   "length": 5,
+   "a": "plain",
+   "b": "plain_nr",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": 2.2,
+    "interval": [
+     0.0,
+     6.7
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "E3",
+   "vocabulary": "bv",
+   "length": 4,
+   "a": "plain",
+   "b": "plain_nr",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": 1.1,
+    "interval": [
+     0.0,
+     3.3
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "E4",
+   "vocabulary": "il",
+   "length": 5,
+   "a": "gen",
+   "b": "gen_nr",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": 5.6,
+    "interval": [
+     0.0,
+     14.4
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "E5",
+   "vocabulary": "st",
+   "length": 5,
+   "a": "gen",
+   "b": "gen_nr",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": 0.0,
+    "interval": [
+     0.0,
+     0.0
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "E6",
+   "vocabulary": "bv",
+   "length": 4,
+   "a": "gen",
+   "b": "gen_nr",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": 3.3,
+    "interval": [
+     0.0,
+     8.9
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "E7",
+   "vocabulary": "il",
+   "length": 5,
+   "a": "gen",
+   "b": "plain",
+   "budget": 1.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": 5.6,
+    "interval": [
+     -5.6,
+     17.8
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "E8",
+   "vocabulary": "st",
+   "length": 5,
+   "a": "gen",
+   "b": "plain",
+   "budget": 1.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": 5.6,
+    "interval": [
+     -1.1,
+     13.3
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "E9",
+   "vocabulary": "bv",
+   "length": 4,
+   "a": "gen",
+   "b": "plain",
+   "budget": 1.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": -4.4,
+    "interval": [
+     -11.1,
+     0.0
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "U1",
+   "vocabulary": "il",
+   "length": 6,
+   "a": "pool",
+   "b": "uni_m",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "b ahead",
+   "development": {
+    "difference": -10.0,
+    "interval": [
+     -21.1,
+     -1.1
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "U2",
+   "vocabulary": "st",
+   "length": 6,
+   "a": "pool",
+   "b": "uni_m",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": -5.6,
+    "interval": [
+     -14.4,
+     1.1
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "U3",
+   "vocabulary": "bv",
+   "length": 5,
+   "a": "pool",
+   "b": "uni_m",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": 0.0,
+    "interval": [
+     0.0,
+     0.0
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "U4",
+   "vocabulary": "il",
+   "length": 6,
+   "a": "pool3",
+   "b": "pool",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": 4.4,
+    "interval": [
+     -1.1,
+     12.2
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "U5",
+   "vocabulary": "st",
+   "length": 6,
+   "a": "pool3",
+   "b": "pool",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": 11.1,
+    "interval": [
+     -0.0,
+     24.4
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "U6",
+   "vocabulary": "bv",
+   "length": 5,
+   "a": "pool3",
+   "b": "pool",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": -3.3,
+    "interval": [
+     -8.9,
+     0.0
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "U7",
+   "vocabulary": "il",
+   "length": 6,
+   "a": "pool3_id",
+   "b": "pool3",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": -4.4,
+    "interval": [
+     -12.2,
+     0.0
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "U8",
+   "vocabulary": "st",
+   "length": 6,
+   "a": "pool3_id",
+   "b": "pool3",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": 1.1,
+    "interval": [
+     -6.7,
+     10.0
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "U9",
+   "vocabulary": "bv",
+   "length": 5,
+   "a": "pool3_id",
+   "b": "pool3",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": 1.1,
+    "interval": [
+     0.0,
+     3.3
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "U10",
+   "vocabulary": "il",
+   "length": 6,
+   "a": "loo3",
+   "b": "plain",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "a ahead",
+   "development": {
+    "difference": 18.9,
+    "interval": [
+     6.7,
+     33.3
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "U11",
+   "vocabulary": "st",
+   "length": 6,
+   "a": "loo3",
+   "b": "plain",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": 1.1,
+    "interval": [
+     -12.2,
+     14.4
+    ],
+    "tasks": 30
+   }
+  },
+  {
+   "id": "U12",
+   "vocabulary": "bv",
+   "length": 5,
+   "a": "loo3",
+   "b": "plain",
+   "budget": 3.0,
+   "primary": false,
+   "forecast": "inconclusive",
+   "development": {
+    "difference": -1.1,
+    "interval": [
+     -6.7,
+     3.3
+    ],
+    "tasks": 30
+   }
+  }
+ ],
+ "code_sha256": {
+  "src/xe.c": "4f13e76ceaffb36c4f28635627f642ff5f6dd466931fe549ac0b4f5d4e863ec6",
+  "src/xe.py": "3cbd8a8a024cbf4f81f597d8533188792734a26c62bb8e2a1b307af1562a22d8",
+  "src/vocab.py": "1ab7be536432dec63ce9855d34f38756ecc863e940d842c7003e41a94ca69d47",
+  "src/voc_il.py": "8aab87a0fe4c772f4e78d91d712b41c09f956c1e12e7f34ce8db8fdd6c1c6b6d",
+  "src/voc_st.py": "0c3f90ac90678231bc7fcd9b9136fbdf9d2d54fabca732efee3382ad4d3aca95",
+  "src/voc_bv.py": "af7fbc943cc195d8c32ac9c8779ad03420ddff3d14b7181da75641a790c7bf2e",
+  "src/dom_il.h": "7411732c26fbf90bf46bef51395290d6e08b46b2076598445cf91dd97157a053",
+  "src/dom_st.h": "b1a9dac8058df8c09f8d5d99ed4fc5f430afe0e394c1990c6b89f83185d5febf",
+  "src/dom_bv.h": "91bd32f4b17bfe808cd6f477463187a663af79b4d6dcdd06d34408cab4a4e105",
+  "src/run29.py": "58a4248553086804c9fce7433e0801b2eef2b351a153ac64dcb7e41d08c4c26f",
+  "src/analyze_study29.py": "3fd4c10b26be3c0ea9627c9e66f30151c5ecc146149e3c670b742602bef0dbe4",
+  "src/overlap29.py": "e019a2a85c2ea4a754011bc2f00730c5eaab245a9a4eb9dc125261b0fc96500f",
+  "src/test_xe.py": "8cd304f69a4244e039756d3d0caaa6cf19ec49ee5e3603bb561df8063305b046",
+  "scripts/run_study29.sh": "b750c0ba5c611d5e587a87e2392e015f6a2d6176a26263c084841c861b16c855",
+  "scripts/train_study29.sh": "9a5bfd5f84d315ba15e611accdde21eaab9ac99d047085487096e45684f2bf10"
+ }
+}

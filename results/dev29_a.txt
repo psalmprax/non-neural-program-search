@@ -1,0 +1,72 @@
+il 6 lines, 30 tasks, 1 runs each
+   plain              0.1s   0.0  0.31s   0.0     1s   0.0     3s   0.0   ran out 0.00  pre 0.0 ms
+   static@0.5         0.1s   0.0  0.31s   0.0     1s   0.0     3s   6.7   ran out 0.00  pre 0.0 ms
+   static@1           0.1s   0.0  0.31s   0.0     1s   3.3     3s  10.0   ran out 0.00  pre 0.0 ms
+   static@2           0.1s   0.0  0.31s   0.0     1s   3.3     3s   6.7   ran out 0.00  pre 0.0 ms
+   t0@0.5             0.1s   0.0  0.31s   0.0     1s   0.0     3s   0.0   ran out 0.00  pre 8.9 ms
+   t0@1               0.1s   0.0  0.31s   0.0     1s   0.0     3s  10.0   ran out 0.00  pre 10.6 ms
+   t0@2               0.1s   0.0  0.31s   0.0     1s   3.3     3s  13.3   ran out 0.00  pre 9.7 ms
+   gen                0.1s   0.0  0.31s   0.0     1s   6.7     3s  23.3   ran out 0.00  pre 0.0 ms
+   gen_static@0.5     0.1s   0.0  0.31s   3.3     1s   3.3     3s  10.0   ran out 0.00  pre 0.0 ms
+   gen_static@1       0.1s   0.0  0.31s   0.0     1s   3.3     3s  16.7   ran out 0.00  pre 0.0 ms
+   alt                0.1s   0.0  0.31s   0.0     1s   0.0     3s   0.0   ran out 0.00  pre 0.0 ms
+il 5 lines, 30 tasks, 1 runs each
+   plain              0.1s  16.7  0.31s  40.0     1s  60.0     3s  80.0   ran out 0.00  pre 0.0 ms
+   static@0.5         0.1s   3.3  0.31s  23.3     1s  36.7     3s  53.3   ran out 0.00  pre 0.0 ms
+   static@1           0.1s   3.3  0.31s  30.0     1s  50.0     3s  70.0   ran out 0.00  pre 0.0 ms
+   static@2           0.1s   6.7  0.31s  33.3     1s  53.3     3s  70.0   ran out 0.00  pre 0.0 ms
+   t0@0.5             0.1s  26.7  0.31s  40.0     1s  46.7     3s  56.7   ran out 0.00  pre 2.1 ms
+   t0@1               0.1s  20.0  0.31s  40.0     1s  50.0     3s  60.0   ran out 0.00  pre 2.0 ms
+   t0@2               0.1s  23.3  0.31s  36.7     1s  46.7     3s  56.7   ran out 0.00  pre 1.9 ms
+   gen                0.1s  30.0  0.31s  56.7     1s  63.3     3s  73.3   ran out 0.00  pre 0.0 ms
+   gen_static@0.5     0.1s  13.3  0.31s  36.7     1s  53.3     3s  73.3   ran out 0.00  pre 0.0 ms
+   gen_static@1       0.1s  13.3  0.31s  43.3     1s  60.0     3s  76.7   ran out 0.00  pre 0.0 ms
+   alt                0.1s   0.0  0.31s  20.0     1s  60.0     3s  73.3   ran out 0.00  pre 0.0 ms
+st 6 lines, 30 tasks, 1 runs each
+   plain              0.1s   0.0  0.31s   0.0     1s   0.0     3s  20.0   ran out 0.00  pre 0.0 ms
+   static@0.5         0.1s   0.0  0.31s   0.0     1s   6.7     3s  23.3   ran out 0.00  pre 0.0 ms
+   static@1           0.1s   0.0  0.31s   0.0     1s   0.0     3s   3.3   ran out 0.00  pre 0.0 ms
+   static@2           0.1s   0.0  0.31s   0.0     1s   0.0     3s  13.3   ran out 0.00  pre 0.0 ms
+   t0@0.5             0.1s   0.0  0.31s   0.0     1s   3.3     3s  16.7   ran out 0.00  pre 4.3 ms
+   t0@1               0.1s   0.0  0.31s   3.3     1s  10.0     3s  13.3   ran out 0.00  pre 5.2 ms
+   t0@2               0.1s   0.0  0.31s   0.0     1s   3.3     3s  13.3   ran out 0.00  pre 4.9 ms
+   gen                0.1s   6.7  0.31s   6.7     1s  23.3     3s  30.0   ran out 0.00  pre 0.0 ms
+   gen_static@0.5     0.1s   3.3  0.31s  13.3     1s  26.7     3s  36.7   ran out 0.00  pre 0.0 ms
+   gen_static@1       0.1s   0.0  0.31s   0.0     1s   6.7     3s  26.7   ran out 0.00  pre 0.0 ms
+   alt                0.1s   0.0  0.31s   0.0     1s   0.0     3s   6.7   ran out 0.00  pre 0.0 ms
+st 5 lines, 30 tasks, 1 runs each
+   plain              0.1s  16.7  0.31s  53.3     1s  56.7     3s  60.0   ran out 0.00  pre 0.0 ms
+   static@0.5         0.1s  23.3  0.31s  40.0     1s  56.7     3s  66.7   ran out 0.00  pre 0.0 ms
+   static@1           0.1s  16.7  0.31s  23.3     1s  56.7     3s  63.3   ran out 0.00  pre 0.0 ms
+   static@2           0.1s  16.7  0.31s  30.0     1s  53.3     3s  60.0   ran out 0.00  pre 0.0 ms
+   t0@0.5             0.1s  20.0  0.31s  33.3     1s  56.7     3s  63.3   ran out 0.00  pre 1.2 ms
+   t0@1               0.1s  20.0  0.31s  43.3     1s  56.7     3s  56.7   ran out 0.00  pre 1.2 ms
+   t0@2               0.1s  16.7  0.31s  36.7     1s  53.3     3s  56.7   ran out 0.00  pre 1.1 ms
+   gen                0.1s  56.7  0.31s  63.3     1s  63.3     3s  63.3   ran out 0.00  pre 0.0 ms
+   gen_static@0.5     0.1s  50.0  0.31s  60.0     1s  63.3     3s  66.7   ran out 0.00  pre 0.0 ms
+   gen_static@1       0.1s  20.0  0.31s  50.0     1s  56.7     3s  56.7   ran out 0.00  pre 0.0 ms
+   alt                0.1s   0.0  0.31s  26.7     1s  56.7     3s  56.7   ran out 0.00  pre 0.0 ms
+bv 5 lines, 30 tasks, 1 runs each
+   plain              0.1s   0.0  0.31s   3.3     1s  33.3     3s  40.0   ran out 0.00  pre 0.0 ms
+   static@0.5         0.1s   0.0  0.31s   6.7     1s  26.7     3s  36.7   ran out 0.00  pre 0.0 ms
+   static@1           0.1s   3.3  0.31s  13.3     1s  23.3     3s  26.7   ran out 0.00  pre 0.0 ms
+   static@2           0.1s   0.0  0.31s   0.0     1s  26.7     3s  36.7   ran out 0.00  pre 0.0 ms
+   t0@0.5             0.1s  10.0  0.31s  16.7     1s  30.0     3s  33.3   ran out 0.00  pre 2.6 ms
+   t0@1               0.1s   6.7  0.31s  13.3     1s  20.0     3s  26.7   ran out 0.00  pre 2.6 ms
+   t0@2               0.1s   6.7  0.31s  13.3     1s  23.3     3s  26.7   ran out 0.00  pre 2.7 ms
+   gen                0.1s   3.3  0.31s  10.0     1s  23.3     3s  36.7   ran out 0.00  pre 0.0 ms
+   gen_static@0.5     0.1s   0.0  0.31s   6.7     1s  16.7     3s  40.0   ran out 0.00  pre 0.0 ms
+   gen_static@1       0.1s   3.3  0.31s   3.3     1s  30.0     3s  36.7   ran out 0.00  pre 0.0 ms
+   alt                0.1s   0.0  0.31s   0.0     1s   6.7     3s  40.0   ran out 0.00  pre 0.0 ms
+bv 4 lines, 30 tasks, 1 runs each
+   plain              0.1s  70.0  0.31s  90.0     1s  93.3     3s  93.3   ran out 0.00  pre 0.0 ms
+   static@0.5         0.1s  63.3  0.31s  83.3     1s  86.7     3s  86.7   ran out 0.00  pre 0.0 ms
+   static@1           0.1s  53.3  0.31s  70.0     1s  73.3     3s  76.7   ran out 0.00  pre 0.0 ms
+   static@2           0.1s  56.7  0.31s  83.3     1s  86.7     3s  86.7   ran out 0.00  pre 0.0 ms
+   t0@0.5             0.1s  56.7  0.31s  76.7     1s  76.7     3s  86.7   ran out 0.00  pre 1.9 ms
+   t0@1               0.1s  63.3  0.31s  80.0     1s  80.0     3s  86.7   ran out 0.00  pre 1.9 ms
+   t0@2               0.1s  53.3  0.31s  73.3     1s  73.3     3s  83.3   ran out 0.00  pre 1.7 ms
+   gen                0.1s  66.7  0.31s  86.7     1s  86.7     3s  90.0   ran out 0.00  pre 0.0 ms
+   gen_static@0.5     0.1s  60.0  0.31s  80.0     1s  80.0     3s  83.3   ran out 0.00  pre 0.0 ms
+   gen_static@1       0.1s  50.0  0.31s  66.7     1s  73.3     3s  76.7   ran out 0.00  pre 0.0 ms
+   alt                0.1s  53.3  0.31s  86.7     1s  93.3     3s  93.3   ran out 0.00  pre 0.0 ms

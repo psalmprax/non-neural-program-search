@@ -1,0 +1,2479 @@
+{
+ "tag": "dev",
+ "cells": {
+  "il 6": {
+   "tasks": 30,
+   "runs per task": 3,
+   "plain": {
+    "0.1 s": 0.0,
+    "0.31 s": 0.0,
+    "1 s": 0.0,
+    "3 s": 0.0
+   },
+   "plain_nr": {
+    "0.1 s": 0.0,
+    "0.31 s": 0.0,
+    "1 s": 0.0,
+    "3 s": 0.0
+   },
+   "alt": {
+    "0.1 s": 0.0,
+    "0.31 s": 0.0,
+    "1 s": 1.1,
+    "3 s": 3.3
+   },
+   "gen": {
+    "0.1 s": 0.0,
+    "0.31 s": 0.0,
+    "1 s": 5.6,
+    "3 s": 14.4
+   },
+   "gen_nr": {
+    "0.1 s": 0.0,
+    "0.31 s": 0.0,
+    "1 s": 5.6,
+    "3 s": 14.4
+   },
+   "gen_static": {
+    "0.1 s": 0.0,
+    "0.31 s": 3.3,
+    "1 s": 3.3,
+    "3 s": 10.0
+   },
+   "loo3": {
+    "0.1 s": 0.0,
+    "0.31 s": 2.2,
+    "1 s": 7.8,
+    "3 s": 18.9
+   },
+   "pool": {
+    "0.1 s": 0.0,
+    "0.31 s": 0.0,
+    "1 s": 4.4,
+    "3 s": 10.0
+   },
+   "pool3": {
+    "0.1 s": 0.0,
+    "0.31 s": 0.0,
+    "1 s": 5.6,
+    "3 s": 14.4
+   },
+   "pool3_id": {
+    "0.1 s": 0.0,
+    "0.31 s": 1.1,
+    "1 s": 5.6,
+    "3 s": 10.0
+   },
+   "portfolio": {
+    "0.1 s": 0.0,
+    "0.31 s": 0.0,
+    "1 s": 2.2,
+    "3 s": 6.7
+   },
+   "static": {
+    "0.1 s": 0.0,
+    "0.31 s": 0.0,
+    "1 s": 0.0,
+    "3 s": 6.7
+   },
+   "t0": {
+    "0.1 s": 0.0,
+    "0.31 s": 0.0,
+    "1 s": 0.0,
+    "3 s": 0.0
+   },
+   "uni_m": {
+    "0.1 s": 0.0,
+    "0.31 s": 1.1,
+    "1 s": 7.8,
+    "3 s": 20.0
+   }
+  },
+  "il 5": {
+   "tasks": 30,
+   "runs per task": 3,
+   "plain": {
+    "0.1 s": 8.9,
+    "0.31 s": 41.1,
+    "1 s": 58.9,
+    "3 s": 74.4
+   },
+   "plain_nr": {
+    "0.1 s": 8.9,
+    "0.31 s": 41.1,
+    "1 s": 58.9,
+    "3 s": 64.4
+   },
+   "alt": {
+    "0.1 s": 11.1,
+    "0.31 s": 45.6,
+    "1 s": 61.1,
+    "3 s": 67.8
+   },
+   "gen": {
+    "0.1 s": 27.8,
+    "0.31 s": 57.8,
+    "1 s": 64.4,
+    "3 s": 73.3
+   },
+   "gen_nr": {
+    "0.1 s": 27.8,
+    "0.31 s": 57.8,
+    "1 s": 64.4,
+    "3 s": 67.8
+   },
+   "gen_static": {
+    "0.1 s": 13.3,
+    "0.31 s": 33.3,
+    "1 s": 53.3,
+    "3 s": 73.3
+   },
+   "portfolio": {
+    "0.1 s": 10.0,
+    "0.31 s": 50.0,
+    "1 s": 63.3,
+    "3 s": 71.1
+   },
+   "static": {
+    "0.1 s": 3.3,
+    "0.31 s": 23.3,
+    "1 s": 36.7,
+    "3 s": 53.3
+   },
+   "t0": {
+    "0.1 s": 24.4,
+    "0.31 s": 37.8,
+    "1 s": 42.2,
+    "3 s": 56.7
+   }
+  },
+  "st 6": {
+   "tasks": 30,
+   "runs per task": 3,
+   "plain": {
+    "0.1 s": 0.0,
+    "0.31 s": 0.0,
+    "1 s": 0.0,
+    "3 s": 17.8
+   },
+   "plain_nr": {
+    "0.1 s": 0.0,
+    "0.31 s": 0.0,
+    "1 s": 0.0,
+    "3 s": 17.8
+   },
+   "alt": {
+    "0.1 s": 0.0,
+    "0.31 s": 7.8,
+    "1 s": 14.4,
+    "3 s": 27.8
+   },
+   "gen": {
+    "0.1 s": 5.6,
+    "0.31 s": 10.0,
+    "1 s": 24.4,
+    "3 s": 37.8
+   },
+   "gen_nr": {
+    "0.1 s": 5.6,
+    "0.31 s": 10.0,
+    "1 s": 24.4,
+    "3 s": 37.8
+   },
+   "gen_static": {
+    "0.1 s": 1.1,
+    "0.31 s": 13.3,
+    "1 s": 26.7,
+    "3 s": 36.7
+   },
+   "loo3": {
+    "0.1 s": 0.0,
+    "0.31 s": 0.0,
+    "1 s": 1.1,
+    "3 s": 18.9
+   },
+   "pool": {
+    "0.1 s": 0.0,
+    "0.31 s": 0.0,
+    "1 s": 10.0,
+    "3 s": 28.9
+   },
+   "pool3": {
+    "0.1 s": 0.0,
+    "0.31 s": 5.6,
+    "1 s": 18.9,
+    "3 s": 40.0
+   },
+   "pool3_id": {
+    "0.1 s": 1.1,
+    "0.31 s": 13.3,
+    "1 s": 24.4,
+    "3 s": 41.1
+   },
+   "portfolio": {
+    "0.1 s": 3.3,
+    "0.31 s": 8.9,
+    "1 s": 16.7,
+    "3 s": 26.7
+   },
+   "static": {
+    "0.1 s": 0.0,
+    "0.31 s": 0.0,
+    "1 s": 6.7,
+    "3 s": 23.3
+   },
+   "t0": {
+    "0.1 s": 0.0,
+    "0.31 s": 0.0,
+    "1 s": 3.3,
+    "3 s": 16.7
+   },
+   "uni_m": {
+    "0.1 s": 0.0,
+    "0.31 s": 4.4,
+    "1 s": 14.4,
+    "3 s": 34.4
+   }
+  },
+  "st 5": {
+   "tasks": 30,
+   "runs per task": 3,
+   "plain": {
+    "0.1 s": 17.8,
+    "0.31 s": 56.7,
+    "1 s": 60.0,
+    "3 s": 62.2
+   },
+   "plain_nr": {
+    "0.1 s": 17.8,
+    "0.31 s": 56.7,
+    "1 s": 60.0,
+    "3 s": 60.0
+   },
+   "alt": {
+    "0.1 s": 36.7,
+    "0.31 s": 61.1,
+    "1 s": 62.2,
+    "3 s": 62.2
+   },
+   "gen": {
+    "0.1 s": 57.8,
+    "0.31 s": 65.6,
+    "1 s": 65.6,
+    "3 s": 65.6
+   },
+   "gen_nr": {
+    "0.1 s": 57.8,
+    "0.31 s": 65.6,
+    "1 s": 65.6,
+    "3 s": 65.6
+   },
+   "gen_static": {
+    "0.1 s": 48.9,
+    "0.31 s": 60.0,
+    "1 s": 63.3,
+    "3 s": 66.7
+   },
+   "portfolio": {
+    "0.1 s": 52.2,
+    "0.31 s": 63.3,
+    "1 s": 66.7,
+    "3 s": 66.7
+   },
+   "static": {
+    "0.1 s": 23.3,
+    "0.31 s": 42.2,
+    "1 s": 56.7,
+    "3 s": 66.7
+   },
+   "t0": {
+    "0.1 s": 21.1,
+    "0.31 s": 35.6,
+    "1 s": 58.9,
+    "3 s": 65.6
+   }
+  },
+  "bv 5": {
+   "tasks": 30,
+   "runs per task": 3,
+   "plain": {
+    "0.1 s": 0.0,
+    "0.31 s": 3.3,
+    "1 s": 28.9,
+    "3 s": 37.8
+   },
+   "plain_nr": {
+    "0.1 s": 0.0,
+    "0.31 s": 3.3,
+    "1 s": 28.9,
+    "3 s": 37.8
+   },
+   "alt": {
+    "0.1 s": 0.0,
+    "0.31 s": 3.3,
+    "1 s": 17.8,
+    "3 s": 33.3
+   },
+   "gen": {
+    "0.1 s": 1.1,
+    "0.31 s": 7.8,
+    "1 s": 23.3,
+    "3 s": 38.9
+   },
+   "gen_nr": {
+    "0.1 s": 1.1,
+    "0.31 s": 7.8,
+    "1 s": 23.3,
+    "3 s": 38.9
+   },
+   "gen_static": {
+    "0.1 s": 1.1,
+    "0.31 s": 6.7,
+    "1 s": 18.9,
+    "3 s": 40.0
+   },
+   "loo3": {
+    "0.1 s": 0.0,
+    "0.31 s": 1.1,
+    "1 s": 6.7,
+    "3 s": 36.7
+   },
+   "pool": {
+    "0.1 s": 1.1,
+    "0.31 s": 4.4,
+    "1 s": 15.6,
+    "3 s": 38.9
+   },
+   "pool3": {
+    "0.1 s": 1.1,
+    "0.31 s": 4.4,
+    "1 s": 16.7,
+    "3 s": 35.6
+   },
+   "pool3_id": {
+    "0.1 s": 1.1,
+    "0.31 s": 4.4,
+    "1 s": 17.8,
+    "3 s": 36.7
+   },
+   "portfolio": {
+    "0.1 s": 0.0,
+    "0.31 s": 3.3,
+    "1 s": 16.7,
+    "3 s": 37.8
+   },
+   "static": {
+    "0.1 s": 0.0,
+    "0.31 s": 6.7,
+    "1 s": 28.9,
+    "3 s": 36.7
+   },
+   "t0": {
+    "0.1 s": 10.0,
+    "0.31 s": 16.7,
+    "1 s": 30.0,
+    "3 s": 33.3
+   },
+   "uni_m": {
+    "0.1 s": 2.2,
+    "0.31 s": 4.4,
+    "1 s": 15.6,
+    "3 s": 38.9
+   }
+  },
+  "bv 4": {
+   "tasks": 30,
+   "runs per task": 3,
+   "plain": {
+    "0.1 s": 71.1,
+    "0.31 s": 85.6,
+    "1 s": 88.9,
+    "3 s": 88.9
+   },
+   "plain_nr": {
+    "0.1 s": 71.1,
+    "0.31 s": 84.4,
+    "1 s": 87.8,
+    "3 s": 87.8
+   },
+   "alt": {
+    "0.1 s": 55.6,
+    "0.31 s": 81.1,
+    "1 s": 90.0,
+    "3 s": 90.0
+   },
+   "gen": {
+    "0.1 s": 63.3,
+    "0.31 s": 84.4,
+    "1 s": 84.4,
+    "3 s": 86.7
+   },
+   "gen_nr": {
+    "0.1 s": 63.3,
+    "0.31 s": 83.3,
+    "1 s": 83.3,
+    "3 s": 83.3
+   },
+   "gen_static": {
+    "0.1 s": 58.9,
+    "0.31 s": 80.0,
+    "1 s": 80.0,
+    "3 s": 83.3
+   },
+   "portfolio": {
+    "0.1 s": 63.3,
+    "0.31 s": 83.3,
+    "1 s": 88.9,
+    "3 s": 88.9
+   },
+   "static": {
+    "0.1 s": 63.3,
+    "0.31 s": 83.3,
+    "1 s": 86.7,
+    "3 s": 86.7
+   },
+   "t0": {
+    "0.1 s": 56.7,
+    "0.31 s": 76.7,
+    "1 s": 76.7,
+    "3 s": 86.7
+   }
+  }
+ },
+ "tests": {
+  "P1": {
+   "test": {
+    "id": "P1",
+    "vocabulary": "il",
+    "length": 6,
+    "a": "gen",
+    "b": "static",
+    "budget": 3.0,
+    "primary": true,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": 7.8,
+     "interval": [
+      -1.1,
+      17.8
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 7.8,
+   "95% interval": [
+    -1.1,
+    17.8
+   ],
+   "p": 0.119,
+   "by interval": "inconclusive",
+   "after Holm": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "P2": {
+   "test": {
+    "id": "P2",
+    "vocabulary": "st",
+    "length": 6,
+    "a": "gen",
+    "b": "static",
+    "budget": 3.0,
+    "primary": true,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": 14.4,
+     "interval": [
+      -1.1,
+      31.1
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 14.4,
+   "95% interval": [
+    -1.1,
+    31.1
+   ],
+   "p": 0.0904,
+   "by interval": "inconclusive",
+   "after Holm": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "P3": {
+   "test": {
+    "id": "P3",
+    "vocabulary": "bv",
+    "length": 5,
+    "a": "gen",
+    "b": "static",
+    "budget": 3.0,
+    "primary": true,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": 2.2,
+     "interval": [
+      -4.4,
+      11.1
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 2.2,
+   "95% interval": [
+    -4.4,
+    11.1
+   ],
+   "p": 0.7441,
+   "by interval": "inconclusive",
+   "after Holm": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "P4": {
+   "test": {
+    "id": "P4",
+    "vocabulary": "il",
+    "length": 6,
+    "a": "gen",
+    "b": "t0",
+    "budget": 3.0,
+    "primary": true,
+    "forecast": "a ahead",
+    "development": {
+     "difference": 14.4,
+     "interval": [
+      5.6,
+      25.6
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 14.4,
+   "95% interval": [
+    5.6,
+    25.6
+   ],
+   "p": 0.0004,
+   "by interval": "a ahead",
+   "after Holm": "a ahead",
+   "verdict": "a ahead",
+   "as forecast": true
+  },
+  "P5": {
+   "test": {
+    "id": "P5",
+    "vocabulary": "st",
+    "length": 6,
+    "a": "gen",
+    "b": "t0",
+    "budget": 3.0,
+    "primary": true,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": 21.1,
+     "interval": [
+      5.6,
+      37.8
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 21.1,
+   "95% interval": [
+    5.6,
+    37.8
+   ],
+   "p": 0.0114,
+   "by interval": "a ahead",
+   "after Holm": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "P6": {
+   "test": {
+    "id": "P6",
+    "vocabulary": "bv",
+    "length": 5,
+    "a": "gen",
+    "b": "t0",
+    "budget": 3.0,
+    "primary": true,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": 5.6,
+     "interval": [
+      -3.3,
+      16.7
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 5.6,
+   "95% interval": [
+    -3.3,
+    16.7
+   ],
+   "p": 0.2996,
+   "by interval": "inconclusive",
+   "after Holm": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "R1": {
+   "test": {
+    "id": "R1",
+    "vocabulary": "il",
+    "length": 6,
+    "a": "gen",
+    "b": "plain",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "a ahead",
+    "development": {
+     "difference": 14.4,
+     "interval": [
+      5.6,
+      25.6
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 14.4,
+   "95% interval": [
+    5.6,
+    25.6
+   ],
+   "p": 0.0004,
+   "by interval": "a ahead",
+   "verdict": "a ahead",
+   "as forecast": true
+  },
+  "R2": {
+   "test": {
+    "id": "R2",
+    "vocabulary": "st",
+    "length": 6,
+    "a": "gen",
+    "b": "plain",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "a ahead",
+    "development": {
+     "difference": 20.0,
+     "interval": [
+      6.7,
+      34.4
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 20.0,
+   "95% interval": [
+    6.7,
+    34.4
+   ],
+   "p": 0.0028,
+   "by interval": "a ahead",
+   "verdict": "a ahead",
+   "as forecast": true
+  },
+  "R3": {
+   "test": {
+    "id": "R3",
+    "vocabulary": "bv",
+    "length": 5,
+    "a": "gen",
+    "b": "plain",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": 1.1,
+     "interval": [
+      -2.2,
+      4.4
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 1.1,
+   "95% interval": [
+    -2.2,
+    4.4
+   ],
+   "p": 0.7873,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "R4": {
+   "test": {
+    "id": "R4",
+    "vocabulary": "il",
+    "length": 6,
+    "a": "gen",
+    "b": "plain",
+    "budget": 1.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": 5.6,
+     "interval": [
+      0.0,
+      13.3
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 5.6,
+   "95% interval": [
+    0.0,
+    13.3
+   ],
+   "p": 0.0852,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "R5": {
+   "test": {
+    "id": "R5",
+    "vocabulary": "st",
+    "length": 6,
+    "a": "gen",
+    "b": "plain",
+    "budget": 1.0,
+    "primary": false,
+    "forecast": "a ahead",
+    "development": {
+     "difference": 24.4,
+     "interval": [
+      12.2,
+      37.8
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 24.4,
+   "95% interval": [
+    12.2,
+    37.8
+   ],
+   "p": 0.0002,
+   "by interval": "a ahead",
+   "verdict": "a ahead",
+   "as forecast": true
+  },
+  "R6": {
+   "test": {
+    "id": "R6",
+    "vocabulary": "bv",
+    "length": 5,
+    "a": "gen",
+    "b": "plain",
+    "budget": 1.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": -5.6,
+     "interval": [
+      -13.3,
+      1.1
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": -5.6,
+   "95% interval": [
+    -13.3,
+    1.1
+   ],
+   "p": 0.1322,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "B1": {
+   "test": {
+    "id": "B1",
+    "vocabulary": "il",
+    "length": 6,
+    "a": "static",
+    "b": "plain",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": 6.7,
+     "interval": [
+      0.0,
+      16.7
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 6.7,
+   "95% interval": [
+    0.0,
+    16.7
+   ],
+   "p": 0.2492,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "B2": {
+   "test": {
+    "id": "B2",
+    "vocabulary": "st",
+    "length": 6,
+    "a": "static",
+    "b": "plain",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": 5.6,
+     "interval": [
+      -5.6,
+      17.8
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 5.6,
+   "95% interval": [
+    -5.6,
+    17.8
+   ],
+   "p": 0.3004,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "B3": {
+   "test": {
+    "id": "B3",
+    "vocabulary": "bv",
+    "length": 5,
+    "a": "static",
+    "b": "plain",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": -1.1,
+     "interval": [
+      -6.7,
+      3.3
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": -1.1,
+   "95% interval": [
+    -6.7,
+    3.3
+   ],
+   "p": 0.9357,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "B4": {
+   "test": {
+    "id": "B4",
+    "vocabulary": "il",
+    "length": 6,
+    "a": "t0",
+    "b": "plain",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 0.0,
+   "95% interval": [
+    0.0,
+    0.0
+   ],
+   "p": 1.0,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "B5": {
+   "test": {
+    "id": "B5",
+    "vocabulary": "st",
+    "length": 6,
+    "a": "t0",
+    "b": "plain",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": -1.1,
+     "interval": [
+      -15.6,
+      13.3
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": -1.1,
+   "95% interval": [
+    -15.6,
+    13.3
+   ],
+   "p": 0.9393,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "B6": {
+   "test": {
+    "id": "B6",
+    "vocabulary": "bv",
+    "length": 5,
+    "a": "t0",
+    "b": "plain",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": -4.4,
+     "interval": [
+      -13.3,
+      2.2
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": -4.4,
+   "95% interval": [
+    -13.3,
+    2.2
+   ],
+   "p": 0.3496,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "C1": {
+   "test": {
+    "id": "C1",
+    "vocabulary": "il",
+    "length": 6,
+    "a": "gen_static",
+    "b": "gen",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": -4.4,
+     "interval": [
+      -13.3,
+      4.4
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": -4.4,
+   "95% interval": [
+    -13.3,
+    4.4
+   ],
+   "p": 0.4052,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "C2": {
+   "test": {
+    "id": "C2",
+    "vocabulary": "st",
+    "length": 6,
+    "a": "gen_static",
+    "b": "gen",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": -1.1,
+     "interval": [
+      -15.6,
+      13.3
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": -1.1,
+   "95% interval": [
+    -15.6,
+    13.3
+   ],
+   "p": 0.9279,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "C3": {
+   "test": {
+    "id": "C3",
+    "vocabulary": "bv",
+    "length": 5,
+    "a": "gen_static",
+    "b": "gen",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": 1.1,
+     "interval": [
+      -2.2,
+      5.6
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 1.1,
+   "95% interval": [
+    -2.2,
+    5.6
+   ],
+   "p": 0.4514,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "A1": {
+   "test": {
+    "id": "A1",
+    "vocabulary": "il",
+    "length": 6,
+    "a": "alt",
+    "b": "gen",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "b ahead",
+    "development": {
+     "difference": -11.1,
+     "interval": [
+      -21.1,
+      -3.3
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": -11.1,
+   "95% interval": [
+    -21.1,
+    -3.3
+   ],
+   "p": 0.0048,
+   "by interval": "b ahead",
+   "verdict": "b ahead",
+   "as forecast": true
+  },
+  "A2": {
+   "test": {
+    "id": "A2",
+    "vocabulary": "st",
+    "length": 6,
+    "a": "alt",
+    "b": "gen",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": -10.0,
+     "interval": [
+      -22.2,
+      1.1
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": -10.0,
+   "95% interval": [
+    -22.2,
+    1.1
+   ],
+   "p": 0.0738,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "A3": {
+   "test": {
+    "id": "A3",
+    "vocabulary": "bv",
+    "length": 5,
+    "a": "alt",
+    "b": "gen",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": -5.6,
+     "interval": [
+      -15.6,
+      2.2
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": -5.6,
+   "95% interval": [
+    -15.6,
+    2.2
+   ],
+   "p": 0.2114,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "A4": {
+   "test": {
+    "id": "A4",
+    "vocabulary": "il",
+    "length": 6,
+    "a": "portfolio",
+    "b": "gen",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "b ahead",
+    "development": {
+     "difference": -7.8,
+     "interval": [
+      -14.4,
+      -2.2
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": -7.8,
+   "95% interval": [
+    -14.4,
+    -2.2
+   ],
+   "p": 0.0036,
+   "by interval": "b ahead",
+   "verdict": "b ahead",
+   "as forecast": true
+  },
+  "A5": {
+   "test": {
+    "id": "A5",
+    "vocabulary": "st",
+    "length": 6,
+    "a": "portfolio",
+    "b": "gen",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "b ahead",
+    "development": {
+     "difference": -11.1,
+     "interval": [
+      -18.9,
+      -4.4
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": -11.1,
+   "95% interval": [
+    -18.9,
+    -4.4
+   ],
+   "p": 0.002,
+   "by interval": "b ahead",
+   "verdict": "b ahead",
+   "as forecast": true
+  },
+  "A6": {
+   "test": {
+    "id": "A6",
+    "vocabulary": "bv",
+    "length": 5,
+    "a": "portfolio",
+    "b": "gen",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": -1.1,
+     "interval": [
+      -6.7,
+      3.3
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": -1.1,
+   "95% interval": [
+    -6.7,
+    3.3
+   ],
+   "p": 0.9249,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "A7": {
+   "test": {
+    "id": "A7",
+    "vocabulary": "il",
+    "length": 6,
+    "a": "portfolio",
+    "b": "plain",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": 6.7,
+     "interval": [
+      0.0,
+      15.6
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 6.7,
+   "95% interval": [
+    0.0,
+    15.6
+   ],
+   "p": 0.0838,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "A8": {
+   "test": {
+    "id": "A8",
+    "vocabulary": "st",
+    "length": 6,
+    "a": "portfolio",
+    "b": "plain",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": 8.9,
+     "interval": [
+      -3.3,
+      21.1
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 8.9,
+   "95% interval": [
+    -3.3,
+    21.1
+   ],
+   "p": 0.1558,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "A9": {
+   "test": {
+    "id": "A9",
+    "vocabulary": "bv",
+    "length": 5,
+    "a": "portfolio",
+    "b": "plain",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": -0.0,
+     "interval": [
+      -5.6,
+      4.4
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": -0.0,
+   "95% interval": [
+    -5.6,
+    4.4
+   ],
+   "p": 1.0,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "E1": {
+   "test": {
+    "id": "E1",
+    "vocabulary": "il",
+    "length": 5,
+    "a": "plain",
+    "b": "plain_nr",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "a ahead",
+    "development": {
+     "difference": 10.0,
+     "interval": [
+      2.2,
+      20.0
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 10.0,
+   "95% interval": [
+    2.2,
+    20.0
+   ],
+   "p": 0.0266,
+   "by interval": "a ahead",
+   "verdict": "a ahead",
+   "as forecast": true
+  },
+  "E2": {
+   "test": {
+    "id": "E2",
+    "vocabulary": "st",
+    "length": 5,
+    "a": "plain",
+    "b": "plain_nr",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": 2.2,
+     "interval": [
+      0.0,
+      6.7
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 2.2,
+   "95% interval": [
+    0.0,
+    6.7
+   ],
+   "p": 0.7281,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "E3": {
+   "test": {
+    "id": "E3",
+    "vocabulary": "bv",
+    "length": 4,
+    "a": "plain",
+    "b": "plain_nr",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": 1.1,
+     "interval": [
+      0.0,
+      3.3
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 1.1,
+   "95% interval": [
+    0.0,
+    3.3
+   ],
+   "p": 0.7243,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "E4": {
+   "test": {
+    "id": "E4",
+    "vocabulary": "il",
+    "length": 5,
+    "a": "gen",
+    "b": "gen_nr",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": 5.6,
+     "interval": [
+      0.0,
+      14.4
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 5.6,
+   "95% interval": [
+    0.0,
+    14.4
+   ],
+   "p": 0.2474,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "E5": {
+   "test": {
+    "id": "E5",
+    "vocabulary": "st",
+    "length": 5,
+    "a": "gen",
+    "b": "gen_nr",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 0.0,
+   "95% interval": [
+    0.0,
+    0.0
+   ],
+   "p": 1.0,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "E6": {
+   "test": {
+    "id": "E6",
+    "vocabulary": "bv",
+    "length": 4,
+    "a": "gen",
+    "b": "gen_nr",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": 3.3,
+     "interval": [
+      0.0,
+      8.9
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 3.3,
+   "95% interval": [
+    0.0,
+    8.9
+   ],
+   "p": 0.2618,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "E7": {
+   "test": {
+    "id": "E7",
+    "vocabulary": "il",
+    "length": 5,
+    "a": "gen",
+    "b": "plain",
+    "budget": 1.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": 5.6,
+     "interval": [
+      -5.6,
+      17.8
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 5.6,
+   "95% interval": [
+    -5.6,
+    17.8
+   ],
+   "p": 0.2868,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "E8": {
+   "test": {
+    "id": "E8",
+    "vocabulary": "st",
+    "length": 5,
+    "a": "gen",
+    "b": "plain",
+    "budget": 1.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": 5.6,
+     "interval": [
+      -1.1,
+      13.3
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 5.6,
+   "95% interval": [
+    -1.1,
+    13.3
+   ],
+   "p": 0.1652,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "E9": {
+   "test": {
+    "id": "E9",
+    "vocabulary": "bv",
+    "length": 4,
+    "a": "gen",
+    "b": "plain",
+    "budget": 1.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": -4.4,
+     "interval": [
+      -11.1,
+      0.0
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": -4.4,
+   "95% interval": [
+    -11.1,
+    0.0
+   ],
+   "p": 0.261,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "U1": {
+   "test": {
+    "id": "U1",
+    "vocabulary": "il",
+    "length": 6,
+    "a": "pool",
+    "b": "uni_m",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "b ahead",
+    "development": {
+     "difference": -10.0,
+     "interval": [
+      -21.1,
+      -1.1
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": -10.0,
+   "95% interval": [
+    -21.1,
+    -1.1
+   ],
+   "p": 0.0274,
+   "by interval": "b ahead",
+   "verdict": "b ahead",
+   "as forecast": true
+  },
+  "U2": {
+   "test": {
+    "id": "U2",
+    "vocabulary": "st",
+    "length": 6,
+    "a": "pool",
+    "b": "uni_m",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": -5.6,
+     "interval": [
+      -14.4,
+      1.1
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": -5.6,
+   "95% interval": [
+    -14.4,
+    1.1
+   ],
+   "p": 0.1484,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "U3": {
+   "test": {
+    "id": "U3",
+    "vocabulary": "bv",
+    "length": 5,
+    "a": "pool",
+    "b": "uni_m",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 0.0,
+   "95% interval": [
+    0.0,
+    0.0
+   ],
+   "p": 1.0,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "U4": {
+   "test": {
+    "id": "U4",
+    "vocabulary": "il",
+    "length": 6,
+    "a": "pool3",
+    "b": "pool",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": 4.4,
+     "interval": [
+      -1.1,
+      12.2
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 4.4,
+   "95% interval": [
+    -1.1,
+    12.2
+   ],
+   "p": 0.1992,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "U5": {
+   "test": {
+    "id": "U5",
+    "vocabulary": "st",
+    "length": 6,
+    "a": "pool3",
+    "b": "pool",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": 11.1,
+     "interval": [
+      -0.0,
+      24.4
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 11.1,
+   "95% interval": [
+    -0.0,
+    24.4
+   ],
+   "p": 0.0726,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "U6": {
+   "test": {
+    "id": "U6",
+    "vocabulary": "bv",
+    "length": 5,
+    "a": "pool3",
+    "b": "pool",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": -3.3,
+     "interval": [
+      -8.9,
+      0.0
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": -3.3,
+   "95% interval": [
+    -8.9,
+    0.0
+   ],
+   "p": 0.2578,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "U7": {
+   "test": {
+    "id": "U7",
+    "vocabulary": "il",
+    "length": 6,
+    "a": "pool3_id",
+    "b": "pool3",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": -4.4,
+     "interval": [
+      -12.2,
+      0.0
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": -4.4,
+   "95% interval": [
+    -12.2,
+    0.0
+   ],
+   "p": 0.2478,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "U8": {
+   "test": {
+    "id": "U8",
+    "vocabulary": "st",
+    "length": 6,
+    "a": "pool3_id",
+    "b": "pool3",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": 1.1,
+     "interval": [
+      -6.7,
+      10.0
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 1.1,
+   "95% interval": [
+    -6.7,
+    10.0
+   ],
+   "p": 0.8559,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "U9": {
+   "test": {
+    "id": "U9",
+    "vocabulary": "bv",
+    "length": 5,
+    "a": "pool3_id",
+    "b": "pool3",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": 1.1,
+     "interval": [
+      0.0,
+      3.3
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 1.1,
+   "95% interval": [
+    0.0,
+    3.3
+   ],
+   "p": 0.7173,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "U10": {
+   "test": {
+    "id": "U10",
+    "vocabulary": "il",
+    "length": 6,
+    "a": "loo3",
+    "b": "plain",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "a ahead",
+    "development": {
+     "difference": 18.9,
+     "interval": [
+      6.7,
+      33.3
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 18.9,
+   "95% interval": [
+    6.7,
+    33.3
+   ],
+   "p": 0.0004,
+   "by interval": "a ahead",
+   "verdict": "a ahead",
+   "as forecast": true
+  },
+  "U11": {
+   "test": {
+    "id": "U11",
+    "vocabulary": "st",
+    "length": 6,
+    "a": "loo3",
+    "b": "plain",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": 1.1,
+     "interval": [
+      -12.2,
+      14.4
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": 1.1,
+   "95% interval": [
+    -12.2,
+    14.4
+   ],
+   "p": 0.8427,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "U12": {
+   "test": {
+    "id": "U12",
+    "vocabulary": "bv",
+    "length": 5,
+    "a": "loo3",
+    "b": "plain",
+    "budget": 3.0,
+    "primary": false,
+    "forecast": "inconclusive",
+    "development": {
+     "difference": -1.1,
+     "interval": [
+      -6.7,
+      3.3
+     ],
+     "tasks": 30
+    }
+   },
+   "tasks": 30,
+   "difference (points)": -1.1,
+   "95% interval": [
+    -6.7,
+    3.3
+   ],
+   "p": 0.9219,
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  }
+ },
+ "diagnostics": {
+  "il 6": {
+   "plain": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": null,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 1752344
+   },
+   "alt": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.571,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 1561072
+   },
+   "gen": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.35,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 2692600
+   },
+   "gen_static": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.25,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 3076044
+   },
+   "loo3": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.15,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 1587503
+   },
+   "pool": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.0,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 1431686
+   },
+   "pool3": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.316,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 1289598
+   },
+   "pool3_id": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.25,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 1249171
+   },
+   "static": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.0,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 5071598
+   },
+   "t0": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 1.0,
+    "prediction CPU seconds (mean)": 0.0086,
+    "candidates run per CPU second (mean of runs)": 5986322
+   },
+   "uni_m": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.217,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 1542941
+   }
+  },
+  "il 5": {
+   "plain": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.167,
+    "fits that are wrong on fresh inputs (share of fits)": 0.163,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 8275243
+   },
+   "alt": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.044,
+    "fits that are wrong on fresh inputs (share of fits)": 0.208,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 3936200
+   },
+   "gen": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.089,
+    "fits that are wrong on fresh inputs (share of fits)": 0.195,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 4565936
+   },
+   "gen_static": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.2,
+    "fits that are wrong on fresh inputs (share of fits)": 0.12,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 6124052
+   },
+   "static": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.333,
+    "fits that are wrong on fresh inputs (share of fits)": 0.238,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 8844668
+   },
+   "t0": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.256,
+    "fits that are wrong on fresh inputs (share of fits)": 0.227,
+    "prediction CPU seconds (mean)": 0.0021,
+    "candidates run per CPU second (mean of runs)": 8572294
+   }
+  },
+  "st 6": {
+   "plain": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.273,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 7375229
+   },
+   "alt": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.39,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 2465900
+   },
+   "gen": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.333,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 2602811
+   },
+   "gen_static": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.312,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 3553170
+   },
+   "loo3": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.292,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 2302086
+   },
+   "pool": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.257,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 1712672
+   },
+   "pool3": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.234,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 1520475
+   },
+   "pool3_id": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.315,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 1546317
+   },
+   "static": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.0,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 9089300
+   },
+   "t0": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.286,
+    "prediction CPU seconds (mean)": 0.005,
+    "candidates run per CPU second (mean of runs)": 10505577
+   },
+   "uni_m": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.295,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 1817022
+   }
+  },
+  "st 5": {
+   "plain": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.044,
+    "fits that are wrong on fresh inputs (share of fits)": 0.371,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 13615173
+   },
+   "alt": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.349,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 2415009
+   },
+   "gen": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.011,
+    "fits that are wrong on fresh inputs (share of fits)": 0.337,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 2054976
+   },
+   "gen_static": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.067,
+    "fits that are wrong on fresh inputs (share of fits)": 0.286,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 2583422
+   },
+   "static": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.2,
+    "fits that are wrong on fresh inputs (share of fits)": 0.31,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 14376256
+   },
+   "t0": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.1,
+    "fits that are wrong on fresh inputs (share of fits)": 0.344,
+    "prediction CPU seconds (mean)": 0.0013,
+    "candidates run per CPU second (mean of runs)": 13567268
+   }
+  },
+  "bv 5": {
+   "plain": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.382,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 14934725
+   },
+   "alt": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.4,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 7422142
+   },
+   "gen": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.375,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 8240340
+   },
+   "gen_static": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.368,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 8473580
+   },
+   "loo3": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.4,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 7366144
+   },
+   "pool": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.364,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 8623717
+   },
+   "pool3": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.385,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 6540155
+   },
+   "pool3_id": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.411,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 5879340
+   },
+   "static": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.389,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 15614151
+   },
+   "t0": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.444,
+    "prediction CPU seconds (mean)": 0.0029,
+    "candidates run per CPU second (mean of runs)": 16677216
+   },
+   "uni_m": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.364,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 7993104
+   }
+  },
+  "bv 4": {
+   "plain": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.011,
+    "fits that are wrong on fresh inputs (share of fits)": 0.111,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 25883048
+   },
+   "alt": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.011,
+    "fits that are wrong on fresh inputs (share of fits)": 0.1,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 9762349
+   },
+   "gen": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.033,
+    "fits that are wrong on fresh inputs (share of fits)": 0.133,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 8717928
+   },
+   "gen_static": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.033,
+    "fits that are wrong on fresh inputs (share of fits)": 0.167,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 9641003
+   },
+   "static": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.0,
+    "fits that are wrong on fresh inputs (share of fits)": 0.133,
+    "prediction CPU seconds (mean)": 0.0,
+    "candidates run per CPU second (mean of runs)": 28870803
+   },
+   "t0": {
+    "runs that went through every candidate without a fit and restarted (share)": 0.167,
+    "fits that are wrong on fresh inputs (share of fits)": 0.133,
+    "prediction CPU seconds (mean)": 0.0019,
+    "candidates run per CPU second (mean of runs)": 18578092
+   }
+  }
+ },
+ "overlap": {
+  "il": {
+   "6": {
+    "tasks": 40,
+    "crash on all 40": 0,
+    "same function as a training program": 0,
+    "positions": [],
+    "examples": []
+   },
+   "5": {
+    "tasks": 40,
+    "crash on all 40": 0,
+    "same function as a training program": 0,
+    "positions": [],
+    "examples": []
+   }
+  },
+  "st": {
+   "6": {
+    "tasks": 40,
+    "crash on all 40": 0,
+    "same function as a training program": 0,
+    "positions": [],
+    "examples": []
+   },
+   "5": {
+    "tasks": 40,
+    "crash on all 40": 0,
+    "same function as a training program": 1,
+    "positions": [
+     76
+    ],
+    "examples": [
+     {
+      "index": 36,
+      "test program": [
+       [
+        24,
+        [
+         0
+        ]
+       ],
+       [
+        0,
+        [
+         0
+        ]
+       ],
+       [
+        11,
+        [
+         2
+        ]
+       ],
+       [
+        7,
+        [
+         3
+        ]
+       ],
+       [
+        27,
+        [
+         1,
+         4
+        ]
+       ]
+      ],
+      "training program": [
+       [
+        24,
+        [
+         0
+        ]
+       ],
+       [
+        0,
+        [
+         0
+        ]
+       ],
+       [
+        11,
+        [
+         2
+        ]
+       ],
+       [
+        7,
+        [
+         3
+        ]
+       ],
+       [
+        27,
+        [
+         1,
+         4
+        ]
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  "bv": {
+   "5": {
+    "tasks": 40,
+    "crash on all 40": 0,
+    "same function as a training program": 0,
+    "positions": [],
+    "examples": []
+   },
+   "4": {
+    "tasks": 40,
+    "crash on all 40": 0,
+    "same function as a training program": 0,
+    "positions": [],
+    "examples": []
+   }
+  }
+ },
+ "primary tests without overlapping tasks": {
+  "P1": {
+   "tasks": 30,
+   "difference (points)": 7.8,
+   "95% interval": [
+    -1.1,
+    17.8
+   ],
+   "p": 0.119
+  },
+  "P2": {
+   "tasks": 30,
+   "difference (points)": 14.4,
+   "95% interval": [
+    -1.1,
+    31.1
+   ],
+   "p": 0.0904
+  },
+  "P3": {
+   "tasks": 30,
+   "difference (points)": 2.2,
+   "95% interval": [
+    -4.4,
+    11.1
+   ],
+   "p": 0.7441
+  },
+  "P4": {
+   "tasks": 30,
+   "difference (points)": 14.4,
+   "95% interval": [
+    5.6,
+    25.6
+   ],
+   "p": 0.0004
+  },
+  "P5": {
+   "tasks": 30,
+   "difference (points)": 21.1,
+   "95% interval": [
+    5.6,
+    37.8
+   ],
+   "p": 0.0114
+  },
+  "P6": {
+   "tasks": 30,
+   "difference (points)": 5.6,
+   "95% interval": [
+    -3.3,
+    16.7
+   ],
+   "p": 0.2996
+  }
+ }
+}

@@ -37,13 +37,13 @@ def main(tag):
                     more[sig] = inputs(V, voc, sig, 500, "-more")
                 table.setdefault((sig, fp(V, t["prog"], sig, canon[sig])), []).append(t["prog"])
         out = {}
-        for t in run29.load_tasks(voc, tag):
+        for pos, t in enumerate(run29.load_tasks(voc, tag)):
             sig = tuple(t["sig"])
             if sig not in canon:
                 canon[sig] = inputs(V, voc, sig, 40)
                 more[sig] = inputs(V, voc, sig, 500, "-more")
             key = fp(V, t["prog"], sig, canon[sig])
-            c = out.setdefault(str(t["length"]), {"tasks": 0, "crash on all 40": 0, "same function as a training program": 0, "examples": []})
+            c = out.setdefault(str(t["length"]), {"tasks": 0, "crash on all 40": 0, "same function as a training program": 0, "positions": [], "examples": []})
             c["tasks"] += 1
             if all(x is None for x in key):
                 c["crash on all 40"] += 1
@@ -52,10 +52,11 @@ def main(tag):
             hit = [p for p in table.get((sig, key), []) if fp(V, p, sig, more[sig]) == ref]
             if hit:
                 c["same function as a training program"] += 1
+                c["positions"].append(pos)
                 if len(c["examples"]) < 5:
                     c["examples"].append({"index": t["index"], "test program": t["prog"], "training program": hit[0]})
         res[voc] = out
-        print(voc, {k: {a: b for a, b in v.items() if a != "examples"} for k, v in out.items()}, flush=True)
+        print(voc, {k: {a: b for a, b in v.items() if a not in ("examples", "positions")} for k, v in out.items()}, flush=True)
     json.dump(res, open(f"{run29.RES}/overlap29_{tag}.json", "w"), indent=1)
 
 

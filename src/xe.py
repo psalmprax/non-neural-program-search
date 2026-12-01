@@ -35,7 +35,7 @@ class Engine:
             # built under a private name and renamed into place: a process that has the old library loaded keeps it,
             # and two processes building at once cannot leave a half-written file
             tmp = f"{so}.{os.getpid()}.tmp"
-            subprocess.check_call(["gcc", "-O2", "-shared", "-fPIC", f"-DDOM=\"dom_{V.NAME}.h\"", "-o", tmp, src, "-lm"], cwd=HERE)
+            subprocess.check_call(["gcc", "-O2", "-pthread", "-shared", "-fPIC", f"-DDOM=\"dom_{V.NAME}.h\"", "-o", tmp, src, "-lm"], cwd=HERE)
             os.replace(tmp, so)
         lib = ctypes.CDLL(so)
         P, I, D, LL, F, I8 = ctypes.POINTER, ctypes.c_int, ctypes.c_double, ctypes.c_longlong, ctypes.c_float, ctypes.c_int8
@@ -51,6 +51,7 @@ class Engine:
         lib.xe_set_lazy.argtypes = [I]
         lib.xe_set_alt.argtypes = [I]
         lib.xe_set_pairfilter.argtypes = [I]
+        lib.xe_set_dupl.argtypes = [I]
         lib.xe_score.argtypes = [P(F)]
         lib.xe_score.restype = D
         lib.xe_pool_layout.argtypes = [P(I)] * 6
@@ -149,6 +150,7 @@ class Engine:
         r["scored"] = int(out[40])
         r["pairs"], r["rejected"] = int(out[42]), int(out[43])        # argument pairs looked at; candidates with too many lines
         r["cheaper_dropped"], r["fast_skipped"], r["ran_out"], r["room_skipped"] = int(out[50]), int(out[51]), bool(out[52]), int(out[53])
+        r["copies"], r["switches"] = int(out[54]), int(out[55])
         return r
 
     def width(self):
@@ -223,6 +225,20 @@ class Engine:
         self.lib.xe_rel_cells(0 if typ == "L" else 1, v, fn, p, u)
         return np.array(list(p), dtype=np.float32), np.array(list(u), dtype=np.float32)
 
+    def rel_values(self, values, task):
+        """The universal features of several values (each a pair: its values on the examples, its type), with one
+        setup of the task (study 29's t0 model)."""
+        nin, types, cells, tt, tgt, nex = self.arrays(task)
+        self.lib.xe_search(nin, types, cells, tt, tgt, nex, 6, None, 0, 0.0, 0.0, 0, 1, 0.0, self._perm(None),
+                           0, None, None, None, None, 0, 0, 1, (ctypes.c_longlong * 64)(), ctypes.byref(ctypes.c_double()))
+        out = []
+        for value, typ in values:
+            v = (self.Cell * nex)(*[self.cell(x, typ) for x in value])
+            p, u = (ctypes.c_float * self.npool)(), (ctypes.c_float * self.nuni)()
+            self.lib.xe_rel_cells(0 if typ == "L" else 1, v, -1, p, u)
+            out.append(np.array(list(u), dtype=np.float32))
+        return out
+
     def rel_one(self, value, typ, task):
         """Every relation computed one by one (the path of the selected relations), for the check."""
         self.rel(value, typ, task)
@@ -231,8 +247,12 @@ class Engine:
         self.lib.xe_rel_one_cells(0 if typ == "L" else 1, v, p)
         return np.array(list(p), dtype=np.float32)
 
+    def set_dupl(self, on):
+        """Study 29: keep a second copy of a value found again with fewer lines (off: study 28's store)."""
+        self.lib.xe_set_dupl(int(on))
+
     def set_alt(self, on):
-        """Study 29: alternate one bucket of the plain order with one of the scored order (needs a scorer)."""
+        """Study 29: alternate the plain and the scored order in CPU slices over one store (needs a scorer)."""
         self.lib.xe_set_alt(int(on))
 
     def set_lazy(self, on):

@@ -1,0 +1,120 @@
+il 6   plain        0.1s   0.0  0.31s   0.0  1s   0.0  3s   0.0
+il 6   plain_nr     0.1s   0.0  0.31s   0.0  1s   0.0  3s   0.0
+il 6   alt          0.1s   0.0  0.31s   0.0  1s   1.1  3s   3.3
+il 6   gen          0.1s   0.0  0.31s   0.0  1s   5.6  3s  14.4
+il 6   gen_nr       0.1s   0.0  0.31s   0.0  1s   5.6  3s  14.4
+il 6   gen_static   0.1s   0.0  0.31s   3.3  1s   3.3  3s  10.0
+il 6   loo3         0.1s   0.0  0.31s   2.2  1s   7.8  3s  18.9
+il 6   pool         0.1s   0.0  0.31s   0.0  1s   4.4  3s  10.0
+il 6   pool3        0.1s   0.0  0.31s   0.0  1s   5.6  3s  14.4
+il 6   pool3_id     0.1s   0.0  0.31s   1.1  1s   5.6  3s  10.0
+il 6   portfolio    0.1s   0.0  0.31s   0.0  1s   2.2  3s   6.7
+il 6   static       0.1s   0.0  0.31s   0.0  1s   0.0  3s   6.7
+il 6   t0           0.1s   0.0  0.31s   0.0  1s   0.0  3s   0.0
+il 6   uni_m        0.1s   0.0  0.31s   1.1  1s   7.8  3s  20.0
+il 5   plain        0.1s   8.9  0.31s  41.1  1s  58.9  3s  74.4
+il 5   plain_nr     0.1s   8.9  0.31s  41.1  1s  58.9  3s  64.4
+il 5   alt          0.1s  11.1  0.31s  45.6  1s  61.1  3s  67.8
+il 5   gen          0.1s  27.8  0.31s  57.8  1s  64.4  3s  73.3
+il 5   gen_nr       0.1s  27.8  0.31s  57.8  1s  64.4  3s  67.8
+il 5   gen_static   0.1s  13.3  0.31s  33.3  1s  53.3  3s  73.3
+il 5   portfolio    0.1s  10.0  0.31s  50.0  1s  63.3  3s  71.1
+il 5   static       0.1s   3.3  0.31s  23.3  1s  36.7  3s  53.3
+il 5   t0           0.1s  24.4  0.31s  37.8  1s  42.2  3s  56.7
+st 6   plain        0.1s   0.0  0.31s   0.0  1s   0.0  3s  17.8
+st 6   plain_nr     0.1s   0.0  0.31s   0.0  1s   0.0  3s  17.8
+st 6   alt          0.1s   0.0  0.31s   7.8  1s  14.4  3s  27.8
+st 6   gen          0.1s   5.6  0.31s  10.0  1s  24.4  3s  37.8
+st 6   gen_nr       0.1s   5.6  0.31s  10.0  1s  24.4  3s  37.8
+st 6   gen_static   0.1s   1.1  0.31s  13.3  1s  26.7  3s  36.7
+st 6   loo3         0.1s   0.0  0.31s   0.0  1s   1.1  3s  18.9
+st 6   pool         0.1s   0.0  0.31s   0.0  1s  10.0  3s  28.9
+st 6   pool3        0.1s   0.0  0.31s   5.6  1s  18.9  3s  40.0
+st 6   pool3_id     0.1s   1.1  0.31s  13.3  1s  24.4  3s  41.1
+st 6   portfolio    0.1s   3.3  0.31s   8.9  1s  16.7  3s  26.7
+st 6   static       0.1s   0.0  0.31s   0.0  1s   6.7  3s  23.3
+st 6   t0           0.1s   0.0  0.31s   0.0  1s   3.3  3s  16.7
+st 6   uni_m        0.1s   0.0  0.31s   4.4  1s  14.4  3s  34.4
+st 5   plain        0.1s  17.8  0.31s  56.7  1s  60.0  3s  62.2
+st 5   plain_nr     0.1s  17.8  0.31s  56.7  1s  60.0  3s  60.0
+st 5   alt          0.1s  36.7  0.31s  61.1  1s  62.2  3s  62.2
+st 5   gen          0.1s  57.8  0.31s  65.6  1s  65.6  3s  65.6
+st 5   gen_nr       0.1s  57.8  0.31s  65.6  1s  65.6  3s  65.6
+st 5   gen_static   0.1s  48.9  0.31s  60.0  1s  63.3  3s  66.7
+st 5   portfolio    0.1s  52.2  0.31s  63.3  1s  66.7  3s  66.7
+st 5   static       0.1s  23.3  0.31s  42.2  1s  56.7  3s  66.7
+st 5   t0           0.1s  21.1  0.31s  35.6  1s  58.9  3s  65.6
+bv 5   plain        0.1s   0.0  0.31s   3.3  1s  28.9  3s  37.8
+bv 5   plain_nr     0.1s   0.0  0.31s   3.3  1s  28.9  3s  37.8
+bv 5   alt          0.1s   0.0  0.31s   3.3  1s  17.8  3s  33.3
+bv 5   gen          0.1s   1.1  0.31s   7.8  1s  23.3  3s  38.9
+bv 5   gen_nr       0.1s   1.1  0.31s   7.8  1s  23.3  3s  38.9
+bv 5   gen_static   0.1s   1.1  0.31s   6.7  1s  18.9  3s  40.0
+bv 5   loo3         0.1s   0.0  0.31s   1.1  1s   6.7  3s  36.7
+bv 5   pool         0.1s   1.1  0.31s   4.4  1s  15.6  3s  38.9
+bv 5   pool3        0.1s   1.1  0.31s   4.4  1s  16.7  3s  35.6
+bv 5   pool3_id     0.1s   1.1  0.31s   4.4  1s  17.8  3s  36.7
+bv 5   portfolio    0.1s   0.0  0.31s   3.3  1s  16.7  3s  37.8
+bv 5   static       0.1s   0.0  0.31s   6.7  1s  28.9  3s  36.7
+bv 5   t0           0.1s  10.0  0.31s  16.7  1s  30.0  3s  33.3
+bv 5   uni_m        0.1s   2.2  0.31s   4.4  1s  15.6  3s  38.9
+bv 4   plain        0.1s  71.1  0.31s  85.6  1s  88.9  3s  88.9
+bv 4   plain_nr     0.1s  71.1  0.31s  84.4  1s  87.8  3s  87.8
+bv 4   alt          0.1s  55.6  0.31s  81.1  1s  90.0  3s  90.0
+bv 4   gen          0.1s  63.3  0.31s  84.4  1s  84.4  3s  86.7
+bv 4   gen_nr       0.1s  63.3  0.31s  83.3  1s  83.3  3s  83.3
+bv 4   gen_static   0.1s  58.9  0.31s  80.0  1s  80.0  3s  83.3
+bv 4   portfolio    0.1s  63.3  0.31s  83.3  1s  88.9  3s  88.9
+bv 4   static       0.1s  63.3  0.31s  83.3  1s  86.7  3s  86.7
+bv 4   t0           0.1s  56.7  0.31s  76.7  1s  76.7  3s  86.7
+P1    P il 6 gen - static @3s: +7.8 [-1.1, +17.8] p=0.1190 -> inconclusive
+P2    P st 6 gen - static @3s: +14.4 [-1.1, +31.1] p=0.0904 -> inconclusive
+P3    P bv 5 gen - static @3s: +2.2 [-4.4, +11.1] p=0.7441 -> inconclusive
+P4    P il 6 gen - t0 @3s: +14.4 [+5.6, +25.6] p=0.0004 -> a ahead
+P5    P st 6 gen - t0 @3s: +21.1 [+5.6, +37.8] p=0.0114 -> inconclusive
+P6    P bv 5 gen - t0 @3s: +5.6 [-3.3, +16.7] p=0.2996 -> inconclusive
+R1      il 6 gen - plain @3s: +14.4 [+5.6, +25.6] p=0.0004 -> a ahead
+R2      st 6 gen - plain @3s: +20.0 [+6.7, +34.4] p=0.0028 -> a ahead
+R3      bv 5 gen - plain @3s: +1.1 [-2.2, +4.4] p=0.7873 -> inconclusive
+R4      il 6 gen - plain @1s: +5.6 [+0.0, +13.3] p=0.0852 -> inconclusive
+R5      st 6 gen - plain @1s: +24.4 [+12.2, +37.8] p=0.0002 -> a ahead
+R6      bv 5 gen - plain @1s: -5.6 [-13.3, +1.1] p=0.1322 -> inconclusive
+B1      il 6 static - plain @3s: +6.7 [+0.0, +16.7] p=0.2492 -> inconclusive
+B2      st 6 static - plain @3s: +5.6 [-5.6, +17.8] p=0.3004 -> inconclusive
+B3      bv 5 static - plain @3s: -1.1 [-6.7, +3.3] p=0.9357 -> inconclusive
+B4      il 6 t0 - plain @3s: +0.0 [+0.0, +0.0] p=1.0000 -> inconclusive
+B5      st 6 t0 - plain @3s: -1.1 [-15.6, +13.3] p=0.9393 -> inconclusive
+B6      bv 5 t0 - plain @3s: -4.4 [-13.3, +2.2] p=0.3496 -> inconclusive
+C1      il 6 gen_static - gen @3s: -4.4 [-13.3, +4.4] p=0.4052 -> inconclusive
+C2      st 6 gen_static - gen @3s: -1.1 [-15.6, +13.3] p=0.9279 -> inconclusive
+C3      bv 5 gen_static - gen @3s: +1.1 [-2.2, +5.6] p=0.4514 -> inconclusive
+A1      il 6 alt - gen @3s: -11.1 [-21.1, -3.3] p=0.0048 -> b ahead
+A2      st 6 alt - gen @3s: -10.0 [-22.2, +1.1] p=0.0738 -> inconclusive
+A3      bv 5 alt - gen @3s: -5.6 [-15.6, +2.2] p=0.2114 -> inconclusive
+A4      il 6 portfolio - gen @3s: -7.8 [-14.4, -2.2] p=0.0036 -> b ahead
+A5      st 6 portfolio - gen @3s: -11.1 [-18.9, -4.4] p=0.0020 -> b ahead
+A6      bv 5 portfolio - gen @3s: -1.1 [-6.7, +3.3] p=0.9249 -> inconclusive
+A7      il 6 portfolio - plain @3s: +6.7 [+0.0, +15.6] p=0.0838 -> inconclusive
+A8      st 6 portfolio - plain @3s: +8.9 [-3.3, +21.1] p=0.1558 -> inconclusive
+A9      bv 5 portfolio - plain @3s: -0.0 [-5.6, +4.4] p=1.0000 -> inconclusive
+E1      il 5 plain - plain_nr @3s: +10.0 [+2.2, +20.0] p=0.0266 -> a ahead
+E2      st 5 plain - plain_nr @3s: +2.2 [+0.0, +6.7] p=0.7281 -> inconclusive
+E3      bv 4 plain - plain_nr @3s: +1.1 [+0.0, +3.3] p=0.7243 -> inconclusive
+E4      il 5 gen - gen_nr @3s: +5.6 [+0.0, +14.4] p=0.2474 -> inconclusive
+E5      st 5 gen - gen_nr @3s: +0.0 [+0.0, +0.0] p=1.0000 -> inconclusive
+E6      bv 4 gen - gen_nr @3s: +3.3 [+0.0, +8.9] p=0.2618 -> inconclusive
+E7      il 5 gen - plain @1s: +5.6 [-5.6, +17.8] p=0.2868 -> inconclusive
+E8      st 5 gen - plain @1s: +5.6 [-1.1, +13.3] p=0.1652 -> inconclusive
+E9      bv 4 gen - plain @1s: -4.4 [-11.1, +0.0] p=0.2610 -> inconclusive
+U1      il 6 pool - uni_m @3s: -10.0 [-21.1, -1.1] p=0.0274 -> b ahead
+U2      st 6 pool - uni_m @3s: -5.6 [-14.4, +1.1] p=0.1484 -> inconclusive
+U3      bv 5 pool - uni_m @3s: +0.0 [+0.0, +0.0] p=1.0000 -> inconclusive
+U4      il 6 pool3 - pool @3s: +4.4 [-1.1, +12.2] p=0.1992 -> inconclusive
+U5      st 6 pool3 - pool @3s: +11.1 [-0.0, +24.4] p=0.0726 -> inconclusive
+U6      bv 5 pool3 - pool @3s: -3.3 [-8.9, +0.0] p=0.2578 -> inconclusive
+U7      il 6 pool3_id - pool3 @3s: -4.4 [-12.2, +0.0] p=0.2478 -> inconclusive
+U8      st 6 pool3_id - pool3 @3s: +1.1 [-6.7, +10.0] p=0.8559 -> inconclusive
+U9      bv 5 pool3_id - pool3 @3s: +1.1 [+0.0, +3.3] p=0.7173 -> inconclusive
+U10     il 6 loo3 - plain @3s: +18.9 [+6.7, +33.3] p=0.0004 -> a ahead
+U11     st 6 loo3 - plain @3s: +1.1 [-12.2, +14.4] p=0.8427 -> inconclusive
+U12     bv 5 loo3 - plain @3s: -1.1 [-6.7, +3.3] p=0.9219 -> inconclusive

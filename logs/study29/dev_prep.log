@@ -1,0 +1,3 @@
+Terminated
+scripts/dev29_prep.sh: line 15: syntax error near unexpected token `done'
+scripts/dev29_prep.sh: line 15: `done'

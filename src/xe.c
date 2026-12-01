@@ -25,6 +25,7 @@
 #include <string.h>
 #include <time.h>
 #include <math.h>
+#include <pthread.h>
 
 static void *xr(void *p) { if (!p) { fprintf(stderr, "xe.c: out of memory\n"); abort(); } return p; }
 
@@ -72,27 +73,40 @@ static void vs_reset(void) {
     else memset(HT, 0, htcap * sizeof(uint32_t));
 }
 static void vs_grow_table(void) {
+    /* the entries of the old table, not every value: with study 29's copies a record has several values, and the
+     * table keeps one, the latest (without copies the same values go in, so every lookup gives the same value) */
     size_t nc = htcap * 2;
     uint32_t *nt = xr(calloc(nc, sizeof(uint32_t)));
-    for (size_t i = 0; i < nval; i++) {
-        uint64_t h = hash_bytes(VAL + i * RS, RS) & (nc - 1);
+    for (size_t s = 0; s < htcap; s++) {
+        if (!HT[s]) continue;
+        uint32_t i = HT[s] - 1;
+        uint64_t h = hash_bytes(VAL + (size_t)i * RS, RS) & (nc - 1);
         while (nt[h]) h = (h + 1) & (nc - 1);
-        nt[h] = (uint32_t)(i + 1);
+        nt[h] = i + 1;
     }
     free(HT); HT = nt; htcap = nc;
 }
+static uint64_t LAST_SLOT;                     /* the table slot of the last value found by vs_intern */
 static uint32_t vs_intern(const uint8_t *rec, int *isnew) {
     if (2 * (nval + 1) > htcap) vs_grow_table();
     uint64_t h = hash_bytes(rec, RS) & (htcap - 1);
     while (HT[h]) {
         uint32_t id = HT[h] - 1;
-        if (!memcmp(VAL + (size_t)id * RS, rec, RS)) { if (isnew) *isnew = 0; return id; }
+        if (!memcmp(VAL + (size_t)id * RS, rec, RS)) { if (isnew) *isnew = 0; LAST_SLOT = h; return id; }
         h = (h + 1) & (htcap - 1);
     }
     if (nval == capval) { capval *= 2; VAL = xr(realloc(VAL, capval * RS)); }
     memcpy(VAL + nval * RS, rec, RS);
     HT[h] = (uint32_t)(nval + 1);
     if (isnew) *isnew = 1;
+    return (uint32_t)nval++;
+}
+/* study 29: a second copy of the value last found, which the table now points to (the first copy keeps its
+ * derivation, so programs built on it stay valid) */
+static uint32_t vs_copy_last(uint32_t id) {
+    if (nval == capval) { capval *= 2; VAL = xr(realloc(VAL, capval * RS)); }
+    memcpy(VAL + nval * RS, VAL + (size_t)id * RS, RS);
+    HT[LAST_SLOT] = (uint32_t)(nval + 1);
     return (uint32_t)nval++;
 }
 static inline const cell *vcell(uint32_t id, int e) { return (const cell *)(VAL + (size_t)id * RS + 1 + (size_t)e * sizeof(cell)); }
@@ -326,8 +340,8 @@ static size_t npoolf[2][MAXB][2], cappoolf[2][MAXB][2];
 static int FAM = 0;                                   /* the family g_bucket reads */
 #define POOL POOLF[FAM]
 #define npool npoolf[FAM]
-/* study 29: ALT alternates one bucket of the plain order (family 0) with one of the scored order (family 1), both
- * over one value store; LM: a 64-bit mask of each value's lines (bit = line id & 63), for the exact pair filter;
+/* study 29: ALT alternates the plain order (family 0) and the scored order (family 1) over one value store (see
+ * alt_run); LM: a 64-bit mask of each value's lines (bit = line id & 63), for the exact pair filter;
  * NCHEAPER: derivations dropped by the value store although they have fewer lines than the stored one */
 static int ALT = 0, CURBF[2];
 static uint64_t *LM = NULL;
@@ -336,8 +350,10 @@ static long long NCHEAPER, NFASTSKIP, NROOMSKIP;
  * GN <= MAXL - 3), in pool order; PAIRF = 0 turns the study 29 pair filters off (for the check) */
 static uint32_t *RPOOLF[2][2][MAXB][2];
 static size_t nrpoolf[2][2][MAXB][2], caprpoolf[2][2][MAXB][2];
-static int PAIRF = 1;
+static int PAIRF = 1, DUPL = 0;
+static long long NDUP;
 void xe_set_pairfilter(int on) { PAIRF = on; }
+void xe_set_dupl(int on) { DUPL = on; }
 static int GFOUND, GFF, GLINES;
 static uint32_t GFA, GFB;
 #define CURB CURBF[FAM]
@@ -648,8 +664,21 @@ static int g_try(int f, uint32_t a, uint32_t b, int binary, int reuse) {
     int isnew;
     uint32_t id = vs_intern(REC, &isnew);
     if (!isnew) {
-        if (id < gcap && GN[id] && nu + 1 < GN[id]) NCHEAPER++;
-        return 0;
+        if (!(id < gcap && GN[id])) return 0;
+        int fewer = nu + 1 < GN[id];
+        NCHEAPER += fewer;
+        /* study 29, DUPL 1: a value found again with fewer lines than its stored derivation is kept as a second
+         * copy with the new derivation (the store points to the copy from then on). DUPL 2: also when it has as
+         * many lines but other ones; DUPL 3: whenever its lines differ. */
+        if (!DUPL) return 0;
+        if (!fewer) {
+            if (DUPL < 2 || (DUPL == 2 && nu + 1 > GN[id])) return 0;
+            int same = nu + 1 == GN[id];
+            for (int i = 0; i < nu && same; i++) same = g_in(u[i], id);
+            if (same) return 0;
+        }
+        NDUP++;
+        id = vs_copy_last(id);
     }
     g_fit();
     u[nu++] = id;
@@ -687,6 +716,49 @@ static int g_try(int f, uint32_t a, uint32_t b, int binary, int reuse) {
     }
     return 0;
 }
+/* study 29, alternation (ALT): the plain order (family 0) and the scored order (family 1) each run their own loop
+ * over buckets, in two threads that take turns holding one lock: a family runs for a slice of work (ALT_UNITS:
+ * 8 per candidate run plus 1 per candidate looked at, so the turns are the same in every run), then hands over at
+ * the head of a loop over candidates, where no shared scratch state is live. Both read and add to one
+ * value store; a new value goes into both families' pools, at the bucket its own order gives it (at least the bucket
+ * each family is on). A family that finds a program, or the time limit, ends both; a family that runs out leaves the
+ * other to go on alone. (A first version alternated whole buckets in one thread; since a value's scored priority is
+ * never below its plain one, the scored family then only met candidates the plain family had already run.) */
+#define ALT_UNITS 32768
+static pthread_mutex_t AM = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t AC = PTHREAD_COND_INITIALIZER;
+static int TURN, AFIN[2], AQ[2], ABF[2], ADONE;
+static long long YCOUNT, NSWITCH;
+static long long SLICE_U0;
+static inline long long alt_units(void) { return 8 * NEXEC + YCOUNT; }
+static void alt_wait(int me) { while (TURN != me) pthread_cond_wait(&AC, &AM); FAM = me; SLICE_U0 = alt_units(); }
+static inline int alt_yield(void) {
+    if (!ALT || (++YCOUNT & 63)) return 0;
+    if (alt_units() - SLICE_U0 < ALT_UNITS) return 0;
+    int me = FAM;
+    if (!AFIN[1 - me]) { NSWITCH++; TURN = 1 - me; pthread_cond_broadcast(&AC); alt_wait(me); }
+    else SLICE_U0 = alt_units();
+    return ADONE || STOP;
+}
+static int g_bucket(int B);
+static void *alt_run(void *arg) {
+    int me = (int)(intptr_t)arg, q = 0, B;
+    pthread_mutex_lock(&AM);
+    alt_wait(me);
+    for (B = 1; B < MAXB; B++) {
+        if (ADONE || STOP) { q = -1; break; }
+        CURBF[me] = B;
+        q = g_bucket(B);
+        if (q) break;
+    }
+    CURBF[me] = B < MAXB ? B + 1 : MAXB;
+    ABF[me] = B; AQ[me] = q; AFIN[me] = 1;
+    if (q) ADONE = 1;
+    TURN = 1 - me;
+    pthread_cond_broadcast(&AC);
+    pthread_mutex_unlock(&AM);
+    return NULL;
+}
 static int g_bucket(int B) {
     for (int pi = 0; pi < NFUN; pi++) {
         int f = PERM[pi], c = GCOST[f];
@@ -694,7 +766,7 @@ static int g_bucket(int B) {
         int r = B - c;
         if (T1[f] < 0) {
             int t = T0[f];
-            for (size_t i = 0; i < npool[r][t]; i++) { int q = g_try(f, POOL[r][t][i], 0, 0, 0); if (q) return q; }
+            for (size_t i = 0; i < npool[r][t]; i++) { if (alt_yield()) return -1; int q = g_try(f, POOL[r][t][i], 0, 0, 0); if (q) return q; }
             continue;
         }
         int ta = T0[f], tb = T1[f];
@@ -702,6 +774,7 @@ static int g_bucket(int B) {
             if (COMM[f] && place == 1) break;
             int tbig = place == 0 ? ta : tb, tsmall = place == 0 ? tb : ta;
             for (size_t i = 0; i < npool[r][tbig]; i++) {
+                if (alt_yield()) return -1;
                 uint32_t a = POOL[r][tbig][i];
                 for (int k = 0; k < GN[a]; k++) {
                     uint32_t b = GD[a][k];
@@ -716,6 +789,7 @@ static int g_bucket(int B) {
             int pb = r - pa;
             if (COMM[f] && pa > pb) continue;
             for (size_t i = 0; i < npool[pa][ta]; i++) {
+                if (alt_yield()) return -1;
                 uint32_t a = POOL[pa][ta][i];
                 /* study 29. Pairs that reach g_try here have a not among b's lines and b not among a's, so the
                  * candidate has at least GN[a] + 2 and at least GN[b] + 2 lines when neither is an input. So a value
@@ -729,6 +803,7 @@ static int g_bucket(int B) {
                 }
                 int k = (!PAIRF || !GN[a] || pb == 0) ? -1 : (ttok ? 0 : 1);
                 for (size_t j = 0; j < (k < 0 ? npool[pb][tb] : nrpoolf[k][FAM][pb][tb]); j++) {
+                    if (alt_yield()) return -1;
                     uint32_t b = k < 0 ? POOL[pb][tb][j] : RPOOLF[k][FAM][pb][tb][j];
                     NPAIRS++;
                     if (over_rej()) return -1;
@@ -798,7 +873,7 @@ int xe_search(int nin, const int8_t *in_types, const cell *in_cells, int ttype, 
         npoolf[fm][b][0] = npoolf[fm][b][1] = 0;
         for (int k = 0; k < 2; k++) nrpoolf[k][fm][b][0] = nrpoolf[k][fm][b][1] = 0;
     }
-    FAM = 0; CURBF[0] = CURBF[1] = 0; NCHEAPER = NFASTSKIP = NROOMSKIP = 0;
+    FAM = 0; CURBF[0] = CURBF[1] = 0; NCHEAPER = NFASTSKIP = NROOMSKIP = NDUP = NSWITCH = 0;
     ALT = ALT_NEXT && USE_MODEL;
     for (int x = 0; x < NIN; x++) {
         uint32_t id = VARS[x]; GN[id] = 0; LM[id] = 0; GBA[id] = 0; GPR[id] = 0; GFN[id] = 255; GPA[id][0] = GPA[id][1] = -1;
@@ -820,23 +895,18 @@ int xe_search(int nin, const int8_t *in_types, const cell *in_cells, int ttype, 
             if (r) break;
         }
     } else {
-        /* one bucket of each family in turn, the plain order first; a family stops at its last bucket */
-        int Bf[2] = {1, 1};
+        pthread_t th[2];
+        TURN = 0; AFIN[0] = AFIN[1] = 0; ADONE = 0; YCOUNT = 0;
         CURBF[0] = CURBF[1] = 1;
-        while (!r && (Bf[0] < MAXB || Bf[1] < MAXB)) {
-            for (int fm = 0; fm < 2 && !r; fm++) {
-                if (Bf[fm] >= MAXB) continue;
-                FAM = fm; CURBF[fm] = Bf[fm];
-                r = g_bucket(Bf[fm]);
-                Bf[fm]++; CURBF[fm] = Bf[fm];
-            }
-        }
+        for (int fm = 0; fm < 2; fm++) pthread_create(&th[fm], NULL, alt_run, (void *)(intptr_t)fm);
+        for (int fm = 0; fm < 2; fm++) pthread_join(th[fm], NULL);
         FAM = 0;
-        B = Bf[1];
+        r = GFOUND ? 1 : (STOP ? -1 : 0);
+        B = ABF[1];
     }
     memset(out, 0, 64 * sizeof(long long));
     out[1] = NEXEC; out[5] = STOP; out[6] = (long long)nval; out[7] = B; out[40] = NSCORED; out[41] = TN; out[42] = NPAIRS; out[43] = NREJLINES;
-    out[50] = NCHEAPER; out[51] = NFASTSKIP; out[53] = NROOMSKIP; out[52] = (r == 0 && !STOP);       /* out[52]: the search ran out without a fit */
+    out[50] = NCHEAPER; out[51] = NFASTSKIP; out[53] = NROOMSKIP; out[54] = NDUP; out[55] = NSWITCH; out[52] = (r == 0 && !STOP);       /* out[52]: the search ran out without a fit */
 #ifdef PROFREJ
     out[44] = (long long)PR_CYC; out[45] = (long long)PR_N; out[46] = (long long)PA_CYC; out[47] = (long long)PA_N; out[48] = (long long)PAIR_SKIP;
     out[49] = (long long)(__rdtsc() - TSC0);

@@ -1,11 +1,9 @@
 """Study 29: the engine with the exact pair filter; the scorer of study 28 against simple learned baselines (a fixed
 order and costs from function frequencies, and per-task costs predicted from the examples before the search, as in
 DeepCoder); alternation of the plain and the scored order; universal scorers pooled over vocabularies with matched
-rows; 6-line bit-vectors. Registered in docs/prereg_study29.md before its test tasks exist.
+rows; a restart with copies of values when a search runs out. Registered in docs/prereg_study29.md before its test tasks exist.
 
   python3 run29.py tasks <voc> <tag> <seed> <n>
-  python3 run29.py traces5 bv <seed> <part>/<of>     traces of 5-line bit-vector training programs (2-4 lines: study 28)
-  python3 run29.py select bv <seed>                  bit-vector scorers (study 28's serve integer lists and strings)
   python3 run29.py static <voc> <seed>               function frequencies of the training programs
   python3 run29.py t0 <voc> <seed>                   the model of which functions a task's program has
   python3 run29.py pooled <seed>                     universal scorers over vocabularies, matched rows
@@ -32,9 +30,9 @@ CACHE = os.environ.get("NNPS_CACHE20", "/home/claude/data/cache20")
 REGFILE = os.path.join(HERE, "..", "docs", "prereg_study29.json")
 REG = json.load(open(REGFILE)) if os.path.exists(REGFILE) else None
 VOCS = ("il", "st", "bv")
-HARD = {"il": 6, "st": 6, "bv": 6}
+HARD = {"il": 6, "st": 6, "bv": 5}                 # as study 28 (6-line bit-vectors: see docs/prereg_study29.md)
 P = dict(wpen=1.0, zref=-3.0, pmax=8, t_max=3.0, n_trees=64, leaves=16, depth=4, k_sel=50, n_per_len=750,
-         lam_static=1.0, lam_t0=1.0, t0_trees=200, pool_trees=192, cost_cap=64)
+         lam_static=0.5, lam_t0=0.5, t0_trees=200, pool_trees=192, cost_cap=64, restart=1)
 if REG:
     P.update(REG["settings"])
     HARD.update(REG.get("hard", {}))
@@ -59,30 +57,50 @@ def seeds_for(tag):
 
 
 # ------------------------------------------------------------------------------------------------- tasks
-def tasks(voc, tag, seed, n, off=950):
-    """n tasks per cell; a task of L lines is kept only if the exact search finds no program of L - 1 lines"""
+_W = {}
+
+
+def _certify(job):
+    """True if the exact search finds no program of L - 1 lines (run in a worker process)"""
+    voc, t, L = job
+    if voc not in _W:
+        _W[voc] = xe.Engine(V_(voc))
+    r = _W[voc].exact(t, L - 1)
+    assert not r["stopped"]
+    return r["prog"] is None
+
+
+def tasks(voc, tag, seed, n, off=950, workers=2, n_hard=None):
+    """n tasks per cell; a task of L lines is kept only if the exact search finds no program of L - 1 lines. The
+    candidates are made in order from one generator and checked in batches by several processes; the first n that
+    pass are kept, so the tasks are those a single process would keep."""
+    import multiprocessing as mp
     V = V_(voc)
-    E = xe.Engine(V)
+    xe.Engine(V)                                       # build the library before the workers start
     f = f"{CACHE}/tasks29_{voc}_{tag}.pkl"
     assert not os.path.exists(f), f
     base = 200000 + 1000 * seed
     out, info = [], {}
+    pool = mp.get_context("fork").Pool(workers)
     for L in cells(voc):
         rng = random.Random(base + off + 10 * VOCS.index(voc) + L)
         kept = made = 0
         t0 = time.time()
-        while kept < n:
-            t = vocab.make_task(V, rng, L)
-            made += 1
-            r = E.exact(t, L - 1)
-            assert not r["stopped"]
-            if r["prog"] is None:
-                out.append(dict(t, length=L, index=kept))
-                kept += 1
+        nL = n_hard if (n_hard and L == HARD[voc]) else n
+        while kept < nL:
+            batch = [vocab.make_task(V, rng, L) for _ in range(4 * workers)]
+            for t, ok in zip(batch, pool.map(_certify, [(voc, t, L) for t in batch], chunksize=1)):
+                if kept == nL:
+                    break
+                made += 1
+                if ok:
+                    out.append(dict(t, length=L, index=kept))
+                    kept += 1
         info[str(L)] = {"made": made, "kept": kept, "seconds": round(time.time() - t0)}
         log(f"tasks29 {voc} {tag} {L} lines: {kept} kept of {made} made, {time.time() - t0:.0f}s")
+    pool.terminate()
     pickle.dump(out, open(f + ".tmp", "wb")); os.replace(f + ".tmp", f)
-    json.dump({"vocabulary": voc, "seed": seed, "n": n, "cells": info}, open(f"{RES}/tasks29_{voc}_{tag}.json", "w"), indent=1)
+    json.dump({"vocabulary": voc, "seed": seed, "n": n, "n_hard": n_hard, "cells": info}, open(f"{RES}/tasks29_{voc}_{tag}.json", "w"), indent=1)
 
 
 def load_tasks(voc, tag):
@@ -103,37 +121,9 @@ def train_tasks(voc, seed, lengths=None):
             yield vocab.make_task(V, random.Random((base + 970 + 10 * VOCS.index(voc) + L) * 100000 + i), L)
 
 
-def traces5(voc, seed, part, of):
-    """Traces of the 5-line training programs of a vocabulary whose study 28 traces stop at 4 lines; numbered after
-    them, so the held-out tenth is chosen as in study 28."""
-    V = V_(voc)
-    E = xe.Engine(V)
-    L = HARD[voc] - 1
-    j0 = (L - 2) * P["n_per_len"]
-    rows = {"pool": [], "uni": []}
-    ys, g = [], []
-    for i, t in enumerate(train_tasks(voc, seed, [L])):
-        j = j0 + i
-        if j % of != part:
-            continue
-        E.set_mode("pool", fn=True)
-        X1, y1, _ = E.trace(t, maxl=len(t["prog"]))
-        E.set_mode("uni")
-        X2, y2, _ = E.trace(t, maxl=len(t["prog"]))
-        assert np.array_equal(y1, y2)
-        rows["pool"].append(X1); rows["uni"].append(X2); ys.append(y1); g.append(np.full(len(y1), j))
-    np.savez_compressed(f"{CACHE}/traces29_{voc}_{seed}_L{L}_{part}of{of}.npz", Xp=np.concatenate(rows["pool"]), Xu=np.concatenate(rows["uni"]),
-                        y=np.concatenate(ys), g=np.concatenate(g))
-    log(f"traces29 {voc} {seed} {L} lines {part}/{of}: {sum(len(y) for y in ys):,} rows, {int(sum(y.sum() for y in ys)):,} positive")
-
-
 def _load_traces(voc, seed):
-    fs = sorted(glob.glob(f"{CACHE}/traces28_{voc}_{seed}_*of*.npz"))
-    if voc == "bv":
-        extra = sorted(glob.glob(f"{CACHE}/traces29_{voc}_{seed}_L5_*of*.npz"))
-        assert extra, (voc, seed)
-        fs += extra
-    Z = [np.load(f) for f in fs]
+    """study 28's training traces (the plain search on the training programs; the study 29 engine gives the same)"""
+    Z = [np.load(f) for f in sorted(glob.glob(f"{CACHE}/traces28_{voc}_{seed}_*of*.npz"))]
     return tuple(np.concatenate([z[k] for z in Z]) for k in ("Xp", "Xu", "y", "g"))
 
 
@@ -148,37 +138,9 @@ def _auc(y, p):
     return float(roc_auc_score(y, p))
 
 
-def select(voc, seed):
-    """as study 28's select, for bit-vectors on 2- to 5-line traces"""
-    assert voc == "bv"
-    V = V_(voc)
-    E = xe.Engine(V)
-    Xp, Xu, y, g = _load_traces(voc, seed)
-    va = (g % 10) == 0
-    npool = Xp.shape[1] - 1
-    t0 = time.time()
-    full = _fit(Xp[~va][:, :npool], y[~va], seed, 200)
-    gain = full.feature_importance("gain")
-    sel = [int(j) for j in np.argsort(-gain)[:P["k_sel"]] if gain[j] > 0]
-    names = E.pool_names()
-    out = {"vocabulary": voc, "seed": seed, "rows": int(len(y)), "positive": int(y.sum()), "pool": npool, "selected": sel, "names": [names[j] for j in sel],
-           "auc_full_pool": _auc(y[va], full.predict(Xp[va][:, :npool]))}
-    cols = sel + [npool]
-    b = _fit(Xp[~va][:, cols], y[~va], seed, P["n_trees"])
-    out["auc_gen"] = _auc(y[va], b.predict(Xp[va][:, cols]))
-    b.save_model(f"{CACHE}/scorer29_{voc}_{seed}_gen.txt")
-    b = _fit(Xu[~va], y[~va], seed, P["n_trees"])
-    out["auc_uni"] = _auc(y[va], b.predict(Xu[va]))
-    b.save_model(f"{CACHE}/scorer29_{voc}_{seed}_uni.txt")
-    out["seconds"] = time.time() - t0
-    json.dump(out, open(f"{RES}/select29_{voc}_{seed}.json", "w"), indent=1)
-    log(f"select29 {voc} {seed}: {len(sel)} of {npool} relations; held-out AUC: pool {out['auc_full_pool']:.3f}, gen {out['auc_gen']:.3f}, uni {out['auc_uni']:.3f}")
-
-
 def gen_files(voc, seed):
-    """(selection, gen scorer): study 28's for integer lists and strings, study 29's for bit-vectors"""
-    s = "29" if voc == "bv" else "28"
-    return f"{RES}/select{s}_{voc}_{seed}.json", f"{CACHE}/scorer{s}_{voc}_{seed}_gen.txt"
+    """(selection, gen scorer): study 28's"""
+    return f"{RES}/select28_{voc}_{seed}.json", f"{CACHE}/scorer28_{voc}_{seed}_gen.txt"
 
 
 def pooled(seed):
@@ -257,12 +219,8 @@ def t0_features(E, V, task):
     universal features of each input (as if it were a value of the search; -9 for a missing input)"""
     sig = task["sig"]
     head = [len(sig), float(task["out_type"] == "L")] + [(0.0 if sig[j] == "L" else 1.0) if j < len(sig) else -1.0 for j in range(2)]
-    parts = [np.array(head, np.float32)]
-    for j in range(2):
-        if j < len(sig):
-            parts.append(E.rel([ins[j] for ins in task["ins"]], sig[j], task)[1])
-        else:
-            parts.append(np.full(E.nuni, -9.0, np.float32))
+    parts = [np.array(head, np.float32)] + E.rel_values([([ins[j] for ins in task["ins"]], sig[j]) for j in range(len(sig))], task)
+    parts += [np.full(E.nuni, -9.0, np.float32)] * (2 - len(sig))
     x = np.concatenate(parts)
     nf = len(V.FUNCS)
     return np.hstack([np.repeat(x[None], nf, 0), np.arange(nf, dtype=np.float32)[:, None]])
@@ -330,7 +288,7 @@ class Arms:
         return cost, order, time.process_time() - c0
 
 
-def run(voc, tag, k, part, of, arms=",".join(PRIMARY), cells=None, t_max=None, sub="", n_first=None, lam_static=None, lam_t0=None):
+def run(voc, tag, k, part, of, arms=",".join(PRIMARY), cells=None, t_max=None, sub="", n_first=None, lam_static=None, lam_t0=None, restart=None):
     V = V_(voc)
     E = xe.Engine(V)
     E.set_lazy(True)
@@ -342,6 +300,8 @@ def run(voc, tag, k, part, of, arms=",".join(PRIMARY), cells=None, t_max=None, s
         P["lam_static"] = float(lam_static)
     if lam_t0 is not None:
         P["lam_t0"] = float(lam_t0)
+    if restart is not None:
+        P["restart"] = int(restart)
     cells = [int(c) for c in cells.split(",")] if cells else None
     n_first = int(n_first) if n_first else None
     A = Arms(E, voc, seed)
@@ -359,6 +319,8 @@ def run(voc, tag, k, part, of, arms=",".join(PRIMARY), cells=None, t_max=None, s
         for arm in arms:
             base, _, lam = arm.partition("@")             # 'static@0.5' etc.: another lambda (development only)
             lam = float(lam) if lam else None
+            no_restart = base.endswith("_nr")             # 'plain_nr', 'gen_nr': without the restart (study 28's store)
+            base = base[:-3] if no_restart else base
             cost, perm, pre = None, pm, 0.0
             model = base not in ("plain", "static", "t0")
             E.set_alt(base == "alt")
@@ -368,10 +330,23 @@ def run(voc, tag, k, part, of, arms=",".join(PRIMARY), cells=None, t_max=None, s
                 cost, perm = static_costs(voc, seed, k, lam)
             elif base == "t0":
                 cost, perm, pre = A.t0_costs(t, k, lam)
-            r = E.search(t, cost=cost, model=model, wpen=P["wpen"], zref=P["zref"], pmax=P["pmax"], maxl=L, time_limit=max(1e-3, t_max - pre), perm=perm)
+            kw = dict(cost=cost, model=model, wpen=P["wpen"], zref=P["zref"], pmax=P["pmax"], maxl=L, perm=perm)
+            r = E.search(t, time_limit=max(1e-3, t_max - pre), **kw)
+            restarted = False
+            if r["ran_out"] and P["restart"] and not no_restart and t_max - pre - r["cpu"] > 1e-3:
+                # the search went through every candidate without a fit: start again keeping a copy of a value found
+                # again with as many lines or fewer but other ones (store mode 2), for the rest of the budget
+                E.set_dupl(2)
+                r2 = E.search(t, time_limit=t_max - pre - r["cpu"], **kw)
+                E.set_dupl(0)
+                restarted = True
+                r2["exec_fit"] = None if r2["exec_fit"] is None else r["exec"] + r2["exec_fit"]
+                r2["exec"] += r["exec"]; r2["cpu"] += r["cpu"]; r2["scored"] += r["scored"]
+                r = r2
             tot = pre + r["cpu"]
-            row = {"order": k, "exec_fit": r["exec_fit"], "cpu": tot if r["prog"] else None, "cpu_end": tot, "pre": pre, "exec": r["exec"], "lines": r["lines"],
-                   "scored": r["scored"], "ran_out": r["ran_out"], "cheaper_dropped": r["cheaper_dropped"], "right": None}
+            row = {"order": k, "length": L, "exec_fit": r["exec_fit"], "cpu": tot if r["prog"] else None, "cpu_end": tot, "pre": pre, "exec": r["exec"], "lines": r["lines"],
+                   "scored": r["scored"], "ran_out": r["ran_out"], "restarted": restarted, "cheaper_dropped": r["cheaper_dropped"],
+                   "switches": r["switches"], "right": None}
             if r["prog"] is not None:
                 assert vocab.check(V, t, r["prog"]) and len(r["prog"]) == r["lines"], (voc, i, arm)
                 row["right"] = vocab.right_on(V, t, r["prog"], fr)
@@ -395,12 +370,7 @@ def kv(args):
 if __name__ == "__main__":
     cmd, a = sys.argv[1], sys.argv[2:]
     if cmd == "tasks":
-        tasks(a[0], a[1], int(a[2]), int(a[3]), **{k: int(v) for k, v in kv(a[4:]).items()})
-    elif cmd == "traces5":
-        p, o = a[2].split("/")
-        traces5(a[0], int(a[1]), int(p), int(o))
-    elif cmd == "select":
-        select(a[0], int(a[1]))
+        tasks(a[0], a[1], int(a[2]), int(a[3]), **{k: int(v) for k, v in kv(a[4:]).items()})     # n per cell
     elif cmd == "static":
         static(a[0], int(a[1]))
     elif cmd == "t0":

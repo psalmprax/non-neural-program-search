@@ -1,0 +1,146 @@
+{
+ "6 plain store 0": {
+  "tasks": 30,
+  "right in 3 s": 0,
+  "right in 1 s": 0,
+  "right in 0.31 s": 0,
+  "ran out": 0,
+  "copies (mean)": 0,
+  "values (mean)": 2168113
+ },
+ "6 plain store 1": {
+  "tasks": 30,
+  "right in 3 s": 0,
+  "right in 1 s": 0,
+  "right in 0.31 s": 0,
+  "ran out": 0,
+  "copies (mean)": 617,
+  "values (mean)": 2169449
+ },
+ "6 plain store 2": {
+  "tasks": 30,
+  "right in 3 s": 0,
+  "right in 1 s": 0,
+  "right in 0.31 s": 0,
+  "ran out": 0,
+  "copies (mean)": 1633556,
+  "values (mean)": 3407434
+ },
+ "6 plain store 3": {
+  "tasks": 30,
+  "right in 3 s": 0,
+  "right in 1 s": 0,
+  "right in 0.31 s": 0,
+  "ran out": 0,
+  "copies (mean)": 4776397,
+  "values (mean)": 5723577
+ },
+ "6 gen store 0": {
+  "tasks": 30,
+  "right in 3 s": 7,
+  "right in 1 s": 2,
+  "right in 0.31 s": 0,
+  "ran out": 0,
+  "copies (mean)": 0,
+  "values (mean)": 1165301
+ },
+ "6 gen store 1": {
+  "tasks": 30,
+  "right in 3 s": 7,
+  "right in 1 s": 2,
+  "right in 0.31 s": 0,
+  "ran out": 0,
+  "copies (mean)": 4840,
+  "values (mean)": 1180720
+ },
+ "6 gen store 2": {
+  "tasks": 30,
+  "right in 3 s": 3,
+  "right in 1 s": 0,
+  "right in 0.31 s": 0,
+  "ran out": 0,
+  "copies (mean)": 751736,
+  "values (mean)": 1616211
+ },
+ "6 gen store 3": {
+  "tasks": 30,
+  "right in 3 s": 0,
+  "right in 1 s": 0,
+  "right in 0.31 s": 0,
+  "ran out": 0,
+  "copies (mean)": 2110628,
+  "values (mean)": 2479701
+ },
+ "5 plain store 0": {
+  "tasks": 30,
+  "right in 3 s": 21,
+  "right in 1 s": 20,
+  "right in 0.31 s": 11,
+  "ran out": 5,
+  "copies (mean)": 0,
+  "values (mean)": 224293
+ },
+ "5 plain store 1": {
+  "tasks": 30,
+  "right in 3 s": 21,
+  "right in 1 s": 20,
+  "right in 0.31 s": 12,
+  "ran out": 5,
+  "copies (mean)": 0,
+  "values (mean)": 224293
+ },
+ "5 plain store 2": {
+  "tasks": 30,
+  "right in 3 s": 23,
+  "right in 1 s": 19,
+  "right in 0.31 s": 9,
+  "ran out": 0,
+  "copies (mean)": 210463,
+  "values (mean)": 445173
+ },
+ "5 plain store 3": {
+  "tasks": 30,
+  "right in 3 s": 22,
+  "right in 1 s": 13,
+  "right in 0.31 s": 3,
+  "ran out": 0,
+  "copies (mean)": 854456,
+  "values (mean)": 1090348
+ },
+ "5 gen store 0": {
+  "tasks": 30,
+  "right in 3 s": 20,
+  "right in 1 s": 19,
+  "right in 0.31 s": 17,
+  "ran out": 3,
+  "copies (mean)": 0,
+  "values (mean)": 117415
+ },
+ "5 gen store 1": {
+  "tasks": 30,
+  "right in 3 s": 20,
+  "right in 1 s": 19,
+  "right in 0.31 s": 17,
+  "ran out": 3,
+  "copies (mean)": 324,
+  "values (mean)": 122194
+ },
+ "5 gen store 2": {
+  "tasks": 30,
+  "right in 3 s": 23,
+  "right in 1 s": 20,
+  "right in 0.31 s": 17,
+  "ran out": 0,
+  "copies (mean)": 88299,
+  "values (mean)": 205262
+ },
+ "5 gen store 3": {
+  "tasks": 30,
+  "right in 3 s": 20,
+  "right in 1 s": 20,
+  "right in 0.31 s": 6,
+  "ran out": 0,
+  "copies (mean)": 375567,
+  "values (mean)": 482385
+ }
+}

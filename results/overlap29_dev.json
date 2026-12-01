@@ -1,0 +1,122 @@
+{
+ "il": {
+  "6": {
+   "tasks": 40,
+   "crash on all 40": 0,
+   "same function as a training program": 0,
+   "positions": [],
+   "examples": []
+  },
+  "5": {
+   "tasks": 40,
+   "crash on all 40": 0,
+   "same function as a training program": 0,
+   "positions": [],
+   "examples": []
+  }
+ },
+ "st": {
+  "6": {
+   "tasks": 40,
+   "crash on all 40": 0,
+   "same function as a training program": 0,
+   "positions": [],
+   "examples": []
+  },
+  "5": {
+   "tasks": 40,
+   "crash on all 40": 0,
+   "same function as a training program": 1,
+   "positions": [
+    76
+   ],
+   "examples": [
+    {
+     "index": 36,
+     "test program": [
+      [
+       24,
+       [
+        0
+       ]
+      ],
+      [
+       0,
+       [
+        0
+       ]
+      ],
+      [
+       11,
+       [
+        2
+       ]
+      ],
+      [
+       7,
+       [
+        3
+       ]
+      ],
+      [
+       27,
+       [
+        1,
+        4
+       ]
+      ]
+     ],
+     "training program": [
+      [
+       24,
+       [
+        0
+       ]
+      ],
+      [
+       0,
+       [
+        0
+       ]
+      ],
+      [
+       11,
+       [
+        2
+       ]
+      ],
+      [
+       7,
+       [
+        3
+       ]
+      ],
+      [
+       27,
+       [
+        1,
+        4
+       ]
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "bv": {
+  "5": {
+   "tasks": 40,
+   "crash on all 40": 0,
+   "same function as a training program": 0,
+   "positions": [],
+   "examples": []
+  },
+  "4": {
+   "tasks": 40,
+   "crash on all 40": 0,
+   "same function as a training program": 0,
+   "positions": [],
+   "examples": []
+  }
+ }
+}

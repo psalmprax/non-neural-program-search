@@ -1,0 +1,7 @@
+{
+ "vocabulary": "bv",
+ "seed": 34,
+ "rows": 67500,
+ "auc": 0.6614039881814824,
+ "seconds": 3
+}

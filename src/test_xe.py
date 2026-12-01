@@ -195,10 +195,15 @@ def test_time_limit():
     bit-vector tasks that hung and the slowest runs of the test so far are rerun with a 1-second limit."""
     import pickle
     import run28
+    import os
     for voc, idxs in (("bv", (120, 181)), ("il", (0, 1)), ("st", (0, 1))):
         V = _V(voc)
         E = xe.Engine(V)
-        ts = pickle.load(open(f"{run28.CACHE}/tasks28_{voc}_test28.pkl", "rb"))
+        f = f"{run28.CACHE}/tasks28_{voc}_test28.pkl"
+        if not os.path.exists(f):                   # the task files are not in the repository (made by run28.py tasks)
+            print("skipped: no", f)
+            continue
+        ts = pickle.load(open(f, "rb"))
         for i in idxs:
             r = E.search(ts[i], maxl=len(ts[i]["prog"]), time_limit=1.0, perm=vocab.order(V, 1))
             assert r["cpu"] < 1.3, (voc, i, r["cpu"])
@@ -207,7 +212,7 @@ def test_time_limit():
 def test_pair_filter():
     """Study 29: the pair filters (pairs that g_try would reject unrun are not looked at, or are skipped before the
     union of their lines is built) change nothing but the time: same candidates run, same values, same program,
-    with and without a scorer, with and without alternation."""
+    with and without a scorer. With alternation (whose turns count the pairs looked at) a run repeats exactly."""
     import lightgbm as lgb
     for name in NAMES:
         V = _V(name)
@@ -228,7 +233,7 @@ def test_pair_filter():
             for model, alt in ((False, False), (True, False), (True, True)):
                 out = []
                 E.set_alt(alt)
-                for on in (0, 1):
+                for on in ((1, 1) if alt else (0, 1)):          # with alternation the turns count looked-at pairs: run twice
                     E.lib.xe_set_pairfilter(on)
                     r = E.search(t, model=model, maxl=L, max_exec=300000, perm=vocab.order(V, 1 + i % 3))
                     out.append((r["exec"], r["prog"], r["values"], r["scored"], r["cheaper_dropped"]))
@@ -270,6 +275,17 @@ def test_alternation():
                 found += 1
                 assert vocab.check(V, t, alt["prog"]) and len(alt["prog"]) == alt["lines"] <= L, (name, i)
         assert found >= 10, (name, found)
+        # alternation uses both orders: on longer tasks the two threads take turns, and a run repeats exactly
+        E.set_alt(True)
+        sw = 0
+        for i in range(6):
+            t = vocab.make_task(V, rng, 5)
+            a = E.search(t, model=True, maxl=5, max_exec=400000)
+            b = E.search(t, model=True, maxl=5, max_exec=400000)
+            assert (a["exec"], a["prog"], a["values"], a["switches"]) == (b["exec"], b["prog"], b["values"], b["switches"]), name
+            sw += a["switches"]
+        E.set_alt(False)
+        assert sw > 0, name
 
 
 def test_fixed_feature():
@@ -294,6 +310,31 @@ def test_fixed_feature():
         E.set_model(bst, fixed={E.nuni: float(v)})
         worst = max(abs(E.score(x) - bst.predict(np.append(x, v).reshape(1, -1), raw_score=True)[0]) for x in X[:200])
         assert worst < 1e-5, (v, worst)
+
+
+def test_copies():
+    """Study 29: with copies of values found again with other lines (store modes 1-3), every program found fits and
+    is rebuilt with the copies' own derivations; mode 0 is study 28's store."""
+    for name in NAMES:
+        V = _V(name)
+        E = xe.Engine(V)
+        rng = random.Random(19)
+        found = 0
+        for i in range(24):
+            L = 3 + i % 3
+            t = vocab.make_task(V, rng, L)
+            E.set_dupl(0)
+            a = E.search(t, maxl=L, max_exec=300000, perm=vocab.order(V, 1))
+            b = E.search(t, maxl=L, max_exec=300000, perm=vocab.order(V, 1))
+            assert (a["exec"], a["prog"], a["copies"]) == (b["exec"], b["prog"], 0), name
+            for d in (1, 2, 3):
+                E.set_dupl(d)
+                r = E.search(t, maxl=L, max_exec=300000, perm=vocab.order(V, 1 + i % 3))
+                if r["prog"] is not None:
+                    found += 1
+                    assert vocab.check(V, t, r["prog"]) and len(r["prog"]) == r["lines"] <= L, (name, i, d)
+            E.set_dupl(0)
+        assert found >= 30, (name, found)
 
 
 if __name__ == "__main__":

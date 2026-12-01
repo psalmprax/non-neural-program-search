@@ -1,0 +1,16 @@
+il 6 plain 0 {'tasks': 30, 'right in 3 s': 0, 'right in 1 s': 0, 'right in 0.31 s': 0, 'ran out': 0, 'copies (mean)': 0, 'values (mean)': 2168113}
+il 6 plain 1 {'tasks': 30, 'right in 3 s': 0, 'right in 1 s': 0, 'right in 0.31 s': 0, 'ran out': 0, 'copies (mean)': 617, 'values (mean)': 2169449}
+il 6 plain 2 {'tasks': 30, 'right in 3 s': 0, 'right in 1 s': 0, 'right in 0.31 s': 0, 'ran out': 0, 'copies (mean)': 1633556, 'values (mean)': 3407434}
+il 6 plain 3 {'tasks': 30, 'right in 3 s': 0, 'right in 1 s': 0, 'right in 0.31 s': 0, 'ran out': 0, 'copies (mean)': 4776397, 'values (mean)': 5723577}
+il 6 gen 0 {'tasks': 30, 'right in 3 s': 7, 'right in 1 s': 2, 'right in 0.31 s': 0, 'ran out': 0, 'copies (mean)': 0, 'values (mean)': 1165301}
+il 6 gen 1 {'tasks': 30, 'right in 3 s': 7, 'right in 1 s': 2, 'right in 0.31 s': 0, 'ran out': 0, 'copies (mean)': 4840, 'values (mean)': 1180720}
+il 6 gen 2 {'tasks': 30, 'right in 3 s': 3, 'right in 1 s': 0, 'right in 0.31 s': 0, 'ran out': 0, 'copies (mean)': 751736, 'values (mean)': 1616211}
+il 6 gen 3 {'tasks': 30, 'right in 3 s': 0, 'right in 1 s': 0, 'right in 0.31 s': 0, 'ran out': 0, 'copies (mean)': 2110628, 'values (mean)': 2479701}
+il 5 plain 0 {'tasks': 30, 'right in 3 s': 21, 'right in 1 s': 20, 'right in 0.31 s': 11, 'ran out': 5, 'copies (mean)': 0, 'values (mean)': 224293}
+il 5 plain 1 {'tasks': 30, 'right in 3 s': 21, 'right in 1 s': 20, 'right in 0.31 s': 12, 'ran out': 5, 'copies (mean)': 0, 'values (mean)': 224293}
+il 5 plain 2 {'tasks': 30, 'right in 3 s': 23, 'right in 1 s': 19, 'right in 0.31 s': 9, 'ran out': 0, 'copies (mean)': 210463, 'values (mean)': 445173}
+il 5 plain 3 {'tasks': 30, 'right in 3 s': 22, 'right in 1 s': 13, 'right in 0.31 s': 3, 'ran out': 0, 'copies (mean)': 854456, 'values (mean)': 1090348}
+il 5 gen 0 {'tasks': 30, 'right in 3 s': 20, 'right in 1 s': 19, 'right in 0.31 s': 17, 'ran out': 3, 'copies (mean)': 0, 'values (mean)': 117415}
+il 5 gen 1 {'tasks': 30, 'right in 3 s': 20, 'right in 1 s': 19, 'right in 0.31 s': 17, 'ran out': 3, 'copies (mean)': 324, 'values (mean)': 122194}
+il 5 gen 2 {'tasks': 30, 'right in 3 s': 23, 'right in 1 s': 20, 'right in 0.31 s': 17, 'ran out': 0, 'copies (mean)': 88299, 'values (mean)': 205262}
+il 5 gen 3 {'tasks': 30, 'right in 3 s': 20, 'right in 1 s': 20, 'right in 0.31 s': 6, 'ran out': 0, 'copies (mean)': 375567, 'values (mean)': 482385}

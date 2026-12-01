@@ -1,0 +1,1 @@
+[22:32:36] run29 st dev order 1 0/1 done: 60 tasks, arms ['plain', 'static@0.5', 'static@1', 'static@2', 't0@0.5', 't0@1', 't0@2', 'gen', 'gen_static@0.5', 'gen_static@1', 'alt']
