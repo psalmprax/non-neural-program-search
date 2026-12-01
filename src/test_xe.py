@@ -121,7 +121,9 @@ def test_relations():
                 vals = [e[len(t["sig"]) + k] for e in env]
                 typ = V.FUNCS[f][2]
                 cp, cu = E.rel(vals, typ, t, f)
+                c1 = E.rel_one(vals, typ, t)
                 pp, pu = py_relations(V, t, vals, typ, f)
+                assert np.array_equal(cp, c1), name
                 assert np.abs(cp - pp).max() < 1e-5, (name, k, np.argmax(np.abs(cp - pp)))
                 assert np.abs(cu - pu).max() < 1e-5, (name, k, np.argmax(np.abs(cu - pu)))
                 n += 1
@@ -160,6 +162,32 @@ def test_trees():
             E.set_model(bst)
             worst = max(abs(E.score(x) - bst.predict(x.reshape(1, -1), raw_score=True)[0]) for x in X[:300])
             assert worst < 1e-5, (name, mode, worst)
+
+
+def test_lazy_universal():
+    """Computing only the comparison kinds the trees read changes nothing but the time."""
+    import lightgbm as lgb
+    for name in NAMES:
+        V = _V(name)
+        E = xe.Engine(V)
+        E.set_mode("uni")
+        rng = random.Random(15)
+        X, y = [], []
+        for i in range(40):
+            a, b, _ = E.trace(vocab.make_task(V, rng, 3), max_exec=50000)
+            X.append(a); y.append(b)
+        X, y = np.concatenate(X), np.concatenate(y)
+        bst = lgb.train(dict(objective="binary", num_leaves=4, max_depth=2, verbose=-1, num_threads=1, seed=1, min_data_in_leaf=5, feature_fraction=0.3),
+                        lgb.Dataset(X, y), num_boost_round=4)
+        E.set_model(bst)
+        for i in range(10):
+            t = vocab.make_task(V, rng, 3 + i % 2)
+            E.set_lazy(False)
+            a = E.search(t, model=True, maxl=len(t["prog"]), max_exec=100000)
+            E.set_lazy(True)
+            b = E.search(t, model=True, maxl=len(t["prog"]), max_exec=100000)
+            assert (a["exec"], a["prog"], a["values"], a["scored"]) == (b["exec"], b["prog"], b["values"], b["scored"]), name
+        E.set_lazy(False)
 
 
 if __name__ == "__main__":

@@ -32,7 +32,11 @@ class Engine:
         self.Cell = Cell
         so, src, dom = (os.path.join(HERE, f"libxe_{V.NAME}.so"), os.path.join(HERE, "xe.c"), os.path.join(HERE, f"dom_{V.NAME}.h"))
         if not os.path.exists(so) or max(os.path.getmtime(src), os.path.getmtime(dom)) > os.path.getmtime(so):
-            subprocess.check_call(["gcc", "-O2", "-shared", "-fPIC", f"-DDOM=\"dom_{V.NAME}.h\"", "-o", so, src, "-lm"], cwd=HERE)
+            # built under a private name and renamed into place: a process that has the old library loaded keeps it,
+            # and two processes building at once cannot leave a half-written file
+            tmp = f"{so}.{os.getpid()}.tmp"
+            subprocess.check_call(["gcc", "-O2", "-shared", "-fPIC", f"-DDOM=\"dom_{V.NAME}.h\"", "-o", tmp, src, "-lm"], cwd=HERE)
+            os.replace(tmp, so)
         lib = ctypes.CDLL(so)
         P, I, D, LL, F, I8 = ctypes.POINTER, ctypes.c_int, ctypes.c_double, ctypes.c_longlong, ctypes.c_float, ctypes.c_int8
         lib.xe_apply.argtypes = [I, P(Cell), P(Cell), P(Cell)]
@@ -43,6 +47,8 @@ class Engine:
         lib.xe_set_model.argtypes = [I, P(I), P(I), I, P(I), P(D), P(I), P(I), I, P(F), D]
         lib.xe_set_mode.argtypes = [I, I, I, P(I)]
         lib.xe_rel_cells.argtypes = [I, P(Cell), I, P(F), P(F)]
+        lib.xe_rel_one_cells.argtypes = [I, P(Cell), P(F)]
+        lib.xe_set_lazy.argtypes = [I]
         lib.xe_score.argtypes = [P(F)]
         lib.xe_score.restype = D
         lib.xe_pool_layout.argtypes = [P(I)] * 6
@@ -212,6 +218,18 @@ class Engine:
         p, u = (ctypes.c_float * self.npool)(), (ctypes.c_float * self.nuni)()
         self.lib.xe_rel_cells(0 if typ == "L" else 1, v, fn, p, u)
         return np.array(list(p), dtype=np.float32), np.array(list(u), dtype=np.float32)
+
+    def rel_one(self, value, typ, task):
+        """Every relation computed one by one (the path of the selected relations), for the check."""
+        self.rel(value, typ, task)
+        v = (self.Cell * len(task["ins"]))(*[self.cell(x, typ) for x in value])
+        p = (ctypes.c_float * self.npool)()
+        self.lib.xe_rel_one_cells(0 if typ == "L" else 1, v, p)
+        return np.array(list(p), dtype=np.float32)
+
+    def set_lazy(self, on):
+        """Universal features: compute only the comparison kinds the loaded trees read (speed only)."""
+        self.lib.xe_set_lazy(int(on))
 
     def set_model(self, booster):
         dump = booster.dump_model()

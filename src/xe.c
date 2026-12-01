@@ -351,12 +351,20 @@ static float align_eq(const cell *a, const cell *b) {
 }
 static void isort(cell *c) { for (int i = 1; i < c->len; i++) { ELEM k = c->v[i]; int j = i - 1; while (j >= 0 && c->v[j] > k) { c->v[j + 1] = c->v[j]; j--; } c->v[j + 1] = k; } }
 static inline uint32_t bits(long x) { return (uint32_t)(int32_t)x; }
-static int bitcount(uint32_t x) { int c = 0; while (x) { x &= x - 1; c++; } return c; }
+static inline int bitcount(uint32_t x) { return __builtin_popcount(x); }
 
 /* slots: 0 the target as a sequence, 1 the target as a number, then f(target) for each one-argument function f
  * that takes a sequence, then for each one-argument function that takes a number, in the vocabulary's order */
 static int NSLOT = 0, SLOTF[MAXSLOT], SLOTT[MAXSLOT], SLOTNEED[MAXSLOT], SLOTOK[MAXSLOT];
 static cell SLOTC[MAXSLOT][MAXEX], SLOTSRT[MAXSLOT][MAXEX];
+/* a 128-bit filter of the elements of a sequence (element & 127): if a value's filter is not within the slot's, some
+ * element of the value is not in the slot; only then is the exact test needed (speed only, results unchanged) */
+typedef struct { uint64_t lo, hi; } mask;
+static mask SLOTM[MAXSLOT][MAXEX];
+static int SLOTDUP[MAXSLOT];                         /* an earlier slot with the same cells on every example, or -1 */
+static inline mask cmask(const cell *c) { mask m = {0, 0}; for (int i = 0; i < c->len; i++) { int b = c->v[i] & 127; if (b < 64) m.lo |= 1ull << b; else m.hi |= 1ull << (b - 64); } return m; }
+static inline int mwithin(mask a, mask b) { return !(a.lo & ~b.lo) && !(a.hi & ~b.hi); }
+static inline int mhas(mask m, long x) { int b = (int)(x & 127); return b < 64 ? (int)(m.lo >> b & 1) : (int)(m.hi >> (b - 64) & 1); }
 static int NPOOL = 0, RSLOT[NFTMAX], RKIND[NFTMAX];
 static void gen_layout(void) {
     if (NSLOT) return;
@@ -388,8 +396,11 @@ static void gen_task(void) {
             const cell *y = (const cell *)(TARGET + 1 + (size_t)e * sizeof(cell));
             if (SLOTF[sl] < 0) SLOTC[sl][e] = *y;
             else if (!ap(SLOTF[sl], y, NULL, &SLOTC[sl][e])) SLOTOK[sl] = 0;
-            if (SLOTOK[sl]) { SLOTSRT[sl][e] = SLOTC[sl][e]; isort(&SLOTSRT[sl][e]); }
+            if (SLOTOK[sl]) { SLOTSRT[sl][e] = SLOTC[sl][e]; isort(&SLOTSRT[sl][e]); SLOTM[sl][e] = cmask(&SLOTC[sl][e]); }
         }
+        SLOTDUP[sl] = -1;
+        for (int p = 0; p < sl && SLOTOK[sl] && SLOTDUP[sl] < 0; p++)
+            if (SLOTOK[p] && SLOTT[p] == SLOTT[sl] && !memcmp(SLOTC[p], SLOTC[sl], (size_t)NEX * sizeof(cell))) SLOTDUP[sl] = p;
     }
 }
 /* the value type a comparison takes: sequence slot kinds 0-11 a sequence, 12-13 a number; number slot kinds 0-1 a
@@ -439,33 +450,88 @@ static float rel_one(int j, int tv, const cell *const *VC, const cell *VS) {
     }
     return acc / NEX;
 }
-/* universal features: for each of the 22 comparison kinds (14 of a sequence slot, then 8 of a number slot) its
- * value on the target itself, its maximum and its mean over the transformed slots (-1 where none applies); then
- * the value's type, the target's type and the number of arguments of the function that made the value */
-static void universal(const float *pool, int tv, int fn, float *x) {
-    for (int k = 0; k < NKS + NKN; k++) { x[3 * k] = -1.0f; x[3 * k + 1] = -1.0f; x[3 * k + 2] = -1.0f; }
-    float sum[NKS + NKN] = {0}; int cnt[NKS + NKN] = {0};
-    for (int j = 0; j < NPOOL; j++) {
-        float r = pool[j];
-        if (r < 0) continue;
-        int sl = RSLOT[j], k = (SLOTT[sl] == 0 ? 0 : NKS) + RKIND[j];
-        if (SLOTF[sl] < 0) { x[3 * k] = r; continue; }
-        if (r > x[3 * k + 1]) x[3 * k + 1] = r;
-        sum[k] += r; cnt[k]++;
+/* every comparison of one slot at once (the same numbers as rel_one, summed over the examples in the same order);
+ * need: which of the 22 kinds to compute (others -1); r[q] for the slot's kinds */
+static uint8_t UNI_NEED[NKS + NKN];
+static int UNI_LAZY = 0;
+static void slot_rel(int sl, int tv, const cell *const *VC, const cell *VS, const mask *VM, const uint8_t *need, float *r) {
+    int ts = SLOTT[sl], nk = ts == 0 ? NKS : NKN, k0 = ts == 0 ? 0 : NKS;
+    float acc[NKS];
+    int on[NKS];
+    for (int q = 0; q < nk; q++) { r[q] = -1.0f; acc[q] = 0; on[q] = SLOTOK[sl] && tv == kind_need(ts, q) && need[k0 + q]; }
+    if (!SLOTOK[sl]) return;
+    for (int e = 0; e < NEX; e++) {
+        const cell *v = VC[e], *t = &SLOTC[sl][e];
+        if (ts == 0 && tv == 0) {
+            int eqlen = v->len == t->len;
+            if (on[0]) acc[0] += eqlen && seq_eq(v->v, t->v, v->len);
+            if (on[1]) acc[1] += eqlen;
+            if (on[2]) acc[2] += eqlen && seq_eq(VS[e].v, SLOTSRT[sl][e].v, v->len);
+            if (on[3]) acc[3] += mwithin(VM[e], SLOTM[sl][e]) && subset_set(v, t);
+            if (on[4]) acc[4] += mwithin(SLOTM[sl][e], VM[e]) && subset_set(t, v);
+            if (on[5]) acc[5] += is_prefix(v, t);
+            if (on[6]) acc[6] += is_prefix(t, v);
+            if (on[7]) acc[7] += is_suffix(v, t);
+            if (on[8]) acc[8] += is_suffix(t, v);
+            if (on[9]) acc[9] += align_eq(v, t);
+            if (on[10]) acc[10] += mwithin(VM[e], SLOTM[sl][e]) && is_contig(v, t);
+            if (on[11]) acc[11] += mwithin(SLOTM[sl][e], VM[e]) && is_contig(t, v);
+        } else if (ts == 0) {
+            if (on[12]) acc[12] += mhas(SLOTM[sl][e], v->v[0]) && has(t, v->v[0]);
+            if (on[13]) acc[13] += v->v[0] == t->len;
+        } else if (tv == 0) {
+            if (on[0]) acc[0] += mhas(VM[e], t->v[0]) && has(v, t->v[0]);
+            if (on[1]) acc[1] += v->len == t->v[0];
+        } else {
+            long a = v->v[0], b = t->v[0];
+            uint32_t ua = bits(a), ub = bits(b);
+            if (on[2]) acc[2] += a == b;
+            if (on[3]) acc[3] += a < b;
+            if (on[4]) acc[4] += a > b;
+            if (on[5]) acc[5] += (ua & ~ub) == 0;
+            if (on[6]) acc[6] += (ub & ~ua) == 0;
+            if (on[7]) acc[7] += 1.0f - bitcount(ua ^ ub) / 32.0f;
+        }
     }
+    for (int q = 0; q < nk; q++) if (on[q]) r[q] = acc[q] / NEX;
+}
+static const uint8_t NEED_ALL[NKS + NKN] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
+/* the whole pool (if pool != NULL) and the universal features (if x != NULL) of a value, one slot at a time */
+static void all_rel(int tv, int fn, const cell *const *VC, const cell *VS, const uint8_t *need, float *pool, float *x) {
+    mask VM[MAXEX];
+    for (int e = 0; e < NEX; e++) VM[e] = tv == 0 ? cmask(VC[e]) : (mask){0, 0};
+    float sum[NKS + NKN] = {0}; int cnt[NKS + NKN] = {0};
+    if (x) for (int k = 0; k < NKS + NKN; k++) { x[3 * k] = -1.0f; x[3 * k + 1] = -1.0f; x[3 * k + 2] = -1.0f; }
+    int j = 0;
+    float R[MAXSLOT][NKS];
+    for (int sl = 0; sl < NSLOT; sl++) {
+        float *r = R[sl];
+        int nk = SLOTT[sl] == 0 ? NKS : NKN, k0 = SLOTT[sl] == 0 ? 0 : NKS;
+        if (SLOTDUP[sl] >= 0) memcpy(r, R[SLOTDUP[sl]], (size_t)nk * sizeof(float));   /* the same slot: the same numbers */
+        else slot_rel(sl, tv, VC, VS, VM, need, r);
+        for (int q = 0; q < nk; q++, j++) {
+            if (pool) pool[j] = r[q];
+            if (!x || r[q] < 0) continue;
+            int k = k0 + q;
+            if (SLOTF[sl] < 0) { x[3 * k] = r[q]; continue; }
+            if (r[q] > x[3 * k + 1]) x[3 * k + 1] = r[q];
+            sum[k] += r[q]; cnt[k]++;
+        }
+    }
+    if (!x) return;
     for (int k = 0; k < NKS + NKN; k++) if (cnt[k]) x[3 * k + 2] = sum[k] / cnt[k];
     x[3 * (NKS + NKN)] = (float)tv; x[3 * (NKS + NKN) + 1] = (float)TT; x[3 * (NKS + NKN) + 2] = fn >= 0 ? (T1[fn] >= 0 ? 2.0f : 1.0f) : 0.0f;
 }
+
 static int feats(uint32_t id, int fn, float *x) {      /* returns the width */
     int tv = vtype(id), w = 0;
     const cell *vc[MAXEX]; cell vs[MAXEX];
     for (int e = 0; e < NEX; e++) { vc[e] = vcell(id, e); vs[e] = *vc[e]; if (tv == 0) isort(&vs[e]); }
-    if (FEATMODE == 1) for (int j = 0; j < NPOOL; j++) x[w++] = rel_one(j, tv, vc, vs);
+    if (FEATMODE == 1) { all_rel(tv, fn, vc, vs, NEED_ALL, x, NULL); w = NPOOL; }
     else if (FEATMODE == 2) for (int i = 0; i < NSEL; i++) x[w++] = rel_one(SEL[i], tv, vc, vs);
     else {
-        float pool[NFTMAX];
-        for (int j = 0; j < NPOOL; j++) pool[j] = rel_one(j, tv, vc, vs);
-        universal(pool, tv, fn, x);
+        /* in a search with the scorer, only the kinds its trees read (the others are never looked at) */
+        all_rel(tv, fn, vc, vs, (UNI_LAZY && USE_MODEL && !TRACE) ? UNI_NEED : NEED_ALL, NULL, x);
         return NUNI;
     }
     if (GEN_FN) x[w++] = (float)fn;
@@ -476,8 +542,13 @@ static int feats(uint32_t id, int fn, float *x) {      /* returns the width */
 void xe_rel_cells(int tv, const cell *v, int fn, float *pool, float *uni) {
     const cell *vc[MAXEX]; cell vs[MAXEX];
     for (int e = 0; e < NEX; e++) { vc[e] = v + e; vs[e] = v[e]; if (tv == 0) isort(&vs[e]); }
+    all_rel(tv, fn, vc, vs, NEED_ALL, pool, uni);
+}
+/* the selected relations one by one (the path of FEATMODE 2), for the check */
+void xe_rel_one_cells(int tv, const cell *v, float *pool) {
+    const cell *vc[MAXEX]; cell vs[MAXEX];
+    for (int e = 0; e < NEX; e++) { vc[e] = v + e; vs[e] = v[e]; if (tv == 0) isort(&vs[e]); }
     for (int j = 0; j < NPOOL; j++) pool[j] = rel_one(j, tv, vc, vs);
-    universal(pool, tv, fn, uni);
 }
 void xe_set_mode(int featmode, int gen_fn, int nsel, const int *sel) {
     gen_layout();
@@ -507,7 +578,10 @@ void xe_set_model(int nt, const int *root, const int *leafoff, int nnode, const 
     T_RIGHT = xr(realloc(T_RIGHT, (nnode ? nnode : 1) * sizeof(int))); memcpy(T_RIGHT, right, nnode * sizeof(int));
     T_LEAF = xr(realloc(T_LEAF, (nleaf ? nleaf : 1) * sizeof(float))); memcpy(T_LEAF, leaf, nleaf * sizeof(float));
     T_INIT = init;
+    for (int k = 0; k < NKS + NKN; k++) UNI_NEED[k] = 0;
+    for (int i = 0; i < nnode; i++) if (feat[i] < 3 * (NKS + NKN)) UNI_NEED[feat[i] / 3] = 1;
 }
+void xe_set_lazy(int on) { UNI_LAZY = on; }
 /* the raw score of a feature vector (check against LightGBM) */
 double xe_score(const float *x) { return NT ? score(x) : 0.0; }
 

@@ -204,14 +204,15 @@ def use_scorer(E, voc, seed, arm):
 
 # ------------------------------------------------------------------------------------------------- runs
 def arm_spec(name):
-    """'plain', or '<scorer>' or '<scorer>@z<zref>' (development only)"""
-    base, _, z = name.partition("@z")
+    """'plain', or '<scorer>' or '<scorer>@z<zref>' (development only); anything after '#' only names a batch"""
+    base, _, z = name.split("#")[0].partition("@z")
     return base, (float(z) if z else None)
 
 
 def run(voc, tag, k, part, of, arms="plain,gen,uni,uni_pool,uni_loo", zref=None, t_max=None, sub=""):
     V = V_(voc)
     E = xe.Engine(V)
+    E.set_lazy(True)                                  # universal features: only the kinds the trees read (speed only; test_xe.py)
     ts = load_tasks(voc, tag)
     seed = seeds_for(tag)[k - 1]
     pm = vocab.order(V, k)
