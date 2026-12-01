@@ -190,6 +190,20 @@ def test_lazy_universal():
         E.set_lazy(False)
 
 
+def test_time_limit():
+    """Added during study 28's test: a search stops at its time limit even when it is rejecting candidates; the
+    bit-vector tasks that hung and the slowest runs of the test so far are rerun with a 1-second limit."""
+    import pickle
+    import run28
+    for voc, idxs in (("bv", (120, 181)), ("il", (0, 1)), ("st", (0, 1))):
+        V = _V(voc)
+        E = xe.Engine(V)
+        ts = pickle.load(open(f"{run28.CACHE}/tasks28_{voc}_test28.pkl", "rb"))
+        for i in idxs:
+            r = E.search(ts[i], maxl=len(ts[i]["prog"]), time_limit=1.0, perm=vocab.order(V, 1))
+            assert r["cpu"] < 1.3, (voc, i, r["cpu"])
+
+
 if __name__ == "__main__":
     for nm, fn in list(globals().items()):
         if nm.startswith("test_"):

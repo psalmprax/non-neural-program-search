@@ -109,6 +109,15 @@ static inline int over(void) {
     if (TLIM > 0 && (NEXEC & 1023) == 0 && cpu() - T0CPU >= TLIM) { STOP = 1; return 1; }
     return 0;
 }
+/* the clock for candidates that are rejected before they run (too many lines, or no argument pair to try): found
+ * in study 28's test, where such loops over large bit-vector pools ran past the time limit (once for 40 minutes).
+ * Only when a search stops changes, and only after its time limit. */
+static long long NREJ;
+static inline int over_rej(void) {
+    if (STOP) return 1;
+    if (TLIM > 0 && (++NREJ & 4095) == 0 && cpu() - T0CPU >= TLIM) { STOP = 1; return 1; }
+    return 0;
+}
 
 /* ------------------------------------------------------------------------------------------- task */
 static int NIN, TT;
@@ -591,8 +600,8 @@ static int g_try(int f, uint32_t a, uint32_t b, int binary, int reuse) {
     for (int i = 0; i < GN[a]; i++) u[nu++] = GD[a][i];
     if (binary) for (int i = 0; i < GN[b]; i++) if (!g_in(GD[b][i], a)) u[nu++] = GD[b][i];
     int lines = nu + 1;
-    if (lines > MAXL) return 0;
-    if (lines == MAXL && RT[f] != TT) return 0;
+    if (lines > MAXL) return over_rej() ? -1 : 0;
+    if (lines == MAXL && RT[f] != TT) return over_rej() ? -1 : 0;
     NEXEC++;
     if (over()) return -1;
     int last = lines == MAXL;
@@ -661,6 +670,7 @@ static int g_bucket(int B) {
                 uint32_t a = POOL[pa][ta][i];
                 for (size_t j = 0; j < npool[pb][tb]; j++) {
                     uint32_t b = POOL[pb][tb][j];
+                    if (over_rej()) return -1;
                     if (COMM[f] && pa == pb && b < a) continue;
                     if ((GN[a] && g_in(b, a)) || (GN[b] && g_in(a, b))) continue;
                     if (GN[a] + GN[b] + 1 > MAXL + 4) continue;
@@ -702,7 +712,7 @@ int xe_search(int nin, const int8_t *in_types, const cell *in_cells, int ttype, 
               long long *out, double *cpu_out) {
     load(nin, in_types, in_cells, ttype, target, nex, nex, perm);
     g_fit();
-    NEXEC = 0; MAXEXEC = max_exec; TLIM = time_limit; STOP = 0; T0CPU = cpu();
+    NEXEC = 0; NREJ = 0; MAXEXEC = max_exec; TLIM = time_limit; STOP = 0; T0CPU = cpu();
     MAXL = maxl > GL ? GL : maxl;
     for (int i = 0; i < NFUN; i++) GCOST[i] = cost ? (cost[i] < 1 ? 1 : cost[i]) : 1;
     USE_MODEL = use_model && NT > 0; WPEN = wpen; ZREF = zref; PMAX = pmax; NSCORED = 0;
