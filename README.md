@@ -457,10 +457,14 @@ Three outside reviews of the write-up asked ten questions; the answers, with num
 [docs/review_check.md](docs/review_check.md). What changed above: the 22 comparisons and the cells
 (not matched in difficulty, 6-line bit-vectors never calibrated), the per-cell fits that are wrong, the
 cause of the loss on 5-line integer lists, the pooled scorer's smaller share of integer-list rows, the
-DeepCoder comparison on equal footing. A new measurement (`src/audit28.py`, `results/audit28_*.json`):
-on the hard cells the search rejects few candidates for having too many lines (none to 2.5 million a
-second); on the shorter cells many (6 to 24 million a second), in both arms. The hang
-of the test came from that loop, on 4-line bit-vectors. Rerun with a fixed order, 219 of 221 runs that
+DeepCoder comparison on equal footing. A new measurement (`src/audit28.py`, `src/audit28b.py`,
+`results/audit28_*.json`, `results/audit28b_*.json`) covers argument pairs that are skipped or rejected
+without running a line. The engine's pools are indexed by priority, not by line count, so the search
+looks at such pairs. On the hard cells they take at most 1.1% of the CPU time in either arm, so the main
+results are not distorted by them. On the shorter cells they take a lot: 5-line integer lists 16%
+(`plain`) against 29% (`gen`), 5-line strings 38% against 41%, 4-line bit-vectors 59% against 60%. On
+5-line integer lists this waste is part of the scorer's loss. The hang of the test came from that loop, on
+4-line bit-vectors. Rerun with a fixed order, 219 of 221 runs that
 fit before 2.5 s reproduced the test's line count at the fit exactly. The other 2 ended near the time
 limit, where the machine's load can decide whether a fit comes in time; a second rerun reproduced
 those as well.
