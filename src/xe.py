@@ -145,6 +145,7 @@ class Engine:
                            float(time_limit), self._perm(perm), 0, None, None, None, None, 0, 0, 1, out, ctypes.byref(cpu))
         r = self._result(out, cpu.value)
         r["scored"] = int(out[40])
+        r["pairs"], r["rejected"] = int(out[42]), int(out[43])        # argument pairs looked at; candidates with too many lines
         return r
 
     def width(self):

@@ -315,7 +315,10 @@ interpreter checked against a Python one:
 
 The method is the same in each, with every choice redone on the vocabulary's own development seed. Relations
 come from the target passed through each one-argument function, compared with a new value by one generic
-set of 22 comparisons, written once for sequences and numbers in general. Five arms in one binary:
+set of 22 comparisons for sequences and numbers. 16 of them come from study 27. Six were added in this study,
+after the three vocabularies were chosen: has suffix, part of, contains, and three bit comparisons. On
+bit-vectors only six comparisons apply at all, and three of those are the new bit comparisons. Five arms in
+one binary:
 
 - **`plain`**: no learning.
 - **`gen`**: 64 trees on the 50 generated relations with the most gain, and the function that made the value.
@@ -324,9 +327,14 @@ set of 22 comparisons, written once for sequences and numbers in general. Five a
 - **`uni_pool`**: the same features, trained on the traces of all three vocabularies: one scorer for all.
 - **`uni_loo`**: the same, trained on the other two vocabularies only, so the vocabulary is never seen.
 
-Tasks: 600 new ones (seed 31), with 5 examples, certified to need their length. Per vocabulary, 100 at
-the length where the plain search mostly had not finished within a second in development (`il` and `st`: 6
-lines, `bv`: 5) and 100 one line shorter. Training seeds 32, 33, 34, one per run, three runs.
+Tasks: 600 new ones (seed 31): random programs of the vocabulary's functions, with 5 examples drawn from its
+input sampler, certified to need their length, and judged on 20 fresh inputs each. They are not tasks people
+wrote; the string inputs have the shapes of spreadsheet text, the programs do not. Per vocabulary, 100 at the
+length where the plain search mostly had not finished within a second in development (`il` and `st`: 6 lines,
+`bv`: 5), and 100 one line shorter. Training seeds 32, 33, 34, one per run, three runs. The cells are not
+matched in difficulty. Within 3 s the plain search gets 30.7% of the 5-line bit-vector tasks right, against
+11.0% on strings and 0.3% on integer lists. A 6-line bit-vector calibration was started twice and never
+finished: one was stopped by a machine restart, one by me once 5 lines met the rule.
 
 ## Result (share right, percent; 100 tasks per row; mean of three runs)
 
@@ -380,32 +388,47 @@ test found, three of them in the direction development had pointed.
   Per CPU second that disappears. A bit-vector line is so cheap that the plain search runs 8.2 million of them
   a second, against 5.3 million with the scorer. On integer lists a line costs about three times as much
   (2.7 million a second), and on strings the plain search runs 5.5 million.
-- **Where the plain search finishes, learning only buys speed.** On the shorter cells `gen` is far ahead at
-  0.1 s on strings (+34.0) and integer lists (+19.3), and level or behind from 1 s. On integer lists it is
-  6.3 points behind at 1 s.
+- **On the shorter cells the scorer is far ahead early and level or behind later.** At 0.1 s it is ahead on
+  strings (+34.0) and integer lists (+19.3). From 1 s it is level on strings and bit-vectors, and behind on
+  integer lists: 6.3 points at 1 s, 7.3 at 3 s. Over the 300 task-runs of 5-line integer lists at 1 s, the
+  scorer lost 22 that the plain search got right and won 3. In 17 of the 22 it had found nothing yet: its
+  penalties pushed the needed values back. In 5 it stopped on a program that fits but is wrong, in 4 of those
+  before the plain search found its right one. So the loss is mostly misranking, not overfitting.
 - **Speed.** Executed lines per CPU second: strings `plain` 5.5 million, `gen` 1.8, the universal arms
   1.2-1.4; integer lists 2.7, 2.2, 1.3-1.4; bit-vectors 8.2, 5.3, 4.7-5.1.
 - **Scorers.** Held-out AUC on the training traces: `gen` 0.856-0.878 (integer lists), 0.946-0.954
   (strings), 0.864-0.895 (bit-vectors); `uni` 0.841-0.858, 0.943-0.950, 0.815-0.854. Trained without the
   vocabulary, on its traces: 0.772-0.797, 0.852-0.883, 0.667-0.699. Of the 50 relations, 30 (integer lists),
   23 (strings) and 38 (bit-vectors) were chosen on all three training seeds.
-- **Fits that are right, within 3 s** (pooled over a vocabulary's two cells, so the mix of cells differs
-  between arms): strings `plain` 63.7%, learned arms 66.9-67.4%; integer lists 79.0% against 72.8-74.3%;
-  bit-vectors 73.1% against 73.6-74.6%.
+- **Fits that are wrong on fresh inputs, within 3 s, per cell** (`plain` / `gen`). Strings: 6 lines 45% / 32%,
+  5 lines 34% / 33%. Integer lists: 6 lines — (one fit) / 33%, 5 lines 21% / 25%. Bit-vectors: 5 lines
+  38% / 38%, 4 lines 21% / 19%. So a fifth to almost half of the programs that fit are wrong, depending on
+  the vocabulary and length. The scorer's share is not higher than the plain search's, except on 5-line integer
+  lists (+4 points). Every cell, budget and arm is in `results/analysis_study28_output.txt` (fits in brackets).
+  Five examples do not pin down many of these programs.
 
 ## What this does and does not show
 
 - **Which vocabulary gains most: strings.** On 6-line string tasks the scorer on generated relations gets
   31.7% right within one CPU second where the plain search gets none, and 46.3% against 11.0% within three, in
-  every run. That is larger than any gain measured on DeepCoder (at most +16.0 at 1 s, study 27's H13). Integer lists with
+  every run. That is larger than any gain measured on DeepCoder (at most +16.0 at 1 s, study 27's H13). The
+  plain search does about equally badly on both: 0, 0, 0 and 11.0% right at 0.1, 0.31, 1 and 3 s on strings,
+  against 0, 0, 0 and 10.0% on DeepCoder's 6-line tasks. Averaged over those four budgets, the scorer adds
+  21.2 points on strings against 6.8 (generated relations) and 10.4 (hand-written) on DeepCoder. Integer lists with
   large values gain on 6-line tasks (+6.3 at 1 s, +20.0 at 3 s). Bit-vectors do not gain per CPU second.
 - **Where it does not pay, and why.** The scorer pays when a line is expensive compared with scoring a value
-  and the plain search has not finished. On bit-vectors a line is cheap and values rarely coincide, so the plain
-  search out-runs the scorer, although per executed line the scorer is ahead there too. Development had
-  forecast a loss there (BV2); the test shows a draw.
-- **No hybrid is needed.** One scorer trained on all three vocabularies is worse than each vocabulary's own
-  scorer on the same features: by 12.0 points on strings and 5.7 on integer lists, level on bit-vectors. So
-  pooling the vocabularies dilutes rather than helps.
+  and the plain search has not finished. On 5-line bit-vector tasks a line is cheap, so the plain search
+  out-runs the scorer, although per executed line the scorer is ahead there too. Development had forecast a
+  loss there (BV2); the test shows a draw. This is shown for 5 lines only. On longer bit-vector tasks, where
+  the plain search would not finish, the advantage per line could turn into one per second; that is
+  untested.
+- **No hybrid is needed, in the form tested.** One scorer trained on all three vocabularies is worse than
+  each vocabulary's own scorer on the same features: by 12.0 points on strings and 5.7 on integer lists, level
+  on bit-vectors. Both arms use the same features, so this is the cost of pooling, not of the features. One
+  caveat: the pooled scorer took the same number of rows from each vocabulary, as many as bit-vectors had.
+  That is 53% of the integer-list rows and 86-92% of the string rows the vocabulary's own scorer used, so
+  on integer lists part of the gap may be less data. A hybrid of shared features plus the vocabulary's own
+  relations was not tested.
 - **But the vocabulary-free features carry to a vocabulary never seen.** Trained only on the other two
   vocabularies, the scorer still beats the plain search on 6-line tasks at 3 s on integer lists (+7.7, every
   run) and strings (+6.7, one run of three on its own), and draws on bit-vectors. A new vocabulary therefore
@@ -427,6 +450,20 @@ test found, three of them in the direction development had pointed.
   flaw in `oeg.c` let runs in studies 26 and 27 overrun by at most 1.7 s; no test run of studies 26-28 found
   a program after its 3 seconds, so no reported figure changes. The machine restarted twice during development (not during the test); every step resumes
   from its files.
+
+## Audit after the test (1 December, afternoon)
+
+Three outside reviews of the write-up asked ten questions; the answers, with numbers, are in
+[docs/review_check.md](docs/review_check.md). What changed above: the 22 comparisons and the cells
+(not matched in difficulty, 6-line bit-vectors never calibrated), the per-cell fits that are wrong, the
+cause of the loss on 5-line integer lists, the pooled scorer's smaller share of integer-list rows, the
+DeepCoder comparison on equal footing. A new measurement (`src/audit28.py`, `results/audit28_*.json`):
+on the hard cells the search rejects few candidates for having too many lines (none to 2.5 million a
+second); on the shorter cells many (6 to 24 million a second), in both arms. The hang
+of the test came from that loop, on 4-line bit-vectors. Rerun with a fixed order, 219 of 221 runs that
+fit before 2.5 s reproduced the test's line count at the fit exactly. The other 2 ended near the time
+limit, where the machine's load can decide whether a fit comes in time; a second rerun reproduced
+those as well.
 
 Reproduce: `scripts/run_study28.sh`, then `python3 src/check28.py` and `python3 src/chart_study28.py`.
 

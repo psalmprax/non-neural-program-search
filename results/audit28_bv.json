@@ -1,0 +1,44 @@
+{
+ "5 lines": {
+  "tasks": 30,
+  "reruns with a fit before 2.5 s, same lines at the fit and length as in the test": 22,
+  "different": 0,
+  "plain": {
+   "executed lines per CPU s": 9470723,
+   "argument pairs looked at per CPU s": 4803527,
+   "candidates rejected (too many lines) per CPU s": 1663352,
+   "pairs per executed line (median run)": 0.4,
+   "runs over 3.05 s": 3,
+   "longest run s": 3.49
+  },
+  "gen": {
+   "executed lines per CPU s": 5396615,
+   "argument pairs looked at per CPU s": 4378283,
+   "candidates rejected (too many lines) per CPU s": 2472987,
+   "pairs per executed line (median run)": 0.4,
+   "runs over 3.05 s": 0,
+   "longest run s": 3.0
+  }
+ },
+ "4 lines": {
+  "tasks": 30,
+  "reruns with a fit before 2.5 s, same lines at the fit and length as in the test": 56,
+  "different": 0,
+  "plain": {
+   "executed lines per CPU s": 12962655,
+   "argument pairs looked at per CPU s": 25010389,
+   "candidates rejected (too many lines) per CPU s": 19156844,
+   "pairs per executed line (median run)": 0.4,
+   "runs over 3.05 s": 0,
+   "longest run s": 3.0
+  },
+  "gen": {
+   "executed lines per CPU s": 4497290,
+   "argument pairs looked at per CPU s": 31145391,
+   "candidates rejected (too many lines) per CPU s": 24386300,
+   "pairs per executed line (median run)": 0.5,
+   "runs over 3.05 s": 0,
+   "longest run s": 3.0
+  }
+ }
+}
