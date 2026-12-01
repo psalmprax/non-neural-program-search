@@ -113,6 +113,13 @@ static inline int over(void) {
  * in study 28's test, where such loops over large bit-vector pools ran past the time limit (once for 40 minutes).
  * Only when a search stops changes, and only after its time limit. */
 static long long NREJ, NPAIRS, NREJLINES;          /* NPAIRS, NREJLINES: counted for the audit of study 28 (out[42], out[43]) */
+/* study 28 audit only, built with -DPROFREJ (never in the normal build): CPU cycles of one argument pair in 256, split
+ * by whether the pair ran a line or was skipped or rejected without running one */
+static int LAST_REJ;
+#ifdef PROFREJ
+#include <x86intrin.h>
+static unsigned long long PR_CYC, PR_N, PA_CYC, PA_N, PAIR_SKIP;
+#endif
 static inline int over_rej(void) {
     if (STOP) return 1;
     if (TLIM > 0 && (++NREJ & 4095) == 0 && cpu() - T0CPU >= TLIM) { STOP = 1; return 1; }
@@ -600,8 +607,9 @@ static int g_try(int f, uint32_t a, uint32_t b, int binary, int reuse) {
     for (int i = 0; i < GN[a]; i++) u[nu++] = GD[a][i];
     if (binary) for (int i = 0; i < GN[b]; i++) if (!g_in(GD[b][i], a)) u[nu++] = GD[b][i];
     int lines = nu + 1;
-    if (lines > MAXL) { NREJLINES++; return over_rej() ? -1 : 0; }
-    if (lines == MAXL && RT[f] != TT) return over_rej() ? -1 : 0;
+    if (lines > MAXL) { NREJLINES++; LAST_REJ = 1; return over_rej() ? -1 : 0; }
+    if (lines == MAXL && RT[f] != TT) { LAST_REJ = 1; return over_rej() ? -1 : 0; }
+    LAST_REJ = 0;
     NEXEC++;
     if (over()) return -1;
     int last = lines == MAXL;
@@ -672,10 +680,17 @@ static int g_bucket(int B) {
                     uint32_t b = POOL[pb][tb][j];
                     NPAIRS++;
                     if (over_rej()) return -1;
-                    if (COMM[f] && pa == pb && b < a) continue;
-                    if ((GN[a] && g_in(b, a)) || (GN[b] && g_in(a, b))) continue;
-                    if (GN[a] + GN[b] + 1 > MAXL + 4) continue;
+#ifdef PROFREJ
+                    int samp = (NPAIRS & 255) == 0; unsigned long long c0 = samp ? __rdtsc() : 0;
+#define PROF_END(skipped) do { if (skipped) PAIR_SKIP++; if (samp) { unsigned long long dc = __rdtsc() - c0; if (skipped) { PR_CYC += dc; PR_N++; } else { PA_CYC += dc; PA_N++; } } } while (0)
+#else
+#define PROF_END(skipped) do { } while (0)
+#endif
+                    if (COMM[f] && pa == pb && b < a) { PROF_END(1); continue; }
+                    if ((GN[a] && g_in(b, a)) || (GN[b] && g_in(a, b))) { PROF_END(1); continue; }
+                    if (GN[a] + GN[b] + 1 > MAXL + 4) { PROF_END(1); continue; }
                     int q = g_try(f, a, b, 1, 0);
+                    PROF_END(LAST_REJ);
                     if (q) return q;
                 }
             }
@@ -713,6 +728,9 @@ int xe_search(int nin, const int8_t *in_types, const cell *in_cells, int ttype, 
               long long *out, double *cpu_out) {
     load(nin, in_types, in_cells, ttype, target, nex, nex, perm);
     g_fit();
+#ifdef PROFREJ
+    PR_CYC = PR_N = PA_CYC = PA_N = PAIR_SKIP = 0; unsigned long long TSC0 = __rdtsc();
+#endif
     NEXEC = 0; NREJ = 0; NPAIRS = 0; NREJLINES = 0; MAXEXEC = max_exec; TLIM = time_limit; STOP = 0; T0CPU = cpu();
     MAXL = maxl > GL ? GL : maxl;
     for (int i = 0; i < NFUN; i++) GCOST[i] = cost ? (cost[i] < 1 ? 1 : cost[i]) : 1;
@@ -734,6 +752,10 @@ int xe_search(int nin, const int8_t *in_types, const cell *in_cells, int ttype, 
     }
     memset(out, 0, 64 * sizeof(long long));
     out[1] = NEXEC; out[5] = STOP; out[6] = (long long)nval; out[7] = B; out[40] = NSCORED; out[41] = TN; out[42] = NPAIRS; out[43] = NREJLINES;
+#ifdef PROFREJ
+    out[44] = (long long)PR_CYC; out[45] = (long long)PR_N; out[46] = (long long)PA_CYC; out[47] = (long long)PA_N; out[48] = (long long)PAIR_SKIP;
+    out[49] = (long long)(__rdtsc() - TSC0);
+#endif
     if (r == 1) { prog_out(out); out[2] = NEXEC; }
     *cpu_out = cpu() - T0CPU;
     return (int)out[0];

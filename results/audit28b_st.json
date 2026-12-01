@@ -1,0 +1,22 @@
+{
+ "6 lines plain": {
+  "argument pairs": 35863542,
+  "skipped or rejected without running": 931031,
+  "share of CPU cycles on those (estimated)": 0.001
+ },
+ "6 lines gen": {
+  "argument pairs": 14014569,
+  "skipped or rejected without running": 1396066,
+  "share of CPU cycles on those (estimated)": 0.003
+ },
+ "5 lines plain": {
+  "argument pairs": 202345783,
+  "skipped or rejected without running": 146836324,
+  "share of CPU cycles on those (estimated)": 0.378
+ },
+ "5 lines gen": {
+  "argument pairs": 107248574,
+  "skipped or rejected without running": 94514538,
+  "share of CPU cycles on those (estimated)": 0.408
+ }
+}

@@ -1,0 +1,4 @@
+il 6 plain {'argument pairs': 33597530, 'skipped or rejected without running': 545209, 'share of CPU cycles on those (estimated)': 0.0}
+il 6 gen {'argument pairs': 18160779, 'skipped or rejected without running': 2038902, 'share of CPU cycles on those (estimated)': 0.002}
+il 5 plain {'argument pairs': 136439182, 'skipped or rejected without running': 77488467, 'share of CPU cycles on those (estimated)': 0.158}
+il 5 gen {'argument pairs': 114918447, 'skipped or rejected without running': 97796353, 'share of CPU cycles on those (estimated)': 0.285}

@@ -1,0 +1,4 @@
+bv 5 plain {'argument pairs': 108960609, 'skipped or rejected without running': 7664667, 'share of CPU cycles on those (estimated)': 0.005}
+bv 5 gen {'argument pairs': 48774773, 'skipped or rejected without running': 11044217, 'share of CPU cycles on those (estimated)': 0.011}
+bv 4 plain {'argument pairs': 112803511, 'skipped or rejected without running': 76889971, 'share of CPU cycles on those (estimated)': 0.588}
+bv 4 gen {'argument pairs': 171056716, 'skipped or rejected without running': 143165262, 'share of CPU cycles on those (estimated)': 0.598}
