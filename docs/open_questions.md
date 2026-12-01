@@ -254,12 +254,17 @@ learns nothing, gets 44% of fresh 5-line tasks right within 0.31 CPU seconds aga
 learned search, while the learned search is far ahead per executed line (study 25). What is open, in
 the order I would take it:
 
-0. **Learning inside a fast search: (a) done in study 26.** A value scorer of 64 small trees inside the
-   C bottom-up search adds 13.8 points on 6-line tasks within one CPU second and costs 12% of the speed.
-   Open from there: why the guide's function costs hurt on top of the scorer (−6.7 points); a second
-   round of scorer traces collected with the scorer on; the scorer with relations the system
-   generates itself (not built); values beyond ±50 and longer lists (needs wider numbers in `oe.c`);
-   a second vocabulary. What study 25 said before:
+0. **Learning inside a fast search: (a) done in studies 26 and 27.** A value scorer of 64 small trees
+   inside the C bottom-up search adds 13.8 points on 6-line tasks within one CPU second and costs 12%
+   of the speed (study 26). With relations the system makes from the language it adds 10.7 and is 5
+   points behind the hand-written relations, about half of it speed (study 27). The guide's loss on
+   top of the scorer was its cost scale: scaled by 0.25 it adds 4.0 (study 27). Open from there:
+   **a second vocabulary** (study 28, next), where only the procedure carries over (make the pool
+   from the new language, choose on its own development seed), not the 50 relations or the settings
+   chosen here; values beyond ±50 and longer lists (needs wider numbers in `oe.c`); a faster form of
+   the generated relations (they lead the search to lines that make more new values); a second round
+   of scorer traces collected with the scorer on; choosing among fits (item 1a). What study 25 said
+   before:
    Study 25 leaves two ways to make learning pay on CPU time.
    (a) Put the state model into the bottom-up search, to rank which values to combine first (what
    BUSTLE and CrossBeam do with learned models); the plain search there tries 21 million lines a
@@ -293,7 +298,8 @@ the order I would take it:
    matched only the format. The stored results show that unread inputs cost about 2 points against
    tasks with a single list input of the same length (6.9 for the guide alone), and outputs equal to
    an input about 5. Training on shortest programs was not tried.
-1d. **Why generated relations stay 3 points behind (studies 21-24: −3.2, −3.0, −3.2, −3.0).** The
+1d. **Why generated relations stay 3 points behind (studies 21-24: −3.2, −3.0, −3.2, −3.0; inside the
+   fast search 5.3, of which about half is speed, study 27).** The
    generated pool lacks some kinds the hand-written relations have (contiguous slice, element-wise
    shift and ratio) and reduces an empty list to 0; coverage kinds were tried in study 21's
    development and dropped. Adding the missing kinds is a cheap test.

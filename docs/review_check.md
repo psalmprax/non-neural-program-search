@@ -334,6 +334,26 @@ The rating's points on capability are older than studies 25 and 26: a plain enum
 45% of the benchmark's 5-line file right in one second, and a learned scorer inside it adds 13.8 points
 on 6-line tasks.
 
+## A rating of `fcaa497` (30 November, 7.0 of 10) and study 27
+
+The rating found three points in study 26's write-up (penalties do carry on through the buckets; the
+pooled drop in fits that are right is a Simpson's paradox; the function input is `x[47]`), all
+confirmed and corrected in `12b5cd5`, together with the software fixes it asked for. It proposed
+study 27. What its proposals gave:
+
+| Proposal | Measured |
+|---|---|
+| (i) The guide's costs outweigh the scorer's penalty: scale them down | **Right.** Scaled by 0.25 the guide adds 4.0 points on top of the scorer on 6-line tasks at 1 s (H9), where study 26 measured −6.7; level at 3 s and with the benchmark's habits |
+| (ii) A cheap chain shadows an expensive one-line value: try one-line values first | No effect in development (identical except one task) |
+| (iii) A value reached two ways is counted twice in the base cost | No effect in development (identical on all three cells) |
+| (iv) The guide's presence, 1 − Π(1 − p), in place of its maximum | Worse in development (5-line tasks, 1 s: 52.5 against 62.5) |
+| About 50 generated relations on the 8-bit cells of `oeg.c`, with and without the function | Built (50 of 292). Ahead of the plain search per CPU second (H1, +10.7), 5 points behind the hand-written relations (H5, H6), the function worth 5.6 (H7) |
+
+A second message the same evening set the bar for study 27 as "generated relations reproduce (or
+match) study 26's win with zero hand-written features". They reproduce the win over the plain search
+and do not match the hand-written relations. "Zero hand-written features" is too strong: the 16
+comparisons were chosen by hand, once, for lists and numbers in general.
+
 ## Claims about the code as software
 
 Spot checks confirm the list. Fixed on 30 November, after the rating above (no result changes; the

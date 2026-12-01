@@ -1,15 +1,15 @@
-# Non-neural proposers for program search: twenty-six pre-registered studies
+# Non-neural proposers for program search: twenty-seven pre-registered studies
 
 Question: can a non-neural "intuition" guide program search as well as a neural network, and does a
 self-improvement loop built on it compound?
 
 Status: a research record at toy scale. Every study fixed its pass/fail criteria before running on
-fresh seeds, and every reported solution was re-executed. Last run 30 November 2026.
+fresh seeds, and every reported solution was re-executed. Last run 1 December 2026.
 
 **Start here**
 
 - [What goes into the final system](docs/final_system.md): every tested component in one of five categories.
-- [Project log](docs/project_log.md): the path from the opening question to twenty-six studies.
+- [Project log](docs/project_log.md): the path from the opening question to twenty-seven studies.
 - [Architecture](docs/architecture.md): the system drawn as a layered network, and where each part
   lives in the code.
 - [Prior work](docs/prior_work.md): what was published before, with links.
@@ -29,6 +29,8 @@ fresh seeds, and every reported solution was re-executed. Last run 30 November 2
   that keeps each value once, against the learned search.
 - [Study 26 as registered before any test task existed](docs/prereg_study26.md): the same fast search
   with learned guidance and without.
+- [Study 27 as registered before any test task existed](docs/prereg_study27.md): the value scorer on
+  relations the system makes from the language, and the guide's cost scale.
 - [Outside code reviews, checked claim by claim](docs/review_check.md): what held, what did not,
   the corrections they led to in studies 2, 3, 15, 16 and 17, and what their proposed fixes gave.
 
@@ -78,7 +80,7 @@ on pool 10, the trees and trees & neural net scale-test runs for seed 3, and stu
 `logs/regress_*.log`), and after study 16 the default per-line guides on the DeepCoder-style language as
 well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as the record of each study.
 
-## The twenty-six studies in brief
+## The twenty-seven studies in brief
 
 - **Study 1 (failed).** A Born-machine tensor network in chain form captured 86% / 45% of the neural
   proposer's gain over blind search (pass mark 90%).
@@ -254,10 +256,18 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
   second against 0.2% for the same search without it (G1, +13.8), and 25.3% against 11.6% within 3 s.
   It costs 12% of the speed. Where the plain search finishes (5-line tasks, 1 s) it adds nothing. The
   guide's function costs help alone but hurt on top of the scorer (G9, −6.7).
+- **Study 27 (relations made from the language).** The same search and scorer, but the scorer's 50
+  relations are chosen by the system from 292 it makes from the language (the target passed through
+  each one-argument function, compared with a value by 16 generic comparisons). On 450 new tasks it
+  beats the plain search per CPU second on 6-line tasks (+10.7 at 1 s, H1; +14.4 with the
+  benchmark's habits) and is 5 points behind the hand-written relations (H5, H6), about half of it
+  speed. With the guide's costs scaled by 0.25, guide and scorer together are 4.0 points ahead of the
+  scorer alone (H9), where study 26 had them 6.7 behind.
 - Nothing here is a new principle (see [prior work](docs/prior_work.md)), and nothing here says
   anything about superintelligence. It is a controlled toy-scale measurement. At this scale a plain
   enumerator written in C beats the learned search of studies 20-24 on CPU time (study 25), and a
-  small learned scorer inside that enumerator beats the enumerator (study 26).
+  small learned scorer inside that enumerator beats the enumerator (study 26), also when its
+  relations are made from the language rather than written for it (study 27).
 
 ## Repository layout
 
@@ -270,6 +280,122 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
 | `docs/` | Project log, architecture, prior work, open questions. |
 
 The full write-up of each study follows, newest first.
+
+# Study 27: relations made from the language, inside the fast search (`oeg.c`, `run27.py`, `analyze_study27.py`)
+
+Registered before any test task existed: [docs/prereg_study27.md](docs/prereg_study27.md) (commit
+`40b199d`). Raw results: `results/results27_test27_*.json`, `results/summary_study27.json`,
+`results/analysis_study27_output.txt`; checks after the test: `results/check27.json`
+(`src/check27.py`). Checks of the code: `src/test_oeg.py`.
+
+![Share right per CPU second for the plain search and the two value scorers, on three kinds of task](docs/study27.svg)
+
+Study 26's value scorer read 50 relations written by hand for this language. Here the system makes
+its relations from the language. The target is passed through each of the language's 30
+one-argument functions on lists (and kept as it is). A new value is then compared with each result by
+16 generic comparisons of lists and numbers: equal, same length, same multiset, set within, prefix,
+suffix, share of equal positions, occurs in, is the length of, smaller, larger, and so on. That gives
+292 relations, computed in C on the same 8-bit cells. For each training seed the 50 with the most
+gain in boosted trees fitted on the search's traces are kept, and the scorer is again 64 trees of
+depth 4. The comparisons were chosen by hand once, so "no relation written for this language" is
+accurate and "nothing hand-written" is not. All five arms run in the same binary:
+
+- **`plain`**: no learning.
+- **`val_hand`**: study 26's scorer (hand-written relations and the function that made the value).
+- **`val_gen`**: the 50 generated relations and the function that made the value.
+- **`val_genx`**: the 50 generated relations alone.
+- **`guide+val_hand@g025`**: study 26's guide on top of `val_hand`, with its function costs scaled by
+  0.25 (in study 26 they ran from 1 to 7 a line; now a function costs 1 unless the guide gives it
+  less than 1.8%, and at most 4). Its time per task counts against the budget.
+
+Tasks: 450 new ones (seed 30), with 5 examples and certified to need their length: 150 that need 6
+lines, 150 that need 5, and 150 that need 6 with the benchmark's habits. Training seeds 27, 28, 29,
+one per run, three runs.
+
+## Result (share right, percent; 150 tasks per row; mean of three runs)
+
+| tasks | budget | `plain` | `val_hand` | `val_gen` | `val_genx` | `guide+val_hand@g025` |
+|---|---|---|---|---|---|---|
+| 6 lines | 0.31 CPU s | 0.0 | 6.2 | 4.0 | 2.4 | **8.9** |
+| 6 lines | 1 CPU s | 0.0 | 16.0 | 10.7 | 5.1 | **20.0** |
+| 6 lines | 3 CPU s | 10.0 | 28.4 | 21.6 | 16.4 | **30.0** |
+| 6 lines, benchmark's habits | 1 CPU s | 1.1 | **20.7** | 15.6 | 6.7 | 20.0 |
+| 6 lines, benchmark's habits | 3 CPU s | 18.7 | **33.8** | 28.0 | 21.6 | 32.2 |
+| 5 lines | 0.1 CPU s | 18.2 | **36.9** | 27.6 | 18.9 | 33.1 |
+| 5 lines | 1 CPU s | **62.2** | 60.9 | 60.4 | 57.6 | 57.6 |
+
+| test | difference | result | forecast |
+|---|---|---|---|
+| H1 | 6 lines, 1 s: `val_gen` − `plain` | +10.7 (+6.9 to +14.9): **`val_gen` ahead** | ahead |
+| H2 | 6 lines, 1 s, programs that fit: `val_gen` − `plain` | +31.1 (+25.1 to +37.3): **`val_gen` ahead** | ahead |
+| H3 | 6 lines, 3 s: `val_gen` − `plain` | +11.6 (+5.8 to +17.6): **`val_gen` ahead** | ahead |
+| H4 | 6 lines with the benchmark's habits, 1 s: `val_gen` − `plain` | +14.4 (+9.8 to +19.6): **`val_gen` ahead** | ahead |
+| H5 | 6 lines, 1 s: `val_gen` − `val_hand` | −5.3 (−9.1 to −1.8): **`val_hand` ahead** | inconclusive (missed) |
+| H6 | 6 lines with habits, 1 s: `val_gen` − `val_hand` | −5.1 (−8.2 to −2.0): **`val_hand` ahead** | `val_hand` ahead |
+| H7 | 6 lines, 1 s: `val_gen` − `val_genx` | +5.6 (+2.7 to +8.9): **`val_gen` ahead** | ahead |
+| H8 | 6 lines with habits, 3 s: `val_gen` − `val_genx` | +6.4 (+2.7 to +10.4): **`val_gen` ahead** | ahead |
+| H9 | 6 lines, 1 s: `guide+val_hand@g025` − `val_hand` | +4.0 (+0.7 to +7.6): **guide + scorer ahead** | inconclusive (missed) |
+| H10 | 6 lines with habits, 1 s: the same | −0.7 (−4.0 to +2.7): inconclusive | inconclusive |
+| H11 | 6 lines, 3 s: the same | +1.6 (−1.8 to +4.9): inconclusive | ahead (missed) |
+| H12 | 5 lines, 1 s: `val_gen` − `plain` | −1.8 (−6.9 to +3.3): inconclusive | `plain` ahead (missed) |
+| H13 | 6 lines, 1 s: `val_hand` − `plain` (study 26's G1 again) | +16.0 (+11.1 to +21.3): **`val_hand` ahead** | ahead |
+
+Nine of the thirteen went as forecast. Of the four misses, the generated scorer did worse than
+forecast against the hand-written one (H5) and better than forecast against the plain search on
+5-line tasks (H12); the scaled guide helped on top of the scorer at 1 s (H9) and not at 3 s (H11),
+the reverse of what development showed.
+
+## What else the data shows (no pass mark; `results/check27.json`)
+
+- **Each run on its own.** H1, H2, H3, H4 and H13 hold in each of the three runs. H5 and H6 hold in
+  two of three (the third run's interval touches zero), H9 in one of three (all three positive).
+- **Speed.** Executed lines per CPU second: `plain` 5.8 million, `val_hand` 4.9, `val_gen` 3.5,
+  `val_genx` 4.4. The generated scorer costs about as much per scored value as the hand-written one
+  (396,000 against 432,000 values per second) but leads the search to lines that make more new
+  values (11.3% of lines against 8.8%), so it runs fewer lines.
+- **About half of the gap to the hand-written relations is speed.** At equal executed lines the
+  generated scorer is 3.1 points behind on 6-line tasks within 3 million lines (−7.3 to +0.7) and 3.3
+  with the benchmark's habits (−6.7 to 0.0), against 5.3 and 5.1 at 1 CPU second. In programs that
+  fit it is 7.8 and 6.7 points behind at 3 million lines, so the rest is in what it ranks first.
+- **Scorers.** Held-out AUC on the training traces: hand-written 0.908-0.912, generated with the
+  function 0.894-0.908, without it 0.863-0.884, all 292 without the function 0.876-0.889. 30 of the
+  50 relations were chosen on all three training seeds; 23 of those compare with the target passed
+  through a function (for example the share of positions where the value equals the target halved),
+  the other 7 with the target itself. Some are the same relation under two names (same length as the
+  target and as the reversed target).
+- **Shapes, 6-line tasks, 3 s.** Programs that reuse a result: `plain` 5.5, `val_hand` 27.0,
+  `val_gen` 18.6; tree-shaped ones: 15.0, 30.0, 24.9.
+- **Fits that are right, within 3 s, per cell.** 6 lines: `plain` 34.1%, learned arms 37.9-42.2%;
+  with habits: 54.5% against 44.1-48.1%; 5 lines: 66.1% against 63.4-66.0%.
+
+## What this does and does not show
+
+- **Relations made from the language are enough to beat the plain search per CPU second.** On
+  6-line tasks the generated scorer is 10.7 points ahead at 1 s, 11.6 at 3 s and 14.4 with the
+  benchmark's habits, in every run, with no relation written for this language. This is the
+  condition an outside review set before a second vocabulary is worth testing.
+- **They are not as good as the hand-written ones.** 5 points behind at 1 s on both kinds of 6-line
+  task, about half of it speed and half ranking. Studies 21 to 24 found the same direction (about 3
+  points) in the earlier search.
+- **Knowing which function made the value matters** for the generated scorer (+5.6 and +6.4).
+- **The guide's loss in study 26 was its cost scale.** In development (first set, 40 tasks per
+  cell), scaling the guide's costs removed the loss; trying every one-line value first, counting
+  shared lines once in the base cost, and a presence-style guide made no difference or made it
+  worse. In the test the scaled guide is 4.0 points ahead of the scorer alone on 6-line tasks at 1 s
+  (study 26: −6.7), and level at 3 s and with the benchmark's habits.
+- **Where the plain search finishes, nothing learned helps.** 5-line tasks at 1 s: `plain` 62.2, the
+  learned arms 57.6-60.9 (H12 inconclusive). Development had forecast a clear loss there (−10.8); its
+  two sets disagreed (−17.5 and −7.5), and 40 to 80 tasks per cell were too few to forecast this.
+- **Scope.** One language, values within ±50, the comparisons chosen by hand, generated tasks.
+  Generated relations were also tested in studies 21-24 in the earlier search; what is new here is
+  only that they pay inside the fast one. Nothing is new in principle (relations between a value and
+  the target computed from the language are what BUSTLE's property signatures do, there with a
+  neural model; see [prior work](docs/prior_work.md)).
+- **No deviation from the registration.** The registered script made the tasks, guides, traces and
+  scorers and ran the test; the code is the registered code (SHA-256 checked after the test). The
+  development forecasts came from one run per task, the test has three.
+
+Reproduce: `scripts/run_study27.sh`, then `python3 src/check27.py` and `python3 src/chart_study27.py`.
 
 # Study 26: learned guidance inside the fast search (`oeg.c`, `run26.py`, `analyze_study26.py`)
 
@@ -359,7 +485,8 @@ the scorer makes it worse.
   4.8 points ahead of the scorer alone. The likely causes are in the search (an outside review): the
   function costs (1 to 7 a line) outweigh the scorer's penalty (0 to 8 a value), a value keeps the
   line count of its first derivation, so a cheap chain can shadow an expensive single line, and
-  the guide never saw a line beyond the fifth. Study 27 tests them.
+  the guide never saw a line beyond the fifth. Study 27 tests them. (Study 27: only the
+  cost scale mattered; scaled by 0.25 the guide adds 4.0 points on top of the scorer.)
 - **The levels are still low.** One in four 6-line tasks is right within 3 s, and about half the
   programs that fit five examples are wrong. Choosing among fits is still open.
 - **Scope.** One language, generated tasks, values within ±50. The arm with generated relations and

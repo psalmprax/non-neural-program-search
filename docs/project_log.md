@@ -1,6 +1,6 @@
 # Project log
 
-How the project got from its opening question to twenty-six studies, and what each step settled.
+How the project got from its opening question to twenty-seven studies, and what each step settled.
 Full tables are in the [README](../README.md); this page is the short path through them.
 
 ## The opening question
@@ -27,7 +27,7 @@ Four parts, none of them neural. The deciding experiment was chosen up front: ca
 | A program library that grows | Study 2: mined sequences used as extra actions, without a learned guide, hurt (414 against 527 solved). Study 5: the same library used as feature programs gives the loop a head start. Study 7: as actions with a learned guide it helps on tasks with recurring structure (+23 to +32 of 1,000). |
 | Gated self-rewriting | Not built. What exists is narrower: each round the loop rebuilds its own features, trees and library from its own solutions. It does not rewrite its own code. |
 
-## The twenty-six studies
+## The twenty-seven studies
 
 Every study fixed its pass/fail criteria before running on fresh seeds, and every reported solution
 was re-executed.
@@ -208,6 +208,17 @@ was re-executed.
    speed. The guide's function costs helped alone but hurt on top of the scorer. A bug surfaced in
    the test (a number and a one-element list looked alike on the last line); it was fixed and the test
    rerun from the start.
+27. **Study 27: relations made from the language.** Study 26's scorer read relations written for this
+   language. An outside review asked whether relations the system makes itself would do, before
+   trying a second vocabulary. The system passed the target through each of the language's 30
+   one-argument functions, compared a new value with each result by 16 generic comparisons, and kept
+   the 50 of these 292 relations that boosted trees used most. On 450 new tasks this scorer beat the
+   plain search per CPU second on 6-line tasks (10.7 points at 1 s, 14.4 with the benchmark's
+   habits, in every run) but stayed 5 points behind the hand-written relations, about half of that
+   because it is slower. Knowing which function made the value was worth 5.6 points. The same study
+   settled study 26's puzzle in development: of four proposed causes only the guide's cost scale
+   mattered, and scaled by 0.25 the guide added 4.0 points on top of the scorer instead of costing
+   6.7.
 
 ## What the project supports, and what it does not
 
@@ -234,7 +245,9 @@ was re-executed.
   they cost no more time than the hand-written ones, which run in Python (study 22 also reports the comparison without their time).
 - **Supported in one language (study 26):** inside the same fast bottom-up search, a small learned
   value scorer makes it better per CPU second on tasks it has not finished: +13.8 points on 6-line
-  tasks within one second, trained only on programs of at most five lines.
+  tasks within one second, trained only on programs of at most five lines. With relations the
+  system makes from the language instead of hand-written ones it still does (+10.7, study 27), 5
+  points less well.
 - **Not supported by study 25:** that the learned search of studies 20 to 24 is the better search
   per CPU second. Per
   executed line it is far better than a plain enumerator; written in Python with C kernels, it is far
