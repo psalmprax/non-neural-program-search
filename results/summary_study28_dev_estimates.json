@@ -1,0 +1,164 @@
+{
+ "IL1": {
+  "what": "il 6-line tasks, 1 CPU s: scorer on 50 generated relations minus plain search (right)",
+  "tasks": 60,
+  "difference and interval": [
+   6.7,
+   1.7,
+   13.3
+  ]
+ },
+ "IL2": {
+  "what": "il 6-line tasks, 3 CPU s: scorer on 50 generated relations minus plain search (right)",
+  "tasks": 60,
+  "difference and interval": [
+   16.7,
+   8.3,
+   26.7
+  ]
+ },
+ "IL3": {
+  "what": "il 5-line tasks, 1 CPU s: scorer on 50 generated relations minus plain search (right)",
+  "tasks": 60,
+  "difference and interval": [
+   -1.7,
+   -11.7,
+   8.3
+  ]
+ },
+ "IL4": {
+  "what": "il 6-line tasks, 3 CPU s: universal scorer, the two other vocabularies minus plain search (right)",
+  "tasks": 60,
+  "difference and interval": [
+   15.0,
+   6.7,
+   25.0
+  ]
+ },
+ "IL5": {
+  "what": "il 6-line tasks, 3 CPU s: universal scorer, all three vocabularies minus universal scorer, own vocabulary (right)",
+  "tasks": 60,
+  "difference and interval": [
+   -6.7,
+   -13.3,
+   -1.7
+  ]
+ },
+ "IL6": {
+  "what": "il 6-line tasks, 3 CPU s: scorer on 50 generated relations minus universal scorer, own vocabulary (right)",
+  "tasks": 60,
+  "difference and interval": [
+   0.0,
+   -11.7,
+   11.7
+  ]
+ },
+ "ST1": {
+  "what": "st 6-line tasks, 1 CPU s: scorer on 50 generated relations minus plain search (right)",
+  "tasks": 60,
+  "difference and interval": [
+   26.7,
+   16.7,
+   38.3
+  ]
+ },
+ "ST2": {
+  "what": "st 6-line tasks, 3 CPU s: scorer on 50 generated relations minus plain search (right)",
+  "tasks": 60,
+  "difference and interval": [
+   18.3,
+   8.3,
+   30.0
+  ]
+ },
+ "ST3": {
+  "what": "st 5-line tasks, 1 CPU s: scorer on 50 generated relations minus plain search (right)",
+  "tasks": 60,
+  "difference and interval": [
+   8.3,
+   1.7,
+   16.7
+  ]
+ },
+ "ST4": {
+  "what": "st 6-line tasks, 3 CPU s: universal scorer, the two other vocabularies minus plain search (right)",
+  "tasks": 60,
+  "difference and interval": [
+   -3.3,
+   -13.3,
+   5.0
+  ]
+ },
+ "ST5": {
+  "what": "st 6-line tasks, 3 CPU s: universal scorer, all three vocabularies minus universal scorer, own vocabulary (right)",
+  "tasks": 60,
+  "difference and interval": [
+   -3.3,
+   -11.7,
+   5.0
+  ]
+ },
+ "ST6": {
+  "what": "st 6-line tasks, 3 CPU s: scorer on 50 generated relations minus universal scorer, own vocabulary (right)",
+  "tasks": 60,
+  "difference and interval": [
+   5.0,
+   -5.0,
+   15.0
+  ]
+ },
+ "BV1": {
+  "what": "bv 5-line tasks, 1 CPU s: scorer on 50 generated relations minus plain search (right)",
+  "tasks": 60,
+  "difference and interval": [
+   -3.3,
+   -10.0,
+   3.3
+  ]
+ },
+ "BV2": {
+  "what": "bv 5-line tasks, 3 CPU s: scorer on 50 generated relations minus plain search (right)",
+  "tasks": 60,
+  "difference and interval": [
+   -6.7,
+   -13.3,
+   -1.7
+  ]
+ },
+ "BV3": {
+  "what": "bv 4-line tasks, 1 CPU s: scorer on 50 generated relations minus plain search (right)",
+  "tasks": 60,
+  "difference and interval": [
+   -1.7,
+   -10.0,
+   6.7
+  ]
+ },
+ "BV4": {
+  "what": "bv 5-line tasks, 3 CPU s: universal scorer, the two other vocabularies minus plain search (right)",
+  "tasks": 60,
+  "difference and interval": [
+   1.7,
+   -3.3,
+   8.3
+  ]
+ },
+ "BV5": {
+  "what": "bv 5-line tasks, 3 CPU s: universal scorer, all three vocabularies minus universal scorer, own vocabulary (right)",
+  "tasks": 60,
+  "difference and interval": [
+   5.0,
+   0.0,
+   11.7
+  ]
+ },
+ "BV6": {
+  "what": "bv 5-line tasks, 3 CPU s: scorer on 50 generated relations minus universal scorer, own vocabulary (right)",
+  "tasks": 60,
+  "difference and interval": [
+   -1.7,
+   -8.3,
+   3.3
+  ]
+ }
+}

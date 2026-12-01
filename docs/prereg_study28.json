@@ -1,0 +1,332 @@
+{
+ "study": 28,
+ "registered": "2026-12-01",
+ "test_task_seed": 31,
+ "test_tag": "test28",
+ "tasks_per_cell": 100,
+ "examples": 5,
+ "hard": {
+  "il": 6,
+  "st": 6,
+  "bv": 5
+ },
+ "cells": {
+  "il": [
+   6,
+   5
+  ],
+  "st": [
+   6,
+   5
+  ],
+  "bv": [
+   5,
+   4
+  ]
+ },
+ "training_seeds": [
+  32,
+  33,
+  34
+ ],
+ "orders": [
+  1,
+  2,
+  3
+ ],
+ "settings": {
+  "wpen": 1.0,
+  "zref": -3.0,
+  "pmax": 8,
+  "t_max": 3.0,
+  "n_trees": 64,
+  "leaves": 16,
+  "depth": 4,
+  "k_sel": 50,
+  "n_per_len": 750
+ },
+ "zref": {
+  "il": -3.0,
+  "st": -3.0,
+  "bv": -3.0
+ },
+ "arms": {
+  "plain": "every cost 1, no scorer",
+  "gen": "50 generated relations (most gain) and the function; own vocabulary's traces",
+  "uni": "69 universal features; own vocabulary's traces",
+  "uni_pool": "69 universal features; traces of all three vocabularies",
+  "uni_loo": "69 universal features; traces of the two other vocabularies"
+ },
+ "measure": "right: fits the 5 examples within the budget and gives the reference output on 20 fresh inputs; mean over 3 runs",
+ "statistics": "paired bootstrap over tasks, 10,000 resamples, 95% interval; a ahead if above 0, b ahead if below, else inconclusive",
+ "tests": [
+  {
+   "id": "IL1",
+   "voc": "il",
+   "length": 6,
+   "budget": [
+    "cpu",
+    1.0
+   ],
+   "a": "gen",
+   "b": "plain",
+   "what_measured": "right",
+   "what": "il 6-line tasks, 1 CPU s: scorer on 50 generated relations minus plain search (right)",
+   "forecast": "gen ahead (+6.7)"
+  },
+  {
+   "id": "IL2",
+   "voc": "il",
+   "length": 6,
+   "budget": [
+    "cpu",
+    3.0
+   ],
+   "a": "gen",
+   "b": "plain",
+   "what_measured": "right",
+   "what": "il 6-line tasks, 3 CPU s: scorer on 50 generated relations minus plain search (right)",
+   "forecast": "gen ahead (+16.7)"
+  },
+  {
+   "id": "IL3",
+   "voc": "il",
+   "length": 5,
+   "budget": [
+    "cpu",
+    1.0
+   ],
+   "a": "gen",
+   "b": "plain",
+   "what_measured": "right",
+   "what": "il 5-line tasks, 1 CPU s: scorer on 50 generated relations minus plain search (right)",
+   "forecast": "inconclusive (-1.7)"
+  },
+  {
+   "id": "IL4",
+   "voc": "il",
+   "length": 6,
+   "budget": [
+    "cpu",
+    3.0
+   ],
+   "a": "uni_loo",
+   "b": "plain",
+   "what_measured": "right",
+   "what": "il 6-line tasks, 3 CPU s: universal scorer, the two other vocabularies minus plain search (right)",
+   "forecast": "uni_loo ahead (+15.0)"
+  },
+  {
+   "id": "IL5",
+   "voc": "il",
+   "length": 6,
+   "budget": [
+    "cpu",
+    3.0
+   ],
+   "a": "uni_pool",
+   "b": "uni",
+   "what_measured": "right",
+   "what": "il 6-line tasks, 3 CPU s: universal scorer, all three vocabularies minus universal scorer, own vocabulary (right)",
+   "forecast": "uni ahead (-6.7)"
+  },
+  {
+   "id": "IL6",
+   "voc": "il",
+   "length": 6,
+   "budget": [
+    "cpu",
+    3.0
+   ],
+   "a": "gen",
+   "b": "uni",
+   "what_measured": "right",
+   "what": "il 6-line tasks, 3 CPU s: scorer on 50 generated relations minus universal scorer, own vocabulary (right)",
+   "forecast": "inconclusive (0.0)"
+  },
+  {
+   "id": "ST1",
+   "voc": "st",
+   "length": 6,
+   "budget": [
+    "cpu",
+    1.0
+   ],
+   "a": "gen",
+   "b": "plain",
+   "what_measured": "right",
+   "what": "st 6-line tasks, 1 CPU s: scorer on 50 generated relations minus plain search (right)",
+   "forecast": "gen ahead (+26.7)"
+  },
+  {
+   "id": "ST2",
+   "voc": "st",
+   "length": 6,
+   "budget": [
+    "cpu",
+    3.0
+   ],
+   "a": "gen",
+   "b": "plain",
+   "what_measured": "right",
+   "what": "st 6-line tasks, 3 CPU s: scorer on 50 generated relations minus plain search (right)",
+   "forecast": "gen ahead (+18.3)"
+  },
+  {
+   "id": "ST3",
+   "voc": "st",
+   "length": 5,
+   "budget": [
+    "cpu",
+    1.0
+   ],
+   "a": "gen",
+   "b": "plain",
+   "what_measured": "right",
+   "what": "st 5-line tasks, 1 CPU s: scorer on 50 generated relations minus plain search (right)",
+   "forecast": "gen ahead (+8.3)"
+  },
+  {
+   "id": "ST4",
+   "voc": "st",
+   "length": 6,
+   "budget": [
+    "cpu",
+    3.0
+   ],
+   "a": "uni_loo",
+   "b": "plain",
+   "what_measured": "right",
+   "what": "st 6-line tasks, 3 CPU s: universal scorer, the two other vocabularies minus plain search (right)",
+   "forecast": "inconclusive (-3.3)"
+  },
+  {
+   "id": "ST5",
+   "voc": "st",
+   "length": 6,
+   "budget": [
+    "cpu",
+    3.0
+   ],
+   "a": "uni_pool",
+   "b": "uni",
+   "what_measured": "right",
+   "what": "st 6-line tasks, 3 CPU s: universal scorer, all three vocabularies minus universal scorer, own vocabulary (right)",
+   "forecast": "inconclusive (-3.3)"
+  },
+  {
+   "id": "ST6",
+   "voc": "st",
+   "length": 6,
+   "budget": [
+    "cpu",
+    3.0
+   ],
+   "a": "gen",
+   "b": "uni",
+   "what_measured": "right",
+   "what": "st 6-line tasks, 3 CPU s: scorer on 50 generated relations minus universal scorer, own vocabulary (right)",
+   "forecast": "inconclusive (+5.0)"
+  },
+  {
+   "id": "BV1",
+   "voc": "bv",
+   "length": 5,
+   "budget": [
+    "cpu",
+    1.0
+   ],
+   "a": "gen",
+   "b": "plain",
+   "what_measured": "right",
+   "what": "bv 5-line tasks, 1 CPU s: scorer on 50 generated relations minus plain search (right)",
+   "forecast": "inconclusive (-3.3)"
+  },
+  {
+   "id": "BV2",
+   "voc": "bv",
+   "length": 5,
+   "budget": [
+    "cpu",
+    3.0
+   ],
+   "a": "gen",
+   "b": "plain",
+   "what_measured": "right",
+   "what": "bv 5-line tasks, 3 CPU s: scorer on 50 generated relations minus plain search (right)",
+   "forecast": "plain ahead (-6.7)"
+  },
+  {
+   "id": "BV3",
+   "voc": "bv",
+   "length": 4,
+   "budget": [
+    "cpu",
+    1.0
+   ],
+   "a": "gen",
+   "b": "plain",
+   "what_measured": "right",
+   "what": "bv 4-line tasks, 1 CPU s: scorer on 50 generated relations minus plain search (right)",
+   "forecast": "inconclusive (-1.7)"
+  },
+  {
+   "id": "BV4",
+   "voc": "bv",
+   "length": 5,
+   "budget": [
+    "cpu",
+    3.0
+   ],
+   "a": "uni_loo",
+   "b": "plain",
+   "what_measured": "right",
+   "what": "bv 5-line tasks, 3 CPU s: universal scorer, the two other vocabularies minus plain search (right)",
+   "forecast": "inconclusive (+1.7)"
+  },
+  {
+   "id": "BV5",
+   "voc": "bv",
+   "length": 5,
+   "budget": [
+    "cpu",
+    3.0
+   ],
+   "a": "uni_pool",
+   "b": "uni",
+   "what_measured": "right",
+   "what": "bv 5-line tasks, 3 CPU s: universal scorer, all three vocabularies minus universal scorer, own vocabulary (right)",
+   "forecast": "inconclusive (+5.0)"
+  },
+  {
+   "id": "BV6",
+   "voc": "bv",
+   "length": 5,
+   "budget": [
+    "cpu",
+    3.0
+   ],
+   "a": "gen",
+   "b": "uni",
+   "what_measured": "right",
+   "what": "bv 5-line tasks, 3 CPU s: scorer on 50 generated relations minus universal scorer, own vocabulary (right)",
+   "forecast": "inconclusive (-1.7)"
+  }
+ ],
+ "code_sha256": {
+  "src/xe.c": "a52fb373c586981bb283e1b5f1bc7ea41ce5f3cbd1c6a6020270bb1b09de373e",
+  "src/xe.py": "7f10dc621074883193449954f387a9f5dd06d62d9c6aa884da7874e5ef21fb41",
+  "src/vocab.py": "1ab7be536432dec63ce9855d34f38756ecc863e940d842c7003e41a94ca69d47",
+  "src/voc_il.py": "8aab87a0fe4c772f4e78d91d712b41c09f956c1e12e7f34ce8db8fdd6c1c6b6d",
+  "src/voc_st.py": "0c3f90ac90678231bc7fcd9b9136fbdf9d2d54fabca732efee3382ad4d3aca95",
+  "src/voc_bv.py": "af7fbc943cc195d8c32ac9c8779ad03420ddff3d14b7181da75641a790c7bf2e",
+  "src/dom_il.h": "7411732c26fbf90bf46bef51395290d6e08b46b2076598445cf91dd97157a053",
+  "src/dom_st.h": "b1a9dac8058df8c09f8d5d99ed4fc5f430afe0e394c1990c6b89f83185d5febf",
+  "src/dom_bv.h": "91bd32f4b17bfe808cd6f477463187a663af79b4d6dcdd06d34408cab4a4e105",
+  "src/run28.py": "8896f072ccea34be9368d5e27ae31be094a8936bfe84340f205e8d833de18409",
+  "src/analyze_study28.py": "b9425774a4f2d2c82a03e99011787e1fdd635f1e04400ae817db6bff3df1d757",
+  "src/test_xe.py": "5a759a2ffd916205549447d8670bbd1d66ea1a7743c2ac8f9ea55460bf263032",
+  "src/dev28.py": "1c6b5707d98c8d66865773894cdcd30e1844f5750bb952ce7869c7be3b9a2745",
+  "scripts/run_study28.sh": "9942a88bb5c713b9b1b2d1677410800517afd22e74b7a00e9d812cac43b8f438"
+ }
+}
