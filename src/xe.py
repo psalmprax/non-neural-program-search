@@ -49,6 +49,8 @@ class Engine:
         lib.xe_rel_cells.argtypes = [I, P(Cell), I, P(F), P(F)]
         lib.xe_rel_one_cells.argtypes = [I, P(Cell), P(F)]
         lib.xe_set_lazy.argtypes = [I]
+        lib.xe_set_alt.argtypes = [I]
+        lib.xe_set_pairfilter.argtypes = [I]
         lib.xe_score.argtypes = [P(F)]
         lib.xe_score.restype = D
         lib.xe_pool_layout.argtypes = [P(I)] * 6
@@ -146,6 +148,7 @@ class Engine:
         r = self._result(out, cpu.value)
         r["scored"] = int(out[40])
         r["pairs"], r["rejected"] = int(out[42]), int(out[43])        # argument pairs looked at; candidates with too many lines
+        r["cheaper_dropped"], r["fast_skipped"], r["ran_out"], r["room_skipped"] = int(out[50]), int(out[51]), bool(out[52]), int(out[53])
         return r
 
     def width(self):
@@ -228,11 +231,25 @@ class Engine:
         self.lib.xe_rel_one_cells(0 if typ == "L" else 1, v, p)
         return np.array(list(p), dtype=np.float32)
 
+    def set_alt(self, on):
+        """Study 29: alternate one bucket of the plain order with one of the scored order (needs a scorer)."""
+        self.lib.xe_set_alt(int(on))
+
     def set_lazy(self, on):
         """Universal features: compute only the comparison kinds the loaded trees read (speed only)."""
         self.lib.xe_set_lazy(int(on))
 
-    def set_model(self, booster):
+    def set_model(self, booster, fixed=None):
+        """fixed: {feature index: value} for features that are constant in every search (study 29: the vocabulary
+        label); their splits are resolved here, so the engine never reads them."""
+        self.load_model(self.prepare_model(booster, fixed))
+
+    def load_model(self, args):
+        self.lib.xe_set_model(*args)
+
+    def prepare_model(self, booster, fixed=None):
+        """The arrays xe_set_model takes (parsing a model takes long; study 29 keeps them)."""
+        fixed = fixed or {}
         dump = booster.dump_model()
         feat, thr, left, right, leaf, root, leafoff = [], [], [], [], [], [], []
         for tr in dump["tree_info"]:
@@ -245,6 +262,8 @@ class Engine:
                     leaf.append(nd["leaf_value"])
                     return ~k
                 assert nd["decision_type"] == "<="
+                if nd["split_feature"] in fixed:
+                    return walk(nd["left_child"] if fixed[nd["split_feature"]] <= nd["threshold"] else nd["right_child"])
                 i = len(feat)
                 feat.append(nd["split_feature"]); thr.append(nd["threshold"]); left.append(0); right.append(0)
                 left[i] = walk(nd["left_child"])
@@ -252,8 +271,8 @@ class Engine:
                 return i
             root.append(walk(tr["tree_structure"]))
         A = lambda xs, t: (t * max(len(xs), 1))(*xs)
-        self.lib.xe_set_model(len(root), A(root, ctypes.c_int), A(leafoff, ctypes.c_int), len(feat), A(feat, ctypes.c_int), A(thr, ctypes.c_double),
-                              A(left, ctypes.c_int), A(right, ctypes.c_int), len(leaf), A(leaf, ctypes.c_float), 0.0)
+        return (len(root), A(root, ctypes.c_int), A(leafoff, ctypes.c_int), len(feat), A(feat, ctypes.c_int), A(thr, ctypes.c_double),
+                A(left, ctypes.c_int), A(right, ctypes.c_int), len(leaf), A(leaf, ctypes.c_float), 0.0)
 
     def score(self, x):
         x = np.ascontiguousarray(x, dtype=np.float32)

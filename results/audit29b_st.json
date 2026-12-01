@@ -1,0 +1,42 @@
+{
+ "6 lines plain": {
+  "tasks": 40,
+  "same candidates, values and program": 40,
+  "found": 0,
+  "CPU seconds A": 42.18,
+  "CPU seconds B": 41.92,
+  "A / B": 1.006,
+  "argument pairs looked at A": 38031622,
+  "argument pairs looked at B": 38031622
+ },
+ "6 lines gen": {
+  "tasks": 40,
+  "same candidates, values and program": 40,
+  "found": 15,
+  "CPU seconds A": 31.45,
+  "CPU seconds B": 30.89,
+  "A / B": 1.018,
+  "argument pairs looked at A": 17089012,
+  "argument pairs looked at B": 16360978
+ },
+ "5 lines plain": {
+  "tasks": 40,
+  "same candidates, values and program": 40,
+  "found": 33,
+  "CPU seconds A": 14.16,
+  "CPU seconds B": 10.1,
+  "A / B": 1.402,
+  "argument pairs looked at A": 238687226,
+  "argument pairs looked at B": 100457463
+ },
+ "5 lines gen": {
+  "tasks": 40,
+  "same candidates, values and program": 40,
+  "found": 34,
+  "CPU seconds A": 9.58,
+  "CPU seconds B": 6.59,
+  "A / B": 1.453,
+  "argument pairs looked at A": 131891403,
+  "argument pairs looked at B": 36054143
+ }
+}

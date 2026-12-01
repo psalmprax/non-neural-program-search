@@ -204,6 +204,98 @@ def test_time_limit():
             assert r["cpu"] < 1.3, (voc, i, r["cpu"])
 
 
+def test_pair_filter():
+    """Study 29: the pair filters (pairs that g_try would reject unrun are not looked at, or are skipped before the
+    union of their lines is built) change nothing but the time: same candidates run, same values, same program,
+    with and without a scorer, with and without alternation."""
+    import lightgbm as lgb
+    for name in NAMES:
+        V = _V(name)
+        E = xe.Engine(V)
+        E.set_mode("uni")
+        rng = random.Random(16)
+        X, y = [], []
+        for i in range(30):
+            a, b, _ = E.trace(vocab.make_task(V, rng, 3), max_exec=50000)
+            X.append(a); y.append(b)
+        bst = lgb.train(dict(objective="binary", num_leaves=8, max_depth=3, verbose=-1, num_threads=1, seed=1, min_data_in_leaf=5),
+                        lgb.Dataset(np.concatenate(X), np.concatenate(y)), num_boost_round=8)
+        E.set_model(bst)
+        skipped = 0
+        for i in range(16):
+            L = 3 + i % 4
+            t = vocab.make_task(V, rng, L)
+            for model, alt in ((False, False), (True, False), (True, True)):
+                out = []
+                E.set_alt(alt)
+                for on in (0, 1):
+                    E.lib.xe_set_pairfilter(on)
+                    r = E.search(t, model=model, maxl=L, max_exec=300000, perm=vocab.order(V, 1 + i % 3))
+                    out.append((r["exec"], r["prog"], r["values"], r["scored"], r["cheaper_dropped"]))
+                    skipped += on * (r["room_skipped"] + r["fast_skipped"])
+                E.lib.xe_set_pairfilter(1)
+                E.set_alt(False)
+                assert out[0] == out[1], (name, i, model, alt, out)
+        assert skipped > 0, name
+
+
+def test_alternation():
+    """Study 29: alternating the plain and the scored order over one value store finds only programs that fit, and
+    without a scorer it is the plain search."""
+    import lightgbm as lgb
+    for name in NAMES:
+        V = _V(name)
+        E = xe.Engine(V)
+        E.set_mode("uni")
+        rng = random.Random(17)
+        X, y = [], []
+        for i in range(30):
+            a, b, _ = E.trace(vocab.make_task(V, rng, 3), max_exec=50000)
+            X.append(a); y.append(b)
+        bst = lgb.train(dict(objective="binary", num_leaves=8, max_depth=3, verbose=-1, num_threads=1, seed=1, min_data_in_leaf=5),
+                        lgb.Dataset(np.concatenate(X), np.concatenate(y)), num_boost_round=8)
+        E.set_model(bst)
+        found = 0
+        for i in range(20):
+            L = 2 + i % 3
+            t = vocab.make_task(V, rng, L)
+            E.set_alt(False)
+            plain = E.search(t, maxl=L, max_exec=200000)
+            E.set_alt(True)
+            same = E.search(t, maxl=L, max_exec=200000)
+            alt = E.search(t, model=True, maxl=L, max_exec=200000)
+            E.set_alt(False)
+            assert (plain["exec"], plain["prog"]) == (same["exec"], same["prog"]), name
+            if alt["prog"] is not None:
+                found += 1
+                assert vocab.check(V, t, alt["prog"]) and len(alt["prog"]) == alt["lines"] <= L, (name, i)
+        assert found >= 10, (name, found)
+
+
+def test_fixed_feature():
+    """Study 29: trees with a feature that is constant in a search (the vocabulary label) give the same score
+    when that feature's splits are resolved before loading."""
+    import lightgbm as lgb
+    V = _V("il")
+    E = xe.Engine(V)
+    E.set_mode("uni")
+    rng = random.Random(18)
+    X, y = [], []
+    for i in range(40):
+        a, b, _ = E.trace(vocab.make_task(V, rng, 3), max_exec=50000)
+        X.append(a); y.append(b)
+    X, y = np.concatenate(X), np.concatenate(y)
+    lab = np.arange(len(X)) % 3
+    y2 = np.where(lab == 1, 1 - y, y)                   # the label matters, so the trees split on it
+    Xl = np.hstack([X, lab[:, None].astype(np.float32)])
+    bst = lgb.train(dict(objective="binary", num_leaves=8, max_depth=3, verbose=-1, num_threads=1, seed=1, min_data_in_leaf=5), lgb.Dataset(Xl, y2), num_boost_round=12)
+    assert E.nuni in {int(f) for f in np.nonzero(bst.feature_importance("split"))[0]}
+    for v in (0, 1, 2):
+        E.set_model(bst, fixed={E.nuni: float(v)})
+        worst = max(abs(E.score(x) - bst.predict(np.append(x, v).reshape(1, -1), raw_score=True)[0]) for x in X[:200])
+        assert worst < 1e-5, (v, worst)
+
+
 if __name__ == "__main__":
     for nm, fn in list(globals().items()):
         if nm.startswith("test_"):

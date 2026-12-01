@@ -1,0 +1,38 @@
+{
+ "6 lines plain": {
+  "tasks": 40,
+  "found A": 0,
+  "found B": 0,
+  "same outcome on every task": true,
+  "candidates run per CPU second A": 3326112,
+  "candidates run per CPU second B": 3470700,
+  "share of CPU cycles on skipped or rejected pairs, B (estimated)": 0.001
+ },
+ "6 lines gen": {
+  "tasks": 40,
+  "found A": 15,
+  "found B": 14,
+  "same outcome on every task": false,
+  "candidates run per CPU second A": 1594168,
+  "candidates run per CPU second B": 1630445,
+  "share of CPU cycles on skipped or rejected pairs, B (estimated)": 0.002
+ },
+ "5 lines plain": {
+  "tasks": 40,
+  "found A": 33,
+  "found B": 34,
+  "same outcome on every task": false,
+  "candidates run per CPU second A": 10953194,
+  "candidates run per CPU second B": 11531465,
+  "share of CPU cycles on skipped or rejected pairs, B (estimated)": 0.642
+ },
+ "5 lines gen": {
+  "tasks": 40,
+  "found A": 34,
+  "found B": 34,
+  "same outcome on every task": true,
+  "candidates run per CPU second A": 4599941,
+  "candidates run per CPU second B": 4938261,
+  "share of CPU cycles on skipped or rejected pairs, B (estimated)": 0.695
+ }
+}

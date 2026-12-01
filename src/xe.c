@@ -321,11 +321,26 @@ static uint8_t *GN = NULL, *GFN = NULL;
 static int32_t (*GPA)[2] = NULL;
 static uint32_t (*GD)[GA] = NULL;
 static size_t gcap = 0;
-static uint32_t *POOL[MAXB][2];
-static size_t npool[MAXB][2], cappool[MAXB][2];
+static uint32_t *POOLF[2][MAXB][2];
+static size_t npoolf[2][MAXB][2], cappoolf[2][MAXB][2];
+static int FAM = 0;                                   /* the family g_bucket reads */
+#define POOL POOLF[FAM]
+#define npool npoolf[FAM]
+/* study 29: ALT alternates one bucket of the plain order (family 0) with one of the scored order (family 1), both
+ * over one value store; LM: a 64-bit mask of each value's lines (bit = line id & 63), for the exact pair filter;
+ * NCHEAPER: derivations dropped by the value store although they have fewer lines than the stored one */
+static int ALT = 0, CURBF[2];
+static uint64_t *LM = NULL;
+static long long NCHEAPER, NFASTSKIP, NROOMSKIP;
+/* study 29: the values of each pool that have room for one more line (RPOOLF[0]: GN <= MAXL - 2, RPOOLF[1]:
+ * GN <= MAXL - 3), in pool order; PAIRF = 0 turns the study 29 pair filters off (for the check) */
+static uint32_t *RPOOLF[2][2][MAXB][2];
+static size_t nrpoolf[2][2][MAXB][2], caprpoolf[2][2][MAXB][2];
+static int PAIRF = 1;
+void xe_set_pairfilter(int on) { PAIRF = on; }
 static int GFOUND, GFF, GLINES;
 static uint32_t GFA, GFB;
-static int CURB;
+#define CURB CURBF[FAM]
 /* features: FEATMODE 1 every generated relation, 2 the selected ones, 3 the universal features; GEN_FN: the
  * function that made the value as one more input (modes 1 and 2) */
 static int FEATMODE = 1, GEN_FN = 1, NSEL = 0, SEL[NFTMAX];
@@ -342,11 +357,24 @@ static void g_fit(void) {
     GN = xr(realloc(GN, gcap)); GFN = xr(realloc(GFN, gcap));
     GD = xr(realloc(GD, gcap * sizeof(*GD)));
     GPA = xr(realloc(GPA, gcap * sizeof(*GPA)));
+    LM = xr(realloc(LM, gcap * sizeof(uint64_t)));
 }
-static void pool_add(int b, int t, uint32_t id) {
-    if (npool[b][t] == cappool[b][t]) { cappool[b][t] = cappool[b][t] ? 2 * cappool[b][t] : 256; POOL[b][t] = xr(realloc(POOL[b][t], cappool[b][t] * sizeof(uint32_t))); }
-    POOL[b][t][npool[b][t]++] = id;
+static void pool_addf(int fam, int b, int t, uint32_t id) {
+    if (npoolf[fam][b][t] == cappoolf[fam][b][t]) {
+        cappoolf[fam][b][t] = cappoolf[fam][b][t] ? 2 * cappoolf[fam][b][t] : 256;
+        POOLF[fam][b][t] = xr(realloc(POOLF[fam][b][t], cappoolf[fam][b][t] * sizeof(uint32_t)));
+    }
+    POOLF[fam][b][t][npoolf[fam][b][t]++] = id;
+    for (int k = 0; k < 2; k++) {
+        if (GN[id] + 2 + k > MAXL) break;
+        if (nrpoolf[k][fam][b][t] == caprpoolf[k][fam][b][t]) {
+            caprpoolf[k][fam][b][t] = caprpoolf[k][fam][b][t] ? 2 * caprpoolf[k][fam][b][t] : 256;
+            RPOOLF[k][fam][b][t] = xr(realloc(RPOOLF[k][fam][b][t], caprpoolf[k][fam][b][t] * sizeof(uint32_t)));
+        }
+        RPOOLF[k][fam][b][t][nrpoolf[k][fam][b][t]++] = id;
+    }
 }
+#define pool_add(b, t, id) pool_addf(FAM, b, t, id)
 static inline int g_in(uint32_t x, uint32_t a) { for (int i = 0; i < GN[a]; i++) if (GD[a][i] == x) return 1; return 0; }
 
 /* ------------------------------------------------------------------------------------------- generic comparisons */
@@ -598,6 +626,8 @@ void xe_set_model(int nt, const int *root, const int *leafoff, int nnode, const 
     for (int i = 0; i < nnode; i++) if (feat[i] < 3 * (NKS + NKN)) UNI_NEED[feat[i] / 3] = 1;
 }
 void xe_set_lazy(int on) { UNI_LAZY = on; }
+static int ALT_NEXT = 0;
+void xe_set_alt(int on) { ALT_NEXT = on; }
 /* the raw score of a feature vector (check against LightGBM) */
 double xe_score(const float *x) { return NT ? score(x) : 0.0; }
 
@@ -617,10 +647,13 @@ static int g_try(int f, uint32_t a, uint32_t b, int binary, int reuse) {
     if (last) { GFOUND = 1; GFF = f; GFA = a; GFB = b; GLINES = lines; return 1; }
     int isnew;
     uint32_t id = vs_intern(REC, &isnew);
-    if (!isnew) return 0;
+    if (!isnew) {
+        if (id < gcap && GN[id] && nu + 1 < GN[id]) NCHEAPER++;
+        return 0;
+    }
     g_fit();
     u[nu++] = id;
-    GN[id] = (uint8_t)nu; for (int i = 0; i < nu; i++) GD[id][i] = u[i];
+    GN[id] = (uint8_t)nu; LM[id] = 0; for (int i = 0; i < nu; i++) { GD[id][i] = u[i]; LM[id] |= 1ull << (u[i] & 63); }
     GFN[id] = (uint8_t)f; GPA[id][0] = (int32_t)a; GPA[id][1] = binary ? (int32_t)b : -1;
     int base = GCOST[f] + (reuse == 2 ? GBA[b] : GBA[a]) + (binary && !reuse ? GBA[b] : 0);
     if (base > 65000) base = 65000;
@@ -642,9 +675,16 @@ static int g_try(int f, uint32_t a, uint32_t b, int binary, int reuse) {
         int keep = pos || (TNNEG < TCAPNEG && (TSEEN++ % TSTRIDE) == 0);
         if (keep && TN < TCAP) { memcpy(TX + (size_t)TN * width, x, (size_t)width * sizeof(float)); TY[TN++] = (int8_t)pos; if (!pos) TNNEG++; }
     }
-    int pr = base + pen;
-    if (pr < CURB) pr = CURB;
-    if (nu < MAXL && nu <= GA && pr < MAXB) { GPR[id] = (uint16_t)pr; pool_add(pr, RT[f], id); }
+    if (!ALT) {
+        int pr = base + pen;
+        if (pr < CURB) pr = CURB;
+        if (nu < MAXL && nu <= GA && pr < MAXB) { GPR[id] = (uint16_t)pr; pool_add(pr, RT[f], id); }
+    } else if (nu < MAXL && nu <= GA) {
+        int p0 = base < CURBF[0] ? CURBF[0] : base, p1 = base + pen < CURBF[1] ? CURBF[1] : base + pen;
+        if (p0 < MAXB) pool_addf(0, p0, RT[f], id);
+        if (p1 < MAXB) pool_addf(1, p1, RT[f], id);
+        GPR[id] = (uint16_t)(p1 < MAXB ? p1 : MAXB - 1);
+    }
     return 0;
 }
 static int g_bucket(int B) {
@@ -671,13 +711,25 @@ static int g_bucket(int B) {
                 }
             }
         }
+        int ttok = RT[f] == TT;
         for (int pa = 0; pa <= r; pa++) {
             int pb = r - pa;
             if (COMM[f] && pa > pb) continue;
             for (size_t i = 0; i < npool[pa][ta]; i++) {
                 uint32_t a = POOL[pa][ta][i];
-                for (size_t j = 0; j < npool[pb][tb]; j++) {
-                    uint32_t b = POOL[pb][tb][j];
+                /* study 29. Pairs that reach g_try here have a not among b's lines and b not among a's, so the
+                 * candidate has at least GN[a] + 2 and at least GN[b] + 2 lines when neither is an input. So a value
+                 * with no room for one more line pairs only with inputs (pool 0; its own lines go by the reuse
+                 * route), and for a computed a only the b's with room for one more line are looked at (a sub-list of
+                 * the pool in the same order). Only pairs that g_try would reject unrun are left out. */
+                if (PAIRF && GN[a] && pb > 0 && (GN[a] + 2 > MAXL || (GN[a] + 2 == MAXL && !ttok))) {
+                    NROOMSKIP++;
+                    if (over_rej()) return -1;
+                    continue;
+                }
+                int k = (!PAIRF || !GN[a] || pb == 0) ? -1 : (ttok ? 0 : 1);
+                for (size_t j = 0; j < (k < 0 ? npool[pb][tb] : nrpoolf[k][FAM][pb][tb]); j++) {
+                    uint32_t b = k < 0 ? POOL[pb][tb][j] : RPOOLF[k][FAM][pb][tb][j];
                     NPAIRS++;
                     if (over_rej()) return -1;
 #ifdef PROFREJ
@@ -687,8 +739,15 @@ static int g_bucket(int B) {
 #define PROF_END(skipped) do { } while (0)
 #endif
                     if (COMM[f] && pa == pb && b < a) { PROF_END(1); continue; }
-                    if ((GN[a] && g_in(b, a)) || (GN[b] && g_in(a, b))) { PROF_END(1); continue; }
-                    if (GN[a] + GN[b] + 1 > MAXL + 4) { PROF_END(1); continue; }
+                    if (PAIRF && !(LM[a] & LM[b])) {
+                        /* no line in common (study 29): the candidate has GN[a] + GN[b] + 1 lines, so the pairs
+                         * g_try would reject are skipped here without building the union */
+                        int lines = GN[a] + GN[b] + 1;
+                        if (lines > MAXL || (lines == MAXL && RT[f] != TT)) { NFASTSKIP++; PROF_END(1); continue; }
+                    } else {
+                        if ((GN[a] && g_in(b, a)) || (GN[b] && g_in(a, b))) { PROF_END(1); continue; }
+                        if (GN[a] + GN[b] + 1 > MAXL + 4) { PROF_END(1); continue; }
+                    }
                     int q = g_try(f, a, b, 1, 0);
                     PROF_END(LAST_REJ);
                     if (q) return q;
@@ -735,8 +794,17 @@ int xe_search(int nin, const int8_t *in_types, const cell *in_cells, int ttype, 
     MAXL = maxl > GL ? GL : maxl;
     for (int i = 0; i < NFUN; i++) GCOST[i] = cost ? (cost[i] < 1 ? 1 : cost[i]) : 1;
     USE_MODEL = use_model && NT > 0; WPEN = wpen; ZREF = zref; PMAX = pmax; NSCORED = 0;
-    for (int b = 0; b < MAXB; b++) npool[b][0] = npool[b][1] = 0;
-    for (int x = 0; x < NIN; x++) { uint32_t id = VARS[x]; GN[id] = 0; GBA[id] = 0; GPR[id] = 0; GFN[id] = 255; GPA[id][0] = GPA[id][1] = -1; pool_add(0, vtype(id), id); }
+    for (int fm = 0; fm < 2; fm++) for (int b = 0; b < MAXB; b++) {
+        npoolf[fm][b][0] = npoolf[fm][b][1] = 0;
+        for (int k = 0; k < 2; k++) nrpoolf[k][fm][b][0] = nrpoolf[k][fm][b][1] = 0;
+    }
+    FAM = 0; CURBF[0] = CURBF[1] = 0; NCHEAPER = NFASTSKIP = NROOMSKIP = 0;
+    ALT = ALT_NEXT && USE_MODEL;
+    for (int x = 0; x < NIN; x++) {
+        uint32_t id = VARS[x]; GN[id] = 0; LM[id] = 0; GBA[id] = 0; GPR[id] = 0; GFN[id] = 255; GPA[id][0] = GPA[id][1] = -1;
+        pool_addf(0, 0, vtype(id), id);
+        if (ALT) pool_addf(1, 0, vtype(id), id);
+    }
     gen_task();
     TRACE = tcap > 0; TN = TNNEG = TSEEN = 0; TCAP = tcap; TCAPNEG = tcapneg; TSTRIDE = tstride > 0 ? tstride : 1; TX = tx; TY = ty; NPOS = npos;
     if (TRACE) {
@@ -745,13 +813,30 @@ int xe_search(int nin, const int8_t *in_types, const cell *in_cells, int ttype, 
     }
     GFOUND = 0;
     int r = 0, B;
-    for (B = 1; B < MAXB && !r; B++) {
-        CURB = B;
-        r = g_bucket(B);
-        if (r) break;
+    if (!ALT) {
+        for (B = 1; B < MAXB && !r; B++) {
+            CURB = B;
+            r = g_bucket(B);
+            if (r) break;
+        }
+    } else {
+        /* one bucket of each family in turn, the plain order first; a family stops at its last bucket */
+        int Bf[2] = {1, 1};
+        CURBF[0] = CURBF[1] = 1;
+        while (!r && (Bf[0] < MAXB || Bf[1] < MAXB)) {
+            for (int fm = 0; fm < 2 && !r; fm++) {
+                if (Bf[fm] >= MAXB) continue;
+                FAM = fm; CURBF[fm] = Bf[fm];
+                r = g_bucket(Bf[fm]);
+                Bf[fm]++; CURBF[fm] = Bf[fm];
+            }
+        }
+        FAM = 0;
+        B = Bf[1];
     }
     memset(out, 0, 64 * sizeof(long long));
     out[1] = NEXEC; out[5] = STOP; out[6] = (long long)nval; out[7] = B; out[40] = NSCORED; out[41] = TN; out[42] = NPAIRS; out[43] = NREJLINES;
+    out[50] = NCHEAPER; out[51] = NFASTSKIP; out[53] = NROOMSKIP; out[52] = (r == 0 && !STOP);       /* out[52]: the search ran out without a fit */
 #ifdef PROFREJ
     out[44] = (long long)PR_CYC; out[45] = (long long)PR_N; out[46] = (long long)PA_CYC; out[47] = (long long)PA_N; out[48] = (long long)PAIR_SKIP;
     out[49] = (long long)(__rdtsc() - TSC0);
