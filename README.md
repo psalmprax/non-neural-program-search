@@ -1,15 +1,15 @@
-# Non-neural proposers for program search: twenty-eight pre-registered studies
+# Non-neural proposers for program search: twenty-nine pre-registered studies
 
 Question: can a non-neural "intuition" guide program search as well as a neural network, and does a
 self-improvement loop built on it compound?
 
 Status: a research record at toy scale. Every study fixed its pass/fail criteria before running on
-fresh seeds, and every reported solution was re-executed. Last run 1 December 2026.
+fresh seeds, and every reported solution was re-executed. Last run 2 December 2026.
 
 **Start here**
 
 - [What goes into the final system](docs/final_system.md): every tested component in one of five categories.
-- [Project log](docs/project_log.md): the path from the opening question to twenty-eight studies.
+- [Project log](docs/project_log.md): the path from the opening question to twenty-nine studies.
 - [Architecture](docs/architecture.md): the system drawn as a layered network, and where each part
   lives in the code.
 - [Prior work](docs/prior_work.md): what was published before, with links.
@@ -33,6 +33,8 @@ fresh seeds, and every reported solution was re-executed. Last run 1 December 20
   relations the system makes from the language, and the guide's cost scale.
 - [Study 28 as registered before any test task existed](docs/prereg_study28.md): the method in three new
   vocabularies (integer lists with large values, strings, bit-vectors), and one scorer for all of them.
+- [Study 29 as registered before any test task existed](docs/prereg_study29.md): the scorer against
+  simple learned priors, alternation, pooled scorers on equal terms, and engine fixes.
 - [Outside code reviews, checked claim by claim](docs/review_check.md): what held, what did not,
   the corrections they led to in studies 2, 3, 15, 16 and 17, and what their proposed fixes gave.
 
@@ -82,7 +84,7 @@ on pool 10, the trees and trees & neural net scale-test runs for seed 3, and stu
 `logs/regress_*.log`), and after study 16 the default per-line guides on the DeepCoder-style language as
 well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as the record of each study.
 
-## The twenty-eight studies in brief
+## The twenty-nine studies in brief
 
 - **Study 1 (failed).** A Born-machine tensor network in chain form captured 86% / 45% of the neural
   proposer's gain over blind search (pass mark 90%).
@@ -273,12 +275,20 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
   line. One scorer for all three vocabularies is worse than each one's own (−12.0 strings, −5.7 integer
   lists), so no hybrid is needed. Trained only on the other two vocabularies it still beats the plain search
   on integer lists (+7.7) and strings (+6.7) at 3 s.
+- **Study 29 (simple learned priors, alternation, engine fixes).** On 600 new tasks the scorer beats a fixed
+  prior from function frequencies by 15.3 (6-line integer lists) and 27.3 points (6-line strings) at 3 s, and a
+  per-task prior predicted from the examples (the DeepCoder idea) by 26.0 on strings; against that prior on
+  integer lists (+7.7) and on bit-vectors (+6.0, +2.0) the tests are inconclusive after correction. The priors
+  alone barely beat the plain search. Alternating the plain and scored orders loses to the scorer by about 8
+  points. Pooling vocabularies still costs with equal own data. The search kept each value's first derivation and
+  so missed some programs; a restart recovers 2-4 points on the easier cells.
 - Nothing here is a new principle (see [prior work](docs/prior_work.md)), and nothing here says
   anything about superintelligence. It is a controlled toy-scale measurement. At this scale a plain
   enumerator written in C beats the learned search of studies 20-24 on CPU time (study 25), and a
   small learned scorer inside that enumerator beats the enumerator (study 26), also when its
   relations are made from the language rather than written for it (study 27), and in two of three other
-  vocabularies (study 28: strings and integer lists, not bit-vectors).
+  vocabularies (study 28: strings and integer lists, not bit-vectors), also against simple learned priors
+  (study 29).
 
 ## Repository layout
 
@@ -291,6 +301,129 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
 | `docs/` | Project log, architecture, prior work, open questions. |
 
 The full write-up of each study follows, newest first.
+
+# Study 29: the scorer against simple learned baselines, alternation, pooled scorers on equal terms, and engine fixes (`xe.c`, `run29.py`, `analyze_study29.py`)
+
+Registered before any test task existed: [docs/prereg_study29.md](docs/prereg_study29.md) (commit `a31d735`).
+Raw results: `results/results29_*_test29*.json`; analysis: `results/analysis29_test29.json` and `.txt`;
+overlap check: `results/overlap29_test29.json`. Checks of the code: `src/test_xe.py`.
+
+![Share right per CPU second on the three hard cells](docs/study29.png)
+
+*Share of the 100 test tasks of each hard cell right within the CPU budget, mean of three runs (three function
+orders, each with its own training seed). The scorer (blue) against the plain search, the two learned priors and
+alternation. a: 6-line integer lists; b: 6-line strings; c: 5-line bit-vectors.*
+
+Study 28's scorer (`gen`) beat the plain search on strings and integer lists. Outside reviews asked whether it
+beats anything that learns something simpler, whether the plain and scored orders can be combined, whether the
+pooled scorer lost only for lack of its own data, and pointed at faults in the engine. Same vocabularies, cells
+and scorers as study 28, on 600 new tasks (seed 35), every timed run alone on the machine.
+
+**New arms.** `static`: function costs and order from how often each function occurs in the training programs
+(a fixed prior). `t0`: the same from per-task probabilities that each function is in the program, predicted from
+the examples before the search starts by boosted trees (the DeepCoder idea; its prediction time, 1-9 ms, is
+charged). `gen_static`: the scorer with `static`'s costs. `alt`: the plain and the scored order in two threads
+taking turns over one value store. `uni_m`, `pool`, `pool3`, `pool3_id`, `loo3`: universal scorers on the
+vocabulary's own rows only, matched to what it gives the pool; on all three vocabularies; with three times the
+trees; with the vocabulary as a feature; and on the two other vocabularies only. Computed from the runs:
+`portfolio` (plain and scorer with separate stores sharing the CPU equally) and `plain_nr`, `gen_nr` (the runs
+without the restart below).
+
+**Engine changes, made before the registration.** Exact pair filters: argument pairs the candidate test would
+reject unrun are not looked at; candidates, values and programs are unchanged (checked), and the same work takes
+0.99-1.03 times the CPU in the hard cells, 1.09-1.45 in the 5-line integer-list and string cells, 1.8 and 19.6 in
+the 4-line bit-vector cells (`results/audit29b_*.json`). A restart: the value store keeps each value's first
+derivation, and development showed that this makes the search incomplete (it went through every candidate
+without a fit on 5 of 30 five-line integer-list tasks that have five-line programs): a value first found from
+other lines cannot share lines with the rest of the program. Keeping a copy of a value found again with as many
+or fewer, but other, lines fixes most of it but slows the hard cells badly, so it is used only when a search runs
+out. Alternation was first written as whole-bucket turns in one thread; a review showed, and the code confirms,
+that the scored half then only met candidates the plain half had already run, so it was rewritten in threads
+before registering.
+
+## Result (share right, percent; 100 tasks per row; mean of three runs)
+
+| tasks | budget | `plain` | `static` | `t0` | `gen` | `gen_static` | `alt` | `portfolio` |
+|---|---|---|---|---|---|---|---|---|
+| integer lists, 6 lines | 1 CPU s | 0.0 | 0.0 | **5.3** | 4.3 | 4.7 | 3.3 | 2.3 |
+| integer lists, 6 lines | 3 CPU s | 0.7 | 3.0 | 10.7 | 18.3 | **20.0** | 9.7 | 6.7 |
+| strings, 6 lines | 1 CPU s | 1.7 | 4.0 | 3.7 | **33.0** | 24.3 | 19.7 | 23.7 |
+| strings, 6 lines | 3 CPU s | 17.0 | 16.3 | 17.7 | **43.7** | 36.3 | 35.3 | 38.7 |
+| bit-vectors, 5 lines | 1 CPU s | 18.0 | 19.0 | **20.0** | 17.7 | 15.0 | 8.0 | 10.7 |
+| bit-vectors, 5 lines | 3 CPU s | 31.0 | 30.3 | 34.3 | **36.3** | 33.7 | 28.0 | 31.3 |
+| integer lists, 5 lines | 3 CPU s | 83.3 | 73.3 | 80.7 | 85.3 | 83.0 | 81.7 | **85.7** |
+| strings, 5 lines | 3 CPU s | 68.0 | 63.7 | 62.7 | 69.7 | 64.0 | 66.3 | **70.0** |
+| bit-vectors, 4 lines | 3 CPU s | 81.3 | 79.3 | 77.3 | 81.0 | 79.0 | 81.3 | **85.0** |
+
+Pooled scorers on the hard cells, 3 CPU s: integer lists `uni_m` 9.3, `pool` 6.3, `pool3` 7.0, `pool3_id` 6.7,
+`loo3` 8.3; strings 33.7, 26.3, 31.7, 31.7, 26.3; bit-vectors 29.7, 32.0, 30.7, 31.3, 31.7.
+
+**Primary tests** (the scorer against each learned prior at 3 s on the hard cells, Holm over the six):
+
+| test | cell | difference | 95% interval | p | verdict | forecast |
+|---|---|---|---|---|---|---|
+| P1 `gen` − `static` | integer lists 6 | +15.3 | +9.0 to +22.0 | 0.0002 | **`gen` ahead** | inconclusive |
+| P2 `gen` − `static` | strings 6 | +27.3 | +18.3 to +36.7 | 0.0002 | **`gen` ahead** | inconclusive |
+| P3 `gen` − `static` | bit-vectors 5 | +6.0 | +1.0 to +11.3 | 0.024 | inconclusive (Holm) | inconclusive |
+| P4 `gen` − `t0` | integer lists 6 | +7.7 | +0.0 to +15.3 | 0.048 | inconclusive (Holm) | `gen` ahead |
+| P5 `gen` − `t0` | strings 6 | +26.0 | +17.0 to +35.0 | 0.0002 | **`gen` ahead** | inconclusive |
+| P6 `gen` − `t0` | bit-vectors 5 | +2.0 | −6.0 to +9.7 | 0.60 | inconclusive | inconclusive |
+
+31 of the 51 registered tests came out as forecast; 2 of the 6 primary ones. Development had 30 tasks per cell,
+so most forecasts were "inconclusive" and 100 tasks resolved several of them.
+
+## What else the data shows (registered tests other than the primary ones)
+
+- **Replication of study 28.** `gen` − `plain` at 3 s: +17.7 (integer lists), +26.7 (strings), **+5.3 on
+  bit-vectors (+0.7 to +10.0)**, the first time the scorer is ahead on bit-vectors at 3 s; at 1 s it is not
+  (−0.3).
+- **The learned priors alone barely help.** `static` − `plain` at 3 s is +2.3, −0.7 and −0.7 (all inconclusive).
+  `t0` − `plain` is +10.0 on integer lists (ahead) and +0.7, +3.3 elsewhere. On 6-line integer lists `t0` is the
+  best arm at 1 s (5.3 against `gen`'s 4.3) but well behind at 3 s.
+- **The prior adds nothing to the scorer.** `gen_static` − `gen`: +1.7, −7.3 (strings, interval touching 0),
+  −2.7.
+- **Alternation does not pay, in either form.** `alt` − `gen`: −8.7, −8.3, −8.3 (all `gen` ahead). The
+  computed portfolio is behind `gen` on every hard cell (−11.7, −5.0, −5.0) but ahead of `plain` on integer
+  lists (+6.0) and strings (+21.7), and the best arm on the three easier cells at 3 s, by 0.3-3.7 points.
+- **The restart recovers what the store lost.** `plain` − `plain_nr` at 3 s on the easier cells: +2.0, +3.3,
+  +4.3; `gen` − `gen_nr`: +2.0, +3.0, +3.0 (all ahead). 1-13% of runs there went through every candidate
+  without a fit; none in the hard cells, where every run hits the time limit first.
+- **Pooling still costs, with equal own data.** `pool` − `uni_m`: −3.0 (integer lists) and −7.3 (strings), both
+  `uni_m` ahead, +2.3 on bit-vectors. Three times the trees help on strings (+5.3) only; the vocabulary as a
+  feature adds nothing (−0.3, 0.0, +0.7). The scorer trained on the two other vocabularies beats the plain search
+  again: +7.7 (integer lists) and +9.3 (strings), 0.7 on bit-vectors. The vocabulary's own generated relations
+  (`gen`) remain best: 18.3 and 43.7 against `uni_m`'s 9.3 and 33.7.
+- **How much faster.** On the tasks among the first 30 of each hard cell that `gen` (order 1) gets right within
+  3 s (7, 13, 13 tasks), the plain search, given up to 30 s, takes a median of at least 7.3 times as long on
+  integer lists, 18.6 on strings and 2.8 on bit-vectors (one task each in the first two not right within 30 s).
+  On the same 30 tasks (order 1) the plain search with 30 s gets 20, 18 and 25 right, against `gen`'s 7, 13
+  and 13 with 3 s: ten times the time more than makes up for the scorer. `gen` was not run at 30 s.
+- **Wrong fits.** 10-43% of the programs that fit the five examples are wrong on fresh inputs (strings, 6 lines:
+  37-43%). More search finds more programs, not more right ones.
+- **No test program is a training program in disguise.** None of the 600 test programs computes the same
+  function as any training program of seeds 32-34 (40 inputs, confirmed on 500).
+
+## What this does and does not show
+
+- On 6-line strings and integer lists the scorer beats both priors that a learner could pick up more cheaply,
+  by 15-27 points at 3 s, except `t0` on integer lists, where the 7.7-point lead does not survive the correction.
+  So the gain is not only "learn which functions are common", nor only "guess the functions from the examples".
+- On bit-vectors nothing beats anything by much: the best arm is 5 points above the plain search at 3 s and none
+  is ahead at 1 s.
+- Combining the plain and scored orders, by turns over one store or by sharing the CPU, does not keep the
+  scorer's gains; it is a hedge only where the scorer gains little (the easier cells).
+- One scorer for several vocabularies is still worse than each vocabulary's own, now with equal own rows and
+  more trees, but trained without the vocabulary it still helps on the two where the method helps at all.
+- The first-derivation store was a real flaw of studies 25-28's search (2-4 points on the easier cells); the
+  restart fixes it without cost in the hard cells. Study 28's comparisons are unaffected in direction: both arms
+  had the flaw.
+- These are still random programs from each vocabulary's own generator, not tasks people wrote. Study 30
+  (BUSTLE and SyGuS string tasks, now downloaded) is the test on tasks people wrote.
+
+**Deviations.** The machine restarted twice during the test runs (about 01:30 and 03:11); the runs resumed from
+their result files, which are saved every ten tasks, so some tasks ran again from the start; the second restart
+was noticed only at 05:00. A one-minute clone of the CrossBeam repository ran beside the pooled-scorer runs at
+07:37. Nothing else ran beside the timed runs.
 
 # Study 28: the method in three new vocabularies, and one scorer for all (`xe.c`, `run28.py`, `analyze_study28.py`)
 

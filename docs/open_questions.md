@@ -6,7 +6,11 @@ What has not been tested, in rough order of how much it could change the picture
 
 Studies 1-10 used two small languages written for the project, with programs of at most seven
 steps. Study 11 rebuilt the head-to-head comparison on a DeepCoder-style language with programs of
-3-5 lines (passed; see section 8). Still open: longer programs and published-scale baselines.
+3-5 lines (passed; see section 8). Still open: longer programs and published-scale baselines. Studies
+28-29 used three more vocabularies, still with random programs from their own generators; tasks that
+people wrote (BUSTLE's 38 and the 89 SyGuS string tasks, downloaded on 2 December, not yet opened) are
+study 30. 6-line bit-vector tasks could not be certified here (searching every 5-line program needs more
+than the machine's memory).
 
 Engineering step that goes with it: port the hot path (interpreter, feature programs, best-first
 search) to Rust as a Python extension (PyO3 with maturin), keeping experiments, learners and analysis

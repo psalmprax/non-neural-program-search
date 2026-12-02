@@ -1,0 +1,50 @@
+{
+ "il": {
+  "6": {
+   "tasks": 100,
+   "crash on all 40": 0,
+   "same function as a training program": 0,
+   "positions": [],
+   "examples": []
+  },
+  "5": {
+   "tasks": 100,
+   "crash on all 40": 0,
+   "same function as a training program": 0,
+   "positions": [],
+   "examples": []
+  }
+ },
+ "st": {
+  "6": {
+   "tasks": 100,
+   "crash on all 40": 0,
+   "same function as a training program": 0,
+   "positions": [],
+   "examples": []
+  },
+  "5": {
+   "tasks": 100,
+   "crash on all 40": 0,
+   "same function as a training program": 0,
+   "positions": [],
+   "examples": []
+  }
+ },
+ "bv": {
+  "5": {
+   "tasks": 100,
+   "crash on all 40": 0,
+   "same function as a training program": 0,
+   "positions": [],
+   "examples": []
+  },
+  "4": {
+   "tasks": 100,
+   "crash on all 40": 0,
+   "same function as a training program": 0,
+   "positions": [],
+   "examples": []
+  }
+ }
+}

@@ -1,6 +1,6 @@
 # Project log
 
-How the project got from its opening question to twenty-eight studies, and what each step settled.
+How the project got from its opening question to twenty-nine studies, and what each step settled.
 Full tables are in the [README](../README.md); this page is the short path through them.
 
 ## The opening question
@@ -27,7 +27,7 @@ Four parts, none of them neural. The deciding experiment was chosen up front: ca
 | A program library that grows | Study 2: mined sequences used as extra actions, without a learned guide, hurt (414 against 527 solved). Study 5: the same library used as feature programs gives the loop a head start. Study 7: as actions with a learned guide it helps on tasks with recurring structure (+23 to +32 of 1,000). |
 | Gated self-rewriting | Not built. What exists is narrower: each round the loop rebuilds its own features, trees and library from its own solutions. It does not rewrite its own code. |
 
-## The twenty-eight studies
+## The twenty-nine studies
 
 Every study fixed its pass/fail criteria before running on fresh seeds, and every reported solution
 was re-executed.
@@ -231,6 +231,17 @@ was re-executed.
    three vocabularies, was worse than each vocabulary's own. Trained without a vocabulary at all, it still
    beat the plain search on two of the three. The test also found a flaw: the search did not read the clock
    while rejecting candidates, and two bit-vector runs hung. It was fixed without changing any finished run.
+29. **Study 29: the scorer against simple learned priors.** Outside reviews asked whether the scorer only
+   learned which functions are common, or which ones a task's examples point to. Both priors were built and
+   given the scorer's training data: costs from function frequencies, and per-task costs predicted from the
+   examples before the search (the DeepCoder idea). On 600 new tasks the scorer beat the frequency prior by
+   15.3 and 27.3 points on 6-line integer lists and strings, and the per-task prior by 26.0 on strings; on
+   integer lists (+7.7) and bit-vectors the tests were inconclusive after correction. The priors alone barely
+   beat the plain search. Two ways of combining the plain and scored orders lost to the scorer. Pooling
+   vocabularies still cost with equal own data. Development found that the search, by keeping only the first
+   derivation of each value, missed some programs it should find; a restart with copies recovers 2-4 points
+   where searches finish. A review also caught that the first alternation could not work; it was rewritten
+   before registering.
 
 ## What the project supports, and what it does not
 
@@ -264,6 +275,9 @@ was re-executed.
   vocabulary, beats the plain search per CPU second on strings (+31.7 points at 1 s on 6-line tasks) and
   integer lists with large values (+20.0 at 3 s), and not on bit-vectors (a draw). A vocabulary-free scorer
   trained on other vocabularies helps on a new one (+7.7 and +6.7), less than one trained on it.
+- **Supported against simple learned priors (study 29):** the scorer beats a frequency prior on 6-line
+  integer lists and strings and a per-task prior predicted from the examples on strings; on bit-vectors
+  nothing is clearly ahead of anything.
 - **Not supported by study 25:** that the learned search of studies 20 to 24 is the better search
   per CPU second. Per
   executed line it is far better than a plain enumerator; written in Python with C kernels, it is far
