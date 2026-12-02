@@ -1,0 +1,16 @@
+bustle  solved plain  0.1s 44.7 0.31s 52.6 1s 55.3 3s 65.8 10s 65.8 30s 78.9
+bustle  solved scored 0.1s 51.8 0.31s 62.3 1s 70.2 3s 79.8 10s 85.1 30s 91.2
+bustle  right  plain  0.1s 44.7 0.31s 52.6 1s 55.3 3s 65.8 10s 65.8 30s 73.7
+bustle  right  scored 0.1s 51.8 0.31s 60.5 1s 64.9 3s 71.9 10s 75.4 30s 77.2
+sygus   solved plain  0.1s 49.4 0.31s 56.2 1s 62.9 3s 67.4 10s 74.2 30s 76.4
+sygus   solved scored 0.1s 55.4 0.31s 64.4 1s 70.8 3s 72.3 10s 77.9 30s 80.9
+sygus   right  plain  0.1s 49.4 0.31s 56.2 1s 62.9 3s 67.4 10s 74.2 30s 76.4
+sygus   right  scored 0.1s 55.4 0.31s 64.4 1s 70.8 3s 72.3 10s 77.9 30s 80.9
+P1   P bustle solved @30s: scored - plain +12.3 [+2.6, +23.7] p=0.0128 McNemar (5, 1, 0.2188) -> inconclusive (forecast: scored ahead)
+P2   P sygus solved @30s: scored - plain +4.5 [-1.5, +11.2] p=0.1764 McNemar (8, 4, 0.3877) -> inconclusive (forecast: scored ahead)
+P3   P bustle right @30s: scored - plain +3.5 [-7.0, +14.9] p=0.5853 McNemar (3, 3, 1.0) -> inconclusive (forecast: inconclusive)
+P4   P sygus right @30s: scored - plain +4.5 [-1.5, +10.9] p=0.1692 McNemar (8, 4, 0.3877) -> inconclusive (forecast: inconclusive)
+S1     bustle solved @1s: scored - plain +14.9 [+1.8, +28.1] p=0.0356 McNemar (7, 1, 0.0703) -> scored ahead (forecast: scored ahead)
+S2     sygus solved @1s: scored - plain +7.9 [+1.9, +14.2] p=0.0086 McNemar (8, 1, 0.0391) -> scored ahead (forecast: scored ahead)
+S3     bustle right @3s: scored - plain +6.1 [-7.0, +19.3] p=0.3914 McNemar (4, 3, 1.0) -> inconclusive (forecast: inconclusive)
+S4     sygus right @3s: scored - plain +4.9 [+0.0, +10.5] p=0.0708 McNemar (6, 1, 0.125) -> inconclusive (forecast: inconclusive)

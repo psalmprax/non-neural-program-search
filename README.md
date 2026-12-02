@@ -1,4 +1,4 @@
-# Non-neural proposers for program search: twenty-nine pre-registered studies
+# Non-neural proposers for program search: thirty pre-registered studies
 
 Question: can a non-neural "intuition" guide program search as well as a neural network, and does a
 self-improvement loop built on it compound?
@@ -9,7 +9,7 @@ fresh seeds, and every reported solution was re-executed. Last run 2 December 20
 **Start here**
 
 - [What goes into the final system](docs/final_system.md): every tested component in one of five categories.
-- [Project log](docs/project_log.md): the path from the opening question to twenty-nine studies.
+- [Project log](docs/project_log.md): the path from the opening question to thirty studies.
 - [Architecture](docs/architecture.md): the system drawn as a layered network, and where each part
   lives in the code.
 - [Prior work](docs/prior_work.md): what was published before, with links.
@@ -35,6 +35,8 @@ fresh seeds, and every reported solution was re-executed. Last run 2 December 20
   vocabularies (integer lists with large values, strings, bit-vectors), and one scorer for all of them.
 - [Study 29 as registered before any test task existed](docs/prereg_study29.md): the scorer against
   simple learned priors, alternation, pooled scorers on equal terms, and engine fixes.
+- [Study 30 as registered before the task files were opened](docs/prereg_study30.md): the scorer on tasks people
+  wrote (BUSTLE's 38 and SyGuS's 89 string tasks), and [its amendment](docs/prereg_study30_amendment.md).
 - [Outside code reviews, checked claim by claim](docs/review_check.md): what held, what did not,
   the corrections they led to in studies 2, 3, 15, 16 and 17, and what their proposed fixes gave.
 
@@ -102,7 +104,7 @@ on pool 10, the trees and trees & neural net scale-test runs for seed 3, and stu
 `logs/regress_*.log`), and after study 16 the default per-line guides on the DeepCoder-style language as
 well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as the record of each study.
 
-## The twenty-nine studies in brief
+## The thirty studies in brief
 
 - **Study 1 (failed).** A Born-machine tensor network in chain form captured 86% / 45% of the neural
   proposer's gain over blind search (pass mark 90%).
@@ -300,13 +302,20 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
   alone barely beat the plain search. Alternating the plain and scored orders loses to the scorer by about 8
   points. Pooling vocabularies still costs with equal own data. The search kept each value's first derivation and
   so missed some programs; a restart recovers 2-4 points on the easier cells.
+- **Study 30 (tasks people wrote).** On BUSTLE's 38 and SyGuS's 89 string tasks, in BUSTLE's language and
+  CrossBeam's search order, a scorer trained only on synthetic tasks is ahead of the plain search at 1 s (+14.9
+  and +7.9 points solved). At 30 s none of the four primary tests passes after correction (BUSTLE solved +12.3,
+  p = 0.0128 against a threshold of 0.0125). On BUSTLE's held-out examples the scorer's extra fits are mostly
+  wrong (+3.5 points right at 30 s): giving up lightest-first gives up an Occam prior. SyGuS's packaged test
+  examples turned out to be its training examples, so there right equals solved.
 - Nothing here is a new principle (see [prior work](docs/prior_work.md)), and nothing here says
   anything about superintelligence. It is a controlled toy-scale measurement. At this scale a plain
   enumerator written in C beats the learned search of studies 20-24 on CPU time (study 25), and a
   small learned scorer inside that enumerator beats the enumerator (study 26), also when its
   relations are made from the language rather than written for it (study 27), and in two of three other
   vocabularies (study 28: strings and integer lists, not bit-vectors), also against simple learned priors
-  (study 29).
+  (study 29), and at small budgets on tasks people wrote (study 30), where at 30 s it is not ahead after
+  correction.
 
 ## Repository layout
 
@@ -319,6 +328,103 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
 | `docs/` | Project log, architecture, prior work, open questions. |
 
 The full write-up of each study follows, newest first.
+
+# Study 30: the method on tasks people wrote, BUSTLE's 38 and SyGuS's 89 string tasks (`sx.c`, `bustle.py`, `run30.py`, `analyze_study30.py`)
+
+Registered before any task file was opened: [docs/prereg_study30.md](docs/prereg_study30.md) (commit `dc71cf1`),
+with one amendment after the first test run was killed by the memory limit
+([docs/prereg_study30_amendment.md](docs/prereg_study30_amendment.md), commit `1c1ab3b`). Run 2 December 2026.
+
+Studies 25-29 tested the value scorer only on random programs in vocabularies written for this project. Here it
+meets string tasks that people wrote: the 38 that BUSTLE's authors wrote and the 89 SyGuS tasks BUSTLE used, as
+packaged with CrossBeam ([Odena et al., ICLR 2021](https://arxiv.org/abs/2007.14381);
+[Shi et al., ICLR 2022](https://arxiv.org/abs/2203.10452); files from github.com/google-research/crossbeam, commit
+`c43cb52`, Apache-2.0). The language is BUSTLE's: 22 operations on strings, integers and booleans, including If,
+up to four arguments, one to three inputs, BUSTLE's constant extractor and small-value filter. The search
+(`src/sx.c`) is written again from CrossBeam's baseline enumeration: values by weight, in the same order; no
+downloaded code was run. The scorer (64 boosted trees on 53 features of a value against the target) was trained
+only on synthetic tasks made the way BUSTLE makes its training data (6,000 per seed, BUSTLE's input generator, three
+seeds); nothing from the benchmark files was used in training or development.
+
+![Share of tasks solved and right by CPU budget, BUSTLE's 38 and SyGuS's 89 tasks](docs/study30.png)
+
+## Result (percent of tasks; the scorer is the mean of three runs, the plain search one run, since its order is fixed)
+
+**Solved**: a program that fits every training example within the budget, confirmed in Python (BUSTLE's and
+CrossBeam's measure). **Right**: solved, and the program gives the expected output on every test example.
+
+| set | measure | arm | 0.1 s | 0.3 s | 1 s | 3 s | 10 s | 30 s |
+|---|---|---|---|---|---|---|---|---|
+| BUSTLE 38 | solved | plain | 44.7 | 52.6 | 55.3 | 65.8 | 65.8 | 78.9 |
+| | | scorer | 51.8 | 62.3 | 70.2 | 79.8 | 85.1 | **91.2** |
+| | right | plain | 44.7 | 52.6 | 55.3 | 65.8 | 65.8 | 73.7 |
+| | | scorer | 51.8 | 60.5 | 64.9 | 71.9 | 75.4 | 77.2 |
+| SyGuS 89 | solved (= right) | plain | 49.4 | 56.2 | 62.9 | 67.4 | 74.2 | 76.4 |
+| | | scorer | 55.4 | 64.4 | 70.8 | 72.3 | 77.9 | 80.9 |
+
+No task was skipped, and every program the C search returned fitted in Python.
+
+| test | set, measure, budget | scorer − plain (points) | 95% interval | p | McNemar, scorer run 1 (only scorer / only plain, p) | verdict | forecast |
+|---|---|---|---|---|---|---|---|
+| **P1** | BUSTLE, solved, 30 s | +12.3 | +2.6 to +23.7 | 0.0128 | 5 / 1, 0.22 | inconclusive after Holm | scorer ahead ✗ |
+| **P2** | SyGuS, solved, 30 s | +4.5 | −1.5 to +11.2 | 0.18 | 8 / 4, 0.39 | inconclusive | scorer ahead ✗ |
+| **P3** | BUSTLE, right, 30 s | +3.5 | −7.0 to +14.9 | 0.59 | 3 / 3, 1.0 | inconclusive | inconclusive ✓ |
+| **P4** | SyGuS, right, 30 s | +4.5 | −1.5 to +10.9 | 0.17 | 8 / 4, 0.39 | inconclusive | inconclusive ✓ |
+| S1 | BUSTLE, solved, 1 s | +14.9 | +1.8 to +28.1 | 0.036 | 7 / 1, 0.07 | scorer ahead | scorer ahead ✓ |
+| S2 | SyGuS, solved, 1 s | +7.9 | +1.9 to +14.2 | 0.009 | 8 / 1, 0.04 | scorer ahead | scorer ahead ✓ |
+| S3 | BUSTLE, right, 3 s | +6.1 | −7.0 to +19.3 | 0.39 | 4 / 3, 1.0 | inconclusive | inconclusive ✓ |
+| S4 | SyGuS, right, 3 s | +4.9 | 0.0 to +10.5 | 0.07 | 6 / 1, 0.13 | inconclusive | inconclusive ✓ |
+
+None of the four primary tests passes. P1's p (0.0128) misses Holm's first threshold (0.05 / 4 = 0.0125) by a
+hair; by the registered rule it is inconclusive, and the McNemar test on the first scorer run alone does not
+separate the arms either. The scorer is ahead at 1 s on both sets (S1, S2, as forecast). Six of the eight forecasts
+were right; the two wrong ones are the 30 s solved tests, where development (random programs) promised more.
+
+## What else the data shows (no pass mark; `results/diag30.json`)
+
+- **SyGuS's test examples are its training examples.** In the packaged file every one of the 89 SyGuS tasks has
+  test examples identical to its training examples (BUSTLE's 38 have separate ones). So on SyGuS "right" is
+  "solved" by construction, and P4 and S4 measure nothing that P2 and S2 do not. The registration did not foresee
+  this; it was found by counting after the test.
+- **The scorer's extra fits on BUSTLE are mostly wrong.** It fits 6 tasks with a program that is wrong on the test
+  examples (5 of them in all three runs); the plain search fits 2 wrongly. 85% of the scorer's fits are right
+  against 93% of the plain search's, which is why its lead of 12.3 points in solved shrinks to 3.5 in right at
+  30 s. The plain search returns the lightest program that fits; the scorer, by moving values ahead of their
+  weight, often returns a heavier one that copies the examples. On `stringEqualIgnoreCase` the plain search finds
+  `If(Exact(Lower(in1), Lower(in2)), 'yes', 'no')`, right; the scorer finds, in 0.4 s,
+  `Substitute(Substitute(Lower(in1), Lower(in2), 'yes'), in1, 'no')`, which fits the four examples and fails the
+  test ones. Lightest-first acts as an Occam prior, and the scorer gives it up. Ranking fits, or searching on after
+  a fit for a lighter one, would address this; neither is tested.
+- **Memory.** The plain search stores about 690,000 values per CPU second, the scorer about 320,000-380,000. The
+  plain search reached the 3 GB cap (one search the 20-million-value cap) on 7 BUSTLE and 17 SyGuS tasks, between
+  13 and 29 s; the scorer on 9 of its 267 SyGuS searches and none on BUSTLE. Budgets of 10 s and less are
+  unaffected for the plain search. Of the tasks where it stopped, the scorer solved 4 of 7 and 5 of 17 in all
+  three runs, most of them well before the plain search's stop (for example 1.5-1.8 s against 21 s). With more
+  memory the plain search might have solved some of these, so part of the 30 s lead in solved may come from
+  memory, not order.
+- **Where the scorer loses.** One BUSTLE task (`extractUrl2`) and four SyGuS tasks were solved by the plain
+  search and missed by some scorer runs; on three of them a scorer run hit the memory cap.
+
+**Published numbers, as context only.** CrossBeam's paper reports, at 30 s of wall-clock time on its own machines,
+26 of 38 and 65 of 89 for BUSTLE's baseline enumeration in Java, and 32 of 38 and 80 of 89 for BUSTLE with its
+learned model; CrossBeam itself (Python) 26.6 and 65.2. Here, in 30 CPU seconds on one core with 3 GB, the plain
+search solves 30 and 68, and the scorer 34.7 and 72.0 (mean of three runs). The machines, clocks, memory and
+implementations differ, so this is no ranking: it says only that the C port of the baseline order is in the same
+range as the published baseline, and that on SyGuS the BUSTLE model's published result is about 8 tasks above the
+scorer's here.
+
+## What this does and does not show
+
+- The scorer, trained only on synthetic tasks, transfers to tasks people wrote in a language it was not designed
+  for: ahead per CPU second at small budgets on both sets (S1, S2). At the registered primary budget, 30 s, no test
+  passes after correction.
+- "Solved", the measure BUSTLE and CrossBeam report, overstates the gain: on the one set with held-out examples
+  the scorer's lead in right programs at 30 s is +3.5 points with an interval from −7 to +15.
+- The sets are small (38 and 89 tasks); intervals are about ±10 points wide.
+- BUSTLE's and CrossBeam's own models were not run. The registered ablation with the SyGuS files' grammar
+  constants, If built from partial fits, and curried projections were not done.
+- Deviations: the memory cap of amendment 1 (counts of solved tasks of the killed run were seen before it, no
+  programs); the development runs stopped at 10 s, so the 30 s forecasts used 10 s numbers.
 
 # After study 29: two kill-tests from an outside review (exploratory, 2 December)
 
@@ -455,7 +561,7 @@ so most forecasts were "inconclusive" and 100 tasks resolved several of them.
   restart fixes it without cost in the hard cells. Study 28's comparisons are unaffected in direction: both arms
   had the flaw.
 - These are still random programs from each vocabulary's own generator, not tasks people wrote. Study 30
-  (BUSTLE and SyGuS string tasks, now downloaded) is the test on tasks people wrote.
+  (BUSTLE and SyGuS string tasks) is the test on tasks people wrote.
 
 **Deviations.** The machine restarted twice during the test runs (about 01:30 and 03:11); the runs resumed from
 their result files, which are saved every ten tasks, so some tasks ran again from the start; the second restart

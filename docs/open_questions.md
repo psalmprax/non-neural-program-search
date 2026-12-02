@@ -7,9 +7,13 @@ What has not been tested, in rough order of how much it could change the picture
 Studies 1-10 used two small languages written for the project, with programs of at most seven
 steps. Study 11 rebuilt the head-to-head comparison on a DeepCoder-style language with programs of
 3-5 lines (passed; see section 8). Still open: longer programs and published-scale baselines. Studies
-28-29 used three more vocabularies, still with random programs from their own generators; tasks that
-people wrote (BUSTLE's 38 and the 89 SyGuS string tasks, downloaded on 2 December, not yet opened) are
-study 30. 6-line bit-vector tasks could not be certified here (searching every 5-line program needs more
+28-29 used three more vocabularies, still with random programs from their own generators. Study 30 tested
+the scorer on tasks people wrote (BUSTLE's 38 and SyGuS's 89 string tasks): ahead at 1 s, not after correction
+at 30 s, and its extra fits on BUSTLE are mostly wrong on held-out examples. Open from there: (a) choosing among
+fits (search on after a fit for a lighter program, or rank fits by plain weight) so the scorer keeps the plain
+order's Occam prior; (b) held-out examples for SyGuS (the packaged test examples repeat the training ones; the
+SyGuS-Org `.sl` files or splitting the examples would give some); (c) the `.sl` grammar constants, If built from
+partial fits, and a published-model baseline run on the same machine. 6-line bit-vector tasks could not be certified here (searching every 5-line program needs more
 than the machine's memory).
 
 Engineering step that goes with it: port the hot path (interpreter, feature programs, best-first

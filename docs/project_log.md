@@ -1,6 +1,6 @@
 # Project log
 
-How the project got from its opening question to twenty-nine studies, and what each step settled.
+How the project got from its opening question to thirty studies, and what each step settled.
 Full tables are in the [README](../README.md); this page is the short path through them.
 
 ## The opening question
@@ -27,7 +27,7 @@ Four parts, none of them neural. The deciding experiment was chosen up front: ca
 | A program library that grows | Study 2: mined sequences used as extra actions, without a learned guide, hurt (414 against 527 solved). Study 5: the same library used as feature programs gives the loop a head start. Study 7: as actions with a learned guide it helps on tasks with recurring structure (+23 to +32 of 1,000). |
 | Gated self-rewriting | Not built. What exists is narrower: each round the loop rebuilds its own features, trees and library from its own solutions. It does not rewrite its own code. |
 
-## The twenty-nine studies
+## The thirty studies
 
 Every study fixed its pass/fail criteria before running on fresh seeds, and every reported solution
 was re-executed.
@@ -242,6 +242,14 @@ was re-executed.
    derivation of each value, missed some programs it should find; a restart with copies recovers 2-4 points
    where searches finish. A review also caught that the first alternation could not work; it was rewritten
    before registering.
+30. **Study 30: tasks people wrote.** The search was rebuilt for BUSTLE's string language (22 operations, If,
+   three types, BUSTLE's constants) in CrossBeam's baseline order, and the scorer was trained only on synthetic
+   tasks made as BUSTLE makes its training data. Registered before the task files were opened. On BUSTLE's 38 and
+   SyGuS's 89 tasks the scorer was ahead at 1 s (+14.9 and +7.9 points solved); at 30 s none of the four primary
+   tests passed after correction, P1 missing by a hair. On BUSTLE's held-out examples the scorer's extra fits were
+   mostly wrong: reordering by score gives up lightest-first, which acts as an Occam prior. The first test run was
+   killed by the memory limit; a memory cap was added and all runs restarted (amendment 1). SyGuS's packaged test
+   examples turned out to be its training examples.
 
 ## What the project supports, and what it does not
 
@@ -278,6 +286,9 @@ was re-executed.
 - **Supported against simple learned priors (study 29):** the scorer beats a frequency prior on 6-line
   integer lists and strings and a per-task prior predicted from the examples on strings; on bit-vectors
   nothing is clearly ahead of anything.
+- **Supported at small budgets on tasks people wrote (study 30):** trained only on synthetic tasks, the scorer
+  is ahead of the plain search at 1 s on BUSTLE's and SyGuS's string tasks. **Not supported:** that it is ahead at
+  30 s after correction, or that its extra fits are right on held-out examples (on BUSTLE most are not).
 - **Not supported by study 25:** that the learned search of studies 20 to 24 is the better search
   per CPU second. Per
   executed line it is far better than a plain enumerator; written in Python with C kernels, it is far

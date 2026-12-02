@@ -1,0 +1,382 @@
+{
+ "bustle": {
+  "tasks whose test examples are exactly their training examples": 0,
+  "searches stopped by a cap (None: not stopped)": {
+   "plain": {
+    "None": 31,
+    "memory": 6,
+    "values": 1
+   },
+   "scored": {
+    "None": 114
+   }
+  },
+  "plain searches stopped by the memory or value cap": [
+   {
+    "task": "containsStringIgnoreCase",
+    "plain stopped at CPU s": 18.2,
+    "scorer runs that solved it, CPU s": [
+     16.2,
+     19.3,
+     5.1
+    ]
+   },
+   {
+    "task": "truncateIfTooLong",
+    "plain stopped at CPU s": 21.4,
+    "scorer runs that solved it, CPU s": [
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "task": "replaceAllCompany",
+    "plain stopped at CPU s": 23.4,
+    "scorer runs that solved it, CPU s": [
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "task": "extractUrl1",
+    "plain stopped at CPU s": 24.0,
+    "scorer runs that solved it, CPU s": [
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "task": "createEmailAddress",
+    "plain stopped at CPU s": 26.0,
+    "scorer runs that solved it, CPU s": [
+     1.8,
+     1.5,
+     1.6
+    ]
+   },
+   {
+    "task": "multipleIfStatus",
+    "plain stopped at CPU s": 27.9,
+    "scorer runs that solved it, CPU s": [
+     7.3,
+     2.5,
+     1.2
+    ]
+   },
+   {
+    "task": "padSpaceToGivenWidth",
+    "plain stopped at CPU s": 29.1,
+    "scorer runs that solved it, CPU s": [
+     13.1,
+     10.5,
+     6.4
+    ]
+   }
+  ],
+  "solved by plain, missed by a scorer run": [
+   {
+    "task": "extractUrl2",
+    "plain CPU s": 1.66,
+    "scorer runs": [
+     false,
+     true,
+     true
+    ],
+    "scorer caps": [
+     null,
+     null,
+     null
+    ]
+   }
+  ],
+  "fits wrong on the test examples": {
+   "plain": [
+    {
+     "task": "containsString",
+     "program": "If(Exact('the text to search in', Substitute(in1, in2, '')), 'FALSE', 'TRUE')"
+    },
+    {
+     "task": "countStringOccurrences",
+     "program": "To_Text(Minus(Len(Substitute('the text to search in', in2, Concatenate(' ', in2))), Len('the text to search in')))"
+    }
+   ],
+   "scored": [
+    {
+     "task": "containsString",
+     "runs wrong": 3,
+     "program (run 1)": "Substitute(Substitute('the text to search in', Substitute(in1, in2, 'TRUE'), 'FALSE'), 'the text to search in', 'TRUE')",
+     "plain": "wrong",
+     "plain program": "If(Exact('the text to search in', Substitute(in1, in2, '')), 'FALSE', 'TRUE')"
+    },
+    {
+     "task": "containsStringIgnoreCase",
+     "runs wrong": 3,
+     "program (run 1)": "Substitute('TRUE', Substitute('the text to search in', in1, 'TRUE'), Substitute(Substitute(in2, Lower(in2), 'FALSE'), in2, 'TRUE'))",
+     "plain": "not solved",
+     "plain program": null
+    },
+    {
+     "task": "countStringOccurrences",
+     "runs wrong": 3,
+     "program (run 1)": "Substitute(To_Text(Find(Trim(in2), in2)), To_Text(1), To_Text(Add(1, 3)), Len(in2))",
+     "plain": "wrong",
+     "plain program": "To_Text(Minus(Len(Substitute('the text to search in', in2, Concatenate(' ', in2))), Len('the text to search in')))"
+    },
+    {
+     "task": "padSpaceToGivenWidth",
+     "runs wrong": 3,
+     "program (run 1)": "Substitute(Substitute(Concatenate('   ', in1), '   ', '', Len(in2)), Substitute(in1, ' ', ''), Concatenate(' ', in1))",
+     "plain": "not solved",
+     "plain program": null
+    },
+    {
+     "task": "pathDepth",
+     "runs wrong": 1,
+     "program (run 1)": "Mid(Rept(To_Text(Len(Rept(in1, 3))), Len(in1)), Len(in1), 1)",
+     "plain": "right",
+     "plain program": "To_Text(Minus(Len(in1), Len(Substitute(in1, '/', ''))))"
+    },
+    {
+     "task": "stringEqualIgnoreCase",
+     "runs wrong": 3,
+     "program (run 1)": "Substitute(Substitute(Lower(in1), Lower(in2), 'yes'), in1, 'no')",
+     "plain": "right",
+     "plain program": "If(Exact(Lower(in1), Lower(in2)), 'yes', 'no')"
+    }
+   ]
+  }
+ },
+ "sygus": {
+  "tasks whose test examples are exactly their training examples": 89,
+  "searches stopped by a cap (None: not stopped)": {
+   "plain": {
+    "None": 72,
+    "memory": 17
+   },
+   "scored": {
+    "None": 258,
+    "memory": 9
+   }
+  },
+  "plain searches stopped by the memory or value cap": [
+   {
+    "task": "stackoverflow10.sl",
+    "plain stopped at CPU s": 13.3,
+    "scorer runs that solved it, CPU s": [
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "task": "33619752.sl",
+    "plain stopped at CPU s": 14.3,
+    "scorer runs that solved it, CPU s": [
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "task": "get-domain-name-from-url.sl",
+    "plain stopped at CPU s": 16.3,
+    "scorer runs that solved it, CPU s": [
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "task": "univ_2.sl",
+    "plain stopped at CPU s": 17.1,
+    "scorer runs that solved it, CPU s": [
+     6.7,
+     5.5,
+     5.0
+    ]
+   },
+   {
+    "task": "get-middle-name-from-full-name.sl",
+    "plain stopped at CPU s": 17.4,
+    "scorer runs that solved it, CPU s": [
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "task": "get-last-line-in-cell.sl",
+    "plain stopped at CPU s": 19.5,
+    "scorer runs that solved it, CPU s": [
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "task": "25239569.sl",
+    "plain stopped at CPU s": 21.1,
+    "scorer runs that solved it, CPU s": [
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "task": "univ_4.sl",
+    "plain stopped at CPU s": 21.2,
+    "scorer runs that solved it, CPU s": [
+     8.8,
+     8.0,
+     8.6
+    ]
+   },
+   {
+    "task": "univ_6.sl",
+    "plain stopped at CPU s": 21.2,
+    "scorer runs that solved it, CPU s": [
+     9.2,
+     8.3,
+     9.0
+    ]
+   },
+   {
+    "task": "univ_5.sl",
+    "plain stopped at CPU s": 21.3,
+    "scorer runs that solved it, CPU s": [
+     11.2,
+     8.7,
+     8.7
+    ]
+   },
+   {
+    "task": "strip-non-numeric-characters.sl",
+    "plain stopped at CPU s": 21.4,
+    "scorer runs that solved it, CPU s": [
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "task": "get-last-name-from-name-with-comma.sl",
+    "plain stopped at CPU s": 21.7,
+    "scorer runs that solved it, CPU s": [
+     1.0,
+     3.6,
+     3.7
+    ]
+   },
+   {
+    "task": "extract-word-that-begins-with-specific-character.sl",
+    "plain stopped at CPU s": 22.2,
+    "scorer runs that solved it, CPU s": [
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "task": "35744094.sl",
+    "plain stopped at CPU s": 24.1,
+    "scorer runs that solved it, CPU s": [
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "task": "initials.sl",
+    "plain stopped at CPU s": 24.7,
+    "scorer runs that solved it, CPU s": [
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "task": "43120683.sl",
+    "plain stopped at CPU s": 26.5,
+    "scorer runs that solved it, CPU s": [
+     null,
+     null,
+     null
+    ]
+   },
+   {
+    "task": "31753108.sl",
+    "plain stopped at CPU s": 28.8,
+    "scorer runs that solved it, CPU s": [
+     null,
+     null,
+     null
+    ]
+   }
+  ],
+  "solved by plain, missed by a scorer run": [
+   {
+    "task": "30732554.sl",
+    "plain CPU s": 3.86,
+    "scorer runs": [
+     false,
+     false,
+     false
+    ],
+    "scorer caps": [
+     "memory",
+     "memory",
+     null
+    ]
+   },
+   {
+    "task": "41503046.sl",
+    "plain CPU s": 5.46,
+    "scorer runs": [
+     false,
+     false,
+     false
+    ],
+    "scorer caps": [
+     "memory",
+     null,
+     null
+    ]
+   },
+   {
+    "task": "get-first-word.sl",
+    "plain CPU s": 3.62,
+    "scorer runs": [
+     false,
+     true,
+     true
+    ],
+    "scorer caps": [
+     "memory",
+     null,
+     null
+    ]
+   },
+   {
+    "task": "stackoverflow1.sl",
+    "plain CPU s": 0.51,
+    "scorer runs": [
+     false,
+     true,
+     true
+    ],
+    "scorer caps": [
+     null,
+     null,
+     null
+    ]
+   }
+  ],
+  "fits wrong on the test examples": {
+   "plain": [],
+   "scored": []
+  }
+ }
+}

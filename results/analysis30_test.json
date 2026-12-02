@@ -1,0 +1,314 @@
+{
+ "sets": {
+  "bustle": {
+   "tasks": 38,
+   "tasks with held-out examples": 38,
+   "C/Python mismatches": 0,
+   "searches stopped by the value cap": 7,
+   "skipped": {},
+   "scored runs per task": 3,
+   "plain solved": {
+    "0.1 s": 44.7,
+    "0.31 s": 52.6,
+    "1 s": 55.3,
+    "3 s": 65.8,
+    "10 s": 65.8,
+    "30 s": 78.9
+   },
+   "scored solved": {
+    "0.1 s": 51.8,
+    "0.31 s": 62.3,
+    "1 s": 70.2,
+    "3 s": 79.8,
+    "10 s": 85.1,
+    "30 s": 91.2
+   },
+   "plain right": {
+    "0.1 s": 44.7,
+    "0.31 s": 52.6,
+    "1 s": 55.3,
+    "3 s": 65.8,
+    "10 s": 65.8,
+    "30 s": 73.7
+   },
+   "scored right": {
+    "0.1 s": 51.8,
+    "0.31 s": 60.5,
+    "1 s": 64.9,
+    "3 s": 71.9,
+    "10 s": 75.4,
+    "30 s": 77.2
+   },
+   "right among fits (scored, plain)": [
+    0.846,
+    0.933
+   ],
+   "values stored per CPU second (plain, scored)": [
+    695867,
+    376935
+   ]
+  },
+  "sygus": {
+   "tasks": 89,
+   "tasks with held-out examples": 89,
+   "C/Python mismatches": 0,
+   "searches stopped by the value cap": 26,
+   "skipped": {},
+   "scored runs per task": 3,
+   "plain solved": {
+    "0.1 s": 49.4,
+    "0.31 s": 56.2,
+    "1 s": 62.9,
+    "3 s": 67.4,
+    "10 s": 74.2,
+    "30 s": 76.4
+   },
+   "scored solved": {
+    "0.1 s": 55.4,
+    "0.31 s": 64.4,
+    "1 s": 70.8,
+    "3 s": 72.3,
+    "10 s": 77.9,
+    "30 s": 80.9
+   },
+   "plain right": {
+    "0.1 s": 49.4,
+    "0.31 s": 56.2,
+    "1 s": 62.9,
+    "3 s": 67.4,
+    "10 s": 74.2,
+    "30 s": 76.4
+   },
+   "scored right": {
+    "0.1 s": 55.4,
+    "0.31 s": 64.4,
+    "1 s": 70.8,
+    "3 s": 72.3,
+    "10 s": 77.9,
+    "30 s": 80.9
+   },
+   "right among fits (scored, plain)": [
+    1.0,
+    1.0
+   ],
+   "values stored per CPU second (plain, scored)": [
+    691572,
+    321300
+   ]
+  }
+ },
+ "tests": {
+  "P1": {
+   "test": {
+    "id": "P1",
+    "primary": true,
+    "set": "bustle",
+    "what": "solved",
+    "budget": 30.0,
+    "forecast": "scored ahead",
+    "development": "solved at 30 s (the development runs stopped at 10 s): +20.0 points, 95% interval +8.3 to +31.7, 60 tasks"
+   },
+   "tasks": 38,
+   "difference (points)": 12.3,
+   "95% interval": [
+    2.6,
+    23.7
+   ],
+   "p": 0.0128,
+   "McNemar (scored run 1 against plain): scored only, plain only, p": [
+    5,
+    1,
+    0.2188
+   ],
+   "by interval": "scored ahead",
+   "after Holm": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": false
+  },
+  "P2": {
+   "test": {
+    "id": "P2",
+    "primary": true,
+    "set": "sygus",
+    "what": "solved",
+    "budget": 30.0,
+    "forecast": "scored ahead",
+    "development": "as P1"
+   },
+   "tasks": 89,
+   "difference (points)": 4.5,
+   "95% interval": [
+    -1.5,
+    11.2
+   ],
+   "p": 0.1764,
+   "McNemar (scored run 1 against plain): scored only, plain only, p": [
+    8,
+    4,
+    0.3877
+   ],
+   "by interval": "inconclusive",
+   "after Holm": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": false
+  },
+  "P3": {
+   "test": {
+    "id": "P3",
+    "primary": true,
+    "set": "bustle",
+    "what": "right",
+    "budget": 30.0,
+    "forecast": "inconclusive",
+    "development": "right at 30 s: +11.7 points, 95% interval 0.0 to +23.3"
+   },
+   "tasks": 38,
+   "difference (points)": 3.5,
+   "95% interval": [
+    -7.0,
+    14.9
+   ],
+   "p": 0.5853,
+   "McNemar (scored run 1 against plain): scored only, plain only, p": [
+    3,
+    3,
+    1.0
+   ],
+   "by interval": "inconclusive",
+   "after Holm": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "P4": {
+   "test": {
+    "id": "P4",
+    "primary": true,
+    "set": "sygus",
+    "what": "right",
+    "budget": 30.0,
+    "forecast": "inconclusive",
+    "development": "as P3"
+   },
+   "tasks": 89,
+   "difference (points)": 4.5,
+   "95% interval": [
+    -1.5,
+    10.9
+   ],
+   "p": 0.1692,
+   "McNemar (scored run 1 against plain): scored only, plain only, p": [
+    8,
+    4,
+    0.3877
+   ],
+   "by interval": "inconclusive",
+   "after Holm": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "S1": {
+   "test": {
+    "id": "S1",
+    "primary": false,
+    "set": "bustle",
+    "what": "solved",
+    "budget": 1.0,
+    "forecast": "scored ahead",
+    "development": "solved at 1 s: +36.7 points, 95% interval +21.7 to +51.7"
+   },
+   "tasks": 38,
+   "difference (points)": 14.9,
+   "95% interval": [
+    1.8,
+    28.1
+   ],
+   "p": 0.0356,
+   "McNemar (scored run 1 against plain): scored only, plain only, p": [
+    7,
+    1,
+    0.0703
+   ],
+   "by interval": "scored ahead",
+   "verdict": "scored ahead",
+   "as forecast": true
+  },
+  "S2": {
+   "test": {
+    "id": "S2",
+    "primary": false,
+    "set": "sygus",
+    "what": "solved",
+    "budget": 1.0,
+    "forecast": "scored ahead",
+    "development": "as S1"
+   },
+   "tasks": 89,
+   "difference (points)": 7.9,
+   "95% interval": [
+    1.9,
+    14.2
+   ],
+   "p": 0.0086,
+   "McNemar (scored run 1 against plain): scored only, plain only, p": [
+    8,
+    1,
+    0.0391
+   ],
+   "by interval": "scored ahead",
+   "verdict": "scored ahead",
+   "as forecast": true
+  },
+  "S3": {
+   "test": {
+    "id": "S3",
+    "primary": false,
+    "set": "bustle",
+    "what": "right",
+    "budget": 3.0,
+    "forecast": "inconclusive",
+    "development": "right at 3 s: +10.0 points, 95% interval -1.7 to +21.7"
+   },
+   "tasks": 38,
+   "difference (points)": 6.1,
+   "95% interval": [
+    -7.0,
+    19.3
+   ],
+   "p": 0.3914,
+   "McNemar (scored run 1 against plain): scored only, plain only, p": [
+    4,
+    3,
+    1.0
+   ],
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  },
+  "S4": {
+   "test": {
+    "id": "S4",
+    "primary": false,
+    "set": "sygus",
+    "what": "right",
+    "budget": 3.0,
+    "forecast": "inconclusive",
+    "development": "as S3"
+   },
+   "tasks": 89,
+   "difference (points)": 4.9,
+   "95% interval": [
+    0.0,
+    10.5
+   ],
+   "p": 0.0708,
+   "McNemar (scored run 1 against plain): scored only, plain only, p": [
+    6,
+    1,
+    0.125
+   ],
+   "by interval": "inconclusive",
+   "verdict": "inconclusive",
+   "as forecast": true
+  }
+ }
+}
