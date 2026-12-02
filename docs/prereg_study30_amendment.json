@@ -1,0 +1,20 @@
+{
+ "study": 30,
+ "amendment": 1,
+ "date": "2026-12-02",
+ "registered commit": "dc71cf1",
+ "change": "memory cap: a search stops when records + 64 bytes a value would pass 3 GB (max_bytes 3e9); which cap stopped a search is reported",
+ "settings added": {
+  "max_bytes": 3000000000
+ },
+ "code_sha256": {
+  "src/sx.c": "a4c9a67f6e36dee52657286f3be930830afe2148e6bf9a41b303415e45f46675",
+  "src/sx.py": "40ae7a3b6e44daf4635aadaa8705f85748e7a4a7505f698cb61e23601525bc6c",
+  "src/bustle.py": "2345bbf46584b68f2c35f6619b3017aee84772ce328e9babaef378089c22ee74",
+  "src/run30.py": "3f25bd0983975db00277c0bac90f3f2d8c068c2950e0e1280b47a7e140998032",
+  "src/analyze_study30.py": "f649fcae4cb999aa1668ee24291896edb36cfd0c17aae714af46235938cc5c86",
+  "src/test_sx.py": "61759e1f84a3c871673ad3337651e1cd20923b6579365aea178a0517b9178424",
+  "scripts/run_study30.sh": "5b28ebfe552a1ac561950618bb716c3c01ce4ff50bdb2467cfbc8c12b02970af",
+  "docs/prereg_study30_amendment.md": "e7e454c2048a65d7ca82a0efa88672d927cec001fb5ffe1bc2ec290df3391b23"
+ }
+}

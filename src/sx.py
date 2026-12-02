@@ -65,6 +65,7 @@ class Engine:
         lib.sx_set_model.argtypes = [I, P(I), P(I), I, P(I), P(D), P(I), P(I), I, P(F)]
         lib.sx_set_case.argtypes = [P(ctypes.c_uint16)] * 3 + [P(U8)]
         lib.sx_set_max_values.argtypes = [LL]
+        lib.sx_set_max_bytes.argtypes = [LL]
         lib.sx_apply.argtypes = [I] + [ctypes.c_char_p] * 4 + [P(U8)]
         lib.sx_candidates.argtypes = [I, I, I, P(I), P(I), I]
         self.lib = lib
@@ -117,7 +118,8 @@ class Engine:
         self.lib.sx_search(nex, nv, vals, vlen, tgt, tn, pm, int(model), float(wpen), float(zref), int(pmax), int(max_exec), float(time_limit), int(maxb),
                            npos, posr, posn, tx, ty, cap, capneg, stride, out, ctypes.byref(cpu))
         r = {"found": bool(out[0]), "exec": int(out[1]), "values": int(out[2]), "stopped": bool(out[3]), "bucket": int(out[4]), "scored": int(out[6]),
-             "error": {0: None, 1: "out of memory", 2: "bad arguments"}[int(out[8])], "cpu": cpu.value, "nstart": int(out[9])}
+             "error": {0: None, 1: "out of memory", 2: "bad arguments"}[int(out[8])], "cpu": cpu.value, "nstart": int(out[9]),
+             "cap": {0: None, 1: "values", 2: "memory"}[int(out[10])]}
         r["prog"] = self.program(int(out[5]), nv, len(consts)) if out[0] else None
         if trace is not None:
             n = int(out[7])

@@ -145,7 +145,7 @@ static uint64_t *ROFF; static uint32_t *RLEN, *RHASH; static uint16_t *WBASE, *W
 static size_t nval, capv;
 static uint32_t *HT; static size_t htcap;
 static jmp_buf *XJ;
-static long long MAXVALS = 0;
+static long long MAXVALS = 0, MAXBYTES = 0; static int CAPHIT;     /* caps on stored values and on their memory */
 static void *xr(void *p) { if (!p) { if (XJ) longjmp(*XJ, 1); fprintf(stderr, "sx.c: out of memory\n"); abort(); } return p; }
 
 static uint32_t hash_rec(const uint8_t *r, size_t n) {
@@ -334,7 +334,9 @@ static int try_value(int f, const uint32_t *args, int nargs) {
         else RBU[u++] = (uint16_t)(int16_t)o.i;
     }
     size_t n = 2 * u;
-    if (MAXVALS && (long long)nval >= MAXVALS) { STOP = 1; return -1; }
+    if (MAXVALS && (long long)nval >= MAXVALS) { CAPHIT = 1; STOP = 1; return -1; }
+    /* memory: the records, plus about 64 bytes a value for the index, hash table, weights, derivations and buckets */
+    if (MAXBYTES && (long long)(arena_n + n) + 64LL * (long long)(nval + 1) > MAXBYTES) { CAPHIT = 2; STOP = 1; return -1; }
     int isnew;
     long long id = vs_get(RB, n, 1, &isnew);
     if (!isnew) return 0;
@@ -402,7 +404,8 @@ static int bucket(int B) {
 /* a task: nin inputs and the target as records (built by Python with sx_record helpers), constants likewise.
  * vals: the records of the constants (first) and inputs, back to back; vlen: their lengths; nconst, nin.
  * out: [0] found (1) or not, [1] candidates run, [2] values stored, [3] stopped, [4] last bucket, [5] found id,
- * [6] values scored, [7] trace rows, [8] error (1: out of memory, 2: bad arguments), [9] values made by the start */
+ * [6] values scored, [7] trace rows, [8] error (1: out of memory, 2: bad arguments), [9] values made by the start,
+ * [10] a cap stopped the search (1: values, 2: memory) */
 int sx_search(int nex, int nvals, const uint8_t *vals, const int *vlen, const uint8_t *tgt, int tgtn, const int *perm,
               int use_model, double wpen, double zref, int pmax, long long max_exec, double time_limit, int maxb,
               int npos, const uint8_t *posr, const int *posn, float *tx, int8_t *ty, int tcap, int tcapneg, int tstride,
@@ -412,7 +415,7 @@ int sx_search(int nex, int nvals, const uint8_t *vals, const int *vlen, const ui
     jmp_buf jb;
     if (setjmp(jb)) { XJ = NULL; out[8] = 1; return -2; }
     XJ = &jb;
-    NEX = nex; T0CPU = cpu(); TLIM = time_limit; MAXEXEC = max_exec; NEXEC = 0; STOP = 0; FOUND = 0; NSCORED = 0;
+    NEX = nex; T0CPU = cpu(); TLIM = time_limit; MAXEXEC = max_exec; NEXEC = 0; STOP = 0; FOUND = 0; NSCORED = 0; CAPHIT = 0;
     USE_MODEL = use_model && NT > 0; WPEN = wpen; ZREF = zref; PMAX = pmax;
     for (int i = 0; i < NOP; i++) PERM[i] = perm ? perm[i] : i;
     vs_reset();
@@ -440,7 +443,7 @@ int sx_search(int nex, int nvals, const uint8_t *vals, const int *vlen, const ui
     out[9] = (long long)nval;
     int B = 1;
     if (!r) for (B = 2; B < maxb; B++) { CURB = B; r = bucket(B); if (r) break; }
-    out[0] = FOUND; out[1] = NEXEC; out[2] = (long long)nval; out[3] = STOP; out[4] = B; out[5] = FOUND ? (long long)FOUND_ID : -1; out[6] = NSCORED; out[7] = TN;
+    out[0] = FOUND; out[1] = NEXEC; out[2] = (long long)nval; out[3] = STOP; out[4] = B; out[5] = FOUND ? (long long)FOUND_ID : -1; out[6] = NSCORED; out[7] = TN; out[10] = CAPHIT;
     *cpu_out = cpu() - T0CPU;
     XJ = NULL;
     return FOUND;
@@ -458,6 +461,7 @@ int sx_value(int id, int *op, int *args, int *weight, uint8_t *recbuf, int cap) 
 }
 int sx_nfeat(void) { return NFEAT; }
 void sx_set_max_values(long long n) { MAXVALS = n > 0 ? n : 0; }
+void sx_set_max_bytes(long long n) { MAXBYTES = n > 0 ? n : 0; }
 int sx_maxs(void) { return MAXS; }
 
 /* one operation on one example's arguments, each given as a one-example record; the result record's length in

@@ -26,7 +26,7 @@ BENCH = os.environ.get("NNPS_BENCH30", "/home/claude/google-research/crossbeam/c
 REGFILE = os.path.join(HERE, "..", "docs", "prereg_study30.json")
 REG = json.load(open(REGFILE)) if os.path.exists(REGFILE) else None
 P = dict(n_tasks=6000, nex_train=4, nex_test=6, enum_exec=300000, wmin=3, wmax=9, cap=600, capneg=200, stride=37, trace_exec=300000,
-         n_trees=64, leaves=16, depth=4, wpen=1.0, zref=-3.0, pmax=8, t_max=30.0, maxb=64, max_values=20000000)
+         n_trees=64, leaves=16, depth=4, wpen=1.0, zref=-3.0, pmax=8, t_max=30.0, maxb=64, max_values=20000000, max_bytes=3000000000)
 if REG:
     P.update(REG["settings"])
 DUMMY = "\x01" * 99                      # a target no value can equal (no input has this character)
@@ -205,7 +205,8 @@ def right_on(prog, ins, outs, filt=True):
 def run(name, arm, k, t_max=None, zref=None, wpen=None, sub=""):
     import lightgbm as lgb
     E = sx.Engine()
-    E.lib.sx_set_max_values(int(P["max_values"]))        # about 3 GB at most; a search that reaches it stops
+    E.lib.sx_set_max_values(int(P["max_values"]))        # a search that reaches either cap stops (amendment 1: memory)
+    E.lib.sx_set_max_bytes(int(P["max_bytes"]))
     tasks = load_set(name)
     t_max = P["t_max"] if t_max is None else float(t_max)
     zref = P["zref"] if zref is None else float(zref)
@@ -235,7 +236,7 @@ def run(name, arm, k, t_max=None, zref=None, wpen=None, sub=""):
             row["skipped"] = f"{type(e).__name__}: {e}"
             res["rows"].append(row); continue
         row.update({"found": r["found"], "cpu": r["cpu"] if r["found"] else None, "cpu_end": r["cpu"], "exec": r["exec"], "values": r["values"],
-                    "value_cap_hit": r["values"] >= int(P["max_values"]),
+                    "value_cap_hit": r["cap"],
                     "error": r["error"], "fits": None, "right": None, "program": None})
         if r["found"]:
             prog = lit(r["prog"], consts)
