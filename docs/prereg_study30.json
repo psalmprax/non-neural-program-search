@@ -1,0 +1,161 @@
+{
+ "study": 30,
+ "registered": "2026-12-02",
+ "benchmark files (not opened before registration; only their key names were printed)": {
+  "bustle": {
+   "path": "crossbeam/data/new/new_benchmarks.json",
+   "sha256": "908f224cf8a2f904e057e1baf805c20b61c4eb40f4f7bad9b8d98b6d8920623e"
+  },
+  "sygus": {
+   "path": "crossbeam/data/sygus/sygus_benchmarks.json",
+   "sha256": "e16b74d241acfb7d29a68f543148f360a8c0af177b44ff8dc9f8d6ebcf6ba4ca"
+  },
+  "source": "github.com/google-research/crossbeam, commit c43cb52, Apache-2.0"
+ },
+ "training_seeds": [
+  32,
+  33,
+  34
+ ],
+ "settings": {
+  "wpen": 1.0,
+  "zref": -3.0,
+  "pmax": 8,
+  "t_max": 30.0,
+  "maxb": 64,
+  "max_values": 20000000,
+  "n_tasks": 6000,
+  "nex_train": 4,
+  "enum_exec": 300000,
+  "wmin": 3,
+  "wmax": 9,
+  "cap": 600,
+  "capneg": 200,
+  "stride": 37,
+  "trace_exec": 300000,
+  "n_trees": 64,
+  "leaves": 16,
+  "depth": 4
+ },
+ "arms": {
+  "plain": "CrossBeam's baseline enumeration order on BUSTLE's 22 operations and constants; one run (its order is fixed)",
+  "scored": "the same, with a new value placed at weight + min(8, round(-3 - z)) when positive, z from 64 boosted trees on 53 features; three runs, scorers trained on synthetic tasks with seeds 32, 33, 34"
+ },
+ "measures": {
+  "solved": "a program that fits every training example within the budget, confirmed in Python",
+  "right": "solved, and the program (run without the small-value filter, which is a device of the search) gives the expected output on every test example; only tasks with test examples count",
+  "per task": "the scorer's mean over its three runs; the plain search's one run"
+ },
+ "rules": [
+  "a program the C search returns that does not fit in Python counts as not solved, and is reported",
+  "a task with an output that is not a string, an input that is not a string, no training examples, or a character beyond U+FFFF is skipped and reported",
+  "a test on fewer than 10 tasks is not run",
+  "a search that reaches 20 million stored values stops; it is reported",
+  "every timed run is alone on the machine"
+ ],
+ "budgets": [
+  0.1,
+  0.31,
+  1.0,
+  3.0,
+  10.0,
+  30.0
+ ],
+ "statistics": "paired bootstrap over tasks, 10,000 resamples, 95% interval and two-sided p; P1-P4 by Holm's correction over the four at 0.05; S1-S4 by their interval; an exact McNemar test (scorer run 1 against plain) beside each",
+ "tests": [
+  {
+   "id": "P1",
+   "primary": true,
+   "set": "bustle",
+   "what": "solved",
+   "budget": 30.0,
+   "forecast": "scored ahead",
+   "development": "solved at 30 s (the development runs stopped at 10 s): +20.0 points, 95% interval +8.3 to +31.7, 60 tasks"
+  },
+  {
+   "id": "P2",
+   "primary": true,
+   "set": "sygus",
+   "what": "solved",
+   "budget": 30.0,
+   "forecast": "scored ahead",
+   "development": "as P1"
+  },
+  {
+   "id": "P3",
+   "primary": true,
+   "set": "bustle",
+   "what": "right",
+   "budget": 30.0,
+   "forecast": "inconclusive",
+   "development": "right at 30 s: +11.7 points, 95% interval 0.0 to +23.3"
+  },
+  {
+   "id": "P4",
+   "primary": true,
+   "set": "sygus",
+   "what": "right",
+   "budget": 30.0,
+   "forecast": "inconclusive",
+   "development": "as P3"
+  },
+  {
+   "id": "S1",
+   "primary": false,
+   "set": "bustle",
+   "what": "solved",
+   "budget": 1.0,
+   "forecast": "scored ahead",
+   "development": "solved at 1 s: +36.7 points, 95% interval +21.7 to +51.7"
+  },
+  {
+   "id": "S2",
+   "primary": false,
+   "set": "sygus",
+   "what": "solved",
+   "budget": 1.0,
+   "forecast": "scored ahead",
+   "development": "as S1"
+  },
+  {
+   "id": "S3",
+   "primary": false,
+   "set": "bustle",
+   "what": "right",
+   "budget": 3.0,
+   "forecast": "inconclusive",
+   "development": "right at 3 s: +10.0 points, 95% interval -1.7 to +21.7"
+  },
+  {
+   "id": "S4",
+   "primary": false,
+   "set": "sygus",
+   "what": "right",
+   "budget": 3.0,
+   "forecast": "inconclusive",
+   "development": "as S3"
+  }
+ ],
+ "development": {
+  "tasks": "60 random programs of weight 8-14 on generated inputs that the plain search does not solve in 0.5 s (seed 400100)",
+  "zref choice": "most right at 1 s plus at 10 s: -3 (69), -1 (68), -2 (66)",
+  "results file": "results/analysis30_dev.json"
+ },
+ "scorers_sha256": {
+  "32": "1756e0919ce5a03ee1bcd312d19ea953bc49b8dadf73e9b0f54b9bba01dbeffb",
+  "33": "5ddecd4b95027482580d06b2c2107acb12b5fd7908818dbb6e9a8e65205ad362",
+  "34": "38c4f2fcee639a8594e02dbc93b386fb9e67d99b81c3493da748902b898f3400"
+ },
+ "code_sha256": {
+  "src/sx.c": "04ce218ca24de6ab805f97628c84b11723a9fe74c7fa7b6ce350fb96d0c0d5b3",
+  "src/sx.py": "6e8037db488453fae8920a28daeead0f424f8596e6eed97afe0f659936e4b1e0",
+  "src/bustle.py": "2345bbf46584b68f2c35f6619b3017aee84772ce328e9babaef378089c22ee74",
+  "src/run30.py": "18d4f5d5f5ad7467818da6f6bc9b1574b2d77672a4f25cced82fe117e89d0139",
+  "src/analyze_study30.py": "f649fcae4cb999aa1668ee24291896edb36cfd0c17aae714af46235938cc5c86",
+  "src/test_sx.py": "61759e1f84a3c871673ad3337651e1cd20923b6579365aea178a0517b9178424",
+  "scripts/run_study30.sh": "5b28ebfe552a1ac561950618bb716c3c01ce4ff50bdb2467cfbc8c12b02970af",
+  "scripts/train_study30.sh": "890a0dd185de9a9ce24edf9b7913f24289e4a187535850c20d6519fb34c09720",
+  "scripts/make_reg30.py": "689d900cb6c87ae0be7b41df958628139239b67b20b7694b330b680381518da7",
+  "docs/prereg_study30.md": "3fd1a554887cc7652e4115cd50d6c7a1422635168b3aa4e45a14ffbc06cf47d5"
+ }
+}

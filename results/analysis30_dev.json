@@ -1,0 +1,53 @@
+{
+ "sets": {
+  "dev": {
+   "tasks": 60,
+   "tasks with held-out examples": 60,
+   "C/Python mismatches": 0,
+   "searches stopped by the value cap": 0,
+   "skipped": {},
+   "scored runs per task": 1,
+   "plain solved": {
+    "0.1 s": 0.0,
+    "0.31 s": 0.0,
+    "1 s": 26.7,
+    "3 s": 51.7,
+    "10 s": 70.0,
+    "30 s": 70.0
+   },
+   "scored solved": {
+    "0.1 s": 10.0,
+    "0.31 s": 40.0,
+    "1 s": 63.3,
+    "3 s": 76.7,
+    "10 s": 90.0,
+    "30 s": 90.0
+   },
+   "plain right": {
+    "0.1 s": 0.0,
+    "0.31 s": 0.0,
+    "1 s": 25.0,
+    "3 s": 46.7,
+    "10 s": 56.7,
+    "30 s": 56.7
+   },
+   "scored right": {
+    "0.1 s": 10.0,
+    "0.31 s": 28.3,
+    "1 s": 46.7,
+    "3 s": 56.7,
+    "10 s": 68.3,
+    "30 s": 68.3
+   },
+   "right among fits (scored, plain)": [
+    0.759,
+    0.81
+   ],
+   "values stored per CPU second (plain, scored)": [
+    683261,
+    339431
+   ]
+  }
+ },
+ "tests": {}
+}

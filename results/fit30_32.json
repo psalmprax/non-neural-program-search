@@ -1,0 +1,6 @@
+{
+ "seed": 32,
+ "rows": 451019,
+ "positive": 6658,
+ "held-out AUC (tenth of the tasks)": 0.9970217542262573
+}

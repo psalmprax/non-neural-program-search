@@ -1,0 +1,169 @@
+"""Study 30: Python side of sx.c (BUSTLE's string language). Builds the engine once per content into the same cache
+folder as xe.py, gives it Python's own case tables, encodes tasks as records and reads programs back."""
+import ctypes
+import hashlib
+import os
+import struct
+import subprocess
+
+import numpy as np
+
+import bustle
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+BUILD = os.environ.get("NNPS_BUILD") or os.path.join(os.path.expanduser("~"), ".cache", "nnps")
+TCODE = {"S": 0, "I": 1, "B": 2}
+TNAME = {0: "S", 1: "I", 2: "B"}
+
+
+def _build():
+    src = os.path.join(HERE, "sx.c")
+    flags = ["-O2", "-shared", "-fPIC", "-std=gnu11"]
+    h = hashlib.sha256(open(src, "rb").read() + " ".join(flags).encode()).hexdigest()[:12]
+    so = os.path.join(BUILD, f"libsx_{h}.so")
+    if not os.path.exists(so):
+        os.makedirs(BUILD, exist_ok=True)
+        tmp = f"{so}.{os.getpid()}.tmp"
+        subprocess.check_call(["gcc", *flags, "-o", tmp, src], cwd=HERE)
+        os.replace(tmp, so)
+    return so
+
+
+def encode(values):
+    """a value on every example (a list of str, int or bool, one type) -> its record"""
+    t = bustle.typ(values[0])
+    units = [TCODE[t]]
+    for v in values:
+        if t == "S":
+            cps = [ord(c) for c in v]
+            if any(c > 0xFFFF for c in cps):
+                raise ValueError("a character beyond 16 bits")
+            units += [len(cps)] + cps
+        else:
+            units.append(int(v) & 0xFFFF)
+    return struct.pack(f"<{len(units)}H", *units)
+
+
+def decode(rec, nex):
+    u = struct.unpack(f"<{len(rec) // 2}H", rec)
+    t, p, out = TNAME[u[0]], 1, []
+    for _ in range(nex):
+        if t == "S":
+            n = u[p]; out.append("".join(chr(c) for c in u[p + 1:p + 1 + n])); p += 1 + n
+        else:
+            x = u[p] - 0x10000 if u[p] >= 0x8000 else u[p]
+            out.append(bool(x) if t == "B" else x); p += 1
+    return t, out
+
+
+class Engine:
+    def __init__(self):
+        lib = ctypes.CDLL(_build())
+        P, I, D, LL, F, I8, U8 = ctypes.POINTER, ctypes.c_int, ctypes.c_double, ctypes.c_longlong, ctypes.c_float, ctypes.c_int8, ctypes.c_uint8
+        lib.sx_search.argtypes = [I, I, P(U8), P(I), P(U8), I, P(I), I, D, D, I, LL, D, I, I, P(U8), P(I), P(F), P(I8), I, I, I, P(LL), P(D)]
+        lib.sx_value.argtypes = [I, P(I), P(I), P(I), P(U8), I]
+        lib.sx_set_model.argtypes = [I, P(I), P(I), I, P(I), P(D), P(I), P(I), I, P(F)]
+        lib.sx_set_case.argtypes = [P(ctypes.c_uint16)] * 3 + [P(U8)]
+        lib.sx_set_max_values.argtypes = [LL]
+        lib.sx_apply.argtypes = [I] + [ctypes.c_char_p] * 4 + [P(U8)]
+        lib.sx_candidates.argtypes = [I, I, I, P(I), P(I), I]
+        self.lib = lib
+        self.nfeat = lib.sx_nfeat()
+        low, up, tit = [(ctypes.c_uint16 * 65536)() for _ in range(3)]
+        cased = (U8 * 65536)()
+        for c in range(65536):
+            ch = chr(c)
+            for tab, s in ((low, ch.lower()), (up, ch.upper()), (tit, ch.title())):
+                tab[c] = ord(s) if len(s) == 1 and ord(s) < 0xFFFF else 0xFFFF
+            cased[c] = int(ch.isupper() or ch.islower() or ch.istitle())
+        low[0x3A3] = 0xFFFF            # capital sigma: Python lowers it by its context (final sigma), so not by a table
+        lib.sx_set_case(low, up, tit, cased)
+
+    def apply(self, f, args):
+        """one operation on one example in C: the value, or None on an error"""
+        recs = [encode([a]) for a in args] + [b"\0\0"] * (4 - len(args))
+        out = (ctypes.c_uint8 * 1024)()
+        n = self.lib.sx_apply(f, *recs, out)
+        return None if n == 0 else decode(bytes(out[:n]), 1)[1][0]
+
+    def task_arrays(self, inputs, outputs, consts):
+        """records of the constants (first, as CrossBeam adds them) and the inputs, and of the target"""
+        nex = len(outputs)
+        recs = [encode([c] * nex) for c in consts] + [encode([row[k] for row in inputs]) for k in range(len(inputs[0]))]
+        buf = b"".join(recs)
+        vals = (ctypes.c_uint8 * max(1, len(buf))).from_buffer_copy(buf if buf else b"\0")
+        vlen = (ctypes.c_int * max(1, len(recs)))(*[len(r) for r in recs])
+        t = encode(list(outputs))
+        tgt = (ctypes.c_uint8 * len(t)).from_buffer_copy(t)
+        return nex, len(recs), vals, vlen, tgt, len(t)
+
+    def search(self, inputs, outputs, consts, time_limit=0.0, max_exec=0, model=False, wpen=1.0, zref=-2.0, pmax=8, maxb=64, perm=None,
+               trace=None):
+        """inputs: a row of input strings per example; outputs: the target per example; consts: the constants.
+        trace: (positive values (list of value lists), cap, capneg, stride) for training rows."""
+        nex, nv, vals, vlen, tgt, tn = self.task_arrays(inputs, outputs, consts)
+        out, cpu = (ctypes.c_longlong * 16)(), ctypes.c_double()
+        pm = (ctypes.c_int * 22)(*(perm if perm is not None else range(22)))
+        npos, posr, posn, tx, ty, cap, capneg, stride = 0, None, None, None, None, 0, 0, 1
+        if trace is not None:
+            pos, cap, capneg, stride = trace
+            recs = [encode(p) for p in pos]
+            b = b"".join(recs) or b"\0\0"
+            posr = (ctypes.c_uint8 * len(b)).from_buffer_copy(b)
+            posn = (ctypes.c_int * max(1, len(recs)))(*[len(r) for r in recs])
+            npos = len(recs)
+            tx = (ctypes.c_float * (cap * self.nfeat))()
+            ty = (ctypes.c_int8 * cap)()
+        self.lib.sx_search(nex, nv, vals, vlen, tgt, tn, pm, int(model), float(wpen), float(zref), int(pmax), int(max_exec), float(time_limit), int(maxb),
+                           npos, posr, posn, tx, ty, cap, capneg, stride, out, ctypes.byref(cpu))
+        r = {"found": bool(out[0]), "exec": int(out[1]), "values": int(out[2]), "stopped": bool(out[3]), "bucket": int(out[4]), "scored": int(out[6]),
+             "error": {0: None, 1: "out of memory", 2: "bad arguments"}[int(out[8])], "cpu": cpu.value, "nstart": int(out[9])}
+        r["prog"] = self.program(int(out[5]), nv, len(consts)) if out[0] else None
+        if trace is not None:
+            n = int(out[7])
+            r["X"] = np.frombuffer(tx, dtype=np.float32, count=n * self.nfeat).reshape(n, self.nfeat).copy()
+            r["y"] = np.frombuffer(ty, dtype=np.int8, count=n).copy()
+        return r
+
+    def candidates(self, t, wmin, wmax, cap=2000000):
+        """ids and weights of stored values of type t ('S', 'I', 'B') and weight wmin..wmax that differ between examples"""
+        ids, ws = (ctypes.c_int * cap)(), (ctypes.c_int * cap)()
+        m = self.lib.sx_candidates(TCODE[t], wmin, wmax, ids, ws, cap)
+        return list(ids[:m]), list(ws[:m])
+
+    def value(self, vid, nex):
+        op, w = ctypes.c_int(), ctypes.c_int()
+        args = (ctypes.c_int * 4)()
+        buf = (ctypes.c_uint8 * 65536)()
+        n = self.lib.sx_value(vid, ctypes.byref(op), args, ctypes.byref(w), buf, 65536)
+        return op.value, list(args), w.value, decode(bytes(buf[:n]), nex)
+
+    def program(self, vid, nvals, nconst, nex=1):
+        """the expression tree of a stored value: ('const', k), ('in', k) or (op, [children])"""
+        op, args, _, _ = self.value(vid, nex)
+        if op < 0:
+            k = -1 - op
+            return ("const", k) if k < nconst else ("in", k - nconst)
+        return (op, [self.program(a, nvals, nconst, nex) for a in args[:len(bustle.OPS[op][1])]])
+
+    def set_model(self, booster):
+        dump = booster.dump_model()
+        feat, thr, left, right, leaf, root, leafoff = [], [], [], [], [], [], []
+        for tr in dump["tree_info"]:
+            base_l = len(leaf)
+            leafoff.append(base_l)
+
+            def walk(nd):
+                if "split_feature" not in nd:
+                    k = len(leaf) - base_l
+                    leaf.append(nd["leaf_value"])
+                    return ~k
+                assert nd["decision_type"] == "<="
+                i = len(feat)
+                feat.append(nd["split_feature"]); thr.append(nd["threshold"]); left.append(0); right.append(0)
+                left[i] = walk(nd["left_child"]); right[i] = walk(nd["right_child"])
+                return i
+            root.append(walk(tr["tree_structure"]))
+        A = lambda xs, t: (t * max(len(xs), 1))(*xs)
+        self.lib.sx_set_model(len(root), A(root, ctypes.c_int), A(leafoff, ctypes.c_int), len(feat), A(feat, ctypes.c_int), A(thr, ctypes.c_double),
+                              A(left, ctypes.c_int), A(right, ctypes.c_int), len(leaf), A(leaf, ctypes.c_float))
