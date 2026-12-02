@@ -320,6 +320,25 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
 
 The full write-up of each study follows, newest first.
 
+# After study 29: two kill-tests from an outside review (exploratory, 2 December)
+
+An outside review proposed two cheap tests, each with a kill criterion fixed before running it. Both were run on
+development data only (seed 100) and both missed their bar, so neither part goes into the system.
+
+- **Partner look-up on bit-vectors** (`src/killtest2.py`, `results/killtest2.json`). Each new value a looks up
+  the value b with XOR(a, b), ADD(a, b) or SUB = the target on every example; if b is stored and the lines fit,
+  the program is found at once (`xe_set_partner`, off by default; the bit-vector vocabulary supplies the
+  inverses). On 40 five-line development tasks, three runs each, it found the program in 48 of 120 runs, but the
+  plain search with it was only +4.2 points ahead at 1 s and at 3 s (−2.5 to +11.7); the bar was more than +10.
+  With the scorer: −1.7 and +2.5. **Dropped.**
+- **Information-type value features** (`src/killtest1.py`, `results/killtest1.json`): whether no function of the
+  value alone can give the target (two examples with equal value and different target), which target bits are a
+  function of value bits, a consistent element map, shared elements and runs, and length relations, added to the
+  69 universal features. Held-out AUC on the vocabulary's own traces: integer lists 0.832 → 0.839, strings 0.931
+  → 0.933, bit-vectors 0.790 → 0.818 (+0.029; the bar was +0.05). Trained on the two other vocabularies: 0.787 →
+  0.790, 0.889 → 0.874, 0.666 → 0.705 (not up in all three, the other bar). **Dropped**, though the bit-vector
+  gain is the largest any feature change has given there.
+
 # Study 29: the scorer against simple learned baselines, alternation, pooled scorers on equal terms, and engine fixes (`xe.c`, `run29.py`, `analyze_study29.py`)
 
 Registered before any test task existed: [docs/prereg_study29.md](docs/prereg_study29.md) (commit `a31d735`).

@@ -155,6 +155,16 @@ typedef struct {
 static const xg2_t xg2_init;
 XGROUP(xg2_t, xg2, { 0 })
 #define LAST_SLOT (XG(xg2).LAST_SLOT)
+/* the value with this record, or -1 (nothing is added) */
+static long long vs_find(const uint8_t *rec) {
+    uint64_t h = hash_bytes(rec, RS) & (htcap - 1);
+    while (HT[h]) {
+        uint32_t id = HT[h] - 1;
+        if (!memcmp(VAL + (size_t)id * RS, rec, RS)) return id;
+        h = (h + 1) & (htcap - 1);
+    }
+    return -1;
+}
 static uint32_t vs_intern(const uint8_t *rec, int *isnew) {
     if (2 * (nval + 1) > htcap) vs_grow_table();
     uint64_t h = hash_bytes(rec, RS) & (htcap - 1);
@@ -958,6 +968,58 @@ void xe_set_alt(int on) { XE_ENSURE(); ALT_NEXT = on; }
 double xe_score(const float *x) { XE_ENSURE(); return NT ? score(x) : 0.0; }
 
 /* ------------------------------------------------------------------------------------------- search */
+/* kill-test 2 (after study 29): partner look-up. For a function f whose last-line partner is unique (the
+ * vocabulary's dom_partner: for bit-vectors b = y ^ a for XOR, y - a for ADD, a - y and y + a for SUB), each new
+ * value a looks up the value b with f(a, b) = y (or f(b, a) = y) on every example in the store; if there is one and
+ * the lines fit, the program is found at once. Off by default (xe_set_partner). */
+typedef struct {
+    int PARTNER;
+    long long NPARTNERHIT;
+    uint8_t *PREC;
+    size_t precsz;
+    uint8_t *TCELLS;                                  /* trace: where to copy each kept value's record, or NULL */
+} xgp_t;
+static const xgp_t xgp_init = { .PARTNER = 0 };
+XGROUP(xgp_t, xgp, { .PARTNER = 0 })
+#define PARTNER (XG(xgp).PARTNER)
+#define NPARTNERHIT (XG(xgp).NPARTNERHIT)
+#define PREC (XG(xgp).PREC)
+#define precsz (XG(xgp).precsz)
+#define TCELLS (XG(xgp).TCELLS)
+void xe_set_trace_cells(uint8_t *buf) { XE_ENSURE(); TCELLS = buf; }
+size_t xe_record_size(void) { XE_ENSURE(); return RS; }
+size_t xe_record_offset(void) { return OFF; }
+void xe_set_partner(int on) { XE_ENSURE(); PARTNER = on; }
+static int partner_check(uint32_t a) {
+#ifdef DOM_PARTNERS
+    if (precsz < RS) { free(PREC); PREC = xr(calloc(1, RS)); precsz = RS; }
+    for (int k = 0; k < NPARTNER; k++) {
+        int f = PARTNER_F[k], role = PARTNER_ROLE[k];
+        if (RT[f] != TT || vtype(a) != (role == 0 ? T0[f] : T1[f])) continue;
+        memset(PREC, 0, RS);
+        PREC[0] = (uint8_t)(role == 0 ? T1[f] : T0[f]);
+        cell *pc = (cell *)(PREC + OFF);
+        int ok = 1;
+        for (int e = 0; e < NEX && ok; e++) ok = dom_partner(k, (const cell *)(TARGET + OFF + (size_t)e * sizeof(cell)), vcell(a, e), pc + e);
+        if (!ok) continue;
+        long long fb = vs_find(PREC);
+        if (fb < 0 || (size_t)fb >= gcap) continue;
+        uint32_t b = (uint32_t)fb, u[2 * GA + 2];
+        int nu = 0;
+        for (int i = 0; i < GN[a]; i++) u[nu++] = GD[a][i];
+        for (int i = 0; i < GN[b]; i++) { int dup = 0; for (int j = 0; j < nu; j++) dup |= u[j] == GD[b][i]; if (!dup) u[nu++] = GD[b][i]; }
+        if (nu + 1 > MAXL) continue;
+        uint32_t A = role == 0 ? a : b, B = role == 0 ? b : a;
+        NEXEC++;
+        if (!exec_line(f, A, B, REC, 1)) continue;          /* checked on the examples, as any last line */
+        GFOUND = 1; GFF = f; GFA = A; GFB = B; GLINES = nu + 1; NPARTNERHIT++;
+        return 1;
+    }
+#else
+    (void)a;
+#endif
+    return 0;
+}
 static int g_try(int f, uint32_t a, uint32_t b, int binary, int reuse) {
     uint32_t u[2 * GA + 1]; int nu = 0;
     for (int i = 0; i < GN[a]; i++) u[nu++] = GD[a][i];
@@ -1013,7 +1075,10 @@ static int g_try(int f, uint32_t a, uint32_t b, int binary, int reuse) {
         int pos = 0;
         for (int k = 0; k < NPOS && !pos; k++) pos = !memcmp(REC, POSREC + (size_t)k * RS, RS);
         int keep = pos || (TNNEG < TCAPNEG && (TSEEN++ % TSTRIDE) == 0);
-        if (keep && TN < TCAP) { memcpy(TX + (size_t)TN * width, x, (size_t)width * sizeof(float)); TY[TN++] = (int8_t)pos; if (!pos) TNNEG++; }
+        if (keep && TN < TCAP) {
+            if (TCELLS) memcpy(TCELLS + (size_t)TN * RS, REC, RS);      /* the value itself (kill-test 1) */
+            memcpy(TX + (size_t)TN * width, x, (size_t)width * sizeof(float)); TY[TN++] = (int8_t)pos; if (!pos) TNNEG++;
+        }
     }
     if (!ALT) {
         int pr = base + pen;
@@ -1025,6 +1090,7 @@ static int g_try(int f, uint32_t a, uint32_t b, int binary, int reuse) {
         if (p1 < MAXB) pool_addf(1, p1, RT[f], id);
         GPR[id] = (uint16_t)(p1 < MAXB ? p1 : MAXB - 1);
     }
+    if (PARTNER) return partner_check(id);
     return 0;
 }
 /* study 29, alternation (ALT): the plain order (family 0) and the scored order (family 1) each run their own loop
@@ -1233,7 +1299,7 @@ int xe_search(int nin, const int8_t *in_types, const cell *in_cells, int ttype, 
         npoolf[fm][b][0] = npoolf[fm][b][1] = 0;
         for (int k = 0; k < 2; k++) nrpoolf[k][fm][b][0] = nrpoolf[k][fm][b][1] = 0;
     }
-    FAM = 0; CURBF[0] = CURBF[1] = 0; NCHEAPER = NFASTSKIP = NROOMSKIP = NDUP = NSWITCH = 0;
+    FAM = 0; CURBF[0] = CURBF[1] = 0; NCHEAPER = NFASTSKIP = NROOMSKIP = NDUP = NSWITCH = 0; NPARTNERHIT = 0;
     ALT = ALT_NEXT && USE_MODEL;
     for (int x = 0; x < NIN; x++) {
         uint32_t id = VARS[x]; GN[id] = 0; LM[id] = 0; GBA[id] = 0; GPR[id] = 0; GFN[id] = 255; GPA[id][0] = GPA[id][1] = -1;
@@ -1282,7 +1348,7 @@ int xe_search(int nin, const int8_t *in_types, const cell *in_cells, int ttype, 
     out[44] = (long long)PR_CYC; out[45] = (long long)PR_N; out[46] = (long long)PA_CYC; out[47] = (long long)PA_N; out[48] = (long long)PAIR_SKIP;
     out[49] = (long long)(__rdtsc() - TSC0);
 #endif
-    out[57] = CAPHIT;                                  /* stopped by the cap on stored values */
+    out[57] = CAPHIT; out[58] = NPARTNERHIT;                                  /* stopped by the cap on stored values */
     if (r == 1) { prog_out(out); out[2] = NEXEC; }
     *cpu_out = cpu() - T0CPU;
     XJ = NULL;
@@ -1304,10 +1370,12 @@ static void free_growing(void) {
     }
     free(POSREC); POSREC = NULL;
     free(TARGET); TARGET = NULL; free(REC); REC = NULL;
+    free(PREC); PREC = NULL; precsz = 0;
 }
 
 /* ---- contexts */
 struct xe_ctx {
+    xgp_t gp;
     xg0_t g0;
     xg1_t g1;
     xg2_t g2;
@@ -1350,6 +1418,7 @@ xe_ctx *xe_new(void) {
     c->g16 = xg16_init;
     c->g17 = xg17_init;
     c->g18 = xg18_init;
+    c->gp = xgp_init;
     return c;
 }
 #ifdef XE_REENTRANT
@@ -1374,6 +1443,7 @@ void xe_use(xe_ctx *c) {
     xg16_p = c ? &c->g16 : NULL;
     xg17_p = c ? &c->g17 : NULL;
     xg18_p = c ? &c->g18 : NULL;
+    xgp_p = c ? &c->gp : NULL;
 }
 #else
 void xe_use(xe_ctx *c) { (void)c; }           /* one static context in this build */

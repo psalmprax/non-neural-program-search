@@ -1,0 +1,83 @@
+5 plain done
+5 plain_p done
+5 gen done
+5 gen_p done
+4 plain done
+4 plain_p done
+4 gen done
+4 gen_p done
+{
+ "5 lines, 1 s": {
+  "plain": 32.5,
+  "plain_p": 36.7,
+  "gen": 30.0,
+  "gen_p": 28.3,
+  "plain_p - plain": [
+   4.2,
+   -2.5,
+   11.7
+  ],
+  "gen_p - gen": [
+   -1.7,
+   -11.7,
+   7.5
+  ]
+ },
+ "5 lines, 3 s": {
+  "plain": 42.5,
+  "plain_p": 46.7,
+  "gen": 40.8,
+  "gen_p": 43.3,
+  "plain_p - plain": [
+   4.2,
+   -2.5,
+   11.7
+  ],
+  "gen_p - gen": [
+   2.5,
+   -4.2,
+   10.0
+  ]
+ },
+ "5 lines, runs found by the look-up": {
+  "plain_p": 48,
+  "gen_p": 48
+ },
+ "4 lines, 1 s": {
+  "plain": 90.8,
+  "plain_p": 91.7,
+  "gen": 85.0,
+  "gen_p": 85.0,
+  "plain_p - plain": [
+   0.8,
+   0.0,
+   2.5
+  ],
+  "gen_p - gen": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "4 lines, 3 s": {
+  "plain": 90.8,
+  "plain_p": 91.7,
+  "gen": 85.0,
+  "gen_p": 85.0,
+  "plain_p - plain": [
+   0.8,
+   0.0,
+   2.5
+  ],
+  "gen_p - gen": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "4 lines, runs found by the look-up": {
+  "plain_p": 33,
+  "gen_p": 26
+ },
+ "verdict": "dropped (best gain +4.2 points, needed more than +10)"
+}

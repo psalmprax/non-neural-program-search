@@ -72,6 +72,9 @@ class Engine:
         lib.xe_set_pairfilter.argtypes = [I]
         lib.xe_set_dupl.argtypes = [I]
         lib.xe_set_max_values.argtypes = [LL]
+        lib.xe_set_partner.argtypes = [I]
+        lib.xe_set_trace_cells.argtypes = [ctypes.c_void_p]
+        lib.xe_record_offset.restype = ctypes.c_size_t
         lib.xe_score.argtypes = [P(F)]
         lib.xe_score.restype = D
         lib.xe_pool_layout.argtypes = [P(I)] * 6
@@ -172,13 +175,14 @@ class Engine:
         r["cheaper_dropped"], r["fast_skipped"], r["ran_out"], r["room_skipped"] = int(out[50]), int(out[51]), bool(out[52]), int(out[53])
         r["copies"], r["switches"] = int(out[54]), int(out[55])
         r["error"] = {0: None, 1: "out of memory", 2: "bad arguments"}[int(out[56])]
-        r["value_cap_hit"] = bool(out[57])
+        r["value_cap_hit"], r["partner_hits"] = bool(out[57]), int(out[58])
         return r
 
     def width(self):
         return self.lib.xe_width()
 
-    def trace(self, task, maxl=6, max_exec=300000, cap=600, capneg=200, stride=37, model=False, wpen=1.0, zref=-2.0, pmax=8, perm=None):
+    def trace(self, task, maxl=6, max_exec=300000, cap=600, capneg=200, stride=37, model=False, wpen=1.0, zref=-2.0, pmax=8, perm=None,
+              with_values=False):
         """Features and labels of the new values of one search: 1 for a value equal to a line of the reference
         program (not the last), else 0 (every stride-th, at most capneg)."""
         V = self.V
@@ -199,11 +203,28 @@ class Engine:
         X = (ctypes.c_float * (cap * W))()
         Y = (ctypes.c_int8 * cap)()
         out, cpu = (ctypes.c_longlong * 64)(), ctypes.c_double()
+        want_cells = with_values
+        if want_cells:
+            off = self.lib.xe_record_offset()
+            rs = off + nex * ctypes.sizeof(self.Cell)
+            buf = (ctypes.c_uint8 * (cap * rs))()
+            self.lib.xe_set_trace_cells(buf)
         self.lib.xe_search(nin, types, cells, tt, tgt, nex, maxl, self._costs(None), int(model), float(wpen), float(zref), int(pmax), int(max_exec), 0.0,
                            self._perm(perm), len(pos), pc, pt, X, Y, cap, capneg, stride, out, ctypes.byref(cpu))
         n = int(out[41])
-        return (np.frombuffer(X, dtype=np.float32, count=n * W).reshape(n, W).copy(), np.frombuffer(Y, dtype=np.int8, count=n).copy(),
-                self._result(out, cpu.value))
+        res = (np.frombuffer(X, dtype=np.float32, count=n * W).reshape(n, W).copy(), np.frombuffer(Y, dtype=np.int8, count=n).copy(),
+               self._result(out, cpu.value))
+        if not want_cells:
+            return res
+        self.lib.xe_set_trace_cells(None)
+        vals = []
+        raw = bytes(buf)
+        for k in range(n):
+            rec = raw[k * rs:(k + 1) * rs]
+            typ = "L" if rec[0] == 0 else "I"
+            cs = [self.Cell.from_buffer_copy(rec, off + e * ctypes.sizeof(self.Cell)) for e in range(nex)]
+            vals.append((typ, [tuple(c.v[:c.len]) if typ == "L" else c.v[0] for c in cs]))
+        return res + (vals,)
 
     # ------------------------------------------------------------------ features and scorer
     def set_mode(self, features="pool", fn=True, sel=()):

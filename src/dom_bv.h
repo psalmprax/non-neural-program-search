@@ -50,4 +50,21 @@ static int ap(int f, const cell *a, const cell *b, cell *o) {
     return 1;
 }
 void xe_dom_setup(long p0, long p1) { (void)p0; (void)p1; }
+/* partners for the look-up of kill-test 2: the b with f(a, b) = y (role 0) or f(b, a) = y (role 1) is unique */
+#define DOM_PARTNERS 1
+#define NPARTNER 4
+static const int PARTNER_F[NPARTNER] = {20, 21, 22, 22};          /* XOR, ADD, SUB (a first), SUB (a second) */
+static const int PARTNER_ROLE[NPARTNER] = {0, 0, 0, 1};
+static int dom_partner(int k, const cell *y, const cell *a, cell *b) {
+    memset(b, 0, sizeof(cell));
+    uint32_t Y = (uint32_t)y->v[0], A = (uint32_t)a->v[0], B;
+    switch (k) {
+    case 0: B = Y ^ A; break;
+    case 1: B = Y - A; break;
+    case 2: B = A - Y; break;                                /* a - b = y */
+    default: B = Y + A; break;                               /* b - a = y */
+    }
+    b->len = 1; b->v[0] = (int32_t)B;
+    return 1;
+}
 #endif

@@ -1,0 +1,38 @@
+{
+ "rows": {
+  "il": 60391,
+  "st": 37693,
+  "bv": 32379
+ },
+ "own": {
+  "il": {
+   "universal": 0.8316,
+   "universal + information": 0.8386
+  },
+  "st": {
+   "universal": 0.9313,
+   "universal + information": 0.9325
+  },
+  "bv": {
+   "universal": 0.7896,
+   "universal + information": 0.8184
+  }
+ },
+ "leave one out": {
+  "il": {
+   "universal": 0.7869,
+   "universal + information": 0.7896
+  },
+  "st": {
+   "universal": 0.8889,
+   "universal + information": 0.8744
+  },
+  "bv": {
+   "universal": 0.6661,
+   "universal + information": 0.7048
+  }
+ },
+ "bit-vector own AUC gain": 0.0288,
+ "leave-one-out AUC up in all three": false,
+ "verdict": "dropped"
+}
