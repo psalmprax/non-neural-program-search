@@ -1,0 +1,1860 @@
+{
+ "time=60 partner=0 seed=0": [
+  {
+   "status": "proved",
+   "rounds": 1,
+   "examples": 5,
+   "spent": 0.0007524425659179712,
+   "log": [
+    {
+     "lines": 2,
+     "max lines": 7,
+     "program": "t0 = DEC(x0); t1 = AND(x0, t0)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = DEC(x0); t1 = AND(x0, t0)",
+   "lines": 2,
+   "values": 282,
+   "found by": "plain",
+   "shortest": "line order",
+   "id": "P1",
+   "what": "turn off the rightmost 1 bit"
+  },
+  {
+   "status": "proved",
+   "rounds": 1,
+   "examples": 5,
+   "spent": 0.0003220004425048828,
+   "log": [
+    {
+     "lines": 2,
+     "max lines": 7,
+     "program": "t0 = INC(x0); t1 = AND(x0, t0)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = INC(x0); t1 = AND(x0, t0)",
+   "lines": 2,
+   "values": 278,
+   "found by": "plain",
+   "shortest": "line order",
+   "id": "P2",
+   "what": "zero exactly when x has the form 2^n - 1 (unsigned)"
+  },
+  {
+   "status": "proved",
+   "rounds": 1,
+   "examples": 5,
+   "spent": 0.00027305793762205655,
+   "log": [
+    {
+     "lines": 2,
+     "max lines": 7,
+     "program": "t0 = NEG(x0); t1 = AND(x0, t0)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = NEG(x0); t1 = AND(x0, t0)",
+   "lines": 2,
+   "values": 326,
+   "found by": "plain",
+   "shortest": "line order",
+   "id": "P3",
+   "what": "isolate the rightmost 1 bit"
+  },
+  {
+   "status": "proved",
+   "rounds": 1,
+   "examples": 5,
+   "spent": 0.00029040258789062023,
+   "log": [
+    {
+     "lines": 2,
+     "max lines": 7,
+     "program": "t0 = DEC(x0); t1 = XOR(x0, t0)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = DEC(x0); t1 = XOR(x0, t0)",
+   "lines": 2,
+   "values": 351,
+   "found by": "plain",
+   "shortest": "line order",
+   "id": "P4",
+   "what": "mask of the rightmost 1 bit and the trailing zeros"
+  },
+  {
+   "status": "proved",
+   "rounds": 1,
+   "examples": 5,
+   "spent": 0.00026533589172361705,
+   "log": [
+    {
+     "lines": 2,
+     "max lines": 7,
+     "program": "t0 = DEC(x0); t1 = OR(x0, t0)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = DEC(x0); t1 = OR(x0, t0)",
+   "lines": 2,
+   "values": 357,
+   "found by": "plain",
+   "shortest": "line order",
+   "id": "P5",
+   "what": "right-propagate the rightmost 1 bit"
+  },
+  {
+   "status": "proved",
+   "rounds": 1,
+   "examples": 5,
+   "spent": 0.0003040906829833989,
+   "log": [
+    {
+     "lines": 2,
+     "max lines": 7,
+     "program": "t0 = INC(x0); t1 = OR(x0, t0)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = INC(x0); t1 = OR(x0, t0)",
+   "lines": 2,
+   "values": 345,
+   "found by": "plain",
+   "shortest": "line order",
+   "id": "P6",
+   "what": "turn on the rightmost 0 bit"
+  },
+  {
+   "status": "proved",
+   "rounds": 2,
+   "examples": 7,
+   "spent": 0.009954637374877923,
+   "log": [
+    {
+     "lines": 2,
+     "max lines": 7,
+     "program": "t0 = AND1(x0); t1 = INC(t0)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 2,
+     "max lines": 7,
+     "program": "t0 = INC(x0); t1 = ANDN(t0, x0)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = INC(x0); t1 = ANDN(t0, x0)",
+   "lines": 2,
+   "values": 421,
+   "found by": "plain",
+   "shortest": "line order",
+   "id": "P7",
+   "what": "isolate the rightmost 0 bit"
+  },
+  {
+   "status": "proved",
+   "rounds": 1,
+   "examples": 5,
+   "spent": 0.00041904676818846354,
+   "log": [
+    {
+     "lines": 2,
+     "max lines": 7,
+     "program": "t0 = DEC(x0); t1 = ANDN(t0, x0)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = DEC(x0); t1 = ANDN(t0, x0)",
+   "lines": 2,
+   "values": 404,
+   "found by": "plain",
+   "shortest": "line order",
+   "id": "P8",
+   "what": "mask of the trailing zeros"
+  },
+  {
+   "status": "proved",
+   "rounds": 2,
+   "examples": 7,
+   "spent": 0.08516765606689453,
+   "log": [
+    {
+     "lines": 3,
+     "max lines": 7,
+     "program": "t0 = SHR8(x0); t1 = ADD(x0, t0); t2 = XOR(t1, t0)",
+     "search cpu": 0.004,
+     "z3": "sat"
+    },
+    {
+     "lines": 3,
+     "max lines": 7,
+     "program": "t0 = SAR63(x0); t1 = ADD(x0, t0); t2 = XOR(t1, t0)",
+     "search cpu": 0.006,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = SAR63(x0); t1 = ADD(x0, t0); t2 = XOR(t1, t0)",
+   "lines": 3,
+   "values": 10945,
+   "found by": "plain",
+   "shortest": "line order",
+   "id": "P9",
+   "what": "absolute value (signed; |-2^63| wraps)"
+  },
+  {
+   "status": "proved",
+   "rounds": 9,
+   "examples": 20,
+   "spent": 16.017699631530764,
+   "log": [
+    {
+     "lines": 1,
+     "max lines": 6,
+     "program": "t0 = SHR63(x0)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 2,
+     "max lines": 6,
+     "program": "t0 = XOR(x0, x1); t1 = ULT(t0, x0)",
+     "search cpu": 0.001,
+     "z3": "sat"
+    },
+    {
+     "lines": 3,
+     "max lines": 6,
+     "program": "t0 = SHL_BY(x1, x1); t1 = DEC(t0); t2 = SHR63(t1)",
+     "search cpu": 0.015,
+     "z3": "sat"
+    },
+    {
+     "lines": 3,
+     "max lines": 6,
+     "program": "t0 = SHR16(x1); t1 = MUL(t0, t0); t2 = SHR63(t1)",
+     "search cpu": 0.018,
+     "z3": "sat"
+    },
+    {
+     "lines": 3,
+     "max lines": 6,
+     "program": "t0 = XOR(x0, x1); t1 = ULT(t0, x0); t2 = AND(t1, t0)",
+     "search cpu": 0.035,
+     "z3": "sat"
+    },
+    {
+     "lines": 3,
+     "max lines": 6,
+     "program": "t0 = AND(x0, x1); t1 = XOR(x0, x1); t2 = ULT(t1, t0)",
+     "search cpu": 0.271,
+     "z3": "sat"
+    },
+    {
+     "lines": 4,
+     "max lines": 6,
+     "program": "t0 = DEC(x1); t1 = SHR_BY(t0, t0); t2 = MUL(t1, t0); t3 = SHR63(t2)",
+     "search cpu": 3.518,
+     "z3": "sat"
+    },
+    {
+     "lines": 4,
+     "max lines": 6,
+     "program": "t0 = SHR2(x0); t1 = ANDN(x0, x1); t2 = ULT(t0, t1); t3 = ISZERO(t2)",
+     "search cpu": 5.371,
+     "z3": "sat"
+    },
+    {
+     "lines": 4,
+     "max lines": 6,
+     "program": "t0 = AND(x0, x1); t1 = XOR(x0, x1); t2 = ULT(t0, t1); t3 = ISZERO(t2)",
+     "search cpu": 6.395,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = AND(x0, x1); t1 = XOR(x0, x1); t2 = ULT(t0, t1); t3 = ISZERO(t2)",
+   "lines": 4,
+   "values": 2568136,
+   "found by": "plain",
+   "shortest": "line order",
+   "id": "P10",
+   "what": "1 if nlz(x) == nlz(y), else 0"
+  },
+  {
+   "status": "proved",
+   "rounds": 5,
+   "examples": 13,
+   "spent": 0.03956545732116723,
+   "log": [
+    {
+     "lines": 1,
+     "max lines": 6,
+     "program": "t0 = AND1(x0)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 2,
+     "max lines": 6,
+     "program": "t0 = SAR63(x1); t1 = INC(t0)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 2,
+     "max lines": 6,
+     "program": "t0 = SHR8(x1); t1 = ISZERO(t0)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 2,
+     "max lines": 6,
+     "program": "t0 = SHR1(x0); t1 = ULT(x1, t0)",
+     "search cpu": 0.002,
+     "z3": "sat"
+    },
+    {
+     "lines": 2,
+     "max lines": 6,
+     "program": "t0 = ANDN(x0, x1); t1 = ULT(x1, t0)",
+     "search cpu": 0.002,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = ANDN(x0, x1); t1 = ULT(x1, t0)",
+   "lines": 2,
+   "values": 2766,
+   "found by": "plain",
+   "shortest": "line order",
+   "id": "P11",
+   "what": "1 if nlz(x) < nlz(y), else 0"
+  },
+  {
+   "status": "proved",
+   "rounds": 4,
+   "examples": 11,
+   "spent": 0.06643180932617554,
+   "log": [
+    {
+     "lines": 1,
+     "max lines": 6,
+     "program": "t0 = ULT(x1, x0)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 2,
+     "max lines": 6,
+     "program": "t0 = SAR_BY(x0, x1); t1 = ULT(x1, t0)",
+     "search cpu": 0.001,
+     "z3": "sat"
+    },
+    {
+     "lines": 2,
+     "max lines": 6,
+     "program": "t0 = SHR1(x1); t1 = ULT(t0, x0)",
+     "search cpu": 0.001,
+     "z3": "sat"
+    },
+    {
+     "lines": 3,
+     "max lines": 6,
+     "program": "t0 = ANDN(x1, x0); t1 = ULT(x0, t0); t2 = ISZERO(t1)",
+     "search cpu": 0.028,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = ANDN(x1, x0); t1 = ULT(x0, t0); t2 = ISZERO(t1)",
+   "lines": 3,
+   "values": 40882,
+   "found by": "plain",
+   "shortest": "line order",
+   "id": "P12",
+   "what": "1 if nlz(x) <= nlz(y), else 0"
+  },
+  {
+   "status": "proved",
+   "rounds": 2,
+   "examples": 6,
+   "spent": 0.34482180096435755,
+   "log": [
+    {
+     "lines": 3,
+     "max lines": 7,
+     "program": "t0 = SAR63(x0); t1 = SHL1(t0); t2 = INC(t1)",
+     "search cpu": 0.001,
+     "z3": "sat"
+    },
+    {
+     "lines": 4,
+     "max lines": 7,
+     "program": "t0 = NEG(x0); t1 = SAR63(x0); t2 = SHR63(t0); t3 = OR(t1, t2)",
+     "search cpu": 0.341,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = NEG(x0); t1 = SAR63(x0); t2 = SHR63(t0); t3 = OR(t1, t2)",
+   "lines": 4,
+   "values": 336676,
+   "found by": "plain",
+   "shortest": "line order",
+   "id": "P13",
+   "what": "sign: -1, 0 or 1"
+  },
+  {
+   "status": "proved",
+   "rounds": 1,
+   "examples": 5,
+   "spent": 4.159978467742921,
+   "log": [
+    {
+     "lines": 4,
+     "max lines": 6,
+     "program": "t0 = AND(x0, x1); t1 = XOR(x0, x1); t2 = SHR1(t1); t3 = ADD(t0, t2)",
+     "search cpu": 4.134,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = AND(x0, x1); t1 = XOR(x0, x1); t2 = SHR1(t1); t3 = ADD(t0, t2)",
+   "lines": 4,
+   "values": 3346170,
+   "found by": "plain",
+   "shortest": "line order",
+   "id": "P14",
+   "what": "floor of the unsigned average, without overflow"
+  },
+  {
+   "status": "proved",
+   "rounds": 2,
+   "examples": 7,
+   "spent": 7.7307908455352745,
+   "log": [
+    {
+     "lines": 3,
+     "max lines": 6,
+     "program": "t0 = SUB(x0, x1); t1 = SAR1(t0); t2 = SUB(x0, t1)",
+     "search cpu": 0.039,
+     "z3": "sat"
+    },
+    {
+     "lines": 4,
+     "max lines": 6,
+     "program": "t0 = OR(x0, x1); t1 = XOR(x0, x1); t2 = SHR1(t1); t3 = SUB(t0, t2)",
+     "search cpu": 7.496,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = OR(x0, x1); t1 = XOR(x0, x1); t2 = SHR1(t1); t3 = SUB(t0, t2)",
+   "lines": 4,
+   "values": 5134764,
+   "found by": "plain",
+   "shortest": "line order",
+   "id": "P15",
+   "what": "ceiling of the unsigned average, without overflow"
+  },
+  {
+   "status": "proved",
+   "rounds": 1,
+   "examples": 5,
+   "spent": 2.7362878148040757,
+   "log": [
+    {
+     "lines": 4,
+     "max lines": 6,
+     "program": "t0 = XOR(x0, x1); t1 = SLT(x0, x1); t2 = MUL(t0, t1); t3 = XOR(x0, t2)",
+     "search cpu": 2.71,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = XOR(x0, x1); t1 = SLT(x0, x1); t2 = MUL(t0, t1); t3 = XOR(x0, t2)",
+   "lines": 4,
+   "values": 2097799,
+   "found by": "plain",
+   "shortest": "line order",
+   "id": "P16",
+   "what": "maximum (signed)"
+  },
+  {
+   "status": "proved",
+   "rounds": 2,
+   "examples": 7,
+   "spent": 0.5768202020263651,
+   "log": [
+    {
+     "lines": 4,
+     "max lines": 7,
+     "program": "t0 = AND1(x0); t1 = ADD(x0, t0); t2 = DEC(t1); t3 = AND(t2, t1)",
+     "search cpu": 0.313,
+     "z3": "sat"
+    },
+    {
+     "lines": 4,
+     "max lines": 7,
+     "program": "t0 = NEG(x0); t1 = ANDN(t0, x0); t2 = NEG(t1); t3 = AND(x0, t2)",
+     "search cpu": 0.244,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = NEG(x0); t1 = ANDN(t0, x0); t2 = NEG(t1); t3 = AND(x0, t2)",
+   "lines": 4,
+   "values": 358399,
+   "found by": "plain",
+   "shortest": "line order",
+   "id": "P17",
+   "what": "turn off the rightmost run of 1 bits"
+  },
+  {
+   "status": "proved",
+   "rounds": 3,
+   "examples": 9,
+   "spent": 0.33947364695738713,
+   "log": [
+    {
+     "lines": 2,
+     "max lines": 7,
+     "program": "t0 = NOT(x0); t1 = AND1(t0)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 3,
+     "max lines": 7,
+     "program": "t0 = MUL(x0, x0); t1 = SHR1(t0); t2 = ISZERO(t1)",
+     "search cpu": 0.005,
+     "z3": "sat"
+    },
+    {
+     "lines": 3,
+     "max lines": 7,
+     "program": "t0 = NEG(x0); t1 = XOR(x0, t0); t2 = ULT(t1, t0)",
+     "search cpu": 0.02,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = NEG(x0); t1 = XOR(x0, t0); t2 = ULT(t1, t0)",
+   "lines": 3,
+   "values": 24962,
+   "found by": "plain",
+   "shortest": "line order",
+   "id": "P18",
+   "what": "1 if x is a power of two, else 0"
+  },
+  {
+   "status": "proved",
+   "rounds": 2,
+   "examples": 7,
+   "spent": 0.1788344886932407,
+   "log": [
+    {
+     "lines": 3,
+     "max lines": 6,
+     "program": "t0 = AND1(x0); t1 = SUB(x0, x1); t2 = MUL(t0, t1)",
+     "search cpu": 0.05,
+     "z3": "sat"
+    },
+    {
+     "lines": 3,
+     "max lines": 6,
+     "program": "t0 = SUB(x0, x1); t1 = ULT(x1, x0); t2 = MUL(t0, t1)",
+     "search cpu": 0.065,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = SUB(x0, x1); t1 = ULT(x1, x0); t2 = MUL(t0, t1)",
+   "lines": 3,
+   "values": 96996,
+   "found by": "plain",
+   "shortest": "line order",
+   "id": "Q1",
+   "what": "difference or zero (unsigned): x - y if x >= y, else 0"
+  },
+  {
+   "status": "proved",
+   "rounds": 2,
+   "examples": 7,
+   "spent": 0.0750318353271453,
+   "log": [
+    {
+     "lines": 3,
+     "max lines": 6,
+     "program": "t0 = SLT(x1, x0); t1 = SHL1(t0); t2 = DEC(t1)",
+     "search cpu": 0.004,
+     "z3": "sat"
+    },
+    {
+     "lines": 3,
+     "max lines": 6,
+     "program": "t0 = SLT(x0, x1); t1 = SLT(x1, x0); t2 = SUB(t1, t0)",
+     "search cpu": 0.048,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = SLT(x0, x1); t1 = SLT(x1, x0); t2 = SUB(t1, t0)",
+   "lines": 3,
+   "values": 73277,
+   "found by": "plain",
+   "shortest": "line order",
+   "id": "Q2",
+   "what": "compare (signed): 1, 0 or -1"
+  },
+  {
+   "status": "proved",
+   "rounds": 2,
+   "examples": 7,
+   "spent": 6.673634159072876,
+   "log": [
+    {
+     "lines": 4,
+     "max lines": 6,
+     "program": "t0 = SAR63(x1); t1 = XOR(x0, x1); t2 = ANDN(t1, t0); t3 = XOR(x0, t2)",
+     "search cpu": 2.999,
+     "z3": "sat"
+    },
+    {
+     "lines": 4,
+     "max lines": 6,
+     "program": "t0 = XOR(x0, x1); t1 = ULT(x1, x0); t2 = MUL(t0, t1); t3 = XOR(x0, t2)",
+     "search cpu": 3.64,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = XOR(x0, x1); t1 = ULT(x1, x0); t2 = MUL(t0, t1); t3 = XOR(x0, t2)",
+   "lines": 4,
+   "values": 2747349,
+   "found by": "plain",
+   "shortest": "line order",
+   "id": "Q3",
+   "what": "minimum (unsigned)"
+  },
+  {
+   "status": "value cap",
+   "rounds": 2,
+   "examples": 7,
+   "spent": 28.888773779342664,
+   "log": [
+    {
+     "lines": 4,
+     "max lines": 6,
+     "program": "t0 = SHR_BY(x1, x1); t1 = SUB(x0, t0); t2 = XOR(x1, t1); t3 = XOR(t2, t0)",
+     "search cpu": 1.612,
+     "z3": "sat"
+    }
+   ],
+   "id": "Q4",
+   "what": "absolute difference (unsigned)"
+  },
+  {
+   "status": "proved",
+   "rounds": 4,
+   "examples": 11,
+   "spent": 0.02564564486695531,
+   "log": [
+    {
+     "lines": 2,
+     "max lines": 6,
+     "program": "t0 = XOR(x0, x1); t1 = SLT(x1, t0)",
+     "search cpu": 0.001,
+     "z3": "sat"
+    },
+    {
+     "lines": 2,
+     "max lines": 6,
+     "program": "t0 = SHR56(x0); t1 = SLT(t0, x1)",
+     "search cpu": 0.001,
+     "z3": "sat"
+    },
+    {
+     "lines": 3,
+     "max lines": 6,
+     "program": "t0 = OR(x0, x1); t1 = SAR63(t0); t2 = INC(t1)",
+     "search cpu": 0.003,
+     "z3": "sat"
+    },
+    {
+     "lines": 3,
+     "max lines": 6,
+     "program": "t0 = XOR(x0, x1); t1 = SAR63(t0); t2 = INC(t1)",
+     "search cpu": 0.004,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = XOR(x0, x1); t1 = SAR63(t0); t2 = INC(t1)",
+   "lines": 3,
+   "values": 8222,
+   "found by": "plain",
+   "shortest": "line order",
+   "id": "Q5",
+   "what": "1 if x and y have the same sign, else 0"
+  },
+  {
+   "status": "value cap",
+   "rounds": 8,
+   "examples": 19,
+   "spent": 22.270997632873545,
+   "log": [
+    {
+     "lines": 2,
+     "max lines": 7,
+     "program": "t0 = MUL01(x0); t1 = SLT(x0, t0)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 3,
+     "max lines": 7,
+     "program": "t0 = DEC(x0); t1 = SHL_BY(t0, t0); t2 = SHR63(t1)",
+     "search cpu": 0.002,
+     "z3": "sat"
+    },
+    {
+     "lines": 3,
+     "max lines": 7,
+     "program": "t0 = MUL(x0, x0); t1 = SHL_BY(x0, x0); t2 = SLT(t1, t0)",
+     "search cpu": 0.016,
+     "z3": "sat"
+    },
+    {
+     "lines": 4,
+     "max lines": 7,
+     "program": "t0 = NOT(x0); t1 = SHR2(t0); t2 = MUL(x0, t1); t3 = SHR63(t2)",
+     "search cpu": 0.332,
+     "z3": "sat"
+    },
+    {
+     "lines": 4,
+     "max lines": 7,
+     "program": "t0 = AND0F(x0); t1 = DEC(t0); t2 = SHR56(t1); t3 = AND1(t2)",
+     "search cpu": 0.192,
+     "z3": "sat"
+    },
+    {
+     "lines": 4,
+     "max lines": 7,
+     "program": "t0 = AND55(x0); t1 = SUB(t0, x0); t2 = SHL_BY(x0, t1); t3 = ULT(t1, t2)",
+     "search cpu": 2.228,
+     "z3": "sat"
+    },
+    {
+     "lines": 4,
+     "max lines": 7,
+     "program": "t0 = SHR2(x0); t1 = MUL(t0, t0); t2 = MUL(t1, t0); t3 = ULT(t2, x0)",
+     "search cpu": 2.641,
+     "z3": "sat"
+    }
+   ],
+   "id": "H1",
+   "what": "parity of x"
+  },
+  {
+   "status": "value cap",
+   "rounds": 1,
+   "examples": 5,
+   "spent": 31.180701,
+   "log": [],
+   "id": "H2",
+   "what": "population count"
+  },
+  {
+   "status": "value cap",
+   "rounds": 1,
+   "examples": 5,
+   "spent": 25.578132999999994,
+   "log": [],
+   "id": "H3",
+   "what": "round up to a power of two (unsigned)"
+  }
+ ],
+ "time=60 partner=1 seed=0": [
+  {
+   "status": "proved",
+   "rounds": 3,
+   "examples": 5,
+   "spent": 0.006677540847778329,
+   "log": [
+    {
+     "lines": 3,
+     "max lines": 7,
+     "program": "t0 = NEG(x0); t1 = AND(x0, t0); t2 = XOR(t1, x0)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    },
+    {
+     "lines": 2,
+     "max lines": 2,
+     "program": "t0 = DEC(x0); t1 = AND(x0, t0)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = DEC(x0); t1 = AND(x0, t0)",
+   "lines": 2,
+   "values": 23,
+   "found by": "plain, shrinking",
+   "shortest": "fewer exhausted",
+   "id": "P1",
+   "what": "turn off the rightmost 1 bit"
+  },
+  {
+   "status": "proved",
+   "rounds": 2,
+   "examples": 5,
+   "spent": 0.004113208084106451,
+   "log": [
+    {
+     "lines": 2,
+     "max lines": 7,
+     "program": "t0 = INC(x0); t1 = AND(x0, t0)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = INC(x0); t1 = AND(x0, t0)",
+   "lines": 2,
+   "values": 278,
+   "found by": "partner lookup",
+   "shortest": "fewer exhausted",
+   "id": "P2",
+   "what": "zero exactly when x has the form 2^n - 1 (unsigned)"
+  },
+  {
+   "status": "proved",
+   "rounds": 2,
+   "examples": 5,
+   "spent": 0.00411218333435058,
+   "log": [
+    {
+     "lines": 2,
+     "max lines": 7,
+     "program": "t0 = NEG(x0); t1 = AND(x0, t0)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = NEG(x0); t1 = AND(x0, t0)",
+   "lines": 2,
+   "values": 326,
+   "found by": "partner lookup",
+   "shortest": "fewer exhausted",
+   "id": "P3",
+   "what": "isolate the rightmost 1 bit"
+  },
+  {
+   "status": "proved",
+   "rounds": 3,
+   "examples": 5,
+   "spent": 0.004767892364501938,
+   "log": [
+    {
+     "lines": 3,
+     "max lines": 7,
+     "program": "t0 = NOT(x0); t1 = NEG(x0); t2 = XOR(t1, t0)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    },
+    {
+     "lines": 2,
+     "max lines": 2,
+     "program": "t0 = DEC(x0); t1 = XOR(x0, t0)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = DEC(x0); t1 = XOR(x0, t0)",
+   "lines": 2,
+   "values": 26,
+   "found by": "plain, shrinking",
+   "shortest": "fewer exhausted",
+   "id": "P4",
+   "what": "mask of the rightmost 1 bit and the trailing zeros"
+  },
+  {
+   "status": "proved",
+   "rounds": 3,
+   "examples": 5,
+   "spent": 0.005062655151367182,
+   "log": [
+    {
+     "lines": 4,
+     "max lines": 7,
+     "program": "t0 = NEG(x0); t1 = DEC(x0); t2 = AND(x0, t0); t3 = XOR(t2, t1)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    },
+    {
+     "lines": 2,
+     "max lines": 3,
+     "program": "t0 = DEC(x0); t1 = OR(x0, t0)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = DEC(x0); t1 = OR(x0, t0)",
+   "lines": 2,
+   "values": 357,
+   "found by": "plain, shrinking",
+   "shortest": "fewer exhausted",
+   "id": "P5",
+   "what": "right-propagate the rightmost 1 bit"
+  },
+  {
+   "status": "proved",
+   "rounds": 4,
+   "examples": 7,
+   "spent": 0.034020575592041,
+   "log": [
+    {
+     "lines": 3,
+     "max lines": 7,
+     "program": "t0 = INC(x0); t1 = AND1(x0); t2 = XOR(t1, t0)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 5,
+     "max lines": 7,
+     "program": "t0 = INC(x0); t1 = SHL1(x0); t2 = INC(t1); t3 = AND(x0, t0); t4 = SUB(t2, t3)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    },
+    {
+     "lines": 2,
+     "max lines": 4,
+     "program": "t0 = INC(x0); t1 = OR(x0, t0)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = INC(x0); t1 = OR(x0, t0)",
+   "lines": 2,
+   "values": 362,
+   "found by": "plain, shrinking",
+   "shortest": "fewer exhausted",
+   "id": "P6",
+   "what": "turn on the rightmost 0 bit"
+  },
+  {
+   "status": "proved",
+   "rounds": 4,
+   "examples": 7,
+   "spent": 0.01530080737304687,
+   "log": [
+    {
+     "lines": 3,
+     "max lines": 7,
+     "program": "t0 = AND1(x0); t1 = EQ(x0, x0); t2 = ADD(t1, t0)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 3,
+     "max lines": 7,
+     "program": "t0 = INC(x0); t1 = AND(x0, t0); t2 = XOR(t1, t0)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    },
+    {
+     "lines": 2,
+     "max lines": 2,
+     "program": "t0 = INC(x0); t1 = ANDN(t0, x0)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = INC(x0); t1 = ANDN(t0, x0)",
+   "lines": 2,
+   "values": 27,
+   "found by": "plain, shrinking",
+   "shortest": "fewer exhausted",
+   "id": "P7",
+   "what": "isolate the rightmost 0 bit"
+  },
+  {
+   "status": "proved",
+   "rounds": 5,
+   "examples": 7,
+   "spent": 0.03127950949096678,
+   "log": [
+    {
+     "lines": 5,
+     "max lines": 7,
+     "program": "t0 = NOT(x0); t1 = NEG(x0); t2 = SHR1(t0); t3 = SHR1(t1); t4 = XOR(t3, t2)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 5,
+     "max lines": 7,
+     "program": "t0 = NEG(x0); t1 = SAR1(x0); t2 = NOT(t1); t3 = SAR1(t0); t4 = XOR(t3, t2)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 5,
+     "max lines": 7,
+     "program": "t0 = NEG(x0); t1 = XOR(x0, x0); t2 = NOT(t1); t3 = AND(x0, t0); t4 = ADD(t3, t2)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    },
+    {
+     "lines": 2,
+     "max lines": 4,
+     "program": "t0 = DEC(x0); t1 = ANDN(t0, x0)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = DEC(x0); t1 = ANDN(t0, x0)",
+   "lines": 2,
+   "values": 432,
+   "found by": "plain, shrinking",
+   "shortest": "fewer exhausted",
+   "id": "P8",
+   "what": "mask of the trailing zeros"
+  },
+  {
+   "status": "proved",
+   "rounds": 4,
+   "examples": 7,
+   "spent": 0.08843705416870115,
+   "log": [
+    {
+     "lines": 4,
+     "max lines": 7,
+     "program": "t0 = SHR63(x0); t1 = SAR63(x0); t2 = XOR(x0, t1); t3 = ADD(t2, t0)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    },
+    {
+     "lines": 3,
+     "max lines": 3,
+     "program": "t0 = SHR8(x0); t1 = ADD(x0, t0); t2 = XOR(t1, t0)",
+     "search cpu": 0.001,
+     "z3": "sat"
+    },
+    {
+     "lines": 3,
+     "max lines": 3,
+     "program": "t0 = SAR63(x0); t1 = ADD(x0, t0); t2 = XOR(t1, t0)",
+     "search cpu": 0.001,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = SAR63(x0); t1 = ADD(x0, t0); t2 = XOR(t1, t0)",
+   "lines": 3,
+   "values": 667,
+   "found by": "plain, shrinking",
+   "shortest": "fewer exhausted",
+   "id": "P9",
+   "what": "absolute value (signed; |-2^63| wraps)"
+  },
+  {
+   "status": "proved",
+   "rounds": 13,
+   "examples": 24,
+   "spent": 6.983139867279053,
+   "log": [
+    {
+     "lines": 1,
+     "max lines": 6,
+     "program": "t0 = SHR63(x0)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 4,
+     "max lines": 6,
+     "program": "t0 = SHL1(x1); t1 = SHR63(x1); t2 = SHR63(t0); t3 = XOR(t2, t1)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 4,
+     "max lines": 6,
+     "program": "t0 = SHR63(x1); t1 = ADD(x0, x1); t2 = SHR63(t1); t3 = XOR(t2, t0)",
+     "search cpu": 0.001,
+     "z3": "sat"
+    },
+    {
+     "lines": 5,
+     "max lines": 6,
+     "program": "t0 = SHR2(x0); t1 = SHL_BY(x1, x0); t2 = SHR63(t1); t3 = AND1(t0); t4 = XOR(t3, t2)",
+     "search cpu": 0.001,
+     "z3": "sat"
+    },
+    {
+     "lines": 5,
+     "max lines": 6,
+     "program": "t0 = SHR8(x0); t1 = OR(x0, x1); t2 = SHR63(t1); t3 = AND1(t0); t4 = XOR(t3, t2)",
+     "search cpu": 0.001,
+     "z3": "sat"
+    },
+    {
+     "lines": 5,
+     "max lines": 6,
+     "program": "t0 = XOR(x0, x1); t1 = SHL_BY(x1, x0); t2 = AND1(t0); t3 = AND1(t1); t4 = XOR(t3, t2)",
+     "search cpu": 0.001,
+     "z3": "sat"
+    },
+    {
+     "lines": 4,
+     "max lines": 6,
+     "program": "t0 = XOR(x0, x1); t1 = EQ(x0, x0); t2 = ULT(x0, t0); t3 = XOR(t2, t1)",
+     "search cpu": 0.005,
+     "z3": "sat"
+    },
+    {
+     "lines": 5,
+     "max lines": 6,
+     "program": "t0 = SHR1(x0); t1 = ANDN(x1, x0); t2 = ULT(x0, t1); t3 = ULT(t0, x1); t4 = XOR(t3, t2)",
+     "search cpu": 0.006,
+     "z3": "sat"
+    },
+    {
+     "lines": 5,
+     "max lines": 6,
+     "program": "t0 = SHR8(x0); t1 = XOR(x0, x1); t2 = ISZERO(t0); t3 = ULT(t1, x1); t4 = XOR(t3, t2)",
+     "search cpu": 0.007,
+     "z3": "sat"
+    },
+    {
+     "lines": 6,
+     "max lines": 6,
+     "program": "t0 = AND55(x1); t1 = XOR(x0, x1); t2 = ULT(x0, t0); t3 = ULT(x1, t1); t4 = ISZERO(t2); t5 = XOR(t4, t3)",
+     "search cpu": 0.117,
+     "z3": "sat"
+    },
+    {
+     "lines": 6,
+     "max lines": 6,
+     "program": "t0 = ANDN(x0, x1); t1 = ANDN(x1, x0); t2 = ULT(x0, t1); t3 = ULT(x1, t0); t4 = ISZERO(t2); t5 = XOR(t4, t3)",
+     "search cpu": 0.124,
+     "z3": "unsat"
+    },
+    {
+     "lines": 4,
+     "max lines": 5,
+     "program": "t0 = AND(x0, x1); t1 = XOR(x0, x1); t2 = ULT(t0, t1); t3 = ISZERO(t2)",
+     "search cpu": 6.519,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = AND(x0, x1); t1 = XOR(x0, x1); t2 = ULT(t0, t1); t3 = ISZERO(t2)",
+   "lines": 4,
+   "values": 2644455,
+   "found by": "plain, shrinking",
+   "shortest": "fewer exhausted",
+   "id": "P10",
+   "what": "1 if nlz(x) == nlz(y), else 0"
+  },
+  {
+   "status": "proved",
+   "rounds": 11,
+   "examples": 23,
+   "spent": 0.2004877493133561,
+   "log": [
+    {
+     "lines": 1,
+     "max lines": 6,
+     "program": "t0 = AND1(x0)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 3,
+     "max lines": 6,
+     "program": "t0 = SHR63(x1); t1 = EQ(x0, x0); t2 = XOR(t1, t0)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 4,
+     "max lines": 6,
+     "program": "t0 = AND1(x1); t1 = ANDN(x0, x1); t2 = SHR63(t1); t3 = XOR(t2, t0)",
+     "search cpu": 0.001,
+     "z3": "sat"
+    },
+    {
+     "lines": 2,
+     "max lines": 6,
+     "program": "t0 = SHR8(x1); t1 = ISZERO(t0)",
+     "search cpu": 0.001,
+     "z3": "sat"
+    },
+    {
+     "lines": 4,
+     "max lines": 6,
+     "program": "t0 = SHR32(x1); t1 = EQ(x0, x1); t2 = ISZERO(t0); t3 = XOR(t2, t1)",
+     "search cpu": 0.001,
+     "z3": "sat"
+    },
+    {
+     "lines": 5,
+     "max lines": 6,
+     "program": "t0 = SHR32(x0); t1 = SHR56(x1); t2 = ISZERO(t0); t3 = ISZERO(t1); t4 = XOR(t3, t2)",
+     "search cpu": 0.002,
+     "z3": "sat"
+    },
+    {
+     "lines": 5,
+     "max lines": 6,
+     "program": "t0 = SHR56(x1); t1 = MUL(x1, x1); t2 = ISZERO(t0); t3 = ULT(x0, t1); t4 = XOR(t3, t2)",
+     "search cpu": 0.005,
+     "z3": "sat"
+    },
+    {
+     "lines": 2,
+     "max lines": 6,
+     "program": "t0 = SHR1(x0); t1 = ULT(x1, t0)",
+     "search cpu": 0.006,
+     "z3": "sat"
+    },
+    {
+     "lines": 2,
+     "max lines": 6,
+     "program": "t0 = AND55(x0); t1 = ULT(x1, t0)",
+     "search cpu": 0.007,
+     "z3": "sat"
+    },
+    {
+     "lines": 2,
+     "max lines": 6,
+     "program": "t0 = ANDN(x0, x1); t1 = ULT(x1, t0)",
+     "search cpu": 0.007,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = ANDN(x0, x1); t1 = ULT(x1, t0)",
+   "lines": 2,
+   "values": 2899,
+   "found by": "partner lookup",
+   "shortest": "fewer exhausted",
+   "id": "P11",
+   "what": "1 if nlz(x) < nlz(y), else 0"
+  },
+  {
+   "status": "proved",
+   "rounds": 8,
+   "examples": 14,
+   "spent": 0.05053478576660364,
+   "log": [
+    {
+     "lines": 1,
+     "max lines": 6,
+     "program": "t0 = ULT(x1, x0)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 4,
+     "max lines": 6,
+     "program": "t0 = AND(x0, x1); t1 = ULT(x1, x0); t2 = SHR63(t0); t3 = XOR(t2, t1)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 5,
+     "max lines": 6,
+     "program": "t0 = SHR1(x0); t1 = SHR56(x1); t2 = AND1(t0); t3 = AND1(t1); t4 = XOR(t3, t2)",
+     "search cpu": 0.001,
+     "z3": "sat"
+    },
+    {
+     "lines": 4,
+     "max lines": 6,
+     "program": "t0 = SHR1(x1); t1 = EQ(x0, x0); t2 = ULT(x0, t0); t3 = XOR(t2, t1)",
+     "search cpu": 0.003,
+     "z3": "sat"
+    },
+    {
+     "lines": 4,
+     "max lines": 6,
+     "program": "t0 = ANDN(x1, x0); t1 = EQ(x0, x0); t2 = ULT(x0, t0); t3 = XOR(t2, t1)",
+     "search cpu": 0.004,
+     "z3": "unsat"
+    },
+    {
+     "lines": 2,
+     "max lines": 3,
+     "program": "t0 = ANDN(x1, x0); t1 = ULT(t0, x0)",
+     "search cpu": 0.002,
+     "z3": "sat"
+    },
+    {
+     "lines": 3,
+     "max lines": 3,
+     "program": "t0 = ANDN(x1, x0); t1 = ULT(x0, t0); t2 = ISZERO(t1)",
+     "search cpu": 0.004,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = ANDN(x1, x0); t1 = ULT(x0, t0); t2 = ISZERO(t1)",
+   "lines": 3,
+   "values": 2948,
+   "found by": "plain, shrinking",
+   "shortest": "fewer exhausted",
+   "id": "P12",
+   "what": "1 if nlz(x) <= nlz(y), else 0"
+  },
+  {
+   "status": "proved",
+   "rounds": 5,
+   "examples": 6,
+   "spent": 0.0512655123291017,
+   "log": [
+    {
+     "lines": 3,
+     "max lines": 7,
+     "program": "t0 = SAR63(x0); t1 = NOT(t0); t2 = SUB(t0, t1)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 5,
+     "max lines": 7,
+     "program": "t0 = SAR63(x0); t1 = ISZERO(x0); t2 = DEC(t1); t3 = SHL1(t0); t4 = SUB(t3, t2)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    },
+    {
+     "lines": 4,
+     "max lines": 4,
+     "program": "t0 = NEG(x0); t1 = SAR63(x0); t2 = SHR63(t0); t3 = OR(t1, t2)",
+     "search cpu": 0.026,
+     "z3": "unsat"
+    },
+    {
+     "lines": 3,
+     "max lines": 3,
+     "program": "t0 = SAR63(x0); t1 = ULT(t0, x0); t2 = OR(t1, t0)",
+     "search cpu": 0.014,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = SAR63(x0); t1 = ULT(t0, x0); t2 = OR(t1, t0)",
+   "lines": 3,
+   "values": 811,
+   "found by": "plain, shrinking",
+   "shortest": "fewer exhausted",
+   "id": "P13",
+   "what": "sign: -1, 0 or 1"
+  },
+  {
+   "status": "proved",
+   "rounds": 2,
+   "examples": 5,
+   "spent": 0.11268764700317391,
+   "log": [
+    {
+     "lines": 4,
+     "max lines": 6,
+     "program": "t0 = AND(x0, x1); t1 = XOR(x0, x1); t2 = SHR1(t1); t3 = ADD(t2, t0)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = AND(x0, x1); t1 = XOR(x0, x1); t2 = SHR1(t1); t3 = ADD(t2, t0)",
+   "lines": 4,
+   "values": 368,
+   "found by": "partner lookup",
+   "shortest": "fewer exhausted",
+   "id": "P14",
+   "what": "floor of the unsigned average, without overflow"
+  },
+  {
+   "status": "proved",
+   "rounds": 4,
+   "examples": 9,
+   "spent": 0.24928347589111421,
+   "log": [
+    {
+     "lines": 5,
+     "max lines": 6,
+     "program": "t0 = INC(x0); t1 = INC(x1); t2 = SHR1(t0); t3 = SHR1(t1); t4 = ADD(t3, t2)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 4,
+     "max lines": 6,
+     "program": "t0 = OR(x0, x1); t1 = XOR(x0, x1); t2 = SHR1(t1); t3 = SUB(t0, t2)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    },
+    {
+     "lines": 3,
+     "max lines": 3,
+     "program": "t0 = SUB(x0, x1); t1 = SAR1(t0); t2 = SUB(x0, t1)",
+     "search cpu": 0.004,
+     "z3": "sat"
+    }
+   ],
+   "program": "t0 = OR(x0, x1); t1 = XOR(x0, x1); t2 = SHR1(t1); t3 = SUB(t0, t2)",
+   "lines": 4,
+   "values": 383,
+   "found by": "partner lookup",
+   "shortest": "fewer exhausted",
+   "id": "P15",
+   "what": "ceiling of the unsigned average, without overflow"
+  },
+  {
+   "status": "proved",
+   "rounds": 4,
+   "examples": 7,
+   "spent": 0.4615734155883793,
+   "log": [
+    {
+     "lines": 5,
+     "max lines": 6,
+     "program": "t0 = SLT(x0, x1); t1 = SLT(x1, x0); t2 = MUL(x0, t1); t3 = MUL(x1, t0); t4 = XOR(t3, t2)",
+     "search cpu": 0.001,
+     "z3": "sat"
+    },
+    {
+     "lines": 5,
+     "max lines": 6,
+     "program": "t0 = SLT(x0, x1); t1 = DEC(t0); t2 = MUL(x1, t0); t3 = AND(x0, t1); t4 = XOR(t3, t2)",
+     "search cpu": 0.027,
+     "z3": "unsat"
+    },
+    {
+     "lines": 4,
+     "max lines": 4,
+     "program": "t0 = XOR(x0, x1); t1 = SLT(x0, x1); t2 = MUL(t0, t1); t3 = XOR(x0, t2)",
+     "search cpu": 0.177,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = XOR(x0, x1); t1 = SLT(x0, x1); t2 = MUL(t0, t1); t3 = XOR(x0, t2)",
+   "lines": 4,
+   "values": 111562,
+   "found by": "plain, shrinking",
+   "shortest": "fewer exhausted",
+   "id": "P16",
+   "what": "maximum (signed)"
+  },
+  {
+   "status": "proved",
+   "rounds": 4,
+   "examples": 7,
+   "spent": 0.6104324210967995,
+   "log": [
+    {
+     "lines": 6,
+     "max lines": 7,
+     "program": "t0 = NEG(x0); t1 = INC(x0); t2 = INC(t1); t3 = AND(x0, t0); t4 = AND(x0, t2); t5 = XOR(t4, t3)",
+     "search cpu": 0.008,
+     "z3": "sat"
+    },
+    {
+     "lines": 5,
+     "max lines": 7,
+     "program": "t0 = SHR1(x0); t1 = ANDN(x0, t0); t2 = NEG(t1); t3 = AND(t2, t0); t4 = ADD(t3, t3)",
+     "search cpu": 0.514,
+     "z3": "unsat"
+    },
+    {
+     "lines": 4,
+     "max lines": 4,
+     "program": "t0 = NEG(x0); t1 = ANDN(t0, x0); t2 = NEG(t1); t3 = AND(x0, t2)",
+     "search cpu": 0.031,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = NEG(x0); t1 = ANDN(t0, x0); t2 = NEG(t1); t3 = AND(x0, t2)",
+   "lines": 4,
+   "values": 24964,
+   "found by": "plain, shrinking",
+   "shortest": "fewer exhausted",
+   "id": "P17",
+   "what": "turn off the rightmost run of 1 bits"
+  },
+  {
+   "status": "proved",
+   "rounds": 11,
+   "examples": 20,
+   "spent": 0.28138274734497415,
+   "log": [
+    {
+     "lines": 3,
+     "max lines": 7,
+     "program": "t0 = AND1(x0); t1 = EQ(x0, x0); t2 = XOR(t1, t0)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 5,
+     "max lines": 7,
+     "program": "t0 = DEC(x0); t1 = AND55(x0); t2 = ISZERO(t0); t3 = ISZERO(t1); t4 = XOR(t3, t2)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 5,
+     "max lines": 7,
+     "program": "t0 = DEC(x0); t1 = MUL(x0, x0); t2 = ISZERO(t0); t3 = ISZERO(t1); t4 = XOR(t3, t2)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 5,
+     "max lines": 7,
+     "program": "t0 = SHR32(x0); t1 = MUL(x0, x0); t2 = ISZERO(t0); t3 = ISZERO(t1); t4 = XOR(t3, t2)",
+     "search cpu": 0.001,
+     "z3": "sat"
+    },
+    {
+     "lines": 5,
+     "max lines": 7,
+     "program": "t0 = SHR2(x0); t1 = EQ(x0, x0); t2 = ISZERO(t0); t3 = SHR_BY(t1, x0); t4 = XOR(t3, t2)",
+     "search cpu": 0.001,
+     "z3": "sat"
+    },
+    {
+     "lines": 4,
+     "max lines": 7,
+     "program": "t0 = AND55(x0); t1 = ISZERO(t0); t2 = EQ(x0, t0); t3 = XOR(t2, t1)",
+     "search cpu": 0.002,
+     "z3": "sat"
+    },
+    {
+     "lines": 4,
+     "max lines": 7,
+     "program": "t0 = AND0F(x0); t1 = ISZERO(t0); t2 = EQ(x0, t0); t3 = XOR(t2, t1)",
+     "search cpu": 0.002,
+     "z3": "sat"
+    },
+    {
+     "lines": 3,
+     "max lines": 7,
+     "program": "t0 = DEC(x0); t1 = AND(x0, t0); t2 = ISZERO(t1)",
+     "search cpu": 0.022,
+     "z3": "sat"
+    },
+    {
+     "lines": 5,
+     "max lines": 7,
+     "program": "t0 = DEC(x0); t1 = ISZERO(x0); t2 = AND(x0, t0); t3 = ISZERO(t2); t4 = XOR(t3, t1)",
+     "search cpu": 0.025,
+     "z3": "unsat"
+    },
+    {
+     "lines": 3,
+     "max lines": 4,
+     "program": "t0 = NEG(x0); t1 = XOR(x0, t0); t2 = ULT(t1, t0)",
+     "search cpu": 0.026,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = NEG(x0); t1 = XOR(x0, t0); t2 = ULT(t1, t0)",
+   "lines": 3,
+   "values": 26909,
+   "found by": "plain, shrinking",
+   "shortest": "fewer exhausted",
+   "id": "P18",
+   "what": "1 if x is a power of two, else 0"
+  },
+  {
+   "status": "proved",
+   "rounds": 4,
+   "examples": 7,
+   "spent": 0.07613183285522318,
+   "log": [
+    {
+     "lines": 4,
+     "max lines": 6,
+     "program": "t0 = AND1(x0); t1 = MUL(x0, t0); t2 = MUL(x1, t0); t3 = SUB(t1, t2)",
+     "search cpu": 0.001,
+     "z3": "sat"
+    },
+    {
+     "lines": 4,
+     "max lines": 6,
+     "program": "t0 = ULT(x1, x0); t1 = MUL(x0, t0); t2 = MUL(x1, t0); t3 = SUB(t1, t2)",
+     "search cpu": 0.002,
+     "z3": "unsat"
+    },
+    {
+     "lines": 3,
+     "max lines": 3,
+     "program": "t0 = SUB(x0, x1); t1 = ULT(x1, x0); t2 = MUL(t0, t1)",
+     "search cpu": 0.005,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = SUB(x0, x1); t1 = ULT(x1, x0); t2 = MUL(t0, t1)",
+   "lines": 3,
+   "values": 2613,
+   "found by": "plain, shrinking",
+   "shortest": "fewer exhausted",
+   "id": "Q1",
+   "what": "difference or zero (unsigned): x - y if x >= y, else 0"
+  },
+  {
+   "status": "proved",
+   "rounds": 2,
+   "examples": 5,
+   "spent": 0.011616758178710995,
+   "log": [
+    {
+     "lines": 3,
+     "max lines": 6,
+     "program": "t0 = SLT(x0, x1); t1 = SLT(x1, x0); t2 = SUB(t1, t0)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = SLT(x0, x1); t1 = SLT(x1, x0); t2 = SUB(t1, t0)",
+   "lines": 3,
+   "values": 63,
+   "found by": "partner lookup",
+   "shortest": "fewer exhausted",
+   "id": "Q2",
+   "what": "compare (signed): 1, 0 or -1"
+  },
+  {
+   "status": "proved",
+   "rounds": 6,
+   "examples": 11,
+   "spent": 0.698357560012818,
+   "log": [
+    {
+     "lines": 4,
+     "max lines": 6,
+     "program": "t0 = SAR63(x1); t1 = AND(x0, t0); t2 = ANDN(x1, t0); t3 = XOR(t2, t1)",
+     "search cpu": 0.001,
+     "z3": "sat"
+    },
+    {
+     "lines": 5,
+     "max lines": 6,
+     "program": "t0 = SHL_BY(x1, x0); t1 = ULT(x0, x1); t2 = ANDN(x1, t0); t3 = MUL(x0, t1); t4 = XOR(t3, t2)",
+     "search cpu": 0.001,
+     "z3": "sat"
+    },
+    {
+     "lines": 5,
+     "max lines": 6,
+     "program": "t0 = ULT(x0, x1); t1 = ULT(x1, x0); t2 = MUL(x0, t0); t3 = MUL(x1, t1); t4 = XOR(t3, t2)",
+     "search cpu": 0.002,
+     "z3": "sat"
+    },
+    {
+     "lines": 5,
+     "max lines": 6,
+     "program": "t0 = ULT(x1, x0); t1 = DEC(t0); t2 = MUL(x1, t0); t3 = AND(x0, t1); t4 = XOR(t3, t2)",
+     "search cpu": 0.063,
+     "z3": "unsat"
+    },
+    {
+     "lines": 4,
+     "max lines": 4,
+     "program": "t0 = XOR(x0, x1); t1 = ULT(x1, x0); t2 = MUL(t0, t1); t3 = XOR(x0, t2)",
+     "search cpu": 0.261,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = XOR(x0, x1); t1 = ULT(x1, x0); t2 = MUL(t0, t1); t3 = XOR(x0, t2)",
+   "lines": 4,
+   "values": 146730,
+   "found by": "plain, shrinking",
+   "shortest": "fewer exhausted",
+   "id": "Q3",
+   "what": "minimum (unsigned)"
+  },
+  {
+   "status": "proved",
+   "rounds": 4,
+   "examples": 9,
+   "spent": 8.482424137619017,
+   "log": [
+    {
+     "lines": 4,
+     "max lines": 6,
+     "program": "t0 = SHR_BY(x1, x1); t1 = XOR(x1, t0); t2 = SUB(x0, t0); t3 = XOR(t2, t1)",
+     "search cpu": 0.001,
+     "z3": "sat"
+    },
+    {
+     "lines": 5,
+     "max lines": 6,
+     "program": "t0 = SUB(x1, x0); t1 = SHR_BY(t0, x1); t2 = NEG(t1); t3 = XOR(t1, t0); t4 = XOR(t3, t2)",
+     "search cpu": 0.052,
+     "z3": "sat"
+    },
+    {
+     "lines": 5,
+     "max lines": 6,
+     "program": "t0 = ULT(x0, x1); t1 = NEG(t0); t2 = XOR(x0, t1); t3 = XOR(x1, t1); t4 = SUB(t2, t3)",
+     "search cpu": 0.071,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = ULT(x0, x1); t1 = NEG(t0); t2 = XOR(x0, t1); t3 = XOR(x1, t1); t4 = SUB(t2, t3)",
+   "lines": 5,
+   "values": 56583,
+   "found by": "partner lookup",
+   "shortest": "fewer exhausted",
+   "id": "Q4",
+   "what": "absolute difference (unsigned)"
+  },
+  {
+   "status": "proved",
+   "rounds": 5,
+   "examples": 9,
+   "spent": 0.02684157600403836,
+   "log": [
+    {
+     "lines": 3,
+     "max lines": 6,
+     "program": "t0 = AND1(x0); t1 = ULT(x1, x0); t2 = XOR(t1, t0)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 3,
+     "max lines": 6,
+     "program": "t0 = ULT(x1, x0); t1 = SLT(x0, x1); t2 = XOR(t1, t0)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 4,
+     "max lines": 6,
+     "program": "t0 = SHR63(x1); t1 = SAR63(x0); t2 = INC(t1); t3 = XOR(t2, t0)",
+     "search cpu": 0.0,
+     "z3": "unsat"
+    },
+    {
+     "lines": 3,
+     "max lines": 3,
+     "program": "t0 = XOR(x0, x1); t1 = SAR63(t0); t2 = INC(t1)",
+     "search cpu": 0.002,
+     "z3": "unsat"
+    }
+   ],
+   "program": "t0 = XOR(x0, x1); t1 = SAR63(t0); t2 = INC(t1)",
+   "lines": 3,
+   "values": 2833,
+   "found by": "plain, shrinking",
+   "shortest": "fewer exhausted",
+   "id": "Q5",
+   "what": "1 if x and y have the same sign, else 0"
+  },
+  {
+   "status": "examples exhausted",
+   "rounds": 11,
+   "examples": 24,
+   "spent": 0.41735122171020933,
+   "log": [
+    {
+     "lines": 4,
+     "max lines": 7,
+     "program": "t0 = MUL01(x0); t1 = EQ(x0, x0); t2 = SHR63(t0); t3 = XOR(t2, t1)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 4,
+     "max lines": 7,
+     "program": "t0 = SHR63(x0); t1 = AND0F(x0); t2 = ISZERO(t1); t3 = XOR(t2, t0)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 5,
+     "max lines": 7,
+     "program": "t0 = SHR16(x0); t1 = AND0F(x0); t2 = AND1(t0); t3 = ISZERO(t1); t4 = XOR(t3, t2)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 5,
+     "max lines": 7,
+     "program": "t0 = SHR56(x0); t1 = AND0F(x0); t2 = AND1(t0); t3 = ISZERO(t1); t4 = XOR(t3, t2)",
+     "search cpu": 0.0,
+     "z3": "sat"
+    },
+    {
+     "lines": 5,
+     "max lines": 7,
+     "program": "t0 = AND55(x0); t1 = MUL01(x0); t2 = ULT(x0, t1); t3 = ULT(t0, x0); t4 = XOR(t3, t2)",
+     "search cpu": 0.001,
+     "z3": "sat"
+    },
+    {
+     "lines": 4,
+     "max lines": 7,
+     "program": "t0 = SHL_BY(x0, x0); t1 = EQ(x0, x0); t2 = SLT(x0, t0); t3 = XOR(t2, t1)",
+     "search cpu": 0.001,
+     "z3": "sat"
+    },
+    {
+     "lines": 6,
+     "max lines": 7,
+     "program": "t0 = MUL01(x0); t1 = SAR63(t0); t2 = AND(x0, t0); t3 = INC(t1); t4 = SHR63(t2); t5 = XOR(t4, t3)",
+     "search cpu": 0.016,
+     "z3": "sat"
+    },
+    {
+     "lines": 6,
+     "max lines": 7,
+     "program": "t0 = SHR8(x0); t1 = NEG(t0); t2 = SHR_BY(t0, t0); t3 = SHR63(t1); t4 = AND1(t2); t5 = XOR(t4, t3)",
+     "search cpu": 0.019,
+     "z3": "sat"
+    },
+    {
+     "lines": 6,
+     "max lines": 7,
+     "program": "t0 = SHR8(x0); t1 = SHR_BY(x0, x0); t2 = SHL_BY(t0, x0); t3 = SHR63(t2); t4 = ULT(t0, t1); t5 = XOR(t4, t3)",
+     "search cpu": 0.081,
+     "z3": "sat"
+    },
+    {
+     "lines": 6,
+     "max lines": 7,
+     "program": "t0 = SHL_BY(x0, x0); t1 = XOR(x0, t0); t2 = SHR_BY(t0, x0); t3 = ULT(t1, t0); t4 = SLT(t2, x0); t5 = XOR(t4, t3)",
+     "search cpu": 0.094,
+     "z3": "sat"
+    },
+    {
+     "lines": 6,
+     "max lines": 7,
+     "program": "t0 = SHL_BY(x0, x0); t1 = ANDN(t0, x0); t2 = SHR_BY(t0, x0); t3 = ULT(t1, t0); t4 = SLT(t2, x0); t5 = XOR(t4, t3)",
+     "search cpu": 0.107,
+     "z3": "sat"
+    }
+   ],
+   "id": "H1",
+   "what": "parity of x"
+  },
+  {
+   "status": "value cap",
+   "rounds": 1,
+   "examples": 5,
+   "spent": 59.772085000000004,
+   "log": [],
+   "id": "H2",
+   "what": "population count"
+  },
+  {
+   "status": "value cap",
+   "rounds": 1,
+   "examples": 5,
+   "spent": 52.345076000000006,
+   "log": [],
+   "id": "H3",
+   "what": "round up to a power of two (unsigned)"
+  }
+ ]
+}

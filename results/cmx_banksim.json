@@ -1,0 +1,26 @@
+{
+ "tokens": {
+  "validation": 71855,
+  "test": 147874
+ },
+ "bits per token": {
+  "validation": 2.893689513357453,
+  "test": 2.8792239494751444
+ },
+ "entity state bytes": 1044,
+ "model bytes": 25301984,
+ "cpu seconds": {
+  "train": 0.4,
+  "score": 0.3
+ },
+ "study 18, test period (README)": {
+  "Kneser-Ney 3-gram": 2.883,
+  "ctxmix (registered)": 2.864,
+  "ctxmix + side contexts": 2.823,
+  "GRU 64": 2.78
+ },
+ "study 18, validation": {
+  "ctxmix (registered)": 2.876,
+  "ctxmix + side contexts": 2.838
+ }
+}

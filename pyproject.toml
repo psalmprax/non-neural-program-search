@@ -19,4 +19,4 @@ studies = ["scipy", "scikit-learn", "matplotlib", "jax", "z3-solver"]
 [tool.setuptools]
 package-dir = {"" = "src"}
 packages = ["nnps"]
-py-modules = ["xe", "vocab", "voc_il", "voc_st", "voc_bv", "voc_dc", "run28", "run29", "deepcoder"]
+py-modules = ["xe", "vocab", "voc_il", "voc_st", "voc_bv", "voc_dc", "voc_b64", "run28", "run29", "run30", "deepcoder", "sx", "bustle", "cmx", "superopt"]

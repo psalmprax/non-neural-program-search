@@ -329,6 +329,104 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
 
 The full write-up of each study follows, newest first.
 
+# After study 30: three builds from the roadmap (engineering and exploratory checks, 2 December)
+
+None of these is a registered study. Each was built, checked by its own tests, and run once on a benchmark; the
+numbers below are what those runs gave, with no pass mark.
+
+## 1. A 64-bit superoptimizer with Z3 proofs (`src/superopt.py`, `src/voc_b64.py`, `src/dom_b64.h`)
+
+The study 29 engine (`xe.c`) with a new vocabulary: 64-bit machine words, 34 operations of the kind an x86-64 or
+AArch64 core has (bitwise, add, subtract, multiply, shifts by a constant and by a register, comparisons giving 0 or
+1, four masks and the population-count multiplier as constants), and no population count, leading-zero count or
+division. A task is a specification written as a formula (in Python and over Z3 bit-vectors). The loop is
+counterexample-guided inductive synthesis ([Solar-Lezama et al., ASPLOS 2006](https://people.eecs.berkeley.edu/~sseshia/pubs/b2hd-solar-asplos06.html)):
+search the shortest program that fits the examples, ask Z3 for inputs where it differs from the specification, add
+up to two, and repeat until Z3 proves it equal on all 2^64 (or 2^128) inputs. The tasks are the bit tricks of
+[Gulwani et al. (PLDI 2011)](https://www.microsoft.com/en-us/research/publication/synthesis-loop-free-programs/)
+(from Warren's *Hacker's Delight*) moved to 64 bits, P1-P18, plus five of the same kind (Q1-Q5) and three longer ones
+(parity, population count, round up to a power of two: H1-H3). Every operation has three meanings, C, Python and Z3,
+which a test keeps equal; each task's Python and Z3 specifications are checked against each other; each task gets
+its own Z3 context, so a run repeats exactly whatever ran before it (`src/test_superopt.py`, 5 tests).
+
+Results (`results/superopt.json`; 60 s a task, one core, 3 GB):
+
+| | proved | of 26 | median time of the proved | notes |
+|---|---|---|---|---|
+| plain search | P1-P18, Q1-Q3, Q5 | 22 | 0.07 s | Q4 and H1-H3 stopped by the memory bound |
+| partner lookup, then shrinking | P1-P18, Q1-Q5 | 23 | 0.05 s | H1: counterexamples ran out (24 examples); H2, H3: memory |
+
+- Partner lookup (a value a and a stored b with XOR, ADD or SUB(a, b) equal to the target finish at once) is faster on
+  the four-line two-input tasks (P14 0.11 s against 4.16 s, P15 0.25 against 7.73, Q3 0.70 against 6.67) and finds Q4
+  (absolute difference, five lines) in 8.5 s, where the plain search ran out of memory. Its first programs can be
+  longer; a second CEGIS pass with the plain search limited to fewer lines shrinks them until that search runs
+  through every candidate without a fit.
+- That pass found a 3-line sign function (P13: `t0 = SAR63(x); t1 = ULT(t0, x); t2 = OR(t1, t0)`) where the plain
+  search had returned 4 lines. The plain search keeps one derivation per value, so "shortest in its order" is not
+  "shortest": this is a concrete case of the incompleteness study 29 found.
+- Parity, population count and rounding up need 9-13 lines; the engine allows 8 variables (7 lines for one input).
+  Brahma, the tool of the paper the tasks come from, synthesizes 10-20 line programs; this prototype is far from that,
+  and nothing here compares with it, STOKE or Souper on equal terms.
+
+## 2. Integer context mixing with a shared model and per-entity state (`src/cmx.c`, `src/cmx.py`)
+
+A successor of study 18's mixer (`ctxmix.c`) for streams of many accounts: one shared model (six hashed context
+tables, an integer logistic mixer with weight sets by bit depth and the entity's age, and a probability map) and,
+per entity, a fixed-size state in bytes (its last four symbols and its own small table: 1,044 bytes at the setting
+below) that the caller keeps with the account and passes back with its next events. Every step of prediction,
+learning and arithmetic coding is integer arithmetic, and every shift of a value that may be negative is a floor
+division, so results do not depend on the compiler or CPU; files are little-endian. Mode 4 scores with the shared
+model frozen: then an entity's costs depend only on the model, its own state and its own events.
+
+Checks (`src/test_cmx.py`, 8 tests): coding is lossless; scoring a stream in pieces with the state passed along as
+bytes equals scoring it at once; save and load, to a file or to bytes, give the same model; with the model frozen,
+the order in which entities are scored does not change any cost; builds with `-O0`, `-O2` and
+`-O3 -march=native -ffast-math` give the same bits; **a WebAssembly build (32-bit pointers, no C library, run by
+node) gives the same costs, model and compressed bytes as the native x86-64 build**; on streams with habits it beats
+an online order-0 code of each stream. Only x86 hardware was available; WebAssembly is the second architecture.
+
+On study 18's payment tokens (BankSim, 4,112 customers; exploratory, study 18's numbers were known; settings fixed
+before scoring, no side contexts; `src/cmx_banksim.py`, `results/cmx_banksim.json`): trained on the 374,914 tokens
+of the training period, then frozen, it gives **2.879 bits per token on the test period** (147,874 tokens), against
+2.864 for study 18's float mixer, 2.883 for the Kneser-Ney 3-gram and 2.780 for the GRU. So it is 0.015 bits behind
+the float mixer it replaces, in return for fixed per-customer state, bit-exact results and 0.4 s of training and
+0.3 s of scoring on one core. The shared model is 25 MB.
+
+## 3. Hooks for an outside proposer, and string pieces (`src/sx.c`, `src/sx.py`, `src/nnps/strings.py`)
+
+`synthesize_strings(examples, ...)` runs study 30's search with hooks that a language model, a rule set or a person
+can drive: operation weights (1 is CrossBeam's; larger later; 0 leaves an operation out), extra constants with
+weights, seeded expressions (their values become leaves of a given weight, so the search can finish or reuse them),
+a longer small-value filter (strings up to 2,048 characters; BUSTLE's 100 by default), If built from stored values
+that fit parts of the examples, a search for a lighter fit after the scorer's fit, and a ranking function over the
+fits found. With no hook set the search is study 30's, program for program (a test re-finds the stored development
+programs); the code changed after study 30's registration, so to rerun the registered code exactly, check out
+commit `1c1ab3b`. `sx.c` also builds for WebAssembly without a C library, and a test checks that it searches exactly like
+the native build (counts, programs and If, with and without the hooks); `src/test_strings.py`, 8 tests.
+
+Two of the hooks were run after study 30 (`src/explore30_hooks.py`, `results/explore30_hooks.json`; exploratory: on
+BUSTLE post hoc, one scorer run with seed 32, and with other work on the machine's second core part of the time):
+
+| set | search | solved | right |
+|---|---|---|---|
+| development (60, 10 s) | plain (study 30) | 42 | 34 |
+| | scorer (study 30) | 54 | 41 |
+| | scorer, then a lighter fit | 54 | 40 |
+| | the same, and If from partial fits | 58 | 41 |
+| BUSTLE (38, 30 s) | plain (study 30) | 30 | 28 |
+| | scorer run 1 (study 30) | 34 | 28 |
+| | scorer, then a lighter fit | 34 | **30** |
+| | the same, and If from partial fits | 37 | 30 |
+
+- The lighter-fit search replaced 10 of the scorer's BUSTLE fits and turned 2 wrong ones right
+  (`stringEqualIgnoreCase`, `pathDepth`, the cases in the study 30 write-up); on development it turned one right fit
+  wrong. This is the Occam fix the study suggested; it needs a registered test on fresh tasks.
+- If from partial fits added 3 fits on each set, all 6 wrong on held-out examples. Without a way to choose among
+  fits it makes the solved count look better and nothing else.
+- No language model was reachable here, so the proposer hooks were tested with hand-written seeds and weights only.
+  An attempt to install the Zig toolchain from PyPI for WebAssembly was refused by the session's permission check;
+  the clang and node already on the machine were enough for both WebAssembly builds.
+
 # Study 30: the method on tasks people wrote, BUSTLE's 38 and SyGuS's 89 string tasks (`sx.c`, `bustle.py`, `run30.py`, `analyze_study30.py`)
 
 Registered before any task file was opened: [docs/prereg_study30.md](docs/prereg_study30.md) (commit `dc71cf1`),

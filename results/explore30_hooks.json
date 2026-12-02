@@ -1,0 +1,2951 @@
+{
+ "dev occam": [
+  {
+   "name": "dev0",
+   "found": true,
+   "cpu": 0.597,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Upper(Rept(Right(in1, 1), Minus(99, Len('      '))))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev1",
+   "found": true,
+   "cpu": 5.672,
+   "weight": 8,
+   "how": "lighter fit, plain search",
+   "program": "Proper(Concatenate(in1, Substitute(in1, Upper(in1), in2)))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ],
+    [
+     "lighter fit, plain search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev2",
+   "found": true,
+   "cpu": 1.282,
+   "weight": 8,
+   "how": "scored search",
+   "program": "Left(Substitute(in3, Trim(in3), '          '), Len(in2))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev3",
+   "found": true,
+   "cpu": 0.582,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Concatenate(Lower(in1), Concatenate(in2, Concatenate(To_Text(3), in1)))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev4",
+   "found": true,
+   "cpu": 3.55,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Proper(Substitute(in3, To_Text(Len(in1)), Concatenate(in3, '-')))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev5",
+   "found": true,
+   "cpu": 1.975,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Left(Concatenate(Right(in1, 1), Proper(in1)), Len(in2))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev6",
+   "found": true,
+   "cpu": 10.0,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Replace(in3, 2, 3, Concatenate(Left(in1, 2), '-'))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev7",
+   "found": true,
+   "cpu": 10.0,
+   "weight": 13,
+   "how": "scored search",
+   "program": "Concatenate('/////', Concatenate(Substitute(Trim(in1), in1, '/'), Substitute(Trim(in2), in1, '/')))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     13
+    ]
+   ]
+  },
+  {
+   "name": "dev8",
+   "found": true,
+   "cpu": 0.614,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Substitute(Proper(in1), ' ', Upper(Concatenate(in1, in1)), 1)",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev9",
+   "found": true,
+   "cpu": 0.296,
+   "weight": 10,
+   "how": "scored search",
+   "program": "Trim(Substitute(Concatenate(in1, Upper(in1)), in1, '', Len(in1)))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ]
+   ]
+  },
+  {
+   "name": "dev10",
+   "found": true,
+   "cpu": 0.888,
+   "weight": 8,
+   "how": "lighter fit, plain search",
+   "program": "Mid(Proper(Concatenate(in2, in1)), Len(in1), 99)",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ],
+    [
+     "lighter fit, plain search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev11",
+   "found": true,
+   "cpu": 5.558,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Concatenate(Replace(in2, 2, Len(Trim(in1)), '0'), in2)",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev12",
+   "found": true,
+   "cpu": 4.27,
+   "weight": 10,
+   "how": "scored search",
+   "program": "Concatenate(Replace(in1, 2, 3, '.'), Concatenate(Proper(in1), in1))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ]
+   ]
+  },
+  {
+   "name": "dev13",
+   "found": true,
+   "cpu": 0.292,
+   "weight": 8,
+   "how": "scored search",
+   "program": "Substitute(Rept(in2, 3), ' - /   ', Proper(in2), 2)",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev14",
+   "found": true,
+   "cpu": 10.0,
+   "weight": 11,
+   "how": "scored search",
+   "program": "Replace(Substitute(in1, '-', Proper(in1)), Len(in1), 3, Upper(in1))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     11
+    ]
+   ]
+  },
+  {
+   "name": "dev15",
+   "found": true,
+   "cpu": 0.782,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Concatenate(Replace(To_Text(99), 2, 1, Proper(in1)), in1)",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev16",
+   "found": true,
+   "cpu": 1.578,
+   "weight": 9,
+   "how": "scored search",
+   "program": "To_Text(Len(Substitute(Trim(in1), Left(in1, 3), '')))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev17",
+   "found": true,
+   "cpu": 6.04,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Proper(Replace(in3, Minus(Len(in1), 1), 3, in2))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev18",
+   "found": true,
+   "cpu": 10.0,
+   "weight": 10,
+   "how": "scored search",
+   "program": "Replace(Lower(in2), Add(1, Len(in1)), 1, Trim(in2))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ]
+   ]
+  },
+  {
+   "name": "dev19",
+   "found": true,
+   "cpu": 0.865,
+   "weight": 8,
+   "how": "scored search",
+   "program": "Lower(Replace(in1, 1, 2, Concatenate(in2, in1)))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev20",
+   "found": true,
+   "cpu": 1.186,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Concatenate(Right(To_Text(Add(2, Len(in1))), 1), '/')",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev21",
+   "found": true,
+   "cpu": 1.344,
+   "weight": 8,
+   "how": "lighter fit, plain search",
+   "program": "Proper(Concatenate(in2, Substitute(in2, To_Text(1), in2)))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ],
+    [
+     "lighter fit, plain search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev22",
+   "found": true,
+   "cpu": 5.875,
+   "weight": 8,
+   "how": "lighter fit, plain search",
+   "program": "Upper(Concatenate(in3, Left(in3, Add(1, 3))))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ],
+    [
+     "lighter fit, plain search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev23",
+   "found": true,
+   "cpu": 8.965,
+   "weight": 9,
+   "how": "lighter fit, plain search",
+   "program": "To_Text(Add(2, Minus(Len(Concatenate(in1, in1)), 99)))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ],
+    [
+     "lighter fit, plain search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev24",
+   "found": true,
+   "cpu": 3.99,
+   "weight": 9,
+   "how": "lighter fit, plain search",
+   "program": "Concatenate(in1, Right(Replace(in2, 2, 1, ''), 3))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ],
+    [
+     "lighter fit, plain search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev25",
+   "found": true,
+   "cpu": 2.57,
+   "weight": 8,
+   "how": "scored search",
+   "program": "To_Text(Add(Len(in1), Minus(3, Len(in3))))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev26",
+   "found": true,
+   "cpu": 10.0,
+   "weight": 11,
+   "how": "scored search",
+   "program": "Concatenate(Replace(Upper(in2), 1, 1, Upper(in2)), Trim(Upper(in2)))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     11
+    ]
+   ]
+  },
+  {
+   "name": "dev27",
+   "found": true,
+   "cpu": 0.45,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Replace(Trim(in1), Len(in1), 0, Trim(Lower(in1)))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev28",
+   "found": true,
+   "cpu": 10.0,
+   "weight": 10,
+   "how": "scored search",
+   "program": "Proper(Replace(Concatenate(in2, in2), 1, Add(1, 3), in1))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ]
+   ]
+  },
+  {
+   "name": "dev29",
+   "found": true,
+   "cpu": 2.548,
+   "weight": 8,
+   "how": "lighter fit, plain search",
+   "program": "To_Text(Add(1, Len(Concatenate(in1, Trim(in1)))))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ],
+    [
+     "lighter fit, plain search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev30",
+   "found": true,
+   "cpu": 3.258,
+   "weight": 7,
+   "how": "lighter fit, plain search",
+   "program": "To_Text(Add(3, Len(Concatenate(in1, in1))))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ],
+    [
+     "lighter fit, plain search",
+     7
+    ]
+   ]
+  },
+  {
+   "name": "dev31",
+   "found": true,
+   "cpu": 0.881,
+   "weight": 8,
+   "how": "scored search",
+   "program": "Rept(Substitute(in1, ' ', To_Text(Len(in1))), 2)",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev32",
+   "found": true,
+   "cpu": 10.0,
+   "weight": 10,
+   "how": "scored search",
+   "program": "Replace(Trim(in1), Len(in1), 1, Proper(Right(in1, 3)))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ]
+   ]
+  },
+  {
+   "name": "dev33",
+   "found": true,
+   "cpu": 3.307,
+   "weight": 10,
+   "how": "scored search",
+   "program": "Concatenate(Right(Trim(Upper(in1)), Add(2, 3)), To_Text(3))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ]
+   ]
+  },
+  {
+   "name": "dev34",
+   "found": true,
+   "cpu": 0.598,
+   "weight": 8,
+   "how": "scored search",
+   "program": "Concatenate(Upper(Concatenate(in1, in1)), Left(in1, 1))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev35",
+   "found": true,
+   "cpu": 0.85,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Replace(Upper(in2), Len(in3), 0, Trim(Proper(in3)))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev36",
+   "found": true,
+   "cpu": 1.385,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Rept(Concatenate(Trim(in1), To_Text(Len(in1))), Len(in1))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev37",
+   "found": false
+  },
+  {
+   "name": "dev38",
+   "found": true,
+   "cpu": 2.78,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Concatenate('0', Substitute(Lower(in3), '@', Concatenate(in1, in3)))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev39",
+   "found": true,
+   "cpu": 0.174,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Substitute(To_Text(Len(in1)), To_Text(2), Concatenate(in1, '-'))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev40",
+   "found": true,
+   "cpu": 2.419,
+   "weight": 10,
+   "how": "scored search",
+   "program": "Concatenate('0', Concatenate(Proper(in2), Replace(in1, 3, 0, in2)))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ]
+   ]
+  },
+  {
+   "name": "dev41",
+   "found": true,
+   "cpu": 0.466,
+   "weight": 10,
+   "how": "scored search",
+   "program": "Right(Replace(in1, 3, 1, ''), Len(To_Text(Len(in1))))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ]
+   ]
+  },
+  {
+   "name": "dev42",
+   "found": false
+  },
+  {
+   "name": "dev43",
+   "found": true,
+   "cpu": 1.849,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Proper(Replace(Trim(Right(in1, 2)), 2, 1, in2))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev44",
+   "found": false
+  },
+  {
+   "name": "dev45",
+   "found": true,
+   "cpu": 0.818,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Concatenate(Left(Upper(in1), 1), Concatenate(Proper(in2), '0'))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev46",
+   "found": true,
+   "cpu": 10.0,
+   "weight": 11,
+   "how": "scored search",
+   "program": "Concatenate(Left(To_Text(Len(in1)), 1), Right(Trim(Lower(in1)), 2))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     11
+    ]
+   ]
+  },
+  {
+   "name": "dev47",
+   "found": false
+  },
+  {
+   "name": "dev48",
+   "found": true,
+   "cpu": 0.584,
+   "weight": 8,
+   "how": "scored search",
+   "program": "Replace(Proper(in1), Len('mwmwmw'), Len('mwmwmw'), '/')",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev49",
+   "found": true,
+   "cpu": 6.936,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Concatenate(Substitute(Right(in2, 3), in2, 'hvltsehvltse'), Proper(in3))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev50",
+   "found": true,
+   "cpu": 10.0,
+   "weight": 10,
+   "how": "scored search",
+   "program": "Substitute(Concatenate('tata', in3), Right('tata', 3), in1, Len(in1))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ]
+   ]
+  },
+  {
+   "name": "dev51",
+   "found": true,
+   "cpu": 0.829,
+   "weight": 8,
+   "how": "scored search",
+   "program": "Trim(Replace(Proper(in2), Len(in2), 1, in1))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev52",
+   "found": true,
+   "cpu": 0.493,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Concatenate(in1, Concatenate('$', Concatenate(in1, Concatenate(in1, '$'))))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev53",
+   "found": true,
+   "cpu": 10.0,
+   "weight": 10,
+   "how": "scored search",
+   "program": "Concatenate('_', Substitute(Trim(Left(in1, Len('_T P K E'))), '-', ''))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ]
+   ]
+  },
+  {
+   "name": "dev54",
+   "found": true,
+   "cpu": 10.0,
+   "weight": 11,
+   "how": "scored search",
+   "program": "Concatenate(Substitute(in1, '    ', Concatenate(in1, ' ')), Left(Upper(in1), 2))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     11
+    ]
+   ]
+  },
+  {
+   "name": "dev55",
+   "found": true,
+   "cpu": 2.914,
+   "weight": 8,
+   "how": "scored search",
+   "program": "Replace(in2, 2, Add(3, Len(in1)), in2)",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev56",
+   "found": true,
+   "cpu": 1.212,
+   "weight": 8,
+   "how": "scored search",
+   "program": "Replace(Proper(in2), 3, 1, Left(in1, 2))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev57",
+   "found": true,
+   "cpu": 0.565,
+   "weight": 8,
+   "how": "scored search",
+   "program": "Substitute(Concatenate(in1, in2), Left(in1, 1), ' ')",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev58",
+   "found": false
+  },
+  {
+   "name": "dev59",
+   "found": false
+  }
+ ],
+ "dev occam+unify": [
+  {
+   "name": "dev0",
+   "found": true,
+   "cpu": 0.643,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Upper(Rept(Right(in1, 1), Minus(99, Len('      '))))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev1",
+   "found": true,
+   "cpu": 5.804,
+   "weight": 8,
+   "how": "lighter fit, plain search",
+   "program": "Proper(Concatenate(in1, Substitute(in1, Upper(in1), in2)))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ],
+    [
+     "lighter fit, plain search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev2",
+   "found": true,
+   "cpu": 1.541,
+   "weight": 8,
+   "how": "scored search",
+   "program": "Left(Substitute(in3, Trim(in3), '          '), Len(in2))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev3",
+   "found": true,
+   "cpu": 0.792,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Concatenate(Lower(in1), Concatenate(in2, Concatenate(To_Text(3), in1)))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev4",
+   "found": true,
+   "cpu": 4.06,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Proper(Substitute(in3, To_Text(Len(in1)), Concatenate(in3, '-')))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev5",
+   "found": true,
+   "cpu": 2.04,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Left(Concatenate(Right(in1, 1), Proper(in1)), Len(in2))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev6",
+   "found": true,
+   "cpu": 10.0,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Replace(in3, 2, 3, Concatenate(Left(in1, 2), '-'))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev7",
+   "found": true,
+   "cpu": 10.0,
+   "weight": 13,
+   "how": "scored search",
+   "program": "Concatenate('/////', Concatenate(Substitute(Trim(in1), in1, '/'), Substitute(Trim(in2), in1, '/')))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     13
+    ]
+   ]
+  },
+  {
+   "name": "dev8",
+   "found": true,
+   "cpu": 0.609,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Substitute(Proper(in1), ' ', Upper(Concatenate(in1, in1)), 1)",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev9",
+   "found": true,
+   "cpu": 0.273,
+   "weight": 10,
+   "how": "scored search",
+   "program": "Trim(Substitute(Concatenate(in1, Upper(in1)), in1, '', Len(in1)))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ]
+   ]
+  },
+  {
+   "name": "dev10",
+   "found": true,
+   "cpu": 0.899,
+   "weight": 8,
+   "how": "lighter fit, plain search",
+   "program": "Mid(Proper(Concatenate(in2, in1)), Len(in1), 99)",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ],
+    [
+     "lighter fit, plain search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev11",
+   "found": true,
+   "cpu": 6.007,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Concatenate(Replace(in2, 2, Len(Trim(in1)), '0'), in2)",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev12",
+   "found": true,
+   "cpu": 3.973,
+   "weight": 10,
+   "how": "scored search",
+   "program": "Concatenate(Replace(in1, 2, 3, '.'), Concatenate(Proper(in1), in1))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ]
+   ]
+  },
+  {
+   "name": "dev13",
+   "found": true,
+   "cpu": 0.285,
+   "weight": 8,
+   "how": "scored search",
+   "program": "Substitute(Rept(in2, 3), ' - /   ', Proper(in2), 2)",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev14",
+   "found": true,
+   "cpu": 10.0,
+   "weight": 11,
+   "how": "scored search",
+   "program": "Replace(Substitute(in1, '-', Proper(in1)), Len(in1), 3, Upper(in1))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     11
+    ]
+   ]
+  },
+  {
+   "name": "dev15",
+   "found": true,
+   "cpu": 0.522,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Concatenate(Replace(To_Text(99), 2, 1, Proper(in1)), in1)",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev16",
+   "found": true,
+   "cpu": 1.278,
+   "weight": 9,
+   "how": "scored search",
+   "program": "To_Text(Len(Substitute(Trim(in1), Left(in1, 3), '')))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev17",
+   "found": true,
+   "cpu": 5.531,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Proper(Replace(in3, Minus(Len(in1), 1), 3, in2))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev18",
+   "found": true,
+   "cpu": 10.001,
+   "weight": 16,
+   "how": "If from partial fits",
+   "program": "If(Exact('YIQRHM', in1), Substitute(Lower(in2), To_Text(2), Trim(in2), 1), Concatenate(Lower(in2), in2))",
+   "right": false,
+   "fits found": [
+    [
+     "If from partial fits",
+     16
+    ]
+   ]
+  },
+  {
+   "name": "dev19",
+   "found": true,
+   "cpu": 0.809,
+   "weight": 8,
+   "how": "scored search",
+   "program": "Lower(Replace(in1, 1, 2, Concatenate(in2, in1)))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev20",
+   "found": true,
+   "cpu": 1.061,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Concatenate(Right(To_Text(Add(2, Len(in1))), 1), '/')",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev21",
+   "found": true,
+   "cpu": 1.171,
+   "weight": 8,
+   "how": "lighter fit, plain search",
+   "program": "Proper(Concatenate(in2, Substitute(in2, To_Text(1), in2)))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ],
+    [
+     "lighter fit, plain search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev22",
+   "found": true,
+   "cpu": 6.646,
+   "weight": 8,
+   "how": "lighter fit, plain search",
+   "program": "Upper(Concatenate(in3, Left(in3, Add(1, 3))))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ],
+    [
+     "lighter fit, plain search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev23",
+   "found": true,
+   "cpu": 9.468,
+   "weight": 9,
+   "how": "lighter fit, plain search",
+   "program": "To_Text(Add(2, Minus(Len(Concatenate(in1, in1)), 99)))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ],
+    [
+     "lighter fit, plain search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev24",
+   "found": true,
+   "cpu": 3.945,
+   "weight": 9,
+   "how": "lighter fit, plain search",
+   "program": "Concatenate(in1, Right(Replace(in2, 2, 1, ''), 3))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ],
+    [
+     "lighter fit, plain search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev25",
+   "found": true,
+   "cpu": 2.673,
+   "weight": 8,
+   "how": "scored search",
+   "program": "To_Text(Add(Len(in1), Minus(3, Len(in3))))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev26",
+   "found": true,
+   "cpu": 10.0,
+   "weight": 11,
+   "how": "scored search",
+   "program": "Concatenate(Replace(Upper(in2), 1, 1, Upper(in2)), Trim(Upper(in2)))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     11
+    ]
+   ]
+  },
+  {
+   "name": "dev27",
+   "found": true,
+   "cpu": 0.418,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Replace(Trim(in1), Len(in1), 0, Trim(Lower(in1)))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev28",
+   "found": true,
+   "cpu": 10.0,
+   "weight": 10,
+   "how": "scored search",
+   "program": "Proper(Replace(Concatenate(in2, in2), 1, Add(1, 3), in1))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ]
+   ]
+  },
+  {
+   "name": "dev29",
+   "found": true,
+   "cpu": 2.348,
+   "weight": 8,
+   "how": "lighter fit, plain search",
+   "program": "To_Text(Add(1, Len(Concatenate(in1, Trim(in1)))))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ],
+    [
+     "lighter fit, plain search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev30",
+   "found": true,
+   "cpu": 3.89,
+   "weight": 7,
+   "how": "lighter fit, plain search",
+   "program": "To_Text(Add(3, Len(Concatenate(in1, in1))))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ],
+    [
+     "lighter fit, plain search",
+     7
+    ]
+   ]
+  },
+  {
+   "name": "dev31",
+   "found": true,
+   "cpu": 1.121,
+   "weight": 8,
+   "how": "scored search",
+   "program": "Rept(Substitute(in1, ' ', To_Text(Len(in1))), 2)",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev32",
+   "found": true,
+   "cpu": 10.0,
+   "weight": 10,
+   "how": "scored search",
+   "program": "Replace(Trim(in1), Len(in1), 1, Proper(Right(in1, 3)))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ]
+   ]
+  },
+  {
+   "name": "dev33",
+   "found": true,
+   "cpu": 4.15,
+   "weight": 10,
+   "how": "scored search",
+   "program": "Concatenate(Right(Trim(Upper(in1)), Add(2, 3)), To_Text(3))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ]
+   ]
+  },
+  {
+   "name": "dev34",
+   "found": true,
+   "cpu": 0.703,
+   "weight": 8,
+   "how": "scored search",
+   "program": "Concatenate(Upper(Concatenate(in1, in1)), Left(in1, 1))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev35",
+   "found": true,
+   "cpu": 0.895,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Replace(Upper(in2), Len(in3), 0, Trim(Proper(in3)))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev36",
+   "found": true,
+   "cpu": 0.978,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Rept(Concatenate(Trim(in1), To_Text(Len(in1))), Len(in1))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev37",
+   "found": true,
+   "cpu": 10.0,
+   "weight": 10,
+   "how": "scored search",
+   "program": "Concatenate(Left(in1, Add(2, Len(in2))), Rept(in1, 3))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ]
+   ]
+  },
+  {
+   "name": "dev38",
+   "found": true,
+   "cpu": 3.194,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Concatenate('0', Substitute(Lower(in3), '@', Concatenate(in1, in3)))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev39",
+   "found": true,
+   "cpu": 0.176,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Substitute(To_Text(Len(in1)), To_Text(2), Concatenate(in1, '-'))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev40",
+   "found": true,
+   "cpu": 2.661,
+   "weight": 10,
+   "how": "scored search",
+   "program": "Concatenate('0', Concatenate(Proper(in2), Replace(in1, 3, 0, in2)))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ]
+   ]
+  },
+  {
+   "name": "dev41",
+   "found": true,
+   "cpu": 0.592,
+   "weight": 10,
+   "how": "scored search",
+   "program": "Right(Replace(in1, 3, 1, ''), Len(To_Text(Len(in1))))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ]
+   ]
+  },
+  {
+   "name": "dev42",
+   "found": false
+  },
+  {
+   "name": "dev43",
+   "found": true,
+   "cpu": 2.38,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Proper(Replace(Trim(Right(in1, 2)), 2, 1, in2))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev44",
+   "found": false
+  },
+  {
+   "name": "dev45",
+   "found": true,
+   "cpu": 0.728,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Concatenate(Left(Upper(in1), 1), Concatenate(Proper(in2), '0'))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev46",
+   "found": true,
+   "cpu": 10.0,
+   "weight": 11,
+   "how": "scored search",
+   "program": "Concatenate(Left(To_Text(Len(in1)), 1), Right(Trim(Lower(in1)), 2))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     11
+    ]
+   ]
+  },
+  {
+   "name": "dev47",
+   "found": true,
+   "cpu": 10.0,
+   "weight": 20,
+   "how": "If from partial fits",
+   "program": "If(Gt(Len(in2), Len(in1)), Right(in2, Len(in1)), Concatenate(Replace(Proper(in1), 1, Len(in2), ''), Lower(in2)))",
+   "right": false,
+   "fits found": [
+    [
+     "If from partial fits",
+     20
+    ]
+   ]
+  },
+  {
+   "name": "dev48",
+   "found": true,
+   "cpu": 0.716,
+   "weight": 8,
+   "how": "scored search",
+   "program": "Replace(Proper(in1), Len('mwmwmw'), Len('mwmwmw'), '/')",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev49",
+   "found": true,
+   "cpu": 6.65,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Concatenate(Substitute(Right(in2, 3), in2, 'hvltsehvltse'), Proper(in3))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev50",
+   "found": true,
+   "cpu": 10.0,
+   "weight": 10,
+   "how": "scored search",
+   "program": "Substitute(Concatenate('tata', in3), Right('tata', 3), in1, Len(in1))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ]
+   ]
+  },
+  {
+   "name": "dev51",
+   "found": true,
+   "cpu": 0.836,
+   "weight": 8,
+   "how": "scored search",
+   "program": "Trim(Replace(Proper(in2), Len(in2), 1, in1))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev52",
+   "found": true,
+   "cpu": 0.605,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Concatenate(in1, Concatenate('$', Concatenate(in1, Concatenate(in1, '$'))))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "dev53",
+   "found": true,
+   "cpu": 10.0,
+   "weight": 10,
+   "how": "scored search",
+   "program": "Concatenate('_', Substitute(Trim(Left(in1, Len('_T P K E'))), '-', ''))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ]
+   ]
+  },
+  {
+   "name": "dev54",
+   "found": true,
+   "cpu": 10.0,
+   "weight": 11,
+   "how": "scored search",
+   "program": "Concatenate(Substitute(in1, '    ', Concatenate(in1, ' ')), Left(Upper(in1), 2))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     11
+    ]
+   ]
+  },
+  {
+   "name": "dev55",
+   "found": true,
+   "cpu": 2.83,
+   "weight": 8,
+   "how": "scored search",
+   "program": "Replace(in2, 2, Add(3, Len(in1)), in2)",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev56",
+   "found": true,
+   "cpu": 1.138,
+   "weight": 8,
+   "how": "scored search",
+   "program": "Replace(Proper(in2), 3, 1, Left(in1, 2))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev57",
+   "found": true,
+   "cpu": 0.557,
+   "weight": 8,
+   "how": "scored search",
+   "program": "Substitute(Concatenate(in1, in2), Left(in1, 1), ' ')",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "dev58",
+   "found": true,
+   "cpu": 10.002,
+   "weight": 16,
+   "how": "If from partial fits",
+   "program": "If(Exact(in1, Trim(in1)), Concatenate(in1, Concatenate(To_Text(2), in2)), Replace(in2, 1, 2, in1))",
+   "right": false,
+   "fits found": [
+    [
+     "If from partial fits",
+     16
+    ]
+   ]
+  },
+  {
+   "name": "dev59",
+   "found": true,
+   "cpu": 9.497,
+   "weight": 8,
+   "how": "scored search",
+   "program": "To_Text(Len(Rept(Left(in1, Len(in2)), 3)))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ]
+   ]
+  }
+ ],
+ "bustle occam": [
+  {
+   "name": "addDecimal",
+   "found": true,
+   "cpu": 0.048,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Substitute(in1, Substitute(in1, '.', ''), Concatenate(in1, '.0'))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "addPlusSign",
+   "found": true,
+   "cpu": 0.022,
+   "weight": 8,
+   "how": "lighter fit, plain search",
+   "program": "Substitute(Concatenate('+', in1), Concatenate('+', '-'), '-')",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ],
+    [
+     "lighter fit, plain search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "appendAmOrPm",
+   "found": true,
+   "cpu": 3.742,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Substitute(in1, ':00', If(Exact('morning', in2), ' AM', ' PM'))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "capitalizeCityAndState",
+   "found": true,
+   "cpu": 0.794,
+   "weight": 10,
+   "how": "scored search",
+   "program": "Replace(Proper(in1), Len(in1), 1, Right(Upper(in1), 1))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ]
+   ]
+  },
+  {
+   "name": "capitalizeSentence",
+   "found": true,
+   "cpu": 0.067,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Replace(Lower(in1), 1, 1, Left(Upper(in1), 1))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "containsString",
+   "found": true,
+   "cpu": 12.21,
+   "weight": 9,
+   "how": "lighter fit, plain search",
+   "program": "If(Exact('the text to search in', Substitute(in1, in2, '')), 'FALSE', 'TRUE')",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ],
+    [
+     "lighter fit, plain search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "containsStringIgnoreCase",
+   "found": true,
+   "cpu": 30.0,
+   "weight": 14,
+   "how": "scored search",
+   "program": "Substitute('TRUE', Substitute('the text to search in', in1, 'TRUE'), Substitute(Substitute(in2, Lower(in2), 'FALSE'), in2, 'TRUE'))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     14
+    ]
+   ]
+  },
+  {
+   "name": "countStringOccurrences",
+   "found": true,
+   "cpu": 22.684,
+   "weight": 11,
+   "how": "lighter fit, plain search",
+   "program": "To_Text(Minus(Len(Substitute('the text to search in', in2, Concatenate(' ', in2))), Len('the text to search in')))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     14
+    ],
+    [
+     "lighter fit, plain search",
+     11
+    ]
+   ]
+  },
+  {
+   "name": "createEmailAddress",
+   "found": true,
+   "cpu": 27.122,
+   "weight": 14,
+   "how": "scored search",
+   "program": "Concatenate(Left(Lower(in1), 1), Concatenate(Lower(in2), Concatenate('@', Concatenate(Lower(in3), '.com'))))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     14
+    ]
+   ]
+  },
+  {
+   "name": "dateTransformation1",
+   "found": true,
+   "cpu": 7.783,
+   "weight": 12,
+   "how": "scored search",
+   "program": "Concatenate(Mid(in1, 3, 2), Concatenate('/', Replace(in1, 3, 2, '/')))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     12
+    ]
+   ]
+  },
+  {
+   "name": "dateTransformation2",
+   "found": true,
+   "cpu": 0.0,
+   "weight": 4,
+   "how": "scored search",
+   "program": "Substitute(in1, '-', '/')",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     4
+    ]
+   ]
+  },
+  {
+   "name": "dateTransformation3",
+   "found": true,
+   "cpu": 0.012,
+   "weight": 8,
+   "how": "scored search",
+   "program": "Right(Substitute(in1, '-', '/'), Add(2, 3))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "extractUrl1",
+   "found": false
+  },
+  {
+   "name": "extractUrl2",
+   "found": false
+  },
+  {
+   "name": "firstNameSecondColumn",
+   "found": true,
+   "cpu": 0.009,
+   "weight": 6,
+   "how": "scored search",
+   "program": "Trim(Left(in2, Find(' ', in2)))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     6
+    ]
+   ]
+  },
+  {
+   "name": "isLowerCase",
+   "found": true,
+   "cpu": 0.174,
+   "weight": 7,
+   "how": "scored search",
+   "program": "If(Exact(in1, Lower(in1)), 'true', 'false')",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     7
+    ]
+   ]
+  },
+  {
+   "name": "lastNameFirstColumn",
+   "found": true,
+   "cpu": 0.008,
+   "weight": 7,
+   "how": "scored search",
+   "program": "Replace(in1, 1, Find(' ', in1), '')",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     7
+    ]
+   ]
+  },
+  {
+   "name": "multipleIfStatus",
+   "found": true,
+   "cpu": 30.0,
+   "weight": 11,
+   "how": "scored search",
+   "program": "If(Exact('100%', in1), 'Completed', If(Exact('0%', in1), 'Not Yet Started', 'In Progress'))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     11
+    ]
+   ]
+  },
+  {
+   "name": "negativeInParentheses",
+   "found": true,
+   "cpu": 0.649,
+   "weight": 11,
+   "how": "scored search",
+   "program": "Substitute(Concatenate(Substitute(in1, '-', '('), ')'), Concatenate(in1, ')'), in1)",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     11
+    ]
+   ]
+  },
+  {
+   "name": "padSpaceToGivenWidth",
+   "found": true,
+   "cpu": 30.005,
+   "weight": 16,
+   "how": "scored search",
+   "program": "Substitute(Substitute(Concatenate('   ', in1), '   ', '', Len(in2)), Substitute(in1, ' ', ''), Concatenate(' ', in1))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     16
+    ]
+   ]
+  },
+  {
+   "name": "padZerosToFixedWidth",
+   "found": true,
+   "cpu": 0.07,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Mid(Concatenate('0', Concatenate('000', in1)), Len(in1), 99)",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "pathDepth",
+   "found": true,
+   "cpu": 0.376,
+   "weight": 9,
+   "how": "lighter fit, plain search",
+   "program": "To_Text(Minus(Len(in1), Len(Substitute(in1, '/', ''))))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     12
+    ],
+    [
+     "lighter fit, plain search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "prefixRemainder",
+   "found": true,
+   "cpu": 0.001,
+   "weight": 5,
+   "how": "scored search",
+   "program": "Substitute(in1, in2, '', 1)",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     5
+    ]
+   ]
+  },
+  {
+   "name": "prependMr",
+   "found": true,
+   "cpu": 0.008,
+   "weight": 7,
+   "how": "scored search",
+   "program": "Replace(in1, 1, Find(' ', in1), 'Mr. ')",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     7
+    ]
+   ]
+  },
+  {
+   "name": "prependMrOrMs",
+   "found": true,
+   "cpu": 30.0,
+   "weight": 13,
+   "how": "scored search",
+   "program": "Replace(in1, 1, Find(' ', in1), Substitute('Mr. ', 'Mr. ', 'Ms. ', Find(in2, 'female')))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     13
+    ]
+   ]
+  },
+  {
+   "name": "removeWhitespaceLowercase",
+   "found": true,
+   "cpu": 0.006,
+   "weight": 3,
+   "how": "scored search",
+   "program": "Trim(Lower(in1))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     3
+    ]
+   ]
+  },
+  {
+   "name": "replaceAllCompany",
+   "found": false
+  },
+  {
+   "name": "replaceInUrl",
+   "found": true,
+   "cpu": 0.006,
+   "weight": 4,
+   "how": "scored search",
+   "program": "Substitute(in1, 'https://www.google.com/', 'https://www.google.org/')",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     4
+    ]
+   ]
+  },
+  {
+   "name": "secondStringIfFirstIsNone",
+   "found": true,
+   "cpu": 0.038,
+   "weight": 6,
+   "how": "lighter fit, plain search",
+   "program": "If(Exact('NONE', in1), in2, in1)",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     7
+    ],
+    [
+     "lighter fit, plain search",
+     6
+    ]
+   ]
+  },
+  {
+   "name": "selectLongerString",
+   "found": true,
+   "cpu": 1.468,
+   "weight": 8,
+   "how": "lighter fit, plain search",
+   "program": "If(Gt(Len(in2), Len(in1)), in2, in1)",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     12
+    ],
+    [
+     "lighter fit, plain search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "stringEqual",
+   "found": true,
+   "cpu": 0.064,
+   "weight": 6,
+   "how": "lighter fit, plain search",
+   "program": "If(Exact(in1, in2), 'yes', 'no')",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     7
+    ],
+    [
+     "lighter fit, plain search",
+     6
+    ]
+   ]
+  },
+  {
+   "name": "stringEqualIgnoreCase",
+   "found": true,
+   "cpu": 1.34,
+   "weight": 8,
+   "how": "lighter fit, plain search",
+   "program": "If(Exact(Lower(in1), Lower(in2)), 'yes', 'no')",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ],
+    [
+     "lighter fit, plain search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "stringLength",
+   "found": true,
+   "cpu": 0.001,
+   "weight": 3,
+   "how": "scored search",
+   "program": "To_Text(Len(in1))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     3
+    ]
+   ]
+  },
+  {
+   "name": "suffixRemainder",
+   "found": true,
+   "cpu": 0.024,
+   "weight": 7,
+   "how": "lighter fit, plain search",
+   "program": "Left(in1, Minus(Len(in1), Len(in2)))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ],
+    [
+     "lighter fit, plain search",
+     7
+    ]
+   ]
+  },
+  {
+   "name": "swapCase",
+   "found": true,
+   "cpu": 0.003,
+   "weight": 6,
+   "how": "scored search",
+   "program": "Substitute(Lower(in1), in1, Upper(in1))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     6
+    ]
+   ]
+  },
+  {
+   "name": "truncateIfTooLong",
+   "found": false
+  },
+  {
+   "name": "twoLetterAcronym",
+   "found": true,
+   "cpu": 1.64,
+   "weight": 11,
+   "how": "scored search",
+   "program": "Left(Replace(in1, 1, Find(' ', in1), Left(in1, 1)), 2)",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     11
+    ]
+   ]
+  },
+  {
+   "name": "twoLetterAcronymCapitalization",
+   "found": true,
+   "cpu": 14.937,
+   "weight": 12,
+   "how": "lighter fit, plain search",
+   "program": "Left(Replace(Upper(in1), 2, Minus(Find(' ', in1), 1), ''), 2)",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     13
+    ],
+    [
+     "lighter fit, plain search",
+     12
+    ]
+   ]
+  }
+ ],
+ "bustle occam+unify": [
+  {
+   "name": "addDecimal",
+   "found": true,
+   "cpu": 0.058,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Substitute(in1, Substitute(in1, '.', ''), Concatenate(in1, '.0'))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "addPlusSign",
+   "found": true,
+   "cpu": 0.023,
+   "weight": 8,
+   "how": "lighter fit, plain search",
+   "program": "Substitute(Concatenate('+', in1), Concatenate('+', '-'), '-')",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ],
+    [
+     "lighter fit, plain search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "appendAmOrPm",
+   "found": true,
+   "cpu": 5.566,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Substitute(in1, ':00', If(Exact('morning', in2), ' AM', ' PM'))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "capitalizeCityAndState",
+   "found": true,
+   "cpu": 0.814,
+   "weight": 10,
+   "how": "scored search",
+   "program": "Replace(Proper(in1), Len(in1), 1, Right(Upper(in1), 1))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ]
+   ]
+  },
+  {
+   "name": "capitalizeSentence",
+   "found": true,
+   "cpu": 0.078,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Replace(Lower(in1), 1, 1, Left(Upper(in1), 1))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "containsString",
+   "found": true,
+   "cpu": 13.363,
+   "weight": 9,
+   "how": "lighter fit, plain search",
+   "program": "If(Exact('the text to search in', Substitute(in1, in2, '')), 'FALSE', 'TRUE')",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     10
+    ],
+    [
+     "lighter fit, plain search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "containsStringIgnoreCase",
+   "found": true,
+   "cpu": 30.0,
+   "weight": 14,
+   "how": "scored search",
+   "program": "Substitute('TRUE', Substitute('the text to search in', in1, 'TRUE'), Substitute(Substitute(in2, Lower(in2), 'FALSE'), in2, 'TRUE'))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     14
+    ]
+   ]
+  },
+  {
+   "name": "countStringOccurrences",
+   "found": true,
+   "cpu": 21.216,
+   "weight": 11,
+   "how": "lighter fit, plain search",
+   "program": "To_Text(Minus(Len(Substitute('the text to search in', in2, Concatenate(' ', in2))), Len('the text to search in')))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     14
+    ],
+    [
+     "lighter fit, plain search",
+     11
+    ]
+   ]
+  },
+  {
+   "name": "createEmailAddress",
+   "found": true,
+   "cpu": 29.583,
+   "weight": 14,
+   "how": "scored search",
+   "program": "Concatenate(Left(Lower(in1), 1), Concatenate(Lower(in2), Concatenate('@', Concatenate(Lower(in3), '.com'))))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     14
+    ]
+   ]
+  },
+  {
+   "name": "dateTransformation1",
+   "found": true,
+   "cpu": 8.381,
+   "weight": 12,
+   "how": "scored search",
+   "program": "Concatenate(Mid(in1, 3, 2), Concatenate('/', Replace(in1, 3, 2, '/')))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     12
+    ]
+   ]
+  },
+  {
+   "name": "dateTransformation2",
+   "found": true,
+   "cpu": 0.0,
+   "weight": 4,
+   "how": "scored search",
+   "program": "Substitute(in1, '-', '/')",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     4
+    ]
+   ]
+  },
+  {
+   "name": "dateTransformation3",
+   "found": true,
+   "cpu": 0.012,
+   "weight": 8,
+   "how": "scored search",
+   "program": "Right(Substitute(in1, '-', '/'), Add(2, 3))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "extractUrl1",
+   "found": false
+  },
+  {
+   "name": "extractUrl2",
+   "found": true,
+   "cpu": 30.132,
+   "weight": 22,
+   "how": "If from partial fits",
+   "program": "If(Exact(in1, Substitute(in1, Concatenate('http', '://www.'), '')), Mid(in1, Len(Substitute(in1, 'http://', '')), 99), Right(in1, Add(3, 3)))",
+   "right": false,
+   "fits found": [
+    [
+     "If from partial fits",
+     22
+    ]
+   ]
+  },
+  {
+   "name": "firstNameSecondColumn",
+   "found": true,
+   "cpu": 0.021,
+   "weight": 6,
+   "how": "scored search",
+   "program": "Trim(Left(in2, Find(' ', in2)))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     6
+    ]
+   ]
+  },
+  {
+   "name": "isLowerCase",
+   "found": true,
+   "cpu": 0.203,
+   "weight": 7,
+   "how": "scored search",
+   "program": "If(Exact(in1, Lower(in1)), 'true', 'false')",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     7
+    ]
+   ]
+  },
+  {
+   "name": "lastNameFirstColumn",
+   "found": true,
+   "cpu": 0.01,
+   "weight": 7,
+   "how": "scored search",
+   "program": "Replace(in1, 1, Find(' ', in1), '')",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     7
+    ]
+   ]
+  },
+  {
+   "name": "multipleIfStatus",
+   "found": true,
+   "cpu": 30.0,
+   "weight": 11,
+   "how": "scored search",
+   "program": "If(Exact('100%', in1), 'Completed', If(Exact('0%', in1), 'Not Yet Started', 'In Progress'))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     11
+    ]
+   ]
+  },
+  {
+   "name": "negativeInParentheses",
+   "found": true,
+   "cpu": 0.658,
+   "weight": 11,
+   "how": "scored search",
+   "program": "Substitute(Concatenate(Substitute(in1, '-', '('), ')'), Concatenate(in1, ')'), in1)",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     11
+    ]
+   ]
+  },
+  {
+   "name": "padSpaceToGivenWidth",
+   "found": true,
+   "cpu": 30.0,
+   "weight": 16,
+   "how": "scored search",
+   "program": "Substitute(Substitute(Concatenate('   ', in1), '   ', '', Len(in2)), Substitute(in1, ' ', ''), Concatenate(' ', in1))",
+   "right": false,
+   "fits found": [
+    [
+     "scored search",
+     16
+    ]
+   ]
+  },
+  {
+   "name": "padZerosToFixedWidth",
+   "found": true,
+   "cpu": 0.054,
+   "weight": 9,
+   "how": "scored search",
+   "program": "Mid(Concatenate('0', Concatenate('000', in1)), Len(in1), 99)",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "pathDepth",
+   "found": true,
+   "cpu": 0.35,
+   "weight": 9,
+   "how": "lighter fit, plain search",
+   "program": "To_Text(Minus(Len(in1), Len(Substitute(in1, '/', ''))))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     12
+    ],
+    [
+     "lighter fit, plain search",
+     9
+    ]
+   ]
+  },
+  {
+   "name": "prefixRemainder",
+   "found": true,
+   "cpu": 0.001,
+   "weight": 5,
+   "how": "scored search",
+   "program": "Substitute(in1, in2, '', 1)",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     5
+    ]
+   ]
+  },
+  {
+   "name": "prependMr",
+   "found": true,
+   "cpu": 0.008,
+   "weight": 7,
+   "how": "scored search",
+   "program": "Replace(in1, 1, Find(' ', in1), 'Mr. ')",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     7
+    ]
+   ]
+  },
+  {
+   "name": "prependMrOrMs",
+   "found": true,
+   "cpu": 30.001,
+   "weight": 13,
+   "how": "scored search",
+   "program": "Replace(in1, 1, Find(' ', in1), Substitute('Mr. ', 'Mr. ', 'Ms. ', Find(in2, 'female')))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     13
+    ]
+   ]
+  },
+  {
+   "name": "removeWhitespaceLowercase",
+   "found": true,
+   "cpu": 0.009,
+   "weight": 3,
+   "how": "scored search",
+   "program": "Trim(Lower(in1))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     3
+    ]
+   ]
+  },
+  {
+   "name": "replaceAllCompany",
+   "found": true,
+   "cpu": 30.001,
+   "weight": 23,
+   "how": "If from partial fits",
+   "program": "If(Gt(3, Find('mployees a', in1)), Replace(in1, Find('<', in1), Len('mployees a'), Concatenate(in2, ' ')), Substitute(in1, Left(in1, Len(in2)), in2))",
+   "right": false,
+   "fits found": [
+    [
+     "If from partial fits",
+     23
+    ]
+   ]
+  },
+  {
+   "name": "replaceInUrl",
+   "found": true,
+   "cpu": 0.008,
+   "weight": 4,
+   "how": "scored search",
+   "program": "Substitute(in1, 'https://www.google.com/', 'https://www.google.org/')",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     4
+    ]
+   ]
+  },
+  {
+   "name": "secondStringIfFirstIsNone",
+   "found": true,
+   "cpu": 0.038,
+   "weight": 6,
+   "how": "lighter fit, plain search",
+   "program": "If(Exact('NONE', in1), in2, in1)",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     7
+    ],
+    [
+     "lighter fit, plain search",
+     6
+    ]
+   ]
+  },
+  {
+   "name": "selectLongerString",
+   "found": true,
+   "cpu": 1.532,
+   "weight": 8,
+   "how": "lighter fit, plain search",
+   "program": "If(Gt(Len(in2), Len(in1)), in2, in1)",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     12
+    ],
+    [
+     "lighter fit, plain search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "stringEqual",
+   "found": true,
+   "cpu": 0.072,
+   "weight": 6,
+   "how": "lighter fit, plain search",
+   "program": "If(Exact(in1, in2), 'yes', 'no')",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     7
+    ],
+    [
+     "lighter fit, plain search",
+     6
+    ]
+   ]
+  },
+  {
+   "name": "stringEqualIgnoreCase",
+   "found": true,
+   "cpu": 1.552,
+   "weight": 8,
+   "how": "lighter fit, plain search",
+   "program": "If(Exact(Lower(in1), Lower(in2)), 'yes', 'no')",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     9
+    ],
+    [
+     "lighter fit, plain search",
+     8
+    ]
+   ]
+  },
+  {
+   "name": "stringLength",
+   "found": true,
+   "cpu": 0.001,
+   "weight": 3,
+   "how": "scored search",
+   "program": "To_Text(Len(in1))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     3
+    ]
+   ]
+  },
+  {
+   "name": "suffixRemainder",
+   "found": true,
+   "cpu": 0.031,
+   "weight": 7,
+   "how": "lighter fit, plain search",
+   "program": "Left(in1, Minus(Len(in1), Len(in2)))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     8
+    ],
+    [
+     "lighter fit, plain search",
+     7
+    ]
+   ]
+  },
+  {
+   "name": "swapCase",
+   "found": true,
+   "cpu": 0.004,
+   "weight": 6,
+   "how": "scored search",
+   "program": "Substitute(Lower(in1), in1, Upper(in1))",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     6
+    ]
+   ]
+  },
+  {
+   "name": "truncateIfTooLong",
+   "found": true,
+   "cpu": 30.001,
+   "weight": 18,
+   "how": "If from partial fits",
+   "program": "If(Gt(Find('ext', in1), Len(' length')), in1, Concatenate(Left(in1, Len(Rept(' text', 3))), Rept('.', 3)))",
+   "right": false,
+   "fits found": [
+    [
+     "If from partial fits",
+     18
+    ]
+   ]
+  },
+  {
+   "name": "twoLetterAcronym",
+   "found": true,
+   "cpu": 1.287,
+   "weight": 11,
+   "how": "scored search",
+   "program": "Left(Replace(in1, 1, Find(' ', in1), Left(in1, 1)), 2)",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     11
+    ]
+   ]
+  },
+  {
+   "name": "twoLetterAcronymCapitalization",
+   "found": true,
+   "cpu": 13.058,
+   "weight": 12,
+   "how": "lighter fit, plain search",
+   "program": "Left(Replace(Upper(in1), 2, Minus(Find(' ', in1), 1), ''), 2)",
+   "right": true,
+   "fits found": [
+    [
+     "scored search",
+     13
+    ],
+    [
+     "lighter fit, plain search",
+     12
+    ]
+   ]
+  }
+ ]
+}

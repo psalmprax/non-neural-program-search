@@ -56,6 +56,26 @@ def decode(rec, nex):
     return t, out
 
 
+_CASE = None
+
+
+def case_tables():
+    """lower, upper and title case of every code point below 65536 by Python's str methods (0xFFFF where the result
+    is not one such character), and whether it is cased"""
+    global _CASE
+    if _CASE is None:
+        low, up, tit = [(ctypes.c_uint16 * 65536)() for _ in range(3)]
+        cased = (ctypes.c_uint8 * 65536)()
+        for c in range(65536):
+            ch = chr(c)
+            for tab, s in ((low, ch.lower()), (up, ch.upper()), (tit, ch.title())):
+                tab[c] = ord(s) if len(s) == 1 and ord(s) < 0xFFFF else 0xFFFF
+            cased[c] = int(ch.isupper() or ch.islower() or ch.istitle())
+        low[0x3A3] = 0xFFFF            # capital sigma: Python lowers it by its context (final sigma), so not by a table
+        _CASE = (low, up, tit, cased)
+    return _CASE
+
+
 class Engine:
     def __init__(self):
         lib = ctypes.CDLL(_build())
@@ -66,18 +86,15 @@ class Engine:
         lib.sx_set_case.argtypes = [P(ctypes.c_uint16)] * 3 + [P(U8)]
         lib.sx_set_max_values.argtypes = [LL]
         lib.sx_set_max_bytes.argtypes = [LL]
+        lib.sx_set_max_len.argtypes = [I]
+        lib.sx_set_op_weights.argtypes = [P(I)]
+        lib.sx_set_leaf_weights.argtypes = [I, P(I)]
+        lib.sx_unify.argtypes = [P(I), P(I), P(I)]
         lib.sx_apply.argtypes = [I] + [ctypes.c_char_p] * 4 + [P(U8)]
         lib.sx_candidates.argtypes = [I, I, I, P(I), P(I), I]
         self.lib = lib
         self.nfeat = lib.sx_nfeat()
-        low, up, tit = [(ctypes.c_uint16 * 65536)() for _ in range(3)]
-        cased = (U8 * 65536)()
-        for c in range(65536):
-            ch = chr(c)
-            for tab, s in ((low, ch.lower()), (up, ch.upper()), (tit, ch.title())):
-                tab[c] = ord(s) if len(s) == 1 and ord(s) < 0xFFFF else 0xFFFF
-            cased[c] = int(ch.isupper() or ch.islower() or ch.istitle())
-        low[0x3A3] = 0xFFFF            # capital sigma: Python lowers it by its context (final sigma), so not by a table
+        low, up, tit, cased = case_tables()
         lib.sx_set_case(low, up, tit, cased)
 
     def apply(self, f, args):
@@ -121,11 +138,44 @@ class Engine:
              "error": {0: None, 1: "out of memory", 2: "bad arguments"}[int(out[8])], "cpu": cpu.value, "nstart": int(out[9]),
              "cap": {0: None, 1: "values", 2: "memory"}[int(out[10])]}
         r["prog"] = self.program(int(out[5]), nv, len(consts)) if out[0] else None
+        r["weight"] = self.value(int(out[5]), nex)[2] if out[0] else None
         if trace is not None:
             n = int(out[7])
             r["X"] = np.frombuffer(tx, dtype=np.float32, count=n * self.nfeat).reshape(n, self.nfeat).copy()
             r["y"] = np.frombuffer(ty, dtype=np.int8, count=n).copy()
         return r
+
+    # ---------------------------------------------------------------- hooks (study 30 ran with all of them at default)
+    def set_max_len(self, n=100):
+        """the small-value filter: strings shorter than n, integers within +-(n - 1) (BUSTLE: 100; up to 2048)"""
+        if self.lib.sx_set_max_len(int(n)):
+            raise ValueError("max_len: 2 .. 2048")
+        bustle.MAX_STR = int(n)
+
+    def set_op_weights(self, w=None):
+        """{operation name: weight}: 1 is CrossBeam's, larger comes later, 0 leaves it out; None: all 1"""
+        if w is None:
+            self.lib.sx_set_op_weights(None)
+            return
+        names = [o[0] for o in bustle.OPS]
+        bad = set(w) - set(names)
+        if bad:
+            raise ValueError(f"unknown operations: {sorted(bad)}")
+        self.lib.sx_set_op_weights((ctypes.c_int * 22)(*[int(w.get(n, 1)) for n in names]))
+
+    def set_leaf_weights(self, w=None):
+        """weights of the leaf values in search order (constants, inputs, then seeds); None: all 1"""
+        if not w:
+            self.lib.sx_set_leaf_weights(0, None)
+            return
+        self.lib.sx_set_leaf_weights(len(w), (ctypes.c_int * len(w))(*[int(x) for x in w]))
+
+    def unify(self):
+        """after a search: the lightest If(c, a, b) built from stored values that fit parts of the examples, as
+        (weight, cond id, then id, else id), or None"""
+        c, a, b = ctypes.c_int(), ctypes.c_int(), ctypes.c_int()
+        w = self.lib.sx_unify(ctypes.byref(c), ctypes.byref(a), ctypes.byref(b))
+        return (w, c.value, a.value, b.value) if w else None
 
     def candidates(self, t, wmin, wmax, cap=2000000):
         """ids and weights of stored values of type t ('S', 'I', 'B') and weight wmin..wmax that differ between examples"""

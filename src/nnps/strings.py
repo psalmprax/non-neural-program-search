@@ -1,0 +1,141 @@
+"""String programs from examples, in BUSTLE's language (study 30's engine, `sx.c`), with hooks for an outside
+proposer (a language model, a rule set, a person):
+
+    from nnps.strings import synthesize_strings
+    ex = [(["ann.lee@globex.org"], "ann"), (["bo.diaz@initech.net"], "bo"), (["xavier.y@acme.com"], "xavier")]
+    r = synthesize_strings(ex, time_limit=2.0)
+    r["text"]                    # "Left(in1, Minus(Find('.', in1), 1))"
+    r["run"](["jo.king@umbrella.io"])            # "jo"
+
+The domain ("globex") is not found from three examples within 10 s: the program is heavy. Seeding a part of it,
+("Find", [("lit", "@"), ("in", 0)]) at weight 1, gives a fit within 10 s, but it is an If built from partial fits
+that is wrong on a new address ("umbrell" for "jo.king@umbrella.io"): the hooks make fits easier to reach, not
+right. Check every fit on inputs of your own.
+
+Hooks (all optional; with none set the search is study 30's plain search):
+  op_weights      {operation: weight}: 1 is CrossBeam's weight, larger comes later, 0 leaves the operation out
+  constants       [(value, weight)]: constants beside the ones BUSTLE's extractor finds (strings or integers)
+  seeds           [(expression, weight)]: whole expressions proposed from outside, as trees of ("lit", value),
+                  ("in", k) and (operation name, [arguments]); their values become leaves of that weight, so the
+                  search can finish them or build on them
+  scorer          a LightGBM model file of study 30's value scorer (None: no scorer)
+  occam           after a fit found with the scorer, search on with the plain order for a lighter fit (study 30:
+                  the scorer's heavier fits were often wrong on held-out examples)
+  unify           if nothing fits, build If(c, a, b) from stored values that fit parts of the examples
+  ranker          f(fits) -> the chosen fit; fits are dicts with "tree", "text", "weight", "how" (default: lightest)
+  max_len         the small-value filter (BUSTLE: 100): strings shorter than this, integers within +-(max_len - 1)
+
+A program that fits every example can still be wrong on other inputs; check it on inputs of your own.
+"""
+import os
+import sys
+
+_SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _SRC not in sys.path:
+    sys.path.insert(0, _SRC)
+
+_E = {}
+
+
+def _engine(scorer):
+    import sx
+    if scorer not in _E:
+        E = sx.Engine()
+        E.lib.sx_set_max_values(20_000_000)          # study 30's caps: a search that reaches one stops
+        E.lib.sx_set_max_bytes(3_000_000_000)
+        if scorer:
+            import lightgbm as lgb
+            E.set_model(lgb.Booster(model_file=scorer))
+        _E[scorer] = E
+    return _E[scorer]
+
+
+def _op_index(name):
+    import bustle
+    if isinstance(name, int):
+        return name
+    for i, o in enumerate(bustle.OPS):
+        if o[0] == name:
+            return i
+    raise ValueError(f"unknown operation {name!r}")
+
+
+def _norm(tree):
+    """("Concatenate", [...]) -> (op index, [...]); leaves kept"""
+    if tree[0] in ("lit", "in"):
+        return tree
+    return (_op_index(tree[0]), [_norm(k) for k in tree[1]])
+
+
+def synthesize_strings(examples, time_limit=2.0, op_weights=None, constants=None, seeds=None, scorer=None, occam=True,
+                       unify=True, ranker=None, max_len=100, zref=-3.0, wpen=1.0, pmax=8, maxb=64):
+    import bustle
+    import run30
+    if not examples:
+        raise ValueError("no examples")
+    ins = [list(i) for i, _ in examples]
+    outs = [o for _, o in examples]
+    if not all(isinstance(o, str) for o in outs) or not all(isinstance(x, str) for i in ins for x in i):
+        raise ValueError("inputs and outputs are strings")
+    E = _engine(scorer)
+    E.set_max_len(max_len)
+    E.set_op_weights({k: v for k, v in (op_weights or {}).items()} or None)
+    base = bustle.constants(ins, outs)
+    extra = [(v, w) for v, w in (constants or []) if v not in base]
+    seed_trees, seed_vals = [], []
+    for tree, w in (seeds or []):
+        tr = _norm(tree)
+        vals = [run30.ev(tr, row, filt=False) for row in ins]
+        if any(v is None for v in vals) or len({bustle.typ(v) for v in vals}) != 1:
+            continue                                     # a seed that fails on an example is dropped
+        seed_trees.append(tr)
+        seed_vals.append((vals, w))
+    consts = base + [v for v, _ in extra]
+    nin = len(ins[0])
+    # a seed has a value per example, like an input: it goes in as one more input column, with its own weight
+    rows = [row + [vals[e] for vals, _ in seed_vals] for e, row in enumerate(ins)]
+    leafw = [1] * len(base) + [int(w) for _, w in extra] + [1] * nin + [int(w) for _, w in seed_vals]
+    fits = []
+    spent = 0.0
+    try:
+        E.set_leaf_weights(leafw)
+        r = E.search(rows, outs, consts, time_limit=time_limit, model=bool(scorer), wpen=wpen, zref=zref, pmax=pmax, maxb=maxb)
+        spent = r["cpu"]
+        nleaf = len(consts)
+
+        def tree_of(prog):
+            def walk(p):
+                if p[0] == "const":
+                    return ("lit", consts[p[1]])
+                if p[0] == "in":
+                    return p if p[1] < nin else seed_trees[p[1] - nin]
+                return (p[0], [walk(k) for k in p[1]])
+            return walk(prog)
+        if r["found"]:
+            fits.append({"tree": tree_of(r["prog"]), "weight": r["weight"], "how": "scored search" if scorer else "search"})
+            if scorer and occam and r["weight"] > 2 and time_limit - spent > 1e-3:
+                r2 = E.search(rows, outs, consts, time_limit=time_limit - spent, model=False, maxb=min(maxb, r["weight"]))
+                spent += r2["cpu"]
+                if r2["found"]:
+                    fits.append({"tree": tree_of(r2["prog"]), "weight": r2["weight"], "how": "lighter fit, plain search"})
+        elif unify:
+            u = E.unify()
+            if u:
+                w, c, a, b = u
+                parts = [tree_of(E.program(i, None, nleaf)) for i in (c, a, b)]
+                fits.append({"tree": (_op_index("If"), parts), "weight": w, "how": "If from partial fits"})
+    finally:
+        E.set_leaf_weights(None)
+        E.set_op_weights(None)
+        E.set_max_len(100)
+    for f in fits:
+        f["text"] = run30.show(f["tree"])
+        f["fits"] = all(run30.ev(f["tree"], row, filt=False) == o for row, o in zip(ins, outs))
+    fits = [f for f in fits if f["fits"]]
+    if not fits:
+        return None
+    best = ranker(fits) if ranker else min(fits, key=lambda f: (f["weight"], len(f["text"])))
+
+    def run(inputs, tree=best["tree"]):
+        return run30.ev(tree, list(inputs), filt=False)
+    return {**best, "fits_found": fits, "cpu": spent, "run": run}

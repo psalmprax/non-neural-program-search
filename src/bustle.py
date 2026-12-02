@@ -75,7 +75,7 @@ def apply(f, a):
         return a[0].title()
     if f == 14:
         txt, times = a
-        if times < 0 or len(txt) * times > 100:
+        if times < 0 or len(txt) * times > MAX_STR:
             raise Bad
         return txt * times
     if f == 15:
@@ -109,13 +109,16 @@ def apply(f, a):
     raise ValueError(f)
 
 
+MAX_STR = 100          # BUSTLE's filter; sx.Engine.set_max_len changes it here and in C together
+
+
 def small(x):
     """BUSTLE's small-value filter (domains.py)"""
     if isinstance(x, bool):
         return True
     if isinstance(x, int):
-        return abs(x) < 100
-    return len(x) < 100
+        return abs(x) < MAX_STR
+    return len(x) < MAX_STR
 
 
 def typ(x):

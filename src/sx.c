@@ -13,12 +13,48 @@
  *
  * Strings are sequences of code points below 65536; case changes use tables made by Python's own str methods
  * (sx_set_case), so they agree with Python; a character whose case change is not one character is an error. */
+#include <stddef.h>
 #include <stdint.h>
+#ifndef SX_FREESTANDING
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
 #include <setjmp.h>
+#else
+/* WebAssembly without a C library (clang --target=wasm32 -nostdlib -DSX_FREESTANDING): a bump allocator that
+ * never gives memory back, the copies and compares the code needs, CPU time from the host (env.cpu_seconds), and
+ * running out of memory traps instead of returning an error */
+extern unsigned char __heap_base;
+static size_t heap_top;
+void *malloc(size_t n) {
+    if (!heap_top) heap_top = (size_t)&__heap_base;
+    size_t p = (heap_top + 15) & ~(size_t)15, end = p + 16 + n;
+    size_t have = __builtin_wasm_memory_size(0) * 65536;
+    if (end > have && __builtin_wasm_memory_grow(0, (end - have + 65535) / 65536) == (size_t)-1) return NULL;
+    heap_top = end;
+    *(size_t *)p = n;                                   /* the size, for realloc */
+    return (void *)(p + 16);
+}
+void free(void *p) { (void)p; }
+void *memcpy(void *d, const void *s, size_t n) { unsigned char *q = (unsigned char *)d; const unsigned char *r = (const unsigned char *)s; while (n--) *q++ = *r++; return d; }
+void *memset(void *d, int v, size_t n) { unsigned char *q = (unsigned char *)d; while (n--) *q++ = (unsigned char)v; return d; }
+int memcmp(const void *a, const void *b, size_t n) { const unsigned char *p = (const unsigned char *)a, *q = (const unsigned char *)b; for (; n; n--, p++, q++) if (*p != *q) return *p < *q ? -1 : 1; return 0; }
+void *calloc(size_t n, size_t s) { void *p = malloc(n * s); if (p) memset(p, 0, n * s); return p; }
+void *realloc(void *p, size_t n) {
+    if (!p) return malloc(n);
+    size_t old = *(size_t *)((unsigned char *)p - 16);
+    if (n <= old) return p;
+    void *q = malloc(n); if (q) memcpy(q, p, old);
+    return q;
+}
+__attribute__((import_module("env"), import_name("cpu_seconds"))) double host_cpu_seconds(void);
+typedef int jmp_buf[1];
+#define setjmp(b) 0
+#define longjmp(b, v) __builtin_trap()
+#define fprintf(...) ((void)0)
+#define abort() __builtin_trap()
+#endif
 
 #define TS 0
 #define TI 1
@@ -26,7 +62,8 @@
 #define NOP 22
 #define MAXIN 8
 #define MAXEX 32
-#define MAXS 100             /* strings must be shorter than this (BUSTLE's filter) */
+#define MAXS 2048            /* buffers: strings up to this; the filter is MAXSL */
+static int MAXSL = 100;      /* strings must be shorter than this, integers within +-(MAXSL - 1): BUSTLE's filter at 100 */
 #define MAXB 96              /* priorities (buckets) */
 #define MAXK 4               /* arguments */
 #define NFT 64               /* features */
@@ -59,6 +96,18 @@ static int find_from(const ch *s, int n, const ch *p, int m, int start) {      /
     for (int i = start; i + m <= n; i++) if (!memcmp(s + i, p, (size_t)m * sizeof(ch))) return i;
     return -1;
 }
+/* hooks for an outside proposer: an operation's own weight (1: CrossBeam's; 0 or less: not allowed) and the
+ * weights of the leaf values (constants, inputs and seeded values; 1 unless set) */
+static int OPW[22] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1};
+static int *LEAFW, NLEAFW;
+/* an integer as decimal text (what "%d" gives), without a C library */
+static int itos(char *t, int x) {
+    char b[12]; int n = 0, m = 0; unsigned u = x < 0 ? 0u - (unsigned)x : (unsigned)x;
+    do { b[n++] = (char)('0' + u % 10); u /= 10; } while (u);
+    if (x < 0) t[m++] = '-';
+    while (n) t[m++] = b[--n];
+    return m;
+}
 static int clampi(int x, int lo, int hi) { return x < lo ? lo : (x > hi ? hi : x); }
 
 /* applies op to one example; returns 0 on an error (or a value that fails the filter), else fills *o */
@@ -66,7 +115,7 @@ static int ap1(int f, const arg *a, arg *o, ch *buf) {
     int n;
     switch (f) {
     case 0: o->i = a[0].i + a[1].i; break;
-    case 1: n = a[0].n + a[1].n; if (n >= MAXS) return 0;
+    case 1: n = a[0].n + a[1].n; if (n >= MAXSL) return 0;
         memcpy(buf, a[0].s, a[0].n * sizeof(ch)); memcpy(buf + a[0].n, a[1].s, a[1].n * sizeof(ch)); o->s = buf; o->n = n; break;
     case 2: { int k = find_from(a[1].s, a[1].n, a[0].s, a[0].n, 0); if (k < 0) return 0; o->i = k + 1; break; }
     case 3: { int st = a[2].i; if (st <= 0 || st > a[1].n) return 0;
@@ -79,7 +128,7 @@ static int ap1(int f, const arg *a, arg *o, ch *buf) {
     case 7: o->i = a[0].i - a[1].i; break;
     case 8: { int st = a[1].i, m = a[2].i; if (st <= 0 || m < 0) return 0;
         int head = clampi(st - 1, 0, a[0].n), tail = clampi(st - 1 + m, 0, a[0].n);
-        n = head + a[3].n + (a[0].n - tail); if (n >= MAXS) return 0;
+        n = head + a[3].n + (a[0].n - tail); if (n >= MAXSL) return 0;
         memcpy(buf, a[0].s, head * sizeof(ch)); memcpy(buf + head, a[3].s, a[3].n * sizeof(ch));
         memcpy(buf + head + a[3].n, a[0].s + tail, (a[0].n - tail) * sizeof(ch)); o->s = buf; o->n = n; break; }
     case 9: { if (a[1].i < 0) return 0; int st = a[0].n - a[1].i; if (st < 0) st = 0; o->s = a[0].s + st; o->n = a[0].n - st; break; }
@@ -96,7 +145,7 @@ static int ap1(int f, const arg *a, arg *o, ch *buf) {
             buf[k] = m; prev = CCASED[c];
         }
         o->s = buf; o->n = a[0].n; break; }
-    case 14: { int t = a[1].i; if (t < 0) return 0; if (a[0].n * t > 100) return 0; n = a[0].n * t; if (n >= MAXS) return 0;
+    case 14: { int t = a[1].i; if (t < 0) return 0; if (a[0].n * t > MAXSL) return 0; n = a[0].n * t; if (n >= MAXSL) return 0;
         for (int k = 0; k < t; k++) memcpy(buf + k * a[0].n, a[0].s, a[0].n * sizeof(ch)); o->s = buf; o->n = n; break; }
     case 15: case 16: {
         const arg *src = &a[0], *se = &a[1], *rp = &a[2];
@@ -108,22 +157,22 @@ static int ap1(int f, const arg *a, arg *o, ch *buf) {
             while (i <= src->n) {
                 int k = find_from(src->s, src->n, se->s, se->n, i);
                 if (k < 0) break;
-                if (n + (k - i) + rp->n >= MAXS) return 0;
+                if (n + (k - i) + rp->n >= MAXSL) return 0;
                 memcpy(buf + n, src->s + i, (k - i) * sizeof(ch)); n += k - i;
                 memcpy(buf + n, rp->s, rp->n * sizeof(ch)); n += rp->n;
                 i = k + se->n;
             }
-            if (n + (src->n - i) >= MAXS) return 0;
+            if (n + (src->n - i) >= MAXSL) return 0;
             memcpy(buf + n, src->s + i, (src->n - i) * sizeof(ch)); n += src->n - i;
             o->s = buf; o->n = n; break;
         }
         int idx = -1;
         for (int r = 0; r < occ; r++) { idx += 1; idx = find_from(src->s, src->n, se->s, se->n, idx); if (idx == -1) break; }
         if (idx == -1) { o->s = src->s; o->n = src->n; break; }
-        n = idx + rp->n + (src->n - idx - se->n); if (n >= MAXS) return 0;
+        n = idx + rp->n + (src->n - idx - se->n); if (n >= MAXSL) return 0;
         memcpy(buf, src->s, idx * sizeof(ch)); memcpy(buf + idx, rp->s, rp->n * sizeof(ch));
         memcpy(buf + idx + rp->n, src->s + idx + se->n, (src->n - idx - se->n) * sizeof(ch)); o->s = buf; o->n = n; break; }
-    case 17: { int x = a[0].i, neg = x < 0; if (neg) x = -x; char t[8]; int m = snprintf(t, sizeof t, "%s%d", neg ? "-" : "", x);
+    case 17: { char t[12]; int m = itos(t, a[0].i);
         for (int k = 0; k < m; k++) buf[k] = (ch)t[k]; o->s = buf; o->n = m; break; }
     case 18: if (a[0].i) { o->s = a[1].s; o->n = a[1].n; } else { o->s = a[2].s; o->n = a[2].n; } break;
     case 19: o->i = a[0].n == a[1].n && !memcmp(a[0].s, a[1].s, a[0].n * sizeof(ch)); break;
@@ -131,8 +180,8 @@ static int ap1(int f, const arg *a, arg *o, ch *buf) {
     default: o->i = a[0].i >= a[1].i; break;
     }
     o->t = RET[f];
-    if (o->t == TI && (o->i >= 100 || o->i <= -100)) return 0;          /* BUSTLE's filter */
-    if (o->t == TS && o->n >= MAXS) return 0;
+    if (o->t == TI && (o->i >= MAXSL || o->i <= -MAXSL)) return 0;      /* BUSTLE's filter */
+    if (o->t == TS && o->n >= MAXSL) return 0;
     return 1;
 }
 
@@ -209,7 +258,11 @@ static long long NEXEC, MAXEXEC; static double T0CPU, TLIM; static int STOP, FOU
 static int CURB;
 static uint16_t RBU[1 << 15];                  /* scratch record (16-bit units) */
 #define RB ((uint8_t *)RBU)
+#ifndef SX_FREESTANDING
 static inline double cpu(void) { return (double)clock() / CLOCKS_PER_SEC; }
+#else
+static inline double cpu(void) { return host_cpu_seconds(); }
+#endif
 static void pool_add(int b, int t, uint32_t id) {
     if (npool[b][t] == cappool[b][t]) { cappool[b][t] = cappool[b][t] ? 2 * cappool[b][t] : 256; POOL[b][t] = xr(realloc(POOL[b][t], cappool[b][t] * 4)); }
     POOL[b][t][npool[b][t]++] = id;
@@ -251,6 +304,7 @@ static void make_slots(void) {
         arg a, o; ch buf[MAXS * 2];
         cur_next(&c, &a);
         int n = a.n; const ch *s = a.s;
+        if (n >= MAXS) { for (int k = 0; k < 4; k++) SLOT_OK[k] = 0; n = MAXS - 1; }
         memcpy(SLOT[0][e], s, n * sizeof(ch)); SLOTN[0][e] = n;
         for (int k = 1; k < 4; k++) {
             int f = k == 1 ? 11 : (k == 2 ? 12 : 10);
@@ -293,7 +347,7 @@ static void feats(uint32_t id, int f, int wbase, float *x) {
             int i = v[e].i, m = SLOTN[0][e];
             x[40] += (i == m) * inv;
             x[41] += (i >= 1 && i <= m) * inv;
-            ch tb[8]; char tt[8]; int q = snprintf(tt, sizeof tt, "%d", i); for (int k = 0; k < q; k++) tb[k] = (ch)tt[k];
+            ch tb[12]; char tt[12]; int q = itos(tt, i); for (int k = 0; k < q; k++) tb[k] = (ch)tt[k];
             x[42] += (find_from(SLOT[0][e], m, tb, q, 0) >= 0) * inv;
             x[43] += (i >= 0) * inv;
         }
@@ -342,7 +396,7 @@ static int try_value(int f, const uint32_t *args, int nargs) {
     if (!isnew) return 0;
     VOP[id] = (int8_t)f;
     for (int k = 0; k < MAXK; k++) VARG[id * MAXK + k] = k < nargs ? args[k] : 0;
-    int base = 1; for (int k = 0; k < nargs; k++) base += WBASE[args[k]];
+    int base = OPW[f]; for (int k = 0; k < nargs; k++) base += WBASE[args[k]];
     if (base > 60000) base = 60000;
     WBASE[id] = (uint16_t)base;
     if (n == TGTN && !memcmp(RB, TGT, n)) { FOUND = 1; FOUND_ID = (uint32_t)id; return 1; }
@@ -369,7 +423,8 @@ static int try_value(int f, const uint32_t *args, int nargs) {
 static int bucket(int B) {
     for (int pi = 0; pi < NOP; pi++) {
         int f = PERM[pi], k = ARITY[f];
-        int rem = B - 1 - k;                         /* the arguments' priorities minus 1 each, summing to rem */
+        if (OPW[f] <= 0) continue;
+        int rem = B - OPW[f] - k;                    /* the arguments' priorities minus 1 each, summing to rem */
         if (rem < 0) continue;
         int dv[MAXK + 1];
         for (int i = 0; i < k - 1; i++) dv[i] = 0;
@@ -436,8 +491,9 @@ int sx_search(int nex, int nvals, const uint8_t *vals, const int *vlen, const ui
         long long id = vs_get(vals + o, vlen[k], 1, &isnew);
         o += vlen[k];
         if (!isnew) continue;
-        VOP[id] = (int8_t)(-1 - k); WBASE[id] = 1; WPRI[id] = 1;
-        pool_add(1, ((const uint16_t *)(vals + o - vlen[k]))[0], (uint32_t)id);
+        int lw = k < NLEAFW && LEAFW[k] > 0 ? LEAFW[k] : 1;
+        VOP[id] = (int8_t)(-1 - k); WBASE[id] = (uint16_t)lw; WPRI[id] = (uint16_t)(lw < MAXB ? lw : MAXB - 1);
+        if (lw < MAXB) pool_add(lw, ((const uint16_t *)(vals + o - vlen[k]))[0], (uint32_t)id);
         if ((size_t)vlen[k] == TGTN && !memcmp(rec((uint32_t)id), TGT, TGTN)) { FOUND = 1; FOUND_ID = (uint32_t)id; r = 1; }
     }
     out[9] = (long long)nval;
@@ -462,7 +518,9 @@ int sx_value(int id, int *op, int *args, int *weight, uint8_t *recbuf, int cap) 
 int sx_nfeat(void) { return NFEAT; }
 void sx_set_max_values(long long n) { MAXVALS = n > 0 ? n : 0; }
 void sx_set_max_bytes(long long n) { MAXBYTES = n > 0 ? n : 0; }
-int sx_maxs(void) { return MAXS; }
+int sx_maxs(void) { return MAXSL; }
+/* the filter: strings shorter than n, integers within +-(n - 1); 2 .. 2048 (BUSTLE: 100) */
+int sx_set_max_len(int n) { if (n < 2 || n > MAXS) return -1; MAXSL = n; return 0; }
 
 /* one operation on one example's arguments, each given as a one-example record; the result record's length in
  * bytes, or 0 on an error or a value that fails the filter (for the checks against bustle.py) */
@@ -495,4 +553,54 @@ int sx_candidates(int t, int wmin, int wmax, int *ids, int *weights, int cap) {
         if (differ) { ids[m] = (int)id; weights[m] = WBASE[id]; m++; }
     }
     return m;
+}
+
+/* ---------------------------------------------------------------------------------- hooks for outside proposers */
+/* w[f] for the 22 operations: 1 is CrossBeam's weight, larger is later, 0 or less leaves the operation out; NULL
+ * restores 1 for all */
+void sx_set_op_weights(const int *w) { for (int f = 0; f < NOP; f++) OPW[f] = w ? w[f] : 1; }
+/* weights of the leaf values in the order they are passed (constants, then inputs, then any seeded values); n = 0
+ * restores 1 for all */
+void sx_set_leaf_weights(int n, const int *w) {
+    free(LEAFW); LEAFW = NULL; NLEAFW = 0;
+    if (n > 0 && w) { LEAFW = (int *)malloc(n * sizeof(int)); if (!LEAFW) return; memcpy(LEAFW, w, n * sizeof(int)); NLEAFW = n; }
+}
+
+/* If built from partial fits, after a search: among the stored values, the lightest If(c, a, b) where the boolean
+ * c is true on the examples where a equals the target and false where b does (CrossBeam's If, op 18). Uses the
+ * store as the last search left it; at most 16 examples. Returns the weight (0: none) and the three ids. */
+int sx_unify(int *cond, int *then_, int *else_) {
+    if (NEX > 16 || TGT_T != TS || OPW[18] <= 0) return 0;
+    int M = 1 << NEX; uint32_t full = (uint32_t)M - 1;
+    int32_t *bmatch = (int32_t *)malloc((size_t)M * 4), *bsup = (int32_t *)malloc((size_t)M * 4), *bbool = (int32_t *)malloc((size_t)M * 4);
+    if (!bmatch || !bsup || !bbool) { free(bmatch); free(bsup); free(bbool); return 0; }
+    for (int m = 0; m < M; m++) bmatch[m] = bbool[m] = -1;
+    cursor tc; arg tv[MAXEX]; cur_init_rec(&tc, TGT); for (int e = 0; e < NEX; e++) cur_next(&tc, &tv[e]);
+    for (size_t id = 0; id < nval; id++) {
+        cursor c; cur_init(&c, (uint32_t)id);
+        uint32_t m = 0;
+        if (c.t == TS) {
+            for (int e = 0; e < NEX; e++) { arg a; cur_next(&c, &a); if (a.n == tv[e].n && !memcmp(a.s, tv[e].s, a.n * sizeof(ch))) m |= 1u << e; }
+            if (m && (bmatch[m] < 0 || WBASE[id] < WBASE[bmatch[m]])) bmatch[m] = (int32_t)id;
+        } else if (c.t == TB) {
+            for (int e = 0; e < NEX; e++) { arg a; cur_next(&c, &a); if (a.i) m |= 1u << e; }
+            if (m && m != full && (bbool[m] < 0 || WBASE[id] < WBASE[bbool[m]])) bbool[m] = (int32_t)id;
+        }
+    }
+    /* the lightest value whose match set contains m, for every m (sum over supersets) */
+    for (int m = 0; m < M; m++) bsup[m] = bmatch[m];
+    for (int b = 0; b < NEX; b++) for (int m = 0; m < M; m++) if (!(m & (1 << b))) {
+        int32_t o = bsup[m | (1 << b)];
+        if (o >= 0 && (bsup[m] < 0 || WBASE[o] < WBASE[bsup[m]])) bsup[m] = o;
+    }
+    int best = 0;
+    for (int m = 1; m < M - 1; m++) {
+        if (bbool[m] < 0) continue;
+        int32_t a = bsup[m], b = bsup[full & ~(uint32_t)m];
+        if (a < 0 || b < 0) continue;
+        int w = OPW[18] + WBASE[bbool[m]] + WBASE[a] + WBASE[b];
+        if (!best || w < best) { best = w; *cond = bbool[m]; *then_ = a; *else_ = b; }
+    }
+    free(bmatch); free(bsup); free(bbool);
+    return best;
 }

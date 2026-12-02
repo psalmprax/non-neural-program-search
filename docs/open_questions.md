@@ -382,3 +382,16 @@ the order I would take it:
 Building features from the language works because the tasks are programs in a known language.
 Images and audio come with no such vocabulary unless one is supplied (section 7), and nothing in
 this project yet shows the approach works there.
+
+## 10. Left open by the builds after study 30
+
+- **Choosing among fits.** The lighter-fit search after the scorer's fit turned 2 of BUSTLE's wrong fits right,
+  post hoc; it needs a registered test on fresh tasks. If built from partial fits produced only wrong fits (6 of 6):
+  it needs held-out examples or a ranker before it is worth keeping.
+- **Superoptimizer.** The engine allows 8 variables (7 lines for one input); parity, population count and rounding
+  up need more. Partner lookup is faster but its first programs are longer, and the plain search can miss shorter
+  programs (P13); a complete search by lines, or a solver-based step as in Brahma, would be needed for a guarantee.
+  No comparison with Brahma, STOKE or Souper on equal terms was made.
+- **cmx.** Bit-exact on x86-64 and WebAssembly; untested on ARM hardware. On payment tokens it is 0.015 bits per
+  token behind the float mixer it replaces and 0.10 behind the GRU; side contexts (study 18) were not ported.
+- **Proposer hooks.** Tested with hand-written seeds and weights only; no language model was reachable.
