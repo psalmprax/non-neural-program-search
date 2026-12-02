@@ -8,6 +8,7 @@
   E.set_model(booster)              a LightGBM booster written into C arrays
 """
 import ctypes
+import hashlib
 import os
 import subprocess
 
@@ -22,22 +23,37 @@ LK = ["equal", "same length", "same multiset", "set within", "set contains", "pr
 NK = ["contains", "length is", "equal", "smaller", "larger", "bits within", "bits contain", "equal bits"]
 
 
+BUILD = os.environ.get("NNPS_BUILD") or os.path.join(os.path.expanduser("~"), ".cache", "nnps")
+
+
+def build(name, reentrant=False):
+    """The compiled engine for a vocabulary: built once per content of xe.c, the vocabulary header and the flags,
+    into a cache folder (NNPS_BUILD, else ~/.cache/nnps), never next to the source."""
+    src, dom = os.path.join(HERE, "xe.c"), os.path.join(HERE, f"dom_{name}.h")
+    flags = ["-O2", "-pthread", "-shared", "-fPIC", "-std=gnu11", f"-DDOM=\"dom_{name}.h\""] + (["-DXE_REENTRANT"] if reentrant else [])
+    h = hashlib.sha256(open(src, "rb").read() + open(dom, "rb").read() + " ".join(flags).encode()).hexdigest()[:12]
+    so = os.path.join(BUILD, f"libxe_{name}{'_r' if reentrant else ''}_{h}.so")
+    if not os.path.exists(so):
+        os.makedirs(BUILD, exist_ok=True)
+        # built under a private name and renamed into place: two processes building at once cannot leave a
+        # half-written file
+        tmp = f"{so}.{os.getpid()}.tmp"
+        subprocess.check_call(["gcc", *flags, "-I", HERE, "-o", tmp, src, "-lm"], cwd=HERE)
+        os.replace(tmp, so)
+    return so
+
+
 class Engine:
-    def __init__(self, V):
-        self.V = V
+    def __init__(self, V, reentrant=False):
+        """reentrant: the build in which each thread has its own context (xe_new / xe_use / xe_free); a thread that
+        never sets one gets its own on first use, so searches can run in several threads at once."""
+        self.V, self.reentrant = V, reentrant
         E, M = V.ELEM, V.MAXLEN
 
         class Cell(ctypes.Structure):
             _fields_ = [("len", E), ("v", E * M)]
         self.Cell = Cell
-        so, src, dom = (os.path.join(HERE, f"libxe_{V.NAME}.so"), os.path.join(HERE, "xe.c"), os.path.join(HERE, f"dom_{V.NAME}.h"))
-        if not os.path.exists(so) or max(os.path.getmtime(src), os.path.getmtime(dom)) > os.path.getmtime(so):
-            # built under a private name and renamed into place: a process that has the old library loaded keeps it,
-            # and two processes building at once cannot leave a half-written file
-            tmp = f"{so}.{os.getpid()}.tmp"
-            subprocess.check_call(["gcc", "-O2", "-pthread", "-shared", "-fPIC", f"-DDOM=\"dom_{V.NAME}.h\"", "-o", tmp, src, "-lm"], cwd=HERE)
-            os.replace(tmp, so)
-        lib = ctypes.CDLL(so)
+        lib = ctypes.CDLL(build(V.NAME, reentrant))
         P, I, D, LL, F, I8 = ctypes.POINTER, ctypes.c_int, ctypes.c_double, ctypes.c_longlong, ctypes.c_float, ctypes.c_int8
         lib.xe_apply.argtypes = [I, P(Cell), P(Cell), P(Cell)]
         lib.xe_dom_setup.argtypes = [ctypes.c_long, ctypes.c_long]
@@ -49,9 +65,13 @@ class Engine:
         lib.xe_rel_cells.argtypes = [I, P(Cell), I, P(F), P(F)]
         lib.xe_rel_one_cells.argtypes = [I, P(Cell), P(F)]
         lib.xe_set_lazy.argtypes = [I]
+        lib.xe_new.restype = ctypes.c_void_p
+        lib.xe_use.argtypes = [ctypes.c_void_p]
+        lib.xe_free.argtypes = [ctypes.c_void_p]
         lib.xe_set_alt.argtypes = [I]
         lib.xe_set_pairfilter.argtypes = [I]
         lib.xe_set_dupl.argtypes = [I]
+        lib.xe_set_max_values.argtypes = [LL]
         lib.xe_score.argtypes = [P(F)]
         lib.xe_score.restype = D
         lib.xe_pool_layout.argtypes = [P(I)] * 6
@@ -151,6 +171,8 @@ class Engine:
         r["pairs"], r["rejected"] = int(out[42]), int(out[43])        # argument pairs looked at; candidates with too many lines
         r["cheaper_dropped"], r["fast_skipped"], r["ran_out"], r["room_skipped"] = int(out[50]), int(out[51]), bool(out[52]), int(out[53])
         r["copies"], r["switches"] = int(out[54]), int(out[55])
+        r["error"] = {0: None, 1: "out of memory", 2: "bad arguments"}[int(out[56])]
+        r["value_cap_hit"] = bool(out[57])
         return r
 
     def width(self):
@@ -246,6 +268,17 @@ class Engine:
         p = (ctypes.c_float * self.npool)()
         self.lib.xe_rel_one_cells(0 if typ == "L" else 1, v, p)
         return np.array(list(p), dtype=np.float32)
+
+    def new_context(self):
+        """A fresh context (reentrant build): scorer, mode and settings start at their defaults."""
+        return self.lib.xe_new()
+
+    def use_context(self, c):
+        """The calling thread works in context c from now on."""
+        self.lib.xe_use(c)
+
+    def free_context(self, c):
+        self.lib.xe_free(c)
 
     def set_dupl(self, on):
         """Study 29: keep a second copy of a value found again with fewer lines (off: study 28's store)."""

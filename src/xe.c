@@ -27,9 +27,55 @@
 #include <math.h>
 #include <pthread.h>
 
-static void *xr(void *p) { if (!p) { fprintf(stderr, "xe.c: out of memory\n"); abort(); } return p; }
+#include <setjmp.h>
+/* out of memory: return to the entry point of the call (xe_search, xe_exact) with an error, after which every
+ * growing array is freed (its size counters may no longer match it); outside such a call, abort */
+static __thread jmp_buf *XJ = NULL;
+static void free_growing(void);
+/* ---- state: each group of globals below is a static instance in the default build, or lives in a context
+ * (xe_new, xe_use, xe_free) reached through thread-local pointers with -DXE_REENTRANT, so that several searches can
+ * run at once in different threads of one process. The vocabulary's own settings (xe_dom_setup) stay per process. */
+#ifdef XE_REENTRANT
+#define XGROUP(T, g, ...) static __thread T *g##_p __attribute__((tls_model("initial-exec")));
+#define XG(g) (*g##_p)
+#else
+#define XGROUP(T, g, ...) static T g##_s = __VA_ARGS__;
+#define XG(g) (g##_s)
+#endif
+typedef struct xe_ctx xe_ctx;
+xe_ctx *xe_new(void);
+void xe_use(xe_ctx *c);
+void xe_free(xe_ctx *c);
+#ifdef XE_REENTRANT
+static __thread xe_ctx *XC_CUR __attribute__((tls_model("initial-exec")));
+static __thread xe_ctx *XC_DEFAULT __attribute__((tls_model("initial-exec")));
+#define XE_ENSURE() do { if (!XC_CUR) { if (!XC_DEFAULT) XC_DEFAULT = xe_new(); xe_use(XC_DEFAULT); } } while (0)
+#else
+#define XE_ENSURE() do { } while (0)
+#endif
+/* globals, group 0: MAXVALS, CAPHIT */
+/* 0: no cap on the values stored */
+typedef struct {
+    long long MAXVALS;
+    int CAPHIT;
+} xg0_t;
+static const xg0_t xg0_init = { .MAXVALS = 0, .CAPHIT = 0 };
+XGROUP(xg0_t, xg0, { .MAXVALS = 0, .CAPHIT = 0 })
+#define MAXVALS (XG(xg0).MAXVALS)
+#define CAPHIT (XG(xg0).CAPHIT)
+void xe_set_max_values(long long n) { XE_ENSURE(); MAXVALS = n > 0 ? n : 0; }
+static void *xr(void *p) {
+    if (!p) {
+        if (XJ) longjmp(*XJ, 1);
+        fprintf(stderr, "xe.c: out of memory\n"); abort();
+    }
+    return p;
+}
 
 #define MAXEX 24
+/* a value's record: its type in byte 0, zero padding up to OFF, then its cells; OFF is the cells' alignment, so
+ * every cell is aligned (with one-byte cells, as in the DeepCoder vocabulary, OFF is 1 and records are as before) */
+#define OFF ((size_t)_Alignof(cell))
 #define CRASH (-2)
 #define MAXV 8           /* inputs (at most 2) + lines (at most 6) */
 
@@ -42,20 +88,35 @@ typedef struct { ELEM len; ELEM v[MAXLEN]; } cell;
 #undef DOM_PART
 
 /* for the parity check against the Python interpreter: one function on one example; 1 = a value, 0 = a crash */
-int xe_apply(int f, const cell *a, const cell *b, cell *o) { return ap(f, a, T1[f] >= 0 ? b : NULL, o); }
-int xe_nfun(void) { return NFUN; }
-int xe_cellsize(void) { return (int)sizeof(cell); }
-void xe_types(int8_t *rt, int8_t *t0, int8_t *t1, int8_t *comm) {
+int xe_apply(int f, const cell *a, const cell *b, cell *o) { XE_ENSURE(); return ap(f, a, T1[f] >= 0 ? b : NULL, o); }
+int xe_nfun(void) { XE_ENSURE(); return NFUN; }
+int xe_cellsize(void) { XE_ENSURE(); return (int)sizeof(cell); }
+void xe_types(int8_t *rt, int8_t *t0, int8_t *t1, int8_t *comm) { XE_ENSURE();
     for (int f = 0; f < NFUN; f++) { rt[f] = RT[f]; t0[f] = T0[f]; t1[f] = T1[f]; comm[f] = COMM[f]; }
 }
 
 /* ------------------------------------------------------------------------------------------- value store */
-static int NEX = 3, NFIT = 3;
-static size_t RS;
-static uint8_t *VAL = NULL;
-static size_t nval = 0, capval = 0;
-static uint32_t *HT = NULL;
-static size_t htcap = 0;
+/* globals, group 1: NEX, NFIT, RS, VAL, nval, capval, HT, htcap */
+typedef struct {
+    int NEX;
+    int NFIT;
+    size_t RS;
+    uint8_t *VAL;
+    size_t nval;
+    size_t capval;
+    uint32_t *HT;
+    size_t htcap;
+} xg1_t;
+static const xg1_t xg1_init = { .NEX = 3, .NFIT = 3, .VAL = NULL, .nval = 0, .capval = 0, .HT = NULL, .htcap = 0 };
+XGROUP(xg1_t, xg1, { .NEX = 3, .NFIT = 3, .VAL = NULL, .nval = 0, .capval = 0, .HT = NULL, .htcap = 0 })
+#define NEX (XG(xg1).NEX)
+#define NFIT (XG(xg1).NFIT)
+#define RS (XG(xg1).RS)
+#define VAL (XG(xg1).VAL)
+#define nval (XG(xg1).nval)
+#define capval (XG(xg1).capval)
+#define HT (XG(xg1).HT)
+#define htcap (XG(xg1).htcap)
 
 static uint64_t hash_bytes(const uint8_t *p, size_t n) {
     uint64_t h = 1469598103934665603ULL;
@@ -63,7 +124,7 @@ static uint64_t hash_bytes(const uint8_t *p, size_t n) {
     return h ^ (h >> 29);
 }
 static void vs_reset(void) {
-    RS = 1 + (size_t)NEX * sizeof(cell);
+    RS = OFF + (size_t)NEX * sizeof(cell);
     nval = 0;
     if (VAL && capval > (1u << 20)) { free(VAL); VAL = NULL; }
     if (!VAL) { capval = 1 << 16; VAL = xr(malloc(capval * RS)); }
@@ -86,7 +147,14 @@ static void vs_grow_table(void) {
     }
     free(HT); HT = nt; htcap = nc;
 }
-static uint64_t LAST_SLOT;                     /* the table slot of the last value found by vs_intern */
+/* globals, group 2: LAST_SLOT */
+/* the table slot of the last value found by vs_intern */
+typedef struct {
+    uint64_t LAST_SLOT;
+} xg2_t;
+static const xg2_t xg2_init;
+XGROUP(xg2_t, xg2, { 0 })
+#define LAST_SLOT (XG(xg2).LAST_SLOT)
 static uint32_t vs_intern(const uint8_t *rec, int *isnew) {
     if (2 * (nval + 1) > htcap) vs_grow_table();
     uint64_t h = hash_bytes(rec, RS) & (htcap - 1);
@@ -109,13 +177,25 @@ static uint32_t vs_copy_last(uint32_t id) {
     HT[LAST_SLOT] = (uint32_t)(nval + 1);
     return (uint32_t)nval++;
 }
-static inline const cell *vcell(uint32_t id, int e) { return (const cell *)(VAL + (size_t)id * RS + 1 + (size_t)e * sizeof(cell)); }
+static inline const cell *vcell(uint32_t id, int e) { return (const cell *)(VAL + (size_t)id * RS + OFF + (size_t)e * sizeof(cell)); }
 static inline int vtype(uint32_t id) { return VAL[(size_t)id * RS]; }
 
 /* ------------------------------------------------------------------------------------------- budgets */
-static long long NEXEC, MAXEXEC;
-static double T0CPU, TLIM;
-static int STOP;
+/* globals, group 3: NEXEC, MAXEXEC, T0CPU, TLIM, STOP */
+typedef struct {
+    long long NEXEC;
+    long long MAXEXEC;
+    double T0CPU;
+    double TLIM;
+    int STOP;
+} xg3_t;
+static const xg3_t xg3_init;
+XGROUP(xg3_t, xg3, { 0 })
+#define NEXEC (XG(xg3).NEXEC)
+#define MAXEXEC (XG(xg3).MAXEXEC)
+#define T0CPU (XG(xg3).T0CPU)
+#define TLIM (XG(xg3).TLIM)
+#define STOP (XG(xg3).STOP)
 static inline double cpu(void) { return (double)clock() / CLOCKS_PER_SEC; }
 static inline int over(void) {
     if (STOP) return 1;
@@ -126,14 +206,41 @@ static inline int over(void) {
 /* the clock for candidates that are rejected before they run (too many lines, or no argument pair to try): found
  * in study 28's test, where such loops over large bit-vector pools ran past the time limit (once for 40 minutes).
  * Only when a search stops changes, and only after its time limit. */
-static long long NREJ, NPAIRS, NREJLINES;          /* NPAIRS, NREJLINES: counted for the audit of study 28 (out[42], out[43]) */
+/* globals, group 4: NREJ, NPAIRS, NREJLINES, LAST_REJ */
+/* NPAIRS, NREJLINES: counted for the audit of study 28 (out[42], out[43]) */
+typedef struct {
+    long long NREJ;
+    long long NPAIRS;
+    long long NREJLINES;
+    int LAST_REJ;
+} xg4_t;
+static const xg4_t xg4_init;
+XGROUP(xg4_t, xg4, { 0 })
+#define NREJ (XG(xg4).NREJ)
+#define NPAIRS (XG(xg4).NPAIRS)
+#define NREJLINES (XG(xg4).NREJLINES)
+#define LAST_REJ (XG(xg4).LAST_REJ)
 /* study 28 audit only, built with -DPROFREJ (never in the normal build): CPU cycles of one argument pair in 256, split
  * by whether the pair ran a line or was skipped or rejected without running one */
-static int LAST_REJ;
 #ifdef PROFREJ
 #include <x86intrin.h>
-static unsigned long long PR_CYC, PR_N, PA_CYC, PA_N, PAIR_SKIP;
 #endif
+/* globals, group 5: PR_CYC, PR_N, PA_CYC, PA_N, PAIR_SKIP */
+/* the cycle counts of -DPROFREJ (else unused) */
+typedef struct {
+    unsigned long long PR_CYC;
+    unsigned long long PR_N;
+    unsigned long long PA_CYC;
+    unsigned long long PA_N;
+    unsigned long long PAIR_SKIP;
+} xg5_t;
+static const xg5_t xg5_init;
+XGROUP(xg5_t, xg5, { 0 })
+#define PR_CYC (XG(xg5).PR_CYC)
+#define PR_N (XG(xg5).PR_N)
+#define PA_CYC (XG(xg5).PA_CYC)
+#define PA_N (XG(xg5).PA_N)
+#define PAIR_SKIP (XG(xg5).PAIR_SKIP)
 static inline int over_rej(void) {
     if (STOP) return 1;
     if (TLIM > 0 && (++NREJ & 4095) == 0 && cpu() - T0CPU >= TLIM) { STOP = 1; return 1; }
@@ -141,16 +248,31 @@ static inline int over_rej(void) {
 }
 
 /* ------------------------------------------------------------------------------------------- task */
-static int NIN, TT;
-static uint8_t *TARGET = NULL, *REC = NULL;
-static int PERM[NFUN];
-static uint32_t VARS[MAXV];
-static int8_t VT[MAXV];
-static int NV;
+/* globals, group 6: NIN, TT, TARGET, REC, PERM, VARS, VT, NV */
+typedef struct {
+    int NIN;
+    int TT;
+    uint8_t *TARGET;
+    uint8_t *REC;
+    int PERM[NFUN];
+    uint32_t VARS[MAXV];
+    int8_t VT[MAXV];
+    int NV;
+} xg6_t;
+static const xg6_t xg6_init = { .TARGET = NULL, .REC = NULL };
+XGROUP(xg6_t, xg6, { .TARGET = NULL, .REC = NULL })
+#define NIN (XG(xg6).NIN)
+#define TT (XG(xg6).TT)
+#define TARGET (XG(xg6).TARGET)
+#define REC (XG(xg6).REC)
+#define PERM (XG(xg6).PERM)
+#define VARS (XG(xg6).VARS)
+#define VT (XG(xg6).VT)
+#define NV (XG(xg6).NV)
 
 static int exec_line(int f, uint32_t a, uint32_t b, uint8_t *rec, int last) {
     rec[0] = (uint8_t)RT[f];
-    cell *o = (cell *)(rec + 1);
+    cell *o = (cell *)(rec + OFF);
     for (int e = 0; e < NEX; e++) {
         const cell *ca = vcell(a, e), *cb = T1[f] >= 0 ? vcell(b, e) : NULL;
         int ok = ap(f, ca, cb, o + e);
@@ -158,7 +280,7 @@ static int exec_line(int f, uint32_t a, uint32_t b, uint8_t *rec, int last) {
             if (e < NFIT) return 0;
             memset(o + e, 0, sizeof(cell)); o[e].len = CRASH;
         }
-        if (last && e < NFIT && memcmp(o + e, TARGET + 1 + (size_t)e * sizeof(cell), sizeof(cell))) return 0;
+        if (last && e < NFIT && memcmp(o + e, TARGET + OFF + (size_t)e * sizeof(cell), sizeof(cell))) return 0;
     }
     return 1;
 }
@@ -167,11 +289,11 @@ static void load(int nin, const int8_t *in_types, const cell *in_cells, int ttyp
     NEX = nex; NFIT = nfit;
     vs_reset();
     NIN = nin; TT = ttype; NV = 0;
-    free(TARGET); TARGET = xr(malloc(RS)); free(REC); REC = xr(malloc(RS));
-    TARGET[0] = (uint8_t)ttype; memcpy(TARGET + 1, target, (size_t)NEX * sizeof(cell));
+    free(TARGET); TARGET = xr(calloc(1, RS)); free(REC); REC = xr(calloc(1, RS));          /* calloc: zero padding */
+    TARGET[0] = (uint8_t)ttype; memcpy(TARGET + OFF, target, (size_t)NEX * sizeof(cell));
     for (int j = 0; j < nin; j++) {
-        uint8_t *r = xr(malloc(RS));
-        r[0] = (uint8_t)in_types[j]; memcpy(r + 1, in_cells + (size_t)j * NEX, (size_t)NEX * sizeof(cell));
+        uint8_t *r = xr(calloc(1, RS));
+        r[0] = (uint8_t)in_types[j]; memcpy(r + OFF, in_cells + (size_t)j * NEX, (size_t)NEX * sizeof(cell));
         VARS[NV] = vs_intern(r, NULL); VT[NV] = in_types[j]; NV++;
         free(r);
     }
@@ -180,8 +302,17 @@ static void load(int nin, const int8_t *in_types, const cell *in_cells, int ttyp
 
 /* ------------------------------------------------------------------------------------------- mode B / C (oe.c) */
 typedef struct { uint8_t n, unused; uint32_t ids[6]; } skey;
-static skey *ST = NULL;
-static size_t stcap = 0, nst = 0;
+/* globals, group 7: ST, stcap, nst */
+typedef struct {
+    skey *ST;
+    size_t stcap;
+    size_t nst;
+} xg7_t;
+static const xg7_t xg7_init = { .ST = NULL, .stcap = 0, .nst = 0 };
+XGROUP(xg7_t, xg7, { .ST = NULL, .stcap = 0, .nst = 0 })
+#define ST (XG(xg7).ST)
+#define stcap (XG(xg7).stcap)
+#define nst (XG(xg7).nst)
 static void st_reset(void) {
     if (ST && stcap > (1u << 21)) { free(ST); ST = NULL; }
     if (!ST) { stcap = 1 << 16; ST = xr(calloc(stcap, sizeof(skey))); }
@@ -205,12 +336,29 @@ static int st_insert(const skey *k) {
     ST[h] = *k; nst++;
     return 1;
 }
-static int PROG[MAXV][3], BEST[MAXV][3], BESTN;
-static long long EXEC_AT_FIT;
-static int COUNT_MODE;
-static uint32_t *FITS = NULL;
-static size_t nfits = 0, capfits = 0;
-static int REF_SEEN;
+/* globals, group 8: PROG, BEST, BESTN, EXEC_AT_FIT, COUNT_MODE, FITS, nfits, capfits, REF_SEEN */
+typedef struct {
+    int PROG[MAXV][3];
+    int BEST[MAXV][3];
+    int BESTN;
+    long long EXEC_AT_FIT;
+    int COUNT_MODE;
+    uint32_t *FITS;
+    size_t nfits;
+    size_t capfits;
+    int REF_SEEN;
+} xg8_t;
+static const xg8_t xg8_init = { .FITS = NULL, .nfits = 0, .capfits = 0 };
+XGROUP(xg8_t, xg8, { .FITS = NULL, .nfits = 0, .capfits = 0 })
+#define PROG (XG(xg8).PROG)
+#define BEST (XG(xg8).BEST)
+#define BESTN (XG(xg8).BESTN)
+#define EXEC_AT_FIT (XG(xg8).EXEC_AT_FIT)
+#define COUNT_MODE (XG(xg8).COUNT_MODE)
+#define FITS (XG(xg8).FITS)
+#define nfits (XG(xg8).nfits)
+#define capfits (XG(xg8).capfits)
+#define REF_SEEN (XG(xg8).REF_SEEN)
 
 static void make_key(skey *k, unsigned unused) {
     int m = NV - NIN, idx[MAXV];
@@ -292,7 +440,13 @@ static int dfs(int k, int d, unsigned unused) {
     return 0;
 }
 int xe_exact(int nin, const int8_t *in_types, const cell *in_cells, int ttype, const cell *target, int nex, int nfit,
-             int maxd, int count, long long max_exec, double time_limit, const int *perm, long long *out, double *cpu_out) {
+             int maxd, int count, long long max_exec, double time_limit, const int *perm, long long *out, double *cpu_out) { XE_ENSURE();
+    memset(out, 0, 64 * sizeof(long long));
+    *cpu_out = 0.0;
+    if (nin < 0 || nin > 2 || nex < 1 || nex > MAXEX || nfit < 1 || nfit > nex || maxd < 1 || maxd > MAXV - nin) { out[56] = 2; return -3; }
+    jmp_buf jb;
+    if (setjmp(jb)) { XJ = NULL; free_growing(); memset(out, 0, 64 * sizeof(long long)); out[56] = 1; return -2; }
+    XJ = &jb;
     load(nin, in_types, in_cells, ttype, target, nex, nfit, perm);
     NEXEC = 0; MAXEXEC = max_exec; TLIM = time_limit; STOP = 0; T0CPU = cpu();
     BESTN = 0; EXEC_AT_FIT = 0; COUNT_MODE = count; nfits = 0; REF_SEEN = 0;
@@ -308,6 +462,7 @@ int xe_exact(int nin, const int8_t *in_types, const cell *in_cells, int ttype, c
     out[0] = BESTN; out[1] = NEXEC; out[2] = EXEC_AT_FIT; out[3] = (long long)nfits; out[4] = REF_SEEN; out[5] = STOP; out[6] = (long long)nval; out[7] = done;
     for (int i = 0; i < BESTN; i++) for (int j = 0; j < 3; j++) out[8 + 3 * i + j] = BEST[i][j];
     *cpu_out = cpu() - T0CPU;
+    XJ = NULL;
     return BESTN;
 }
 
@@ -321,50 +476,157 @@ int xe_exact(int nin, const int8_t *in_types, const cell *in_cells, int ttype, c
 #define NUNI (3 * (NKS + NKN) + 3)                  /* universal features */
 #define NFTMAX (MAXSLOT * NKS + 8)
 
-static int GCOST[NFUN];
-static int MAXL = GL;
-static int NT = 0;
-static int *T_ROOT = NULL, *T_FEAT = NULL, *T_LEFT = NULL, *T_RIGHT = NULL, *T_LEAFOFF = NULL;
-static double *T_THR = NULL;
-static float *T_LEAF = NULL;
-static double T_INIT = 0.0, WPEN = 0.0, ZREF = 0.0;
-static int PMAX = 0, USE_MODEL = 0;
-static long long NSCORED;
-static uint16_t *GPR = NULL, *GBA = NULL;
-static uint8_t *GN = NULL, *GFN = NULL;
-static int32_t (*GPA)[2] = NULL;
-static uint32_t (*GD)[GA] = NULL;
-static size_t gcap = 0;
-static uint32_t *POOLF[2][MAXB][2];
-static size_t npoolf[2][MAXB][2], cappoolf[2][MAXB][2];
-static int FAM = 0;                                   /* the family g_bucket reads */
+/* globals, group 9: GCOST, MAXL, NT, T_ROOT, T_FEAT, T_LEFT, T_RIGHT, T_LEAFOFF, T_THR, T_LEAF, T_INIT, WPEN, ZREF, PMAX, USE_MODEL, NSCORED, GPR, GBA, GN, GFN, GPA, GD, gcap, POOLF, npoolf, cappoolf, FAM */
+/* the family g_bucket reads */
+typedef struct {
+    int GCOST[NFUN];
+    int MAXL;
+    int NT;
+    int *T_ROOT;
+    int *T_FEAT;
+    int *T_LEFT;
+    int *T_RIGHT;
+    int *T_LEAFOFF;
+    double *T_THR;
+    float *T_LEAF;
+    double T_INIT;
+    double WPEN;
+    double ZREF;
+    int PMAX;
+    int USE_MODEL;
+    long long NSCORED;
+    uint16_t *GPR;
+    uint16_t *GBA;
+    uint8_t *GN;
+    uint8_t *GFN;
+    int32_t (*GPA)[2];
+    uint32_t (*GD)[GA];
+    size_t gcap;
+    uint32_t *POOLF[2][MAXB][2];
+    size_t npoolf[2][MAXB][2];
+    size_t cappoolf[2][MAXB][2];
+    int FAM;
+} xg9_t;
+static const xg9_t xg9_init = { .MAXL = GL, .NT = 0, .T_ROOT = NULL, .T_FEAT = NULL, .T_LEFT = NULL, .T_RIGHT = NULL, .T_LEAFOFF = NULL, .T_THR = NULL, .T_LEAF = NULL, .T_INIT = 0.0, .WPEN = 0.0, .ZREF = 0.0, .PMAX = 0, .USE_MODEL = 0, .GPR = NULL, .GBA = NULL, .GN = NULL, .GFN = NULL, .GPA = NULL, .GD = NULL, .gcap = 0, .FAM = 0 };
+XGROUP(xg9_t, xg9, { .MAXL = GL, .NT = 0, .T_ROOT = NULL, .T_FEAT = NULL, .T_LEFT = NULL, .T_RIGHT = NULL, .T_LEAFOFF = NULL, .T_THR = NULL, .T_LEAF = NULL, .T_INIT = 0.0, .WPEN = 0.0, .ZREF = 0.0, .PMAX = 0, .USE_MODEL = 0, .GPR = NULL, .GBA = NULL, .GN = NULL, .GFN = NULL, .GPA = NULL, .GD = NULL, .gcap = 0, .FAM = 0 })
+#define GCOST (XG(xg9).GCOST)
+#define MAXL (XG(xg9).MAXL)
+#define NT (XG(xg9).NT)
+#define T_ROOT (XG(xg9).T_ROOT)
+#define T_FEAT (XG(xg9).T_FEAT)
+#define T_LEFT (XG(xg9).T_LEFT)
+#define T_RIGHT (XG(xg9).T_RIGHT)
+#define T_LEAFOFF (XG(xg9).T_LEAFOFF)
+#define T_THR (XG(xg9).T_THR)
+#define T_LEAF (XG(xg9).T_LEAF)
+#define T_INIT (XG(xg9).T_INIT)
+#define WPEN (XG(xg9).WPEN)
+#define ZREF (XG(xg9).ZREF)
+#define PMAX (XG(xg9).PMAX)
+#define USE_MODEL (XG(xg9).USE_MODEL)
+#define NSCORED (XG(xg9).NSCORED)
+#define GPR (XG(xg9).GPR)
+#define GBA (XG(xg9).GBA)
+#define GN (XG(xg9).GN)
+#define GFN (XG(xg9).GFN)
+#define GPA (XG(xg9).GPA)
+#define GD (XG(xg9).GD)
+#define gcap (XG(xg9).gcap)
+#define POOLF (XG(xg9).POOLF)
+#define npoolf (XG(xg9).npoolf)
+#define cappoolf (XG(xg9).cappoolf)
+#define FAM (XG(xg9).FAM)
 #define POOL POOLF[FAM]
 #define npool npoolf[FAM]
 /* study 29: ALT alternates the plain order (family 0) and the scored order (family 1) over one value store (see
  * alt_run); LM: a 64-bit mask of each value's lines (bit = line id & 63), for the exact pair filter;
  * NCHEAPER: derivations dropped by the value store although they have fewer lines than the stored one */
-static int ALT = 0, CURBF[2];
-static uint64_t *LM = NULL;
-static long long NCHEAPER, NFASTSKIP, NROOMSKIP;
+/* globals, group 10: ALT, CURBF, LM, NCHEAPER, NFASTSKIP, NROOMSKIP, RPOOLF, nrpoolf, caprpoolf, PAIRF, DUPL, NDUP */
+typedef struct {
+    int ALT;
+    int CURBF[2];
+    uint64_t *LM;
+    long long NCHEAPER;
+    long long NFASTSKIP;
+    long long NROOMSKIP;
+    uint32_t *RPOOLF[2][2][MAXB][2];
+    size_t nrpoolf[2][2][MAXB][2];
+    size_t caprpoolf[2][2][MAXB][2];
+    int PAIRF;
+    int DUPL;
+    long long NDUP;
+} xg10_t;
+static const xg10_t xg10_init = { .ALT = 0, .LM = NULL, .PAIRF = 1, .DUPL = 0 };
+XGROUP(xg10_t, xg10, { .ALT = 0, .LM = NULL, .PAIRF = 1, .DUPL = 0 })
+#define ALT (XG(xg10).ALT)
+#define CURBF (XG(xg10).CURBF)
+#define LM (XG(xg10).LM)
+#define NCHEAPER (XG(xg10).NCHEAPER)
+#define NFASTSKIP (XG(xg10).NFASTSKIP)
+#define NROOMSKIP (XG(xg10).NROOMSKIP)
+#define RPOOLF (XG(xg10).RPOOLF)
+#define nrpoolf (XG(xg10).nrpoolf)
+#define caprpoolf (XG(xg10).caprpoolf)
+#define PAIRF (XG(xg10).PAIRF)
+#define DUPL (XG(xg10).DUPL)
+#define NDUP (XG(xg10).NDUP)
 /* study 29: the values of each pool that have room for one more line (RPOOLF[0]: GN <= MAXL - 2, RPOOLF[1]:
  * GN <= MAXL - 3), in pool order; PAIRF = 0 turns the study 29 pair filters off (for the check) */
-static uint32_t *RPOOLF[2][2][MAXB][2];
-static size_t nrpoolf[2][2][MAXB][2], caprpoolf[2][2][MAXB][2];
-static int PAIRF = 1, DUPL = 0;
-static long long NDUP;
-void xe_set_pairfilter(int on) { PAIRF = on; }
-void xe_set_dupl(int on) { DUPL = on; }
-static int GFOUND, GFF, GLINES;
-static uint32_t GFA, GFB;
+void xe_set_pairfilter(int on) { XE_ENSURE(); PAIRF = on; }
+void xe_set_dupl(int on) { XE_ENSURE(); DUPL = on; }
+/* globals, group 11: GFOUND, GFF, GLINES, GFA, GFB */
+typedef struct {
+    int GFOUND;
+    int GFF;
+    int GLINES;
+    uint32_t GFA;
+    uint32_t GFB;
+} xg11_t;
+static const xg11_t xg11_init;
+XGROUP(xg11_t, xg11, { 0 })
+#define GFOUND (XG(xg11).GFOUND)
+#define GFF (XG(xg11).GFF)
+#define GLINES (XG(xg11).GLINES)
+#define GFA (XG(xg11).GFA)
+#define GFB (XG(xg11).GFB)
 #define CURB CURBF[FAM]
 /* features: FEATMODE 1 every generated relation, 2 the selected ones, 3 the universal features; GEN_FN: the
  * function that made the value as one more input (modes 1 and 2) */
-static int FEATMODE = 1, GEN_FN = 1, NSEL = 0, SEL[NFTMAX];
-static int TRACE = 0, NPOS = 0, TSTRIDE = 1, TCAP = 0, TCAPNEG = 0;
-static uint8_t *POSREC = NULL;
-static float *TX = NULL;
-static int8_t *TY = NULL;
-static int TN = 0, TNNEG = 0, TSEEN = 0;
+/* globals, group 12: FEATMODE, GEN_FN, NSEL, SEL, TRACE, NPOS, TSTRIDE, TCAP, TCAPNEG, POSREC, TX, TY, TN, TNNEG, TSEEN */
+typedef struct {
+    int FEATMODE;
+    int GEN_FN;
+    int NSEL;
+    int SEL[NFTMAX];
+    int TRACE;
+    int NPOS;
+    int TSTRIDE;
+    int TCAP;
+    int TCAPNEG;
+    uint8_t *POSREC;
+    float *TX;
+    int8_t *TY;
+    int TN;
+    int TNNEG;
+    int TSEEN;
+} xg12_t;
+static const xg12_t xg12_init = { .FEATMODE = 1, .GEN_FN = 1, .NSEL = 0, .TRACE = 0, .NPOS = 0, .TSTRIDE = 1, .TCAP = 0, .TCAPNEG = 0, .POSREC = NULL, .TX = NULL, .TY = NULL, .TN = 0, .TNNEG = 0, .TSEEN = 0 };
+XGROUP(xg12_t, xg12, { .FEATMODE = 1, .GEN_FN = 1, .NSEL = 0, .TRACE = 0, .NPOS = 0, .TSTRIDE = 1, .TCAP = 0, .TCAPNEG = 0, .POSREC = NULL, .TX = NULL, .TY = NULL, .TN = 0, .TNNEG = 0, .TSEEN = 0 })
+#define FEATMODE (XG(xg12).FEATMODE)
+#define GEN_FN (XG(xg12).GEN_FN)
+#define NSEL (XG(xg12).NSEL)
+#define SEL (XG(xg12).SEL)
+#define TRACE (XG(xg12).TRACE)
+#define NPOS (XG(xg12).NPOS)
+#define TSTRIDE (XG(xg12).TSTRIDE)
+#define TCAP (XG(xg12).TCAP)
+#define TCAPNEG (XG(xg12).TCAPNEG)
+#define POSREC (XG(xg12).POSREC)
+#define TX (XG(xg12).TX)
+#define TY (XG(xg12).TY)
+#define TN (XG(xg12).TN)
+#define TNNEG (XG(xg12).TNNEG)
+#define TSEEN (XG(xg12).TSEEN)
 
 static void g_fit(void) {
     if (gcap >= capval) return;
@@ -415,17 +677,52 @@ static inline int bitcount(uint32_t x) { return __builtin_popcount(x); }
 
 /* slots: 0 the target as a sequence, 1 the target as a number, then f(target) for each one-argument function f
  * that takes a sequence, then for each one-argument function that takes a number, in the vocabulary's order */
-static int NSLOT = 0, SLOTF[MAXSLOT], SLOTT[MAXSLOT], SLOTNEED[MAXSLOT], SLOTOK[MAXSLOT];
-static cell SLOTC[MAXSLOT][MAXEX], SLOTSRT[MAXSLOT][MAXEX];
+/* globals, group 13: NSLOT, SLOTF, SLOTT, SLOTNEED, SLOTOK, SLOTC, SLOTSRT */
+typedef struct {
+    int NSLOT;
+    int SLOTF[MAXSLOT];
+    int SLOTT[MAXSLOT];
+    int SLOTNEED[MAXSLOT];
+    int SLOTOK[MAXSLOT];
+    cell SLOTC[MAXSLOT][MAXEX];
+    cell SLOTSRT[MAXSLOT][MAXEX];
+} xg13_t;
+static const xg13_t xg13_init = { .NSLOT = 0 };
+XGROUP(xg13_t, xg13, { .NSLOT = 0 })
+#define NSLOT (XG(xg13).NSLOT)
+#define SLOTF (XG(xg13).SLOTF)
+#define SLOTT (XG(xg13).SLOTT)
+#define SLOTNEED (XG(xg13).SLOTNEED)
+#define SLOTOK (XG(xg13).SLOTOK)
+#define SLOTC (XG(xg13).SLOTC)
+#define SLOTSRT (XG(xg13).SLOTSRT)
 /* a 128-bit filter of the elements of a sequence (element & 127): if a value's filter is not within the slot's, some
  * element of the value is not in the slot; only then is the exact test needed (speed only, results unchanged) */
 typedef struct { uint64_t lo, hi; } mask;
-static mask SLOTM[MAXSLOT][MAXEX];
-static int SLOTDUP[MAXSLOT];                         /* an earlier slot with the same cells on every example, or -1 */
+/* globals, group 14: SLOTM, SLOTDUP */
+/* an earlier slot with the same cells on every example, or -1 */
+typedef struct {
+    mask SLOTM[MAXSLOT][MAXEX];
+    int SLOTDUP[MAXSLOT];
+} xg14_t;
+static const xg14_t xg14_init;
+XGROUP(xg14_t, xg14, { 0 })
+#define SLOTM (XG(xg14).SLOTM)
+#define SLOTDUP (XG(xg14).SLOTDUP)
 static inline mask cmask(const cell *c) { mask m = {0, 0}; for (int i = 0; i < c->len; i++) { int b = c->v[i] & 127; if (b < 64) m.lo |= 1ull << b; else m.hi |= 1ull << (b - 64); } return m; }
 static inline int mwithin(mask a, mask b) { return !(a.lo & ~b.lo) && !(a.hi & ~b.hi); }
 static inline int mhas(mask m, long x) { int b = (int)(x & 127); return b < 64 ? (int)(m.lo >> b & 1) : (int)(m.hi >> (b - 64) & 1); }
-static int NPOOL = 0, RSLOT[NFTMAX], RKIND[NFTMAX];
+/* globals, group 15: NPOOL, RSLOT, RKIND */
+typedef struct {
+    int NPOOL;
+    int RSLOT[NFTMAX];
+    int RKIND[NFTMAX];
+} xg15_t;
+static const xg15_t xg15_init = { .NPOOL = 0 };
+XGROUP(xg15_t, xg15, { .NPOOL = 0 })
+#define NPOOL (XG(xg15).NPOOL)
+#define RSLOT (XG(xg15).RSLOT)
+#define RKIND (XG(xg15).RKIND)
 static void gen_layout(void) {
     if (NSLOT) return;
     int k = 0, j = 0;
@@ -440,9 +737,9 @@ static void gen_layout(void) {
     }
     NPOOL = j;
 }
-int xe_pool_size(void) { gen_layout(); return NPOOL; }
-int xe_universal_size(void) { return NUNI; }
-void xe_pool_layout(int *nslot, int *slotf, int *slott, int *slotneed, int *rslot, int *rkind) {
+int xe_pool_size(void) { XE_ENSURE(); gen_layout(); return NPOOL; }
+int xe_universal_size(void) { XE_ENSURE(); return NUNI; }
+void xe_pool_layout(int *nslot, int *slotf, int *slott, int *slotneed, int *rslot, int *rkind) { XE_ENSURE();
     gen_layout();
     *nslot = NSLOT;
     for (int i = 0; i < NSLOT; i++) { slotf[i] = SLOTF[i]; slott[i] = SLOTT[i]; slotneed[i] = SLOTNEED[i]; }
@@ -453,7 +750,7 @@ static void gen_task(void) {
     for (int sl = 0; sl < NSLOT; sl++) {
         SLOTOK[sl] = TT == SLOTNEED[sl];
         for (int e = 0; e < NEX && SLOTOK[sl]; e++) {
-            const cell *y = (const cell *)(TARGET + 1 + (size_t)e * sizeof(cell));
+            const cell *y = (const cell *)(TARGET + OFF + (size_t)e * sizeof(cell));
             if (SLOTF[sl] < 0) SLOTC[sl][e] = *y;
             else if (!ap(SLOTF[sl], y, NULL, &SLOTC[sl][e])) SLOTOK[sl] = 0;
             if (SLOTOK[sl]) { SLOTSRT[sl][e] = SLOTC[sl][e]; isort(&SLOTSRT[sl][e]); SLOTM[sl][e] = cmask(&SLOTC[sl][e]); }
@@ -512,8 +809,15 @@ static float rel_one(int j, int tv, const cell *const *VC, const cell *VS) {
 }
 /* every comparison of one slot at once (the same numbers as rel_one, summed over the examples in the same order);
  * need: which of the 22 kinds to compute (others -1); r[q] for the slot's kinds */
-static uint8_t UNI_NEED[NKS + NKN];
-static int UNI_LAZY = 0;
+/* globals, group 16: UNI_NEED, UNI_LAZY */
+typedef struct {
+    uint8_t UNI_NEED[NKS + NKN];
+    int UNI_LAZY;
+} xg16_t;
+static const xg16_t xg16_init = { .UNI_LAZY = 0 };
+XGROUP(xg16_t, xg16, { .UNI_LAZY = 0 })
+#define UNI_NEED (XG(xg16).UNI_NEED)
+#define UNI_LAZY (XG(xg16).UNI_LAZY)
 static void slot_rel(int sl, int tv, const cell *const *VC, const cell *VS, const mask *VM, const uint8_t *need, float *r) {
     int ts = SLOTT[sl], nk = ts == 0 ? NKS : NKN, k0 = ts == 0 ? 0 : NKS;
     float acc[NKS];
@@ -599,24 +903,24 @@ static int feats(uint32_t id, int fn, float *x) {      /* returns the width */
 }
 /* for the checks: every relation (and the universal features) of a value given as cells, with the slots of the
  * last search */
-void xe_rel_cells(int tv, const cell *v, int fn, float *pool, float *uni) {
+void xe_rel_cells(int tv, const cell *v, int fn, float *pool, float *uni) { XE_ENSURE();
     const cell *vc[MAXEX]; cell vs[MAXEX];
     for (int e = 0; e < NEX; e++) { vc[e] = v + e; vs[e] = v[e]; if (tv == 0) isort(&vs[e]); }
     all_rel(tv, fn, vc, vs, NEED_ALL, pool, uni);
 }
 /* the selected relations one by one (the path of FEATMODE 2), for the check */
-void xe_rel_one_cells(int tv, const cell *v, float *pool) {
+void xe_rel_one_cells(int tv, const cell *v, float *pool) { XE_ENSURE();
     const cell *vc[MAXEX]; cell vs[MAXEX];
     for (int e = 0; e < NEX; e++) { vc[e] = v + e; vs[e] = v[e]; if (tv == 0) isort(&vs[e]); }
     for (int j = 0; j < NPOOL; j++) pool[j] = rel_one(j, tv, vc, vs);
 }
-void xe_set_mode(int featmode, int gen_fn, int nsel, const int *sel) {
+void xe_set_mode(int featmode, int gen_fn, int nsel, const int *sel) { XE_ENSURE();
     gen_layout();
     FEATMODE = featmode; GEN_FN = gen_fn;
     NSEL = nsel > NPOOL ? NPOOL : nsel;
     for (int i = 0; i < NSEL; i++) SEL[i] = sel[i];
 }
-int xe_width(void) { gen_layout(); return FEATMODE == 3 ? NUNI : (FEATMODE == 1 ? NPOOL : NSEL) + GEN_FN; }
+int xe_width(void) { XE_ENSURE(); gen_layout(); return FEATMODE == 3 ? NUNI : (FEATMODE == 1 ? NPOOL : NSEL) + GEN_FN; }
 
 static double score(const float *x) {
     double z = T_INIT;
@@ -628,7 +932,7 @@ static double score(const float *x) {
     return z;
 }
 void xe_set_model(int nt, const int *root, const int *leafoff, int nnode, const int *feat, const double *thr, const int *left, const int *right,
-                  int nleaf, const float *leaf, double init) {
+                  int nleaf, const float *leaf, double init) { XE_ENSURE();
     NT = nt;
     T_ROOT = xr(realloc(T_ROOT, (nt ? nt : 1) * sizeof(int))); memcpy(T_ROOT, root, nt * sizeof(int));
     T_LEAFOFF = xr(realloc(T_LEAFOFF, (nt ? nt : 1) * sizeof(int))); memcpy(T_LEAFOFF, leafoff, nt * sizeof(int));
@@ -641,11 +945,17 @@ void xe_set_model(int nt, const int *root, const int *leafoff, int nnode, const 
     for (int k = 0; k < NKS + NKN; k++) UNI_NEED[k] = 0;
     for (int i = 0; i < nnode; i++) if (feat[i] < 3 * (NKS + NKN)) UNI_NEED[feat[i] / 3] = 1;
 }
-void xe_set_lazy(int on) { UNI_LAZY = on; }
-static int ALT_NEXT = 0;
-void xe_set_alt(int on) { ALT_NEXT = on; }
+void xe_set_lazy(int on) { XE_ENSURE(); UNI_LAZY = on; }
+/* globals, group 17: ALT_NEXT */
+typedef struct {
+    int ALT_NEXT;
+} xg17_t;
+static const xg17_t xg17_init = { .ALT_NEXT = 0 };
+XGROUP(xg17_t, xg17, { .ALT_NEXT = 0 })
+#define ALT_NEXT (XG(xg17).ALT_NEXT)
+void xe_set_alt(int on) { XE_ENSURE(); ALT_NEXT = on; }
 /* the raw score of a feature vector (check against LightGBM) */
-double xe_score(const float *x) { return NT ? score(x) : 0.0; }
+double xe_score(const float *x) { XE_ENSURE(); return NT ? score(x) : 0.0; }
 
 /* ------------------------------------------------------------------------------------------- search */
 static int g_try(int f, uint32_t a, uint32_t b, int binary, int reuse) {
@@ -661,6 +971,7 @@ static int g_try(int f, uint32_t a, uint32_t b, int binary, int reuse) {
     int last = lines == MAXL;
     if (!exec_line(f, a, b, REC, last)) return 0;
     if (last) { GFOUND = 1; GFF = f; GFA = a; GFB = b; GLINES = lines; return 1; }
+    if (MAXVALS && (long long)nval >= MAXVALS) { CAPHIT = 1; STOP = 1; return -1; }
     int isnew;
     uint32_t id = vs_intern(REC, &isnew);
     if (!isnew) {
@@ -687,7 +998,7 @@ static int g_try(int f, uint32_t a, uint32_t b, int binary, int reuse) {
     int base = GCOST[f] + (reuse == 2 ? GBA[b] : GBA[a]) + (binary && !reuse ? GBA[b] : 0);
     if (base > 65000) base = 65000;
     GBA[id] = (uint16_t)base;
-    if (!memcmp(REC, TARGET, 1 + (size_t)NFIT * sizeof(cell))) { GFOUND = 2; GFA = id; GLINES = nu; return 1; }
+    if (!memcmp(REC, TARGET, OFF + (size_t)NFIT * sizeof(cell))) { GFOUND = 2; GFA = id; GLINES = nu; return 1; }
     int pen = 0;
     float x[NFTMAX];
     int width = 0;
@@ -725,11 +1036,33 @@ static int g_try(int f, uint32_t a, uint32_t b, int binary, int reuse) {
  * other to go on alone. (A first version alternated whole buckets in one thread; since a value's scored priority is
  * never below its plain one, the scored family then only met candidates the plain family had already run.) */
 #define ALT_UNITS 32768
-static pthread_mutex_t AM = PTHREAD_MUTEX_INITIALIZER;
-static pthread_cond_t AC = PTHREAD_COND_INITIALIZER;
-static int TURN, AFIN[2], AQ[2], ABF[2], ADONE;
-static long long YCOUNT, NSWITCH;
-static long long SLICE_U0;
+/* globals, group 18: AM, AC, TURN, AFIN, AQ, ABF, ADONE, AERR, YCOUNT, NSWITCH, SLICE_U0 */
+typedef struct {
+    pthread_mutex_t AM;
+    pthread_cond_t AC;
+    int TURN;
+    int AFIN[2];
+    int AQ[2];
+    int ABF[2];
+    int ADONE;
+    int AERR;
+    long long YCOUNT;
+    long long NSWITCH;
+    long long SLICE_U0;
+} xg18_t;
+static const xg18_t xg18_init = { .AM = PTHREAD_MUTEX_INITIALIZER, .AC = PTHREAD_COND_INITIALIZER };
+XGROUP(xg18_t, xg18, { .AM = PTHREAD_MUTEX_INITIALIZER, .AC = PTHREAD_COND_INITIALIZER })
+#define AM (XG(xg18).AM)
+#define AC (XG(xg18).AC)
+#define TURN (XG(xg18).TURN)
+#define AFIN (XG(xg18).AFIN)
+#define AQ (XG(xg18).AQ)
+#define ABF (XG(xg18).ABF)
+#define ADONE (XG(xg18).ADONE)
+#define AERR (XG(xg18).AERR)
+#define YCOUNT (XG(xg18).YCOUNT)
+#define NSWITCH (XG(xg18).NSWITCH)
+#define SLICE_U0 (XG(xg18).SLICE_U0)
 static inline long long alt_units(void) { return 8 * NEXEC + YCOUNT; }
 static void alt_wait(int me) { while (TURN != me) pthread_cond_wait(&AC, &AM); FAM = me; SLICE_U0 = alt_units(); }
 static inline int alt_yield(void) {
@@ -741,9 +1074,18 @@ static inline int alt_yield(void) {
     return ADONE || STOP;
 }
 static int g_bucket(int B);
+typedef struct { xe_ctx *c; int fam; } alt_arg;
 static void *alt_run(void *arg) {
-    int me = (int)(intptr_t)arg, q = 0, B;
+    const alt_arg *A = arg;
+#ifdef XE_REENTRANT
+    xe_use(A->c);                                    /* the family threads work in the caller's context */
+#endif
+    int me = A->fam;
+    volatile int q = 0, B = 1;
+    jmp_buf jb;
     pthread_mutex_lock(&AM);
+    if (setjmp(jb)) { AERR = 1; q = -2; goto finish; }   /* out of memory in this family: both stop */
+    XJ = &jb;
     alt_wait(me);
     for (B = 1; B < MAXB; B++) {
         if (ADONE || STOP) { q = -1; break; }
@@ -751,6 +1093,8 @@ static void *alt_run(void *arg) {
         q = g_bucket(B);
         if (q) break;
     }
+finish:
+    XJ = NULL;
     CURBF[me] = B < MAXB ? B + 1 : MAXB;
     ABF[me] = B; AQ[me] = q; AFIN[me] = 1;
     if (q) ADONE = 1;
@@ -832,6 +1176,13 @@ static int g_bucket(int B) {
     }
     return 0;
 }
+/* a value's position in the program: an input, or a line */
+static int gpos(uint32_t id, const uint32_t *lines, int n) {
+    int p = -1;
+    for (int x = 0; x < NIN; x++) if (VARS[x] == id) p = x;
+    for (int j = 0; j < n; j++) if (lines[j] == id) p = NIN + j;
+    return p;
+}
 static void prog_out(long long *out) {
     uint32_t lines[2 * GA + 2]; int n = 0;
     if (GFOUND == 1) {
@@ -845,7 +1196,7 @@ static void prog_out(long long *out) {
     }
     for (int i = 1; i < n; i++) { uint32_t x = lines[i]; int j = i - 1; while (j >= 0 && lines[j] > x) { lines[j + 1] = lines[j]; j--; } lines[j + 1] = x; }
     int m = 0;
-    #define GPOS(id) ({ int _p = -1; for (int _x = 0; _x < NIN; _x++) if (VARS[_x] == (uint32_t)(id)) _p = _x; for (int _j = 0; _j < n; _j++) if (lines[_j] == (uint32_t)(id)) _p = NIN + _j; _p; })
+#define GPOS(id) gpos((uint32_t)(id), lines, n)
     for (int i = 0; i < n; i++) {
         uint32_t v = lines[i];
         out[8 + 3 * m] = GFN[v]; out[9 + 3 * m] = GPOS(GPA[v][0]); out[10 + 3 * m] = GPA[v][1] >= 0 ? GPOS(GPA[v][1]) : -1;
@@ -853,15 +1204,24 @@ static void prog_out(long long *out) {
     }
     if (GFOUND == 1) { out[8 + 3 * m] = GFF; out[9 + 3 * m] = GPOS(GFA); out[10 + 3 * m] = T1[GFF] >= 0 ? GPOS(GFB) : -1; m++; }
     out[0] = m;
+#undef GPOS
 }
+_Static_assert(8 + 3 * GL < 40, "out[]: the program would run into out[40]");
 /* out: [0] lines found (0 none), [1] executions, [2] executions at the fit, [5] stopped by a budget, [6] values stored,
  * [7] last bucket reached, [8..] the program (3 numbers a line), [40] values scored, [41] trace rows. */
 int xe_search(int nin, const int8_t *in_types, const cell *in_cells, int ttype, const cell *target, int nex, int maxl, const int *cost,
               int use_model, double wpen, double zref, int pmax, long long max_exec, double time_limit, const int *perm,
               int npos, const cell *pos_cells, const int8_t *pos_types, float *tx, int8_t *ty, int tcap, int tcapneg, int tstride,
-              long long *out, double *cpu_out) {
+              long long *out, double *cpu_out) { XE_ENSURE();
+    memset(out, 0, 64 * sizeof(long long));
+    *cpu_out = 0.0;
+    if (nin < 0 || nin > 2 || nex < 1 || nex > MAXEX || maxl < 1) { out[56] = 2; return -3; }
+    jmp_buf jb;
+    if (setjmp(jb)) { XJ = NULL; free_growing(); memset(out, 0, 64 * sizeof(long long)); out[56] = 1; return -2; }
+    XJ = &jb;
     load(nin, in_types, in_cells, ttype, target, nex, nex, perm);
     g_fit();
+    CAPHIT = 0;
 #ifdef PROFREJ
     PR_CYC = PR_N = PA_CYC = PA_N = PAIR_SKIP = 0; unsigned long long TSC0 = __rdtsc();
 #endif
@@ -884,7 +1244,8 @@ int xe_search(int nin, const int8_t *in_types, const cell *in_cells, int ttype, 
     TRACE = tcap > 0; TN = TNNEG = TSEEN = 0; TCAP = tcap; TCAPNEG = tcapneg; TSTRIDE = tstride > 0 ? tstride : 1; TX = tx; TY = ty; NPOS = npos;
     if (TRACE) {
         POSREC = xr(realloc(POSREC, (size_t)(npos ? npos : 1) * RS));
-        for (int k = 0; k < npos; k++) { POSREC[(size_t)k * RS] = (uint8_t)pos_types[k]; memcpy(POSREC + (size_t)k * RS + 1, pos_cells + (size_t)k * NEX, (size_t)NEX * sizeof(cell)); }
+        memset(POSREC, 0, (size_t)(npos ? npos : 1) * RS);
+        for (int k = 0; k < npos; k++) { POSREC[(size_t)k * RS] = (uint8_t)pos_types[k]; memcpy(POSREC + (size_t)k * RS + OFF, pos_cells + (size_t)k * NEX, (size_t)NEX * sizeof(cell)); }
     }
     GFOUND = 0;
     int r = 0, B;
@@ -896,11 +1257,21 @@ int xe_search(int nin, const int8_t *in_types, const cell *in_cells, int ttype, 
         }
     } else {
         pthread_t th[2];
-        TURN = 0; AFIN[0] = AFIN[1] = 0; ADONE = 0; YCOUNT = 0;
+        TURN = 0; AFIN[0] = AFIN[1] = 0; ADONE = 0; AERR = 0; YCOUNT = 0;
         CURBF[0] = CURBF[1] = 1;
-        for (int fm = 0; fm < 2; fm++) pthread_create(&th[fm], NULL, alt_run, (void *)(intptr_t)fm);
+        alt_arg targ[2];
+        for (int fm = 0; fm < 2; fm++) {
+#ifdef XE_REENTRANT
+            targ[fm].c = XC_CUR;
+#else
+            targ[fm].c = NULL;
+#endif
+            targ[fm].fam = fm;
+            pthread_create(&th[fm], NULL, alt_run, &targ[fm]);
+        }
         for (int fm = 0; fm < 2; fm++) pthread_join(th[fm], NULL);
         FAM = 0;
+        if (AERR) longjmp(jb, 1);                    /* a family ran out of memory */
         r = GFOUND ? 1 : (STOP ? -1 : 0);
         B = ABF[1];
     }
@@ -911,7 +1282,114 @@ int xe_search(int nin, const int8_t *in_types, const cell *in_cells, int ttype, 
     out[44] = (long long)PR_CYC; out[45] = (long long)PR_N; out[46] = (long long)PA_CYC; out[47] = (long long)PA_N; out[48] = (long long)PAIR_SKIP;
     out[49] = (long long)(__rdtsc() - TSC0);
 #endif
+    out[57] = CAPHIT;                                  /* stopped by the cap on stored values */
     if (r == 1) { prog_out(out); out[2] = NEXEC; }
     *cpu_out = cpu() - T0CPU;
+    XJ = NULL;
     return (int)out[0];
+}
+
+/* after running out of memory: free every growing array (size counters may no longer match their arrays); the
+ * next call allocates them again. The scorer's trees are kept. */
+static void free_growing(void) {
+    free(VAL); VAL = NULL; capval = nval = 0;
+    free(HT); HT = NULL; htcap = 0;
+    free(ST); ST = NULL; stcap = nst = 0;
+    free(FITS); FITS = NULL; capfits = nfits = 0;
+    free(GPR); free(GBA); free(GN); free(GFN); free(GD); free(GPA); free(LM);
+    GPR = GBA = NULL; GN = GFN = NULL; GD = NULL; GPA = NULL; LM = NULL; gcap = 0;
+    for (int f = 0; f < 2; f++) for (int b = 0; b < MAXB; b++) for (int t = 0; t < 2; t++) {
+        free(POOLF[f][b][t]); POOLF[f][b][t] = NULL; cappoolf[f][b][t] = npoolf[f][b][t] = 0;
+        for (int k = 0; k < 2; k++) { free(RPOOLF[k][f][b][t]); RPOOLF[k][f][b][t] = NULL; caprpoolf[k][f][b][t] = nrpoolf[k][f][b][t] = 0; }
+    }
+    free(POSREC); POSREC = NULL;
+    free(TARGET); TARGET = NULL; free(REC); REC = NULL;
+}
+
+/* ---- contexts */
+struct xe_ctx {
+    xg0_t g0;
+    xg1_t g1;
+    xg2_t g2;
+    xg3_t g3;
+    xg4_t g4;
+    xg5_t g5;
+    xg6_t g6;
+    xg7_t g7;
+    xg8_t g8;
+    xg9_t g9;
+    xg10_t g10;
+    xg11_t g11;
+    xg12_t g12;
+    xg13_t g13;
+    xg14_t g14;
+    xg15_t g15;
+    xg16_t g16;
+    xg17_t g17;
+    xg18_t g18;
+};
+xe_ctx *xe_new(void) {
+    xe_ctx *c = malloc(sizeof(xe_ctx));
+    if (!c) return NULL;
+    c->g0 = xg0_init;
+    c->g1 = xg1_init;
+    c->g2 = xg2_init;
+    c->g3 = xg3_init;
+    c->g4 = xg4_init;
+    c->g5 = xg5_init;
+    c->g6 = xg6_init;
+    c->g7 = xg7_init;
+    c->g8 = xg8_init;
+    c->g9 = xg9_init;
+    c->g10 = xg10_init;
+    c->g11 = xg11_init;
+    c->g12 = xg12_init;
+    c->g13 = xg13_init;
+    c->g14 = xg14_init;
+    c->g15 = xg15_init;
+    c->g16 = xg16_init;
+    c->g17 = xg17_init;
+    c->g18 = xg18_init;
+    return c;
+}
+#ifdef XE_REENTRANT
+void xe_use(xe_ctx *c) {
+    XC_CUR = c;
+    xg0_p = c ? &c->g0 : NULL;
+    xg1_p = c ? &c->g1 : NULL;
+    xg2_p = c ? &c->g2 : NULL;
+    xg3_p = c ? &c->g3 : NULL;
+    xg4_p = c ? &c->g4 : NULL;
+    xg5_p = c ? &c->g5 : NULL;
+    xg6_p = c ? &c->g6 : NULL;
+    xg7_p = c ? &c->g7 : NULL;
+    xg8_p = c ? &c->g8 : NULL;
+    xg9_p = c ? &c->g9 : NULL;
+    xg10_p = c ? &c->g10 : NULL;
+    xg11_p = c ? &c->g11 : NULL;
+    xg12_p = c ? &c->g12 : NULL;
+    xg13_p = c ? &c->g13 : NULL;
+    xg14_p = c ? &c->g14 : NULL;
+    xg15_p = c ? &c->g15 : NULL;
+    xg16_p = c ? &c->g16 : NULL;
+    xg17_p = c ? &c->g17 : NULL;
+    xg18_p = c ? &c->g18 : NULL;
+}
+#else
+void xe_use(xe_ctx *c) { (void)c; }           /* one static context in this build */
+#endif
+/* frees a context made by xe_new and everything it holds; the calling thread then has no context */
+void xe_free(xe_ctx *c) {
+#ifdef XE_REENTRANT
+    if (!c) return;
+    xe_ctx *was = XC_CUR;
+    xe_use(c);
+    free_growing();
+    free(T_ROOT); free(T_FEAT); free(T_LEFT); free(T_RIGHT); free(T_LEAFOFF); free(T_THR); free(T_LEAF);
+    xe_use(was == c ? NULL : was);
+    if (XC_DEFAULT == c) XC_DEFAULT = NULL;
+    free(c);
+#else
+    free(c);
+#endif
 }

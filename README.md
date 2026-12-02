@@ -58,6 +58,24 @@ python3 test_nnps.py                       # fast tests
 python3 -m nnps.regress chain-trees chain-nn deepcoder manyops seq   # must reproduce the studies exactly
 ```
 
+Programming by example with the engine of studies 28-29 (`src/xe.c`), from any folder after
+`pip install -e .` (a C compiler is needed; the engine is built once into `~/.cache/nnps` or `NNPS_BUILD`):
+
+```python
+from nnps import synthesize
+r = synthesize("st", [(["john.smith@acme.com"], "JOHN"), (["ann.lee@globex.org"], "ANN")], time_limit=1.0)
+print(r["text"])                 # y0 = BEFORE_DOT(x0) / y1 = UPPER(y0)
+r["run"](["cy.wu@hooli.io"])     # "CY"; a program that fits the examples can still be wrong elsewhere
+```
+
+The engine keeps all its state in groups of fields: static in the default build, or in contexts reached through
+thread-local pointers in the reentrant build (`xe.Engine(V, reentrant=True)`, `new_context`, `use_context`), where
+searches run in several threads at once (`test_xe.py: test_reentrant`; 0.94-1.17 times the default build's CPU
+time on the same work, `results/speed_engine.json`). Bad arguments, running out of memory and an optional cap on
+stored values (`xe_set_max_values`) come back as errors in the result instead of ending the process. Cells are
+aligned (the type tag is padded). Every change since study 29's test is checked to run the same candidates and
+find the same programs (`src/check_engine.py`: 360 of 360 searches identical).
+
 ```python
 from nnps import System, Config, Situation
 s = System(Config(neural_allowed=False))   # defaults = the core of docs/final_system.md

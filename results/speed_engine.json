@@ -1,0 +1,86 @@
+{
+ "il 6 plain": {
+  "reference": 7.77,
+  "default": 7.78,
+  "reentrant": 8.14,
+  "default / reference": 1.001,
+  "reentrant / default": 1.046
+ },
+ "il 6 gen": {
+  "reference": 15.21,
+  "default": 16.17,
+  "reentrant": 16.46,
+  "default / reference": 1.063,
+  "reentrant / default": 1.018
+ },
+ "il 5 plain": {
+  "reference": 3.24,
+  "default": 3.28,
+  "reentrant": 3.84,
+  "default / reference": 1.01,
+  "reentrant / default": 1.172
+ },
+ "il 5 gen": {
+  "reference": 2.3,
+  "default": 2.3,
+  "reentrant": 2.51,
+  "default / reference": 1.0,
+  "reentrant / default": 1.092
+ },
+ "st 6 plain": {
+  "reference": 8.02,
+  "default": 8.13,
+  "reentrant": 7.85,
+  "default / reference": 1.014,
+  "reentrant / default": 0.965
+ },
+ "st 6 gen": {
+  "reference": 11.08,
+  "default": 11.05,
+  "reentrant": 11.35,
+  "default / reference": 0.997,
+  "reentrant / default": 1.027
+ },
+ "st 5 plain": {
+  "reference": 2.29,
+  "default": 2.34,
+  "reentrant": 2.3,
+  "default / reference": 1.023,
+  "reentrant / default": 0.982
+ },
+ "st 5 gen": {
+  "reference": 1.72,
+  "default": 1.71,
+  "reentrant": 1.76,
+  "default / reference": 0.99,
+  "reentrant / default": 1.031
+ },
+ "bv 5 plain": {
+  "reference": 6.51,
+  "default": 7.09,
+  "reentrant": 7.98,
+  "default / reference": 1.089,
+  "reentrant / default": 1.125
+ },
+ "bv 5 gen": {
+  "reference": 11.13,
+  "default": 10.91,
+  "reentrant": 11.33,
+  "default / reference": 0.98,
+  "reentrant / default": 1.039
+ },
+ "bv 4 plain": {
+  "reference": 0.63,
+  "default": 0.65,
+  "reentrant": 0.6,
+  "default / reference": 1.031,
+  "reentrant / default": 0.935
+ },
+ "bv 4 gen": {
+  "reference": 1.35,
+  "default": 1.29,
+  "reentrant": 1.36,
+  "default / reference": 0.96,
+  "reentrant / default": 1.048
+ }
+}

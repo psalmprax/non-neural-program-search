@@ -58,10 +58,28 @@ def bench():
     files do not show what a negative index does there, and the stricter rule cannot produce a program that the
     benchmark's interpreter would reject."""
     global BENCH
+    _keep_original()
     DC.FUNCS[DC.NAMES.index("TAKE")] = ("TAKE", (DC.I_, DC.L_), DC.L_, lambda n, x: x[:n])
     DC.FUNCS[DC.NAMES.index("DROP")] = ("DROP", (DC.I_, DC.L_), DC.L_, lambda n, x: x[n:])
     DC.CAP = 50
     BENCH = True
+
+
+_ORIG = None
+
+
+def _keep_original():
+    global _ORIG
+    if _ORIG is None:
+        _ORIG = (DC.FUNCS[DC.NAMES.index("TAKE")], DC.FUNCS[DC.NAMES.index("DROP")], DC.CAP)
+
+
+def unbench():
+    """Undo bench() (for test files that switch the interpreter for their own tests only)."""
+    global BENCH
+    if _ORIG is not None:
+        DC.FUNCS[DC.NAMES.index("TAKE")], DC.FUNCS[DC.NAMES.index("DROP")], DC.CAP = _ORIG
+    BENCH = False
 
 
 def bench_tasks():

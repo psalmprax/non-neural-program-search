@@ -9,6 +9,8 @@
 5. The trees evaluated in C give LightGBM's raw score.
 """
 import importlib
+import ctypes
+import os
 import random
 
 import numpy as np
@@ -335,6 +337,92 @@ def test_copies():
                     assert vocab.check(V, t, r["prog"]) and len(r["prog"]) == r["lines"] <= L, (name, i, d)
             E.set_dupl(0)
         assert found >= 30, (name, found)
+
+
+def test_errors():
+    """Engine hardening: bad arguments, the cap on stored values and running out of memory come back as errors
+    in the result (no abort), and the next search works."""
+    import subprocess
+    import sys as _sys
+    V = _V("il")
+    E = xe.Engine(V)
+    rng = random.Random(20)
+    t = vocab.make_task(V, rng, 6)
+    E.lib.xe_set_max_values(20000)
+    r = E.search(t, maxl=6, max_exec=5000000)
+    E.lib.xe_set_max_values(0)
+    assert r["value_cap_hit"] and r["values"] <= 20001 and r["error"] is None, r
+    nin, types, cells, tt, tgt, nex = E.arrays(t)
+    out, cpu = (ctypes.c_longlong * 64)(), ctypes.c_double()
+    q = E.lib.xe_search(3, types, cells, tt, tgt, nex, 6, E._costs(None), 0, 1.0, -2.0, 8, 1000, 0.0, E._perm(None), 0, None, None, None, None,
+                        0, 0, 1, out, ctypes.byref(cpu))
+    assert q == -3 and out[56] == 2
+    # out of memory, in a child process with a small address-space limit: an error, then a normal search
+    code = ("import resource, random, sys; sys.path.insert(0, %r); import xe, vocab, voc_il as V; E = xe.Engine(V); "
+            "rng = random.Random(21); t = vocab.make_task(V, rng, 6); t = dict(t, outs=[[rng.randrange(-9000, 9000) for _ in range(7)] for _ in t['outs']], out_type='L'); "
+            "hard = resource.getrlimit(resource.RLIMIT_AS)[1]; "
+            "vm = [int(l.split()[1]) for l in open('/proc/self/status') if l.startswith('VmSize')][0] * 1024; "
+            "lim = vm + 300 * 2**20; resource.setrlimit(resource.RLIMIT_AS, (lim, hard)); "
+            "r = E.search(t, maxl=6, max_exec=10**10, time_limit=200.0); print(r['error']); "
+            "resource.setrlimit(resource.RLIMIT_AS, (hard, hard)); "
+            "s = E.search(t, maxl=4, max_exec=100000); print(s['error'], s['exec'] > 0)") % os.path.dirname(os.path.abspath(__file__))
+    res = subprocess.run([_sys.executable, "-c", code], capture_output=True, text=True, timeout=400)
+    assert res.returncode == 0 and res.stdout.split() == ["out", "of", "memory", "None", "True"], (res.stdout, res.stderr[-500:])
+
+
+def test_reentrant():
+    """Engine hardening: the reentrant build (state in contexts reached through thread-local pointers) does what
+    the default build does, with contexts switched in one thread and with searches in two threads at once."""
+    import threading
+    import lightgbm as lgb
+    V = _V("st")
+    S, R = xe.Engine(V), xe.Engine(V, reentrant=True)
+    S.set_mode("uni")
+    rng = random.Random(22)
+    X, y = [], []
+    for i in range(30):
+        a, b, _ = S.trace(vocab.make_task(V, rng, 3), max_exec=50000)
+        X.append(a); y.append(b)
+    bst = lgb.train(dict(objective="binary", num_leaves=8, max_depth=3, verbose=-1, num_threads=1, seed=1, min_data_in_leaf=5),
+                    lgb.Dataset(np.concatenate(X), np.concatenate(y)), num_boost_round=8)
+    S.set_model(bst)
+    tasks = [vocab.make_task(V, rng, 4 + i % 2) for i in range(8)]
+    kinds = [(False, False), (True, False), (True, True)]
+
+    def run(E, t, model, alt):
+        E.set_alt(alt)
+        r = E.search(t, model=model, maxl=len(t["prog"]), max_exec=200000, perm=vocab.order(V, 1))
+        E.set_alt(False)
+        return (r["exec"], r["prog"], r["values"], r["scored"])
+    ref = {(i, k): run(S, t, *kind) for i, t in enumerate(tasks) for k, kind in enumerate(kinds)}
+    # one thread, two contexts: one with the scorer, one without, used in turn
+    ca, cb = R.new_context(), R.new_context()
+    R.use_context(ca); R.set_mode("uni"); R.set_model(bst)
+    R.use_context(cb)
+    for i, t in enumerate(tasks):
+        R.use_context(cb)
+        assert run(R, t, False, False) == ref[(i, 0)]
+        R.use_context(ca)
+        assert run(R, t, True, False) == ref[(i, 1)] and run(R, t, True, True) == ref[(i, 2)]
+    R.use_context(None); R.free_context(ca); R.free_context(cb)
+    # two threads at once, each in its own context (made on first use)
+    got, errs = {}, []
+
+    def worker(w):
+        try:
+            R.set_mode("uni"); R.set_model(bst)
+            for i, t in enumerate(tasks):
+                for k, kind in enumerate(kinds):
+                    if (i + k + w) % 2 == 0:
+                        got[(i, k)] = run(R, t, *kind)
+        except Exception as e:                       # pragma: no cover
+            errs.append(e)
+    th = [threading.Thread(target=worker, args=(w,)) for w in (0, 1)]
+    for x in th:
+        x.start()
+    for x in th:
+        x.join()
+    assert not errs and got == ref, errs
 
 
 if __name__ == "__main__":

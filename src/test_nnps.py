@@ -61,8 +61,19 @@ def test_sequence():
     assert rest < first                                                         # it gets better as it reads the file
 
 
+def test_synthesize():
+    """Programming by example through the package (xe.c, studies 28-29): the program fits the examples and runs."""
+    from nnps import synthesize
+    r = synthesize("st", [(["john.smith@acme.com"], "JOHN"), (["ann.lee@globex.org"], "ANN"), (["bo.diaz@initech.net"], "BO")], time_limit=2.0)
+    assert r is not None and r["run"](["cy.wu@hooli.io"]) == "CY", r and r["text"]
+    r = synthesize("il", [([[3, 1, 2]], 6), ([[5, 5]], 10), ([[1, -4, 7, 2]], 6)], time_limit=1.0, scorer=None)
+    assert r is not None and r["run"]([[10, 20]]) == 30
+    assert synthesize("bv", [([5], 10), ([7], 14)], time_limit=0.5, scorer=None)["lines"] == 1
+
+
 if __name__ == "__main__":
     test_plans()
     test_chain_loop_small()
     test_sequence()
+    test_synthesize()
     print("ok")

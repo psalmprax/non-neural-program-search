@@ -16,14 +16,25 @@ import numpy as np
 import deepcoder as DC
 import run24 as R24
 
-R24.bench()
-import oe  # noqa: E402
-import oeg  # noqa: E402
-import run25  # noqa: E402
-import run26  # noqa: E402
+oe = oeg = run25 = run26 = None
 
-oe.setup()
-oeg.setup()
+
+def setup_module(module=None):
+    """These checks run under the benchmark's interpreter: switched on here and off again in teardown_module, so
+    collecting this file does not change other test files' interpreter."""
+    global oe, oeg, run25, run26
+    R24.bench()
+    import importlib
+    oe = importlib.import_module("oe")
+    oeg = importlib.import_module("oeg")
+    run25 = importlib.import_module("run25")
+    run26 = importlib.import_module("run26")
+    oe.setup()
+    oeg.setup()
+
+
+def teardown_module(module=None):
+    R24.unbench()
 
 
 def _tasks(n, seed, lens):
@@ -154,7 +165,9 @@ def test_generated_relations():
 
 
 if __name__ == "__main__":
+    setup_module()
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
             fn()
             print("ok", name)
+    teardown_module()

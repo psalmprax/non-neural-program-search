@@ -13,10 +13,21 @@ import deepcoder as DC
 import engine3 as E3
 import run24 as R24
 
-R24.bench()
-import oe  # noqa: E402
+oe = oeg = run25 = run26 = None
 
-oe.setup()
+
+def setup_module(module=None):
+    """These checks run under the benchmark's interpreter: switched on here and off again in teardown_module, so
+    collecting this file does not change other test files' interpreter."""
+    global oe, oeg, run25, run26
+    R24.bench()
+    import importlib
+    oe = importlib.import_module("oe")
+    oe.setup()
+
+
+def teardown_module(module=None):
+    R24.unbench()
 
 
 def _tasks(n, seed, lens=(1, 2, 3, 4)):
@@ -87,7 +98,9 @@ def test_count_sees_reference():
 
 
 if __name__ == "__main__":
+    setup_module()
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
             fn()
             print("ok", name)
+    teardown_module()
