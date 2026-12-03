@@ -1,0 +1,27 @@
+{
+ "study": 31,
+ "amendment": 1,
+ "date": "2026-12-03",
+ "llm arm": {
+  "model": "nvidia/nemotron-3-ultra-550b-a55b",
+  "route": "https://integrate.api.nvidia.com/v1, from run branches of psalmprax/science"
+ },
+ "development smoke test (30 tasks, right)": {
+  "nvidia/nemotron-3-ultra-550b-a55b": 26,
+  "z-ai/glm-5.3-flash": 26,
+  "minimaxai/minimax-m3.1-flash": 25,
+  "moonshotai/kimi-k3.1-pro": 23,
+  "mistralai/mistral-large-4-1t-a52b": "not finished",
+  "etl (same tasks)": 23,
+  "plain (same tasks)": 11
+ },
+ "code_sha256": {
+  "docs/prereg_study31_amendment.md": "daeba68d611ef754210bfc0150a8615975ce0035ff0dca0a306766cf2fa84bb7",
+  "src/analyze_study31.py": "ac9a75b0af88cc1c6c9eff63bba49225e7f3c649e39a24a89791e21f7a4e002a",
+  "scripts/llm31/run_nvidia.py": "2dcefadade3c44fda1f4e4ba6160bd18e4b41dcdfa1b98826dbe238edf1569e4",
+  "scripts/llm31/nnps-llm-run.yml": "62d3973e5c0c9e8aae0819a1eb5949455886deb49a0debd409d52f3619ab9de0",
+  "scripts/llm31/smoke_nvidia.py": "1e9fd2c5cc09951072185dd5a5948a4d0b0272a018bb30f4e40a7e6edaa73888",
+  "scripts/llm31/nnps-llm-smoke.yml": "4c15ad365f0fac21e2927ebdd736465c5675b3c4b1832a2ee652c4144e2ae7f8",
+  "src/prose31.py": "cc32b594e43746ef390ef363377d0a11fd2001afb17c0d5271c8bfb451ce4474"
+ }
+}

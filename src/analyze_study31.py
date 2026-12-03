@@ -57,15 +57,21 @@ def main():
                "date, time or number": [n for n in names if not set(tasks[n]["features"]) <= STRING_ONLY]}
 
     def right(arm, n, b=10.0):
-        if arm == "llm":
-            a = (llm.get(n) or {}).get("answer")
+        if arm == "llm":                                 # scored on the runner (amendment 1), or an answer list
+            row = llm.get(n) or {}
+            if "right" in row:
+                return float(bool(row["right"]))
+            a = row.get("answer")
             return float(a is not None and a == tasks[n]["test_out"])
         a = answer_at(arms[arm][n], b) if n in arms[arm] else None
         return float(bool(a and a.get("right")))
 
     def share(arm, n, b=10.0):
         if arm == "llm":
-            a = (llm.get(n) or {}).get("answer")
+            row = llm.get(n) or {}
+            if "share" in row:
+                return float(row["share"])
+            a = row.get("answer")
             return 0.0 if a is None else sum(x == y for x, y in zip(a, tasks[n]["test_out"])) / len(tasks[n]["test_out"])
         a = answer_at(arms[arm][n], b) if n in arms[arm] else None
         return float((a or {}).get("share") or 0.0)
