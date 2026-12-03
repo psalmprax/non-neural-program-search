@@ -1,0 +1,798 @@
+{
+ "config": "split_unl",
+ "cfg": {
+  "split": 1,
+  "unl": 1
+ },
+ "set": "bustle",
+ "t_max": 10.0,
+ "rows": [
+  {
+   "name": "addDecimal",
+   "train": 4,
+   "test": 10,
+   "history": [],
+   "final": {
+    "t": 0.9052,
+    "weight": 9,
+    "program": "Substitute(in1, Substitute(in1, '.', ''), Concatenate(in1, '.0'))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.905,
+   "values": 163640,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "addPlusSign",
+   "train": 4,
+   "test": 8,
+   "history": [],
+   "final": {
+    "t": 0.0875,
+    "weight": 8,
+    "program": "Substitute(Concatenate('+', in1), Concatenate('+', '-'), '-')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.087,
+   "values": 21356,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "appendAmOrPm",
+   "train": 4,
+   "test": 8,
+   "history": [
+    {
+     "t": 0.2259,
+     "weight": 11,
+     "program": "Concatenate(Substitute(in1, ':00', ''), If(Exact('morning', in2), ' AM', ' PM'))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 10.0006,
+    "weight": 11,
+    "program": "Concatenate(Substitute(in1, ':00', ''), If(Exact('morning', in2), ' AM', ' PM'))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 10.001,
+   "values": 1465445,
+   "cap": null,
+   "pieces": 2
+  },
+  {
+   "name": "capitalizeCityAndState",
+   "train": 2,
+   "test": 6,
+   "history": [
+    {
+     "t": 0.0228,
+     "weight": 11,
+     "program": "Concatenate(Left(Proper(in1), Find(',', in1)), Right(Upper(in1), 3))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 5.999,
+    "weight": 10,
+    "program": "Replace(Proper(in1), Len(in1), 1, Right(Upper(in1), 1))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 5.999,
+   "values": 1692920,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "capitalizeSentence",
+   "train": 2,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.0046,
+     "weight": 10,
+     "program": "Concatenate(Left(Upper(in1), 1), Mid(Lower(in1), 2, 99))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 0.3939,
+    "weight": 9,
+    "program": "Replace(Lower(in1), 1, 1, Left(Upper(in1), 1))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.394,
+   "values": 137313,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "containsString",
+   "train": 5,
+   "test": 10,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 2249061,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "containsStringIgnoreCase",
+   "train": 4,
+   "test": 10,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.001,
+   "values": 2196729,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "countStringOccurrences",
+   "train": 4,
+   "test": 9,
+   "history": [
+    {
+     "t": 9.3889,
+     "weight": 27,
+     "program": "Concatenate(Mid(To_Text(Add(1, 3)), Len(in2), 1), Concatenate(Mid(Concatenate(Trim(in2), To_Text(1)), 3, 1), Left(To_Text(2), Len(Substitute(Trim(in2), in2, '')))))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0009,
+    "weight": 27,
+    "program": "Concatenate(Mid(To_Text(Add(1, 3)), Len(in2), 1), Concatenate(Mid(Concatenate(Trim(in2), To_Text(1)), 3, 1), Left(To_Text(2), Len(Substitute(Trim(in2), in2, '')))))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.001,
+   "values": 1813018,
+   "cap": null,
+   "pieces": 3
+  },
+  {
+   "name": "createEmailAddress",
+   "train": 2,
+   "test": 5,
+   "history": [
+    {
+     "t": 0.0036,
+     "weight": 14,
+     "program": "Concatenate(Left(Lower(in1), 1), Concatenate(Concatenate(Lower(in2), '@'), Concatenate(Lower(in3), '.com')))",
+     "fits": true,
+     "right": true
+    },
+    {
+     "t": 0.0337,
+     "weight": 13,
+     "program": "Concatenate(Lower(Concatenate(Left(in1, 1), in2)), Concatenate('@', Concatenate(Lower(in3), '.com')))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 10.0009,
+    "weight": 13,
+    "program": "Concatenate(Lower(Concatenate(Left(in1, 1), in2)), Concatenate('@', Concatenate(Lower(in3), '.com')))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 10.001,
+   "values": 3400198,
+   "cap": null,
+   "pieces": 2
+  },
+  {
+   "name": "dateTransformation1",
+   "train": 2,
+   "test": 5,
+   "history": [
+    {
+     "t": 0.0014,
+     "weight": 16,
+     "program": "Concatenate(Mid(in1, 3, 2), Concatenate('/', Concatenate(Left(in1, 2), Concatenate('/20', Right(in1, 2)))))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 0.0031,
+     "weight": 12,
+     "program": "Concatenate(Mid(in1, 3, 2), Concatenate('/', Replace(in1, 3, 2, '/')))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 10.0002,
+    "weight": 12,
+    "program": "Concatenate(Mid(in1, 3, 2), Concatenate('/', Replace(in1, 3, 2, '/')))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 10.0,
+   "values": 2824002,
+   "cap": null,
+   "pieces": 3
+  },
+  {
+   "name": "dateTransformation2",
+   "train": 2,
+   "test": 5,
+   "history": [],
+   "final": {
+    "t": 0.0013,
+    "weight": 4,
+    "program": "Substitute(in1, '-', '/')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.001,
+   "values": 149,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dateTransformation3",
+   "train": 2,
+   "test": 5,
+   "history": [
+    {
+     "t": 0.0129,
+     "weight": 12,
+     "program": "Concatenate(Mid(in1, Add(3, 3), 2), Concatenate('/', Right(in1, 2)))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 0.1029,
+    "weight": 8,
+    "program": "Right(Substitute(in1, '-', '/'), Add(2, 3))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.103,
+   "values": 30087,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "extractUrl1",
+   "train": 3,
+   "test": 8,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 2013950,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "extractUrl2",
+   "train": 3,
+   "test": 9,
+   "history": [],
+   "final": {
+    "t": 5.8814,
+    "weight": 9,
+    "program": "Mid(in1, Find('/', in1, Find('.', in1)), 99)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 5.881,
+   "values": 1147792,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "firstNameSecondColumn",
+   "train": 2,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 0.0121,
+    "weight": 6,
+    "program": "Trim(Left(in2, Find(' ', in2)))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.012,
+   "values": 3348,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "isLowerCase",
+   "train": 4,
+   "test": 8,
+   "history": [],
+   "final": {
+    "t": 0.2669,
+    "weight": 7,
+    "program": "If(Exact(in1, Lower(in1)), 'true', 'false')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.267,
+   "values": 49956,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "lastNameFirstColumn",
+   "train": 2,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 0.0427,
+    "weight": 7,
+    "program": "Replace(in1, 1, Find(' ', in1), '')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.043,
+   "values": 20469,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "multipleIfStatus",
+   "train": 8,
+   "test": 4,
+   "history": [
+    {
+     "t": 7.0128,
+     "weight": 22,
+     "program": "Concatenate(If(Exact('0%', in1), 'Not Yet Started', ''), Concatenate(If(Exact('100%', in1), 'Completed', ''), If(Exact('0%', Right(in1, 2)), '', 'In Progress')))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 10.0005,
+    "weight": 22,
+    "program": "Concatenate(If(Exact('0%', in1), 'Not Yet Started', ''), Concatenate(If(Exact('100%', in1), 'Completed', ''), If(Exact('0%', Right(in1, 2)), '', 'In Progress')))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 10.001,
+   "values": 1973172,
+   "cap": null,
+   "pieces": 3
+  },
+  {
+   "name": "negativeInParentheses",
+   "train": 4,
+   "test": 8,
+   "history": [
+    {
+     "t": 0.1949,
+     "weight": 13,
+     "program": "Concatenate(Substitute(in1, '-', '('), Mid(')', Find('-', Concatenate(in1, '-')), 1))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 10.0008,
+    "weight": 13,
+    "program": "Concatenate(Substitute(in1, '-', '('), Mid(')', Find('-', Concatenate(in1, '-')), 1))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 10.001,
+   "values": 2106510,
+   "cap": null,
+   "pieces": 2
+  },
+  {
+   "name": "padSpaceToGivenWidth",
+   "train": 3,
+   "test": 9,
+   "history": [
+    {
+     "t": 0.1168,
+     "weight": 14,
+     "program": "Concatenate(Left('   ', Len(Substitute(in2, '0', '   '))), Replace(' ', Len(in2), 1, in1))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0012,
+    "weight": 14,
+    "program": "Concatenate(Left('   ', Len(Substitute(in2, '0', '   '))), Replace(' ', Len(in2), 1, in1))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.001,
+   "values": 2504281,
+   "cap": null,
+   "pieces": 2
+  },
+  {
+   "name": "padZerosToFixedWidth",
+   "train": 5,
+   "test": 10,
+   "history": [
+    {
+     "t": 0.069,
+     "weight": 9,
+     "program": "Concatenate(Mid(Concatenate('0', '000'), Len(in1), 99), in1)",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 0.332,
+    "weight": 9,
+    "program": "Concatenate(Mid(Concatenate('0', '000'), Len(in1), 99), in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.332,
+   "values": 81242,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "pathDepth",
+   "train": 3,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 1.1198,
+    "weight": 9,
+    "program": "To_Text(Minus(Len(in1), Len(Substitute(in1, '/', ''))))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 1.12,
+   "values": 164395,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "prefixRemainder",
+   "train": 3,
+   "test": 8,
+   "history": [],
+   "final": {
+    "t": 0.0041,
+    "weight": 5,
+    "program": "Substitute(in1, in2, '', 1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.004,
+   "values": 613,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "prependMr",
+   "train": 2,
+   "test": 6,
+   "history": [
+    {
+     "t": 0.0344,
+     "weight": 9,
+     "program": "Concatenate(Trim('Mr. '), Mid(in1, Find(' ', in1), 99))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 0.0651,
+    "weight": 7,
+    "program": "Replace(in1, 1, Find(' ', in1), 'Mr. ')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.065,
+   "values": 19181,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "prependMrOrMs",
+   "train": 4,
+   "test": 8,
+   "history": [
+    {
+     "t": 0.4161,
+     "weight": 19,
+     "program": "Concatenate(Left('Mr. ', Find(in2, 'female')), Concatenate(Trim(Right('Ms. ', Find('male', in2))), Mid(in1, Find(' ', in1), 99)))",
+     "fits": true,
+     "right": true
+    },
+    {
+     "t": 2.822,
+     "weight": 14,
+     "program": "Concatenate(If(Exact('male', in2), 'Mr. ', 'Ms. '), Replace(in1, 1, Find(' ', in1), ''))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 10.0011,
+    "weight": 14,
+    "program": "Concatenate(If(Exact('male', in2), 'Mr. ', 'Ms. '), Replace(in1, 1, Find(' ', in1), ''))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 10.001,
+   "values": 2069300,
+   "cap": null,
+   "pieces": 2
+  },
+  {
+   "name": "removeWhitespaceLowercase",
+   "train": 3,
+   "test": 10,
+   "history": [],
+   "final": {
+    "t": 0.0048,
+    "weight": 3,
+    "program": "Trim(Lower(in1))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.005,
+   "values": 81,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "replaceAllCompany",
+   "train": 2,
+   "test": 6,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 2030894,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "replaceInUrl",
+   "train": 2,
+   "test": 4,
+   "history": [],
+   "final": {
+    "t": 0.0049,
+    "weight": 4,
+    "program": "Substitute(in1, 'https://www.google.com/', 'https://www.google.org/')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.005,
+   "values": 444,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "secondStringIfFirstIsNone",
+   "train": 5,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 0.0532,
+    "weight": 6,
+    "program": "If(Exact('NONE', in1), in2, in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.053,
+   "values": 16993,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "selectLongerString",
+   "train": 5,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.2466,
+     "weight": 14,
+     "program": "Concatenate(Substitute(Left(in2, Len(in1)), in2, in1), Replace(in2, 1, Len(in1), ''))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 1.3613,
+    "weight": 8,
+    "program": "If(Gt(Len(in2), Len(in1)), in2, in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 1.361,
+   "values": 352614,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "stringEqual",
+   "train": 4,
+   "test": 8,
+   "history": [],
+   "final": {
+    "t": 0.1797,
+    "weight": 6,
+    "program": "If(Exact(in1, in2), 'yes', 'no')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.18,
+   "values": 38484,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "stringEqualIgnoreCase",
+   "train": 5,
+   "test": 9,
+   "history": [],
+   "final": {
+    "t": 4.4083,
+    "weight": 8,
+    "program": "If(Exact(Lower(in1), Lower(in2)), 'yes', 'no')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 4.408,
+   "values": 867393,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "stringLength",
+   "train": 2,
+   "test": 5,
+   "history": [],
+   "final": {
+    "t": 0.0046,
+    "weight": 3,
+    "program": "To_Text(Len(in1))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.005,
+   "values": 43,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "suffixRemainder",
+   "train": 3,
+   "test": 8,
+   "history": [],
+   "final": {
+    "t": 0.0298,
+    "weight": 7,
+    "program": "Left(in1, Minus(Len(in1), Len(in2)))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.03,
+   "values": 10475,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "swapCase",
+   "train": 4,
+   "test": 6,
+   "history": [
+    {
+     "t": 0.0081,
+     "weight": 11,
+     "program": "Concatenate(Substitute(Lower(in1), in1, ''), Substitute(Upper(in1), in1, ''))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 0.016,
+    "weight": 6,
+    "program": "Substitute(Lower(in1), in1, Upper(in1))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.016,
+   "values": 4511,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "truncateIfTooLong",
+   "train": 4,
+   "test": 10,
+   "history": [
+    {
+     "t": 5.5584,
+     "weight": 60,
+     "program": "Concatenate(Left(in1, Len(Rept(' text', 3))), Concatenate(Mid('.', Find('ext', Concatenate(in1, 'ext')), 1), Concatenate(Mid('.', Find('ext', Concatenate(in1, 'ext')), 1), Concatenate(Mid('.', Find('ext', Concatenate(in1, 'ext')), 1), Concatenate(If(Exact('ext', Right(in1, 3)), '', '.'), Concatenate(If(Exact('ext', Right(in1, 3)), '', '.'), If(Exact('ext', Right(in1, 3)), '', '.')))))))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0,
+    "weight": 60,
+    "program": "Concatenate(Left(in1, Len(Rept(' text', 3))), Concatenate(Mid('.', Find('ext', Concatenate(in1, 'ext')), 1), Concatenate(Mid('.', Find('ext', Concatenate(in1, 'ext')), 1), Concatenate(Mid('.', Find('ext', Concatenate(in1, 'ext')), 1), Concatenate(If(Exact('ext', Right(in1, 3)), '', '.'), Concatenate(If(Exact('ext', Right(in1, 3)), '', '.'), If(Exact('ext', Right(in1, 3)), '', '.')))))))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.0,
+   "values": 2283765,
+   "cap": null,
+   "pieces": 7
+  },
+  {
+   "name": "twoLetterAcronym",
+   "train": 2,
+   "test": 6,
+   "history": [
+    {
+     "t": 0.042,
+     "weight": 11,
+     "program": "Concatenate(Left(in1, 1), Trim(Mid(in1, Find(' ', in1), 2)))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 6.2217,
+    "weight": 11,
+    "program": "Concatenate(Left(in1, 1), Trim(Mid(in1, Find(' ', in1), 2)))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 6.222,
+   "values": 1287601,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "twoLetterAcronymCapitalization",
+   "train": 2,
+   "test": 6,
+   "history": [
+    {
+     "t": 0.2616,
+     "weight": 13,
+     "program": "Concatenate(Left(Upper(in1), 1), Trim(Mid(Upper(in1), Find(' ', in1), 2)))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 10.0004,
+    "weight": 13,
+    "program": "Concatenate(Left(Upper(in1), 1), Trim(Mid(Upper(in1), Find(' ', in1), 2)))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 10.0,
+   "values": 2531654,
+   "cap": null,
+   "pieces": 2
+  }
+ ]
+}

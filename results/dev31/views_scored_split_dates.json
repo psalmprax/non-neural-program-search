@@ -1,0 +1,1189 @@
+{
+ "config": "views_scored_split",
+ "cfg": {
+  "split": 1,
+  "views": 2,
+  "model": 1
+ },
+ "set": "dates",
+ "t_max": 10.0,
+ "rows": [
+  {
+   "name": "date00",
+   "train": 3,
+   "test": 7,
+   "views": 10,
+   "history": [],
+   "final": {
+    "t": 0.0005,
+    "weight": 2,
+    "program": "date[%b %d, %Y].usdate0(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 25,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num01",
+   "train": 3,
+   "test": 7,
+   "views": 9,
+   "history": [],
+   "final": {
+    "t": 0.0004,
+    "weight": 2,
+    "program": "num.floor10(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 16,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date02",
+   "train": 3,
+   "test": 7,
+   "views": 12,
+   "history": [],
+   "final": {
+    "t": 0.0002,
+    "weight": 2,
+    "program": "date[%m/%d/%y].isodate(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 26,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num03",
+   "train": 3,
+   "test": 7,
+   "views": 1,
+   "history": [],
+   "final": {
+    "t": 0.0002,
+    "weight": 2,
+    "program": "num.floor10(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 10,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num04",
+   "train": 3,
+   "test": 7,
+   "views": 9,
+   "history": [
+    {
+     "t": 0.0011,
+     "weight": 7,
+     "program": "Concatenate(num.floor5(in1), Concatenate('-', num.floor10end(in1)))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 0.0114,
+    "weight": 7,
+    "program": "Concatenate(num.floor5(in1), Concatenate('-', num.floor10end(in1)))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.011,
+   "values": 3190,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date05",
+   "train": 3,
+   "test": 7,
+   "views": 12,
+   "history": [],
+   "final": {
+    "t": 0.0004,
+    "weight": 2,
+    "program": "date[%m/%d/%y].isodate(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 26,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date06",
+   "train": 3,
+   "test": 7,
+   "views": 2,
+   "history": [],
+   "final": {
+    "t": 0.0003,
+    "weight": 2,
+    "program": "date[%B %d, %Y].monthname(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 15,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date07",
+   "train": 3,
+   "test": 7,
+   "views": 2,
+   "history": [],
+   "final": {
+    "t": 0.0003,
+    "weight": 2,
+    "program": "date[%B %d, %Y].weekday(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 17,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time08",
+   "train": 3,
+   "test": 7,
+   "views": 51,
+   "history": [],
+   "final": {
+    "t": 0.0003,
+    "weight": 2,
+    "program": "time[%H:%M].floor10_time(in1)",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.0,
+   "values": 34,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num09",
+   "train": 3,
+   "test": 7,
+   "views": 11,
+   "history": [],
+   "final": {
+    "t": 0.0003,
+    "weight": 2,
+    "program": "num.int(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 18,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date10",
+   "train": 3,
+   "test": 7,
+   "views": 4,
+   "history": [],
+   "final": {
+    "t": 0.0003,
+    "weight": 2,
+    "program": "date[%Y-%m-%d].year(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 16,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time11",
+   "train": 3,
+   "test": 7,
+   "views": 31,
+   "history": [],
+   "final": {
+    "t": 0.0004,
+    "weight": 2,
+    "program": "time[%H:%M].floor60_time(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 35,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time12",
+   "train": 3,
+   "test": 7,
+   "views": 33,
+   "history": [],
+   "final": {
+    "t": 0.0003,
+    "weight": 2,
+    "program": "time[%I:%M %p].floor30_time(in1)",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.0,
+   "values": 31,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num13",
+   "train": 3,
+   "test": 7,
+   "views": 5,
+   "history": [],
+   "final": {
+    "t": 0.0002,
+    "weight": 2,
+    "program": "num.int(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 14,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time14",
+   "train": 3,
+   "test": 7,
+   "views": 8,
+   "history": [],
+   "final": {
+    "t": 0.0002,
+    "weight": 2,
+    "program": "time[%I:%M %p].ceil30_hour(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 16,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time15",
+   "train": 3,
+   "test": 7,
+   "views": 30,
+   "history": [],
+   "final": {
+    "t": 0.0003,
+    "weight": 2,
+    "program": "time[%H:%M].floor30_time12(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 31,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num16",
+   "train": 3,
+   "test": 7,
+   "views": 3,
+   "history": [
+    {
+     "t": 0.0012,
+     "weight": 4,
+     "program": "Concatenate('$', num.commas2(in1))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 0.0012,
+    "weight": 4,
+    "program": "Concatenate('$', num.commas2(in1))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.001,
+   "values": 96,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num17",
+   "train": 3,
+   "test": 7,
+   "views": 18,
+   "history": [
+    {
+     "t": 0.0013,
+     "weight": 4,
+     "program": "Concatenate('$', num.commas2(in1))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 0.0013,
+    "weight": 4,
+    "program": "Concatenate('$', num.commas2(in1))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.001,
+   "values": 103,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num18",
+   "train": 3,
+   "test": 7,
+   "views": 7,
+   "history": [],
+   "final": {
+    "t": 0.0003,
+    "weight": 2,
+    "program": "num.floor10(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 14,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num19",
+   "train": 3,
+   "test": 7,
+   "views": 7,
+   "history": [],
+   "final": {
+    "t": 0.0003,
+    "weight": 2,
+    "program": "num.ceil50(in1)",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.0,
+   "values": 16,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time20",
+   "train": 3,
+   "test": 7,
+   "views": 26,
+   "history": [],
+   "final": {
+    "t": 0.0003,
+    "weight": 2,
+    "program": "time[%I:%M %p].ceil30_time12(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 27,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num21",
+   "train": 3,
+   "test": 7,
+   "views": 11,
+   "history": [],
+   "final": {
+    "t": 0.0003,
+    "weight": 2,
+    "program": "num.floor10(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 17,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date22",
+   "train": 3,
+   "test": 7,
+   "views": 13,
+   "history": [
+    {
+     "t": 0.0011,
+     "weight": 12,
+     "program": "Concatenate(date[%d %b %Y].monthname(in1), Concatenate(' ', Concatenate(date[%d %b %Y].day(in1), Concatenate(', 20', date[%d %b %Y].yy(in1)))))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 0.0255,
+     "weight": 11,
+     "program": "Concatenate(Concatenate(date[%d %b %Y].monthname(in1), ' '), Replace(in1, 3, Len(' 201'), ','))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 1.2146,
+    "weight": 11,
+    "program": "Concatenate(date[%d %b %Y].monthname(in1), Concatenate(' ', Replace(in1, 3, Len(' 201'), ',')))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 1.215,
+   "values": 272999,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num23",
+   "train": 3,
+   "test": 7,
+   "views": 4,
+   "history": [],
+   "final": {
+    "t": 0.0012,
+    "weight": 2,
+    "program": "num.commas0(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.001,
+   "values": 14,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num24",
+   "train": 3,
+   "test": 7,
+   "views": 17,
+   "history": [],
+   "final": {
+    "t": 0.001,
+    "weight": 1,
+    "program": "in1",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.001,
+   "values": 24,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num25",
+   "train": 3,
+   "test": 7,
+   "views": 12,
+   "history": [
+    {
+     "t": 0.0019,
+     "weight": 7,
+     "program": "Concatenate(num.floor10(in1), Concatenate('-', num.floor10end(in1)))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 0.0163,
+    "weight": 7,
+    "program": "Concatenate(num.floor10(in1), Concatenate('-', num.floor10end(in1)))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.016,
+   "values": 4927,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num26",
+   "train": 3,
+   "test": 7,
+   "views": 16,
+   "history": [],
+   "final": {
+    "t": 0.0012,
+    "weight": 2,
+    "program": "num.round2(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.001,
+   "values": 25,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time27",
+   "train": 3,
+   "test": 7,
+   "views": 18,
+   "history": [],
+   "final": {
+    "t": 0.0011,
+    "weight": 2,
+    "program": "time[%I:%M %p].ceil60_time12(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.001,
+   "values": 28,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date28",
+   "train": 3,
+   "test": 7,
+   "views": 10,
+   "history": [],
+   "final": {
+    "t": 0.001,
+    "weight": 2,
+    "program": "date[%m/%d/%y].isodate(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.001,
+   "values": 23,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time29",
+   "train": 3,
+   "test": 7,
+   "views": 17,
+   "history": [],
+   "final": {
+    "t": 0.0012,
+    "weight": 2,
+    "program": "time[%H:%M].floor30_time12(in1)",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.001,
+   "values": 19,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num30",
+   "train": 3,
+   "test": 7,
+   "views": 11,
+   "history": [
+    {
+     "t": 0.002,
+     "weight": 7,
+     "program": "Concatenate(num.floor5(in1), Concatenate('-', num.floor10end(in1)))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 0.0146,
+    "weight": 7,
+    "program": "Concatenate(num.floor5(in1), Concatenate('-', num.floor10end(in1)))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.015,
+   "values": 3968,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time31",
+   "train": 3,
+   "test": 7,
+   "views": 37,
+   "history": [],
+   "final": {
+    "t": 0.0012,
+    "weight": 2,
+    "program": "time[%H:%M].ceil30_time(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.001,
+   "values": 37,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date32",
+   "train": 3,
+   "test": 7,
+   "views": 5,
+   "history": [
+    {
+     "t": 0.0021,
+     "weight": 7,
+     "program": "Concatenate(date[%B %d, %Y].day(in1), Concatenate('/', date[%B %d, %Y].month(in1)))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 0.0132,
+    "weight": 7,
+    "program": "Concatenate(date[%B %d, %Y].day(in1), Concatenate('/', date[%B %d, %Y].month(in1)))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.013,
+   "values": 3137,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time33",
+   "train": 3,
+   "test": 7,
+   "views": 38,
+   "history": [],
+   "final": {
+    "t": 0.0011,
+    "weight": 2,
+    "program": "time[%H:%M].floor15_time(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.001,
+   "values": 33,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num34",
+   "train": 3,
+   "test": 7,
+   "views": 14,
+   "history": [
+    {
+     "t": 0.0019,
+     "weight": 4,
+     "program": "Concatenate('$', num.commas2(in1))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 0.0019,
+    "weight": 4,
+    "program": "Concatenate('$', num.commas2(in1))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.002,
+   "values": 128,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date35",
+   "train": 3,
+   "test": 7,
+   "views": 5,
+   "history": [],
+   "final": {
+    "t": 0.0012,
+    "weight": 2,
+    "program": "date[%d.%m.%Y].year(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.001,
+   "values": 18,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date36",
+   "train": 3,
+   "test": 7,
+   "views": 7,
+   "history": [
+    {
+     "t": 0.002,
+     "weight": 7,
+     "program": "Concatenate(date[%B %d, %Y].mon(in1), Concatenate(' ', date[%B %d, %Y].year(in1)))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 0.018,
+    "weight": 7,
+    "program": "Concatenate(date[%B %d, %Y].mon(in1), Concatenate(' ', date[%B %d, %Y].year(in1)))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.018,
+   "values": 4555,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num37",
+   "train": 3,
+   "test": 7,
+   "views": 10,
+   "history": [],
+   "final": {
+    "t": 0.0012,
+    "weight": 2,
+    "program": "num.int(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.001,
+   "values": 19,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time38",
+   "train": 3,
+   "test": 7,
+   "views": 38,
+   "history": [],
+   "final": {
+    "t": 0.0012,
+    "weight": 2,
+    "program": "time[%H:%M].floor15_time(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.001,
+   "values": 32,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date39",
+   "train": 3,
+   "test": 7,
+   "views": 2,
+   "history": [],
+   "final": {
+    "t": 0.0012,
+    "weight": 2,
+    "program": "date[%d.%m.%Y].monthname(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.001,
+   "values": 13,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num40",
+   "train": 3,
+   "test": 7,
+   "views": 3,
+   "history": [],
+   "final": {
+    "t": 0.0011,
+    "weight": 2,
+    "program": "num.floor10(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.001,
+   "values": 13,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date41",
+   "train": 3,
+   "test": 7,
+   "views": 6,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 2260093,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time42",
+   "train": 3,
+   "test": 7,
+   "views": 9,
+   "history": [],
+   "final": {
+    "t": 0.0003,
+    "weight": 2,
+    "program": "time[%H:%M].hour(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 14,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num43",
+   "train": 3,
+   "test": 7,
+   "views": 1,
+   "history": [],
+   "final": {
+    "t": 0.0003,
+    "weight": 2,
+    "program": "num.commas0(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 14,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num44",
+   "train": 3,
+   "test": 7,
+   "views": 14,
+   "history": [],
+   "final": {
+    "t": 0.0003,
+    "weight": 2,
+    "program": "num.floor50next(in1)",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.0,
+   "values": 21,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time45",
+   "train": 3,
+   "test": 7,
+   "views": 39,
+   "history": [],
+   "final": {
+    "t": 0.0003,
+    "weight": 2,
+    "program": "time[%H:%M].ceil15_time(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 28,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time46",
+   "train": 3,
+   "test": 7,
+   "views": 14,
+   "history": [],
+   "final": {
+    "t": 0.0001,
+    "weight": 2,
+    "program": "time[%H:%M].hour(in1)",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.0,
+   "values": 17,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num47",
+   "train": 3,
+   "test": 7,
+   "views": 9,
+   "history": [],
+   "final": {
+    "t": 0.0002,
+    "weight": 2,
+    "program": "num.int(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 16,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num48",
+   "train": 3,
+   "test": 7,
+   "views": 9,
+   "history": [],
+   "final": {
+    "t": 0.0003,
+    "weight": 2,
+    "program": "num.floor10(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 17,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time49",
+   "train": 3,
+   "test": 7,
+   "views": 34,
+   "history": [],
+   "final": {
+    "t": 0.0003,
+    "weight": 2,
+    "program": "time[%I:%M %p].ceil15_time(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 41,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time50",
+   "train": 3,
+   "test": 7,
+   "views": 10,
+   "history": [],
+   "final": {
+    "t": 0.0002,
+    "weight": 2,
+    "program": "time[%I:%M %p].hour(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 19,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num51",
+   "train": 3,
+   "test": 7,
+   "views": 7,
+   "history": [],
+   "final": {
+    "t": 0.0002,
+    "weight": 2,
+    "program": "num.round100(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 18,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time52",
+   "train": 3,
+   "test": 7,
+   "views": 44,
+   "history": [],
+   "final": {
+    "t": 0.0003,
+    "weight": 2,
+    "program": "time[%H:%M].floor60_time(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 40,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date53",
+   "train": 3,
+   "test": 7,
+   "views": 10,
+   "history": [
+    {
+     "t": 0.0013,
+     "weight": 12,
+     "program": "Concatenate(date[%d %b %Y].monthname(in1), Concatenate(' ', Concatenate(date[%d %b %Y].day(in1), Concatenate(', 20', date[%d %b %Y].yy(in1)))))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 2.7802,
+    "weight": 12,
+    "program": "Concatenate(date[%d %b %Y].monthname(in1), Concatenate(' ', Concatenate(date[%d %b %Y].day(in1), Concatenate(', 20', date[%d %b %Y].yy(in1)))))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 2.78,
+   "values": 642753,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date54",
+   "train": 3,
+   "test": 7,
+   "views": 8,
+   "history": [
+    {
+     "t": 0.0033,
+     "weight": 12,
+     "program": "Concatenate(date[%m/%d/%Y].wkday(in1), Concatenate(', ', Concatenate(date[%m/%d/%Y].mon(in1), Concatenate(' ', date[%m/%d/%Y].day(in1)))))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 1.2467,
+    "weight": 12,
+    "program": "Concatenate(date[%m/%d/%Y].wkday(in1), Concatenate(', ', Concatenate(date[%m/%d/%Y].mon(in1), Concatenate(' ', date[%m/%d/%Y].day(in1)))))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 1.247,
+   "values": 283193,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num55",
+   "train": 3,
+   "test": 7,
+   "views": 10,
+   "history": [],
+   "final": {
+    "t": 0.0024,
+    "weight": 2,
+    "program": "num.int(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.002,
+   "values": 20,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num56",
+   "train": 3,
+   "test": 7,
+   "views": 3,
+   "history": [
+    {
+     "t": 0.0033,
+     "weight": 4,
+     "program": "Concatenate('$', num.commas2(in1))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 0.0034,
+    "weight": 4,
+    "program": "Concatenate('$', num.commas2(in1))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.003,
+   "values": 94,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date57",
+   "train": 3,
+   "test": 7,
+   "views": 6,
+   "history": [],
+   "final": {
+    "t": 0.0024,
+    "weight": 2,
+    "program": "date[%d %b %Y].year(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.002,
+   "values": 18,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num58",
+   "train": 3,
+   "test": 7,
+   "views": 14,
+   "history": [],
+   "final": {
+    "t": 0.0025,
+    "weight": 2,
+    "program": "num.round100(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.003,
+   "values": 23,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time59",
+   "train": 3,
+   "test": 7,
+   "views": 4,
+   "history": [],
+   "final": {
+    "t": 0.0026,
+    "weight": 2,
+    "program": "time[%H:%M].ceil60_hour(in1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.003,
+   "values": 14,
+   "cap": null,
+   "pieces": 0
+  }
+ ]
+}

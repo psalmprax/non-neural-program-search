@@ -1,0 +1,1940 @@
+{
+ "config": "split_unl_p6",
+ "cfg": {
+  "split": 1,
+  "unl": 1,
+  "pen": 6,
+  "ppen": 6
+ },
+ "set": "sygus",
+ "t_max": 10.0,
+ "rows": [
+  {
+   "name": "bikes.sl",
+   "train": 3,
+   "test": 3,
+   "history": [],
+   "final": {
+    "t": 0.0073,
+    "weight": 6,
+    "program": "Left(in1, Minus(Len(in1), 3))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.007,
+   "values": 2268,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dr-name.sl",
+   "train": 3,
+   "test": 1,
+   "history": [
+    {
+     "t": 0.0209,
+     "weight": 8,
+     "program": "Concatenate('Dr. ', Trim(Left(in1, Find(' ', in1))))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 0.1723,
+    "weight": 8,
+    "program": "Concatenate('Dr. ', Trim(Left(in1, Find(' ', in1))))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.172,
+   "values": 67483,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "firstname.sl",
+   "train": 3,
+   "test": 1,
+   "history": [],
+   "final": {
+    "t": 0.0065,
+    "weight": 6,
+    "program": "Trim(Left(in1, Find(' ', in1)))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.007,
+   "values": 3020,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "initials.sl",
+   "train": 3,
+   "test": 1,
+   "history": [
+    {
+     "t": 0.0795,
+     "weight": 15,
+     "program": "Concatenate(Concatenate(Left(in1, 1), '.'), Concatenate(Trim(Mid(in1, Find(' ', in1), 2)), '.'))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 10.0002,
+    "weight": 15,
+    "program": "Concatenate(Concatenate(Left(in1, 1), '.'), Concatenate(Trim(Mid(in1, Find(' ', in1), 2)), '.'))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 10.0,
+   "values": 2279494,
+   "cap": null,
+   "pieces": 3
+  },
+  {
+   "name": "lastname.sl",
+   "train": 3,
+   "test": 1,
+   "history": [],
+   "final": {
+    "t": 0.0193,
+    "weight": 7,
+    "program": "Replace(in1, 1, Find(' ', in1), '')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.019,
+   "values": 11718,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "name-combine-2.sl",
+   "train": 3,
+   "test": 1,
+   "history": [
+    {
+     "t": 0.001,
+     "weight": 9,
+     "program": "Concatenate(Concatenate(in1, ' '), Concatenate(Left(in2, 1), '.'))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 0.3945,
+    "weight": 9,
+    "program": "Concatenate(in1, Concatenate(' ', Concatenate(Left(in2, 1), '.')))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.395,
+   "values": 178598,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "name-combine-3.sl",
+   "train": 3,
+   "test": 3,
+   "history": [
+    {
+     "t": 0.0013,
+     "weight": 7,
+     "program": "Concatenate(Left(in1, 1), Concatenate('. ', in2))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 0.056,
+    "weight": 7,
+    "program": "Concatenate(Left(in1, 1), Concatenate('. ', in2))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.056,
+   "values": 32498,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "name-combine-4.sl",
+   "train": 3,
+   "test": 2,
+   "history": [
+    {
+     "t": 0.0014,
+     "weight": 9,
+     "program": "Concatenate(Concatenate(in2, ', '), Concatenate(Left(in1, 1), '.'))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 2.2365,
+    "weight": 9,
+    "program": "Concatenate(in2, Concatenate(', ', Concatenate(Left(in1, 1), '.')))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 2.236,
+   "values": 908118,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "name-combine.sl",
+   "train": 3,
+   "test": 3,
+   "history": [
+    {
+     "t": 0.0018,
+     "weight": 5,
+     "program": "Concatenate(in1, Concatenate(' ', in2))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 0.0026,
+    "weight": 5,
+    "program": "Concatenate(in1, Concatenate(' ', in2))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.003,
+   "values": 539,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "phone-1.sl",
+   "train": 3,
+   "test": 3,
+   "history": [],
+   "final": {
+    "t": 0.0039,
+    "weight": 6,
+    "program": "Mid(in1, Add(2, 3), 3)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.004,
+   "values": 1698,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "phone-10.sl",
+   "train": 3,
+   "test": 4,
+   "history": [
+    {
+     "t": 2.1208,
+     "weight": 18,
+     "program": "Concatenate(Left(Substitute(in1, ' ', ' ('), Find('-', in1)), Concatenate(')', Replace(in1, 1, Find('-', in1), ' ')))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 10.0005,
+    "weight": 18,
+    "program": "Concatenate(Left(Substitute(in1, ' ', ' ('), Find('-', in1)), Concatenate(')', Replace(in1, 1, Find('-', in1), ' ')))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 10.0,
+   "values": 1604171,
+   "cap": null,
+   "pieces": 3
+  },
+  {
+   "name": "phone-2.sl",
+   "train": 3,
+   "test": 3,
+   "history": [],
+   "final": {
+    "t": 0.0026,
+    "weight": 3,
+    "program": "Right(in1, 3)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.003,
+   "values": 62,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "phone-3.sl",
+   "train": 3,
+   "test": 4,
+   "history": [
+    {
+     "t": 0.0104,
+     "weight": 7,
+     "program": "Concatenate('(', Substitute(in1, '-', ') ', 1))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 0.0448,
+    "weight": 7,
+    "program": "Concatenate('(', Substitute(in1, '-', ') ', 1))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.045,
+   "values": 11234,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "phone-4.sl",
+   "train": 3,
+   "test": 3,
+   "history": [],
+   "final": {
+    "t": 0.0034,
+    "weight": 4,
+    "program": "Substitute(in1, '-', '.')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.003,
+   "values": 234,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "phone-5.sl",
+   "train": 3,
+   "test": 4,
+   "history": [
+    {
+     "t": 0.0048,
+     "weight": 7,
+     "program": "Trim(Mid(in1, 2, 3))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 0.0926,
+    "weight": 7,
+    "program": "Substitute(Mid(in1, 2, 3), ' ', '')",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.093,
+   "values": 20480,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "phone-6.sl",
+   "train": 3,
+   "test": 4,
+   "history": [],
+   "final": {
+    "t": 0.2379,
+    "weight": 8,
+    "program": "Mid(in1, Add(1, Find(' ', in1)), 3)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.238,
+   "values": 64893,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "phone-7.sl",
+   "train": 3,
+   "test": 4,
+   "history": [
+    {
+     "t": 0.1125,
+     "weight": 14,
+     "program": "Concatenate(To_Text(Add(3, Find(' ', in1))), Left(Right(in1, Add(3, 3)), 2))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 0.1954,
+    "weight": 8,
+    "program": "Mid(in1, Add(1, Find('-', in1)), 3)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.195,
+   "values": 64896,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "phone-8.sl",
+   "train": 3,
+   "test": 4,
+   "history": [],
+   "final": {
+    "t": 0.0029,
+    "weight": 3,
+    "program": "Right(in1, 3)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.003,
+   "values": 89,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "phone-9.sl",
+   "train": 3,
+   "test": 4,
+   "history": [
+    {
+     "t": 1.3273,
+     "weight": 32,
+     "program": "Concatenate(Concatenate(Trim(Mid(in1, 2, 3)), '.'), Concatenate(Trim(Mid(in1, Add(2, 3), 3)), Right(Substitute(in1, '-', '.'), Find('-', in1))))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 7.4426,
+     "weight": 19,
+     "program": "Concatenate(Mid(Substitute(in1, ' ', '.'), 2, Add(1, 3)), Mid(Substitute(in1, '-', '.'), Add(3, 3), 99))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 10.0006,
+    "weight": 19,
+    "program": "Concatenate(Mid(Substitute(in1, ' ', '.'), 2, Add(1, 3)), Mid(Substitute(in1, '-', '.'), Add(3, 3), 99))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 10.001,
+   "values": 2392960,
+   "cap": null,
+   "pieces": 2
+  },
+  {
+   "name": "phone.sl",
+   "train": 3,
+   "test": 3,
+   "history": [],
+   "final": {
+    "t": 0.0004,
+    "weight": 3,
+    "program": "Left(in1, 3)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 48,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "reverse-name.sl",
+   "train": 3,
+   "test": 3,
+   "history": [
+    {
+     "t": 0.0008,
+     "weight": 5,
+     "program": "Concatenate(in2, Concatenate(' ', in1))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 0.0015,
+    "weight": 5,
+    "program": "Concatenate(in2, Concatenate(' ', in1))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.002,
+   "values": 771,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "univ_1.sl",
+   "train": 3,
+   "test": 3,
+   "history": [
+    {
+     "t": 0.0008,
+     "weight": 17,
+     "program": "Concatenate(in1, Concatenate(', ', in2))",
+     "fits": true,
+     "right": true
+    },
+    {
+     "t": 0.0033,
+     "weight": 11,
+     "program": "Concatenate(in1, Concatenate(', ', in2))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 10.0003,
+    "weight": 5,
+    "program": "Concatenate(in1, Concatenate(', ', in2))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 10.0,
+   "values": 3266774,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "univ_2.sl",
+   "train": 3,
+   "test": 3,
+   "history": [
+    {
+     "t": 0.0021,
+     "weight": 20,
+     "program": "Concatenate(Concatenate(in1, ', '), Concatenate(Substitute(in2, ', USA', ''), ', USA'))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 10.0,
+    "weight": 20,
+    "program": "Concatenate(Concatenate(in1, ', '), Concatenate(Substitute(in2, ', USA', ''), ', USA'))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 10.0,
+   "values": 3979106,
+   "cap": null,
+   "pieces": 3
+  },
+  {
+   "name": "univ_3.sl",
+   "train": 3,
+   "test": 3,
+   "history": [
+    {
+     "t": 0.003,
+     "weight": 6,
+     "program": "Concatenate(Substitute(in2, ', USA', ''), ', USA')",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 0.0284,
+    "weight": 6,
+    "program": "Concatenate(Substitute(in2, ', USA', ''), ', USA')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.028,
+   "values": 17007,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "univ_4.sl",
+   "train": 3,
+   "test": 5,
+   "history": [
+    {
+     "t": 0.1264,
+     "weight": 17,
+     "program": "Concatenate(Left(in2, 2), Concatenate(Mid(in2, 3, Find(',', in2)), Concatenate(Right(Upper(in1), 1), ', USA')))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 0.8713,
+     "weight": 14,
+     "program": "Concatenate(Left(in2, Add(2, Find(',', in2))), Concatenate(Right(Upper(in1), 1), ', USA'))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0001,
+    "weight": 14,
+    "program": "Concatenate(Left(in2, Add(2, Find(',', in2))), Concatenate(Right(Upper(in1), 1), ', USA'))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.0,
+   "values": 3035530,
+   "cap": null,
+   "pieces": 2
+  },
+  {
+   "name": "univ_5.sl",
+   "train": 3,
+   "test": 5,
+   "history": [
+    {
+     "t": 0.122,
+     "weight": 17,
+     "program": "Concatenate(Left(in2, 2), Concatenate(Mid(in2, 3, Find(',', in2)), Concatenate(Right(Upper(in1), 1), ', USA')))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 0.9115,
+     "weight": 14,
+     "program": "Concatenate(Left(in2, Add(2, Find(',', in2))), Concatenate(Right(Upper(in1), 1), ', USA'))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0002,
+    "weight": 14,
+    "program": "Concatenate(Left(in2, Add(2, Find(',', in2))), Concatenate(Right(Upper(in1), 1), ', USA'))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.0,
+   "values": 3035530,
+   "cap": null,
+   "pieces": 2
+  },
+  {
+   "name": "univ_6.sl",
+   "train": 3,
+   "test": 5,
+   "history": [
+    {
+     "t": 0.1174,
+     "weight": 17,
+     "program": "Concatenate(Left(in2, 2), Concatenate(Mid(in2, 3, Find(',', in2)), Concatenate(Right(Upper(in1), 1), ', USA')))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 0.9276,
+     "weight": 14,
+     "program": "Concatenate(Left(in2, Add(2, Find(',', in2))), Concatenate(Right(Upper(in1), 1), ', USA'))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.001,
+    "weight": 14,
+    "program": "Concatenate(Left(in2, Add(2, Find(',', in2))), Concatenate(Right(Upper(in1), 1), ', USA'))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.001,
+   "values": 3251789,
+   "cap": null,
+   "pieces": 2
+  },
+  {
+   "name": "11604909.sl",
+   "train": 3,
+   "test": 3,
+   "history": [],
+   "final": {
+    "t": 0.1917,
+    "weight": 8,
+    "program": "Mid(in1, Minus(Find('.', in1), 1), 3)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.192,
+   "values": 71326,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "17212077.sl",
+   "train": 3,
+   "test": 0,
+   "history": [
+    {
+     "t": 0.0005,
+     "weight": 9,
+     "program": "Concatenate(Left(in1, 2), Concatenate('/20', Right(in1, 2)))",
+     "fits": true,
+     "right": null
+    },
+    {
+     "t": 0.0008,
+     "weight": 8,
+     "program": "Concatenate(Left(in1, 3), Right(in1, Len('/201')))",
+     "fits": true,
+     "right": null
+    }
+   ],
+   "final": {
+    "t": 0.0011,
+    "weight": 5,
+    "program": "Replace(in1, 3, 3, '')",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.001,
+   "values": 572,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "2171308.sl",
+   "train": 3,
+   "test": 0,
+   "history": [
+    {
+     "t": 0.0026,
+     "weight": 10,
+     "program": "Concatenate(Left(in1, 1), Mid(in1, Find(' ', in1), 99))",
+     "fits": true,
+     "right": null
+    }
+   ],
+   "final": {
+    "t": 0.0211,
+    "weight": 8,
+    "program": "Trim(Replace(in1, 2, Add(1, 3), ' '))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.021,
+   "values": 13836,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "25239569.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 3231029,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "28627624_1.sl",
+   "train": 2,
+   "test": 0,
+   "history": [
+    {
+     "t": 0.0065,
+     "weight": 10,
+     "program": "Concatenate(Left(in1, Find(' PM - +91 90000 80000= loren', in1)), Left(Trim(' PM - +91 90000 80000= loren'), 2))",
+     "fits": true,
+     "right": null
+    }
+   ],
+   "final": {
+    "t": 0.0656,
+    "weight": 7,
+    "program": "Left(in1, Add(2, Find(' PM - +91 90000 80000= loren', in1)))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.066,
+   "values": 48931,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "30732554.sl",
+   "train": 3,
+   "test": 1,
+   "history": [
+    {
+     "t": 0.393,
+     "weight": 23,
+     "program": "Concatenate(Substitute(in1, Right(in1, Add(3, 3)), ''), If(Exact('76', Right(in1, 2)), in1, ''))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 3.7683,
+     "weight": 16,
+     "program": "Left(in1, Find(' ', Concatenate(Substitute(in1, 'TL-', '-'), ' ')))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 10.0001,
+    "weight": 10,
+    "program": "Left(in1, Find(' ', Concatenate(Substitute(in1, 'TL-', '-'), ' ')))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 10.0,
+   "values": 3173445,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "31753108.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4715972,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "33619752.sl",
+   "train": 3,
+   "test": 4,
+   "history": [],
+   "final": {
+    "t": 0.0044,
+    "weight": 1,
+    "program": "'General Electric'",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.004,
+   "values": 10,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "34801680.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0167,
+    "weight": 7,
+    "program": "Replace(in1, 1, Find(' ', in1), '')",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.017,
+   "values": 15371,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "35016216.sl",
+   "train": 3,
+   "test": 1,
+   "history": [],
+   "final": {
+    "t": 0.0021,
+    "weight": 5,
+    "program": "Substitute(in1, Lower(in1), 'def')",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.002,
+   "values": 1648,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "35744094.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 3860456,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "36462127.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.3613,
+    "weight": 9,
+    "program": "Right(Mid(in1, Len('ABCDE/FGHI/JKL'), 99), Add(3, 3))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.361,
+   "values": 207477,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "37534494.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0534,
+    "weight": 7,
+    "program": "Substitute('I love apples', Substitute('I love apples', in3, ''), 'I hate bananas')",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.053,
+   "values": 36667,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "38664547.sl",
+   "train": 3,
+   "test": 4,
+   "history": [
+    {
+     "t": 0.0009,
+     "weight": 6,
+     "program": "Substitute(in1, 'that', '')",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 0.008,
+    "weight": 4,
+    "program": "Substitute(in1, 'that', '')",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.008,
+   "values": 2152,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "38871714.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.2697,
+    "weight": 8,
+    "program": "Trim(Substitute(Substitute(in1, '<', ''), '>', ''))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.27,
+   "values": 155354,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "39060015.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0006,
+    "weight": 4,
+    "program": "Substitute(in1, '/delete words in the area /', '')",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.001,
+   "values": 290,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "41503046.sl",
+   "train": 3,
+   "test": 3,
+   "history": [],
+   "final": {
+    "t": 0.0085,
+    "weight": 6,
+    "program": "Trim(Left(in1, Find(' ', in1)))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.008,
+   "values": 3996,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "43120683.sl",
+   "train": 3,
+   "test": 1,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 2957824,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "43606446.sl",
+   "train": 3,
+   "test": 1,
+   "history": [],
+   "final": {
+    "t": 0.0129,
+    "weight": 6,
+    "program": "Right(Substitute(in1, '>', ''), 3)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.013,
+   "values": 8254,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "add-a-line-break-with-a-formula.sl",
+   "train": 3,
+   "test": 0,
+   "history": [
+    {
+     "t": 0.0007,
+     "weight": 9,
+     "program": "Concatenate(in1, Concatenate(Concatenate('/n', in2), Concatenate('/n', in3)))",
+     "fits": true,
+     "right": null
+    }
+   ],
+   "final": {
+    "t": 6.7363,
+    "weight": 9,
+    "program": "Concatenate(in1, Concatenate('/n', Concatenate(in2, Concatenate('/n', in3))))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 6.736,
+   "values": 3198123,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "change-negative-numbers-to-positive.sl",
+   "train": 3,
+   "test": 1,
+   "history": [
+    {
+     "t": 0.0013,
+     "weight": 10,
+     "program": "Substitute(in1, '-', '')",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 0.0592,
+    "weight": 8,
+    "program": "Right(Substitute(in1, '-', ''), Add(2, 3))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.059,
+   "values": 31095,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "clean-and-reformat-telephone-numbers.sl",
+   "train": 3,
+   "test": 0,
+   "history": [
+    {
+     "t": 0.2162,
+     "weight": 19,
+     "program": "Concatenate(Left(Substitute(in1, '<', ''), 3), Concatenate(Mid(Right(in1, Len('9786540299')), 3, 3), Right(in1, Len('0299'))))",
+     "fits": true,
+     "right": null
+    }
+   ],
+   "final": {
+    "t": 10.0001,
+    "weight": 19,
+    "program": "Concatenate(Left(Substitute(in1, '<', ''), 3), Concatenate(Mid(Right(in1, Len('9786540299')), 3, 3), Right(in1, Len('0299'))))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 10.0,
+   "values": 4823105,
+   "cap": null,
+   "pieces": 3
+  },
+  {
+   "name": "create-email-address-from-name.sl",
+   "train": 3,
+   "test": 0,
+   "history": [
+    {
+     "t": 0.0059,
+     "weight": 7,
+     "program": "Concatenate(Left(in2, 1), Concatenate(in1, '_acme.com'))",
+     "fits": true,
+     "right": null
+    }
+   ],
+   "final": {
+    "t": 0.0273,
+    "weight": 7,
+    "program": "Concatenate(Left(in2, 1), Concatenate(in1, '_acme.com'))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.027,
+   "values": 20308,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "create-email-address-with-name-and-domain.sl",
+   "train": 3,
+   "test": 0,
+   "history": [
+    {
+     "t": 0.0009,
+     "weight": 9,
+     "program": "Concatenate(Left(in1, 1), Concatenate(in2, Concatenate('_', in3)))",
+     "fits": true,
+     "right": null
+    }
+   ],
+   "final": {
+    "t": 0.8757,
+    "weight": 9,
+    "program": "Concatenate(Left(in1, 1), Concatenate(in2, Concatenate('_', in3)))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.876,
+   "values": 612255,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "exceljet1.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0763,
+    "weight": 7,
+    "program": "Replace(in2, 1, Find('_', in2), '')",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.076,
+   "values": 57094,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "exceljet2.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0113,
+    "weight": 6,
+    "program": "Substitute(Right(in1, 3), '.', '')",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.011,
+   "values": 6707,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "exceljet3.sl",
+   "train": 3,
+   "test": 1,
+   "history": [
+    {
+     "t": 0.0344,
+     "weight": 13,
+     "program": "Replace(in1, 1, Find(' ', in1), '')",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0001,
+    "weight": 7,
+    "program": "Replace(in1, 1, Find(' ', in1), '')",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.0,
+   "values": 3362816,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "exceljet4.sl",
+   "train": 3,
+   "test": 1,
+   "history": [
+    {
+     "t": 0.4265,
+     "weight": 14,
+     "program": "Mid(in1, Add(2, Find('/', in1)), 99)",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 10.0862,
+    "weight": 8,
+    "program": "Mid(in1, Add(2, Find('/', in1)), 99)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 10.086,
+   "values": 4195227,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "extract-word-containing-specific-text.sl",
+   "train": 2,
+   "test": 0,
+   "history": [
+    {
+     "t": 0.2475,
+     "weight": 34,
+     "program": "Concatenate(Mid(Concatenate('.com', in1), Find('_', in1), 1), Concatenate(Mid(in1, Minus(Find('_', in1), 3), 3), Concatenate(Mid(in1, Find('_', in1), Add(3, 3)), Right('.com', Minus(Find(' ', in1), 2)))))",
+     "fits": true,
+     "right": null
+    },
+    {
+     "t": 1.3243,
+     "weight": 26,
+     "program": "Concatenate(Mid(Concatenate('.com', in1), Find('_', in1), Len('.com')), Concatenate(Mid(in1, Find('_', in1), Add(3, 3)), Right('.com', Minus(Find(' ', in1), 2))))",
+     "fits": true,
+     "right": null
+    },
+    {
+     "t": 7.3083,
+     "weight": 19,
+     "program": "Concatenate(Mid(Concatenate('.com', in1), Find('_', in1), 1), Mid(in1, Minus(Find('_', in1), 3), Find('_', in1)))",
+     "fits": true,
+     "right": null
+    }
+   ],
+   "final": {
+    "t": 10.0237,
+    "weight": 19,
+    "program": "Concatenate(Mid(Concatenate('.com', in1), Find('_', in1), 1), Mid(in1, Minus(Find('_', in1), 3), Find('_', in1)))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 10.024,
+   "values": 4194389,
+   "cap": null,
+   "pieces": 2
+  },
+  {
+   "name": "extract-word-that-begins-with-specific-character.sl",
+   "train": 3,
+   "test": 0,
+   "history": [
+    {
+     "t": 4.4929,
+     "weight": 34,
+     "program": "Concatenate(Mid(in1, Find('_', in1), Len('name')), Concatenate(Trim(Mid(in1, Find('_', Concatenate('name', in1)), 3)), Concatenate(Mid(Rept(in1, 3), Minus(99, Len('_name')), 1), Mid(Rept(in1, 3), 99, 1))))",
+     "fits": true,
+     "right": null
+    }
+   ],
+   "final": {
+    "t": 10.0001,
+    "weight": 34,
+    "program": "Concatenate(Mid(in1, Find('_', in1), Len('name')), Concatenate(Trim(Mid(in1, Find('_', Concatenate('name', in1)), 3)), Concatenate(Mid(Rept(in1, 3), Minus(99, Len('_name')), 1), Mid(Rept(in1, 3), 99, 1))))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 10.0,
+   "values": 4241155,
+   "cap": null,
+   "pieces": 4
+  },
+  {
+   "name": "get-domain-from-email-address_2.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0714,
+    "weight": 7,
+    "program": "Left(in2, Minus(Find('_', in2), 1))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.071,
+   "values": 52520,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "get-domain-name-from-url.sl",
+   "train": 3,
+   "test": 0,
+   "history": [
+    {
+     "t": 1.7238,
+     "weight": 34,
+     "program": "Concatenate(Left('http=//', Find(Substitute(in1, 'http=//', ''), in1)), Concatenate(Mid(Substitute(in1, 'http=//', '-'), 2, Len('abc.com/def')), Concatenate(Mid(Rept('abc.com', 3), Len(in1), 3), Left('/', Minus(Find('.', in1), Len('abc.com/def'))))))",
+     "fits": true,
+     "right": null
+    }
+   ],
+   "final": {
+    "t": 10.0001,
+    "weight": 34,
+    "program": "Concatenate(Left('http=//', Find(Substitute(in1, 'http=//', ''), in1)), Concatenate(Mid(Substitute(in1, 'http=//', '-'), 2, Len('abc.com/def')), Concatenate(Mid(Rept('abc.com', 3), Len(in1), 3), Left('/', Minus(Find('.', in1), Len('abc.com/def'))))))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 10.0,
+   "values": 3017444,
+   "cap": null,
+   "pieces": 4
+  },
+  {
+   "name": "get-first-name-from-name.sl",
+   "train": 3,
+   "test": 0,
+   "history": [
+    {
+     "t": 0.0014,
+     "weight": 8,
+     "program": "Concatenate(Left(in1, 2), Mid(in1, 3, 3))",
+     "fits": true,
+     "right": null
+    }
+   ],
+   "final": {
+    "t": 0.0016,
+    "weight": 5,
+    "program": "Left(in1, Add(2, 3))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.002,
+   "values": 715,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "get-first-word.sl",
+   "train": 3,
+   "test": 0,
+   "history": [
+    {
+     "t": 2.9613,
+     "weight": 25,
+     "program": "Concatenate(Left(Substitute(in1, 'fox', ''), 2), Concatenate(Mid(Substitute(in1, Lower(in1), ''), 3, 1), Mid(If(Exact('quick brown fox.', in1), 'quick brown fox.', ''), 3, 3)))",
+     "fits": true,
+     "right": null
+    }
+   ],
+   "final": {
+    "t": 5.9358,
+    "weight": 10,
+    "program": "Left(in1, Minus(Find(' ', Substitute(in1, 'fox', ' ')), 1))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 5.936,
+   "values": 3278968,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "get-last-line-in-cell.sl",
+   "train": 3,
+   "test": 0,
+   "history": [
+    {
+     "t": 0.459,
+     "weight": 46,
+     "program": "Concatenate(Mid(in1, Add(3, Len('11/1/2015 - First call/n12/3/2015-order placed')), 2), Concatenate(Mid(in1, Len(Concatenate('/2015', '11/1/2015 - First call/n12/3/2015-order placed')), 2), Concatenate(Mid(in1, Minus(99, Len('11/1/2015 - First call/n12/3/2015-order placed')), 3), Concatenate(To_Text(Len(Mid('11/1/2015 - First call/n12/3/2015-order placed', Len(in1), 1))), Concatenate(Mid(in1, Len(Concatenate('/2015-', '11/1/2015 - First call/n12/3/2015-order placed')), 2), Right(in1, Minus(Len('11/1/2015 - First call'), 1)))))))",
+     "fits": true,
+     "right": null
+    },
+    {
+     "t": 3.3727,
+     "weight": 21,
+     "program": "Concatenate(Mid(in1, Add(3, Len('11/1/2015 - First call/n12/3/2015-order placed')), 3), Concatenate(Mid(in1, Len(Concatenate('/2015-', '11/1/2015 - First call/n12/3/2015-order placed')), Len('/2015-')), Right(in1, Len('11/1/2015 - First call'))))",
+     "fits": true,
+     "right": null
+    }
+   ],
+   "final": {
+    "t": 10.0009,
+    "weight": 21,
+    "program": "Concatenate(Mid(in1, Add(3, Len('11/1/2015 - First call/n12/3/2015-order placed')), 3), Concatenate(Mid(in1, Len(Concatenate('/2015-', '11/1/2015 - First call/n12/3/2015-order placed')), Len('/2015-')), Right(in1, Len('11/1/2015 - First call'))))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 10.001,
+   "values": 3223448,
+   "cap": null,
+   "pieces": 3
+  },
+  {
+   "name": "get-last-name-from-name-with-comma.sl",
+   "train": 3,
+   "test": 0,
+   "history": [
+    {
+     "t": 0.046,
+     "weight": 15,
+     "program": "Concatenate(Replace(in1, 1, Find(',', in1), ''), Left(Concatenate(',', in1), Find(',', in1)))",
+     "fits": true,
+     "right": null
+    }
+   ],
+   "final": {
+    "t": 10.0004,
+    "weight": 15,
+    "program": "Concatenate(Replace(in1, 1, Find(',', in1), ''), Left(Concatenate(',', in1), Find(',', in1)))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 10.0,
+   "values": 3626204,
+   "cap": null,
+   "pieces": 2
+  },
+  {
+   "name": "get-last-name-from-name.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0002,
+    "weight": 3,
+    "program": "Right(in1, 3)",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.0,
+   "values": 80,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "get-last-word.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0006,
+    "weight": 4,
+    "program": "Right(in1, Len(' is '))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.001,
+   "values": 280,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "get-middle-name-from-full-name.sl",
+   "train": 3,
+   "test": 1,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 2480082,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "join-cells-with-comma.sl",
+   "train": 2,
+   "test": 0,
+   "history": [
+    {
+     "t": 0.0011,
+     "weight": 19,
+     "program": "Concatenate(Concatenate(in1, ','), Concatenate(Left(' ', Len(in2)), Concatenate(in2, Concatenate(Left(',', Len(in2)), Concatenate(' ', in3)))))",
+     "fits": true,
+     "right": null
+    },
+    {
+     "t": 0.0033,
+     "weight": 15,
+     "program": "Concatenate(in1, Concatenate(Mid('s, ', 2, Len(in2)), Concatenate(in2, Concatenate(',', Concatenate(' ', in3)))))",
+     "fits": true,
+     "right": null
+    },
+    {
+     "t": 0.0152,
+     "weight": 14,
+     "program": "Concatenate(Substitute(in1, Right(in2, 1), 's, '), Concatenate(in2, Concatenate(',', Concatenate(' ', in3))))",
+     "fits": true,
+     "right": null
+    },
+    {
+     "t": 0.5351,
+     "weight": 10,
+     "program": "Concatenate(Substitute(Concatenate(in1, in2), Left('s, ', 1), 's, '), in3)",
+     "fits": true,
+     "right": null
+    }
+   ],
+   "final": {
+    "t": 6.5571,
+    "weight": 10,
+    "program": "Concatenate(Substitute(Concatenate(in1, in2), Left('s, ', 1), 's, '), in3)",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 6.557,
+   "values": 5606908,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "join-first-and-last-name.sl",
+   "train": 2,
+   "test": 0,
+   "history": [
+    {
+     "t": 0.0041,
+     "weight": 5,
+     "program": "Concatenate(in1, Concatenate(' ', in2))",
+     "fits": true,
+     "right": null
+    }
+   ],
+   "final": {
+    "t": 0.0044,
+    "weight": 5,
+    "program": "Concatenate(in1, Concatenate(' ', in2))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.004,
+   "values": 351,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "most-frequently-occurring-text.sl",
+   "train": 3,
+   "test": 1,
+   "history": [],
+   "final": {
+    "t": 0.0051,
+    "weight": 6,
+    "program": "If(Exact(in1, in2), in1, in3)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.005,
+   "values": 4141,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "remove-file-extension-from-filename.sl",
+   "train": 3,
+   "test": 1,
+   "history": [
+    {
+     "t": 0.0113,
+     "weight": 13,
+     "program": "Left(in1, Minus(Find('.', in1), 1))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 8.2207,
+    "weight": 11,
+    "program": "Left(in1, Add(2, Find('.', Right(in1, Find('.', in1)))))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 8.221,
+   "values": 3432935,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "remove-leading-and-trailing-spaces-from-text.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0004,
+    "weight": 1,
+    "program": "in1",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.0,
+   "values": 9,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "remove-text-by-matching.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0009,
+    "weight": 4,
+    "program": "Substitute(in1, '-', '')",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.001,
+   "values": 113,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "remove-text-by-position.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0014,
+    "weight": 4,
+    "program": "Substitute(in1, 'c=/users/dave/', '')",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.001,
+   "values": 382,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "remove-unwanted-characters.sl",
+   "train": 3,
+   "test": 2,
+   "history": [],
+   "final": {
+    "t": 0.0012,
+    "weight": 4,
+    "program": "Substitute('zx66448', in2, '')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.001,
+   "values": 215,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "replace-one-character-with-another.sl",
+   "train": 2,
+   "test": 0,
+   "history": [
+    {
+     "t": 0.0009,
+     "weight": 5,
+     "program": "Concatenate(Left(in1, 3), '-456-8756')",
+     "fits": true,
+     "right": null
+    }
+   ],
+   "final": {
+    "t": 0.0012,
+    "weight": 4,
+    "program": "Substitute(in1, ' ', '-')",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.001,
+   "values": 220,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "stackoverflow1.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.7926,
+    "weight": 8,
+    "program": "Trim(Left(in1, Find(' ', in1, Len('Truck'))))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.793,
+   "values": 477629,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "stackoverflow10.sl",
+   "train": 3,
+   "test": 13,
+   "history": [
+    {
+     "t": 0.0012,
+     "weight": 10,
+     "program": "Concatenate(Trim(' 1'), Right(in1, 3))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 0.0057,
+     "weight": 7,
+     "program": "Right(in1, Add(1, 3))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 0.4017,
+    "weight": 5,
+    "program": "Right(in1, Add(1, 3))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.402,
+   "values": 44490,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "stackoverflow11.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.6289,
+    "weight": 8,
+    "program": "Mid(in1, Add(2, Find('_', in1)), 99)",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.629,
+   "values": 397354,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "stackoverflow2.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0228,
+    "weight": 8,
+    "program": "Left(in1, Minus(Len(in1), Add(3, 3)))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.023,
+   "values": 21874,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "stackoverflow3.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0327,
+    "weight": 6,
+    "program": "If(Exact('geb. 14 oct 1956', in1), '', 'Westerkerk HRL')",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.033,
+   "values": 17809,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "stackoverflow4.sl",
+   "train": 3,
+   "test": 0,
+   "history": [
+    {
+     "t": 2.4452,
+     "weight": 31,
+     "program": "Concatenate('R/', Concatenate(Mid(Substitute(in1, '<', ' '), 3, Add(2, 3)), Concatenate(' ', Concatenate(Substitute(Mid(in1, Find(',', in1), 3), ',', ''), Concatenate(' ', Left(Right(in1, 3), 2))))))",
+     "fits": true,
+     "right": null
+    }
+   ],
+   "final": {
+    "t": 10.0002,
+    "weight": 31,
+    "program": "Concatenate('R/', Concatenate(Mid(Substitute(in1, '<', ' '), 3, Add(2, 3)), Concatenate(' ', Concatenate(Substitute(Mid(in1, Find(',', in1), 3), ',', ''), Concatenate(' ', Left(Right(in1, 3), 2))))))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 10.0,
+   "values": 3054962,
+   "cap": null,
+   "pieces": 5
+  },
+  {
+   "name": "stackoverflow5.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0344,
+    "weight": 7,
+    "program": "Left(in1, Minus(Find('=191', in1), 1))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.034,
+   "values": 24060,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "stackoverflow6.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0098,
+    "weight": 6,
+    "program": "Mid(in1, Find('loren', in1), 99)",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.01,
+   "values": 8977,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "stackoverflow7.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0019,
+    "weight": 5,
+    "program": "Trim(Substitute(in1, in2, ''))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.002,
+   "values": 1815,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "stackoverflow8.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0001,
+    "weight": 1,
+    "program": "'Sheet1.xls'",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.0,
+   "values": 11,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "stackoverflow9.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.2061,
+    "weight": 9,
+    "program": "Mid(in1, Add(Len(' Jane '), Find(' ', in1)), 99)",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.206,
+   "values": 170211,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "strip-html-from-text-or-numbers.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0078,
+    "weight": 6,
+    "program": "Substitute(in1, Left('<b>0.', 3), '')",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.008,
+   "values": 5295,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "strip-non-numeric-characters.sl",
+   "train": 3,
+   "test": 0,
+   "history": [
+    {
+     "t": 2.8325,
+     "weight": 29,
+     "program": "Concatenate(Left(in1, Len(Mid('00 ', Find('0', in1), 2))), Concatenate(Right(Trim(Mid(in1, 3, Find('0', in1))), 3), Right(in1, Minus(Find(' ', in1), Add(1, 3)))))",
+     "fits": true,
+     "right": null
+    }
+   ],
+   "final": {
+    "t": 10.0002,
+    "weight": 29,
+    "program": "Concatenate(Left(in1, Len(Mid('00 ', Find('0', in1), 2))), Concatenate(Right(Trim(Mid(in1, 3, Find('0', in1))), 3), Right(in1, Minus(Find(' ', in1), Add(1, 3)))))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 10.0,
+   "values": 3709243,
+   "cap": null,
+   "pieces": 3
+  },
+  {
+   "name": "strip-numeric-characters-from-cell.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 3449352,
+   "cap": null,
+   "pieces": 0
+  }
+ ]
+}

@@ -188,7 +188,8 @@ static int ap1(int f, const arg *a, arg *o, ch *buf) {
 /* ----------------------------------------------------------------------------------------- the value store */
 /* a record is a run of 16-bit units: the type, then per example: a string as its length and its characters; an
  * integer or a boolean as one unit (two's complement). Lengths in the store are in bytes (twice the units). */
-static int NEX;
+static int NEX, NFIT;                        /* examples; the first NFIT have outputs, the rest are inputs only */
+static int NFIT_SET, CONS_PEN, PIECE_PEN;     /* set by sx_set_unlabeled */
 static uint8_t *ARENA; static size_t arena_n, arena_cap;
 static uint64_t *ROFF; static uint32_t *RLEN, *RHASH; static uint16_t *WBASE, *WPRI; static int8_t *VOP; static uint32_t *VARG;
 static size_t nval, capv;
@@ -300,7 +301,7 @@ static uint64_t SLOTBITS[4][MAXEX][1024];          /* which characters each slot
 static int NFEAT = 53;
 static void make_slots(void) {
     cursor c; cur_init_rec(&c, TGT);
-    for (int e = 0; e < NEX; e++) {
+    for (int e = 0; e < NFIT; e++) {
         arg a, o; ch buf[MAXS * 2];
         cur_next(&c, &a);
         int n = a.n; const ch *s = a.s;
@@ -312,7 +313,7 @@ static void make_slots(void) {
             memcpy(SLOT[k][e], o.s, o.n * sizeof(ch)); SLOTN[k][e] = o.n;
         }
     }
-    for (int k = 0; k < 4; k++) for (int e = 0; e < NEX; e++) {
+    for (int k = 0; k < 4; k++) for (int e = 0; e < NFIT; e++) {
         memset(SLOTBITS[k][e], 0, sizeof SLOTBITS[k][e]);
         if (SLOT_OK[k]) for (int i = 0; i < SLOTN[k][e]; i++) { ch c = SLOT[k][e][i]; SLOTBITS[k][e][c >> 6] |= 1ull << (c & 63); }
     }
@@ -323,12 +324,12 @@ static void feats(uint32_t id, int f, int wbase, float *x) {
     int t = c.t;
     arg v[MAXEX];
     for (int e = 0; e < NEX; e++) cur_next(&c, &v[e]);
-    float inv = 1.0f / NEX;
+    float inv = 1.0f / NFIT;
     if (t == TS) {
         for (int k = 0; k < 4; k++) {
             if (!SLOT_OK[k]) continue;
             float *y = x + 10 * k;
-            for (int e = 0; e < NEX; e++) {
+            for (int e = 0; e < NFIT; e++) {
                 const ch *s = SLOT[k][e]; int m = SLOTN[k][e], n = v[e].n; const ch *a = v[e].s;
                 y[0] += (n == m && !memcmp(a, s, n * sizeof(ch))) * inv;
                 y[1] += (n <= m && !memcmp(a, s, n * sizeof(ch))) * inv;
@@ -343,7 +344,7 @@ static void feats(uint32_t id, int f, int wbase, float *x) {
             }
         }
     } else if (t == TI) {
-        for (int e = 0; e < NEX; e++) {
+        for (int e = 0; e < NFIT; e++) {
             int i = v[e].i, m = SLOTN[0][e];
             x[40] += (i == m) * inv;
             x[41] += (i >= 1 && i <= m) * inv;
@@ -352,19 +353,74 @@ static void feats(uint32_t id, int f, int wbase, float *x) {
             x[43] += (i >= 0) * inv;
         }
     } else {
-        float tr = 0; for (int e = 0; e < NEX; e++) tr += (v[e].i != 0) * inv;
+        float tr = 0; for (int e = 0; e < NFIT; e++) tr += (v[e].i != 0) * inv;
         x[44] = tr; x[45] = tr > 0 && tr < 1;
     }
     x[46 + t] = 1;
     x[49] = (float)f;
     x[50] = (float)wbase;
-    if (t == TS) { float r = 0; for (int e = 0; e < NEX; e++) r += SLOTN[0][e] ? (float)v[e].n / SLOTN[0][e] : (float)v[e].n; x[51] = r * inv; }
+    if (t == TS) { float r = 0; for (int e = 0; e < NFIT; e++) r += SLOTN[0][e] ? (float)v[e].n / SLOTN[0][e] : (float)v[e].n; x[51] = r * inv; }
     int same = 1;
-    for (int e = 1; e < NEX && same; e++) {
+    for (int e = 1; e < NFIT && same; e++) {
         if (t == TS) same = v[e].n == v[0].n && !memcmp(v[e].s, v[0].s, v[0].n * sizeof(ch));
         else same = v[e].i == v[0].i;
     }
     x[52] = same;
+}
+
+
+/* ---------------------------------------------------------------- inputs without outputs: shape of the outputs */
+/* the shape of a string: runs of capitals, small letters, digits and spaces each one symbol, other characters
+ * themselves; its 64-bit hash. A fit or a piece whose outputs on the unlabeled inputs have shapes not seen in its
+ * outputs on the fitted examples pays a penalty (CONS_PEN for a whole output, PIECE_PEN for a piece), in weight units
+ * times the share of unlabeled inputs that disagree, rounded up. */
+static uint64_t shape(const ch *s, int n) {
+    uint64_t h = 1469598103934665603ULL; int last = -1;
+    for (int i = 0; i < n; i++) {
+        ch x = s[i]; int k;
+        if (x < 128) k = (x >= 'A' && x <= 'Z') ? 1 : (x >= 'a' && x <= 'z') ? 2 : (x >= '0' && x <= '9') ? 3 : (x == ' ' || x == '\t') ? 4 : 16 + x;
+        else k = CCASED[x] ? (CUP[x] == x ? 1 : 2) : 16 + x;
+        if (k <= 4 && k == last) continue;
+        last = k; h ^= (uint64_t)k; h *= 1099511628211ULL;
+    }
+    return h ^ (uint64_t)(n == 0);
+}
+static uint64_t TSHAPE[MAXEX]; static int NTSHAPE;
+static void target_shapes(void) {
+    NTSHAPE = 0;
+    if (TGT_T != TS) return;
+    cursor c; cur_init_rec(&c, TGT);
+    for (int e = 0; e < NFIT; e++) { arg a; cur_next(&c, &a); uint64_t h = shape(a.s, a.n); int k = 0; while (k < NTSHAPE && TSHAPE[k] != h) k++; if (k == NTSHAPE) TSHAPE[NTSHAPE++] = h; }
+}
+static int shape_pen(uint32_t id, int pen, const uint64_t *ts, int nts) {
+    if (pen <= 0 || NFIT >= NEX) return 0;
+    cursor c; cur_init(&c, id);
+    if (c.t != TS) return 0;
+    uint64_t own[MAXEX]; int nown = 0, bad = 0;
+    for (int e = 0; e < NEX; e++) {
+        arg a; cur_next(&c, &a); uint64_t h = shape(a.s, a.n);
+        if (e < NFIT) { if (!ts) { int k = 0; while (k < nown && own[k] != h) k++; if (k == nown) own[nown++] = h; } continue; }
+        const uint64_t *S = ts ? ts : own; int ns = ts ? nts : nown, k = 0;
+        while (k < ns && S[k] != h) k++;
+        bad += k == ns;
+    }
+    return (pen * bad + (NEX - NFIT) - 1) / (NEX - NFIT);
+}
+/* a fit not taken at once (it pays a penalty, or it is a split heavier than the bucket): the lightest so far */
+static int CAND_W, CAND_SPLIT_N, CAND_B, PATIENCE; static uint32_t CAND_ID, CAND_SPLIT[64];
+/* every improvement of the held fit, with its CPU time: what an anytime search would answer at any budget */
+#define NHIST 64
+static int CHN, CHW[NHIST], CCHNP[NHIST]; static double CHT[NHIST]; static uint32_t CHID[NHIST][64];
+static void hist_add(void) {
+    CAND_B = CURB;
+    if (CHN >= NHIST) return;
+    CHT[CHN] = cpu() - T0CPU; CHW[CHN] = CAND_W; CCHNP[CHN] = CAND_SPLIT_N;
+    if (CAND_SPLIT_N) memcpy(CHID[CHN], CAND_SPLIT, CAND_SPLIT_N * sizeof(uint32_t)); else CHID[CHN][0] = CAND_ID;
+    CHN++;
+}
+static int fits_target(const uint8_t *r, size_t n) {
+    if (NFIT == NEX) return n == TGTN && !memcmp(r, TGT, n);
+    return n > TGTN && !memcmp(r, TGT, TGTN);
 }
 
 /* trace (training data): features and labels of new values, positive when equal to a given record */
@@ -399,7 +455,11 @@ static int try_value(int f, const uint32_t *args, int nargs) {
     int base = OPW[f]; for (int k = 0; k < nargs; k++) base += WBASE[args[k]];
     if (base > 60000) base = 60000;
     WBASE[id] = (uint16_t)base;
-    if (n == TGTN && !memcmp(RB, TGT, n)) { FOUND = 1; FOUND_ID = (uint32_t)id; return 1; }
+    if (fits_target(RB, n)) {
+        int p = shape_pen((uint32_t)id, CONS_PEN, TSHAPE, NTSHAPE);
+        if (!p) { FOUND = 1; FOUND_ID = (uint32_t)id; return 1; }
+        if (!CAND_W || base + p < CAND_W) { CAND_W = base + p; CAND_ID = (uint32_t)id; CAND_SPLIT_N = 0; hist_add(); }
+    }
     int pen = 0;
     if (USE_MODEL || TRACE) {
         float x[NFT];
@@ -460,7 +520,129 @@ static int bucket(int B) {
  * vals: the records of the constants (first) and inputs, back to back; vlen: their lengths; nconst, nin.
  * out: [0] found (1) or not, [1] candidates run, [2] values stored, [3] stopped, [4] last bucket, [5] found id,
  * [6] values scored, [7] trace rows, [8] error (1: out of memory, 2: bad arguments), [9] values made by the start,
- * [10] a cap stopped the search (1: values, 2: memory) */
+ * [10] a cap stopped the search (1: values, 2: memory), [11] pieces of a split program (0: none), [12] its weight */
+
+/* ---------------------------------------------------------------------------- splitting the target into pieces */
+/* A top-down step over the bottom-up store (as in Duet, Lee 2021, and FlashFill's concatenation): after each bucket,
+ * the values that are a substring of the target on every example (empty allowed, not all empty) are the pieces;
+ * a lightest sequence of pieces that tiles the target on every example, found by Dijkstra over the vector of
+ * positions, is the program Concatenate(p1, Concatenate(p2, ...)), weighing the pieces plus one Concatenate each
+ * join. Off by default (study 30 ran without it). */
+static int SPLIT_ON, SPLIT_MINB = 3, SPLIT_MAXP = 8, SPLIT_MAXW = 60, SPLIT_MAXS = 200000;
+static uint32_t *SU; static int *SUPEN; static size_t SUN, SUCAP, SU_SCANNED;
+static int SPLIT_N, SPLIT_W; static uint32_t SPLIT_IDS[64];
+typedef struct { int w, parent, np; uint32_t piece; } SState;
+static SState *SS; static uint16_t *SPOS; static size_t SSN, SSCAP;
+static int32_t *SH; static size_t SHCAP;
+static int32_t *SQ[64 + 1]; static size_t SQN[64 + 1], SQCAP[64 + 1];
+
+static int sub_at(const ch *s, int n, const ch *t, int m) {     /* the first place s occurs in t, or -1 */
+    if (n == 0) return 0;
+    for (int i = 0; i + n <= m; i++) if (t[i] == s[0] && !memcmp(t + i, s, n * sizeof(ch))) return i;
+    return -1;
+}
+static void split_scan(const arg *tv) {
+    for (size_t id = SU_SCANNED; id < nval; id++) {
+        cursor c; cur_init(&c, (uint32_t)id);
+        if (c.t != TS) continue;
+        int ok = 1, nonempty = 0, whole = 1;
+        for (int e = 0; e < NFIT && ok; e++) {
+            arg a; cur_next(&c, &a);
+            if (a.n > tv[e].n || sub_at(a.s, a.n, tv[e].s, tv[e].n) < 0) ok = 0;
+            nonempty += a.n > 0; whole &= a.n == tv[e].n;
+        }
+        if (!ok || !nonempty || whole) continue;
+        if (SUN == SUCAP) { SUCAP = SUCAP ? 2 * SUCAP : 1024; SU = (uint32_t *)xr(realloc(SU, SUCAP * 4)); SUPEN = (int *)xr(realloc(SUPEN, SUCAP * sizeof(int))); }
+        SUPEN[SUN] = shape_pen((uint32_t)id, PIECE_PEN, NULL, 0);
+        SU[SUN++] = (uint32_t)id;
+    }
+    SU_SCANNED = nval;
+}
+static uint64_t pos_hash(const uint16_t *p) { uint64_t h = 1469598103934665603ULL; for (int e = 0; e < NFIT; e++) { h ^= p[e]; h *= 1099511628211ULL; } return h; }
+static int32_t state_find(const uint16_t *p) {
+    for (size_t i = pos_hash(p) & (SHCAP - 1);; i = (i + 1) & (SHCAP - 1)) {
+        int32_t s = SH[i];
+        if (s < 0 || !memcmp(SPOS + (size_t)s * NFIT, p, NFIT * 2)) return s < 0 ? -1 - (int32_t)i : s;
+    }
+}
+static void sq_push(int w, int32_t s) {
+    if (SQN[w] == SQCAP[w]) { SQCAP[w] = SQCAP[w] ? 2 * SQCAP[w] : 256; SQ[w] = (int32_t *)xr(realloc(SQ[w], SQCAP[w] * 4)); }
+    SQ[w][SQN[w]++] = s;
+}
+
+/* the output-shape penalty of the split program's outputs on the unlabeled inputs */
+static int split_final_pen(void) {
+    if (CONS_PEN <= 0 || NFIT >= NEX) return 0;
+    int bad = 0;
+    static ch buf[MAXS * 64];
+    for (int e = NFIT; e < NEX; e++) {
+        int n = 0;
+        for (int i = 0; i < SPLIT_N; i++) {
+            cursor c; cur_init(&c, SPLIT_IDS[i]); arg a;
+            for (int k = 0; k <= e; k++) cur_next(&c, &a);
+            if (n + a.n <= (int)(sizeof buf / sizeof buf[0])) { memcpy(buf + n, a.s, a.n * sizeof(ch)); n += a.n; }
+        }
+        uint64_t h = shape(buf, n);
+        int k = 0; while (k < NTSHAPE && TSHAPE[k] != h) k++;
+        bad += k == NTSHAPE;
+    }
+    return (CONS_PEN * bad + (NEX - NFIT) - 1) / (NEX - NFIT);
+}
+static int split_search(void) {
+    if (!SPLIT_ON || TGT_T != TS || OPW[1] <= 0) return 0;
+    cursor tc; arg tv[MAXEX]; cur_init_rec(&tc, TGT); for (int e = 0; e < NFIT; e++) cur_next(&tc, &tv[e]);
+    split_scan(tv);
+    if (!SUN) return 0;
+    int maxw = SPLIT_MAXW < 64 ? SPLIT_MAXW : 64;
+    SSN = 0;
+    if (SHCAP < 2 * (size_t)SPLIT_MAXS) { SHCAP = 1; while (SHCAP < 2 * (size_t)SPLIT_MAXS) SHCAP <<= 1; free(SH); SH = (int32_t *)xr(malloc(SHCAP * 4)); }
+    for (size_t i = 0; i < SHCAP; i++) SH[i] = -1;
+    if (SSCAP < (size_t)SPLIT_MAXS) { SSCAP = SPLIT_MAXS; free(SS); free(SPOS); SS = (SState *)xr(malloc(SSCAP * sizeof(SState))); SPOS = (uint16_t *)xr(malloc(SSCAP * MAXEX * 2)); }
+    for (int w = 0; w <= maxw; w++) SQN[w] = 0;
+    uint16_t p0[MAXEX]; memset(p0, 0, sizeof p0);
+    int32_t h = state_find(p0); SH[-1 - h] = 0;
+    memcpy(SPOS, p0, NFIT * 2); SS[0] = (SState){0, -1, 0, 0}; SSN = 1; sq_push(0, 0);
+    for (int w = 0; w <= maxw; w++) {
+        for (size_t qi = 0; qi < SQN[w]; qi++) {
+            int32_t s = SQ[w][qi];
+            if (SS[s].w != w) continue;                                  /* a lighter way here was found later */
+            const uint16_t *ps = SPOS + (size_t)s * NFIT;
+            int goal = 1; for (int e = 0; e < NFIT; e++) goal &= ps[e] == tv[e].n;
+            if (goal) {
+                int n = SS[s].np; SPLIT_N = n; SPLIT_W = w;
+                for (int32_t k = s; k > 0; k = SS[k].parent) SPLIT_IDS[--n] = SS[k].piece;
+                SPLIT_W += split_final_pen();
+                return 1;
+            }
+            if (SS[s].np >= SPLIT_MAXP) continue;
+            if (TLIM > 0 && cpu() - T0CPU >= TLIM) { STOP = 1; return 0; }
+            for (size_t ui = 0; ui < SUN; ui++) {
+                uint32_t u = SU[ui];
+                int nw = w + WBASE[u] + SUPEN[ui] + (SS[s].np > 0 ? OPW[1] : 0);
+                if (nw > maxw) continue;
+                cursor c; cur_init(&c, u);
+                uint16_t np[MAXEX]; int ok = 1, adv = 0;
+                for (int e = 0; e < NFIT; e++) {
+                    arg a; cur_next(&c, &a);
+                    if (ps[e] + a.n > tv[e].n || (a.n && memcmp(tv[e].s + ps[e], a.s, a.n * sizeof(ch)))) { ok = 0; break; }
+                    np[e] = (uint16_t)(ps[e] + a.n); adv |= a.n > 0;
+                }
+                if (!ok || !adv) continue;
+                int32_t t = state_find(np);
+                if (t >= 0) {
+                    if (SS[t].w <= nw) continue;
+                    SS[t] = (SState){nw, s, SS[s].np + 1, u}; sq_push(nw, t); continue;
+                }
+                if (SSN >= SSCAP) continue;                              /* out of room: this path is not followed */
+                t = (int32_t)SSN++; SH[-1 - state_find(np)] = t;
+                memcpy(SPOS + (size_t)t * NFIT, np, NFIT * 2);
+                SS[t] = (SState){nw, s, SS[s].np + 1, u}; sq_push(nw, t);
+            }
+        }
+    }
+    return 0;
+}
+
 int sx_search(int nex, int nvals, const uint8_t *vals, const int *vlen, const uint8_t *tgt, int tgtn, const int *perm,
               int use_model, double wpen, double zref, int pmax, long long max_exec, double time_limit, int maxb,
               int npos, const uint8_t *posr, const int *posn, float *tx, int8_t *ty, int tcap, int tcapneg, int tstride,
@@ -470,7 +652,8 @@ int sx_search(int nex, int nvals, const uint8_t *vals, const int *vlen, const ui
     jmp_buf jb;
     if (setjmp(jb)) { XJ = NULL; out[8] = 1; return -2; }
     XJ = &jb;
-    NEX = nex; T0CPU = cpu(); TLIM = time_limit; MAXEXEC = max_exec; NEXEC = 0; STOP = 0; FOUND = 0; NSCORED = 0; CAPHIT = 0;
+    NEX = nex; NFIT = NFIT_SET > 0 && NFIT_SET < nex ? NFIT_SET : nex; CAND_W = 0; CAND_SPLIT_N = 0; CHN = 0;
+    T0CPU = cpu(); TLIM = time_limit; MAXEXEC = max_exec; NEXEC = 0; STOP = 0; FOUND = 0; NSCORED = 0; CAPHIT = 0;
     USE_MODEL = use_model && NT > 0; WPEN = wpen; ZREF = zref; PMAX = pmax;
     for (int i = 0; i < NOP; i++) PERM[i] = perm ? perm[i] : i;
     vs_reset();
@@ -478,6 +661,7 @@ int sx_search(int nex, int nvals, const uint8_t *vals, const int *vlen, const ui
     free(TGT); TGT = xr(malloc(tgtn)); memcpy(TGT, tgt, tgtn); TGTN = (size_t)tgtn; TGT_T = ((const uint16_t *)tgt)[0];
     for (int k = 0; k < 4; k++) SLOT_OK[k] = TGT_T == TS;
     if (TGT_T == TS) make_slots();
+    target_shapes();
     TRACE = tcap > 0; TN = TNNEG = TSEEN = 0; TCAP = tcap; TCAPNEG = tcapneg; TSTRIDE = tstride > 0 ? tstride : 1; TX = tx; TY = ty; NPOS = npos;
     if (TRACE) {
         free(POSR); free(POSN); POSR = xr(malloc((npos ? npos : 1) * sizeof(uint8_t *))); POSN = xr(malloc((npos ? npos : 1) * sizeof(size_t)));
@@ -494,12 +678,29 @@ int sx_search(int nex, int nvals, const uint8_t *vals, const int *vlen, const ui
         int lw = k < NLEAFW && LEAFW[k] > 0 ? LEAFW[k] : 1;
         VOP[id] = (int8_t)(-1 - k); WBASE[id] = (uint16_t)lw; WPRI[id] = (uint16_t)(lw < MAXB ? lw : MAXB - 1);
         if (lw < MAXB) pool_add(lw, ((const uint16_t *)(vals + o - vlen[k]))[0], (uint32_t)id);
-        if ((size_t)vlen[k] == TGTN && !memcmp(rec((uint32_t)id), TGT, TGTN)) { FOUND = 1; FOUND_ID = (uint32_t)id; r = 1; }
+        if (fits_target(rec((uint32_t)id), (size_t)vlen[k])) { FOUND = 1; FOUND_ID = (uint32_t)id; r = 1; }
     }
     out[9] = (long long)nval;
     int B = 1;
-    if (!r) for (B = 2; B < maxb; B++) { CURB = B; r = bucket(B); if (r) break; }
-    out[0] = FOUND; out[1] = NEXEC; out[2] = (long long)nval; out[3] = STOP; out[4] = B; out[5] = FOUND ? (long long)FOUND_ID : -1; out[6] = NSCORED; out[7] = TN; out[10] = CAPHIT;
+    SUN = 0; SU_SCANNED = 0; SPLIT_N = 0;
+    if (!r) for (B = 2; B < maxb; B++) {
+        CURB = B; r = bucket(B);
+        if (r > 0) {                                     /* a fit with no penalty: a lighter held fit wins */
+            if (CAND_W && CAND_W < WBASE[FOUND_ID]) FOUND = 0; else break;
+        }
+        if (!STOP && SPLIT_ON && B >= SPLIT_MINB && split_search() && (!CAND_W || SPLIT_W < CAND_W)) {
+            CAND_W = SPLIT_W; CAND_SPLIT_N = SPLIT_N; memcpy(CAND_SPLIT, SPLIT_IDS, SPLIT_N * sizeof(uint32_t)); hist_add();
+        }
+        /* every lighter program has been seen, or time is up, or PATIENCE buckets passed without a lighter fit */
+        if (CAND_W && (CAND_W <= B || r > 0 || STOP || (PATIENCE > 0 && B - CAND_B >= PATIENCE))) break;
+        if (STOP) break;
+    }
+    if (!FOUND && CAND_W) {                              /* the held fit: a whole value or a split */
+        FOUND = 1; r = 1;
+        if (CAND_SPLIT_N) { SPLIT_N = CAND_SPLIT_N; SPLIT_W = CAND_W; memcpy(SPLIT_IDS, CAND_SPLIT, SPLIT_N * sizeof(uint32_t)); FOUND_ID = SPLIT_IDS[0]; }
+        else { SPLIT_N = 0; FOUND_ID = CAND_ID; }
+    } else if (FOUND) SPLIT_N = 0;
+    out[0] = FOUND; out[1] = NEXEC; out[2] = (long long)nval; out[3] = STOP; out[4] = B; out[5] = FOUND ? (long long)FOUND_ID : -1; out[6] = NSCORED; out[7] = TN; out[10] = CAPHIT; out[11] = SPLIT_N; out[12] = SPLIT_W;
     *cpu_out = cpu() - T0CPU;
     XJ = NULL;
     return FOUND;
@@ -570,26 +771,26 @@ void sx_set_leaf_weights(int n, const int *w) {
  * c is true on the examples where a equals the target and false where b does (CrossBeam's If, op 18). Uses the
  * store as the last search left it; at most 16 examples. Returns the weight (0: none) and the three ids. */
 int sx_unify(int *cond, int *then_, int *else_) {
-    if (NEX > 16 || TGT_T != TS || OPW[18] <= 0) return 0;
-    int M = 1 << NEX; uint32_t full = (uint32_t)M - 1;
+    if (NFIT > 16 || TGT_T != TS || OPW[18] <= 0) return 0;
+    int M = 1 << NFIT; uint32_t full = (uint32_t)M - 1;
     int32_t *bmatch = (int32_t *)malloc((size_t)M * 4), *bsup = (int32_t *)malloc((size_t)M * 4), *bbool = (int32_t *)malloc((size_t)M * 4);
     if (!bmatch || !bsup || !bbool) { free(bmatch); free(bsup); free(bbool); return 0; }
     for (int m = 0; m < M; m++) bmatch[m] = bbool[m] = -1;
-    cursor tc; arg tv[MAXEX]; cur_init_rec(&tc, TGT); for (int e = 0; e < NEX; e++) cur_next(&tc, &tv[e]);
+    cursor tc; arg tv[MAXEX]; cur_init_rec(&tc, TGT); for (int e = 0; e < NFIT; e++) cur_next(&tc, &tv[e]);
     for (size_t id = 0; id < nval; id++) {
         cursor c; cur_init(&c, (uint32_t)id);
         uint32_t m = 0;
         if (c.t == TS) {
-            for (int e = 0; e < NEX; e++) { arg a; cur_next(&c, &a); if (a.n == tv[e].n && !memcmp(a.s, tv[e].s, a.n * sizeof(ch))) m |= 1u << e; }
+            for (int e = 0; e < NFIT; e++) { arg a; cur_next(&c, &a); if (a.n == tv[e].n && !memcmp(a.s, tv[e].s, a.n * sizeof(ch))) m |= 1u << e; }
             if (m && (bmatch[m] < 0 || WBASE[id] < WBASE[bmatch[m]])) bmatch[m] = (int32_t)id;
         } else if (c.t == TB) {
-            for (int e = 0; e < NEX; e++) { arg a; cur_next(&c, &a); if (a.i) m |= 1u << e; }
+            for (int e = 0; e < NFIT; e++) { arg a; cur_next(&c, &a); if (a.i) m |= 1u << e; }
             if (m && m != full && (bbool[m] < 0 || WBASE[id] < WBASE[bbool[m]])) bbool[m] = (int32_t)id;
         }
     }
     /* the lightest value whose match set contains m, for every m (sum over supersets) */
     for (int m = 0; m < M; m++) bsup[m] = bmatch[m];
-    for (int b = 0; b < NEX; b++) for (int m = 0; m < M; m++) if (!(m & (1 << b))) {
+    for (int b = 0; b < NFIT; b++) for (int m = 0; m < M; m++) if (!(m & (1 << b))) {
         int32_t o = bsup[m | (1 << b)];
         if (o >= 0 && (bsup[m] < 0 || WBASE[o] < WBASE[bsup[m]])) bsup[m] = o;
     }
@@ -604,3 +805,26 @@ int sx_unify(int *cond, int *then_, int *else_) {
     free(bmatch); free(bsup); free(bbool);
     return best;
 }
+
+/* the splitting step: on (0/1), the first bucket it runs after, at most this many pieces, this total weight, this
+ * many position states */
+void sx_set_split(int on, int minb, int maxp, int maxw, int maxs) {
+    SPLIT_ON = on; SPLIT_MINB = minb > 1 ? minb : 2; SPLIT_MAXP = maxp > 1 ? (maxp < 64 ? maxp : 64) : 2;
+    SPLIT_MAXW = maxw > 1 ? maxw : 2; SPLIT_MAXS = maxs > 16 ? maxs : 16;
+}
+/* the pieces of the last search's split (out[11] of them) */
+int sx_split_ids(int *ids) { for (int i = 0; i < SPLIT_N; i++) ids[i] = (int)SPLIT_IDS[i]; return SPLIT_N; }
+
+/* inputs without outputs: the first nfit examples of the next searches have outputs (0: all); pen and piece_pen
+ * are the output-shape penalties (weight units; 0: none) */
+void sx_set_unlabeled(int nfit, int pen, int piece_pen) { NFIT_SET = nfit > 0 ? nfit : 0; CONS_PEN = pen > 0 ? pen : 0; PIECE_PEN = piece_pen > 0 ? piece_pen : 0; }
+
+/* the held-fit history of the last search: for each improvement k < n, its CPU time, weight, pieces (0: one value)
+ * and ids (64 per entry); returns n */
+int sx_history(double *t, int *w, int *np, int *ids) {
+    for (int k = 0; k < CHN; k++) { t[k] = CHT[k]; w[k] = CHW[k]; np[k] = CCHNP[k]; for (int i = 0; i < (CCHNP[k] ? CCHNP[k] : 1); i++) ids[k * 64 + i] = (int)CHID[k][i]; }
+    return CHN;
+}
+
+/* stop PATIENCE buckets after the held fit last improved (0: only when no lighter program can come) */
+void sx_set_patience(int p) { PATIENCE = p > 0 ? p : 0; }

@@ -1,0 +1,1401 @@
+{
+ "config": "plain",
+ "cfg": {},
+ "set": "sygus",
+ "t_max": 10.0,
+ "rows": [
+  {
+   "name": "bikes.sl",
+   "train": 3,
+   "test": 3,
+   "history": [],
+   "final": {
+    "t": 0.0028,
+    "weight": 6,
+    "program": "Left(in1, Minus(Len(in1), 3))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.003,
+   "values": 2268,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dr-name.sl",
+   "train": 3,
+   "test": 1,
+   "history": [],
+   "final": {
+    "t": 0.0914,
+    "weight": 8,
+    "program": "Concatenate('Dr. ', Trim(Left(in1, Find(' ', in1))))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.091,
+   "values": 67582,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "firstname.sl",
+   "train": 3,
+   "test": 1,
+   "history": [],
+   "final": {
+    "t": 0.003,
+    "weight": 6,
+    "program": "Trim(Left(in1, Find(' ', in1)))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.003,
+   "values": 3036,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "initials.sl",
+   "train": 3,
+   "test": 1,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.17,
+   "values": 4195267,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "lastname.sl",
+   "train": 3,
+   "test": 1,
+   "history": [],
+   "final": {
+    "t": 0.0159,
+    "weight": 7,
+    "program": "Replace(in1, 1, Find(' ', in1), '')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.016,
+   "values": 11744,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "name-combine-2.sl",
+   "train": 3,
+   "test": 1,
+   "history": [],
+   "final": {
+    "t": 0.2673,
+    "weight": 9,
+    "program": "Concatenate(in1, Concatenate(' ', Concatenate(Left(in2, 1), '.')))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.267,
+   "values": 177462,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "name-combine-3.sl",
+   "train": 3,
+   "test": 3,
+   "history": [],
+   "final": {
+    "t": 0.0273,
+    "weight": 7,
+    "program": "Concatenate(Left(in1, 1), Concatenate('. ', in2))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.027,
+   "values": 31527,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "name-combine-4.sl",
+   "train": 3,
+   "test": 2,
+   "history": [],
+   "final": {
+    "t": 1.3814,
+    "weight": 9,
+    "program": "Concatenate(in2, Concatenate(', ', Concatenate(Left(in1, 1), '.')))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 1.381,
+   "values": 858008,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "name-combine.sl",
+   "train": 3,
+   "test": 3,
+   "history": [],
+   "final": {
+    "t": 0.0017,
+    "weight": 5,
+    "program": "Concatenate(in1, Concatenate(' ', in2))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.002,
+   "values": 534,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "phone-1.sl",
+   "train": 3,
+   "test": 3,
+   "history": [],
+   "final": {
+    "t": 0.004,
+    "weight": 6,
+    "program": "Mid(in1, Add(2, 3), 3)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.004,
+   "values": 1737,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "phone-10.sl",
+   "train": 3,
+   "test": 4,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4205843,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "phone-2.sl",
+   "train": 3,
+   "test": 3,
+   "history": [],
+   "final": {
+    "t": 0.0033,
+    "weight": 3,
+    "program": "Right(in1, 3)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.003,
+   "values": 63,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "phone-3.sl",
+   "train": 3,
+   "test": 4,
+   "history": [],
+   "final": {
+    "t": 0.0227,
+    "weight": 7,
+    "program": "Concatenate('(', Substitute(in1, '-', ') ', 1))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.023,
+   "values": 11220,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "phone-4.sl",
+   "train": 3,
+   "test": 3,
+   "history": [],
+   "final": {
+    "t": 0.0005,
+    "weight": 4,
+    "program": "Substitute(in1, '-', '.')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 236,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "phone-5.sl",
+   "train": 3,
+   "test": 4,
+   "history": [],
+   "final": {
+    "t": 0.0011,
+    "weight": 5,
+    "program": "Trim(Mid(in1, 2, 3))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.001,
+   "values": 950,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "phone-6.sl",
+   "train": 3,
+   "test": 4,
+   "history": [],
+   "final": {
+    "t": 0.0914,
+    "weight": 8,
+    "program": "Mid(in1, Add(1, Find(' ', in1)), 3)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.091,
+   "values": 60928,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "phone-7.sl",
+   "train": 3,
+   "test": 4,
+   "history": [],
+   "final": {
+    "t": 0.0987,
+    "weight": 8,
+    "program": "Mid(in1, Add(1, Find('-', in1)), 3)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.099,
+   "values": 60930,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "phone-8.sl",
+   "train": 3,
+   "test": 4,
+   "history": [],
+   "final": {
+    "t": 0.0002,
+    "weight": 3,
+    "program": "Right(in1, 3)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 89,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "phone-9.sl",
+   "train": 3,
+   "test": 4,
+   "history": [],
+   "final": {
+    "t": 6.2106,
+    "weight": 10,
+    "program": "Mid(Substitute(Substitute(in1, ' ', '-'), '-', '.'), 2, 99)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 6.211,
+   "values": 2756450,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "phone.sl",
+   "train": 3,
+   "test": 3,
+   "history": [],
+   "final": {
+    "t": 0.0002,
+    "weight": 3,
+    "program": "Left(in1, 3)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 49,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "reverse-name.sl",
+   "train": 3,
+   "test": 3,
+   "history": [],
+   "final": {
+    "t": 0.0005,
+    "weight": 5,
+    "program": "Concatenate(in2, Concatenate(' ', in1))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.001,
+   "values": 765,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "univ_1.sl",
+   "train": 3,
+   "test": 3,
+   "history": [],
+   "final": {
+    "t": 0.0014,
+    "weight": 5,
+    "program": "Concatenate(in1, Concatenate(', ', in2))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.001,
+   "values": 1932,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "univ_2.sl",
+   "train": 3,
+   "test": 3,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.001,
+   "values": 5028421,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "univ_3.sl",
+   "train": 3,
+   "test": 3,
+   "history": [],
+   "final": {
+    "t": 0.0165,
+    "weight": 6,
+    "program": "Concatenate(Substitute(in2, ', USA', ''), ', USA')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.017,
+   "values": 17112,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "univ_4.sl",
+   "train": 3,
+   "test": 5,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.001,
+   "values": 4961528,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "univ_5.sl",
+   "train": 3,
+   "test": 5,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 5058765,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "univ_6.sl",
+   "train": 3,
+   "test": 5,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4859498,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "11604909.sl",
+   "train": 3,
+   "test": 3,
+   "history": [],
+   "final": {
+    "t": 0.113,
+    "weight": 8,
+    "program": "Mid(in1, Minus(Find('.', in1), 1), 3)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.113,
+   "values": 79254,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "17212077.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0008,
+    "weight": 5,
+    "program": "Replace(in1, 3, 3, '')",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.001,
+   "values": 572,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "2171308.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0198,
+    "weight": 8,
+    "program": "Trim(Replace(in1, 2, Add(1, 3), ' '))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.02,
+   "values": 13836,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "25239569.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.001,
+   "values": 3162686,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "28627624_1.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.068,
+    "weight": 7,
+    "program": "Left(in1, Add(2, Find(' PM - +91 90000 80000= loren', in1)))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.068,
+   "values": 48931,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "30732554.sl",
+   "train": 3,
+   "test": 1,
+   "history": [],
+   "final": {
+    "t": 3.4508,
+    "weight": 10,
+    "program": "Left(in1, Find(' ', Concatenate(Substitute(in1, 'TL-', '-'), ' ')))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 3.451,
+   "values": 1812357,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "31753108.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4715972,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "33619752.sl",
+   "train": 3,
+   "test": 4,
+   "history": [],
+   "final": {
+    "t": 0.0035,
+    "weight": 1,
+    "program": "'General Electric'",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.004,
+   "values": 10,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "34801680.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0138,
+    "weight": 7,
+    "program": "Replace(in1, 1, Find(' ', in1), '')",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.014,
+   "values": 15371,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "35016216.sl",
+   "train": 3,
+   "test": 1,
+   "history": [],
+   "final": {
+    "t": 0.0015,
+    "weight": 5,
+    "program": "Substitute(in1, Lower(in1), 'def')",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.001,
+   "values": 1599,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "35744094.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 3860456,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "36462127.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.3096,
+    "weight": 9,
+    "program": "Right(Mid(in1, Len('ABCDE/FGHI/JKL'), 99), Add(3, 3))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.31,
+   "values": 207477,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "37534494.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0478,
+    "weight": 7,
+    "program": "Substitute('I love apples', Substitute('I love apples', in3, ''), 'I hate bananas')",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.048,
+   "values": 36667,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "38664547.sl",
+   "train": 3,
+   "test": 4,
+   "history": [],
+   "final": {
+    "t": 0.0007,
+    "weight": 4,
+    "program": "Substitute(in1, 'that', '')",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.001,
+   "values": 159,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "38871714.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.2813,
+    "weight": 8,
+    "program": "Trim(Substitute(Substitute(in1, '<', ''), '>', ''))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.281,
+   "values": 155354,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "39060015.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0008,
+    "weight": 4,
+    "program": "Substitute(in1, '/delete words in the area /', '')",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.001,
+   "values": 290,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "41503046.sl",
+   "train": 3,
+   "test": 3,
+   "history": [],
+   "final": {
+    "t": 0.0053,
+    "weight": 6,
+    "program": "Trim(Left(in1, Find(' ', in1)))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.005,
+   "values": 4026,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "43120683.sl",
+   "train": 3,
+   "test": 1,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 2961374,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "43606446.sl",
+   "train": 3,
+   "test": 1,
+   "history": [],
+   "final": {
+    "t": 0.0114,
+    "weight": 6,
+    "program": "Right(Substitute(in1, '>', ''), 3)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.011,
+   "values": 8254,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "add-a-line-break-with-a-formula.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 6.8169,
+    "weight": 9,
+    "program": "Concatenate(in1, Concatenate('/n', Concatenate(in2, Concatenate('/n', in3))))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 6.817,
+   "values": 3198123,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "change-negative-numbers-to-positive.sl",
+   "train": 3,
+   "test": 1,
+   "history": [],
+   "final": {
+    "t": 0.0004,
+    "weight": 4,
+    "program": "Substitute(in1, '-', '')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 156,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "clean-and-reformat-telephone-numbers.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 5033697,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "create-email-address-from-name.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0375,
+    "weight": 7,
+    "program": "Concatenate(Left(in2, 1), Concatenate(in1, '_acme.com'))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.038,
+   "values": 20308,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "create-email-address-with-name-and-domain.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.8577,
+    "weight": 9,
+    "program": "Concatenate(Left(in1, 1), Concatenate(in2, Concatenate('_', in3)))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.858,
+   "values": 612255,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "exceljet1.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.067,
+    "weight": 7,
+    "program": "Replace(in2, 1, Find('_', in2), '')",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.067,
+   "values": 57094,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "exceljet2.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0088,
+    "weight": 6,
+    "program": "Substitute(Right(in1, 3), '.', '')",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.009,
+   "values": 6707,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "exceljet3.sl",
+   "train": 3,
+   "test": 1,
+   "history": [],
+   "final": {
+    "t": 0.0234,
+    "weight": 7,
+    "program": "Replace(in1, 1, Find(' ', in1), '')",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.023,
+   "values": 19645,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "exceljet4.sl",
+   "train": 3,
+   "test": 1,
+   "history": [],
+   "final": {
+    "t": 0.2808,
+    "weight": 8,
+    "program": "Mid(in1, Add(2, Find('/', in1)), 99)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.281,
+   "values": 199548,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "extract-word-containing-specific-text.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4315668,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "extract-word-that-begins-with-specific-character.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4069657,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "get-domain-from-email-address_2.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0624,
+    "weight": 7,
+    "program": "Left(in2, Minus(Find('_', in2), 1))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.062,
+   "values": 52520,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "get-domain-name-from-url.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.001,
+   "values": 3025200,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "get-first-name-from-name.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0013,
+    "weight": 5,
+    "program": "Left(in1, Add(2, 3))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.001,
+   "values": 715,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "get-first-word.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 6.0155,
+    "weight": 10,
+    "program": "Left(in1, Minus(Find(' ', Substitute(in1, 'fox', ' ')), 1))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 6.016,
+   "values": 3278968,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "get-last-line-in-cell.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 3321790,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "get-last-name-from-name-with-comma.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 3626204,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "get-last-name-from-name.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0004,
+    "weight": 3,
+    "program": "Right(in1, 3)",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.0,
+   "values": 80,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "get-last-word.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0005,
+    "weight": 4,
+    "program": "Right(in1, Len(' is '))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.001,
+   "values": 280,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "get-middle-name-from-full-name.sl",
+   "train": 3,
+   "test": 1,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.001,
+   "values": 4726470,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "join-cells-with-comma.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 6.4665,
+    "weight": 10,
+    "program": "Concatenate(Substitute(Concatenate(in1, in2), Left('s, ', 1), 's, '), in3)",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 6.466,
+   "values": 5606908,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "join-first-and-last-name.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.004,
+    "weight": 5,
+    "program": "Concatenate(in1, Concatenate(' ', in2))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.004,
+   "values": 351,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "most-frequently-occurring-text.sl",
+   "train": 3,
+   "test": 1,
+   "history": [],
+   "final": {
+    "t": 0.0039,
+    "weight": 6,
+    "program": "If(Exact(in1, in2), in1, in3)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.004,
+   "values": 4074,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "remove-file-extension-from-filename.sl",
+   "train": 3,
+   "test": 1,
+   "history": [],
+   "final": {
+    "t": 0.0083,
+    "weight": 7,
+    "program": "Left(in1, Minus(Find('.', in1), 1))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.008,
+   "values": 7926,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "remove-leading-and-trailing-spaces-from-text.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0001,
+    "weight": 1,
+    "program": "in1",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.0,
+   "values": 9,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "remove-text-by-matching.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0002,
+    "weight": 4,
+    "program": "Substitute(in1, '-', '')",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.0,
+   "values": 113,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "remove-text-by-position.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0005,
+    "weight": 4,
+    "program": "Substitute(in1, 'c=/users/dave/', '')",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.0,
+   "values": 382,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "remove-unwanted-characters.sl",
+   "train": 3,
+   "test": 2,
+   "history": [],
+   "final": {
+    "t": 0.0004,
+    "weight": 4,
+    "program": "Substitute('zx66448', in2, '')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 211,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "replace-one-character-with-another.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0004,
+    "weight": 4,
+    "program": "Substitute(in1, ' ', '-')",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.0,
+   "values": 220,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "stackoverflow1.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.7049,
+    "weight": 8,
+    "program": "Trim(Left(in1, Find(' ', in1, Len('Truck'))))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.705,
+   "values": 477629,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "stackoverflow10.sl",
+   "train": 3,
+   "test": 13,
+   "history": [],
+   "final": {
+    "t": 0.0017,
+    "weight": 5,
+    "program": "Right(in1, Add(1, 3))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.002,
+   "values": 1304,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "stackoverflow11.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.6406,
+    "weight": 8,
+    "program": "Mid(in1, Add(2, Find('_', in1)), 99)",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.641,
+   "values": 397354,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "stackoverflow2.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0334,
+    "weight": 8,
+    "program": "Left(in1, Minus(Len(in1), Add(3, 3)))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.033,
+   "values": 21874,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "stackoverflow3.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0469,
+    "weight": 6,
+    "program": "If(Exact('geb. 14 oct 1956', in1), '', 'Westerkerk HRL')",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.047,
+   "values": 17809,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "stackoverflow4.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 2985174,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "stackoverflow5.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0241,
+    "weight": 7,
+    "program": "Left(in1, Minus(Find('=191', in1), 1))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.024,
+   "values": 24060,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "stackoverflow6.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0083,
+    "weight": 6,
+    "program": "Mid(in1, Find('loren', in1), 99)",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.008,
+   "values": 8977,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "stackoverflow7.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0013,
+    "weight": 5,
+    "program": "Trim(Substitute(in1, in2, ''))",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.001,
+   "values": 1815,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "stackoverflow8.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0001,
+    "weight": 1,
+    "program": "'Sheet1.xls'",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.0,
+   "values": 11,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "stackoverflow9.sl",
+   "train": 2,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.1798,
+    "weight": 9,
+    "program": "Mid(in1, Add(Len(' Jane '), Find(' ', in1)), 99)",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.18,
+   "values": 170211,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "strip-html-from-text-or-numbers.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": {
+    "t": 0.0073,
+    "weight": 6,
+    "program": "Substitute(in1, Left('<b>0.', 3), '')",
+    "fits": true,
+    "right": null
+   },
+   "cpu_end": 0.007,
+   "values": 5295,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "strip-non-numeric-characters.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 3684137,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "strip-numeric-characters-from-cell.sl",
+   "train": 3,
+   "test": 0,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.001,
+   "values": 3574424,
+   "cap": null,
+   "pieces": 0
+  }
+ ]
+}

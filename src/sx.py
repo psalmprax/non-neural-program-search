@@ -90,6 +90,11 @@ class Engine:
         lib.sx_set_op_weights.argtypes = [P(I)]
         lib.sx_set_leaf_weights.argtypes = [I, P(I)]
         lib.sx_unify.argtypes = [P(I), P(I), P(I)]
+        lib.sx_set_split.argtypes = [I, I, I, I, I]
+        lib.sx_set_unlabeled.argtypes = [I, I, I]
+        lib.sx_history.argtypes = [P(D), P(I), P(I), P(I)]
+        lib.sx_set_patience.argtypes = [I]
+        lib.sx_split_ids.argtypes = [P(I)]
         lib.sx_apply.argtypes = [I] + [ctypes.c_char_p] * 4 + [P(U8)]
         lib.sx_candidates.argtypes = [I, I, I, P(I), P(I), I]
         self.lib = lib
@@ -105,8 +110,9 @@ class Engine:
         return None if n == 0 else decode(bytes(out[:n]), 1)[1][0]
 
     def task_arrays(self, inputs, outputs, consts):
-        """records of the constants (first, as CrossBeam adds them) and the inputs, and of the target"""
-        nex = len(outputs)
+        """records of the constants (first, as CrossBeam adds them) and the inputs, and of the target; inputs may have
+        more rows than outputs (the rest are inputs without outputs, see set_unlabeled)"""
+        nex = len(inputs)
         recs = [encode([c] * nex) for c in consts] + [encode([row[k] for row in inputs]) for k in range(len(inputs[0]))]
         buf = b"".join(recs)
         vals = (ctypes.c_uint8 * max(1, len(buf))).from_buffer_copy(buf if buf else b"\0")
@@ -116,10 +122,17 @@ class Engine:
         return nex, len(recs), vals, vlen, tgt, len(t)
 
     def search(self, inputs, outputs, consts, time_limit=0.0, max_exec=0, model=False, wpen=1.0, zref=-2.0, pmax=8, maxb=64, perm=None,
-               trace=None):
+               trace=None, unlabeled=None, cons_pen=0, piece_pen=0):
         """inputs: a row of input strings per example; outputs: the target per example; consts: the constants.
-        trace: (positive values (list of value lists), cap, capneg, stride) for training rows."""
-        nex, nv, vals, vlen, tgt, tn = self.task_arrays(inputs, outputs, consts)
+        trace: (positive values (list of value lists), cap, capneg, stride) for training rows.
+        unlabeled: rows of inputs without outputs: every value must run on them, values that differ only there are
+        kept apart, and fits whose outputs there have shapes unlike the targets' pay cons_pen (pieces of a split:
+        piece_pen), in weight units times the share of such rows."""
+        unlabeled = [list(u) for u in (unlabeled or [])]
+        if len(inputs) + len(unlabeled) > 32:
+            unlabeled = unlabeled[:32 - len(inputs)]
+        self.lib.sx_set_unlabeled(len(outputs) if unlabeled else 0, int(cons_pen), int(piece_pen))
+        nex, nv, vals, vlen, tgt, tn = self.task_arrays([list(i) for i in inputs] + unlabeled, outputs, consts)
         out, cpu = (ctypes.c_longlong * 16)(), ctypes.c_double()
         pm = (ctypes.c_int * 22)(*(perm if perm is not None else range(22)))
         npos, posr, posn, tx, ty, cap, capneg, stride = 0, None, None, None, None, 0, 0, 1
@@ -137,8 +150,28 @@ class Engine:
         r = {"found": bool(out[0]), "exec": int(out[1]), "values": int(out[2]), "stopped": bool(out[3]), "bucket": int(out[4]), "scored": int(out[6]),
              "error": {0: None, 1: "out of memory", 2: "bad arguments"}[int(out[8])], "cpu": cpu.value, "nstart": int(out[9]),
              "cap": {0: None, 1: "values", 2: "memory"}[int(out[10])]}
-        r["prog"] = self.program(int(out[5]), nv, len(consts)) if out[0] else None
-        r["weight"] = self.value(int(out[5]), nex)[2] if out[0] else None
+        hT, hW, hN, hI = (ctypes.c_double * 64)(), (ctypes.c_int * 64)(), (ctypes.c_int * 64)(), (ctypes.c_int * 4096)()
+        nh = self.lib.sx_history(hT, hW, hN, hI)
+
+        def joined(ids):
+            parts = [self.program(int(i), nv, len(consts)) for i in ids]
+            prog = parts[-1]
+            for p in reversed(parts[:-1]):
+                prog = (1, [p, prog])
+            return prog
+        r["history"] = [(hT[k], hW[k], joined([hI[k * 64 + i] for i in range(max(1, hN[k]))])) for k in range(nh)]
+        if out[0] and out[11] > 0:                     # a split: Concatenate(p1, Concatenate(p2, ...))
+            ids = (ctypes.c_int * 64)()
+            k = self.lib.sx_split_ids(ids)
+            parts = [self.program(int(ids[i]), nv, len(consts)) for i in range(k)]
+            prog = parts[-1]
+            for p in reversed(parts[:-1]):
+                prog = (1, [p, prog])
+            r["prog"], r["weight"], r["pieces"] = prog, int(out[12]), k
+        else:
+            r["prog"] = self.program(int(out[5]), nv, len(consts)) if out[0] else None
+            r["weight"] = self.value(int(out[5]), nex)[2] if out[0] else None
+            r["pieces"] = 0
         if trace is not None:
             n = int(out[7])
             r["X"] = np.frombuffer(tx, dtype=np.float32, count=n * self.nfeat).reshape(n, self.nfeat).copy()
@@ -169,6 +202,14 @@ class Engine:
             self.lib.sx_set_leaf_weights(0, None)
             return
         self.lib.sx_set_leaf_weights(len(w), (ctypes.c_int * len(w))(*[int(x) for x in w]))
+
+    def set_split(self, on=True, minb=3, maxp=8, maxw=60, maxs=200000):
+        """split the target into pieces that stored values produce, after each bucket (off: study 30's search)"""
+        self.lib.sx_set_split(int(on), int(minb), int(maxp), int(maxw), int(maxs))
+
+    def set_patience(self, p=0):
+        """stop p buckets after the held fit last improved (0: only when no lighter program can come)"""
+        self.lib.sx_set_patience(int(p))
 
     def unify(self):
         """after a search: the lightest If(c, a, b) built from stored values that fit parts of the examples, as

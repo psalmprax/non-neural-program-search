@@ -72,7 +72,7 @@ def show(prog, names=None):
     if prog[0] == "lit":
         return repr(prog[1])
     if prog[0] == "in":
-        return (names or [f"in{i + 1}" for i in range(8)])[prog[1]]
+        return (names or [f"in{i + 1}" for i in range(64)])[prog[1]]
     return f"{bustle.OPS[prog[0]][0]}({', '.join(show(k, names) for k in prog[1])})"
 
 
@@ -202,9 +202,10 @@ def right_on(prog, ins, outs, filt=True):
         return False
 
 
-def run(name, arm, k, t_max=None, zref=None, wpen=None, sub=""):
+def run(name, arm, k, t_max=None, zref=None, wpen=None, sub="", split=0):
     import lightgbm as lgb
     E = sx.Engine()
+    E.set_split(bool(int(split)))                         # after study 30: off reproduces it
     E.lib.sx_set_max_values(int(P["max_values"]))        # a search that reaches either cap stops (amendment 1: memory)
     E.lib.sx_set_max_bytes(int(P["max_bytes"]))
     tasks = load_set(name)
@@ -236,6 +237,7 @@ def run(name, arm, k, t_max=None, zref=None, wpen=None, sub=""):
             row["skipped"] = f"{type(e).__name__}: {e}"
             res["rows"].append(row); continue
         row.update({"found": r["found"], "cpu": r["cpu"] if r["found"] else None, "cpu_end": r["cpu"], "exec": r["exec"], "values": r["values"],
+                    "pieces": r.get("pieces", 0), "weight": r.get("weight"),
                     "value_cap_hit": r["cap"],
                     "error": r["error"], "fits": None, "right": None, "program": None})
         if r["found"]:

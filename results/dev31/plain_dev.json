@@ -1,0 +1,914 @@
+{
+ "config": "plain",
+ "cfg": {},
+ "set": "dev",
+ "t_max": 10.0,
+ "rows": [
+  {
+   "name": "dev0",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 2.457,
+    "weight": 9,
+    "program": "Upper(Rept(Right(in1, 1), Minus(99, Len('      '))))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 2.457,
+   "values": 990612,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev1",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 6.4774,
+    "weight": 8,
+    "program": "Proper(Concatenate(in1, Substitute(in1, Upper(in1), in2)))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 6.477,
+   "values": 3347620,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev2",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 4.208,
+    "weight": 8,
+    "program": "Left(Substitute(in3, Trim(in3), '          '), Len(in2))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 4.208,
+   "values": 2315151,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev3",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 0.8062,
+    "weight": 9,
+    "program": "Concatenate(Lower(in1), Concatenate(in2, Concatenate(To_Text(3), in1)))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.806,
+   "values": 434755,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev4",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4943207,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev5",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 5.7155,
+    "weight": 9,
+    "program": "Left(Concatenate(Right(in1, 1), Proper(in1)), Len(in2))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 5.715,
+   "values": 3563299,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev6",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4940512,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev7",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 3637263,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev8",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 3.1683,
+    "weight": 9,
+    "program": "Substitute(Proper(in1), ' ', Upper(Concatenate(in1, in1)), 1)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 3.168,
+   "values": 1053569,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev9",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 1.1118,
+    "weight": 10,
+    "program": "Trim(Concatenate(Substitute(in1, in1, '', Len(in1)), Upper(in1)))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 1.112,
+   "values": 595038,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev10",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 1.1003,
+    "weight": 8,
+    "program": "Mid(Proper(Concatenate(in2, in1)), Len(in1), 99)",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 1.1,
+   "values": 689509,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev11",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.006,
+   "values": 4194392,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev12",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 8.0752,
+    "weight": 10,
+    "program": "Concatenate(Replace(in1, 2, 3, '.'), Concatenate(Proper(in1), in1))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 8.075,
+   "values": 4396827,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev13",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 1.4445,
+    "weight": 8,
+    "program": "Substitute(Rept(in2, 3), ' - /   ', Proper(in2), 2)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 1.444,
+   "values": 524393,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev14",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4701845,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev15",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 1.2267,
+    "weight": 9,
+    "program": "Concatenate(Left(To_Text(99), 1), Concatenate(Proper(in1), in1))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 1.227,
+   "values": 662405,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev16",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 1.0,
+    "weight": 9,
+    "program": "To_Text(Len(Trim(Substitute(in1, Left(in1, 3), ''))))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 1.0,
+   "values": 387906,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev17",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 6256883,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev18",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 5658718,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev19",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 1.3772,
+    "weight": 8,
+    "program": "Concatenate(in2, Lower(Replace(in1, 1, 2, in1)))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 1.377,
+   "values": 769754,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev20",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 2.0058,
+    "weight": 9,
+    "program": "Concatenate(Right(To_Text(Add(2, Len(in1))), 1), '/')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 2.006,
+   "values": 1150992,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev21",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 1.7358,
+    "weight": 8,
+    "program": "Proper(Concatenate(in2, Substitute(in2, To_Text(1), in2)))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 1.736,
+   "values": 1025996,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev22",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 7.9777,
+    "weight": 8,
+    "program": "Upper(Concatenate(in3, Left(in3, Add(1, 3))))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 7.978,
+   "values": 3995436,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev23",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 1.9647,
+    "weight": 9,
+    "program": "To_Text(Add(2, Minus(Len(Concatenate(in1, in1)), 99)))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 1.965,
+   "values": 638209,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev24",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 4.7536,
+    "weight": 9,
+    "program": "Concatenate(in1, Right(Replace(in2, 2, 1, ''), 3))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 4.754,
+   "values": 2977265,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev25",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 8.7372,
+    "weight": 8,
+    "program": "To_Text(Add(3, Minus(Len(in1), Len(in3))))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 8.737,
+   "values": 2740282,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev26",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.001,
+   "values": 3554440,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev27",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 1.1455,
+    "weight": 9,
+    "program": "Replace(Trim(in1), Len(in1), 0, Trim(Lower(in1)))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 1.146,
+   "values": 699210,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev28",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.001,
+   "values": 4340141,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev29",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 1.4365,
+    "weight": 8,
+    "program": "To_Text(Add(1, Len(Concatenate(in1, Trim(in1)))))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 1.436,
+   "values": 480207,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev30",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 1.2238,
+    "weight": 7,
+    "program": "To_Text(Add(3, Len(Concatenate(in1, in1))))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 1.224,
+   "values": 330879,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev31",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 4.1119,
+    "weight": 8,
+    "program": "Rept(Substitute(in1, ' ', To_Text(Len(in1))), 2)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 4.112,
+   "values": 1762342,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev32",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4431984,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev33",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 8.911,
+    "weight": 10,
+    "program": "Concatenate(Right(Trim(Upper(in1)), Add(2, 3)), To_Text(3))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 8.911,
+   "values": 4602832,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev34",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 1.2081,
+    "weight": 8,
+    "program": "Concatenate(Upper(Concatenate(in1, in1)), Left(in1, 1))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 1.208,
+   "values": 678373,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev35",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 3.307,
+    "weight": 9,
+    "program": "Replace(Upper(in2), Len(in3), 0, Trim(Proper(in3)))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 3.307,
+   "values": 2056795,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev36",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 4.7411,
+    "weight": 9,
+    "program": "Trim(Rept(Concatenate(in1, To_Text(Len(in1))), Len(in1)))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 4.741,
+   "values": 2423842,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev37",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 3865417,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev38",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 5.0636,
+    "weight": 9,
+    "program": "Concatenate('0', Lower(Substitute(in3, '@', Concatenate(in1, in3))))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 5.064,
+   "values": 2765340,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev39",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 1.0784,
+    "weight": 9,
+    "program": "Substitute(To_Text(Len(in1)), To_Text(2), Concatenate(in1, '-'))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 1.078,
+   "values": 495757,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev40",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 3.8001,
+    "weight": 10,
+    "program": "Concatenate('0', Concatenate(Proper(in2), Replace(in1, 3, 0, in2)))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 3.8,
+   "values": 1501891,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev41",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 0.8438,
+    "weight": 10,
+    "program": "Right(Replace(in1, 3, 1, ''), Len(To_Text(Len(in1))))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.844,
+   "values": 383423,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev42",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.001,
+   "values": 2912052,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev43",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 8.7461,
+    "weight": 9,
+    "program": "Proper(Concatenate(Left(Trim(Right(in1, 2)), 1), in2))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 8.746,
+   "values": 4847714,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev44",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4261741,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev45",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 1.5855,
+    "weight": 9,
+    "program": "Concatenate(Left(Upper(in1), 1), Concatenate(Proper(in2), '0'))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 1.585,
+   "values": 921609,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev46",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4520555,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev47",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 4.1835,
+    "weight": 8,
+    "program": "Right(Concatenate(Proper(in1), Lower(in2)), Len(in1))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 4.183,
+   "values": 2029868,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev48",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 1.0168,
+    "weight": 8,
+    "program": "Replace(Proper(in1), Len('mwmwmw'), Len('mwmwmw'), '/')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 1.017,
+   "values": 521001,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev49",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.001,
+   "values": 3133317,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev50",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 5926831,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev51",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 2.2859,
+    "weight": 8,
+    "program": "Trim(Replace(Proper(in2), Len(in2), 1, in1))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 2.286,
+   "values": 1362938,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev52",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 0.8479,
+    "weight": 9,
+    "program": "Concatenate(in1, Concatenate('$', Concatenate(in1, Concatenate(in1, '$'))))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.848,
+   "values": 414711,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev53",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.001,
+   "values": 3813477,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev54",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 3099405,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev55",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 2.0118,
+    "weight": 8,
+    "program": "Replace(in2, 2, Add(3, Len(in1)), in2)",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 2.012,
+   "values": 1047668,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev56",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 3.9526,
+    "weight": 8,
+    "program": "Replace(Proper(in2), 3, 1, Left(in1, 2))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 3.953,
+   "values": 1941040,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev57",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 1.1719,
+    "weight": 8,
+    "program": "Substitute(Concatenate(in1, in2), Left(in1, 1), ' ')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 1.172,
+   "values": 561496,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev58",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4300547,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "dev59",
+   "train": 4,
+   "test": 6,
+   "history": [],
+   "final": {
+    "t": 4.6581,
+    "weight": 8,
+    "program": "To_Text(Len(Rept(Left(in1, Len(in2)), 3)))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 4.658,
+   "values": 1337092,
+   "cap": null,
+   "pieces": 0
+  }
+ ]
+}

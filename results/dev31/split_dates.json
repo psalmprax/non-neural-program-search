@@ -1,0 +1,1425 @@
+{
+ "config": "split",
+ "cfg": {
+  "split": 1
+ },
+ "set": "dates",
+ "t_max": 10.0,
+ "rows": [
+  {
+   "name": "date00",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4732878,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num01",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.0052,
+     "weight": 5,
+     "program": "Concatenate(Left(in1, 3), '0')",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 0.0055,
+    "weight": 5,
+    "program": "Concatenate(Left(in1, 3), '0')",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.006,
+   "values": 210,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date02",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.0198,
+     "weight": 20,
+     "program": "Concatenate('20', Concatenate(Concatenate(Right(in1, 2), '-'), Concatenate(Concatenate(Left(in1, 2), '-'), Mid(in1, Add(1, 3), 2))))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 0.1304,
+     "weight": 19,
+     "program": "Concatenate(Concatenate('20', Right(in1, 2)), Concatenate(Concatenate('-', Left(in1, 2)), Left(Replace(in1, 1, 3, '-'), 3)))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 0.7029,
+     "weight": 16,
+     "program": "Concatenate(Concatenate('20', Concatenate(Right(in1, 2), '-')), Left(Substitute(in1, '/', '-'), Add(2, 3)))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0002,
+    "weight": 16,
+    "program": "Concatenate(Concatenate('20', Concatenate(Right(in1, 2), '-')), Left(Substitute(in1, '/', '-'), Add(2, 3)))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.0,
+   "values": 4606295,
+   "cap": null,
+   "pieces": 2
+  },
+  {
+   "name": "num03",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.004,
+     "weight": 5,
+     "program": "Concatenate(Left(in1, 3), '0')",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 0.0042,
+    "weight": 5,
+    "program": "Concatenate(Left(in1, 3), '0')",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.004,
+   "values": 210,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num04",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.0009,
+     "weight": 14,
+     "program": "Concatenate(Left(in1, 3), Concatenate('0-', Concatenate(Left(in1, 3), Left(To_Text(99), 1))))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0,
+    "weight": 14,
+    "program": "Concatenate(Left(in1, 3), Concatenate('0-', Concatenate(Left(in1, 3), Left(To_Text(99), 1))))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.0,
+   "values": 2523815,
+   "cap": null,
+   "pieces": 4
+  },
+  {
+   "name": "date05",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.0144,
+     "weight": 20,
+     "program": "Concatenate('20', Concatenate(Concatenate(Right(in1, 2), '-'), Concatenate(Concatenate(Left(in1, 2), '-'), Mid(in1, Add(1, 3), 2))))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 0.0875,
+     "weight": 19,
+     "program": "Concatenate(Concatenate('20', Right(in1, 2)), Concatenate(Concatenate('-', Left(in1, 2)), Left(Replace(in1, 1, 3, '-'), 3)))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 0.463,
+     "weight": 16,
+     "program": "Concatenate(Concatenate('20', Concatenate(Right(in1, 2), '-')), Left(Substitute(in1, '/', '-'), Add(2, 3)))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0006,
+    "weight": 16,
+    "program": "Concatenate(Concatenate('20', Concatenate(Right(in1, 2), '-')), Left(Substitute(in1, '/', '-'), Add(2, 3)))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.001,
+   "values": 3875171,
+   "cap": null,
+   "pieces": 2
+  },
+  {
+   "name": "date06",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.0099,
+    "weight": 6,
+    "program": "Trim(Left(in1, Find(' ', in1)))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.01,
+   "values": 5251,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date07",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4963215,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time08",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.0134,
+     "weight": 13,
+     "program": "Concatenate(Mid(':0', Find(':', in1), 1), Replace(in1, Len(in1), 1, '0'))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 2.1313,
+     "weight": 12,
+     "program": "Concatenate(Mid(Concatenate(':0', in1), Find(':', in1), Add(1, 3)), '0')",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 7.7798,
+    "weight": 11,
+    "program": "Substitute(Replace(in1, Len(in1), 1, '0'), in1, Concatenate('0', in1))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 7.78,
+   "values": 2484047,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num09",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.009,
+     "weight": 11,
+     "program": "Concatenate(Left(in1, 1), Substitute(Mid(in1, 2, 3), '.', ''))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 0.0242,
+    "weight": 8,
+    "program": "Substitute(in1, Concatenate('.', Right(in1, 1)), '')",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.024,
+   "values": 13844,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date10",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.0006,
+    "weight": 4,
+    "program": "Left(in1, Len('-08-'))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.001,
+   "values": 135,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time11",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.002,
+     "weight": 15,
+     "program": "Concatenate(Mid('1:00', Len(in1), 1), Concatenate(Left(in1, 2), Right(':00', Find(':', in1))))",
+     "fits": true,
+     "right": true
+    },
+    {
+     "t": 0.0068,
+     "weight": 12,
+     "program": "Concatenate(Mid('1:00', Len(in1), 1), Substitute(in1, Right(in1, 3), ':00'))",
+     "fits": true,
+     "right": true
+    },
+    {
+     "t": 0.0516,
+     "weight": 9,
+     "program": "Concatenate(Mid(Concatenate('1:00', in1), Len(in1), 2), ':00')",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 0.3124,
+    "weight": 9,
+    "program": "Concatenate(Mid(Concatenate('1:00', in1), Len(in1), 2), ':00')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.312,
+   "values": 166017,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time12",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 3103916,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num13",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.0026,
+    "weight": 6,
+    "program": "Left(in1, Find(To_Text(3), in1))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.003,
+   "values": 1154,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time14",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 6.4262,
+     "weight": 21,
+     "program": "Concatenate(Right(Substitute(Substitute(in1, '5 PM', To_Text(2)), in1, ''), 1), To_Text(Len(Left(Substitute(in1, Concatenate(':3', '5 PM'), ''), 2))))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0,
+    "weight": 21,
+    "program": "Concatenate(Right(Substitute(Substitute(in1, '5 PM', To_Text(2)), in1, ''), 1), To_Text(Len(Left(Substitute(in1, Concatenate(':3', '5 PM'), ''), 2))))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.0,
+   "values": 4979241,
+   "cap": null,
+   "pieces": 2
+  },
+  {
+   "name": "time15",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 3719867,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num16",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.0323,
+     "weight": 22,
+     "program": "Concatenate(Concatenate('$', Concatenate(Left(in1, 1), ',')), Concatenate(Mid(in1, 2, Add(2, 3)), Right(Substitute(in1, To_Text(3), '0'), 1)))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 0.1442,
+     "weight": 16,
+     "program": "Concatenate(Concatenate('$', Concatenate(Left(in1, 1), ',')), Mid(Concatenate(in1, '0'), 2, Add(3, 3)))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0002,
+    "weight": 16,
+    "program": "Concatenate(Concatenate('$', Concatenate(Left(in1, 1), ',')), Mid(Concatenate(in1, '0'), 2, Add(3, 3)))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.0,
+   "values": 3275432,
+   "cap": null,
+   "pieces": 2
+  },
+  {
+   "name": "num17",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.0344,
+     "weight": 52,
+     "program": "Concatenate('$', Concatenate(Left(Substitute(in1, To_Text(1), ','), 2), Concatenate(Mid(in1, 2, 1), Concatenate(Mid(in1, Add(3, 3), 1), Concatenate(Mid(in1, Add(1, 3), 3), Concatenate(Mid('.', Minus(Len(in1), 2), 1), Concatenate(Mid('0', Minus(Len(in1), 2), 1), Right(Replace(in1, 3, 3, '0'), 1))))))))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 0.1301,
+     "weight": 42,
+     "program": "Concatenate('$', Concatenate(Substitute(in1, Right(in1, Add(3, 3)), ''), Concatenate(Left(Substitute(in1, To_Text(2), ','), 2), Concatenate(Mid(Concatenate(in1, Concatenate('.', '0')), 3, 3), Concatenate(Mid(in1, Add(3, 3), 1), Right(Replace(in1, 3, 3, '0'), 1))))))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 0.4973,
+     "weight": 28,
+     "program": "Concatenate('$', Concatenate(Substitute(in1, To_Text(1), Concatenate(',', To_Text(1))), Concatenate(Mid('.', Minus(Len(in1), 2), 1), Mid(Rept('0', 3), Minus(Len(in1), 2), 2))))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0013,
+    "weight": 28,
+    "program": "Concatenate('$', Concatenate(Substitute(in1, To_Text(1), Concatenate(',', To_Text(1))), Concatenate(Mid('.', Minus(Len(in1), 2), 1), Mid(Rept('0', 3), Minus(Len(in1), 2), 2))))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.001,
+   "values": 2541684,
+   "cap": null,
+   "pieces": 4
+  },
+  {
+   "name": "num18",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.001,
+     "weight": 5,
+     "program": "Concatenate(Left(in1, 3), '0')",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 0.0013,
+    "weight": 5,
+    "program": "Concatenate(Left(in1, 3), '0')",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.001,
+   "values": 364,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num19",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.4552,
+     "weight": 38,
+     "program": "Concatenate(Left(in1, Minus(Find('.', Right(in1, 3)), 1)), Concatenate(Left(Substitute(in1, Substitute(in1, '0', '.'), ''), 1), Concatenate(To_Text(Len(Substitute(Right(in1, 2), '0', in1))), Substitute(Substitute('200', Right(in1, 1), '0'), '200', '00'))))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 2.2342,
+     "weight": 29,
+     "program": "Concatenate(Left(in1, Len(Substitute(To_Text(2), Right(in1, 1), ''))), Concatenate(To_Text(Len(Substitute(Right(in1, 2), '0', in1))), Substitute(Substitute('200', Right(in1, 1), '0'), '200', '00')))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0001,
+    "weight": 29,
+    "program": "Concatenate(Left(in1, Len(Substitute(To_Text(2), Right(in1, 1), ''))), Concatenate(To_Text(Len(Substitute(Right(in1, 2), '0', in1))), Substitute(Substitute('200', Right(in1, 1), '0'), '200', '00')))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.0,
+   "values": 2549860,
+   "cap": null,
+   "pieces": 3
+  },
+  {
+   "name": "time20",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4458369,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num21",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.0218,
+     "weight": 9,
+     "program": "Concatenate(Left(in1, Len(Mid(in1, 2, 3))), '0')",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 0.0382,
+    "weight": 8,
+    "program": "Replace(Left(in1, 3), Len(in1), 1, '0')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.038,
+   "values": 19212,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date22",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4995629,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num23",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.2604,
+     "weight": 49,
+     "program": "Concatenate(Left(in1, 1), Concatenate(Right(Replace(Concatenate(in1, ','), 3, 2, ''), 1), Concatenate(Substitute(Left(in1, 1), To_Text(3), ''), Concatenate(Substitute(Mid(in1, 3, 1), To_Text(2), ''), Concatenate(Mid(To_Text(99), 2, Minus(Len(in1), 3)), Mid(Substitute('0', Right(in1, 1), in1), 3, 2))))))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 1.4211,
+     "weight": 32,
+     "program": "Concatenate(Concatenate(Left(in1, 1), Left(',', Minus(Len(in1), 3))), Concatenate(Mid(in1, 2, Minus(3, Len(Mid(in1, 3, 2)))), Mid(Substitute(in1, Right(in1, 3), To_Text(99)), 3, 2)))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 6.2475,
+     "weight": 30,
+     "program": "Concatenate(Left(Replace(in1, 2, 0, ','), Minus(Len(in1), 2)), Concatenate(Substitute(To_Text(Len(Replace(in1, 3, 3, in1))), To_Text(1), ''), Mid(Left(in1, 3), Len(in1), 1)))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0,
+    "weight": 30,
+    "program": "Concatenate(Left(Replace(in1, 2, 0, ','), Minus(Len(in1), 2)), Concatenate(Substitute(To_Text(Len(Replace(in1, 3, 3, in1))), To_Text(1), ''), Mid(Left(in1, 3), Len(in1), 1)))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.0,
+   "values": 4665218,
+   "cap": null,
+   "pieces": 3
+  },
+  {
+   "name": "num24",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.0039,
+    "weight": 1,
+    "program": "in1",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.004,
+   "values": 11,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num25",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.0112,
+     "weight": 20,
+     "program": "Concatenate(Substitute(Left(in1, 3), '0', ''), Concatenate('0-', Concatenate(Substitute(Left(in1, 3), '0', ''), Left(To_Text(99), 1))))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0,
+    "weight": 20,
+    "program": "Concatenate(Substitute(Left(in1, 3), '0', ''), Concatenate('0-', Concatenate(Substitute(Left(in1, 3), '0', ''), Left(To_Text(99), 1))))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.0,
+   "values": 2773227,
+   "cap": null,
+   "pieces": 4
+  },
+  {
+   "name": "num26",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.0051,
+     "weight": 8,
+     "program": "Concatenate(in1, Substitute('0', Right(in1, 1), ''))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 0.0251,
+    "weight": 8,
+    "program": "Concatenate(in1, Substitute('0', Right(in1, 1), ''))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.025,
+   "values": 18537,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time27",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.5228,
+     "weight": 29,
+     "program": "Concatenate(Left(in1, Minus(Find(':', in1), 2)), Concatenate(Mid(Substitute(in1, ':0', To_Text(2)), 3, 1), Concatenate(Right(':0', Find(in1, Substitute(in1, '0', in1))), Concatenate('0', ' PM'))))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 3.4311,
+     "weight": 20,
+     "program": "Concatenate(To_Text(Find(' ', Substitute(in1, To_Text(1), ' '))), Concatenate(Mid(To_Text(Find(' PM', Concatenate(in1, ':00 PM'))), 2, 1), ':00 PM'))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0004,
+    "weight": 20,
+    "program": "Concatenate(To_Text(Find(' ', Substitute(in1, To_Text(1), ' '))), Concatenate(Mid(To_Text(Find(' PM', Concatenate(in1, ':00 PM'))), 2, 1), ':00 PM'))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.0,
+   "values": 4715060,
+   "cap": null,
+   "pieces": 3
+  },
+  {
+   "name": "date28",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 1.1862,
+     "weight": 43,
+     "program": "Concatenate(Mid(Substitute('2-', Right(in1, 1), '9-1'), 3, 1), Concatenate(Left(Substitute('2-', Right(in1, 1), '9-1'), 1), Concatenate(Substitute('0', Mid(in1, Add(1, 3), 1), ''), Concatenate(Concatenate(Right(in1, 2), '-'), Left(Substitute(in1, '/', '-'), Add(2, 3))))))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 6.2369,
+     "weight": 25,
+     "program": "Concatenate(To_Text(Len(Substitute(Rept(Concatenate('-0', in1), 2), '2-', '-'))), Concatenate(Right(in1, 2), Concatenate('-', Left(Substitute(in1, '/', '-'), Add(2, 3)))))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0006,
+    "weight": 25,
+    "program": "Concatenate(To_Text(Len(Substitute(Rept(Concatenate('-0', in1), 2), '2-', '-'))), Concatenate(Right(in1, 2), Concatenate('-', Left(Substitute(in1, '/', '-'), Add(2, 3)))))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.001,
+   "values": 4315732,
+   "cap": null,
+   "pieces": 3
+  },
+  {
+   "name": "time29",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4287950,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num30",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.005,
+     "weight": 14,
+     "program": "Concatenate(Left(in1, 3), Concatenate('0-', Concatenate(Left(in1, 3), Left(To_Text(99), 1))))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0004,
+    "weight": 14,
+    "program": "Concatenate(Left(in1, 3), Concatenate('0-', Concatenate(Left(in1, 3), Left(To_Text(99), 1))))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.0,
+   "values": 3606769,
+   "cap": null,
+   "pieces": 4
+  },
+  {
+   "name": "time31",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 1.3841,
+     "weight": 60,
+     "program": "Concatenate(Left(Substitute(in1, Substitute(in1, '0', ''), ''), 3), Concatenate(To_Text(Minus(Len(Substitute(in1, '0', ':00')), Add(1, 3))), Concatenate(Mid(To_Text(Minus(99, 3)), Find(':', in1), 1), Concatenate(Substitute(Left(':00', Find(':', in1)), ':00', ''), Concatenate(To_Text(Minus(Len(Substitute(in1, To_Text(3), in1)), Len(in1))), If(Exact(To_Text(1), Left(in1, 1)), ':00', ''))))))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 6.5188,
+     "weight": 32,
+     "program": "Concatenate(Left(Right(Concatenate('0', in1), Add(2, 3)), 1), Concatenate(To_Text(Find('0', Concatenate(Rept(Mid(in1, 3, 3), 2), ':00'))), Substitute(':00', Mid(in1, 3, 2), Concatenate(':', To_Text(3)))))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0003,
+    "weight": 32,
+    "program": "Concatenate(Left(Right(Concatenate('0', in1), Add(2, 3)), 1), Concatenate(To_Text(Find('0', Concatenate(Rept(Mid(in1, 3, 3), 2), ':00'))), Substitute(':00', Mid(in1, 3, 2), Concatenate(':', To_Text(3)))))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.0,
+   "values": 4341014,
+   "cap": null,
+   "pieces": 3
+  },
+  {
+   "name": "date32",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4123678,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time33",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 1.1826,
+     "weight": 21,
+     "program": "Concatenate('0', Concatenate(Left(Substitute(in1, To_Text(Len(in1)), To_Text(3)), 3), To_Text(Len(Substitute(Substitute(in1, ':1', '06:'), in1, '')))))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0004,
+    "weight": 21,
+    "program": "Concatenate('0', Concatenate(Left(Substitute(in1, To_Text(Len(in1)), To_Text(3)), 3), To_Text(Len(Substitute(Substitute(in1, ':1', '06:'), in1, '')))))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.0,
+   "values": 4536143,
+   "cap": null,
+   "pieces": 3
+  },
+  {
+   "name": "num34",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.014,
+     "weight": 34,
+     "program": "Concatenate(Concatenate('$', Left(in1, 1)), Concatenate(Left(',', Minus(Len(in1), 3)), Concatenate(Concatenate(Mid(in1, 2, 3), '.'), Concatenate(Mid(in1, Add(3, 3), 1), Concatenate('0', Mid('9.00', Len(in1), 1))))))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 0.0536,
+     "weight": 27,
+     "program": "Concatenate(Concatenate('$', Left(in1, 1)), Concatenate(Left(',', Minus(Len(in1), 3)), Concatenate(Substitute(in1, Left(in1, 1), ''), Mid('9.00', Minus(Len(in1), 2), 99))))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 7.9783,
+     "weight": 22,
+     "program": "Concatenate('$', Concatenate(Replace(in1, 2, 0, Left(',', Minus(Len(in1), 3))), Mid('9.00', Len(Replace(in1, 2, 3, '$')), 3)))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0,
+    "weight": 22,
+    "program": "Concatenate('$', Concatenate(Replace(in1, 2, 0, Left(',', Minus(Len(in1), 3))), Mid('9.00', Len(Replace(in1, 2, 3, '$')), 3)))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.0,
+   "values": 4816294,
+   "cap": null,
+   "pieces": 3
+  },
+  {
+   "name": "date35",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.0043,
+    "weight": 4,
+    "program": "Right(in1, Len('.200'))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.004,
+   "values": 184,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date36",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.001,
+     "weight": 10,
+     "program": "Concatenate(Left(in1, 3), Concatenate(' ', Right(in1, Len(', 20'))))",
+     "fits": true,
+     "right": true
+    },
+    {
+     "t": 0.0037,
+     "weight": 9,
+     "program": "Concatenate(Left(in1, 3), Right(in1, Add(2, 3)))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 0.2611,
+    "weight": 8,
+    "program": "Replace(in1, Len(', 20'), Find(' ', in1), '')",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.261,
+   "values": 188853,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num37",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.0091,
+     "weight": 11,
+     "program": "Concatenate(Left(in1, 1), Substitute(Mid(in1, 2, 3), '.', ''))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 0.0275,
+    "weight": 8,
+    "program": "Substitute(Left(in1, Add(1, 3)), '.', '')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.028,
+   "values": 15943,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time38",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 1.0873,
+     "weight": 41,
+     "program": "Concatenate(Left(Substitute(in1, Substitute(in1, ':1', ''), '0'), 3), Concatenate(Left(Right(in1, Len(Substitute(in1, '0', ''))), 1), Concatenate(Mid(Substitute(in1, To_Text(2), To_Text(Len(in1))), 2, 1), Rept(Concatenate(To_Text(3), '0'), Minus(3, Find(':', in1))))))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0004,
+    "weight": 41,
+    "program": "Concatenate(Left(Substitute(in1, Substitute(in1, ':1', ''), '0'), 3), Concatenate(Left(Right(in1, Len(Substitute(in1, '0', ''))), 1), Concatenate(Mid(Substitute(in1, To_Text(2), To_Text(Len(in1))), 2, 1), Rept(Concatenate(To_Text(3), '0'), Minus(3, Find(':', in1))))))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.0,
+   "values": 4630035,
+   "cap": null,
+   "pieces": 4
+  },
+  {
+   "name": "date39",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 3672929,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num40",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.0006,
+     "weight": 5,
+     "program": "Concatenate(Left(in1, 3), '0')",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 0.0008,
+    "weight": 5,
+    "program": "Concatenate(Left(in1, 3), '0')",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.001,
+   "values": 285,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date41",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4211699,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time42",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.0045,
+    "weight": 3,
+    "program": "Left(in1, 2)",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.004,
+   "values": 33,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num43",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 1.2866,
+     "weight": 53,
+     "program": "Concatenate(Concatenate(Left(in1, 1), ','), Concatenate(Substitute(Mid(in1, 2, 1), To_Text(Len(in1)), ''), Concatenate(Mid(Substitute('49', Left(in1, 1), in1), 3, 1), Concatenate(To_Text(Len(Substitute(in1, Concatenate('16', '49'), '1,'))), Concatenate(Mid('0', Find('16', Concatenate(in1, '16')), 1), Mid(Substitute('16', Right(in1, 2), in1), 3, 2))))))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 6.2428,
+     "weight": 35,
+     "program": "Concatenate(Concatenate(Left(in1, 1), ','), Concatenate(Left(Substitute(Mid(in1, 2, 3), '49', ''), 2), Concatenate(To_Text(Find(Right('16', 1), Concatenate(Right(in1, 3), in1))), Mid('0', Find('16', Concatenate(in1, '16')), 1))))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0003,
+    "weight": 35,
+    "program": "Concatenate(Concatenate(Left(in1, 1), ','), Concatenate(Left(Substitute(Mid(in1, 2, 3), '49', ''), 2), Concatenate(To_Text(Find(Right('16', 1), Concatenate(Right(in1, 3), in1))), Mid('0', Find('16', Concatenate(in1, '16')), 1))))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.0,
+   "values": 4461205,
+   "cap": null,
+   "pieces": 4
+  },
+  {
+   "name": "num44",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 4.7208,
+     "weight": 30,
+     "program": "Concatenate(Left(in1, Minus(3, Find(Mid(in1, 3, 1), in1))), Concatenate(Right(To_Text(Minus(2, Len(Substitute(in1, '0', in1)))), 1), Right('900', Find(Mid(in1, 3, 1), in1))))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0001,
+    "weight": 30,
+    "program": "Concatenate(Left(in1, Minus(3, Find(Mid(in1, 3, 1), in1))), Concatenate(Right(To_Text(Minus(2, Len(Substitute(in1, '0', in1)))), 1), Right('900', Find(Mid(in1, 3, 1), in1))))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.0,
+   "values": 4094748,
+   "cap": null,
+   "pieces": 3
+  },
+  {
+   "name": "time45",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.7088,
+     "weight": 28,
+     "program": "Concatenate(Left('05:', Find(':3', Concatenate(Right(in1, 3), ':3'))), Concatenate(Left(Substitute(in1, To_Text(Len(in1)), '0'), 1), If(Exact(':3', Mid(in1, 2, 2)), ':45', '0')))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 3.456,
+     "weight": 21,
+     "program": "Concatenate(Concatenate('0', Left(Right(Substitute(in1, ':3', ''), 2), 1)), Substitute(':45', Replace(in1, 2, 2, ''), Concatenate('0', '0')))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0004,
+    "weight": 21,
+    "program": "Concatenate(Concatenate('0', Left(Right(Substitute(in1, ':3', ''), 2), 1)), Substitute(':45', Replace(in1, 2, 2, ''), Concatenate('0', '0')))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.0,
+   "values": 3021016,
+   "cap": null,
+   "pieces": 2
+  },
+  {
+   "name": "time46",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.0022,
+    "weight": 6,
+    "program": "Left(in1, Minus(Len(in1), 3))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.002,
+   "values": 818,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num47",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.0153,
+     "weight": 11,
+     "program": "Concatenate(Left(in1, 1), Substitute(Mid(in1, 2, 3), '.', ''))",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 0.0472,
+    "weight": 8,
+    "program": "Substitute(Left(in1, Add(1, 3)), '.', '')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.047,
+   "values": 24768,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num48",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.0009,
+     "weight": 5,
+     "program": "Concatenate(Left(in1, 3), '0')",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 0.0012,
+    "weight": 5,
+    "program": "Concatenate(Left(in1, 3), '0')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.001,
+   "values": 285,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time49",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4264984,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time50",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.031,
+   "values": 4194447,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num51",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.0883,
+     "weight": 32,
+     "program": "Concatenate(Substitute(Left(in1, 1), To_Text(2), ''), Concatenate(Left(Substitute(in1, '40', To_Text(1)), 1), Concatenate(Mid(Substitute(in1, To_Text(1), in1), 2, 1), Left('00', Find('40', Concatenate(in1, '40'))))))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 0.4258,
+     "weight": 29,
+     "program": "Concatenate(Left(in1, Len(Substitute('0', Right(in1, 1), ''))), Concatenate(Left(Substitute(in1, '40', To_Text(1)), 1), Concatenate(Mid(Substitute('0', Right(in1, 1), in1), 2, 1), '00')))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 2.1058,
+     "weight": 22,
+     "program": "Concatenate(Substitute(Left(Substitute(in1, To_Text(1), in1), 2), '0', ''), Concatenate(Mid(To_Text(1), Find('40', Concatenate(in1, '40')), 1), '00'))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0004,
+    "weight": 22,
+    "program": "Concatenate(Substitute(Left(Substitute(in1, To_Text(1), in1), 2), '0', ''), Concatenate(Mid(To_Text(1), Find('40', Concatenate(in1, '40')), 1), '00'))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.0,
+   "values": 2992303,
+   "cap": null,
+   "pieces": 3
+  },
+  {
+   "name": "time52",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.002,
+     "weight": 15,
+     "program": "Concatenate(Mid('7:00', Len(in1), 1), Concatenate(Left(in1, 2), Right(':00', Find(':', in1))))",
+     "fits": true,
+     "right": true
+    },
+    {
+     "t": 0.0067,
+     "weight": 12,
+     "program": "Concatenate(Mid('7:00', Len(in1), 1), Substitute(in1, Right(in1, 3), ':00'))",
+     "fits": true,
+     "right": true
+    },
+    {
+     "t": 0.033,
+     "weight": 9,
+     "program": "Concatenate(Mid(Concatenate('7:00', in1), Len(in1), 2), ':00')",
+     "fits": true,
+     "right": true
+    }
+   ],
+   "final": {
+    "t": 0.2381,
+    "weight": 9,
+    "program": "Concatenate(Mid(Concatenate('7:00', in1), Len(in1), 2), ':00')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.238,
+   "values": 178206,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date53",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4833400,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date54",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4069707,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num55",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.0065,
+    "weight": 7,
+    "program": "Left(in1, Minus(Find('.', in1), 1))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.006,
+   "values": 4425,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num56",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.0014,
+     "weight": 20,
+     "program": "Concatenate('$', Concatenate(Left(in1, 1), Concatenate(',', Concatenate(Mid(in1, 2, 3), Concatenate('.', Concatenate(Right(in1, 1), '0'))))))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 0.0348,
+     "weight": 15,
+     "program": "Concatenate(Concatenate('$', Replace(in1, 2, 0, ',')), Mid('.00', Minus(Len(in1), 3), 3))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0001,
+    "weight": 15,
+    "program": "Concatenate(Concatenate('$', Replace(in1, 2, 0, ',')), Mid('.00', Minus(Len(in1), 3), 3))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.0,
+   "values": 4113080,
+   "cap": null,
+   "pieces": 2
+  },
+  {
+   "name": "date57",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.0006,
+     "weight": 5,
+     "program": "Concatenate('202', Right(in1, 1))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 0.0007,
+    "weight": 4,
+    "program": "Right(in1, Len(' 202'))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.001,
+   "values": 263,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num58",
+   "train": 3,
+   "test": 7,
+   "history": [
+    {
+     "t": 0.2272,
+     "weight": 29,
+     "program": "Concatenate(Substitute(in1, Right(in1, Add(3, 3)), ''), Concatenate(Left(Substitute(in1, To_Text(3), To_Text(Len(in1))), 1), Concatenate(Mid(To_Text(99), Minus(Len(in1), 2), 1), '00')))",
+     "fits": true,
+     "right": false
+    },
+    {
+     "t": 1.0515,
+     "weight": 20,
+     "program": "Concatenate(Left(Substitute(Left(in1, 1), To_Text(2), in1), 3), Right(Concatenate(To_Text(Len(in1)), '00'), Minus(Len(in1), 3)))",
+     "fits": true,
+     "right": false
+    }
+   ],
+   "final": {
+    "t": 10.0002,
+    "weight": 20,
+    "program": "Concatenate(Left(Substitute(Left(in1, 1), To_Text(2), in1), 3), Right(Concatenate(To_Text(Len(in1)), '00'), Minus(Len(in1), 3)))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 10.0,
+   "values": 4579213,
+   "cap": null,
+   "pieces": 2
+  },
+  {
+   "name": "time59",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4487672,
+   "cap": null,
+   "pieces": 0
+  }
+ ]
+}

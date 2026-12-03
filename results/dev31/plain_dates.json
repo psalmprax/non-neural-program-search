@@ -1,0 +1,806 @@
+{
+ "config": "plain",
+ "cfg": {},
+ "set": "dates",
+ "t_max": 10.0,
+ "rows": [
+  {
+   "name": "date00",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4715531,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num01",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.0049,
+    "weight": 5,
+    "program": "Concatenate(Left(in1, 3), '0')",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.005,
+   "values": 210,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date02",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4324761,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num03",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.0047,
+    "weight": 5,
+    "program": "Concatenate(Left(in1, 3), '0')",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.005,
+   "values": 210,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num04",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 2511793,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date05",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 3819798,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date06",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.0062,
+    "weight": 6,
+    "program": "Trim(Left(in1, Find(' ', in1)))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.006,
+   "values": 5251,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date07",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 3773316,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time08",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 7.1092,
+    "weight": 11,
+    "program": "Substitute(Replace(in1, Len(in1), 1, '0'), in1, Concatenate('0', in1))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 7.109,
+   "values": 2484047,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num09",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.0227,
+    "weight": 8,
+    "program": "Substitute(in1, Concatenate('.', Right(in1, 1)), '')",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.023,
+   "values": 13844,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date10",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.0002,
+    "weight": 4,
+    "program": "Left(in1, Len('-08-'))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 135,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time11",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.2538,
+    "weight": 9,
+    "program": "Concatenate(Mid(Concatenate('1:00', in1), Len(in1), 2), ':00')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.254,
+   "values": 166017,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time12",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.001,
+   "values": 4161488,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num13",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.0016,
+    "weight": 6,
+    "program": "Left(in1, Find(To_Text(3), in1))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.002,
+   "values": 1154,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time14",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4801995,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time15",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 3721636,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num16",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 3305617,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num17",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 2532498,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num18",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.0005,
+    "weight": 5,
+    "program": "Concatenate(Left(in1, 3), '0')",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.0,
+   "values": 364,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num19",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 2557165,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time20",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4441228,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num21",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.0303,
+    "weight": 8,
+    "program": "Replace(Left(in1, 3), Len(in1), 1, '0')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.03,
+   "values": 19212,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date22",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 5524701,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num23",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4672616,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num24",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.0038,
+    "weight": 1,
+    "program": "in1",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.004,
+   "values": 11,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num25",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 2889572,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num26",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.0235,
+    "weight": 8,
+    "program": "Concatenate(in1, Substitute('0', Right(in1, 1), ''))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.024,
+   "values": 18537,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time27",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4794778,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date28",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.001,
+   "values": 4493696,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time29",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4429749,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num30",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.001,
+   "values": 4004638,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time31",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4863384,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date32",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4255609,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time33",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4189340,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num34",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4862596,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date35",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.0083,
+    "weight": 4,
+    "program": "Right(in1, Len('.200'))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.008,
+   "values": 184,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date36",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.3136,
+    "weight": 8,
+    "program": "Replace(in1, Len(', 20'), Find(' ', in1), '')",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.314,
+   "values": 188853,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num37",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.0291,
+    "weight": 8,
+    "program": "Substitute(Left(in1, Add(1, 3)), '.', '')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.029,
+   "values": 15943,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time38",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4421049,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date39",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 3672929,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num40",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.0004,
+    "weight": 5,
+    "program": "Concatenate(Left(in1, 3), '0')",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.0,
+   "values": 285,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date41",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4228537,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time42",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.0052,
+    "weight": 3,
+    "program": "Left(in1, 2)",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.005,
+   "values": 33,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num43",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.001,
+   "values": 4655034,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num44",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4099050,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time45",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 3021016,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time46",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.001,
+    "weight": 6,
+    "program": "Left(in1, Minus(Len(in1), 3))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.001,
+   "values": 818,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num47",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.0424,
+    "weight": 8,
+    "program": "Substitute(Left(in1, Add(1, 3)), '.', '')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.042,
+   "values": 24768,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num48",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.0004,
+    "weight": 5,
+    "program": "Concatenate(Left(in1, 3), '0')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 285,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time49",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4428394,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time50",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 3932747,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num51",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 2918569,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time52",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.2261,
+    "weight": 9,
+    "program": "Concatenate(Mid(Concatenate('7:00', in1), Len(in1), 2), ':00')",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.226,
+   "values": 178206,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date53",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 5359980,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date54",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4310556,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num55",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.0083,
+    "weight": 7,
+    "program": "Left(in1, Minus(Find('.', in1), 1))",
+    "fits": true,
+    "right": false
+   },
+   "cpu_end": 0.008,
+   "values": 4425,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num56",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4124163,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "date57",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": {
+    "t": 0.0004,
+    "weight": 4,
+    "program": "Right(in1, Len(' 202'))",
+    "fits": true,
+    "right": true
+   },
+   "cpu_end": 0.0,
+   "values": 263,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "num58",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4579213,
+   "cap": null,
+   "pieces": 0
+  },
+  {
+   "name": "time59",
+   "train": 3,
+   "test": 7,
+   "history": [],
+   "final": null,
+   "cpu_end": 10.0,
+   "values": 4424285,
+   "cap": null,
+   "pieces": 0
+  }
+ ]
+}
