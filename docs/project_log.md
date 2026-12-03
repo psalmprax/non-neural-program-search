@@ -1,6 +1,6 @@
 # Project log
 
-How the project got from its opening question to thirty studies, and what each step settled.
+How the project got from its opening question to thirty-one studies, and what each step settled.
 Full tables are in the [README](../README.md); this page is the short path through them.
 
 ## The opening question
@@ -27,7 +27,7 @@ Four parts, none of them neural. The deciding experiment was chosen up front: ca
 | A program library that grows | Study 2: mined sequences used as extra actions, without a learned guide, hurt (414 against 527 solved). Study 5: the same library used as feature programs gives the loop a head start. Study 7: as actions with a learned guide it helps on tasks with recurring structure (+23 to +32 of 1,000). |
 | Gated self-rewriting | Not built. What exists is narrower: each round the loop rebuilds its own features, trees and library from its own solutions. It does not rewrite its own code. |
 
-## The thirty studies
+## The thirty-one studies
 
 Every study fixed its pass/fail criteria before running on fresh seeds, and every reported solution
 was re-executed.
@@ -250,6 +250,10 @@ was re-executed.
    mostly wrong: reordering by score gives up lightest-first, which acts as an Occam prior. The first test run was
    killed by the memory limit; a memory cap was added and all runs restarted (amendment 1). SyGuS's packaged test
    examples turned out to be its training examples.
+31. **Study 31: text transformations from PROSE.** Two additions to the string search, splitting the output into
+   pieces made by stored values and date/time/number views of the inputs, raised the share of 327 held-out PROSE
+   tasks right from 25.1% to 43.7% at 10 s. The engine fits the training examples on 81% of tasks: choosing among
+   fits is the bottleneck. The registered language-model comparison waits for billing on Hugging Face.
 
 ## What the project supports, and what it does not
 

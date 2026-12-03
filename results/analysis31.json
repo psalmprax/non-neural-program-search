@@ -1,0 +1,285 @@
+{
+ "tasks": 354,
+ "with held-out examples": 327,
+ "subsets": {
+  "all": 327,
+  "string only": 128,
+  "date, time or number": 199
+ },
+ "levels": {
+  "all": {
+   "plain": {
+    "right 0.1 s": 20.2,
+    "right 0.3 s": 22.0,
+    "right 1 s": 23.2,
+    "right 3 s": 24.5,
+    "right 10 s": 25.1,
+    "solved 0.1 s": 29.4,
+    "solved 0.3 s": 31.8,
+    "solved 1 s": 33.3,
+    "solved 3 s": 35.5,
+    "solved 10 s": 38.8,
+    "examples right 10 s": 30.0
+   },
+   "etl": {
+    "right 0.1 s": 36.7,
+    "right 0.3 s": 38.8,
+    "right 1 s": 41.0,
+    "right 3 s": 42.2,
+    "right 10 s": 43.7,
+    "solved 0.1 s": 59.0,
+    "solved 0.3 s": 65.4,
+    "solved 1 s": 68.8,
+    "solved 3 s": 74.6,
+    "solved 10 s": 81.0,
+    "examples right 10 s": 54.5
+   }
+  },
+  "string only": {
+   "plain": {
+    "right 0.1 s": 35.9,
+    "right 0.3 s": 39.8,
+    "right 1 s": 41.4,
+    "right 3 s": 44.5,
+    "right 10 s": 46.1,
+    "solved 0.1 s": 47.7,
+    "solved 0.3 s": 52.3,
+    "solved 1 s": 53.9,
+    "solved 3 s": 57.0,
+    "solved 10 s": 60.9,
+    "examples right 10 s": 52.4
+   },
+   "etl": {
+    "right 0.1 s": 39.8,
+    "right 0.3 s": 43.8,
+    "right 1 s": 47.7,
+    "right 3 s": 50.8,
+    "right 10 s": 54.7,
+    "solved 0.1 s": 54.7,
+    "solved 0.3 s": 60.2,
+    "solved 1 s": 64.8,
+    "solved 3 s": 69.5,
+    "solved 10 s": 77.3,
+    "examples right 10 s": 63.2
+   }
+  },
+  "date, time or number": {
+   "plain": {
+    "right 0.1 s": 10.1,
+    "right 0.3 s": 10.6,
+    "right 1 s": 11.6,
+    "right 3 s": 11.6,
+    "right 10 s": 11.6,
+    "solved 0.1 s": 17.6,
+    "solved 0.3 s": 18.6,
+    "solved 1 s": 20.1,
+    "solved 3 s": 21.6,
+    "solved 10 s": 24.6,
+    "examples right 10 s": 15.6
+   },
+   "etl": {
+    "right 0.1 s": 34.7,
+    "right 0.3 s": 35.7,
+    "right 1 s": 36.7,
+    "right 3 s": 36.7,
+    "right 10 s": 36.7,
+    "solved 0.1 s": 61.8,
+    "solved 0.3 s": 68.8,
+    "solved 1 s": 71.4,
+    "solved 3 s": 77.9,
+    "solved 10 s": 83.4,
+    "examples right 10 s": 48.9
+   }
+  }
+ },
+ "tests": {
+  "P1": {
+   "test": {
+    "id": "P1",
+    "primary": true,
+    "a": "etl",
+    "b": "plain",
+    "what": "right",
+    "budget": 10.0,
+    "subset": "all",
+    "forecast": "etl ahead"
+   },
+   "tasks": 327,
+   "etl - plain (points)": 18.7,
+   "95% interval": [
+    14.4,
+    22.9
+   ],
+   "p": 0.0002,
+   "McNemar (only a, only b, p)": [
+    62,
+    1,
+    0.0
+   ],
+   "by interval": "etl ahead",
+   "after Holm": "etl ahead",
+   "verdict": "etl ahead",
+   "as forecast": true
+  },
+  "P2": {
+   "test": {
+    "id": "P2",
+    "primary": true,
+    "a": "etl",
+    "b": "llm",
+    "what": "right",
+    "budget": 10.0,
+    "subset": "all",
+    "forecast": "llm ahead"
+   },
+   "verdict": "not run (an arm has no results)"
+  },
+  "S1": {
+   "test": {
+    "id": "S1",
+    "primary": false,
+    "a": "etl",
+    "b": "plain",
+    "what": "right",
+    "budget": 1.0,
+    "subset": "all",
+    "forecast": "etl ahead"
+   },
+   "tasks": 327,
+   "etl - plain (points)": 17.7,
+   "95% interval": [
+    13.5,
+    22.0
+   ],
+   "p": 0.0002,
+   "McNemar (only a, only b, p)": [
+    59,
+    1,
+    0.0
+   ],
+   "by interval": "etl ahead",
+   "verdict": "etl ahead",
+   "as forecast": true
+  },
+  "S2": {
+   "test": {
+    "id": "S2",
+    "primary": false,
+    "a": "etl",
+    "b": "plain",
+    "what": "solved",
+    "budget": 10.0,
+    "subset": "all",
+    "forecast": "etl ahead"
+   },
+   "tasks": 327,
+   "etl - plain (points)": 42.2,
+   "95% interval": [
+    36.7,
+    47.7
+   ],
+   "p": 0.0002,
+   "McNemar (only a, only b, p)": [
+    138,
+    0,
+    0.0
+   ],
+   "by interval": "etl ahead",
+   "verdict": "etl ahead",
+   "as forecast": true
+  },
+  "S3": {
+   "test": {
+    "id": "S3",
+    "primary": false,
+    "a": "etl",
+    "b": "plain",
+    "what": "right",
+    "budget": 10.0,
+    "subset": "string only",
+    "forecast": "etl ahead"
+   },
+   "tasks": 128,
+   "etl - plain (points)": 8.6,
+   "95% interval": [
+    3.9,
+    13.3
+   ],
+   "p": 0.0002,
+   "McNemar (only a, only b, p)": [
+    11,
+    0,
+    0.001
+   ],
+   "by interval": "etl ahead",
+   "verdict": "etl ahead",
+   "as forecast": true
+  },
+  "S4": {
+   "test": {
+    "id": "S4",
+    "primary": false,
+    "a": "etl",
+    "b": "plain",
+    "what": "right",
+    "budget": 10.0,
+    "subset": "date, time or number",
+    "forecast": "etl ahead"
+   },
+   "tasks": 199,
+   "etl - plain (points)": 25.1,
+   "95% interval": [
+    19.1,
+    31.7
+   ],
+   "p": 0.0002,
+   "McNemar (only a, only b, p)": [
+    51,
+    1,
+    0.0
+   ],
+   "by interval": "etl ahead",
+   "verdict": "etl ahead",
+   "as forecast": true
+  },
+  "S5": {
+   "test": {
+    "id": "S5",
+    "primary": false,
+    "a": "etl",
+    "b": "llm",
+    "what": "right",
+    "budget": 10.0,
+    "subset": "string only",
+    "forecast": "inconclusive"
+   },
+   "verdict": "not run (an arm has no results)"
+  },
+  "S6": {
+   "test": {
+    "id": "S6",
+    "primary": false,
+    "a": "etl",
+    "b": "llm",
+    "what": "right",
+    "budget": 10.0,
+    "subset": "date, time or number",
+    "forecast": "llm ahead"
+   },
+   "verdict": "not run (an arm has no results)"
+  },
+  "S7": {
+   "test": {
+    "id": "S7",
+    "primary": false,
+    "a": "etl",
+    "b": "llm",
+    "what": "examples right",
+    "budget": 10.0,
+    "subset": "all",
+    "forecast": "llm ahead"
+   },
+   "verdict": "not run (an arm has no results)"
+  }
+ }
+}

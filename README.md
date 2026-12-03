@@ -1,4 +1,4 @@
-# Non-neural proposers for program search: thirty pre-registered studies
+# Non-neural proposers for program search: thirty-one pre-registered studies
 
 Question: can a non-neural "intuition" guide program search as well as a neural network, and does a
 self-improvement loop built on it compound?
@@ -9,7 +9,7 @@ fresh seeds, and every reported solution was re-executed. Last run 2 December 20
 **Start here**
 
 - [What goes into the final system](docs/final_system.md): every tested component in one of five categories.
-- [Project log](docs/project_log.md): the path from the opening question to thirty studies.
+- [Project log](docs/project_log.md): the path from the opening question to thirty-one studies.
 - [Architecture](docs/architecture.md): the system drawn as a layered network, and where each part
   lives in the code.
 - [Prior work](docs/prior_work.md): what was published before, with links.
@@ -104,7 +104,7 @@ on pool 10, the trees and trees & neural net scale-test runs for seed 3, and stu
 `logs/regress_*.log`), and after study 16 the default per-line guides on the DeepCoder-style language as
 well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as the record of each study.
 
-## The thirty studies in brief
+## The thirty-one studies in brief
 
 - **Study 1 (failed).** A Born-machine tensor network in chain form captured 86% / 45% of the neural
   proposer's gain over blind search (pass mark 90%).
@@ -308,6 +308,11 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
   p = 0.0128 against a threshold of 0.0125). On BUSTLE's held-out examples the scorer's extra fits are mostly
   wrong (+3.5 points right at 30 s): giving up lightest-first gives up an Occam prior. SyGuS's packaged test
   examples turned out to be its training examples, so there right equals solved.
+- **Study 31 (text transformations, PROSE).** Splitting the output into pieces and date/number views raise
+  the share of PROSE tasks right on every held-out example from 25.1% to 43.7% at 10 s (+18.7 points, +14.4 to
+  +22.9), and from 11.6% to 36.7% on dates, times and numbers. It fits the training examples on 81% of tasks, so
+  choosing among fits is now the bottleneck. The registered comparison with a language model has not run (no
+  billing on the Hugging Face account).
 - Nothing here is a new principle (see [prior work](docs/prior_work.md)), and nothing here says
   anything about superintelligence. It is a controlled toy-scale measurement. At this scale a plain
   enumerator written in C beats the learned search of studies 20-24 on CPU time (study 25), and a
@@ -328,6 +333,68 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
 | `docs/` | Project log, architecture, prior work, open questions. |
 
 The full write-up of each study follows, newest first.
+
+# Study 31: splitting the output and date/number views, on 354 PROSE text-transformation tasks (`sx.c`, `views.py`, `explore31.py`)
+
+Registered before any task was opened: [docs/prereg_study31.md](docs/prereg_study31.md) (commit `b05ba5b`). Run
+3 December 2026, each search alone on the machine.
+
+After study 30 the question changed from "does a learned scorer help?" to "can this search do what people use
+language models for here, transforming text from a few examples?". The test set is Microsoft's PROSE benchmarks,
+`Transformation.Text`: 354 tasks (names, addresses, dates, times, numbers; 346 marked synthetic by their authors).
+The first 3 examples of each task are for training and the rest are held out (327 tasks have some, 7,343 examples).
+The task text stays out of this repository, as the benchmark's README asks; committed results name tasks only.
+
+**The new engine (`etl`)** is study 30's search with two additions chosen on development data (BUSTLE, SyGuS,
+synthetic tasks, and date/number tasks written here; no PROSE task):
+
+- **Splitting the output.** After each weight bucket, the stored values that occur inside the target on every
+  training example are pieces, and the lightest sequence of pieces that tiles every target is found by Dijkstra
+  over the vector of positions. This is the concatenation step of FlashFill and Duet over a bottom-up store. A fit
+  found this way, or any fit, is held until no lighter program can come or two more buckets pass, so lightest-first
+  still decides.
+- **Views.** Inputs that parse as dates, times or numbers on every training row get extra columns: year, month
+  name, weekday, quarter, times rounded to 5-60 minutes, numbers rounded or floored to 0.5-1000, with commas, ranges.
+  Only views whose value appears in a training output are kept.
+
+![Share of PROSE tasks right and solved by CPU budget, new engine and study 30's search](docs/study31.png)
+
+## Result
+
+| | right at 0.1 s | 1 s | 10 s | fits training at 10 s | held-out examples right at 10 s |
+|---|---|---|---|---|---|
+| study 30's search | 20.2% | 23.2% | 25.1% | 38.8% | 30.0% |
+| new engine | 36.7% | 41.0% | **43.7%** | 81.0% | 54.5% |
+| text-only tasks (128): study 30 / new | | | 46.1 / 54.7% | | |
+| date, time or number tasks (199): study 30 / new | | | 11.6 / 36.7% | | |
+
+| test | comparison | new − plain (points) | 95% interval | verdict | forecast |
+|---|---|---|---|---|---|
+| **P1** | right at 10 s, all | +18.7 | +14.4 to +22.9 | new engine ahead (p = 0.0002) | ✓ |
+| **P2** | right, new engine against the language model | | | **not run**: no billing on the Hugging Face account | |
+| S1 | right at 1 s | +17.7 | +13.5 to +22.0 | new engine ahead | ✓ |
+| S2 | fits training at 10 s | +42.2 | +36.7 to +47.7 | new engine ahead | ✓ |
+| S3 | right at 10 s, text only | +8.6 | +3.9 to +13.3 | new engine ahead | ✓ |
+| S4 | right at 10 s, dates, times, numbers | +25.1 | +19.1 to +31.7 | new engine ahead | ✓ |
+| S5-S7 | against the language model | | | not run | |
+
+All five tests that could run went as forecast. No search reached a memory cap.
+
+## What it shows and what it does not
+
+- **The engine more than doubles on dates and numbers and is ahead on plain text**, at every budget, and most of
+  the gain is there at 0.1 s.
+- **Its main weakness is choosing among fits.** At 10 s it fits the 3 training examples on 81% of tasks but is right
+  on all held-out examples on only 43.7%: 122 tasks get a fitting program that is wrong elsewhere, against 62 with no
+  fit at all. Of the 119 split programs returned, 37 were right. Three examples rarely pin down a rounding step,
+  a date order or which part of a name to take, and lightest-first does not choose well enough. Inside the search,
+  inputs without outputs and output-shape penalties did not help on development data (`results/dev31/`).
+- **No claim against language models.** The registered model run (gpt-oss-120b through Hugging Face) needs billing
+  on the account; Hugging Face returned 402 Payment Required. Until it runs, nothing here says whether 43.7% is above
+  or below a language model. My forecast in the registration was that the model wins on correctness.
+- The cvc5 baseline was planned and not run: installing it was refused by the session's permission check.
+- 346 of the 354 tasks are synthetic data made by the PROSE team; the views were designed by the same person who
+  wrote the development date tasks.
 
 # After study 30: three builds from the roadmap (engineering and exploratory checks, 2 December)
 

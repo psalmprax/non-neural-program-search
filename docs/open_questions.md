@@ -395,3 +395,13 @@ this project yet shows the approach works there.
 - **cmx.** Bit-exact on x86-64 and WebAssembly; untested on ARM hardware. On payment tokens it is 0.015 bits per
   token behind the float mixer it replaces and 0.10 behind the GRU; side contexts (study 18) were not ported.
 - **Proposer hooks.** Tested with hand-written seeds and weights only; no language model was reachable.
+
+## 11. Left open by study 31
+
+- **Choosing among fits on three examples.** The engine fits 81% of PROSE tasks and is right on 43.7%. Candidates:
+  ranking fits by agreement among several fitting programs on the unlabeled inputs, priors learned from many tasks
+  over which views and pieces generalise, or asking for one more example where the fits disagree (a question a
+  spreadsheet tool can ask).
+- **The language-model comparison** (registered, gpt-oss-120b) needs billing on the Hugging Face account; cvc5 needs
+  permission to install.
+- PROSE is used now; a further test needs new tasks.

@@ -1,0 +1,66 @@
+{
+ "outcome": {
+  "fits training, wrong on held-out": 122,
+  "no fit": 62,
+  "right": 143
+ },
+ "by feature": {
+  "Concatenation": {
+   "fits training, wrong on held-out": 16,
+   "no fit": 13,
+   "right": 25
+  },
+  "Conditional": {
+   "fits training, wrong on held-out": 15,
+   "right": 15,
+   "no fit": 9
+  },
+  "Substring": {
+   "fits training, wrong on held-out": 30,
+   "no fit": 26,
+   "right": 67
+  },
+  "Multicolumn": {
+   "no fit": 2,
+   "right": 9,
+   "fits training, wrong on held-out": 5
+  },
+  "DateTime": {
+   "fits training, wrong on held-out": 52,
+   "right": 38,
+   "no fit": 30
+  },
+  "Numeric": {
+   "right": 37,
+   "no fit": 4,
+   "fits training, wrong on held-out": 41
+  },
+  "Casing": {
+   "fits training, wrong on held-out": 1,
+   "no fit": 3,
+   "right": 6
+  },
+  "DateTimeRange": {
+   "fits training, wrong on held-out": 26,
+   "no fit": 6,
+   "right": 8
+  },
+  "DateTimeRounding": {
+   "fits training, wrong on held-out": 29,
+   "no fit": 6,
+   "right": 13
+  },
+  "NumericRounding": {
+   "fits training, wrong on held-out": 21,
+   "right": 20,
+   "no fit": 1
+  },
+  "NumericRange": {
+   "fits training, wrong on held-out": 7
+  }
+ },
+ "split programs": {
+  "right": 37,
+  "wrong": 82
+ }
+}
