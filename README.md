@@ -310,9 +310,9 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
   examples turned out to be its training examples, so there right equals solved.
 - **Study 31 (text transformations, PROSE).** Splitting the output into pieces and date/number views raise
   the share of PROSE tasks right on every held-out example from 25.1% to 43.7% at 10 s (+18.7 points, +14.4 to
-  +22.9), and from 11.6% to 36.7% on dates, times and numbers. It fits the training examples on 81% of tasks, so
-  choosing among fits is now the bottleneck. The registered comparison with a language model has not run (no
-  billing on the Hugging Face account).
+  +22.9), and from 11.6% to 36.7% on dates, times and numbers. A 550-billion-parameter language model
+  (nemotron-3-ultra) gets 76.1%: the engine is 32 points behind it. It fits the training examples on 81% of
+  tasks, so choosing among fits is its bottleneck.
 - Nothing here is a new principle (see [prior work](docs/prior_work.md)), and nothing here says
   anything about superintelligence. It is a controlled toy-scale measurement. At this scale a plain
   enumerator written in C beats the learned search of studies 20-24 on CPU time (study 25), and a
@@ -336,8 +336,9 @@ The full write-up of each study follows, newest first.
 
 # Study 31: splitting the output and date/number views, on 354 PROSE text-transformation tasks (`sx.c`, `views.py`, `explore31.py`)
 
-Registered before any task was opened: [docs/prereg_study31.md](docs/prereg_study31.md) (commit `b05ba5b`). Run
-3 December 2026, each search alone on the machine.
+Registered before any task was opened: [docs/prereg_study31.md](docs/prereg_study31.md) (commit `b05ba5b`), with
+one amendment before any task went to a language model ([docs/prereg_study31_amendment.md](docs/prereg_study31_amendment.md),
+commit `1d797a0`). Searches run 3 December 2026, each alone on the machine; the language model 3-4 December.
 
 After study 30 the question changed from "does a learned scorer help?" to "can this search do what people use
 language models for here, transforming text from a few examples?". The test set is Microsoft's PROSE benchmarks,
@@ -365,20 +366,32 @@ synthetic tasks, and date/number tasks written here; no PROSE task):
 |---|---|---|---|---|---|
 | study 30's search | 20.2% | 23.2% | 25.1% | 38.8% | 30.0% |
 | new engine | 36.7% | 41.0% | **43.7%** | 81.0% | 54.5% |
-| text-only tasks (128): study 30 / new | | | 46.1 / 54.7% | | |
-| date, time or number tasks (199): study 30 / new | | | 11.6 / 36.7% | | |
+| language model (nemotron-3-ultra-550b, no time limit) | | | **76.1%** | | 80.0% |
+| text-only tasks (128): study 30 / new / model | | | 46.1 / 54.7 / 84.4% | | |
+| date, time or number tasks (199): study 30 / new / model | | | 11.6 / 36.7 / 70.9% | | |
 
 | test | comparison | new − plain (points) | 95% interval | verdict | forecast |
 |---|---|---|---|---|---|
 | **P1** | right at 10 s, all | +18.7 | +14.4 to +22.9 | new engine ahead (p = 0.0002) | ✓ |
-| **P2** | right, new engine against the language model | | | **not run**: no billing on the Hugging Face account | |
+| **P2** | right, new engine − language model | −32.4 | −38.2 to −26.6 | **language model ahead** (p = 0.0002) | ✓ |
 | S1 | right at 1 s | +17.7 | +13.5 to +22.0 | new engine ahead | ✓ |
 | S2 | fits training at 10 s | +42.2 | +36.7 to +47.7 | new engine ahead | ✓ |
 | S3 | right at 10 s, text only | +8.6 | +3.9 to +13.3 | new engine ahead | ✓ |
 | S4 | right at 10 s, dates, times, numbers | +25.1 | +19.1 to +31.7 | new engine ahead | ✓ |
-| S5-S7 | against the language model | | | not run | |
+| S5 | right, text only, new engine − model | −29.7 | −39.1 to −20.3 | language model ahead | ✗ (forecast inconclusive) |
+| S6 | right, dates, times, numbers | −34.2 | −41.7 to −26.6 | language model ahead | ✓ |
+| S7 | share of held-out examples right | −25.5 | −31.0 to −20.0 | language model ahead | ✓ |
 
-All five tests that could run went as forecast. No search reached a memory cap.
+Eight of nine forecasts were right. No search reached a memory cap.
+
+**The language model** (amendment 1): `gpt-oss-120b` through Hugging Face could not run (no billing), so the arm
+became the strongest model the owner's NVIDIA key reaches, chosen on 30 development tasks before any PROSE task was
+sent: `nvidia/nemotron-3-ultra-550b-a55b` (26 of 30 right, tied with GLM-5.3 Flash on count, higher on share; the
+new engine got 23). It ran from a run branch of `psalmprax/science` (the key lives in that repository's CI), in 8
+shards; the runner scored each answer and the public logs carry only scores. It answered the held-out inputs
+directly (no program), with the registered prompt; 55 of 327 replies could not be parsed as a list of the right
+length and count as wrong. 1.42 million tokens; median 31 s of wall time a task (mean 134 s), 12.2 hours in all.
+The new engine used 0.4 CPU-hours on one core (median 0.36 s a task).
 
 ## What it shows and what it does not
 
@@ -389,9 +402,11 @@ All five tests that could run went as forecast. No search reached a memory cap.
   fit at all. Of the 119 split programs returned, 37 were right. Three examples rarely pin down a rounding step,
   a date order or which part of a name to take, and lightest-first does not choose well enough. Inside the search,
   inputs without outputs and output-shape penalties did not help on development data (`results/dev31/`).
-- **No claim against language models.** The registered model run (gpt-oss-120b through Hugging Face) needs billing
-  on the account; Hugging Face returned 402 Payment Required. Until it runs, nothing here says whether 43.7% is above
-  or below a language model. My forecast in the registration was that the model wins on correctness.
+- **A large language model is far ahead on correctness: 76.1% against 43.7%** (−32.4 points, −38.2 to −26.6), on
+  text-only tasks too (84.4% against 54.7%). The engine is right on 13 tasks the model misses; the model on 119 the
+  engine misses; 65 tasks defeat both. What the engine has is cost and form: about 30 times less time than the
+  model's median and no service, the same output on every run, and a program that can be read and run on the
+  next million rows, where the model gives answers for the rows it was shown.
 - The cvc5 baseline was planned and not run: installing it was refused by the session's permission check.
 - 346 of the 354 tasks are synthetic data made by the PROSE team; the views were designed by the same person who
   wrote the development date tasks.

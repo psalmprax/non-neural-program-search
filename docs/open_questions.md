@@ -402,6 +402,8 @@ this project yet shows the approach works there.
   ranking fits by agreement among several fitting programs on the unlabeled inputs, priors learned from many tasks
   over which views and pieces generalise, or asking for one more example where the fits disagree (a question a
   spreadsheet tool can ask).
-- **The language-model comparison** (registered, gpt-oss-120b) needs billing on the Hugging Face account; cvc5 needs
-  permission to install.
+- **The language model is 32 points ahead** (76.1% against 43.7%). The engine adds 13 tasks the model misses. Two
+  ways to use both, each needing a fresh test: the model proposes (operations, constants, pieces) through the
+  engine's hooks and the engine verifies and generalises; or the model's answers on unlabeled inputs choose among the
+  engine's fits. cvc5 still needs permission to install.
 - PROSE is used now; a further test needs new tasks.

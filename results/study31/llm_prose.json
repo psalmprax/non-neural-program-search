@@ -1,0 +1,2983 @@
+{
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "run": "psalmprax/science actions run 47219317148",
+ "jobs": {
+  "shard (2)": [
+   "completed",
+   "success"
+  ],
+  "shard (4)": [
+   "completed",
+   "success"
+  ],
+  "shard (1)": [
+   "completed",
+   "success"
+  ],
+  "shard (6)": [
+   "completed",
+   "success"
+  ],
+  "shard (5)": [
+   "completed",
+   "success"
+  ],
+  "shard (3)": [
+   "completed",
+   "success"
+  ],
+  "shard (7)": [
+   "completed",
+   "success"
+  ],
+  "shard (0)": [
+   "completed",
+   "success"
+  ]
+ },
+ "rows": [
+  {
+   "name": "Abbreviation.000001",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2406,
+   "errors": 0,
+   "seconds": 30.4
+  },
+  {
+   "name": "Address.000002",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 3870,
+   "errors": 0,
+   "seconds": 41.8
+  },
+  {
+   "name": "Address.000003",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2180,
+   "errors": 0,
+   "seconds": 22.5
+  },
+  {
+   "name": "Address.000009",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 702,
+   "errors": 0,
+   "seconds": 5.2
+  },
+  {
+   "name": "Address.000010",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 490,
+   "errors": 0,
+   "seconds": 6.2
+  },
+  {
+   "name": "Address.000011",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 507,
+   "errors": 0,
+   "seconds": 6.5
+  },
+  {
+   "name": "Address.000012",
+   "right": false,
+   "share": 0.5714,
+   "parsed": true,
+   "tokens": 5720,
+   "errors": 0,
+   "seconds": 77.4
+  },
+  {
+   "name": "Address.000013",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1019,
+   "errors": 0,
+   "seconds": 9.1
+  },
+  {
+   "name": "Address.000014",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 5831,
+   "errors": 0,
+   "seconds": 62.6
+  },
+  {
+   "name": "Airline.000002",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1121,
+   "errors": 0,
+   "seconds": 10.1
+  },
+  {
+   "name": "Author.000001",
+   "right": false,
+   "share": 0.9444,
+   "parsed": true,
+   "tokens": 6482,
+   "errors": 0,
+   "seconds": 87.1
+  },
+  {
+   "name": "BillingCode.000001",
+   "right": false,
+   "share": 0.375,
+   "parsed": true,
+   "tokens": 3066,
+   "errors": 0,
+   "seconds": 30.7
+  },
+  {
+   "name": "BillingCode.000002",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2348,
+   "errors": 0,
+   "seconds": 34.1
+  },
+  {
+   "name": "BillingCode.000003",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1579,
+   "errors": 0,
+   "seconds": 15.0
+  },
+  {
+   "name": "BillingCode.000004",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 6264,
+   "errors": 0,
+   "seconds": 73.0
+  },
+  {
+   "name": "BillingCode.000005",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1122,
+   "errors": 0,
+   "seconds": 10.6
+  },
+  {
+   "name": "BillingCode.000006",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1265,
+   "errors": 0,
+   "seconds": 18.3
+  },
+  {
+   "name": "BillingCode.000007",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1139,
+   "errors": 0,
+   "seconds": 12.0
+  },
+  {
+   "name": "City.000004",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1788,
+   "errors": 0,
+   "seconds": 19.3
+  },
+  {
+   "name": "City.000005",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 6657,
+   "errors": 0,
+   "seconds": 103.2
+  },
+  {
+   "name": "City.000006",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 579,
+   "errors": 0,
+   "seconds": 10.1
+  },
+  {
+   "name": "City.000007",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 908,
+   "errors": 0,
+   "seconds": 13.0
+  },
+  {
+   "name": "City.000008",
+   "right": false,
+   "share": 0.0,
+   "parsed": true,
+   "tokens": 2132,
+   "errors": 0,
+   "seconds": 38.1
+  },
+  {
+   "name": "City.000009",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 994,
+   "errors": 0,
+   "seconds": 15.3
+  },
+  {
+   "name": "City.000010",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 362,
+   "errors": 0,
+   "seconds": 5.8
+  },
+  {
+   "name": "City.000011",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 6282,
+   "errors": 0,
+   "seconds": 127.1
+  },
+  {
+   "name": "City.000012",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 3940,
+   "errors": 0,
+   "seconds": 52.4
+  },
+  {
+   "name": "Column.000001",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 0,
+   "errors": 1,
+   "seconds": 321.9
+  },
+  {
+   "name": "Column.000002",
+   "right": false,
+   "share": 0.2857,
+   "parsed": true,
+   "tokens": 545,
+   "errors": 0,
+   "seconds": 6.1
+  },
+  {
+   "name": "Currency.000003",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1937,
+   "errors": 0,
+   "seconds": 33.5
+  },
+  {
+   "name": "Currency.000004",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1386,
+   "errors": 0,
+   "seconds": 13.0
+  },
+  {
+   "name": "Currency.000005",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 5784,
+   "errors": 0,
+   "seconds": 54.5
+  },
+  {
+   "name": "DateTime.000003",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 0,
+   "errors": 1,
+   "seconds": 1322.3
+  },
+  {
+   "name": "DateTime.000004",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2247,
+   "errors": 0,
+   "seconds": 21.4
+  },
+  {
+   "name": "DateTime.000005",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 0,
+   "errors": 1,
+   "seconds": 1322.2
+  },
+  {
+   "name": "DateTime.000006",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 210030,
+   "errors": 2,
+   "seconds": 5595.8
+  },
+  {
+   "name": "DateTime.000007",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2436,
+   "errors": 0,
+   "seconds": 46.1
+  },
+  {
+   "name": "DateTime.000008",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 4846,
+   "errors": 0,
+   "seconds": 36.9
+  },
+  {
+   "name": "DateTime.000009",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 9578,
+   "errors": 0,
+   "seconds": 76.8
+  },
+  {
+   "name": "DateTime.000011",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 0,
+   "errors": 1,
+   "seconds": 1322.3
+  },
+  {
+   "name": "DateTime.000012",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 613,
+   "errors": 0,
+   "seconds": 6.1
+  },
+  {
+   "name": "DateTime.000013",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 7601,
+   "errors": 1,
+   "seconds": 1898.3
+  },
+  {
+   "name": "DateTime.000014",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 6739,
+   "errors": 0,
+   "seconds": 119.5
+  },
+  {
+   "name": "DateTime.000015",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 0,
+   "errors": 1,
+   "seconds": 1322.1
+  },
+  {
+   "name": "DateTime.000016",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 6894,
+   "errors": 0,
+   "seconds": 78.3
+  },
+  {
+   "name": "DateTime.000017",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 0,
+   "errors": 1,
+   "seconds": 1322.3
+  },
+  {
+   "name": "DateTime.000018",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 5189,
+   "errors": 0,
+   "seconds": 82.2
+  },
+  {
+   "name": "DateTime.000019",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 6563,
+   "errors": 0,
+   "seconds": 871.0
+  },
+  {
+   "name": "DateTime.000021",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 7831,
+   "errors": 0,
+   "seconds": 110.7
+  },
+  {
+   "name": "DateTime.000022",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 4739,
+   "errors": 0,
+   "seconds": 47.1
+  },
+  {
+   "name": "DateTime.000023",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 0,
+   "errors": 1,
+   "seconds": 1322.1
+  },
+  {
+   "name": "DateTime.000024",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 0,
+   "errors": 1,
+   "seconds": 1321.8
+  },
+  {
+   "name": "DateTime.000025",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 0,
+   "errors": 1,
+   "seconds": 1322.2
+  },
+  {
+   "name": "DateTime.000026",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2912,
+   "errors": 0,
+   "seconds": 49.0
+  },
+  {
+   "name": "DateTime.000027",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 7846,
+   "errors": 0,
+   "seconds": 126.5
+  },
+  {
+   "name": "DateTime.000028",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 7720,
+   "errors": 0,
+   "seconds": 46.7
+  },
+  {
+   "name": "DateTime.000029",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 7704,
+   "errors": 0,
+   "seconds": 95.4
+  },
+  {
+   "name": "DateTime.000030",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 7736,
+   "errors": 0,
+   "seconds": 116.6
+  },
+  {
+   "name": "DateTime.000031",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1086,
+   "errors": 0,
+   "seconds": 214.1
+  },
+  {
+   "name": "DateTime.000032",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 0,
+   "errors": 1,
+   "seconds": 1321.8
+  },
+  {
+   "name": "DateTime.000033",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1713,
+   "errors": 0,
+   "seconds": 823.7
+  },
+  {
+   "name": "DateTime.000034",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 0,
+   "errors": 1,
+   "seconds": 1322.2
+  },
+  {
+   "name": "DateTime.000035",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2834,
+   "errors": 0,
+   "seconds": 30.7
+  },
+  {
+   "name": "DateTime.000036",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 0,
+   "errors": 1,
+   "seconds": 1322.0
+  },
+  {
+   "name": "DateTime.000037",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 661,
+   "errors": 0,
+   "seconds": 7.7
+  },
+  {
+   "name": "DateTime.000038",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 521,
+   "errors": 0,
+   "seconds": 5.8
+  },
+  {
+   "name": "DateTime.000040",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 827,
+   "errors": 0,
+   "seconds": 185.1
+  },
+  {
+   "name": "DateTime.000041",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1071,
+   "errors": 0,
+   "seconds": 18.7
+  },
+  {
+   "name": "DateTime.000043",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 839,
+   "errors": 0,
+   "seconds": 7.4
+  },
+  {
+   "name": "DateTime.000044",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 813,
+   "errors": 0,
+   "seconds": 1308.8
+  },
+  {
+   "name": "DateTime.000045",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 6567,
+   "errors": 0,
+   "seconds": 57.1
+  },
+  {
+   "name": "DateTime.000046",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 6269,
+   "errors": 0,
+   "seconds": 151.6
+  },
+  {
+   "name": "DateTime.000047",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 0,
+   "errors": 1,
+   "seconds": 122.9
+  },
+  {
+   "name": "DateTime.000048",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1996,
+   "errors": 0,
+   "seconds": 697.5
+  },
+  {
+   "name": "DateTime.000049",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2905,
+   "errors": 0,
+   "seconds": 56.0
+  },
+  {
+   "name": "DateTime.000050",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 0,
+   "errors": 1,
+   "seconds": 1321.9
+  },
+  {
+   "name": "DateTime.000051",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1317,
+   "errors": 0,
+   "seconds": 20.8
+  },
+  {
+   "name": "DateTime.000052",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2947,
+   "errors": 0,
+   "seconds": 794.4
+  },
+  {
+   "name": "DateTime.000053",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2362,
+   "errors": 0,
+   "seconds": 32.8
+  },
+  {
+   "name": "DateTime.000054",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2557,
+   "errors": 0,
+   "seconds": 35.5
+  },
+  {
+   "name": "DateTime.000055",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2764,
+   "errors": 0,
+   "seconds": 428.1
+  },
+  {
+   "name": "DateTime.000056",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 4276,
+   "errors": 0,
+   "seconds": 74.4
+  },
+  {
+   "name": "DateTime.000057",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2224,
+   "errors": 0,
+   "seconds": 46.8
+  },
+  {
+   "name": "DateTime.000058",
+   "right": false,
+   "share": 0.0,
+   "parsed": true,
+   "tokens": 1760,
+   "errors": 0,
+   "seconds": 766.1
+  },
+  {
+   "name": "DateTime.000059",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 4970,
+   "errors": 0,
+   "seconds": 57.4
+  },
+  {
+   "name": "DateTime.000060",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 3011,
+   "errors": 0,
+   "seconds": 61.4
+  },
+  {
+   "name": "DateTime.000061",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 3045,
+   "errors": 0,
+   "seconds": 45.8
+  },
+  {
+   "name": "DateTime.000062",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 3410,
+   "errors": 0,
+   "seconds": 48.7
+  },
+  {
+   "name": "DateTime.000063",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 6263,
+   "errors": 0,
+   "seconds": 106.7
+  },
+  {
+   "name": "DateTime.000064",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 6262,
+   "errors": 0,
+   "seconds": 84.1
+  },
+  {
+   "name": "DateTime.000065",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2956,
+   "errors": 0,
+   "seconds": 49.6
+  },
+  {
+   "name": "DateTime.000066",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1746,
+   "errors": 0,
+   "seconds": 31.3
+  },
+  {
+   "name": "DateTime.000067",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 6280,
+   "errors": 0,
+   "seconds": 137.0
+  },
+  {
+   "name": "DateTime.000068",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2031,
+   "errors": 0,
+   "seconds": 28.9
+  },
+  {
+   "name": "DateTime.000069",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 3350,
+   "errors": 0,
+   "seconds": 41.4
+  },
+  {
+   "name": "DateTime.000070",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1776,
+   "errors": 0,
+   "seconds": 26.1
+  },
+  {
+   "name": "DateTime.000071",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1643,
+   "errors": 0,
+   "seconds": 22.3
+  },
+  {
+   "name": "DateTime.000072",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2528,
+   "errors": 0,
+   "seconds": 31.5
+  },
+  {
+   "name": "DateTime.000073",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 3626,
+   "errors": 0,
+   "seconds": 54.2
+  },
+  {
+   "name": "DateTime.000074",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 4514,
+   "errors": 0,
+   "seconds": 74.2
+  },
+  {
+   "name": "DateTime.000075",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2084,
+   "errors": 0,
+   "seconds": 20.2
+  },
+  {
+   "name": "DateTime.000076",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2673,
+   "errors": 0,
+   "seconds": 34.7
+  },
+  {
+   "name": "DateTime.000077",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2001,
+   "errors": 0,
+   "seconds": 29.5
+  },
+  {
+   "name": "DateTime.000078",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1706,
+   "errors": 0,
+   "seconds": 19.3
+  },
+  {
+   "name": "DateTime.000079",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 3922,
+   "errors": 0,
+   "seconds": 55.3
+  },
+  {
+   "name": "DateTime.000080",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 5627,
+   "errors": 0,
+   "seconds": 47.2
+  },
+  {
+   "name": "DateTime.000081",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 6120,
+   "errors": 0,
+   "seconds": 69.9
+  },
+  {
+   "name": "DateTime.000082",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1820,
+   "errors": 0,
+   "seconds": 51.8
+  },
+  {
+   "name": "DateTime.000083",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 5822,
+   "errors": 0,
+   "seconds": 56.0
+  },
+  {
+   "name": "DateTime.000084",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 6621,
+   "errors": 0,
+   "seconds": 86.7
+  },
+  {
+   "name": "DateTime.000085",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2648,
+   "errors": 0,
+   "seconds": 35.9
+  },
+  {
+   "name": "DateTime.000086",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 3203,
+   "errors": 0,
+   "seconds": 44.7
+  },
+  {
+   "name": "DateTime.000087",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1881,
+   "errors": 0,
+   "seconds": 21.5
+  },
+  {
+   "name": "DateTime.000088",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 6546,
+   "errors": 0,
+   "seconds": 93.5
+  },
+  {
+   "name": "DateTime.000089",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 3364,
+   "errors": 0,
+   "seconds": 43.4
+  },
+  {
+   "name": "DateTime.000090",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2449,
+   "errors": 0,
+   "seconds": 30.7
+  },
+  {
+   "name": "DateTime.000091",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2154,
+   "errors": 0,
+   "seconds": 21.4
+  },
+  {
+   "name": "DateTime.000092",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1586,
+   "errors": 0,
+   "seconds": 12.1
+  },
+  {
+   "name": "DateTime.000093",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1718,
+   "errors": 0,
+   "seconds": 19.4
+  },
+  {
+   "name": "DateTime.000094",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1299,
+   "errors": 0,
+   "seconds": 12.1
+  },
+  {
+   "name": "DateTime.000096",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 3906,
+   "errors": 0,
+   "seconds": 48.1
+  },
+  {
+   "name": "DateTime.000097",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 7139,
+   "errors": 0,
+   "seconds": 114.9
+  },
+  {
+   "name": "DateTime.000098",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2925,
+   "errors": 0,
+   "seconds": 44.0
+  },
+  {
+   "name": "DateTime.000099",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2194,
+   "errors": 0,
+   "seconds": 16.2
+  },
+  {
+   "name": "DateTime.000100",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 688,
+   "errors": 0,
+   "seconds": 5.9
+  },
+  {
+   "name": "DateTime.000101",
+   "right": false,
+   "share": 0.9412,
+   "parsed": true,
+   "tokens": 1750,
+   "errors": 0,
+   "seconds": 12.4
+  },
+  {
+   "name": "DateTime.000102",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2103,
+   "errors": 0,
+   "seconds": 25.1
+  },
+  {
+   "name": "DateTime.000103",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1817,
+   "errors": 0,
+   "seconds": 38.4
+  },
+  {
+   "name": "DateTime.000104",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1302,
+   "errors": 0,
+   "seconds": 9.9
+  },
+  {
+   "name": "DateTime.000105",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1578,
+   "errors": 0,
+   "seconds": 9.8
+  },
+  {
+   "name": "DateTime.000106",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 5417,
+   "errors": 0,
+   "seconds": 57.4
+  },
+  {
+   "name": "DateTime.000107",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1344,
+   "errors": 0,
+   "seconds": 11.7
+  },
+  {
+   "name": "DateTime.000108",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2282,
+   "errors": 0,
+   "seconds": 19.0
+  },
+  {
+   "name": "DateTime.000109",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 7177,
+   "errors": 0,
+   "seconds": 85.2
+  },
+  {
+   "name": "DateTime.000110",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 3707,
+   "errors": 0,
+   "seconds": 42.1
+  },
+  {
+   "name": "DateTime.000111",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 3630,
+   "errors": 0,
+   "seconds": 33.4
+  },
+  {
+   "name": "DateTime.000112",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1558,
+   "errors": 0,
+   "seconds": 15.8
+  },
+  {
+   "name": "DateTime.000113",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 3330,
+   "errors": 0,
+   "seconds": 38.4
+  },
+  {
+   "name": "DateTime.000114",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 7326,
+   "errors": 0,
+   "seconds": 85.0
+  },
+  {
+   "name": "DateTime.000115",
+   "right": false,
+   "share": 0.2353,
+   "parsed": true,
+   "tokens": 4007,
+   "errors": 0,
+   "seconds": 55.4
+  },
+  {
+   "name": "DateTime.000116",
+   "right": false,
+   "share": 0.3529,
+   "parsed": true,
+   "tokens": 3035,
+   "errors": 0,
+   "seconds": 22.6
+  },
+  {
+   "name": "Email.000006",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1167,
+   "errors": 0,
+   "seconds": 11.1
+  },
+  {
+   "name": "Email.000009",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 658,
+   "errors": 0,
+   "seconds": 7.1
+  },
+  {
+   "name": "Email.000010",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 755,
+   "errors": 0,
+   "seconds": 7.0
+  },
+  {
+   "name": "Email.000011",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 656,
+   "errors": 0,
+   "seconds": 6.1
+  },
+  {
+   "name": "Email.000012",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 913,
+   "errors": 0,
+   "seconds": 9.9
+  },
+  {
+   "name": "Email.000013",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 6097,
+   "errors": 0,
+   "seconds": 57.1
+  },
+  {
+   "name": "EmergencyCall.000003",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2955,
+   "errors": 0,
+   "seconds": 22.5
+  },
+  {
+   "name": "EmergencyCall.000004",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 4472,
+   "errors": 0,
+   "seconds": 40.6
+  },
+  {
+   "name": "FilePath.000001",
+   "right": false,
+   "share": 0.9286,
+   "parsed": true,
+   "tokens": 2091,
+   "errors": 0,
+   "seconds": 27.9
+  },
+  {
+   "name": "FilePath.000002",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 5351,
+   "errors": 0,
+   "seconds": 102.5
+  },
+  {
+   "name": "FilePath.000003",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1912,
+   "errors": 0,
+   "seconds": 23.6
+  },
+  {
+   "name": "FilePath.000004",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 886,
+   "errors": 0,
+   "seconds": 9.5
+  },
+  {
+   "name": "FilePath.000005",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 710,
+   "errors": 0,
+   "seconds": 8.2
+  },
+  {
+   "name": "Gender.000001",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 734,
+   "errors": 0,
+   "seconds": 10.8
+  },
+  {
+   "name": "Gender.000002",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 682,
+   "errors": 0,
+   "seconds": 9.1
+  },
+  {
+   "name": "Gender.000003",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 393,
+   "errors": 0,
+   "seconds": 5.5
+  },
+  {
+   "name": "Honorific.000001",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 304,
+   "errors": 0,
+   "seconds": 4.8
+  },
+  {
+   "name": "Language.000001",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2882,
+   "errors": 0,
+   "seconds": 24.5
+  },
+  {
+   "name": "Language.000002",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2778,
+   "errors": 0,
+   "seconds": 21.0
+  },
+  {
+   "name": "Log.000018",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1875,
+   "errors": 0,
+   "seconds": 11.8
+  },
+  {
+   "name": "Log.000019",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2094,
+   "errors": 0,
+   "seconds": 22.3
+  },
+  {
+   "name": "Log.000020",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 6917,
+   "errors": 0,
+   "seconds": 73.3
+  },
+  {
+   "name": "Log.000021",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 6923,
+   "errors": 0,
+   "seconds": 91.4
+  },
+  {
+   "name": "Meteorite.000001",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 27854,
+   "errors": 0,
+   "seconds": 215.9
+  },
+  {
+   "name": "Name.000008",
+   "right": false,
+   "share": 0.9412,
+   "parsed": true,
+   "tokens": 3480,
+   "errors": 0,
+   "seconds": 37.3
+  },
+  {
+   "name": "Name.000009",
+   "right": false,
+   "share": 0.994,
+   "parsed": true,
+   "tokens": 105433,
+   "errors": 0,
+   "seconds": 1222.6
+  },
+  {
+   "name": "Name.000010",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 7799,
+   "errors": 0,
+   "seconds": 82.9
+  },
+  {
+   "name": "Name.000013",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1251,
+   "errors": 0,
+   "seconds": 18.6
+  },
+  {
+   "name": "Name.000014",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 630,
+   "errors": 0,
+   "seconds": 6.8
+  },
+  {
+   "name": "Name.000015",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1140,
+   "errors": 0,
+   "seconds": 18.0
+  },
+  {
+   "name": "Name.000016",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 947,
+   "errors": 0,
+   "seconds": 10.4
+  },
+  {
+   "name": "Name.000017",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1207,
+   "errors": 0,
+   "seconds": 12.0
+  },
+  {
+   "name": "Name.000018",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 630,
+   "errors": 0,
+   "seconds": 7.6
+  },
+  {
+   "name": "Name.000019",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 839,
+   "errors": 0,
+   "seconds": 15.5
+  },
+  {
+   "name": "Name.000020",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 705,
+   "errors": 0,
+   "seconds": 8.3
+  },
+  {
+   "name": "Name.000021",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1314,
+   "errors": 0,
+   "seconds": 11.6
+  },
+  {
+   "name": "Name.000022",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1153,
+   "errors": 0,
+   "seconds": 13.3
+  },
+  {
+   "name": "Name.000023",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1147,
+   "errors": 0,
+   "seconds": 12.3
+  },
+  {
+   "name": "Name.000024",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 654,
+   "errors": 0,
+   "seconds": 7.4
+  },
+  {
+   "name": "Name.000025",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 646,
+   "errors": 0,
+   "seconds": 10.5
+  },
+  {
+   "name": "Name.000026",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 743,
+   "errors": 0,
+   "seconds": 8.3
+  },
+  {
+   "name": "Name.000027",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 382,
+   "errors": 0,
+   "seconds": 5.2
+  },
+  {
+   "name": "Name.000028",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1357,
+   "errors": 0,
+   "seconds": 17.2
+  },
+  {
+   "name": "Name.000029",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 325,
+   "errors": 0,
+   "seconds": 3.5
+  },
+  {
+   "name": "Name.000032",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 354,
+   "errors": 0,
+   "seconds": 3.7
+  },
+  {
+   "name": "Name.000034",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 420,
+   "errors": 0,
+   "seconds": 8.4
+  },
+  {
+   "name": "Name.000035",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 388,
+   "errors": 0,
+   "seconds": 3.6
+  },
+  {
+   "name": "Name.000036",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1086,
+   "errors": 0,
+   "seconds": 14.3
+  },
+  {
+   "name": "Name.000037",
+   "right": false,
+   "share": 0.5882,
+   "parsed": true,
+   "tokens": 2204,
+   "errors": 0,
+   "seconds": 37.2
+  },
+  {
+   "name": "Name.000038",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 570,
+   "errors": 0,
+   "seconds": 7.0
+  },
+  {
+   "name": "Name.000039",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 774,
+   "errors": 0,
+   "seconds": 10.9
+  },
+  {
+   "name": "Name.000040",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 947,
+   "errors": 0,
+   "seconds": 11.8
+  },
+  {
+   "name": "Name.000041",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 486,
+   "errors": 0,
+   "seconds": 7.3
+  },
+  {
+   "name": "Name.000042",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 493,
+   "errors": 0,
+   "seconds": 11.8
+  },
+  {
+   "name": "Noise.000001",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 711,
+   "errors": 0,
+   "seconds": 6.1
+  },
+  {
+   "name": "Number.000005",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2543,
+   "errors": 0,
+   "seconds": 20.9
+  },
+  {
+   "name": "Number.000006",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 22325,
+   "errors": 0,
+   "seconds": 270.0
+  },
+  {
+   "name": "Number.000007",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 4374,
+   "errors": 0,
+   "seconds": 67.0
+  },
+  {
+   "name": "Number.000008",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 5674,
+   "errors": 0,
+   "seconds": 67.1
+  },
+  {
+   "name": "Number.000009",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1292,
+   "errors": 0,
+   "seconds": 25.3
+  },
+  {
+   "name": "Number.000010",
+   "right": false,
+   "share": 0.6216,
+   "parsed": true,
+   "tokens": 3351,
+   "errors": 0,
+   "seconds": 52.4
+  },
+  {
+   "name": "Number.000011",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 6902,
+   "errors": 0,
+   "seconds": 91.3
+  },
+  {
+   "name": "Number.000012",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 3233,
+   "errors": 0,
+   "seconds": 34.6
+  },
+  {
+   "name": "Number.000013",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1555,
+   "errors": 0,
+   "seconds": 17.0
+  },
+  {
+   "name": "Number.000014",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1573,
+   "errors": 0,
+   "seconds": 21.1
+  },
+  {
+   "name": "Number.000015",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 7623,
+   "errors": 0,
+   "seconds": 96.8
+  },
+  {
+   "name": "Number.000016",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 6496,
+   "errors": 0,
+   "seconds": 70.2
+  },
+  {
+   "name": "Number.000017",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 6636,
+   "errors": 0,
+   "seconds": 64.3
+  },
+  {
+   "name": "Number.000018",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 5414,
+   "errors": 0,
+   "seconds": 87.4
+  },
+  {
+   "name": "Number.000019",
+   "right": false,
+   "share": 0.2857,
+   "parsed": true,
+   "tokens": 1200,
+   "errors": 0,
+   "seconds": 12.4
+  },
+  {
+   "name": "Number.000020",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1790,
+   "errors": 0,
+   "seconds": 38.1
+  },
+  {
+   "name": "Number.000021",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1254,
+   "errors": 0,
+   "seconds": 21.1
+  },
+  {
+   "name": "Number.000022",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 7224,
+   "errors": 0,
+   "seconds": 73.2
+  },
+  {
+   "name": "Number.000025",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1516,
+   "errors": 0,
+   "seconds": 16.3
+  },
+  {
+   "name": "Number.000026",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 390,
+   "errors": 0,
+   "seconds": 6.7
+  },
+  {
+   "name": "Number.000027",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1100,
+   "errors": 0,
+   "seconds": 11.7
+  },
+  {
+   "name": "Number.000028",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1419,
+   "errors": 0,
+   "seconds": 15.4
+  },
+  {
+   "name": "Number.000029",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1354,
+   "errors": 0,
+   "seconds": 13.2
+  },
+  {
+   "name": "Number.000030",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1608,
+   "errors": 0,
+   "seconds": 15.2
+  },
+  {
+   "name": "Number.000031",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1262,
+   "errors": 0,
+   "seconds": 15.3
+  },
+  {
+   "name": "Number.000032",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 657,
+   "errors": 0,
+   "seconds": 5.9
+  },
+  {
+   "name": "Number.000033",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1688,
+   "errors": 0,
+   "seconds": 20.1
+  },
+  {
+   "name": "Number.000034",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1473,
+   "errors": 0,
+   "seconds": 24.1
+  },
+  {
+   "name": "Number.000035",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 6299,
+   "errors": 0,
+   "seconds": 90.1
+  },
+  {
+   "name": "Number.000036",
+   "right": false,
+   "share": 0.3333,
+   "parsed": true,
+   "tokens": 4191,
+   "errors": 0,
+   "seconds": 46.3
+  },
+  {
+   "name": "Number.000037",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 6293,
+   "errors": 0,
+   "seconds": 89.8
+  },
+  {
+   "name": "Number.000038",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2654,
+   "errors": 0,
+   "seconds": 26.0
+  },
+  {
+   "name": "Number.000039",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 6307,
+   "errors": 0,
+   "seconds": 79.1
+  },
+  {
+   "name": "Number.000040",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2088,
+   "errors": 0,
+   "seconds": 19.2
+  },
+  {
+   "name": "Number.000041",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1920,
+   "errors": 0,
+   "seconds": 14.6
+  },
+  {
+   "name": "Number.000042",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 5109,
+   "errors": 0,
+   "seconds": 63.3
+  },
+  {
+   "name": "Number.000043",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1492,
+   "errors": 0,
+   "seconds": 13.1
+  },
+  {
+   "name": "Number.000044",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1715,
+   "errors": 0,
+   "seconds": 26.6
+  },
+  {
+   "name": "Number.000045",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2143,
+   "errors": 0,
+   "seconds": 30.1
+  },
+  {
+   "name": "Number.000046",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 6416,
+   "errors": 0,
+   "seconds": 57.2
+  },
+  {
+   "name": "Number.000047",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2085,
+   "errors": 0,
+   "seconds": 27.5
+  },
+  {
+   "name": "Number.000048",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1055,
+   "errors": 0,
+   "seconds": 11.1
+  },
+  {
+   "name": "Number.000049",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2402,
+   "errors": 0,
+   "seconds": 21.8
+  },
+  {
+   "name": "Number.000050",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1522,
+   "errors": 0,
+   "seconds": 20.2
+  },
+  {
+   "name": "Number.000051",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 4188,
+   "errors": 0,
+   "seconds": 50.2
+  },
+  {
+   "name": "Number.000052",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1581,
+   "errors": 0,
+   "seconds": 14.8
+  },
+  {
+   "name": "Number.000053",
+   "right": false,
+   "share": 0.6,
+   "parsed": true,
+   "tokens": 1263,
+   "errors": 0,
+   "seconds": 13.7
+  },
+  {
+   "name": "Number.000054",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1890,
+   "errors": 0,
+   "seconds": 17.3
+  },
+  {
+   "name": "Number.000055",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2446,
+   "errors": 0,
+   "seconds": 29.5
+  },
+  {
+   "name": "Number.000056",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2528,
+   "errors": 0,
+   "seconds": 26.5
+  },
+  {
+   "name": "Number.000057",
+   "right": false,
+   "share": 0.8,
+   "parsed": true,
+   "tokens": 1486,
+   "errors": 0,
+   "seconds": 26.4
+  },
+  {
+   "name": "Number.000058",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2218,
+   "errors": 0,
+   "seconds": 28.4
+  },
+  {
+   "name": "Number.000059",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1066,
+   "errors": 0,
+   "seconds": 16.7
+  },
+  {
+   "name": "Number.000060",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1541,
+   "errors": 0,
+   "seconds": 17.5
+  },
+  {
+   "name": "Number.000061",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1769,
+   "errors": 0,
+   "seconds": 28.9
+  },
+  {
+   "name": "Number.000062",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1036,
+   "errors": 0,
+   "seconds": 7.6
+  },
+  {
+   "name": "Number.000063",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 562,
+   "errors": 0,
+   "seconds": 5.1
+  },
+  {
+   "name": "Number.000064",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 6496,
+   "errors": 0,
+   "seconds": 62.7
+  },
+  {
+   "name": "Number.000065",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 3441,
+   "errors": 0,
+   "seconds": 56.7
+  },
+  {
+   "name": "Number.000066",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 860,
+   "errors": 0,
+   "seconds": 15.2
+  },
+  {
+   "name": "Number.000067",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1307,
+   "errors": 0,
+   "seconds": 10.9
+  },
+  {
+   "name": "Number.000068",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 3103,
+   "errors": 0,
+   "seconds": 43.3
+  },
+  {
+   "name": "Number.000069",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 5947,
+   "errors": 0,
+   "seconds": 94.7
+  },
+  {
+   "name": "Number.000070",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 4277,
+   "errors": 0,
+   "seconds": 38.0
+  },
+  {
+   "name": "Number.000071",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 5500,
+   "errors": 0,
+   "seconds": 49.6
+  },
+  {
+   "name": "Number.000072",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2410,
+   "errors": 0,
+   "seconds": 27.5
+  },
+  {
+   "name": "Number.000073",
+   "right": false,
+   "share": 0.6667,
+   "parsed": true,
+   "tokens": 6021,
+   "errors": 0,
+   "seconds": 79.4
+  },
+  {
+   "name": "Number.000074",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2778,
+   "errors": 0,
+   "seconds": 54.3
+  },
+  {
+   "name": "Number.000075",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 6632,
+   "errors": 0,
+   "seconds": 58.7
+  },
+  {
+   "name": "Number.000076",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 4859,
+   "errors": 0,
+   "seconds": 52.0
+  },
+  {
+   "name": "Number.000077",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 548,
+   "errors": 0,
+   "seconds": 6.5
+  },
+  {
+   "name": "Number.000078",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1226,
+   "errors": 0,
+   "seconds": 14.2
+  },
+  {
+   "name": "Number.000079",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2670,
+   "errors": 0,
+   "seconds": 23.9
+  },
+  {
+   "name": "Number.000080",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1500,
+   "errors": 0,
+   "seconds": 11.2
+  },
+  {
+   "name": "Number.000081",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1382,
+   "errors": 0,
+   "seconds": 16.8
+  },
+  {
+   "name": "Number.000082",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 5338,
+   "errors": 0,
+   "seconds": 73.5
+  },
+  {
+   "name": "Number.000083",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1898,
+   "errors": 0,
+   "seconds": 23.8
+  },
+  {
+   "name": "Number.000084",
+   "right": false,
+   "share": 0.8824,
+   "parsed": true,
+   "tokens": 2157,
+   "errors": 0,
+   "seconds": 36.0
+  },
+  {
+   "name": "Number.000085",
+   "right": false,
+   "share": 0.7059,
+   "parsed": true,
+   "tokens": 3608,
+   "errors": 0,
+   "seconds": 50.5
+  },
+  {
+   "name": "Number.000086",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 12279,
+   "errors": 0,
+   "seconds": 138.4
+  },
+  {
+   "name": "Number.000087",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 7010,
+   "errors": 0,
+   "seconds": 69.3
+  },
+  {
+   "name": "Number.000088",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 4025,
+   "errors": 0,
+   "seconds": 24.7
+  },
+  {
+   "name": "Number.000089",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 358,
+   "errors": 0,
+   "seconds": 3.9
+  },
+  {
+   "name": "Number.000091",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 759,
+   "errors": 0,
+   "seconds": 13.2
+  },
+  {
+   "name": "Number.000093",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1026,
+   "errors": 0,
+   "seconds": 11.2
+  },
+  {
+   "name": "Number.000094",
+   "right": false,
+   "share": 0.5714,
+   "parsed": true,
+   "tokens": 2992,
+   "errors": 0,
+   "seconds": 31.6
+  },
+  {
+   "name": "Phone.000001",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 4507,
+   "errors": 0,
+   "seconds": 39.3
+  },
+  {
+   "name": "Phone.000002",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 3973,
+   "errors": 0,
+   "seconds": 56.4
+  },
+  {
+   "name": "Phone.000003",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1676,
+   "errors": 0,
+   "seconds": 12.7
+  },
+  {
+   "name": "Phone.000004",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1616,
+   "errors": 0,
+   "seconds": 18.3
+  },
+  {
+   "name": "Phone.000005",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2611,
+   "errors": 0,
+   "seconds": 24.0
+  },
+  {
+   "name": "Phone.000006",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 5086,
+   "errors": 0,
+   "seconds": 43.7
+  },
+  {
+   "name": "Phone.000007",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 8921,
+   "errors": 0,
+   "seconds": 96.0
+  },
+  {
+   "name": "Phone.000008",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 4465,
+   "errors": 0,
+   "seconds": 28.3
+  },
+  {
+   "name": "Phone.000009",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 3326,
+   "errors": 0,
+   "seconds": 45.2
+  },
+  {
+   "name": "Phone.000010",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 382,
+   "errors": 0,
+   "seconds": 4.9
+  },
+  {
+   "name": "Phone.000011",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 567,
+   "errors": 0,
+   "seconds": 6.1
+  },
+  {
+   "name": "Phone.000012",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 6380,
+   "errors": 0,
+   "seconds": 59.2
+  },
+  {
+   "name": "Phone.000013",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 617,
+   "errors": 0,
+   "seconds": 11.2
+  },
+  {
+   "name": "Phone.000014",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1565,
+   "errors": 0,
+   "seconds": 16.9
+  },
+  {
+   "name": "Phone.000015",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2246,
+   "errors": 0,
+   "seconds": 32.1
+  },
+  {
+   "name": "Phone.000016",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1315,
+   "errors": 0,
+   "seconds": 21.2
+  },
+  {
+   "name": "Phone.000017",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1658,
+   "errors": 0,
+   "seconds": 19.9
+  },
+  {
+   "name": "Product.000002",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 6687,
+   "errors": 0,
+   "seconds": 60.6
+  },
+  {
+   "name": "Product.000003",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2334,
+   "errors": 0,
+   "seconds": 39.4
+  },
+  {
+   "name": "Rating.000001",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 3056,
+   "errors": 0,
+   "seconds": 39.3
+  },
+  {
+   "name": "Rating.000002",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 549,
+   "errors": 0,
+   "seconds": 7.9
+  },
+  {
+   "name": "Separator.000001",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 566,
+   "errors": 0,
+   "seconds": 8.0
+  },
+  {
+   "name": "ShippingCode.000001",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 101411,
+   "errors": 0,
+   "seconds": 1005.2
+  },
+  {
+   "name": "ShippingCode.000002",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 12382,
+   "errors": 0,
+   "seconds": 105.2
+  },
+  {
+   "name": "ShippingCode.000003",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 11464,
+   "errors": 0,
+   "seconds": 164.6
+  },
+  {
+   "name": "ShippingCode.000004",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 12321,
+   "errors": 0,
+   "seconds": 84.5
+  },
+  {
+   "name": "ShippingCode.000005",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 13338,
+   "errors": 0,
+   "seconds": 142.6
+  },
+  {
+   "name": "ShippingCode.000006",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 11161,
+   "errors": 0,
+   "seconds": 93.5
+  },
+  {
+   "name": "ShippingCode.000007",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1455,
+   "errors": 0,
+   "seconds": 11.6
+  },
+  {
+   "name": "ShippingCode.000008",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 6336,
+   "errors": 0,
+   "seconds": 80.4
+  },
+  {
+   "name": "ShippingCode.000009",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1236,
+   "errors": 0,
+   "seconds": 17.1
+  },
+  {
+   "name": "ShippingCode.000010",
+   "right": false,
+   "share": 0.0,
+   "parsed": false,
+   "tokens": 6325,
+   "errors": 0,
+   "seconds": 79.7
+  },
+  {
+   "name": "Song.000001",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1624,
+   "errors": 0,
+   "seconds": 27.1
+  },
+  {
+   "name": "State.000003",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 5419,
+   "errors": 0,
+   "seconds": 49.8
+  },
+  {
+   "name": "Team.000003",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 467,
+   "errors": 0,
+   "seconds": 4.5
+  },
+  {
+   "name": "Url.000004",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2886,
+   "errors": 0,
+   "seconds": 17.1
+  },
+  {
+   "name": "UserAgent.000001",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 4258,
+   "errors": 0,
+   "seconds": 33.9
+  },
+  {
+   "name": "UserAgent.000002",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1246,
+   "errors": 0,
+   "seconds": 16.7
+  },
+  {
+   "name": "UserAgent.000003",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 3220,
+   "errors": 0,
+   "seconds": 49.7
+  },
+  {
+   "name": "UserAgent.000004",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 3779,
+   "errors": 0,
+   "seconds": 62.6
+  },
+  {
+   "name": "UserAgent.000005",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 1589,
+   "errors": 0,
+   "seconds": 27.6
+  },
+  {
+   "name": "UserAgent.000006",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 2757,
+   "errors": 0,
+   "seconds": 27.0
+  },
+  {
+   "name": "UserAgent.000007",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 12094,
+   "errors": 0,
+   "seconds": 123.9
+  },
+  {
+   "name": "Word.000001",
+   "right": false,
+   "share": 0.0,
+   "parsed": true,
+   "tokens": 2354,
+   "errors": 0,
+   "seconds": 33.7
+  },
+  {
+   "name": "ZipCode.000002",
+   "right": true,
+   "share": 1.0,
+   "parsed": true,
+   "tokens": 3290,
+   "errors": 0,
+   "seconds": 18.4
+  }
+ ]
+}

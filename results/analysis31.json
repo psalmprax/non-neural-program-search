@@ -33,6 +33,10 @@
     "solved 3 s": 74.6,
     "solved 10 s": 81.0,
     "examples right 10 s": 54.5
+   },
+   "llm": {
+    "right": 76.1,
+    "examples right": 80.0
    }
   },
   "string only": {
@@ -61,6 +65,10 @@
     "solved 3 s": 69.5,
     "solved 10 s": 77.3,
     "examples right 10 s": 63.2
+   },
+   "llm": {
+    "right": 84.4,
+    "examples right": 88.0
    }
   },
   "date, time or number": {
@@ -89,6 +97,10 @@
     "solved 3 s": 77.9,
     "solved 10 s": 83.4,
     "examples right 10 s": 48.9
+   },
+   "llm": {
+    "right": 70.9,
+    "examples right": 74.8
    }
   }
  },
@@ -132,7 +144,22 @@
     "subset": "all",
     "forecast": "llm ahead"
    },
-   "verdict": "not run (an arm has no results)"
+   "tasks": 327,
+   "etl - llm (points)": -32.4,
+   "95% interval": [
+    -38.2,
+    -26.6
+   ],
+   "p": 0.0002,
+   "McNemar (only a, only b, p)": [
+    13,
+    119,
+    0.0
+   ],
+   "by interval": "llm ahead",
+   "after Holm": "llm ahead",
+   "verdict": "llm ahead",
+   "as forecast": true
   },
   "S1": {
    "test": {
@@ -253,7 +280,21 @@
     "subset": "string only",
     "forecast": "inconclusive"
    },
-   "verdict": "not run (an arm has no results)"
+   "tasks": 128,
+   "etl - llm (points)": -29.7,
+   "95% interval": [
+    -39.1,
+    -20.3
+   ],
+   "p": 0.0002,
+   "McNemar (only a, only b, p)": [
+    4,
+    42,
+    0.0
+   ],
+   "by interval": "llm ahead",
+   "verdict": "llm ahead",
+   "as forecast": false
   },
   "S6": {
    "test": {
@@ -266,7 +307,21 @@
     "subset": "date, time or number",
     "forecast": "llm ahead"
    },
-   "verdict": "not run (an arm has no results)"
+   "tasks": 199,
+   "etl - llm (points)": -34.2,
+   "95% interval": [
+    -41.7,
+    -26.6
+   ],
+   "p": 0.0002,
+   "McNemar (only a, only b, p)": [
+    9,
+    77,
+    0.0
+   ],
+   "by interval": "llm ahead",
+   "verdict": "llm ahead",
+   "as forecast": true
   },
   "S7": {
    "test": {
@@ -279,7 +334,17 @@
     "subset": "all",
     "forecast": "llm ahead"
    },
-   "verdict": "not run (an arm has no results)"
+   "tasks": 327,
+   "etl - llm (points)": -25.5,
+   "95% interval": [
+    -31.0,
+    -20.0
+   ],
+   "p": 0.0002,
+   "McNemar (only a, only b, p)": null,
+   "by interval": "llm ahead",
+   "verdict": "llm ahead",
+   "as forecast": true
   }
  }
 }

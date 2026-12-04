@@ -253,7 +253,9 @@ was re-executed.
 31. **Study 31: text transformations from PROSE.** Two additions to the string search, splitting the output into
    pieces made by stored values and date/time/number views of the inputs, raised the share of 327 held-out PROSE
    tasks right from 25.1% to 43.7% at 10 s. The engine fits the training examples on 81% of tasks: choosing among
-   fits is the bottleneck. The registered language-model comparison waits for billing on Hugging Face.
+   fits is the bottleneck. A 550-billion-parameter language model, run through the owner's NVIDIA key from the
+   science repository's CI, got 76.1%: on correctness the search is far behind; it is ahead on cost, speed and in
+   giving a program instead of answers.
 
 ## What the project supports, and what it does not
 
