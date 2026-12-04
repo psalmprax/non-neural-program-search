@@ -119,24 +119,40 @@ def test_same_search_in_webassembly():
     tasks.append(([["ab", "cd"], ["x", "yz"], ["hello", " w"]], ["abcd", "xyz", "hello w"], {"max_exec": 100000, "op_weights": {"Concatenate": 0}}))
     tasks.append(([["a" * 70], ["b" * 80]], ["a" * 140, "b" * 160], {"max_exec": 100000, "max_len": 300}))
     tasks.append(([["abcdefghij"], ["0123456789xyz"]], ["abcdefg", "0123456"], {"max_exec": 200000, "extra": [7], "leaf_weights": True}))
+    tasks.append(([["john", "NYC"], ["ann", "Boston"], ["bob", "LA"]], ["JOHN (NYC)", "ANN (Boston)", "BOB (LA)"],
+                  {"max_exec": 200000, "split": True, "patience": 1, "top_k": 1}))
+    tasks.append(([["Ann Smith"], ["Bob Lee"], ["Tim Wu"]], ["Ann", "Bob", "Tim"],
+                  {"max_exec": 400000, "split": True, "patience": 2, "top_k": 4, "unlabeled": [["Christopher Diaz"], ["Al Patel"]]}))
     names = [o[0] for o in bustle.OPS]
     jobs, native = [], []
     for ins, outs, h in tasks:
         c = bustle.constants(ins, outs) + h.get("extra", [])
-        nex, nv, vals, vlen, tgt, tn = E.task_arrays(ins, outs, c)
+        unl = h.get("unlabeled") or []
+        nex, nv, vals, vlen, tgt, tn = E.task_arrays(ins + unl, outs, c)
         opw = [int(h.get("op_weights", {}).get(n, 1)) for n in names] if "op_weights" in h else None
         lw = [1] * (len(c) - len(h.get("extra", []))) + [1] * len(h.get("extra", [])) + [1] * len(ins[0]) if h.get("leaf_weights") else None
         if lw:
             lw[len(c) - 1] = 2
         jobs.append({"nex": nex, "vals": bytes(vals)[:sum(vlen[:nv])].hex(), "vlen": list(vlen[:nv]), "tgt": bytes(tgt).hex(), "max_exec": h["max_exec"],
-                     "maxb": 64, "op_weights": opw, "leaf_weights": lw, "max_len": h.get("max_len", 100), "unify": h.get("unify", False)})
+                     "maxb": 64, "op_weights": opw, "leaf_weights": lw, "max_len": h.get("max_len", 100), "unify": h.get("unify", False),
+                     "split": h.get("split", False), "patience": h.get("patience", 0), "top_k": h.get("top_k", 1),
+                     "nfit": len(outs) if unl else 0, "cons_pen": h.get("cons_pen", 0), "piece_pen": h.get("piece_pen", 0)})
         E.set_max_len(h.get("max_len", 100))
         E.set_op_weights(h.get("op_weights"))
         E.set_leaf_weights(lw)
-        r = E.search(ins, outs, c, max_exec=h["max_exec"], maxb=64)
+        E.set_split(h.get("split", False))
+        E.set_patience(h.get("patience", 0))
+        r = E.search(ins, outs, c, max_exec=h["max_exec"], maxb=64, unlabeled=unl or None,
+                     cons_pen=h.get("cons_pen", 0), piece_pen=h.get("piece_pen", 0), top_k=h.get("top_k", 1))
         u = E.unify() if h.get("unify") and not r["found"] else None
-        native.append((r, u, len(c)))
-        E.set_max_len(100); E.set_op_weights(None); E.set_leaf_weights(None)
+        native.append((r, u, len(c), h))
+        E.set_max_len(100)
+        E.set_op_weights(None)
+        E.set_leaf_weights(None)
+        E.set_split(False)
+        E.set_patience(0)
+        E.set_topk(1)
+        E.lib.sx_set_unlabeled(0, 0, 0)
     jp = os.path.join(d, "job.json")
     json.dump({"case": case, "arity": [len(o[1]) for o in bustle.OPS], "tasks": jobs}, open(jp, "w"))
     w = json.loads(subprocess.check_output(["node", os.path.join(here, "sx_wasm.js"), wasm, jp]))
@@ -147,12 +163,20 @@ def test_same_search_in_webassembly():
             k = p["leaf"]
             return ("const", k) if k < nconst else ("in", k - nconst)
         return (p["op"], [tree(a, nconst) for a in p["args"]])
-    for (r, u, nconst), x in zip(native, w):
+    for (r, u, nconst, h), x in zip(native, w):
         o = x["out"]
-        assert (bool(o[0]), o[1], o[2], o[4]) == (r["found"], r["exec"], r["values"], r["bucket"])
+        assert len(o) == 13
+        assert (bool(o[0]), o[1], o[2], o[4], o[11]) == (r["found"], r["exec"], r["values"], r["bucket"], r["pieces"])
+        if o[0] and o[11] > 0:
+            assert o[12] == r["weight"]
         assert (tree(x["prog"], nconst) if x["prog"] else None) == r["prog"]
         assert (tuple(x["unify"]) if x["unify"] else None) == u
-    assert any(r["found"] for r, _, _ in native) and any(u for _, u, _ in native)
+        if h.get("top_k", 1) > 1:
+            assert len(x["fits"]) == len(r["fits"])
+            for wf, nf in zip(x["fits"], r["fits"]):
+                assert (wf["weight"], wf["pieces"], tree(wf["prog"], nconst)) == (nf["weight"], nf["pieces"], nf["prog"])
+    assert any(r["found"] for r, _, _, _ in native) and any(u for _, u, _, _ in native)
+    assert any(r["pieces"] > 0 for r, _, _, _ in native) and any(len(r["fits"]) >= 2 for r, _, _, _ in native)
 
 
 def test_split_and_unlabeled():

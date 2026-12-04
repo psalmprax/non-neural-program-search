@@ -116,3 +116,59 @@ def score(P, stream, V, run=None, chunk=2048, top1=False):
     real = stream >= 0
     mean = float(out[real].sum() / max(real.sum(), 1))
     return ((out, hit & real), mean) if top1 else (out, mean)
+
+
+def predict_probs(P, stream, V, chunk=2048):
+    """Full V-way predictive next-symbol probability distribution for every position in `stream` (shape (len, V),
+    float32), using the exact same recurrence and boundary resets as `score()`. Useful as `base_p` for `cmx_score_base`.
+    Boundary positions (`stream < 0`) receive uniform 1/V; returns (probs, mean_nats)."""
+    import jax
+    import jax.numpy as jnp
+
+    if len(stream) == 0:
+        return np.zeros((0, V), dtype=np.float32), 0.0
+
+    BOS = V
+
+    @jax.jit
+    def run_probs(P_, h0, X_):
+        def f(h, xy):
+            x, y = xy
+            e = P_["emb"][x]
+            h = jnp.where((x == BOS)[:, None], 0.0, h)
+            eh = jnp.concatenate([e, h], -1)
+            z, r = jax.nn.sigmoid(eh @ P_["Wz"] + P_["bz"]), jax.nn.sigmoid(eh @ P_["Wr"] + P_["br"])
+            h = (1 - z) * h + z * jnp.tanh(jnp.concatenate([e, r * h], -1) @ P_["Wn"] + P_["bn"])
+            logits = h @ P_["Wo"] + P_["bo"]
+            lp = jax.nn.log_softmax(logits)
+            pr = jax.nn.softmax(logits)
+            m = y != BOS
+            ll = jnp.take_along_axis(lp, jnp.minimum(y, V - 1)[:, None], 1)[:, 0] * m
+            return h, (ll, pr)
+
+        h, (ll, pr) = jax.lax.scan(f, h0, (X_[:, :-1].T, X_[:, 1:].T))
+        return ll, pr, h
+
+    Pj = {k: jnp.asarray(v) for k, v in P.items()}
+    X = np.where(stream < 0, V, stream).astype(np.int32)
+    if X[0] != V:
+        X = np.concatenate([[V], X])
+        shift = 1
+    else:
+        shift = 0
+    n = len(X) - 1
+    pad = (-n) % chunk
+    Xp = np.concatenate([X, np.full(pad, V, dtype=np.int32)])
+    out = np.zeros(len(Xp), dtype=np.float64)
+    probs = np.full((len(Xp), V), 1.0 / V, dtype=np.float32)
+    h = jnp.zeros((1, Pj["bz"].shape[0]))
+    for i in range(0, n + pad, chunk):
+        ll, pr, h = run_probs(Pj, h, jnp.asarray(Xp[None, i:i + chunk + 1]))
+        out[i + 1:i + 1 + chunk] = -np.asarray(ll)[:, 0]
+        probs[i + 1:i + 1 + chunk] = np.asarray(pr)[:, 0, :]
+    out = out[shift:shift + len(stream)]
+    probs = probs[shift:shift + len(stream)]
+    real = stream >= 0
+    probs[~real] = 1.0 / V
+    mean = float(out[real].sum() / max(real.sum(), 1))
+    return probs, mean

@@ -94,7 +94,7 @@ def search_rule(P, y, covered, guide_order, budget=5000, max_len=3, beam_keep=60
             best = ((j,), s)
     expanded = set()
     while heap and n < budget:
-        negs, conj, _ = heapq.heappop(heap)
+        _, conj, _ = heapq.heappop(heap)
         if len(conj) >= max_len or conj in expanded:
             continue
         expanded.add(conj)
@@ -122,14 +122,21 @@ def search_rule(P, y, covered, guide_order, budget=5000, max_len=3, beam_keep=60
 
 
 def mutual_info(P, y):
-    n, py = len(y), y.mean()
+    n = len(y)
     out = np.zeros(len(P))
+    if n == 0:
+        return out
+    py = float(y.mean())
+    if py <= 0.0 or py >= 1.0:
+        return out
     for i, m in enumerate(P):
-        pm = m.mean()
-        for a, pa in ((m, pm), (~m, 1 - pm)):
-            for b, pb in ((y, py), (~y, 1 - py)):
-                pab = (a & b).mean()
-                if pab > 0:
+        pm = float(m.mean())
+        if pm <= 0.0 or pm >= 1.0:
+            continue
+        for a, pa in ((m, pm), (~m, 1.0 - pm)):
+            for b, pb in ((y, py), (~y, 1.0 - py)):
+                pab = float((a & b).mean())
+                if pab > 0.0:
                     out[i] += pab * np.log(pab / (pa * pb))
     return out
 
@@ -139,7 +146,7 @@ def learn_rules(P, y, max_rules=3, budget=5000):
     rules, covered, checked = [], np.zeros(len(y), dtype=bool), 0
     for _ in range(max_rules):
         order = list(np.argsort(-mutual_info(P[:, ~covered], y[~covered])))
-        conj, s, n = search_rule(P, y, covered, order, budget)
+        conj, _, n = search_rule(P, y, covered, order, budget)
         checked += n
         rules.append(conj)
         covered = covered | np.logical_and.reduce([P[j] for j in conj])
@@ -151,6 +158,286 @@ def apply_rules(P, rules):
     for conj in rules:
         out |= np.logical_and.reduce([P[j] for j in conj])
     return out
+
+
+def _conj_mask(P, conj):
+    if not conj:
+        return np.ones(P.shape[1], dtype=bool)
+    return np.logical_and.reduce([P[j] for j in conj])
+
+
+def fbeta(tp, fp, fn, beta=1.0):
+    if tp <= 0:
+        return 0.0
+    b2 = float(beta) * float(beta)
+    return (1.0 + b2) * tp / max((1.0 + b2) * tp + fp + b2 * fn, 1e-12)
+
+
+def benign_enrichment(P, y, mask=None):
+    """Directed benign-enrichment score for each predicate on `mask` (positive when P(~y | P_j, mask) > P(~y | mask),
+    negative when predicate is fraud-enriched). Unlike symmetric mutual_info, fraud-enriched predicates cannot
+    crowd out true benign exception predicates."""
+    if mask is None:
+        P_sub = P
+        sub_y = np.asarray(y, dtype=bool)
+    else:
+        P_sub = P[:, mask]
+        sub_y = np.asarray(y[mask], dtype=bool)
+    n = len(sub_y)
+    out = np.zeros(len(P), dtype=float)
+    if n == 0:
+        return out
+    fp_tot = int((~sub_y).sum())
+    tp_tot = n - fp_tot
+    if fp_tot == 0 or tp_tot == 0:
+        return out
+    r_fp = fp_tot / n
+    r_tp = tp_tot / n
+    not_y = ~sub_y
+    for i, m in enumerate(P_sub):
+        n_j = int(m.sum())
+        if n_j == 0 or n_j == n:
+            continue
+        fp_j = int((m & not_y).sum())
+        tp_j = n_j - fp_j
+        p_fp = fp_j / n_j
+        if p_fp > r_fp:
+            out[i] = (fp_j / n) * np.log(p_fp / r_fp)
+        else:
+            p_tp = tp_j / n_j
+            out[i] = -(tp_j / n) * np.log(max(p_tp, 1e-12) / r_tp)
+    return out
+
+
+def _search_rule_candidates(P, y, covered, guide_order, budget=2000, max_len=3, beam_keep=60, beta=1.0, top_m=4):
+    """Best-first search over positive conjunctions maximizing F_beta of (covered | c); returns up to top_m
+    distinct conjunctions ordered by F_beta so downstream exception carving can consider high-recall rules."""
+    import heapq
+    pos = int(y.sum())
+
+    def score(mask):
+        m = covered | mask
+        tp = int((m & y).sum())
+        return fbeta(tp, int(m.sum()) - tp, pos - tp, beta=beta)
+
+    heap, n = [], 0
+    seen_best = {}
+    for j in guide_order:
+        s = score(P[j])
+        n += 1
+        c = (j,)
+        heapq.heappush(heap, (-s, c, j))
+        seen_best[c] = s
+    expanded = set()
+    while heap and n < budget:
+        _, conj, _ = heapq.heappop(heap)
+        if len(conj) >= max_len or conj in expanded:
+            continue
+        expanded.add(conj)
+        base = _conj_mask(P, conj)
+        if not (base & y).any():
+            continue
+        kids = []
+        for j in guide_order[:beam_keep]:
+            if j in conj:
+                continue
+            c = tuple(sorted(conj + (j,)))
+            if c in expanded or c in seen_best:
+                continue
+            s = score(base & P[j])
+            n += 1
+            seen_best[c] = s
+            kids.append((s, c))
+            if n >= budget:
+                break
+        for s, c in kids:
+            heapq.heappush(heap, (-s, c, c[-1]))
+    ranked = sorted(seen_best.items(), key=lambda kv: (-kv[1], len(kv[0]), kv[0]))
+    return [c for c, s in ranked[:top_m] if s > 0.0], n
+
+
+def _search_exception(P, y, current_pred, base_mask, guide_order, budget=3000, max_len=2, beam_keep=40):
+    """Find a conjunction `exc` of up to max_len conditions maximizing F1 of `(current_pred | (base_mask & ~exc))`
+    (or subtracting `exc` from `current_pred` when base_mask is None), conditioned on false positives."""
+    import heapq
+    pos = int(y.sum())
+
+    def score_exc(exc_mask):
+        m = (current_pred & ~exc_mask) if base_mask is None else (current_pred | (base_mask & ~exc_mask))
+        tp = int((m & y).sum())
+        return f1(tp, int(m.sum()) - tp, pos - tp)
+
+    base_s = score_exc(np.zeros(P.shape[1], dtype=bool))
+    best = ((), base_s)
+    heap, n, expanded, seen = [], 0, set(), set()
+    for j in guide_order[:beam_keep]:
+        c = (j,)
+        seen.add(c)
+        s = score_exc(P[j])
+        n += 1
+        heapq.heappush(heap, (-s, c, j))
+        if s > best[1] + 1e-12:
+            best = (c, s)
+    while heap and n < budget:
+        _, conj, _ = heapq.heappop(heap)
+        if len(conj) >= max_len or conj in expanded:
+            continue
+        expanded.add(conj)
+        bm = _conj_mask(P, conj)
+        for j in guide_order[:beam_keep]:
+            if j in conj:
+                continue
+            c = tuple(sorted(conj + (j,)))
+            if c in expanded or c in seen:
+                continue
+            seen.add(c)
+            s = score_exc(bm & P[j])
+            n += 1
+            if s > best[1] + 1e-12:
+                best = (c, s)
+            if len(c) < max_len:
+                heapq.heappush(heap, (-s, c, c[-1]))
+            if n >= budget:
+                break
+    return best[0], best[1], n
+
+
+def _carve_local_exceptions(P, y, pred, base, budget, exc_max_len):
+    """Iteratively carve up to 2 local `AND NOT` exceptions from `base` using directed benign-enrichment ranking."""
+    pos = int(y.sum())
+    excs = []
+    eff = base.copy()
+    m0 = pred | eff
+    tp0 = int((m0 & y).sum())
+    best_s = f1(tp0, int(m0.sum()) - tp0, pos - tp0)
+    checked = 0
+    for _ in range(2):
+        fp_count = int((eff & ~y).sum())
+        if fp_count == 0:
+            break
+        exc_order = list(np.argsort(-benign_enrichment(P, y, eff)))
+        exc, s_exc, n2 = _search_exception(P, y, pred, eff, exc_order, budget=budget, max_len=exc_max_len)
+        checked += n2
+        if exc and s_exc > best_s + 1e-6:
+            excs.append(exc)
+            eff = eff & ~_conj_mask(P, exc)
+            best_s = s_exc
+        else:
+            break
+    return excs, eff, best_s, checked
+
+
+def _carve_global_exceptions(P, y, pred, rules, cur_f1, budget, exc_max_len, rounds=2):
+    """Global exception carving (base_mask=None) across all currently predicted rows `pred`, distributing
+    any profitable global exception onto every existing rule whose effective mask intersects it so that
+    `apply_decision_list(P, rules)` stays bit-for-bit equal to `pred`."""
+    checked = 0
+    for _ in range(rounds):
+        fp_count = int((pred & ~y).sum())
+        if fp_count == 0 or not rules:
+            break
+        g_order = list(np.argsort(-benign_enrichment(P, y, pred)))
+        g_exc, s_g, ng = _search_exception(P, y, pred, None, g_order, budget=budget, max_len=exc_max_len)
+        checked += ng
+        if g_exc and s_g > cur_f1 + 1e-6:
+            g_mask = _conj_mask(P, g_exc)
+            pred = pred & ~g_mask
+            for rc, rexc in rules:
+                rm = _conj_mask(P, rc)
+                for e in rexc:
+                    rm = rm & ~_conj_mask(P, e)
+                if (rm & g_mask).any() and g_exc not in rexc:
+                    rexc.append(g_exc)
+            cur_f1 = s_g
+        else:
+            break
+    return pred, cur_f1, checked
+
+
+def learn_decision_list(P, y, max_rules=5, budget=4000, max_len=3, exc_max_len=2):
+    """Learn an ordered decision list supporting `AND NOT` exception clauses:
+        [(pos_conj, [exc_conj_1, ...]), ...]
+    1. Generates recall-oriented positive conjunction candidates (spanning F1, F2.5, F5) on uncovered rows
+       so broad high-recall rules are considered BEFORE exception carving.
+    2. Carves local `AND NOT` exceptions on each candidate using directed benign-enrichment ranking
+       (never symmetric mutual_info) and selects the best post-exception rule.
+    3. Wires global exception carving (`base_mask=None`) across the accumulated decision list to prune
+       cross-rule false positives while preserving `apply_decision_list(P, rules) == pred`.
+    """
+    y = np.asarray(y, dtype=bool)
+    pos = int(y.sum())
+    rules, pred, checked = [], np.zeros(len(y), dtype=bool), 0
+    cur_f1 = 0.0
+    for _ in range(max_rules):
+        uncov = ~pred
+        if not (uncov & y).any():
+            break
+        # Directed fraud-enrichment ranking for positive rule discovery
+        pos_order = list(np.argsort(-benign_enrichment(P, ~y, uncov)))
+        cand_pool, seen_c = [], set()
+        for beta in (1.0, 2.5, 5.0):
+            cands, n1 = _search_rule_candidates(
+                P, y, pred, pos_order, budget=max(300, budget // 3), max_len=max_len, beta=beta, top_m=3
+            )
+            checked += n1
+            for c in cands:
+                if c not in seen_c:
+                    seen_c.add(c)
+                    cand_pool.append(c)
+        if not cand_pool:
+            break
+        best_choice = None
+        exc_budget = max(300, budget // max(2, len(cand_pool)))
+        for conj in cand_pool:
+            base = _conj_mask(P, conj)
+            excs, eff, s_after, n2 = _carve_local_exceptions(P, y, pred, base, exc_budget, exc_max_len)
+            checked += n2
+            complexity = len(conj) + sum(len(e) for e in excs)
+            key = (s_after, -complexity)
+            if best_choice is None or key > best_choice[0]:
+                best_choice = (key, conj, excs, eff, s_after)
+        _, best_conj, best_excs, best_eff, best_s = best_choice
+        if best_s <= cur_f1 + 1e-6:
+            break
+        rules.append((best_conj, best_excs))
+        pred = pred | best_eff
+        tp = int((pred & y).sum())
+        cur_f1 = f1(tp, int(pred.sum()) - tp, pos - tp)
+        if len(rules) >= 2:
+            pred, cur_f1, ng = _carve_global_exceptions(
+                P, y, pred, rules, cur_f1, budget=max(300, budget // 2), exc_max_len=exc_max_len, rounds=1
+            )
+            checked += ng
+    if rules:
+        pred, cur_f1, ng = _carve_global_exceptions(
+            P, y, pred, rules, cur_f1, budget=max(300, budget // 2), exc_max_len=exc_max_len, rounds=2
+        )
+        checked += ng
+    return rules, checked
+
+
+def apply_decision_list(P, rules):
+    """Evaluate a decision list [(pos_conj, [exc_conj, ...]), ...] -> bool mask."""
+    out = np.zeros(P.shape[1], dtype=bool)
+    for conj, excs in rules:
+        m = _conj_mask(P, conj)
+        for exc in excs:
+            m = m & ~_conj_mask(P, exc)
+        out |= m
+    return out
+
+
+def format_decision_list(rules, names, target="fraud"):
+    """Exact deterministic English rule rendering (zero LLM paraphrase hallucination risk)."""
+    lines = []
+    for conj, excs in rules:
+        pos_s = " AND ".join(names[j] for j in conj)
+        if excs:
+            exc_s = " AND ".join(f"NOT ({' AND '.join(names[j] for j in e)})" for e in excs)
+            lines.append(f"IF ({pos_s}) AND {exc_s} THEN {target}")
+        else:
+            lines.append(f"IF {pos_s} THEN {target}")
+    return lines
 
 
 # ------------------------------------------------------------------------------------------- sequences

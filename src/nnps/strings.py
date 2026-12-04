@@ -68,38 +68,62 @@ def _norm(tree):
 
 
 def synthesize_strings(examples, time_limit=2.0, op_weights=None, constants=None, seeds=None, scorer=None, occam=True,
-                       unify=True, ranker=None, max_len=100, zref=-3.0, wpen=1.0, pmax=8, maxb=64):
+                       unify=True, ranker=None, max_len=100, zref=-3.0, wpen=1.0, pmax=8, maxb=64,
+                       unlabeled=None, split=False, patience=0, use_views=False, full_column_views=True,
+                       view_weight=2, top_k=1, cons_pen=0, piece_pen=0):
     import bustle
     import run30
+    import sx
+    import views as views_mod
     if not examples:
         raise ValueError("no examples")
     ins = [list(i) for i, _ in examples]
     outs = [o for _, o in examples]
     if not all(isinstance(o, str) for o in outs) or not all(isinstance(x, str) for i in ins for x in i):
         raise ValueError("inputs and outputs are strings")
+    unl_raw = [list(u) for u in (unlabeled or [])]
+    if unl_raw and len(ins) + len(unl_raw) > 32:
+        unl_raw = sx.Engine.select_unlabeled(unl_raw, 32 - len(ins))
     E = _engine(scorer)
     E.set_max_len(max_len)
     E.set_op_weights({k: v for k, v in (op_weights or {}).items()} or None)
+    E.set_split(bool(split))
+    E.set_patience(int(patience))
+    nin_orig = len(ins[0])
+    names = [f"in{k + 1}" for k in range(nin_orig)]
     base = bustle.constants(ins, outs)
+    view_specs = []
+    if use_views:
+        vcols, vnames, view_specs = views_mod.views_with_specs(ins + unl_raw, len(ins), outs, full_column=full_column_views)
+        all_rows = [row + [col[i] for col in vcols] for i, row in enumerate(ins + unl_raw)]
+        ins_work, unl_work = all_rows[:len(ins)], all_rows[len(ins):]
+        names += vnames
+    else:
+        ins_work, unl_work = [list(r) for r in ins], [list(r) for r in unl_raw]
     extra = [(v, w) for v, w in (constants or []) if v not in base]
     seed_trees, seed_vals = [], []
+    all_work = ins_work + unl_work
     for tree, w in (seeds or []):
         tr = _norm(tree)
-        vals = [run30.ev(tr, row, filt=False) for row in ins]
+        vals = [run30.ev(tr, row, filt=False) for row in all_work]
         if any(v is None for v in vals) or len({bustle.typ(v) for v in vals}) != 1:
             continue                                     # a seed that fails on an example is dropped
         seed_trees.append(tr)
         seed_vals.append((vals, w))
     consts = base + [v for v, _ in extra]
-    nin = len(ins[0])
+    nin_work = len(ins_work[0])
     # a seed has a value per example, like an input: it goes in as one more input column, with its own weight
-    rows = [row + [vals[e] for vals, _ in seed_vals] for e, row in enumerate(ins)]
-    leafw = [1] * len(base) + [int(w) for _, w in extra] + [1] * nin + [int(w) for _, w in seed_vals]
+    rows_all = [row + [vals[e] for vals, _ in seed_vals] for e, row in enumerate(all_work)]
+    rows_tr, rows_unl = rows_all[:len(ins_work)], rows_all[len(ins_work):]
+    leafw = ([1] * len(base) + [int(w) for _, w in extra] + [1] * nin_orig
+             + [int(view_weight)] * len(view_specs) + [int(w) for _, w in seed_vals])
     fits = []
     spent = 0.0
     try:
         E.set_leaf_weights(leafw)
-        r = E.search(rows, outs, consts, time_limit=time_limit, model=bool(scorer), wpen=wpen, zref=zref, pmax=pmax, maxb=maxb)
+        r = E.search(rows_tr, outs, consts, time_limit=time_limit, model=bool(scorer), wpen=wpen, zref=zref, pmax=pmax,
+                     maxb=maxb, unlabeled=rows_unl or None, cons_pen=cons_pen, piece_pen=piece_pen,
+                     top_k=int(top_k) if int(top_k) > 1 else None)
         spent = r["cpu"]
         nleaf = len(consts)
 
@@ -108,34 +132,48 @@ def synthesize_strings(examples, time_limit=2.0, op_weights=None, constants=None
                 if p[0] == "const":
                     return ("lit", consts[p[1]])
                 if p[0] == "in":
-                    return p if p[1] < nin else seed_trees[p[1] - nin]
+                    return p if p[1] < nin_work else seed_trees[p[1] - nin_work]
                 return (p[0], [walk(k) for k in p[1]])
             return walk(prog)
-        if r["found"]:
-            fits.append({"tree": tree_of(r["prog"]), "weight": r["weight"], "how": "scored search" if scorer else "search"})
+        if int(top_k) > 1 and r.get("fits"):
+            for rf in r["fits"]:
+                how = "split" if rf["pieces"] > 0 else ("scored search" if scorer else "search")
+                fits.append({"tree": tree_of(rf["prog"]), "weight": rf["weight"], "pieces": rf["pieces"], "how": how})
+        elif r["found"]:
+            how = "split" if r.get("pieces", 0) > 0 else ("scored search" if scorer else "search")
+            fits.append({"tree": tree_of(r["prog"]), "weight": r["weight"], "pieces": r.get("pieces", 0), "how": how})
             if scorer and occam and r["weight"] > 2 and time_limit - spent > 1e-3:
-                r2 = E.search(rows, outs, consts, time_limit=time_limit - spent, model=False, maxb=min(maxb, r["weight"]))
+                r2 = E.search(rows_tr, outs, consts, time_limit=time_limit - spent, model=False, maxb=min(maxb, r["weight"]),
+                              unlabeled=rows_unl or None, cons_pen=cons_pen, piece_pen=piece_pen)
                 spent += r2["cpu"]
                 if r2["found"]:
-                    fits.append({"tree": tree_of(r2["prog"]), "weight": r2["weight"], "how": "lighter fit, plain search"})
+                    fits.append({"tree": tree_of(r2["prog"]), "weight": r2["weight"], "pieces": r2.get("pieces", 0),
+                                 "how": "lighter fit, plain search"})
         elif unify:
             u = E.unify()
             if u:
                 w, c, a, b = u
                 parts = [tree_of(E.program(i, None, nleaf)) for i in (c, a, b)]
-                fits.append({"tree": (_op_index("If"), parts), "weight": w, "how": "If from partial fits"})
+                fits.append({"tree": (_op_index("If"), parts), "weight": w, "pieces": 0, "how": "If from partial fits"})
     finally:
         E.set_leaf_weights(None)
         E.set_op_weights(None)
         E.set_max_len(100)
+        E.set_split(False)
+        E.set_patience(0)
+        E.set_topk(1)
+        E.lib.sx_set_unlabeled(0, 0, 0)
     for f in fits:
-        f["text"] = run30.show(f["tree"])
-        f["fits"] = all(run30.ev(f["tree"], row, filt=False) == o for row, o in zip(ins, outs))
+        f["text"] = run30.show(f["tree"], names)
+        f["fits"] = all(run30.ev(f["tree"], row, filt=False) == o for row, o in zip(ins_work, outs))
     fits = [f for f in fits if f["fits"]]
     if not fits:
         return None
     best = ranker(fits) if ranker else min(fits, key=lambda f: (f["weight"], len(f["text"])))
 
-    def run(inputs, tree=best["tree"]):
-        return run30.ev(tree, list(inputs), filt=False)
-    return {**best, "fits_found": fits, "cpu": spent, "run": run}
+    def run(inputs, tree=best["tree"], specs=view_specs):
+        row = list(inputs)
+        if specs:
+            row = views_mod.apply_view_specs([row], specs)[0]
+        return run30.ev(tree, row, filt=False)
+    return {**best, "fits_found": fits, "cpu": spent, "run": run, "view_specs": view_specs, "names": names}

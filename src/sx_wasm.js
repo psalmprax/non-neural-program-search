@@ -28,17 +28,51 @@ function program(id, depth) {
   return { op: o, weight, args: a.slice(0, job.arity[o]).map((k) => program(k, depth + 1)) };
 }
 
+function joined(ids, weight) {
+  let prog = program(ids[ids.length - 1], 0);
+  for (let j = ids.length - 2; j >= 0; j--) prog = { op: 1, weight, args: [program(ids[j], 0), prog] };
+  return prog;
+}
+
 const results = [];
 for (const t of job.tasks) {
   X.sx_set_max_len(t.max_len || 100);
   X.sx_set_op_weights(t.op_weights ? ints(t.op_weights) : 0);
   if (t.leaf_weights) X.sx_set_leaf_weights(t.leaf_weights.length, ints(t.leaf_weights)); else X.sx_set_leaf_weights(0, 0);
+  X.sx_set_topk(t.top_k || 1);
+  if (t.split) X.sx_set_split(1, 3, 8, 60, 200000); else X.sx_set_split(0, 3, 8, 60, 200000);
+  X.sx_set_patience(t.patience || 0);
+  X.sx_set_unlabeled(t.nfit || 0, t.cons_pen || 0, t.piece_pen || 0);
   const vals = bytes(Buffer.from(t.vals, "hex")), vlen = ints(t.vlen), tgtB = Buffer.from(t.tgt, "hex"), tgt = bytes(tgtB);
   const perm = ints([...Array(22).keys()]), out = alloc(16 * 8), cpu = alloc(8);
   X.sx_search(t.nex, t.vlen.length, vals, vlen, tgt, tgtB.length, perm, 0, 1.0, -3.0, 8, BigInt(t.max_exec), 0.0, t.maxb,
               0, 0, 0, 0, 0, 0, 0, 1, out, cpu);
   const o = Array.from(new BigInt64Array(X.memory.buffer, out, 16)).map(Number);
-  const r = { out: o.slice(0, 11), prog: o[0] ? program(o[5], 0) : null, unify: null };
+  let prog = null;
+  if (o[0]) {
+    if (o[11] > 0) {
+      const sids = alloc(64 * 4);
+      const k = X.sx_split_ids(sids);
+      if (k > 0) {
+        const ids = Array.from(new Int32Array(X.memory.buffer, sids, k));
+        prog = joined(ids, o[12]);
+      }
+    } else {
+      prog = program(o[5], 0);
+    }
+  }
+  const r = { out: o.slice(0, 13), prog, fits: [], unify: null };
+  const nf = X.sx_nfits();
+  const fw = alloc(4), fnp = alloc(4), fids = alloc(64 * 4);
+  for (let k = 0; k < nf; k++) {
+    const m = X.sx_fit_info(k, fw, fnp, fids);
+    if (m <= 0) continue;
+    const w = new Int32Array(X.memory.buffer, fw, 1)[0];
+    const np = new Int32Array(X.memory.buffer, fnp, 1)[0];
+    const ids = Array.from(new Int32Array(X.memory.buffer, fids, m));
+    const fprog = np > 0 ? joined(ids, w) : program(ids[0], 0);
+    r.fits.push({ weight: w, pieces: np, prog: fprog });
+  }
   if (t.unify && !o[0]) {
     const c = alloc(4), a = alloc(4), b = alloc(4);
     const w = X.sx_unify(c, a, b);

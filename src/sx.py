@@ -94,6 +94,9 @@ class Engine:
         lib.sx_set_unlabeled.argtypes = [I, I, I]
         lib.sx_history.argtypes = [P(D), P(I), P(I), P(I)]
         lib.sx_set_patience.argtypes = [I]
+        lib.sx_set_topk.argtypes = [I]
+        lib.sx_nfits.restype = I
+        lib.sx_fit_info.argtypes = [I, P(I), P(I), P(I)]
         lib.sx_split_ids.argtypes = [P(I)]
         lib.sx_apply.argtypes = [I] + [ctypes.c_char_p] * 4 + [P(U8)]
         lib.sx_candidates.argtypes = [I, I, I, P(I), P(I), I]
@@ -121,16 +124,70 @@ class Engine:
         tgt = (ctypes.c_uint8 * len(t)).from_buffer_copy(t)
         return nex, len(recs), vals, vlen, tgt, len(t)
 
+    @staticmethod
+    def _row_sig(row):
+        """Compact syntactic shape signature per row to preserve distinguishing edge cases when capping to MAXEX=32."""
+        sig = []
+        for s in row:
+            out, last = [], ""
+            for ch in str(s):
+                k = "A" if ch.isupper() else ("a" if ch.islower() else ("0" if ch.isdigit() else (" " if ch.isspace() else ch)))
+                if k in ("A", "a", "0", " ") and k == last:
+                    continue
+                last = k
+                out.append(k)
+            sig.append("".join(out))
+        return tuple(sig)
+
+    @classmethod
+    def select_unlabeled(cls, unlabeled, cap):
+        """Deterministically pick up to cap diverse unlabeled rows (unique shape signatures first, then length/spread)."""
+        if len(unlabeled) <= cap:
+            return [list(u) for u in unlabeled]
+        chosen, seen_idx, seen_sig = [], set(), set()
+        # Pass 1: one representative per distinct shape signature
+        for idx, row in enumerate(unlabeled):
+            sg = cls._row_sig(row)
+            if sg not in seen_sig:
+                seen_sig.add(sg)
+                seen_idx.add(idx)
+                chosen.append(list(row))
+                if len(chosen) == cap:
+                    return chosen
+        # Pass 2: extreme lengths (shortest and longest rows often expose delimiter/index bugs)
+        by_len = sorted((i for i in range(len(unlabeled)) if i not in seen_idx),
+                        key=lambda i: sum(len(str(x)) for x in unlabeled[i]))
+        if by_len:
+            for idx in (by_len[0], by_len[-1]):
+                if idx not in seen_idx and len(chosen) < cap:
+                    seen_idx.add(idx)
+                    chosen.append(list(unlabeled[idx]))
+        # Pass 3: evenly spaced remaining rows
+        rem = [i for i in range(len(unlabeled)) if i not in seen_idx]
+        need = cap - len(chosen)
+        if need > 0 and rem:
+            step = max(1, len(rem) / need)
+            for k in range(need):
+                idx = rem[min(len(rem) - 1, int(k * step))]
+                if idx not in seen_idx:
+                    seen_idx.add(idx)
+                    chosen.append(list(unlabeled[idx]))
+        return chosen
+
     def search(self, inputs, outputs, consts, time_limit=0.0, max_exec=0, model=False, wpen=1.0, zref=-2.0, pmax=8, maxb=64, perm=None,
-               trace=None, unlabeled=None, cons_pen=0, piece_pen=0):
+               trace=None, unlabeled=None, cons_pen=0, piece_pen=0, top_k=None):
         """inputs: a row of input strings per example; outputs: the target per example; consts: the constants.
         trace: (positive values (list of value lists), cap, capneg, stride) for training rows.
         unlabeled: rows of inputs without outputs: every value must run on them, values that differ only there are
         kept apart, and fits whose outputs there have shapes unlike the targets' pay cons_pen (pieces of a split:
-        piece_pen), in weight units times the share of such rows."""
+        piece_pen), in weight units times the share of such rows.
+        top_k: optional integer (1..32); if given, temporarily sets sx_set_topk for this search and returns all
+        behaviorally distinct fits in r['fits']."""
         unlabeled = [list(u) for u in (unlabeled or [])]
         if len(inputs) + len(unlabeled) > 32:
-            unlabeled = unlabeled[:32 - len(inputs)]
+            unlabeled = self.select_unlabeled(unlabeled, 32 - len(inputs))
+        if top_k is not None:
+            self.lib.sx_set_topk(int(top_k))
         self.lib.sx_set_unlabeled(len(outputs) if unlabeled else 0, int(cons_pen), int(piece_pen))
         nex, nv, vals, vlen, tgt, tn = self.task_arrays([list(i) for i in inputs] + unlabeled, outputs, consts)
         out, cpu = (ctypes.c_longlong * 16)(), ctypes.c_double()
@@ -172,6 +229,18 @@ class Engine:
             r["prog"] = self.program(int(out[5]), nv, len(consts)) if out[0] else None
             r["weight"] = self.value(int(out[5]), nex)[2] if out[0] else None
             r["pieces"] = 0
+        nf = self.lib.sx_nfits()
+        fits = []
+        for fi in range(nf):
+            fw, fnp = ctypes.c_int(), ctypes.c_int()
+            fids = (ctypes.c_int * 64)()
+            m = self.lib.sx_fit_info(fi, ctypes.byref(fw), ctypes.byref(fnp), fids)
+            if m > 0:
+                prog_f = joined([fids[i] for i in range(m)]) if fnp.value > 0 else self.program(int(fids[0]), nv, len(consts))
+                fits.append({"prog": prog_f, "weight": fw.value, "pieces": fnp.value})
+        r["fits"] = fits
+        if top_k is not None:
+            self.lib.sx_set_topk(1)
         if trace is not None:
             n = int(out[7])
             r["X"] = np.frombuffer(tx, dtype=np.float32, count=n * self.nfeat).reshape(n, self.nfeat).copy()
@@ -211,6 +280,10 @@ class Engine:
         """stop p buckets after the held fit last improved (0: only when no lighter program can come)"""
         self.lib.sx_set_patience(int(p))
 
+    def set_topk(self, k=1):
+        """collect up to k behaviorally distinct fits (1..32; 1 reproduces study 30/31 single-fit behavior)"""
+        self.lib.sx_set_topk(int(k))
+
     def unify(self):
         """after a search: the lightest If(c, a, b) built from stored values that fit parts of the examples, as
         (weight, cond id, then id, else id), or None"""
@@ -227,8 +300,8 @@ class Engine:
     def value(self, vid, nex):
         op, w = ctypes.c_int(), ctypes.c_int()
         args = (ctypes.c_int * 4)()
-        buf = (ctypes.c_uint8 * 65536)()
-        n = self.lib.sx_value(vid, ctypes.byref(op), args, ctypes.byref(w), buf, 65536)
+        buf = (ctypes.c_uint8 * 262144)()
+        n = self.lib.sx_value(vid, ctypes.byref(op), args, ctypes.byref(w), buf, 262144)
         return op.value, list(args), w.value, decode(bytes(buf[:n]), nex)
 
     def program(self, vid, nvals, nconst, nex=1):

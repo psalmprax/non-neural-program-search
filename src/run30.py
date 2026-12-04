@@ -72,7 +72,7 @@ def show(prog, names=None):
     if prog[0] == "lit":
         return repr(prog[1])
     if prog[0] == "in":
-        return (names or [f"in{i + 1}" for i in range(64)])[prog[1]]
+        return names[prog[1]] if names is not None and prog[1] < len(names) else f"in{prog[1] + 1}"
     return f"{bustle.OPS[prog[0]][0]}({', '.join(show(k, names) for k in prog[1])})"
 
 

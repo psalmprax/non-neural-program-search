@@ -1,0 +1,36 @@
+{
+ "n_rows": 7920,
+ "n_test": 1980,
+ "test_fraud_rate": 0.1162,
+ "cmx_crossfit": "2-fold customer cross-fitting (zero in-sample period-0 scoring)",
+ "offline_synth_sec": 1.596,
+ "extractors": {
+  "memo": "Left(Substitute(in1, 'POS:', ''), Minus(Find('-', Substitute(in1, 'POS:', '')), 1))",
+  "amt": "Substitute(Substitute(in1, ',', ''), 'USD $', '')",
+  "day": "date[%d/%m/%Y].day(in1)"
+ },
+ "runtime_llm_ms_per_row": 0.0,
+ "extract_plus_cmx_ms_per_row": 0.072,
+ "tfidf_only_lightgbm": {
+  "test_f1": 0.5786,
+  "test_ap": 0.4676,
+  "lgb_inf_ms_per_row": 0.00591
+ },
+ "std_pandas_regex_tfidf_lightgbm": {
+  "test_f1": 0.6508,
+  "test_ap": 0.5666,
+  "lgb_inf_ms_per_row": 0.00343
+ },
+ "offline_synth_only_lightgbm": {
+  "test_f1": 0.6469,
+  "test_ap": 0.6017,
+  "lgb_inf_ms_per_row": 0.00137
+ },
+ "offline_synth_plus_cmx_lightgbm": {
+  "test_f1": 0.6965,
+  "test_ap": 0.7474,
+  "lgb_inf_ms_per_row": 0.00733
+ },
+ "delta_f1_vs_std_regex_tfidf": 0.0457,
+ "delta_ap_vs_std_regex_tfidf": 0.1808
+}

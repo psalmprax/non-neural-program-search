@@ -49,9 +49,11 @@ void *memcpy(void *d, const void *s, size_t n) { unsigned char *q = (unsigned ch
 
 #define NG 6                      /* shared models */
 #define NL 3                      /* entity models */
-#define NIN (NG + NL + 1)         /* + bias */
+#define NBASE 1                   /* tree-marginalized external base-probability residual input */
+#define NIN (NG + NL + NBASE + 1) /* + bias */
 #define HIST 4                    /* symbols an entity remembers */
 #define MAGIC 0x31584D43u         /* "CMX1" */
+#define VERSION 2u                /* v2: adds residual base-model weight slot + true read-only mode 0 */
 
 typedef struct { uint16_t p, n; } Ctr;
 
@@ -144,12 +146,17 @@ void *cmx_new(int nbits, int hbits, int lbits, int limit_g, int limit_l, int lr)
     c->w = (int32_t *)malloc((size_t)c->nsets * NIN * sizeof(int32_t));
     c->apm = (uint16_t *)malloc((size_t)1024 * 33 * sizeof(uint16_t));
     if (!c->w || !c->apm) { cmx_free(c); return NULL; }
-    for (int s = 0; s < c->nsets; s++) for (int i = 0; i < NIN; i++) c->w[s * NIN + i] = i < NIN - 1 ? 65536 / 4 : 0;
+    for (int s = 0; s < c->nsets; s++) {
+        for (int i = 0; i < NG + NL; i++) c->w[s * NIN + i] = 65536 / 4;
+        c->w[s * NIN + NG + NL] = 65536;    /* residual base weight starts at 1.0 in Q16 */
+        c->w[s * NIN + NIN - 1] = 0;        /* bias starts at 0 */
+    }
     for (int r = 0; r < 1024; r++) for (int j = 0; j < 33; j++) c->apm[r * 33 + j] = (uint16_t)(squash((j - 16) * 128) * 16);
     return c;
 }
 
 int cmx_ent_size(void *h) { CMX *c = (CMX *)h; return 4 + 4 * HIST + 4 * (1 << c->lbits); }
+int cmx_nbits(void *h) { return ((CMX *)h)->nbits; }
 static void ent_init(CMX *c, Ent *e) {
     e->n = 0;
     for (int i = 0; i < HIST; i++) e->hist[i] = -1;
@@ -196,10 +203,33 @@ static void contexts(CMX *c, const Ent *e, int64_t aux, uint64_t *g, uint64_t *l
 }
 static inline size_t slot(uint64_t ctx, int node, int bits) { return (size_t)(mix64(ctx + (uint64_t)node * 0x9E3779B97F4A7C15ULL) >> (64 - bits)); }
 
+/* Marginalize a V-way non-negative integer base distribution down the binary tree: tree[V + s] = base_p[s],
+ * tree[node] = tree[2 * node] + tree[2 * node + 1], giving exact conditional bit probability tree[2*node+1] / tree[node]. */
+static void build_base_tree(const uint32_t *base_p, int V, uint64_t *tree) {
+    for (int s = 0; s < V; s++) tree[V + s] = (uint64_t)base_p[s];
+    for (int node = V - 1; node >= 1; node--) tree[node] = tree[2 * node] + tree[2 * node + 1];
+}
+static inline uint32_t base_node_p16(const uint64_t *tree, int node) {
+    uint64_t tot = tree[node];
+    if (tot == 0) return 32768;
+    uint64_t num = tree[2 * node + 1];
+    uint64_t p;
+    if (tot <= ((uint64_t)1 << 47)) {
+        p = (num * 65536ULL + (tot >> 1)) / tot;
+    } else {
+        uint64_t denom = tot >> 16;
+        p = (num + (denom >> 1)) / (denom ? denom : 1ULL);
+    }
+    if (p < 32) p = 32;
+    if (p > 65504) p = 65504;
+    return (uint32_t)p;
+}
+
 /* P(bit = 1) in 12 bits, 1..4095, for the node */
-static int predict(CMX *c, Ent *e, Step *s, int node, int depth) {
+static int predict(CMX *c, Ent *e, Step *s, int node, int depth, const uint64_t *base_tree) {
     for (int i = 0; i < NG; i++) { s->gc[i] = &c->g[i][slot(s->gctx[i], node, c->hbits)]; s->st[i] = stretch16(s->gc[i]->p); }
     for (int i = 0; i < NL; i++) { s->lc[i] = &e->loc[slot(s->lctx[i], node, c->lbits)]; s->st[NG + i] = stretch16(s->lc[i]->p); }
+    s->st[NG + NL] = base_tree ? stretch16(base_node_p16(base_tree, node)) : 0;
     s->st[NIN - 1] = 256;
     int nb = e->n == 0 ? 0 : e->n < 4 ? 1 : e->n < 16 ? 2 : 3;
     s->set = depth * 4 + nb;
@@ -265,20 +295,28 @@ static int ac_decode(AC *a, int p12) {
 }
 
 /* the work on n symbols of one entity. op 0: costs (Q16 bits per symbol into cost; NULL allowed); 1: encode into
- * ac; 2: decode from ac into sym. The entity state (ebuf) is read before and written back after. */
-static int run(CMX *c, uint8_t *ebuf, int32_t *sym, const int64_t *aux, int64_t n, int mode, int op, AC *ac, int64_t *cost) {
+ * ac; 2: decode from ac into sym.
+ * Mode bitmask (no longer forces | 4 unconditionally):
+ *   0: strictly read-only (does not mutate shared tables, mixer, entity tables, entity history, or ebuf)
+ *   1: learn shared tables; 2: learn mixer & apm; 4: learn entity local tables; 8: advance entity history only.
+ * Any non-zero mode advances entity history and writes back ebuf. */
+static int run(CMX *c, uint8_t *ebuf, int32_t *sym, const int64_t *aux, const uint32_t *base_p, int64_t n, int mode, int op, AC *ac, int64_t *cost) {
+    int V = 1 << c->nbits;
+    if (op != 2) {
+        for (int64_t t = 0; t < n; t++) if (sym[t] < 0 || sym[t] >= V) return -2;
+    }
     Ent e; e.loc = (Ctr *)malloc(((size_t)1 << c->lbits) * sizeof(Ctr));
-    if (!e.loc) return -1;
+    uint64_t *base_tree = base_p ? (uint64_t *)malloc((size_t)(2 * V) * sizeof(uint64_t)) : NULL;
+    if (!e.loc || (base_p && !base_tree)) { free(e.loc); free(base_tree); return -1; }
     ent_read(c, &e, ebuf);
     Step s;
-    int V = 1 << c->nbits;
     for (int64_t t = 0; t < n; t++) {
         contexts(c, &e, aux ? aux[t] : 0, s.gctx, s.lctx);
+        if (base_p) build_base_tree(base_p + (size_t)t * (size_t)V, V, base_tree);
         int node = 1, x = 0;
         int64_t cs = 0;
-        if (op != 2 && (sym[t] < 0 || sym[t] >= V)) { free(e.loc); return -2; }
         for (int d = 0; d < c->nbits; d++) {
-            int p = predict(c, &e, &s, node, d);
+            int p = predict(c, &e, &s, node, d, base_tree);
             int bit;
             if (op == 2) bit = ac_decode(ac, p);
             else {
@@ -286,33 +324,113 @@ static int run(CMX *c, uint8_t *ebuf, int32_t *sym, const int64_t *aux, int64_t 
                 if (op == 1) ac_encode(ac, bit, p);
                 if (cost) cs += ((int64_t)12 << 16) - log2_q16((uint32_t)(bit ? p : 4096 - p));
             }
-            learn(c, &e, &s, bit, mode | 4);
+            if (mode & 7) learn(c, &e, &s, bit, mode);
             node = node * 2 + bit; x = x * 2 + bit;
         }
         if (op == 2) sym[t] = x;
         if (cost) cost[t] = cs;
-        end_symbol(&e, x);
+        if (mode != 0) end_symbol(&e, x);
     }
-    ent_write(c, &e, ebuf);
+    if (mode != 0) ent_write(c, &e, ebuf);
     free(e.loc);
+    free(base_tree);
     return 0;
 }
 
-/* costs: Q16 bits of each symbol given everything before it; learns by mode (4 is always on: the entity's own) */
+/* costs: Q16 bits of each symbol given everything before it; mode 0 is strictly read-only */
 int cmx_score(void *h, uint8_t *ebuf, const int32_t *sym, const int64_t *aux, int64_t n, int mode, int64_t *cost) {
-    return run((CMX *)h, ebuf, (int32_t *)sym, aux, n, mode, 0, NULL, cost);
+    return run((CMX *)h, ebuf, (int32_t *)sym, aux, NULL, n, mode, 0, NULL, cost);
+}
+/* costs with optional tree-marginalized V-way base distribution (n * V uint32_t weights, or NULL) */
+int cmx_score_base(void *h, uint8_t *ebuf, const int32_t *sym, const int64_t *aux, const uint32_t *base_p, int64_t n, int mode, int64_t *cost) {
+    return run((CMX *)h, ebuf, (int32_t *)sym, aux, base_p, n, mode, 0, NULL, cost);
+}
+/* Gated anomaly-safe scoring: scores each symbol read-only first; commits learning (mode) and entity history
+ * ONLY when cost < max_cost_q16, preventing flagged anomalies from poisoning entity local tables. */
+int cmx_score_gated(void *h, uint8_t *ebuf, const int32_t *sym, const int64_t *aux, const uint32_t *base_p,
+                    int64_t n, int mode, int64_t max_cost_q16, int64_t *cost, uint8_t *committed) {
+    CMX *c = (CMX *)h;
+    int V = 1 << c->nbits;
+    for (int64_t t = 0; t < n; t++) if (sym[t] < 0 || sym[t] >= V) return -2;
+    Ent e; e.loc = (Ctr *)malloc(((size_t)1 << c->lbits) * sizeof(Ctr));
+    uint64_t *base_tree = base_p ? (uint64_t *)malloc((size_t)(2 * V) * sizeof(uint64_t)) : NULL;
+    if (!e.loc || (base_p && !base_tree)) { free(e.loc); free(base_tree); return -1; }
+    ent_read(c, &e, ebuf);
+    Step s;
+    int dirty = 0;
+    for (int64_t t = 0; t < n; t++) {
+        contexts(c, &e, aux ? aux[t] : 0, s.gctx, s.lctx);
+        if (base_p) build_base_tree(base_p + (size_t)t * (size_t)V, V, base_tree);
+        int node = 1;
+        int64_t cs = 0;
+        for (int d = 0; d < c->nbits; d++) {
+            int p = predict(c, &e, &s, node, d, base_tree);
+            int bit = (sym[t] >> (c->nbits - 1 - d)) & 1;
+            cs += ((int64_t)12 << 16) - log2_q16((uint32_t)(bit ? p : 4096 - p));
+            node = node * 2 + bit;
+        }
+        if (cost) cost[t] = cs;
+        if (mode != 0 && cs < max_cost_q16) {
+            if (mode & 7) {
+                node = 1;
+                for (int d = 0; d < c->nbits; d++) {
+                    (void)predict(c, &e, &s, node, d, base_tree);
+                    int bit = (sym[t] >> (c->nbits - 1 - d)) & 1;
+                    learn(c, &e, &s, bit, mode);
+                    node = node * 2 + bit;
+                }
+            }
+            end_symbol(&e, sym[t]);
+            dirty = 1;
+            if (committed) committed[t] = 1;
+        } else {
+            if (committed) committed[t] = 0;
+        }
+    }
+    if (dirty) ent_write(c, &e, ebuf);
+    free(e.loc);
+    free(base_tree);
+    return 0;
+}
+/* Read-only full V-way predictive next-symbol distribution in Q48 (exact sum == 1ULL << 48). */
+int cmx_next_dist(void *h, const uint8_t *ebuf, int64_t aux, const uint32_t *base_p, uint64_t *out_q48) {
+    CMX *c = (CMX *)h;
+    int V = 1 << c->nbits;
+    Ent e; e.loc = (Ctr *)malloc(((size_t)1 << c->lbits) * sizeof(Ctr));
+    uint64_t *mass = (uint64_t *)malloc((size_t)(2 * V) * sizeof(uint64_t));
+    uint64_t *base_tree = base_p ? (uint64_t *)malloc((size_t)(2 * V) * sizeof(uint64_t)) : NULL;
+    if (!e.loc || !mass || (base_p && !base_tree)) { free(e.loc); free(mass); free(base_tree); return -1; }
+    ent_read(c, &e, ebuf);
+    Step s;
+    contexts(c, &e, aux, s.gctx, s.lctx);
+    if (base_p) build_base_tree(base_p, V, base_tree);
+    mass[1] = (uint64_t)1 << 48;
+    for (int d = 0; d < c->nbits; d++) {
+        int start = 1 << d, end = 2 << d;
+        for (int node = start; node < end; node++) {
+            uint64_t m = mass[node];
+            int p = predict(c, &e, &s, node, d, base_tree);
+            uint64_t r = (m * (uint64_t)p + 2048ULL) >> 12;
+            if (r > m) r = m;
+            mass[2 * node + 1] = r;
+            mass[2 * node] = m - r;
+        }
+    }
+    for (int sym = 0; sym < V; sym++) out_q48[sym] = mass[V + sym];
+    free(e.loc); free(mass); free(base_tree);
+    return 0;
 }
 /* compressed size in bytes, or -1 if cap is too small; mode as in cmx_score (the decoder must use the same) */
 int64_t cmx_compress(void *h, uint8_t *ebuf, const int32_t *sym, const int64_t *aux, int64_t n, int mode, uint8_t *out, int64_t cap) {
     AC a = {0, 0xffffffffu, 0, out, 0, cap, 0};
-    if (run((CMX *)h, ebuf, (int32_t *)sym, aux, n, mode, 1, &a, NULL)) return -2;
+    if (run((CMX *)h, ebuf, (int32_t *)sym, aux, NULL, n, mode, 1, &a, NULL)) return -2;
     for (int i = 0; i < 4; i++) { ac_put(&a, a.x1 >> 24); a.x1 <<= 8; }
     return a.overflow ? -1 : a.pos;
 }
 int cmx_decompress(void *h, uint8_t *ebuf, const uint8_t *in, int64_t len, const int64_t *aux, int64_t n, int mode, int32_t *sym) {
     AC a = {0, 0xffffffffu, 0, (uint8_t *)in, 0, len, 0};
     for (int i = 0; i < 4; i++) a.x = (a.x << 8) | ac_get(&a);
-    return run((CMX *)h, ebuf, sym, aux, n, mode, 2, &a, NULL);
+    return run((CMX *)h, ebuf, sym, aux, NULL, n, mode, 2, &a, NULL);
 }
 
 /* ------------------------------------------------------------------------------------------ model as bytes */
@@ -323,14 +441,14 @@ int64_t cmx_model_size(void *h) {
 }
 void cmx_save_buf(void *h, uint8_t *b) {
     CMX *c = (CMX *)h;
-    uint32_t head[8] = {MAGIC, 1, (uint32_t)c->nbits, (uint32_t)c->hbits, (uint32_t)c->lbits, (uint32_t)c->limit_g, (uint32_t)c->limit_l, (uint32_t)c->lr};
+    uint32_t head[8] = {MAGIC, VERSION, (uint32_t)c->nbits, (uint32_t)c->hbits, (uint32_t)c->lbits, (uint32_t)c->limit_g, (uint32_t)c->limit_l, (uint32_t)c->lr};
     for (int i = 0; i < 8; i++, b += 4) put32(b, head[i]);
     for (int g = 0; g < NG; g++) for (size_t i = 0; i < ((size_t)1 << c->hbits); i++, b += 4) put32(b, (uint32_t)c->g[g][i].p | (uint32_t)c->g[g][i].n << 16);
     for (int i = 0; i < c->nsets * NIN; i++, b += 4) put32(b, (uint32_t)c->w[i]);
     for (int i = 0; i < 1024 * 33; i++, b += 4) put32(b, c->apm[i]);
 }
 void *cmx_load_buf(const uint8_t *b, int64_t len) {
-    if (len < 32 || get32(b) != MAGIC || get32(b + 4) != 1) return NULL;
+    if (len < 32 || get32(b) != MAGIC || get32(b + 4) != VERSION) return NULL;
     CMX *c = (CMX *)cmx_new((int)get32(b + 8), (int)get32(b + 12), (int)get32(b + 16), (int)get32(b + 20), (int)get32(b + 24), (int)get32(b + 28));
     if (!c) return NULL;
     if (cmx_model_size(c) != len) { cmx_free(c); return NULL; }
@@ -350,7 +468,7 @@ int cmx_save(void *h, const char *path) {
     FILE *f = fopen(path, "wb");
     if (!f) return -1;
     int bad = 0;
-    uint32_t head[8] = {MAGIC, 1, (uint32_t)c->nbits, (uint32_t)c->hbits, (uint32_t)c->lbits, (uint32_t)c->limit_g, (uint32_t)c->limit_l, (uint32_t)c->lr};
+    uint32_t head[8] = {MAGIC, VERSION, (uint32_t)c->nbits, (uint32_t)c->hbits, (uint32_t)c->lbits, (uint32_t)c->limit_g, (uint32_t)c->limit_l, (uint32_t)c->lr};
     for (int i = 0; i < 8; i++) bad |= wr32(f, head[i]);
     for (int g = 0; g < NG; g++) for (size_t i = 0; i < ((size_t)1 << c->hbits); i++) bad |= wr32(f, (uint32_t)c->g[g][i].p | (uint32_t)c->g[g][i].n << 16);
     for (int i = 0; i < c->nsets * NIN; i++) bad |= wr32(f, (uint32_t)c->w[i]);
@@ -363,7 +481,7 @@ void *cmx_load(const char *path) {
     if (!f) return NULL;
     uint32_t head[8];
     for (int i = 0; i < 8; i++) if (rd32(f, &head[i])) { fclose(f); return NULL; }
-    if (head[0] != MAGIC || head[1] != 1) { fclose(f); return NULL; }
+    if (head[0] != MAGIC || head[1] != VERSION) { fclose(f); return NULL; }
     CMX *c = (CMX *)cmx_new((int)head[2], (int)head[3], (int)head[4], (int)head[5], (int)head[6], (int)head[7]);
     if (!c) { fclose(f); return NULL; }
     uint32_t v; int bad = 0;

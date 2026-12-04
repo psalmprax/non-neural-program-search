@@ -100,35 +100,92 @@ def _num_parts(v):
     return p
 
 
-def views(rows, n_train, outputs):
-    """rows: input rows (training first, then rows without outputs); returns (columns, names): each column a value per
-    row, kept if it occurs inside some training output"""
-    cols, names, seen = [], [], []                       # seen: views' training values (equal ones are kept once)
-    ncol = len(rows[0]) if rows else 0
+def _parse_texts(texts, fmt):
+    parsed = []
+    for s in texts:
+        try:
+            parsed.append(dt.datetime.strptime(s.strip(), fmt))
+        except (ValueError, TypeError):
+            parsed.append(None)
+    return parsed
+
+
+def views_with_specs(rows, n_train, outputs, full_column=True):
+    """rows: input rows (training first, then rows without outputs); returns (columns, names, specs): each column a
+    value per row, kept if it occurs inside some training output.
+    When full_column=True (default): date/time formats are ranked by parse coverage across ALL rows (dropping formats
+    with strictly lower coverage when a higher-coverage format parses all training rows), and views are deduplicated by
+    their full-column tuple so competing views that coincide on training rows but differ on unlabeled rows are kept.
+    When full_column=False: reproduces study 31's exact training-only behavior."""
+    cols, names, specs, seen = [], [], [], set()
+    if not rows or n_train <= 0:
+        return cols, names, specs
+    ncol = len(rows[0])
     for c in range(ncol):
         texts = [r[c] for r in rows]
         train = texts[:n_train]
-        found = []                                       # (tag, parts per row or None)
+        found = []                                       # (kind, fmt, tag, parts per row or None)
         for kind, fmts in (("dt", DATETIME_FORMATS), ("date", DATE_FORMATS), ("time", TIME_FORMATS)):
-            for f in _parse_all(train, fmts)[:2]:
-                parsed = []
-                for s in texts:
-                    try:
-                        parsed.append(dt.datetime.strptime(s.strip(), f))
-                    except (ValueError, TypeError):
-                        parsed.append(None)
-                found.append((f"{kind}[{f}]", [_date_parts(d, kind != "time", kind != "date" or "%H" in f or "%I" in f) if d else None
-                                               for d in parsed]))
+            matched = _parse_all(train, fmts)
+            if not matched:
+                continue
+            if full_column:
+                cand = []
+                for idx, f in enumerate(matched):
+                    parsed = _parse_texts(texts, f)
+                    cov = sum(d is not None for d in parsed)
+                    cand.append((cov, idx, f, parsed))
+                best_cov = max(x[0] for x in cand)
+                chosen = [(f, parsed) for cov, _, f, parsed in sorted(cand, key=lambda x: (-x[0], x[1])) if cov == best_cov][:4]
+            else:
+                chosen = [(f, _parse_texts(texts, f)) for f in matched[:2]]
+            for f, parsed in chosen:
+                has_date = kind != "time"
+                has_time = kind != "date" or "%H" in f or "%I" in f
+                found.append((kind, f, f"{kind}[{f}]", [_date_parts(d, has_date, has_time) if d else None for d in parsed]))
             if found:
                 break
         if all(_num(s) is not None for s in train):
-            found.append(("num", [_num_parts(v) if v is not None else None for v in (_num(s) for s in texts)]))
-        for tag, parts in found:
-            keys = next(p for p in parts if p).keys()
+            found.append(("num", None, "num", [_num_parts(v) if v is not None else None for v in (_num(s) for s in texts)]))
+        for kind, fmt, tag, parts in found:
+            p0 = next((p for p in parts if p), None)
+            if p0 is None:
+                continue
+            keys = p0.keys()
             for k in keys:
                 col = [p[k] if p else "" for p in parts]
-                if any(col[i] and col[i] in outputs[i] for i in range(n_train)) and col[:n_train] not in seen and col != texts:
-                    seen.append(col[:n_train])
+                key = tuple(col) if full_column else tuple(col[:n_train])
+                if any(col[i] and col[i] in outputs[i] for i in range(n_train)) and key not in seen and col != texts:
+                    seen.add(key)
                     cols.append(col)
                     names.append(f"{tag}.{k}(in{c + 1})")
+                    specs.append((c, kind, fmt, k))
+    return cols, names, specs
+
+
+def apply_view_specs(rows, specs):
+    """Apply saved view specs [(col_idx, kind, fmt, part_key), ...] to arbitrary input rows without needing outputs."""
+    if not specs:
+        return [list(r) for r in rows]
+    cache = {}
+    out_cols = []
+    for c, kind, fmt, k in specs:
+        ckey = (c, kind, fmt)
+        if ckey not in cache:
+            texts = [r[c] for r in rows]
+            if kind == "num":
+                cache[ckey] = [_num_parts(v) if v is not None else None for v in (_num(s) for s in texts)]
+            else:
+                has_date = kind != "time"
+                has_time = kind != "date" or "%H" in fmt or "%I" in fmt
+                cache[ckey] = [_date_parts(d, has_date, has_time) if d else None for d in _parse_texts(texts, fmt)]
+        parts = cache[ckey]
+        out_cols.append([p[k] if p else "" for p in parts])
+    return [list(r) + [col[i] for col in out_cols] for i, r in enumerate(rows)]
+
+
+def views(rows, n_train, outputs, full_column=False):
+    """rows: input rows (training first, then rows without outputs); returns (columns, names): each column a value per
+    row, kept if it occurs inside some training output. Defaults to full_column=False to reproduce study 31 exactly."""
+    cols, names, _ = views_with_specs(rows, n_train, outputs, full_column=full_column)
     return cols, names

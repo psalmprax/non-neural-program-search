@@ -1,0 +1,87 @@
+{
+ "no_aux": {
+  "train_events": 30000,
+  "train_sec": 0.0592,
+  "train_tok_per_sec": 506851.4,
+  "threshold_bits": 8.6392,
+  "entity_bytes": 532,
+  "model_bytes": 923040,
+  "aux_unique_cached": 0,
+  "test_events": 30000,
+  "test_mean_bits": 0.8879,
+  "hot_tok_per_sec": 653337.9,
+  "alerts_escalated": 70,
+  "quarantined_events": 70,
+  "escalation_rate": 0.002333,
+  "compute_reduction_x": 428.6,
+  "aux_cache_hit_rate": 1.0,
+  "anomaly_precision": 0.6857,
+  "anomaly_recall": 1.0,
+  "anomaly_f1": 0.8136
+ },
+ "with_semantic_aux": {
+  "train_events": 30000,
+  "train_sec": 0.165,
+  "train_tok_per_sec": 181864.0,
+  "threshold_bits": 3.9834,
+  "entity_bytes": 532,
+  "model_bytes": 923040,
+  "aux_unique_cached": 6,
+  "test_events": 30000,
+  "test_mean_bits": 0.1344,
+  "hot_tok_per_sec": 185356.7,
+  "alerts_escalated": 172,
+  "quarantined_events": 172,
+  "escalation_rate": 0.005733,
+  "compute_reduction_x": 174.4,
+  "aux_cache_hit_rate": 0.9999,
+  "anomaly_precision": 0.2791,
+  "anomaly_recall": 1.0,
+  "anomaly_f1": 0.4364
+ },
+ "poisoning_resistance": {
+  "ungated_mode4": {
+   "threshold_bits": 3.5145,
+   "attack_recall_all": 0.446,
+   "attack_recall_late_5_to_25": 0.3325,
+   "mean_first_attack_bits": 13.4512,
+   "mean_last_attack_bits": 2.5235,
+   "post_attack_normal_mean_bits": 0.1664,
+   "quarantined_events": 0,
+   "entity_state_unpoisoned_on_attack": false
+  },
+  "gated_readonly": {
+   "threshold_bits": 3.5145,
+   "attack_recall_all": 1.0,
+   "attack_recall_late_5_to_25": 1.0,
+   "mean_first_attack_bits": 13.4998,
+   "mean_last_attack_bits": 13.4998,
+   "post_attack_normal_mean_bits": 0.0594,
+   "quarantined_events": 504,
+   "entity_state_unpoisoned_on_attack": true
+  }
+ },
+ "residual_base_mixing": {
+  "vocab_size": 64,
+  "drift_entities": {
+   "standalone_base_bits": 6.1464,
+   "standalone_cmx_bits": 5.1217,
+   "residual_cmx_bits": 4.9168,
+   "step0_base_bits": 7.0206,
+   "step0_cmx_bits": 6.4589,
+   "step0_residual_bits": 7.1399,
+   "base_top1_acc": 0.1888,
+   "residual_cmx_top1_acc": 0.15
+  },
+  "cold_start_entities": {
+   "standalone_base_bits": 5.2269,
+   "standalone_cmx_bits": 5.3484,
+   "residual_cmx_bits": 4.3473,
+   "step0_base_bits": 5.2243,
+   "step0_cmx_bits": 6.203,
+   "step0_residual_bits": 5.5861,
+   "base_top1_acc": 0.2833,
+   "residual_cmx_top1_acc": 0.2467
+  }
+ }
+}
