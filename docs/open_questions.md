@@ -407,3 +407,35 @@ this project yet shows the approach works there.
   engine's hooks and the engine verifies and generalises; or the model's answers on unlabeled inputs choose among the
   engine's fits. cvc5 still needs permission to install.
 - PROSE is used now; a further test needs new tasks.
+
+## 12. Left open by the check after study 31 (5 December)
+
+- **Reach, not choice.** On PROSE a perfect choice among the 8 lightest fits is right on 51.7% of tasks; the engine
+  is at 43.7% and the language model at 76.1%. Section 11's "choosing among fits" can gain 8 points at most. What
+  is open is how the search comes to contain the right program: more views and operations, pieces proposed from
+  outside (the hooks of the builds after study 30), or a longer or better-ordered search. The fits of every task
+  are saved outside the repository (`validate_prose31.py --save-pools`) for experiments that need no new search.
+- **What a click is worth.** With the clicked rows as extra examples study 31's engine does as well as the click
+  arms (PROSE: 51.4% against 50.8% with one row). On the two synthetic sets the rows the method picks help more
+  than random rows (+5 to +16 points, one of four comparisons settled). Open: whether picking the row helps on
+  real tasks, measured with random-row controls on tasks not yet used.
+- **No model was in the loop.** Multiple choice among fits is capped by the 51.7% above. Constants or pieces
+  proposed by a model, and Python written by a model (the fair rival for "a program, run without a model"), were
+  not run. Model-written code needs a throwaway container: the runner here is a filter and limits, not a boundary.
+- **Rules with exceptions against trees.** The list reaches F1 0.816 with 29 conditions; a tree with 29 splits
+  0.832. Open: whether a search over lists can match a tree of the same size, and whether any user needs a list
+  where a tree will not do.
+- **The superoptimizer against compilers.** Five hand-written arithmetic programs end shorter than clang -O2 leaves
+  them. Open: programs nobody chose, GCC, and a superoptimizer such as Souper on equal terms.
+- **Where the parts could be used: what the measurements say so far.**
+
+  | use | what it leans on | measured | missing |
+  |---|---|---|---|
+  | extractors for dirty columns, synthesized once, run without a model | a program instead of answers; a language that can only do string operations | right on 43.7% of PROSE tasks from 3 examples (model 76.1%), 0.36 s a task; the three extractors of the tabular demo right on every row | a way to lift 43.7% (a person checking, a proposer); the comparison with code a model writes once |
+  | asking the user about one row | exact fits to choose between | a click is worth an example; picked rows ahead of random rows on synthetic sets | real tasks; a model given the same row |
+  | readable fraud rules | every candidate checked exactly | BankSim F1 0.816 with exceptions, 0.725 without; same-size tree 0.832; boosted trees 0.891 | a setting that needs a list and not a tree |
+  | a per-customer sequence score | 1 KB of state a customer, integers only, the same bits on every machine | +0.010 F1 on boosted trees (BankSim) | data where order matters beyond counts: on the generated table three history counts did better |
+  | anomaly triage on event streams | the same | generated streams only, where a set lookup is perfect | any real stream |
+  | proved peephole rewrites | search plus Z3 | 8 of 8 chosen programs, 5 beyond clang -O2 | programs nobody chose; other compilers and superoptimizers |
+  | a small model choosing among fits | - | ceiling 51.7% on PROSE | (not a route to the model's 76.1%) |
+

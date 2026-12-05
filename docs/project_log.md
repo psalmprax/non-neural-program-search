@@ -257,6 +257,18 @@ was re-executed.
    science repository's CI, got 76.1%: on correctness the search is far behind; it is ahead on cost, speed and in
    giving a program instead of answers.
 
+**After study 31 (5 December, unregistered).** One commit by the owner (`28761d7`, about 10,000 lines) added a
+pipeline over the 8 lightest fits of the string engine (a hand-set ranker, "clicks", a small language model),
+two superoptimizer modules, context-mixer extensions, a tabular demo and rules with exceptions, without a
+registration or a write-up. It was checked as found ([check_28761d7.md](check_28761d7.md)) and repaired. The
+check corrected study 31's reading: a perfect choice among the 8 lightest fits is right on 51.7% of PROSE tasks,
+so the engine's limit is which programs it reaches, not how it chooses. The ranker lowered PROSE from 44.6% (the
+lightest fit of the same pool) to 32.4%; a click turned out to be worth about one extra example; the anomaly,
+tabular and base-mixing demos lost their gains against a fair baseline or on BankSim. Two things held: rules with
+exceptions (BankSim F1 0.816 against 0.725 for study 17's rules; a tree of the same size 0.832), and the
+superoptimizer, which after a repair proves all eight of its results and on five of them goes further than
+clang -O2 does on the same programs.
+
 ## What the project supports, and what it does not
 
 - **Supported at toy scale:** a search-based learner with no neural network can match a neural one
@@ -295,6 +307,10 @@ was re-executed.
 - **Supported at small budgets on tasks people wrote (study 30):** trained only on synthetic tasks, the scorer
   is ahead of the plain search at 1 s on BUSTLE's and SyGuS's string tasks. **Not supported:** that it is ahead at
   30 s after correction, or that its extra fits are right on held-out examples (on BUSTLE most are not).
+- **Not supported (check after study 31, exploratory):** that choosing among fits is what holds the string engine
+  back on PROSE (a perfect choice among 8 fits reaches 51.7%, the language model 76.1%), or that a hand-set ranker
+  or one or two "clicks" beat study 31's engine once it is given the same information. **Supported, on used data:**
+  rules with exceptions over study 17's rules on BankSim (+0.091 F1), though not over a tree of the same size.
 - **Not supported by study 25:** that the learned search of studies 20 to 24 is the better search
   per CPU second. Per
   executed line it is far better than a plain enumerator; written in Python with C kernels, it is far

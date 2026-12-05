@@ -312,7 +312,17 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
   the share of PROSE tasks right on every held-out example from 25.1% to 43.7% at 10 s (+18.7 points, +14.4 to
   +22.9), and from 11.6% to 36.7% on dates, times and numbers. A 550-billion-parameter language model
   (nemotron-3-ultra) gets 76.1%: the engine is 32 points behind it. It fits the training examples on 81% of
-  tasks, so choosing among fits is its bottleneck.
+  tasks, so choosing among fits is its bottleneck. (Corrected on 5 December, exploratory: among the 8 lightest fits
+  that differ on the held-out rows, a perfect choice is right on 51.7% of tasks. The bottleneck is which programs the
+  search reaches; see "After study 31".)
+- **After study 31 (one large unregistered commit, checked and repaired; exploratory).** A commit added a pipeline
+  over the 8 lightest fits (a hand-set ranker, "clicks", a small language model), superoptimizer modules, context
+  mixer extensions, a tabular demo and rules with exceptions. Checked: registered behaviour unchanged; the ranker
+  scores 32.4% on PROSE against 43.7% for the engine it sits on; a click is worth about an extra example; three
+  generated benchmarks lose their gain against a fair baseline or on real data. What holds: rules with exceptions
+  reach F1 0.816 on BankSim against 0.725 for study 17's rules (a tree of the same size 0.832), and after a
+  repair all eight superoptimizer results carry Z3 proofs, five of them beyond what clang -O2 does to the same
+  programs. Details: [docs/check_28761d7.md](docs/check_28761d7.md).
 - Nothing here is a new principle (see [prior work](docs/prior_work.md)), and nothing here says
   anything about superintelligence. It is a controlled toy-scale measurement. At this scale a plain
   enumerator written in C beats the learned search of studies 20-24 on CPU time (study 25), and a
@@ -333,6 +343,146 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
 | `docs/` | Project log, architecture, prior work, open questions. |
 
 The full write-up of each study follows, newest first.
+
+# After study 31: one large commit, checked and repaired (exploratory, 5 December)
+
+On 5 December one commit (`28761d7`) added about 10,000 lines with no registration and no write-up: a pipeline that
+collects the 8 lightest fits of study 31's string engine and chooses among them (a hand-set ranker, "clicks", a small
+language model), two superoptimizer modules, extensions of the context mixer, a tabular demo, and rules with
+exceptions. It was checked as found, then repaired. **Nothing in this section is registered**: PROSE was study 31's
+test set and BankSim's test period was used by studies 17 and 18.
+
+- The check, with every number: [docs/check_28761d7.md](docs/check_28761d7.md) (scripts `scripts/check_28761d7/`,
+  outputs `results/check_28761d7/`).
+- Tests after the repair: 61 pass (the 25 that existed and 36 for the new parts), with Z3 installed. Of the
+  commit's own 30, 2 failed as found.
+
+## What the check found
+
+| part of the commit | what the commit showed | what the check found |
+|---|---|---|
+| registered engine and tests | "defaults unchanged" | true: 904 searches identical, 25 tests pass, the BankSim figure of the mixer identical |
+| ranker over the 8 lightest fits | 48.4% against 26.6% on tasks written with it | on PROSE 32.4% against 43.7% for study 31's engine |
+| "clicks" (the true output of 1 or 2 held-out rows) | 80% to 100% right | about what study 31's engine gets with the same rows as extra examples |
+| anomaly cascade on generated streams | F1 0.81 | a set lookup scores F1 1.00 on the same streams |
+| a base model mixed into the context mixer | better than both parts, on generated streams | no gain on BankSim |
+| tabular demo | +0.18 AP over a "strong baseline" | the baseline had no customer history; with it the baseline is ahead |
+| rules with exceptions | unit tests only | on BankSim F1 0.816 against 0.725 for study 17's rules; a tree of the same size 0.832 |
+| superoptimizer | 8 programs shrunk | made without Z3; with Z3 six held with proofs, two fell one line short |
+| model-written Python "sandbox" | - | `calendar.sys.modules['os']` passed the filter and reached `os` |
+
+## What was changed
+
+- **The lightest fit is the default; the ranker is opt-in** (`order="ast"`). Its bonus for `Find` fired on any
+  `Find`; it now needs a literal looked up in an input, as its description says, so `Left(in1, 3)` no longer loses to
+  a program of weight 11 once the pool grows.
+- **Budgets that do not depend on the machine.** `max_exec` caps executed operations beside the time limit
+  (`synthesize_strings`, the hybrid functions, the benchmark, the tests). With a time limit, 6 of 64 answers of the
+  commit's benchmark changed between two machines.
+- **Every click arm has its control**: study 31's engine with the clicked rows as extra examples, and with as many
+  random rows (`bench_hybrid31.py`, `validate_prose31.py --controls`). The 64 tasks written with the ranker are
+  called "constructed", not "realistic".
+- **Proofs for every superoptimizer result.** A window rewrite is proved at the window's output first (short
+  formulas, no suffix) and for the whole program only if needed: population count 14 -> 12
+  and Hamming distance 17 -> 13 are now proved (with whole-program proofs alone Z3 stopped at 13 and 14),
+  and all five arithmetic programs are proved equal to their specifications.
+- **The superoptimizer against a compiler** (`superopt_vs_clang.py`, added after the check): clang 18.1.3 at `-O2`
+  brings 3 of the 8 hand-written programs down as far as the superoptimizer does (the three pure-bitwise ones) and
+  not the five arithmetic ones: average 6 instructions against 4, half-adder sum 4 against 1; the
+  hand-written population count stays at 14 instructions, while clang turns the superoptimizer's 12-line form into one
+  `ctpop`. Eight programs chosen by hand, one compiler, one flag: a sign that the pass is not redundant, not a
+  benchmark.
+- **Model-written Python is off unless asked for** (`allow_model_code=True`, `--run-model-code`), behind allow-lists
+  for imports and attribute names, copies of the modules, an empty environment and limits of the operating system
+  (no new file or socket). It is still not a security boundary and says so. API keys from the environment go only to
+  their own hosts.
+- **The missing baselines are inside the benchmarks**: customer history (`offline_tabular.py`), a set lookup
+  (`cmx_cascade.py`), a tree with as many conditions as the rule list (`validate_banksim.py`).
+
+## PROSE after the changes (`validate_prose31.py --controls`, `analyze_hybrid31.py`; 10 s; 327 tasks)
+
+| | fits the 3 examples | right on every held-out row |
+|---|---|---|
+| plain search (study 31, registered) | 38.8% | 25.1% |
+| study 31's engine (registered) | 81.0% | 43.7% |
+| the lightest of the 8 fits (default) | 77.7% | 44.6% |
+| the ranker over the 8 fits (opt-in, repaired) | 77.7% | 33.6% |
+| the best possible choice among the 8 fits | 77.7% | 51.7% |
+| language model (study 31) | | 76.1% |
+
+- **The limit is which programs the search reaches, not how one is chosen.** A perfect choice among the 8 fits is
+  right on 51.7% of tasks: +8.0 points (+4.9 to +11.3; 28 against 2 tasks) over study 31's engine, and
+  -24.5 points (-30.3 to -18.7; 18 against 98 tasks) against the language model. Study 31 read "fits 81%, right
+  43.7%" as "choosing among fits is the bottleneck"; with the 8 lightest fits that differ on the held-out rows, choice
+  can add at most 8.0 points. In most tasks no fit is right.
+- **Lightest of 8 against study 31's engine**: +0.9 points (-1.8 to +3.4; 11 against 8 tasks). The 8-fit search with
+  the unlabeled rows is where the engine was, at 10.0 s a task instead of 0.357 s (median;
+  0.68 against 0.4 CPU-hours).
+- **The ranker, repaired**: -11.0 points (-15.0 to -7.3; 4 against 40 tasks) against the lightest fit (as found: -12.2 points).
+- **Clicks, judged on the rows not asked about, against study 31's engine with the same rows**:
+  one click 50.8% against 51.4% (-0.6; -2.9 to +1.6; 313 tasks;
+  as found, with the ranker's order, 45.5% against 50.8% on 301 tasks);
+  two clicks 49.0% against 50.3% (-1.4; -3.7 to +1.0; 296 tasks).
+  The language model, with three examples and no click, is right on 75.4% and 74.7% of the same tasks.
+- By kind of task (right): text only (128) engine 54.7, lightest 59.4, best choice 64.1, model 84.4;
+  dates, times, numbers (199) engine 36.7, lightest 35.2, best choice 43.7, model 70.9.
+
+## The string benchmark with its controls (`bench_hybrid31.py`; 3,000,000 executions a search; percent of tasks right)
+
+| set | study 31's engine | lightest of 8 | ranker | best choice | 1 click | engine + same row | engine + random row | 2 clicks | engine + same rows | engine + random rows |
+|---|---|---|---|---|---|---|---|---|---|---|
+| constructed (64, written with the ranker) | 26.6 | 51.6 | 54.7 | 95.3 | 81.2 | 76.6 | 68.8 | 95.3 | 92.2 | 76.6 |
+| study 31's development dates and numbers (60) | 85.0 | 85.0 | 81.7 | 100.0 | 98.3 | 98.3 | 90.0 | 100.0 | 100.0 | 95.0 |
+
+- A click is an extra example: click against engine + same row +4.7 points
+  (-1.6 to +10.9) and +3.1 (+0.0 to +7.8) on the constructed tasks,
+  +0.0 and +0.0 on the development tasks.
+- Which row is asked about seems to matter: engine + picked rows against engine + random rows
+  +7.8 (p = 0.3018) and +15.6 (p = 0.0129) on the constructed tasks,
+  +8.3 (p = 0.0625) and +5.0 (p = 0.25) on the development tasks.
+- On the constructed tasks the 8-fit search with the unlabeled rows is far ahead of study 31's engine
+  (+25.0; +12.5 to +37.5); on the development tasks (+0.0) and on
+  PROSE (+0.9) it is not. Tasks written for a mechanism show that it works, not that it helps.
+
+## What holds on real data (BankSim, `validate_banksim.py`, `results/validate_banksim.json`)
+
+| method | conditions | precision | recall | F1 |
+|---|---|---|---|---|
+| rules of study 17 | 4 | 0.763 | 0.690 | 0.725 |
+| decision tree, depth 3 | 6 splits | 0.823 | 0.665 | 0.736 |
+| **rules with exceptions** (`banksim.learn_decision_list`) | 29 | 0.826 | 0.807 | **0.816** |
+| decision tree of the same size | 29 splits | 0.927 | 0.754 | 0.832 |
+| boosted trees | | 0.882 | 0.901 | 0.891 |
+| boosted trees + the mixer's surprise | | 0.914 | 0.890 | 0.902 |
+
+- **Rules with exceptions are a real gain over study 17's rules**: +0.091 F1 (+0.076 to +0.108), and
+  +0.081 over the depth-3 tree. Study 17 had noted that its rules "can only add cases". **Not a gain over
+  trees**: a tree with as many conditions is ahead (-0.015; -0.029 to -0.003).
+- **The mixer's surprise as one more feature** lifts boosted trees by +0.010 F1 (+0.003 to +0.018).
+  That is the mixer as it was; the new variants (gated, with a base model) score slightly lower as a signal
+  (test AP 0.113 plain, 0.111, 0.103, 0.101).
+- **A base model mixed into the mixer adds nothing here**: 2.8802 against 2.8792 bits per token
+  (-0.0009; -0.0022 to +0.0004); the LightGBM next-token model alone 3.0428.
+
+## The generated benchmarks, with the baseline each lacked
+
+- **Tabular** (`offline_tabular.py`, five seeds, mean test AP): baseline of the commit 0.570, string engine + mixer
+  0.762, baseline + three customer-history features 0.791. The mixer arm is ahead of that baseline on
+  0 of 5 seeds. What the demo does show: extractors synthesized from three examples a column are right on every row.
+- **Anomaly cascade** (`cmx_cascade.py`): the mixer F1 0.81 (0.44 with the aux mapper), flagging a symbol the entity never
+  produced F1 1.00. The streams separate anomalies by symbol value; they test that the code runs.
+
+## What this shows and what it does not
+
+- **Shown**: on PROSE the engine's limit is reach; a click is worth an example, and the choice of the row seems to be
+  worth something beyond it; rules with exceptions repair the weakness study 17 named; a window-level proof makes
+  the peephole pass both faster and complete on its eight programs, five of which clang -O2 does not reduce as
+  far; benchmarks written together with a method
+  flatter it (ranker, cascade, tabular, base mixing: each lost its gain on real data or against a fair baseline).
+- **Not shown**: anything with a language model in the loop (multiple choice among fits, model-written Python,
+  constants proposed by a model): none was run. The best possible choice among the fits, 51.7%, is the ceiling
+  for any chooser, a model included; a model would have to add programs, not choose among these.
+- **Not registered**: every number above is after the fact, on used data. The next registered test needs new tasks.
 
 # Study 31: splitting the output and date/number views, on 354 PROSE text-transformation tasks (`sx.c`, `views.py`, `explore31.py`)
 

@@ -10,8 +10,9 @@ Strict verification contract:
     and `"verification_method": "unverified_sampled"`.
 
 The benchmark programs are textbook forms written by hand and chosen to be reducible (De Morgan forms, SWAR
-population count, carry-save average); every rewrite found for them is one a compiler's peephole pass also knows.
-They show that the pass works and carries proofs, not that it finds what compilers miss.
+population count, carry-save average, half adder). They show that the pass works and carries proofs. Against one
+compiler (superopt_vs_clang.py: clang 18.1.3 -O2) the three pure-bitwise programs are within the compiler's reach
+and the five arithmetic ones are not; eight chosen programs are not a benchmark of superoptimizers.
 
 A window rewrite is proved first at the window's output (the program up to that line, before and after: short
 formulas without the suffix) and only then, if needed, for the whole program. With whole-program proofs alone, Z3

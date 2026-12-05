@@ -1,0 +1,179 @@
+{
+ "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+ "flags": "-O2",
+ "programs where clang alone reaches the size": 3,
+ "programs": 8,
+ "rows": [
+  {
+   "program": "nand_xor_circuit",
+   "lines written by hand": 10,
+   "lines after the superoptimizer": 1,
+   "clang -O2 on the hand-written program": 1,
+   "clang -O2 on the superoptimizer's program": 1,
+   "clang alone reaches it": true,
+   "ir of the hand-written program": [
+    "xor"
+   ],
+   "ir of the superoptimizer's program": [
+    "xor"
+   ]
+  },
+  {
+   "program": "bitwise_mux_3in",
+   "lines written by hand": 7,
+   "lines after the superoptimizer": 3,
+   "clang -O2 on the hand-written program": 4,
+   "clang -O2 on the superoptimizer's program": 4,
+   "clang alone reaches it": true,
+   "ir of the hand-written program": [
+    "and",
+    "xor",
+    "and",
+    "or"
+   ],
+   "ir of the superoptimizer's program": [
+    "xor",
+    "and",
+    "and",
+    "or"
+   ]
+  },
+  {
+   "program": "shared_dag_bitwise",
+   "lines written by hand": 10,
+   "lines after the superoptimizer": 4,
+   "clang -O2 on the hand-written program": 6,
+   "clang -O2 on the superoptimizer's program": 6,
+   "clang alone reaches it": true,
+   "ir of the hand-written program": [
+    "xor",
+    "and",
+    "and",
+    "xor",
+    "xor",
+    "or"
+   ],
+   "ir of the superoptimizer's program": [
+    "xor",
+    "and",
+    "and",
+    "xor",
+    "and",
+    "or"
+   ]
+  },
+  {
+   "program": "H2_popcount",
+   "lines written by hand": 14,
+   "lines after the superoptimizer": 12,
+   "clang -O2 on the hand-written program": 14,
+   "clang -O2 on the superoptimizer's program": 1,
+   "clang alone reaches it": false,
+   "ir of the hand-written program": [
+    "and",
+    "lshr",
+    "and",
+    "add",
+    "and",
+    "lshr",
+    "and",
+    "add",
+    "and",
+    "lshr",
+    "and",
+    "add",
+    "mul",
+    "lshr"
+   ],
+   "ir of the superoptimizer's program": [
+    "llvm.ctpop.i64"
+   ]
+  },
+  {
+   "program": "A1_avg_unsigned",
+   "lines written by hand": 7,
+   "lines after the superoptimizer": 4,
+   "clang -O2 on the hand-written program": 6,
+   "clang -O2 on the superoptimizer's program": 4,
+   "clang alone reaches it": false,
+   "ir of the hand-written program": [
+    "lshr",
+    "lshr",
+    "add",
+    "and",
+    "and",
+    "add"
+   ],
+   "ir of the superoptimizer's program": [
+    "and",
+    "xor",
+    "lshr",
+    "add"
+   ]
+  },
+  {
+   "program": "A2_abs_signed",
+   "lines written by hand": 5,
+   "lines after the superoptimizer": 3,
+   "clang -O2 on the hand-written program": 5,
+   "clang -O2 on the superoptimizer's program": 1,
+   "clang alone reaches it": false,
+   "ir of the hand-written program": [
+    "llvm.smax.i64",
+    "sub",
+    "icmp",
+    "select",
+    "or"
+   ],
+   "ir of the superoptimizer's program": [
+    "llvm.abs.i64"
+   ]
+  },
+  {
+   "program": "A3_half_adder_sum",
+   "lines written by hand": 6,
+   "lines after the superoptimizer": 1,
+   "clang -O2 on the hand-written program": 4,
+   "clang -O2 on the superoptimizer's program": 1,
+   "clang alone reaches it": false,
+   "ir of the hand-written program": [
+    "xor",
+    "and",
+    "shl",
+    "add"
+   ],
+   "ir of the superoptimizer's program": [
+    "add"
+   ]
+  },
+  {
+   "program": "A4_hamming_swar",
+   "lines written by hand": 17,
+   "lines after the superoptimizer": 13,
+   "clang -O2 on the hand-written program": 15,
+   "clang -O2 on the superoptimizer's program": 2,
+   "clang alone reaches it": false,
+   "ir of the hand-written program": [
+    "xor",
+    "and",
+    "lshr",
+    "and",
+    "add",
+    "and",
+    "lshr",
+    "and",
+    "add",
+    "and",
+    "lshr",
+    "and",
+    "add",
+    "mul",
+    "lshr"
+   ],
+   "ir of the superoptimizer's program": [
+    "xor",
+    "llvm.ctpop.i64"
+   ]
+  }
+ ]
+}

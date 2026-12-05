@@ -1,0 +1,25 @@
+PROSE, 327 tasks with held-out examples; settings {'top_k': 8, 'time_limit': 10.0, 'max_exec': 0, 'controls': True, 'patience': 2, 'cons_pen': 6, 'piece_pen': 6, 'view_weight': 2, 'llm_backend': None, 'margin_threshold': 0.7, 'require_logprobs': False}
+
+                                             fits   right
+plain search (study 31, registered)           38.8   25.1
+study 31's engine (registered)                81.0   43.7
+the lightest of the k fits                    77.7   44.6
+the hand-set ranker over the k fits           77.7   33.6
+the best possible choice among the k fits     77.7   51.7
+language model (study 31)                            76.1
+
+lightest of k - study 31's engine              +0.9 (-1.8 to +3.4); only first 11, only second 8, p = 0.648
+ranker - study 31's engine                    -10.1 (-14.4 to -5.8); only first 10, only second 43, p = 5.55e-06
+ranker - lightest of k                        -11.0 (-15.0 to -7.3); only first 4, only second 40, p = 1.71e-08
+best possible choice - study 31's engine       +8.0 (+4.9 to +11.3); only first 28, only second 2, p = 8.68e-07
+lightest of k - language model                -31.5 (-37.0 to -25.7); only first 12, only second 115, p = 2.82e-22
+best possible choice - language model         -24.5 (-30.3 to -18.7); only first 18, only second 98, p = 1.65e-14
+lightest of k and language model: {'both': 134, 'only engine': 12, 'only model': 115, 'neither': 66}
+
+text only: {'n': 128, "study 31's engine": 54.7, 'lightest of k': 59.4, 'ranker': 49.2, 'best possible choice': 64.1, 'language model': 84.4}
+date, time or number: {'n': 199, "study 31's engine": 36.7, 'lightest of k': 35.2, 'ranker': 23.6, 'best possible choice': 43.7, 'language model': 70.9}
+search cpu: {'k fits: total hours': 0.68, 'k fits: median s': 10.0, 'k fits: tasks at the limit': 231, "study 31's engine: total hours": 0.4, "study 31's engine: median s": 0.357}
+fits a task: mean 5.74; tasks whose fits disagree on a held-out row: 237
+
+up to 1 click(s): used on 237 tasks (mean 0.72); on the rows not asked about, 313 tasks: click arm 50.8, study 31's engine with the same rows 51.4: -0.6 (-2.9 to +1.6), only click 5, only same rows 7, p = 0.774; language model on these tasks 75.4
+up to 2 click(s): used on 237 tasks (mean 1.03); on the rows not asked about, 296 tasks: click arm 49.0, study 31's engine with the same rows 50.3: -1.4 (-3.7 to +1.0), only click 4, only same rows 8, p = 0.388; language model on these tasks 74.7
