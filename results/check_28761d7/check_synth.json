@@ -1,0 +1,130 @@
+{
+ "rerun cmx_cascade_bench": {
+  "fields compared (timings left out)": 63,
+  "fields that differ": {}
+ },
+ "rerun offline_tabular_bench": {
+  "fields compared (timings left out)": 17,
+  "fields that differ": {}
+ },
+ "cascade anomaly detection, F1": {
+  "anomalies in the test streams": 48,
+  "set lookup: symbol the entity never produced in training": {
+   "tp": 48,
+   "fp": 0,
+   "fn": 0,
+   "f1": 1.0
+  },
+  "set lookup: symbol no entity produced in training": {
+   "tp": 48,
+   "fp": 0,
+   "fn": 0,
+   "f1": 1.0
+  },
+  "committed, context mixer without aux": 0.8136,
+  "committed, context mixer with semantic aux": 0.4364,
+  "largest normal symbol / smallest anomaly symbol": [
+   187,
+   200
+  ]
+ },
+ "poisoning demo": {
+  "attack events flagged by the per-entity set lookup": "500/500",
+  "committed recall, gated": 1.0,
+  "committed recall, ungated": 0.446
+ },
+ "tabular, 5 generator seeds (7 is the commit's)": {
+  "per seed": [
+   {
+    "seed": 7,
+    "test rows": 1980,
+    "test fraud": 230,
+    "AP baseline (commit)": 0.5666,
+    "AP sx+cmx (commit)": 0.7474,
+    "AP baseline + history": 0.7816,
+    "F1 baseline (commit)": 0.6508,
+    "F1 sx+cmx (commit)": 0.6965,
+    "F1 baseline + history": 0.7705,
+    "AP: sx+cmx - (baseline + history)": [
+     -0.0342,
+     -0.0727,
+     0.0044
+    ]
+   },
+   {
+    "seed": 8,
+    "test rows": 1980,
+    "test fraud": 248,
+    "AP baseline (commit)": 0.5936,
+    "AP sx+cmx (commit)": 0.8021,
+    "AP baseline + history": 0.8101,
+    "F1 baseline (commit)": 0.6831,
+    "F1 sx+cmx (commit)": 0.758,
+    "F1 baseline + history": 0.7625,
+    "AP: sx+cmx - (baseline + history)": [
+     -0.008,
+     -0.0358,
+     0.0184
+    ]
+   },
+   {
+    "seed": 9,
+    "test rows": 1980,
+    "test fraud": 223,
+    "AP baseline (commit)": 0.5265,
+    "AP sx+cmx (commit)": 0.7359,
+    "AP baseline + history": 0.7659,
+    "F1 baseline (commit)": 0.5875,
+    "F1 sx+cmx (commit)": 0.6798,
+    "F1 baseline + history": 0.7154,
+    "AP: sx+cmx - (baseline + history)": [
+     -0.03,
+     -0.054,
+     -0.0063
+    ]
+   },
+   {
+    "seed": 10,
+    "test rows": 1980,
+    "test fraud": 219,
+    "AP baseline (commit)": 0.5838,
+    "AP sx+cmx (commit)": 0.7358,
+    "AP baseline + history": 0.7833,
+    "F1 baseline (commit)": 0.6747,
+    "F1 sx+cmx (commit)": 0.7244,
+    "F1 baseline + history": 0.7565,
+    "AP: sx+cmx - (baseline + history)": [
+     -0.0475,
+     -0.08,
+     -0.0085
+    ]
+   },
+   {
+    "seed": 11,
+    "test rows": 1980,
+    "test fraud": 238,
+    "AP baseline (commit)": 0.579,
+    "AP sx+cmx (commit)": 0.7906,
+    "AP baseline + history": 0.8127,
+    "F1 baseline (commit)": 0.7057,
+    "F1 sx+cmx (commit)": 0.7588,
+    "F1 baseline + history": 0.7965,
+    "AP: sx+cmx - (baseline + history)": [
+     -0.0221,
+     -0.0595,
+     0.0152
+    ]
+   }
+  ],
+  "mean AP": {
+   "AP baseline (commit)": 0.5699,
+   "AP sx+cmx (commit)": 0.7624,
+   "AP baseline + history": 0.7907
+  },
+  "mean F1": {
+   "F1 baseline (commit)": 0.6604,
+   "F1 sx+cmx (commit)": 0.7235,
+   "F1 baseline + history": 0.7603
+  }
+ }
+}

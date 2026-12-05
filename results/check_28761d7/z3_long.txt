@@ -1,0 +1,2 @@
+z3 limit 60s: method=z3_unknown equiv=False proved=False cex=None in 60.0s
+z3 limit 240s: method=z3 equiv=True proved=True cex=None in 67.0s

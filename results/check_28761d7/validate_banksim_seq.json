@@ -1,0 +1,53 @@
+{
+ "dataset": "banksim_real",
+ "n_payments": 594643,
+ "n_customers": 4112,
+ "seq": {
+  "tokens": {
+   "train": 374914,
+   "validation": 71855,
+   "test": 147874
+  },
+  "models": {
+   "cmx_plain": {
+    "val_bits": 2.89369,
+    "test_bits": 2.87922,
+    "train_cpu_s": 0.4,
+    "score_cpu_s": 0.24,
+    "entity_bytes": 1044
+   },
+   "lgb_next_token": {
+    "val_bits": 2.99307,
+    "test_bits": 3.04279,
+    "fit_score_wall_s": 46.33
+   },
+   "cmx_base_lgb": {
+    "val_bits": 2.8891,
+    "test_bits": 2.88016,
+    "selected_lr": 2,
+    "train_cpu_s": 0.72,
+    "score_cpu_s": 0.56,
+    "entity_bytes": 1044
+   }
+  },
+  "tests": {
+   "cmx_base_lgb vs cmx_plain": {
+    "gain_bits": -0.00093,
+    "ci95": [
+     -0.00222,
+     0.00039
+    ],
+    "improved": false
+   },
+   "cmx_base_lgb vs lgb_next_token": {
+    "gain_bits": 0.16264,
+    "ci95": [
+     0.15503,
+     0.17046
+    ],
+    "improved": true
+   }
+  },
+  "gru64_status": "skipped: B_gru64_params.npz not found and --train-gru not set (or jax not installed)"
+ }
+}

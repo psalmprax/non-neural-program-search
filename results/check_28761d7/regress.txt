@@ -1,0 +1,6 @@
+cap of 200,000 executions per search:
+904 searches compared on 13 fields; 0 differ
+found per set/config (old): {'bustle/plain': '13/38', 'bustle/etl': '22/38', 'dates/plain': '17/60', 'dates/etl': '60/60', 'prose/plain': '106/354', 'prose/etl': '191/354'}
+cap of 3,000,000 executions per search:
+904 searches compared on 13 fields; 0 differ
+found per set/config (old): {'bustle/plain': '20/38', 'bustle/etl': '29/38', 'dates/plain': '22/60', 'dates/etl': '60/60', 'prose/plain': '125/354', 'prose/etl': '242/354'}

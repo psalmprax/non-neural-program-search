@@ -1,0 +1,3 @@
+old (5594bd5): {"validation": 2.893689513357453, "test": 2.8792239494751444, "entity bytes": 1044, "model bytes": 25301984, "fingerprint": 11566933539511293518}
+new (28761d7): {"validation": 2.893689513357453, "test": 2.8792239494751444, "entity bytes": 1044, "model bytes": 25302080, "fingerprint": 17957152828402980762}
+committed results/cmx_banksim.json: validation 2.893689513357453, test 2.8792239494751444, model bytes 25301984

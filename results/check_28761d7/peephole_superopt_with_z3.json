@@ -1,0 +1,284 @@
+{
+ "z3_installed": true,
+ "ruler_and_egraph_dag": {
+  "rules_mined": 126,
+  "all_rules_proved": true,
+  "circuits": {
+   "nand_xor_circuit": {
+    "orig_lines": 10,
+    "opt_lines": 1,
+    "saved": 9,
+    "text": "t0 = XOR(x0, x1)",
+    "proved": true,
+    "method": "z3",
+    "saturation": {
+     "saturated": true,
+     "iters": 6,
+     "classes": 12,
+     "nodes": 58
+    },
+    "seconds": 0.0163
+   },
+   "bitwise_mux_3in": {
+    "orig_lines": 7,
+    "opt_lines": 3,
+    "saved": 4,
+    "text": "t0 = AND(x1, x0); t1 = ANDN(x2, x0); t2 = OR(t0, t1)",
+    "proved": true,
+    "method": "z3",
+    "saturation": {
+     "saturated": true,
+     "iters": 5,
+     "classes": 11,
+     "nodes": 24
+    },
+    "seconds": 0.0092
+   },
+   "shared_dag_bitwise": {
+    "orig_lines": 10,
+    "opt_lines": 4,
+    "saved": 6,
+    "text": "t0 = ANDN(x0, x1); t1 = AND(x2, t0); t2 = ANDN(x1, x0); t3 = OR(t1, t2)",
+    "proved": true,
+    "method": "z3",
+    "saturation": {
+     "saturated": true,
+     "iters": 6,
+     "classes": 11,
+     "nodes": 28
+    },
+    "seconds": 0.0143
+   }
+  }
+ },
+ "peephole_algebraic_kernels": {
+  "H2_popcount": {
+   "orig_lines": 14,
+   "opt_lines": 13,
+   "saved": 1,
+   "text": "t0 = SHR1(x0); t1 = AND55(t0); t2 = SUB(x0, t1); t3 = AND33(t2); t4 = SHR2(t2); t5 = AND33(t4); t6 = ADD(t3, t5); t7 = AND0F(t6); t8 = SHR4(t6); t9 = AND0F(t8); t10 = ADD(t7, t9); t11 = MUL01(t10); t12 = SHR56(t11)",
+   "rewrites": [
+    {
+     "pass": 0,
+     "window": [
+      0,
+      4
+     ],
+     "before": 4,
+     "after": 3,
+     "old_total": 14,
+     "new_total": 13,
+     "method": "z3",
+     "proved": true
+    }
+   ],
+   "proved": true,
+   "verification_method": "z3",
+   "seconds": 98.009,
+   "matches_spec_samples": true,
+   "matches_spec_z3": false,
+   "spec_z3_seconds": 60.0078
+  },
+  "A1_avg_unsigned": {
+   "orig_lines": 7,
+   "opt_lines": 4,
+   "saved": 3,
+   "text": "t0 = AND(x0, x1); t1 = XOR(x0, x1); t2 = SHR1(t1); t3 = ADD(t2, t0)",
+   "rewrites": [
+    {
+     "pass": 0,
+     "window": [
+      0,
+      7
+     ],
+     "before": 7,
+     "after": 4,
+     "old_total": 7,
+     "new_total": 4,
+     "method": "z3",
+     "proved": true
+    }
+   ],
+   "proved": true,
+   "verification_method": "z3",
+   "seconds": 0.112,
+   "matches_spec_samples": true,
+   "matches_spec_z3": true,
+   "spec_z3_seconds": 0.0245
+  },
+  "A2_abs_signed": {
+   "orig_lines": 5,
+   "opt_lines": 3,
+   "saved": 2,
+   "text": "t0 = SAR63(x0); t1 = XOR(x0, t0); t2 = SUB(t1, t0)",
+   "rewrites": [
+    {
+     "pass": 0,
+     "window": [
+      0,
+      5
+     ],
+     "before": 5,
+     "after": 4,
+     "old_total": 5,
+     "new_total": 4,
+     "method": "z3",
+     "proved": true
+    },
+    {
+     "pass": 1,
+     "window": [
+      0,
+      4
+     ],
+     "before": 4,
+     "after": 3,
+     "old_total": 4,
+     "new_total": 3,
+     "method": "z3",
+     "proved": true
+    }
+   ],
+   "proved": true,
+   "verification_method": "z3",
+   "seconds": 0.05,
+   "matches_spec_samples": true,
+   "matches_spec_z3": true,
+   "spec_z3_seconds": 0.0346
+  },
+  "A3_half_adder_sum": {
+   "orig_lines": 6,
+   "opt_lines": 1,
+   "saved": 5,
+   "text": "t0 = ADD(x0, x1)",
+   "rewrites": [
+    {
+     "pass": 0,
+     "window": [
+      0,
+      6
+     ],
+     "before": 6,
+     "after": 2,
+     "old_total": 6,
+     "new_total": 2,
+     "method": "z3",
+     "proved": true
+    },
+    {
+     "pass": 1,
+     "window": [
+      0,
+      2
+     ],
+     "before": 2,
+     "after": 1,
+     "old_total": 2,
+     "new_total": 1,
+     "method": "z3",
+     "proved": true
+    }
+   ],
+   "proved": true,
+   "verification_method": "z3",
+   "seconds": 0.036,
+   "matches_spec_samples": true,
+   "matches_spec_z3": true,
+   "spec_z3_seconds": 0.0035
+  },
+  "A4_hamming_swar": {
+   "orig_lines": 17,
+   "opt_lines": 14,
+   "saved": 3,
+   "text": "t0 = XOR(x0, x1); t1 = SHR1(t0); t2 = AND55(t1); t3 = SUB(t0, t2); t4 = AND33(t3); t5 = SHR2(t3); t6 = AND33(t5); t7 = ADD(t4, t6); t8 = AND0F(t7); t9 = SHR4(t7); t10 = AND0F(t9); t11 = ADD(t8, t10); t12 = MUL01(t11); t13 = SHR56(t12)",
+   "rewrites": [
+    {
+     "pass": 0,
+     "window": [
+      0,
+      7
+     ],
+     "before": 7,
+     "after": 5,
+     "old_total": 17,
+     "new_total": 15,
+     "method": "z3",
+     "proved": true
+    },
+    {
+     "pass": 1,
+     "window": [
+      0,
+      5
+     ],
+     "before": 5,
+     "after": 4,
+     "old_total": 15,
+     "new_total": 14,
+     "method": "z3",
+     "proved": true
+    }
+   ],
+   "proved": true,
+   "verification_method": "z3",
+   "seconds": 53.518,
+   "matches_spec_samples": true,
+   "matches_spec_z3": false,
+   "spec_z3_seconds": 60.0079
+  }
+ },
+ "verified_algebraic_factory": {
+  "ruler_rules_mined": 126,
+  "ruler_all_proved": true,
+  "pairs_generated": 15,
+  "attempts": 16,
+  "seconds": 0.946,
+  "mean_lines_saved": 4.27,
+  "all_pairs_proved": true,
+  "verification_method": "z3",
+  "sample_rules": [
+   "AND(?a, ?b) -> AND(?b, ?a)",
+   "OR(?a, ?b) -> OR(?b, ?a)",
+   "XOR(?a, ?b) -> XOR(?b, ?a)",
+   "AND(?a, ?a) -> ?a",
+   "OR(?a, ?a) -> ?a",
+   "ANDN(?a, ?a) -> XOR(?a, ?a)",
+   "AND(?a, OR(?a, ?b)) -> ?a",
+   "ANDN(?a, ANDN(?b, ?a)) -> ?a",
+   "ANDN(?a, NOT(?a)) -> ?a",
+   "ANDN(?a, XOR(?a, ?a)) -> ?a"
+  ],
+  "sample_pairs": [
+   {
+    "nin": 2,
+    "naive_lines": 7,
+    "opt_lines": 2,
+    "saved": 5,
+    "naive": "t0 = NOT(x1); t1 = AND(x0, t0); t2 = NOT(t0); t3 = AND(t1, t2); t4 = NOT(t1); t5 = AND(t0, t4); t6 = OR(t3, t5)",
+    "optimal": "t0 = NOT(x1); t1 = ANDN(t0, x0)",
+    "proved": true,
+    "verification_method": "z3"
+   },
+   {
+    "nin": 2,
+    "naive_lines": 7,
+    "opt_lines": 2,
+    "saved": 5,
+    "naive": "t0 = AND(x0, x1); t1 = NOT(x1); t2 = NOT(t1); t3 = AND(t0, t2); t4 = NOT(t0); t5 = AND(t1, t4); t6 = OR(t3, t5)",
+    "optimal": "t0 = ANDN(x1, x0); t1 = NOT(t0)",
+    "proved": true,
+    "verification_method": "z3"
+   },
+   {
+    "nin": 2,
+    "naive_lines": 6,
+    "opt_lines": 1,
+    "saved": 5,
+    "naive": "t0 = AND(x1, x0); t1 = AND(t0, x0); t2 = NOT(t1); t3 = NOT(t0); t4 = OR(t2, t3); t5 = NOT(t4)",
+    "optimal": "t0 = AND(x1, x0)",
+    "proved": true,
+    "verification_method": "z3"
+   }
+  ]
+ }
+}

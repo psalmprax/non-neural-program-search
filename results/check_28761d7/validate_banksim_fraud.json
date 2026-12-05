@@ -1,0 +1,190 @@
+{
+ "dataset": "banksim_real",
+ "n_payments": 594643,
+ "n_customers": 4112,
+ "fraud": {
+  "frauds": {
+   "train": 4800,
+   "validation": 800,
+   "test": 1600
+  },
+  "best_surprise_by_val_ap": "cmx_plain",
+  "surprise_scores": {
+   "cmx_plain": {
+    "val_ap": 0.1178,
+    "test_ap": 0.1126,
+    "test_auc": 0.9181
+   },
+   "cmx_plain_gated": {
+    "val_ap": 0.1143,
+    "test_ap": 0.1114,
+    "test_auc": 0.9125
+   },
+   "cmx_base_lgb": {
+    "val_ap": 0.1096,
+    "test_ap": 0.1032,
+    "test_auc": 0.9128
+   },
+   "cmx_base_lgb_gated": {
+    "val_ap": 0.1058,
+    "test_ap": 0.1013,
+    "test_auc": 0.9098
+   }
+  },
+  "gate_thresholds": {
+   "plain": {
+    "fold0": 7.5742,
+    "fold1": 7.6048
+   },
+   "base_lgb": {
+    "fold0": 7.5381,
+    "fold1": 7.5241
+   }
+  },
+  "metrics": {
+   "rules_study17": {
+    "precision": 0.7635,
+    "recall": 0.69,
+    "f1": 0.7249,
+    "tp": 1104,
+    "fp": 342,
+    "fn": 496,
+    "val_f1": 0.7433
+   },
+   "decision_list": {
+    "precision": 0.826,
+    "recall": 0.8069,
+    "f1": 0.8163,
+    "tp": 1291,
+    "fp": 272,
+    "fn": 309,
+    "val_f1": 0.8226
+   },
+   "decision_list_plus_cmx": {
+    "precision": 0.826,
+    "recall": 0.8069,
+    "f1": 0.8163,
+    "tp": 1291,
+    "fp": 272,
+    "fn": 309,
+    "val_f1": 0.8226
+   },
+   "tree_depth3": {
+    "precision": 0.8229,
+    "recall": 0.665,
+    "f1": 0.7356,
+    "tp": 1064,
+    "fp": 229,
+    "fn": 536,
+    "val_f1": 0.7611
+   },
+   "lightgbm_base": {
+    "precision": 0.8824,
+    "recall": 0.9006,
+    "f1": 0.8914,
+    "tp": 1441,
+    "fp": 192,
+    "fn": 159,
+    "val_f1": 0.884
+   },
+   "lightgbm_plus_cmx": {
+    "precision": 0.914,
+    "recall": 0.89,
+    "f1": 0.9018,
+    "tp": 1424,
+    "fp": 134,
+    "fn": 176,
+    "val_f1": 0.8961
+   }
+  },
+  "lightgbm_ranking": {
+   "lightgbm_base_ap": 0.9557,
+   "lightgbm_base_auc": 0.9993,
+   "lightgbm_plus_cmx_ap": 0.9639,
+   "lightgbm_plus_cmx_auc": 0.9994,
+   "ap_diff_boot": [
+    0.0082,
+    [
+     0.0051,
+     0.0117
+    ]
+   ]
+  },
+  "tests_f1": {
+   "decision_list vs rules_study17": {
+    "diff_f1": 0.0914,
+    "ci95": [
+     0.0761,
+     0.1085
+    ],
+    "improved": true
+   },
+   "decision_list vs tree_depth3": {
+    "diff_f1": 0.0807,
+    "ci95": [
+     0.065,
+     0.0962
+    ],
+    "improved": true
+   },
+   "decision_list_plus_cmx vs decision_list": {
+    "diff_f1": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "improved": false
+   },
+   "decision_list_plus_cmx vs tree_depth3": {
+    "diff_f1": 0.0807,
+    "ci95": [
+     0.0639,
+     0.0971
+    ],
+    "improved": true
+   },
+   "lightgbm_plus_cmx vs lightgbm_base": {
+    "diff_f1": 0.0104,
+    "ci95": [
+     0.003,
+     0.0186
+    ],
+    "improved": true
+   }
+  },
+  "rules_study17": {
+   "size": 3,
+   "checked": 15000,
+   "seconds": 32.73,
+   "text": [
+    "amount >= 244.54",
+    "merchant = M980657600",
+    "category = es_leisure AND amount >= 79.65"
+   ]
+  },
+  "decision_list": {
+   "size": 5,
+   "checked": 59551,
+   "seconds": 111.72,
+   "text": [
+    "IF (amount >= 244.54) AND NOT (merchant = M1053599405) AND NOT (merchant = M1913465890) AND NOT (merchant = M1400236507) AND NOT (merchant = M692898500) AND NOT (merchant = M50039827 AND fewer than 20 earlier payments) AND NOT (merchant = M1872033263) AND NOT (merchant = M1842530320) THEN fraud",
+    "IF (merchant = M980657600) AND NOT (age group = 0 AND first payment in this category) AND NOT (age group = U) AND NOT (amount < 26.87 AND fewer than 10 earlier payments) THEN fraud",
+    "IF (amount >= 128.22) AND NOT (amount >= 1.5 x the customer's average) AND NOT (fewer than 10 earlier payments) AND NOT (merchant = M692898500) AND NOT (merchant = M50039827 AND fewer than 20 earlier payments) AND NOT (merchant = M1872033263) AND NOT (merchant = M1842530320) THEN fraud",
+    "IF category = es_leisure AND amount >= 128.22 THEN fraud",
+    "IF (merchant = M480139044) AND NOT (fewer than 20 earlier payments) AND NOT (age group = 3 AND first payment at this merchant) THEN fraud"
+   ]
+  },
+  "decision_list_plus_cmx": {
+   "size": 5,
+   "checked": 59551,
+   "seconds": 101.74,
+   "text": [
+    "IF (amount >= 244.54) AND NOT (merchant = M1053599405) AND NOT (merchant = M1913465890) AND NOT (merchant = M1400236507) AND NOT (merchant = M692898500) AND NOT (merchant = M50039827 AND fewer than 20 earlier payments) AND NOT (merchant = M1872033263) AND NOT (merchant = M1842530320) THEN fraud",
+    "IF (merchant = M980657600) AND NOT (age group = 0 AND first payment in this category) AND NOT (age group = U) AND NOT (amount < 26.87 AND fewer than 10 earlier payments) THEN fraud",
+    "IF (amount >= 128.22) AND NOT (amount >= 1.5 x the customer's average) AND NOT (fewer than 10 earlier payments) AND NOT (merchant = M692898500) AND NOT (merchant = M50039827 AND fewer than 20 earlier payments) AND NOT (merchant = M1872033263) AND NOT (merchant = M1842530320) THEN fraud",
+    "IF category = es_leisure AND amount >= 128.22 THEN fraud",
+    "IF (merchant = M480139044) AND NOT (fewer than 20 earlier payments) AND NOT (age group = 3 AND first payment at this merchant) THEN fraud"
+   ]
+  }
+ }
+}

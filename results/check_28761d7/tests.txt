@@ -1,0 +1,6 @@
+tests that existed before the commit (test_sx, test_strings, test_cmx, test_superopt):
+25 passed, 1 warning in 66.07s (0:01:06)
+the commit's own suite (test_hybrid_all), on a machine with Z3:
+FAILED test_hybrid_all.py::test_flashfill_ast_ranker_zero_llm_identifiable_tasks
+FAILED test_hybrid_all.py::test_peephole_real_algebraic_kernels - AssertionEr...
+2 failed, 28 passed, 9 warnings in 87.96s (0:01:27)
