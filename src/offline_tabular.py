@@ -1,12 +1,20 @@
-"""Offline Dirty-Table Feature Synthesis (sx.c + 2-fold customer cross-fitted cmx.c -> 0 ms runtime LLM LightGBM).
+"""A generated "dirty" payment table: string extractors synthesized once from three examples (sx.c), the context
+mixer's per-customer surprise (cmx.c, cross-fitted over two halves of the customers), LightGBM on top.
 
-Compares against a strong standard ML baseline (hand-written pandas/regex currency & EU-date parsing +
-word-level TF-IDF over raw_memo, fitted strictly on period 0) instead of a strawman hash baseline:
-  1. `tfidf_only_lgb`: TF-IDF on raw_memo + step/lengths (no dirty-string extraction).
-  2. `std_pandas_regex_tfidf_lgb`: strong standard baseline (pandas regex amount + datetime day + TF-IDF on raw_memo).
-  3. `offline_synth_only_lgb`: zero-hand-regex sx.c + views.py extractors synthesized offline from 3 examples.
-  4. `offline_synth_plus_cmx_lgb`: sx.c extractors + 2-fold customer cross-fitted cmx.c per-customer sequence
-     surprise (strictly out-of-fold on period 0, strictly causal across periods 0 -> 1 -> 2).
+Arms (test period, LightGBM with the same settings):
+  1. `tfidf_only_lightgbm`: TF-IDF on raw_memo + step/lengths (no extraction from the dirty strings).
+  2. `std_pandas_regex_tfidf_lightgbm`: regular expressions for amount and date, TF-IDF on raw_memo. Row by row:
+     no feature of the customer's earlier payments.
+  3. `std_plus_customer_history_lightgbm`: arm 2 plus three pandas features of the customer's earlier payments
+     (payments so far in this category, their share, amount over the customer's average so far).
+  4. `offline_synth_only_lightgbm`: the sx.c extractors in place of the regular expressions.
+  5. `offline_synth_plus_cmx_lightgbm`: arm 4 plus the mixer's surprise of each payment in its customer's sequence.
+
+The label of the generated table depends most on whether the category is new for the customer, so the comparison
+that says something about the mixer is 5 against 3, not 5 against 2. Commit 28761d7 reported 5 against 2
+(+0.18 AP on seed 7); against 3 the mixer arm is behind on each of five seeds (docs/check_28761d7.md, section 6).
+What the table does show: three examples a column are enough for sx.c to synthesize extractors that are right on
+every row (test_hybrid_all.py), with no model call when the pipeline runs.
 """
 import datetime as dt
 import json
@@ -184,8 +192,21 @@ def build_standard_baseline_features(rows, tr_mask):
     return X_tfidf_only, X_std_regex_tfidf
 
 
-def benchmark_offline_tabular():
-    rows = make_dirty_enterprise_table(n_customers=220, rows_per_cust=36, seed=7)
+def customer_history_features(rows):
+    """Three features of a customer's earlier payments, each from rows before the payment only (rows are in
+    customer, step order): payments so far in this category, their share, amount over the average so far."""
+    df = pd.DataFrame(rows)
+    cat = df["raw_memo"].str.extract(r"POS:([A-Z]+)-")[0]
+    amt = df["raw_amt"].str.replace(r"[^0-9.\-]", "", regex=True).astype(float)
+    n_prev = df.groupby("customer", sort=False).cumcount()
+    cat_prev = df.assign(cat=cat).groupby(["customer", "cat"], sort=False).cumcount()
+    mean_prev = (amt.groupby(df["customer"], sort=False).cumsum() - amt) / n_prev.clip(lower=1)
+    ratio = np.where(n_prev > 0, amt / mean_prev.clip(lower=1e-9), 1.0)
+    return np.column_stack([cat_prev, cat_prev / n_prev.clip(lower=1), ratio]).astype(np.float32)
+
+
+def benchmark_offline_tabular(seed=7):
+    rows = make_dirty_enterprise_table(n_customers=220, rows_per_cust=36, seed=seed)
     ext = synthesize_column_extractors(rows)
     assert ext["memo"] and ext["amt"] and ext["day"], "sx.c failed to synthesize dirty column extractors"
 
@@ -240,9 +261,11 @@ def benchmark_offline_tabular():
 
     tfidf_res = fit_eval(X_tfidf_only)
     std_res = fit_eval(X_std_regex_tfidf)
+    hist_res = fit_eval(np.column_stack([X_std_regex_tfidf, customer_history_features(rows)]))
     synth_only_res = fit_eval(X_synth_only)
     synth_cmx_res = fit_eval(X_synth_cmx)
     return {
+        "seed": seed,
         "n_rows": len(rows),
         "n_test": int(te.sum()),
         "test_fraud_rate": round(float(y[te].mean()), 4),
@@ -257,15 +280,30 @@ def benchmark_offline_tabular():
         "extract_plus_cmx_ms_per_row": round(extract_ms_per_row, 4),
         "tfidf_only_lightgbm": tfidf_res,
         "std_pandas_regex_tfidf_lightgbm": std_res,
+        "std_plus_customer_history_lightgbm": hist_res,
         "offline_synth_only_lightgbm": synth_only_res,
         "offline_synth_plus_cmx_lightgbm": synth_cmx_res,
         "delta_f1_vs_std_regex_tfidf": round(synth_cmx_res["test_f1"] - std_res["test_f1"], 4),
         "delta_ap_vs_std_regex_tfidf": round(synth_cmx_res["test_ap"] - std_res["test_ap"], 4),
+        "delta_f1_vs_std_plus_history": round(synth_cmx_res["test_f1"] - hist_res["test_f1"], 4),
+        "delta_ap_vs_std_plus_history": round(synth_cmx_res["test_ap"] - hist_res["test_ap"], 4),
     }
 
 
+SPEED_KEYS = ("offline_synth_sec", "extract_plus_cmx_ms_per_row", "lgb_inf_ms_per_row")
+
+
 if __name__ == "__main__":
-    res = benchmark_offline_tabular()
+    seeds = (7, 8, 9, 10, 11)                             # 7 is the seed of commit 28761d7
+    runs = [benchmark_offline_tabular(seed=sd) for sd in seeds]
+    arms = [k for k in runs[0] if k.endswith("_lightgbm")]
+    res = {
+        "seeds": list(seeds),
+        "mean_test_ap": {a: round(float(np.mean([r[a]["test_ap"] for r in runs])), 4) for a in arms},
+        "mean_test_f1": {a: round(float(np.mean([r[a]["test_f1"] for r in runs])), 4) for a in arms},
+        "seeds_where_the_mixer_arm_beats_baseline_plus_history_ap": sum(r["delta_ap_vs_std_plus_history"] > 0 for r in runs),
+        "per_seed": runs,
+    }
     out_path = os.path.join(HERE, "..", "results", "offline_tabular_bench.json")
     json.dump(res, open(out_path, "w"), indent=1)
-    print(json.dumps(res, indent=1))
+    print(json.dumps({k: v for k, v in res.items() if k != "per_seed"}, indent=1))

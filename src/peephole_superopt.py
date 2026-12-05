@@ -9,8 +9,13 @@ Strict verification contract:
   - `require_z3=False` (explicit opt-in heuristic mode ONLY): clearly tags results `"proved": False`
     and `"verification_method": "unverified_sampled"`.
 
-All benchmarks are genuine unoptimized algebraic / SWAR bit-manipulation kernels (ZERO planted
-`NOT; NOT`, `NEG; NEG`, `INC; DEC`, `OR(x, x)`, or `AND(x, x)` bloat).
+The benchmark programs are textbook forms written by hand and chosen to be reducible (De Morgan forms, SWAR
+population count, carry-save average); every rewrite found for them is one a compiler's peephole pass also knows.
+They show that the pass works and carries proofs, not that it finds what compilers miss.
+
+A window rewrite is proved first at the window's output (the program up to that line, before and after: short
+formulas without the suffix) and only then, if needed, for the whole program. With whole-program proofs alone, Z3
+could not confirm the last step of the population count within its time limit (docs/check_28761d7.md).
 """
 import json
 import os
@@ -64,6 +69,30 @@ def splice_window(prog, nin, start, end, live_ins, cand):
                 mapped.append(a)
         suffix.append((f, tuple(mapped)))
     return dce(prefix + new_mid + suffix, nin)
+
+
+def window_programs(prog, nin, start, end, live_ins, cand):
+    """The program up to the window's output, before and after the rewrite. Equal outputs here mean equal programs:
+    the window has one live output and nothing outside it is changed."""
+    n_win = len(live_ins)
+    new_mid = [(f, tuple(live_ins[a] if a < n_win else (nin + start + a - n_win) for a in args)) for f, args in cand]
+    return dce(list(prog[:end]), nin), dce(list(prog[:start]) + new_mid, nin)
+
+
+def verify_rewrite(cur, cand_full, nin, start, end, live_ins, cand, require_z3=True, seed=0, z3_ms=15000):
+    """Is `cand_full` (the program with prog[start:end] replaced by `cand`) equal to `cur` on every input?
+    First at the window's output; if that is not proved, for the whole program (a rewrite may differ at the window
+    and still agree at the end). Returns verify_equiv's dict plus "where": "window" or "program"."""
+    vw = None
+    if cand:
+        old_w, new_w = window_programs(cur, nin, start, end, live_ins, cand)
+        vw = verify_equiv(old_w, new_w, nin, require_z3=require_z3, z3_ms=z3_ms, seed=seed)
+        if vw["equiv"] and vw["proved"]:
+            return {**vw, "where": "window"}
+    v = verify_equiv(cur, cand_full, nin, require_z3=require_z3, z3_ms=z3_ms, seed=seed)
+    if not v["equiv"] and v["cex"] is None and vw is not None and vw["cex"] is not None:
+        v = {**v, "cex": vw["cex"]}                      # undecided for the program: steer the search with the window's
+    return {**v, "where": "program"}
 
 
 def extract_windows(prog, nin, max_win=6):
@@ -122,10 +151,11 @@ class PeepholeSuperopt:
                 self.E.lib.xe_set_partner(1)
         return prog
 
-    def optimize(self, prog, nin, max_win=6, time_per_window=1.0, max_passes=5, seed=0, require_z3=True):
+    def optimize(self, prog, nin, max_win=6, time_per_window=1.0, max_passes=5, seed=0, require_z3=True, z3_ms=15000):
         """Iteratively shrink `prog` using prefix-conditioned sliding windows until a fixed point.
 
         When `require_z3=True` (default), raises `Z3RequiredError` if Z3 is unavailable for non-bitwise ops.
+        z3_ms: Z3's time limit for one proof (verify_rewrite: at the window's output, then for the program).
         """
         t0 = time.perf_counter()
         cur = dce(list(prog), nin)
@@ -200,7 +230,8 @@ class PeepholeSuperopt:
                         if vr["equiv"]:
                             break
                     else:
-                        vr = verify_equiv(cur, cand_full, nin, require_z3=require_z3, seed=seed + _round)
+                        vr = verify_rewrite(cur, cand_full, nin, start, end, live_ins, cand, require_z3=require_z3,
+                                            seed=seed + _round, z3_ms=z3_ms)
                         if vr["equiv"]:
                             verification_method = vr["method"]
                             proved_all = proved_all and vr["proved"]
@@ -208,7 +239,7 @@ class PeepholeSuperopt:
                                 "pass": _pass, "window": [start, end],
                                 "before": wlen, "after": len(cand),
                                 "old_total": len(cur), "new_total": len(cand_full),
-                                "method": vr["method"], "proved": vr["proved"],
+                                "method": vr["method"], "proved": vr["proved"], "proved_at": vr["where"],
                             })
                             cur = cand_full
                             improved = True
@@ -392,13 +423,14 @@ def real_hamming_swar():
 def generate_verified_pairs(n_pairs=15, out_jsonl=None, seed=0, require_z3=True):
     """Mine formally proved Ruler rewrite rules over voc_b64 bitwise algebra and synthesize verified
     (unoptimized_algebraic_ir, optimal_dag_ir, lines_saved) training pairs via E-Graph DAG saturation.
-    NEVER uses planted `NOT; NOT` / `OR(x, x)` bloat and NEVER emits unproved pairs when `require_z3=True`."""
+    The naive side is built by expanding operations into De Morgan and disjunctive forms; where an expansion meets
+    an already negated value it contains NOT(NOT(x)). No unproved pair is emitted when `require_z3=True`. "optimal"
+    means the smallest program the extraction found, not a proved minimum."""
     t0 = time.perf_counter()
     rules = EG.mine_rewrite_rules(["NOT", "AND", "OR", "XOR", "ANDN"], max_size=3, require_z3=require_z3, seed=seed)
     rng = random.Random(seed)
 
-    # Real algebraic expansion templates (every expansion is a genuine De Morgan / disjunctive-normal /
-    # masked-logic form, never redundant NOT;NOT or OR(x,x) bloat)
+    # expansion templates: De Morgan, disjunctive and masked forms
     def expand_op(op_name, a, b, env_len):
         if op_name == "OR":
             # De Morgan: ~(~a & ~b)
@@ -560,7 +592,7 @@ def main():
         res["matches_spec_samples"] = ok_spec
         if has_z3:
             sp = verify_spec_z3(res["program"], nin, z3_specs[name], z3_ms=60000)
-            res["matches_spec_z3"] = sp["equiv"] and sp["proved"]
+            res["spec_z3"] = "proved" if sp["equiv"] and sp["proved"] else ("refuted" if sp["proved"] else "not decided in 60 s")
             res["spec_z3_seconds"] = sp["seconds"]
         res.pop("program")
         peep_results[name] = res

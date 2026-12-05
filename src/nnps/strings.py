@@ -24,6 +24,13 @@ Hooks (all optional; with none set the search is study 30's plain search):
   unify           if nothing fits, build If(c, a, b) from stored values that fit parts of the examples
   ranker          f(fits) -> the chosen fit; fits are dicts with "tree", "text", "weight", "how" (default: lightest)
   max_len         the small-value filter (BUSTLE: 100): strings shorter than this, integers within +-(max_len - 1)
+  max_exec        a cap on executed operations, beside or instead of the time limit (time_limit=None): the same
+                  result on every machine. With top_k > 1 the pool of fits depends on how far the search got, so a
+                  time limit gives different pools on machines of different speed (docs/check_28761d7.md)
+  unlabeled       rows of inputs without outputs (study 31 tried them in the search and dropped them)
+  split, patience, use_views, view_weight   study 31's engine is split=True, patience=2, use_views=True,
+                  full_column_views=False (the registered setting; True ranks date formats over all rows)
+  top_k           collect the k lightest fits that differ on the rows given (fits_found); 1: stop at the first
 
 A program that fits every example can still be wrong on other inputs; check it on inputs of your own.
 """
@@ -70,13 +77,16 @@ def _norm(tree):
 def synthesize_strings(examples, time_limit=2.0, op_weights=None, constants=None, seeds=None, scorer=None, occam=True,
                        unify=True, ranker=None, max_len=100, zref=-3.0, wpen=1.0, pmax=8, maxb=64,
                        unlabeled=None, split=False, patience=0, use_views=False, full_column_views=True,
-                       view_weight=2, top_k=1, cons_pen=0, piece_pen=0):
+                       view_weight=2, top_k=1, cons_pen=0, piece_pen=0, max_exec=0):
     import bustle
     import run30
     import sx
     import views as views_mod
     if not examples:
         raise ValueError("no examples")
+    if time_limit is None and not max_exec:
+        raise ValueError("a search needs a time limit or an execution cap (max_exec)")
+    t_lim = 0.0 if time_limit is None else float(time_limit)     # 0.0: no time limit for the engine
     ins = [list(i) for i, _ in examples]
     outs = [o for _, o in examples]
     if not all(isinstance(o, str) for o in outs) or not all(isinstance(x, str) for i in ins for x in i):
@@ -118,13 +128,14 @@ def synthesize_strings(examples, time_limit=2.0, op_weights=None, constants=None
     leafw = ([1] * len(base) + [int(w) for _, w in extra] + [1] * nin_orig
              + [int(view_weight)] * len(view_specs) + [int(w) for _, w in seed_vals])
     fits = []
-    spent = 0.0
+    spent, execs = 0.0, 0
     try:
         E.set_leaf_weights(leafw)
-        r = E.search(rows_tr, outs, consts, time_limit=time_limit, model=bool(scorer), wpen=wpen, zref=zref, pmax=pmax,
-                     maxb=maxb, unlabeled=rows_unl or None, cons_pen=cons_pen, piece_pen=piece_pen,
+        r = E.search(rows_tr, outs, consts, time_limit=t_lim, max_exec=int(max_exec), model=bool(scorer), wpen=wpen, zref=zref,
+                     pmax=pmax, maxb=maxb, unlabeled=rows_unl or None, cons_pen=cons_pen, piece_pen=piece_pen,
                      top_k=int(top_k) if int(top_k) > 1 else None)
         spent = r["cpu"]
+        execs = r["exec"]
         nleaf = len(consts)
 
         def tree_of(prog):
@@ -142,10 +153,13 @@ def synthesize_strings(examples, time_limit=2.0, op_weights=None, constants=None
         elif r["found"]:
             how = "split" if r.get("pieces", 0) > 0 else ("scored search" if scorer else "search")
             fits.append({"tree": tree_of(r["prog"]), "weight": r["weight"], "pieces": r.get("pieces", 0), "how": how})
-            if scorer and occam and r["weight"] > 2 and time_limit - spent > 1e-3:
-                r2 = E.search(rows_tr, outs, consts, time_limit=time_limit - spent, model=False, maxb=min(maxb, r["weight"]),
+            left = float("inf") if time_limit is None else time_limit - spent
+            if scorer and occam and r["weight"] > 2 and left > 1e-3 and (not max_exec or execs < max_exec):
+                r2 = E.search(rows_tr, outs, consts, time_limit=0.0 if time_limit is None else left,
+                              max_exec=int(max_exec) - execs if max_exec else 0, model=False, maxb=min(maxb, r["weight"]),
                               unlabeled=rows_unl or None, cons_pen=cons_pen, piece_pen=piece_pen)
                 spent += r2["cpu"]
+                execs += r2["exec"]
                 if r2["found"]:
                     fits.append({"tree": tree_of(r2["prog"]), "weight": r2["weight"], "pieces": r2.get("pieces", 0),
                                  "how": "lighter fit, plain search"})
@@ -176,4 +190,4 @@ def synthesize_strings(examples, time_limit=2.0, op_weights=None, constants=None
         if specs:
             row = views_mod.apply_view_specs([row], specs)[0]
         return run30.ev(tree, row, filt=False)
-    return {**best, "fits_found": fits, "cpu": spent, "run": run, "view_specs": view_specs, "names": names}
+    return {**best, "fits_found": fits, "cpu": spent, "exec": execs, "run": run, "view_specs": view_specs, "names": names}

@@ -8,8 +8,10 @@
   Part 2 (Fraud Detection, Studies 17-18 protocol):
     Evaluates `banksim.learn_decision_list` (ordered decision list with directed benign-enrichment
     local & global `AND NOT` exception carving) with and without cross-fitted `cmx_score_base` /
-    anomaly-safe `score_gated` surprise, against Study 17's `learn_rules`, depth-3 decision tree,
-    and LightGBM tabular baselines (with customer-clustered bootstrap 95% CIs).
+    anomaly-safe `score_gated` surprise, against Study 17's `learn_rules`, a depth-3 decision tree, a
+    decision tree with as many conditions as the list, and LightGBM (customer-clustered bootstrap 95% CIs).
+
+  Exploratory: the test period was used by studies 17 and 18. First run: docs/check_28761d7.md.
 
 Usage:
   python3 src/validate_banksim.py --check-only
@@ -616,11 +618,20 @@ def run_fraud_part(d, st, args):
     thr_dt3 = _best_threshold(sc_dt3[VA], y[VA])
     pred_dt3 = sc_dt3 >= thr_dt3
 
+    # a tree with as many conditions as the decision list: the depth-3 tree (6 splits) is not a match in size for a
+    # list of some 30 conditions (docs/check_28761d7.md, section 7)
+    n_cond = sum(len(conj) + sum(len(e) for e in excs) for conj, excs in dl0[:k_dl0])
+    n_cond17 = sum(len(conj) for conj in r17[:k17])
+    dts = DecisionTreeClassifier(max_leaf_nodes=max(2, n_cond + 1), random_state=0).fit(Xo[TR], y[TR])
+    sc_dts = dts.predict_proba(Xo)[:, 1]
+    pred_dts = sc_dts >= _best_threshold(sc_dts[VA], y[VA])
+
     preds = {
         "rules_study17": pred_r17,
         "decision_list": pred_dl0,
         "decision_list_plus_cmx": pred_dl1,
         "tree_depth3": pred_dt3,
+        "tree_same_size": pred_dts,
     }
     gb_info = {}
     if _has_pkg("lightgbm"):
@@ -652,6 +663,7 @@ def run_fraud_part(d, st, args):
     comparisons = [
         ("decision_list vs rules_study17", "decision_list", "rules_study17"),
         ("decision_list vs tree_depth3", "decision_list", "tree_depth3"),
+        ("decision_list vs tree_same_size", "decision_list", "tree_same_size"),
         ("decision_list_plus_cmx vs decision_list", "decision_list_plus_cmx", "decision_list"),
         ("decision_list_plus_cmx vs tree_depth3", "decision_list_plus_cmx", "tree_depth3"),
     ]
@@ -671,8 +683,10 @@ def run_fraud_part(d, st, args):
         "metrics": metrics,
         "lightgbm_ranking": gb_info,
         "tests_f1": tests,
-        "rules_study17": {"size": k17, "checked": chk17, "seconds": t_r17, "text": text_r17},
-        "decision_list": {"size": k_dl0, "checked": chk_dl0, "seconds": t_dl0, "text": text_dl0},
+        "rules_study17": {"size": k17, "conditions": n_cond17, "checked": chk17, "seconds": t_r17, "text": text_r17},
+        "decision_list": {"size": k_dl0, "conditions": n_cond, "checked": chk_dl0, "seconds": t_dl0, "text": text_dl0},
+        "tree_same_size": {"splits": int(dts.get_n_leaves() - 1)},
+        "tree_depth3": {"splits": int(dt3.get_n_leaves() - 1)},
         "decision_list_plus_cmx": {"size": k_dl1, "checked": chk_dl1, "seconds": t_dl1, "text": text_dl1},
     }
 

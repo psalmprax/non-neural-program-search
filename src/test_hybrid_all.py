@@ -1,4 +1,8 @@
-"""Comprehensive verification suite for all working-tree fixes and real implementations:
+"""Tests of the parts added by commit 28761d7 and of what was changed after its check (docs/check_28761d7.md).
+A test here checks a mechanism. Where a test compares a method with a baseline on data the same module generates,
+it shows that the mechanism works on data made for it, not that the method is better.
+
+The list of commit 28761d7:
   1. views.py Study 31 default restoration + nnps/strings.py constants-before-views fix + sx.c top-K
   2. Zero-LLM FlashFill AST ranker, contrastive MC logprob-margin abstention, 1-2 click version-space
      active disambiguation (no peeking), and symmetric Arm C unlabeled rows
@@ -31,6 +35,8 @@ import sx
 import views
 import voc_b64 as V
 from nnps.strings import synthesize_strings
+
+CAP = 2_000_000          # executed operations a search in these tests: the same pool of fits on every machine
 
 
 # ------------------------------------------------------------------ 1. views.py, strings.py, run30.py, sx.c
@@ -124,10 +130,48 @@ def test_sx_select_unlabeled_preserves_rare_shape_beyond_32():
 def test_sx_topk_distinct_behaviors_recovers_generalizing_program():
     ex = [(["Ann Smith"], "Ann"), (["Bob Lee"], "Bob"), (["Tim Wu"], "Tim")]
     unl = [["Christopher Diaz"], ["Al Patel"], ["Elizabeth Brown"]]
-    r = synthesize_strings(ex, time_limit=2.0, unlabeled=unl, split=True, patience=2, top_k=8, unify=False)
+    r = synthesize_strings(ex, time_limit=None, max_exec=CAP, unlabeled=unl, split=True, patience=2, top_k=8, unify=False)
     assert r is not None and len(r["fits_found"]) >= 2
     all_outs = [H.eval_fit_rows(f, unl, view_specs=r["view_specs"]) for f in r["fits_found"]]
     assert ["Christopher", "Al", "Elizabeth"] in all_outs
+
+
+def test_execution_cap_gives_the_same_pool_every_time():
+    ex = [(["Ann Smith"], "Ann"), (["Bob Lee"], "Bob"), (["Tim Wu"], "Tim")]
+    unl = [["Christopher Diaz"], ["Al Patel"], ["Elizabeth Brown"]]
+    kw = dict(time_limit=None, max_exec=40_000, unlabeled=unl, split=True, patience=2, top_k=8, unify=False)
+    a, b = synthesize_strings(ex, **kw), synthesize_strings(ex, **kw)
+    assert a["exec"] == b["exec"] <= 40_000
+    assert [(f["text"], f["weight"]) for f in a["fits_found"]] == [(f["text"], f["weight"]) for f in b["fits_found"]]
+    with pytest.raises(ValueError):
+        synthesize_strings(ex, time_limit=None)                 # neither a time limit nor a cap
+
+
+def test_default_order_is_lightest_and_the_ranker_is_opt_in():
+    tr_in, tr_out = [["Ann Smith"], ["Bob Lee"], ["Tim Wu"]], ["Ann", "Bob", "Tim"]
+    unl = [["Christopher Diaz"], ["Al Patel"], ["Elizabeth Brown"]]
+    r = synthesize_strings(list(zip(tr_in, tr_out)), time_limit=None, max_exec=CAP, unlabeled=unl, split=True, patience=2, top_k=8, unify=False)
+    fits = r["fits_found"]
+    light, _ = H.choose_fit(fits, tr_in, tr_out, unl)
+    assert light["weight"] == min(f["weight"] for f in fits)
+    first, _ = H.deduplicate_fits_by_behavior(fits, tr_in, tr_out, unl)
+    assert first[0]["text"] == light["text"] and [f["weight"] for f in first] == sorted(f["weight"] for f in first)
+    ast_fit, meta = H.choose_fit(fits, tr_in, tr_out, unl, order="ast")
+    assert "top_score" in meta and H.eval_fit_rows(ast_fit, unl) == ["Christopher", "Al", "Elizabeth"]
+    _, m = H.synthesize_topk(tr_in, tr_out, unl, time_limit=None, max_exec=CAP, top_k=8, use_views=False)
+    assert m["order"] == "lightest"
+    _, m = H.synthesize_with_ast_ranker(tr_in, tr_out, unl, time_limit=None, max_exec=CAP, top_k=8, use_views=False)
+    assert m["order"] == "ast"
+    with pytest.raises(ValueError):
+        H.deduplicate_fits_by_behavior(fits, tr_in, tr_out, unl, order="best")
+
+
+def test_find_bonus_is_for_a_separator_found_in_an_input():
+    sep = (2, [("lit", " "), ("in", 0)])                                                    # Find(' ', in1)
+    sep_from = (3, [("lit", "-"), ("in", 0), ("lit", 3)])                                   # Find('-', in1, 3)
+    built = (2, [(4, [("lit", "er"), ("lit", 1)]), (1, [(4, [("in", 0), ("lit", 2)]), ("lit", "er")])])
+    assert H._has_find_index(sep) and H._has_find_index(sep_from) and H._has_find_index((7, [sep, ("lit", 1)]))
+    assert not H._has_find_index(built)                  # Find(Left('er', 1), Concatenate(Left(in1, 2), 'er')): no bonus
 
 
 # ---------------------------------------------- 2. FlashFill AST Ranker, Contrastive MC, Active Disambig, Arm C
@@ -136,11 +180,14 @@ def test_no_peeking_noisy_oracle_removed():
 
 
 def test_flashfill_ast_ranker_zero_llm_identifiable_tasks():
+    # the opt-in ranker (order="ast") on the kind of task it was written for; execution caps, so the pool of fits
+    # is the same on every machine
+    kw = dict(time_limit=None, max_exec=CAP, top_k=8, use_views=False)
     # Case 1: Uniform 3-char first names on train -> AST + boundary ranker picks Find(' ')-anchored fit with 0 LLM!
     tr_in = [["Ann Smith"], ["Bob Lee"], ["Tim Wu"]]
     tr_out = ["Ann", "Bob", "Tim"]
     unl = [["Christopher Diaz"], ["Al Patel"], ["Elizabeth Brown"], ["Victoria Kim"]]
-    r, meta = H.synthesize_with_ast_ranker(tr_in, tr_out, unl, time_limit=2.0, top_k=8, use_views=False)
+    r, meta = H.synthesize_with_ast_ranker(tr_in, tr_out, unl, **kw)
     assert r is not None and meta["unique_behaviors"] >= 2
     assert [r["run"](x) for x in unl] == ["Christopher", "Al", "Elizabeth", "Victoria"], r["text"]
 
@@ -148,7 +195,7 @@ def test_flashfill_ast_ranker_zero_llm_identifiable_tasks():
     tr_in2 = [["ABC-101"], ["DEF-202"], ["GHI-303"]]
     tr_out2 = ["ABC", "DEF", "GHI"]
     unl2 = [["XY-9999"], ["ABCDEF-12"], ["PQRS-555"]]
-    r2, _ = H.synthesize_with_ast_ranker(tr_in2, tr_out2, unl2, time_limit=2.0, top_k=8, use_views=False)
+    r2, _ = H.synthesize_with_ast_ranker(tr_in2, tr_out2, unl2, **kw)
     assert r2 is not None
     assert [r2["run"](x) for x in unl2] == ["XY", "ABCDEF", "PQRS"], r2["text"]
 
@@ -156,9 +203,12 @@ def test_flashfill_ast_ranker_zero_llm_identifiable_tasks():
     tr_in3 = [["Christopher"], ["Elizabeth"], ["Alexander"]]
     tr_out3 = ["Chr", "Eli", "Ale"]
     unl3 = [["Victoria"], ["Benjamin"]]
-    r3, _ = H.synthesize_with_ast_ranker(tr_in3, tr_out3, unl3, time_limit=2.0, top_k=8, use_views=False)
-    assert r3 is not None
-    assert [r3["run"](x) for x in unl3] == ["Vic", "Ben"], r3["text"]
+    # commit 28761d7 failed this with a larger pool (from 2 s of search on a fast machine): a program of weight 11
+    # with a Find in it beat Left(in1, 3). Checked at a small pool and at one larger than the one that failed.
+    for cap in (1_000_000, 12_000_000):
+        r3, _ = H.synthesize_with_ast_ranker(tr_in3, tr_out3, unl3, **{**kw, "max_exec": cap})
+        assert r3 is not None
+        assert [r3["run"](x) for x in unl3] == ["Vic", "Ben"], (cap, r3["text"])
 
     # Case 4: Constant-offset AST disguises (Len('Ann '), Add(2, 3)) MUST be penalized; Replace(..., Find, 99, '') rewarded!
     mid_const_len = (6, [("in", 0), (5, [("lit", "Ann ")]), ("lit", 99)])
@@ -223,7 +273,7 @@ def test_contrastive_mc_logprob_margin_and_abstention():
     tr_in = [["03/03/2020"], ["05/05/2020"], ["07/07/2020"]]
     tr_out = ["March", "May", "July"]
     unl = [["04/09/2020"], ["08/02/2020"], ["01/11/2020"]]
-    r = synthesize_strings(list(zip(tr_in, tr_out)), time_limit=2.0, unlabeled=unl, split=True, patience=2,
+    r = synthesize_strings(list(zip(tr_in, tr_out)), time_limit=None, max_exec=CAP, unlabeled=unl, split=True, patience=2,
                            use_views=True, full_column_views=True, top_k=8, unify=False)
     assert r is not None
     uniq_fits, _ = H.deduplicate_fits_by_behavior(r["fits_found"], tr_in, tr_out, unl, view_specs=r["view_specs"])
@@ -235,7 +285,7 @@ def test_contrastive_mc_logprob_margin_and_abstention():
     assert not m_hi["abstained"] and m_hi["choice"] == "B" and ch_hi["text"] == uniq_fits[1]["text"]
     assert "Candidate programs" in llm_hi.prompts[0][0] and "04/09/2020" in llm_hi.prompts[0][0]
 
-    # Low margin -> abstains and falls back to AST top-1 (uniq_fits[0])!
+    # Low margin -> abstains and falls back to the first fit in the default order, the lightest (uniq_fits[0])
     llm_lo = StubMCBackend("B", margin=0.25)
     ch_lo, m_lo = H.contrastive_mc_select(r["fits_found"], tr_in, tr_out, unl, llm_lo, view_specs=r["view_specs"], margin_threshold=0.7)
     assert m_lo["abstained"] and m_lo["reason"] == "low_logprob_margin" and ch_lo["text"] == uniq_fits[0]["text"]
@@ -247,7 +297,7 @@ def test_active_disambiguate_resolves_ambiguous_dates_in_1_click():
     tr_out = ["March", "May", "July"]
     te_in = [["04/09/2020"], ["08/02/2020"], ["01/11/2020"], ["10/06/2021"], ["12/01/2022"]]
     te_out_eu = ["September", "February", "November", "June", "January"]
-    r = synthesize_strings(list(zip(tr_in, tr_out)), time_limit=2.0, unlabeled=te_in, split=True, patience=2,
+    r = synthesize_strings(list(zip(tr_in, tr_out)), time_limit=None, max_exec=CAP, unlabeled=te_in, split=True, patience=2,
                            use_views=True, full_column_views=True, top_k=8, unify=False)
     assert r is not None
     oracle_map = {tuple(x): y for x, y in zip(te_in, te_out_eu)}
@@ -265,10 +315,49 @@ def test_active_disambiguate_resolves_ambiguous_dates_in_1_click():
     assert unq_right
 
 
-def test_arm_c_receives_unlabeled_symmetrically_and_sandbox_rejects_unlabeled_crash():
+def test_model_code_filter_refuses_known_escapes():
+    # found by the check of commit 28761d7: this passed the old filter and reached os inside the old runner
+    assert not H._is_safe_python("import calendar\ndef transform(row):\n    return calendar.sys.modules['os'].getcwd()")
+    assert not H._is_safe_python("from calendar import sys\ndef transform(row):\n    return str(sys)")
+    assert not H._is_safe_python("import re as r\ndef transform(row):\n    return str(r.enum)")
+    # a generator's frame leads to the caller's globals without one double underscore
+    walk = ("def transform(row):\n    def g():\n        yield go.gi_frame.f_back.f_back.f_globals\n    go = g()\n"
+            "    for glb in go:\n        break\n    os = glb['sys'].modules['os']\n    %s\n    return 'x'")
+    assert not H._is_safe_python(walk % "os.getcwd()")
+    assert not H._is_safe_python("def transform(row):\n    return '{0.__class__}'.format(row)")
+    assert not H._is_safe_python("class A:\n    pass\ndef transform(row):\n    return 'a'")
+    assert not H._is_safe_python("def transform(row):\n    return str(type(row))")
     assert not H._is_safe_python("import os\ndef transform(row): return str(os.listdir('.'))")
     assert not H._is_safe_python("def transform(row): return open('/etc/passwd').read()")
     assert not H._is_safe_python("def transform(row): return ().__class__.__base__")
+    ok = ("import re, datetime\nfrom datetime import timedelta\ndef transform(row):\n"
+          "    d = datetime.datetime.strptime(row[0], '%d/%m/%Y') + timedelta(days=1)\n"
+          "    return re.sub(r'\\s+', ' ', d.strftime('%Y-%m-%d ')).strip().upper()")
+    assert H._is_safe_python(ok)
+    assert H.eval_python_restricted(ok, [["04/04/2020"]], ["2020-04-05"], [["31/12/2024"]]) == (True, ["2025-01-01"])
+    # behind the filter: the modules handed to the code hold the listed names only
+    leak = "import calendar\ndef transform(row):\n    return 'x' if calendar.sys.modules['os'].getcwd() else 'n'"
+    assert H.eval_python_restricted(leak, [["a"]], ["x"], [["b"]], _skip_filter=True) == (False, None)
+    # and the limits of the operating system hold even for code that walks frames to os: no file, no socket
+    assert H.eval_python_restricted(walk % "os.getcwd()", [["a"]], ["x"], [["b"]], _skip_filter=True)[0]       # not a boundary
+    assert not H.eval_python_restricted(walk % "os.close(os.open('/etc/hostname', 0))", [["a"]], ["x"], [["b"]], _skip_filter=True)[0]
+    assert not H.eval_python_restricted(walk % "glb['__builtins__'].__import__('socket').socket()", [["a"]], ["x"], [["b"]], _skip_filter=True)[0]
+
+
+def test_api_keys_go_only_to_their_own_hosts(monkeypatch):
+    monkeypatch.setenv("HF_TOKEN", "hf_test")
+    monkeypatch.setenv("OPENAI_API_KEY", "sk_test")
+    key = lambda url: H.OpenAICompatBackend("m", base_url=url).api_key
+    assert key("http://127.0.0.1:8080/v1") == "local"
+    assert key("https://example.com/v1") == "local"
+    assert key("https://evilhuggingface.co/v1") == "local"
+    assert key("http://router.huggingface.co/v1") == "local"                 # not over plain http
+    assert key("https://router.huggingface.co/v1") == "hf_test"
+    assert key("https://api.openai.com/v1") == "sk_test"
+    assert H.OpenAICompatBackend("m", base_url="https://example.com/v1", api_key="given").api_key == "given"
+
+
+def test_arm_c_receives_unlabeled_symmetrically_and_runner_rejects_unlabeled_crash():
 
     seen_unlabeled = []
 
@@ -283,7 +372,10 @@ def test_arm_c_receives_unlabeled_symmetrically_and_sandbox_rejects_unlabeled_cr
 
     tr_in, tr_out = [["04/04/2020"]], ["2020-04-04"]
     te_in = [["25/04/2020"], ["01/12/2024"]]
-    outs, meta = H.arm_python_passk(tr_in, tr_out, te_in, RecordingBackend(), k=2)
+    # code written by a model is not run unless it is asked for
+    outs0, meta0 = H.arm_python_passk(tr_in, tr_out, te_in, RecordingBackend(), k=2)
+    assert outs0 is None and meta0["skipped"] and not seen_unlabeled
+    outs, meta = H.arm_python_passk(tr_in, tr_out, te_in, RecordingBackend(), k=2, allow_model_code=True)
     assert meta["fits"] and meta["attempt"] == 2
     assert outs == ["2020-04-25", "2024-12-01"]
     # Verify unlabeled row "25/04/2020" was passed symmetrically in the Python prompt!
@@ -306,6 +398,23 @@ def test_bench_hybrid31_splits_separated():
     fake_fit = {"tree": ("in", 0)}
     ok_dup, _ = B31._eval_unqueried(fake_fit, [["a"], ["a"], ["b"]], ["WRONG", "WRONG", "b"], None, [0])
     assert ok_dup is True
+
+
+def test_bench_hybrid31_click_arms_come_with_their_controls():
+    # a click is an extra labelled example: every click arm has the old engine with the same rows beside it
+    tasks = [t for t in B31.make_ambiguous_tasks(seed=31, n_test=8) if t["category"] == "DateTime_Ambiguous"][:2]
+    rows = B31.run_benchmark(tasks, max_exec=400_000)
+    again = B31.run_benchmark(tasks, max_exec=400_000)
+    drop = lambda rs: [{k: v for k, v in r.items() if k != "cpu"} for r in rs]
+    assert drop(rows) == drop(again)                                           # an execution cap: the same rows twice
+    for r in rows:
+        assert all(k in r for k in B31.ARMS)
+        for k in (1, 2):
+            if r[f"active_{k}c_clicks"] == 0:
+                assert r[f"ctl_same_{k}c_right"] == r["leg_right"]
+    s = B31.summarize(rows)
+    assert {"click 1 - same rows", "click 2 - same rows", "ranker - lightest of k"} <= set(s["paired"])
+    assert B31.mcnemar([1, 1, 0, 0], [1, 0, 1, 1]) == (1, 2, 1.0)
 
 
 # ----------------------------- 3. Mandatory-Z3, Ruler Rewrite Mining, E-Graph DAG Saturation, Real Algebraic Superopt
@@ -531,14 +640,24 @@ def test_offline_tabular_crossfit_zero_insample_leakage():
     assert fm1[1].model.fingerprint() != fm2[1].model.fingerprint()
 
 
-def test_offline_tabular_beats_strong_pandas_regex_tfidf_baseline():
+def test_offline_tabular_extractors_are_right_and_every_baseline_is_reported():
+    import re
+    rows = OT.make_dirty_enterprise_table(n_customers=30, rows_per_cust=12, seed=5)
+    ext = OT.synthesize_column_extractors(rows)
+    # what sx.c adds here: extractors from three examples a column that are right on every row
+    for r in rows:
+        assert ext["memo"]["run"]([r["raw_memo"]]) == re.match(r"POS:([A-Z]+)-", r["raw_memo"]).group(1)
+        assert float(ext["amt"]["run"]([r["raw_amt"]])) == float(re.sub(r"[^0-9.]", "", r["raw_amt"]))
+        assert int(ext["day"]["run"]([r["raw_date"]])) == int(r["raw_date"][:2])
+    # the history features use earlier rows only: a customer's first payment has none
+    hist = OT.customer_history_features(rows)
+    first = [i for i, r in enumerate(rows) if r["step"] == 0]
+    assert hist.shape == (len(rows), 3) and (hist[first, 0] == 0).all() and (hist[first, 2] == 1).all()
     res = OT.benchmark_offline_tabular()
     assert res["runtime_llm_ms_per_row"] == 0.0
-    # Strong standard baseline must actually be strong (not a strawman!)
-    assert res["std_pandas_regex_tfidf_lightgbm"]["test_ap"] > 0.55, res
-    # Adding 2-fold cross-fitted CMX per-customer surprise must beat even strong pandas/regex + TF-IDF!
-    assert res["delta_ap_vs_std_regex_tfidf"] > 0.05, res
-    assert res["delta_f1_vs_std_regex_tfidf"] > 0.03, res
+    # the label of the generated table depends on the customer's history: a baseline without it is not the one to beat
+    assert res["std_plus_customer_history_lightgbm"]["test_ap"] > res["std_pandas_regex_tfidf_lightgbm"]["test_ap"] + 0.05, res
+    assert {"delta_ap_vs_std_plus_history", "delta_ap_vs_std_regex_tfidf"} <= set(res)
 
 
 # ------------------------------------------------------------------ 6. BankSim Decision-List Fixes

@@ -1,23 +1,35 @@
-"""Hybrid synthesis benchmark over sx.c top-K exact fits:
-  - Explicitly separates IDENTIFIABLE tasks (solvable from train_in, train_out, unlabeled te_in with ZERO
-    LLM calls and ZERO clicks) from genuinely AMBIGUOUS tasks (information-theoretically unidentifiable
-    without a user click or external prior).
-  - Evaluates real non-peeking methods (ZERO cheating NoisyOracleSLM):
-      * Legacy Study 31 (`full_column_views=False`, `top_k=1`)
-      * Arm A: views.py full-column fix + lightest-first (`top_k=1`, 0 LLM, 0 clicks)
-      * Arm A+: Zero-LLM FlashFill-style syntactic AST + token-boundary ranker (`top_k=8`, 0 LLM, 0 clicks)
-      * Arm E1 / E2: 1-click & 2-click Version-Space Active Disambiguation (evaluated strictly on the
-        UNQUERIED held-out test rows to prevent any train/query overlap!)
-      * Optional real SLM arms (`--backend ollama` or `--backend openai`):
-          - Arm B: Direct SLM transduction
-          - Arm C: Sandboxed Python pass@5 (receiving unlabeled `te_in` symmetrically with sx.c)
-          - Arm D: Contrastive Multiple-Choice SLM with logprob-margin abstention
+"""String programs from three examples plus the unlabeled rows: sx.c's k lightest fits, how one is chosen, and
+"clicks" (the true output of one or two rows the method picks), each next to the control it needs.
+
+Arms, all without a model (percent of tasks with every held-out row right):
+  legacy        study 31's engine: three examples, lightest fit (`full_column_views=False`, `top_k=1`)
+  fix           the same with the unlabeled rows in the search and views ranked over all rows (`top_k=1`)
+  lightest      the lightest of the k fits (the default order since the check of commit 28761d7)
+  ast_ranker    the hand-set ranker of commit 28761d7 over the same k fits (opt-in, `order="ast"`)
+  oracle_k      the best possible choice among the k fits: an upper bound for any way of choosing
+  click 1, 2    active disambiguation with up to 1 or 2 clicks, judged on the rows not asked about
+  same rows     the control for clicks: study 31's engine with the clicked rows as extra examples
+  random rows   study 31's engine with as many extra examples drawn at random
+A click is an extra labelled example. Without the "same rows" arm a click arm is compared with methods that were
+given less; with it, most of the gain turns out to be the example (docs/check_28761d7.md, section 3).
+
+Task sets:
+  constructed   64 tasks written together with the ranker (40 "identifiable", 24 "ambiguous"): training rows
+                that agree by accident (three names of three letters), held-out rows that do not. Useful to see
+                whether a mechanism works; not a sample of real tasks. (`realistic` is its old name.)
+  dates         study 31's 60 development tasks (dates, times, numbers; seed 100)
+  prose, bustle study 31's test set (used) and study 30's; no program text is written for prose
+
+Budget: `--max-exec N` (default 3,000,000 executed operations a search) gives the same numbers on every machine.
+With a time limit (`--max-exec 0 --t 2.0`) the pool of fits, and with it up to 6 of 64 answers, depends on the
+speed of the machine.
+
+Optional arms with a model (`--backend ollama|openai`): direct answers (B), model-written Python (C, run only with
+`--run-model-code`), multiple choice among the fits (D). None has been run so far.
 
 Usage:
-  python3 bench_hybrid31.py --set realistic --t 2.0
-  python3 bench_hybrid31.py --set identifiable --t 2.0
-  python3 bench_hybrid31.py --set ambiguous --t 2.0
-  python3 bench_hybrid31.py --set dates --t 2.0
+  python3 bench_hybrid31.py --set constructed
+  python3 bench_hybrid31.py --set dates
 """
 import argparse
 import calendar
@@ -259,7 +271,7 @@ def make_ambiguous_tasks(seed=31, n_test=22):
 
 
 def make_realistic_tasks(seed=31, n_test=22):
-    """Combined 64-task suite with explicit `split` labels separating identifiable (40) vs ambiguous (24)."""
+    """The 64 constructed tasks: identifiable (40) and ambiguous (24), labelled by `split`."""
     return make_identifiable_tasks(seed=seed, n_test=n_test) + make_ambiguous_tasks(seed=seed, n_test=n_test)
 
 
@@ -274,8 +286,17 @@ def paired_bootstrap(a, b, n_resamp=5000, seed=0):
     return mean, lo, hi
 
 
+def mcnemar(a, b):
+    """tasks only a has right, tasks only b has right, exact two-sided p"""
+    n10 = sum(bool(x) and not y for x, y in zip(a, b))
+    n01 = sum(bool(y) and not x for x, y in zip(a, b))
+    n = n10 + n01
+    p = 1.0 if n == 0 else min(1.0, 2.0 * sum(math.comb(n, i) for i in range(min(n10, n01) + 1)) / 2 ** n)
+    return n10, n01, round(p, 4)
+
+
 def load_tasks(name, limit=None):
-    if name == "realistic":
+    if name in ("constructed", "realistic"):
         tasks = make_realistic_tasks()
     elif name == "identifiable":
         tasks = make_identifiable_tasks()
@@ -328,97 +349,86 @@ def _eval_unqueried(fit, te_in, te_out, view_specs, queried_rows):
     return right, share
 
 
-def run_benchmark(tasks, llm=None, t_limit=2.0, top_k=8, m_dist=5, scrub_text=False):
+def legacy(ex, t_limit, max_exec=0):
+    """study 31's engine, as registered: three (or more) examples, splitting, views from the examples, lightest fit"""
+    return synthesize_strings(ex, time_limit=t_limit, max_exec=max_exec, split=True, patience=2,
+                              use_views=True, full_column_views=False, top_k=1, unify=False)
+
+
+def _right(r, te_in, te_out, excl=()):
+    return bool(r is not None and _eval_unqueried(r, te_in, te_out, r["view_specs"], list(excl))[0])
+
+
+ARMS = ("leg_right", "fix_right", "light_right", "ast_right", "oracle_k",
+        "active_1c_right", "ctl_same_1c_right", "ctl_random_1c_right",
+        "active_2c_right", "ctl_same_2c_right", "ctl_random_2c_right")
+
+
+def run_benchmark(tasks, llm=None, t_limit=2.0, max_exec=0, top_k=8, m_dist=5, scrub_text=False, run_model_code=False,
+                  seed=7000):
     rows = []
-    for t in tasks:
+    T = None if max_exec else t_limit                    # an execution cap replaces the time limit
+    for ti, t in enumerate(tasks):
         tr_in, tr_out, te_in, te_out = t["train_in"], t["train_out"], t["test_in"], t["test_out"]
         ex = list(zip(tr_in, tr_out))
+        rec = {"name": t["name"], "category": t.get("category", "all"), "split": t.get("split", "all"), "n_test": len(te_out)}
 
-        # 1. Legacy Study 31 baseline (full_column_views=False, no unlabeled, top_k=1)
-        r_leg = synthesize_strings(ex, time_limit=t_limit, split=True, patience=2,
-                                   use_views=True, full_column_views=False, top_k=1, unify=False)
-        leg_solved = r_leg is not None
-        leg_right = bool(r_leg and all(r_leg["run"](x) == y for x, y in zip(te_in, te_out)))
-
-        # 2. Arm A: views.py full-column fix + lightest-first (top_k=1, 0 LLM, 0 clicks)
-        r_fix = synthesize_strings(ex, time_limit=t_limit, unlabeled=te_in, split=True, patience=2,
+        r_leg = legacy(ex, T, max_exec)
+        rec["leg_solved"], rec["leg_right"] = r_leg is not None, _right(r_leg, te_in, te_out)
+        r_fix = synthesize_strings(ex, time_limit=T, max_exec=max_exec, unlabeled=te_in, split=True, patience=2,
                                    use_views=True, full_column_views=True, top_k=1, unify=False)
-        fix_solved = r_fix is not None
-        fix_right = bool(r_fix and all(r_fix["run"](x) == y for x, y in zip(te_in, te_out)))
+        rec["fix_solved"], rec["fix_right"] = r_fix is not None, _right(r_fix, te_in, te_out)
 
-        # 3. Arm A+: Zero-LLM FlashFill-style syntactic AST + token-boundary ranker over sx.c top-K fits
-        r_ast, meta_ast = H.synthesize_with_ast_ranker(
-            tr_in, tr_out, te_in, time_limit=t_limit, top_k=top_k,
-            use_views=True, full_column_views=True, split=True, patience=2,
-        )
-        oracle_k = False
-        ast_solved = r_ast is not None
-        ast_right = False
-        ast_row_share = 0.0
-        n_fits = 0
-        e1_right, e1_clicks = False, 0
-        e2_right, e2_clicks = False, 0
-
-        if r_ast is not None:
-            fits = r_ast["fits_found"]
-            specs = r_ast["view_specs"]
-            n_fits = len(fits)
-            for f in fits:
-                if H.eval_fit_rows(f, te_in, view_specs=specs) == te_out:
-                    oracle_k = True
-                    break
-            ast_outs = [r_ast["run"](x) for x in te_in]
-            ast_right = ast_outs == te_out
-            ast_row_share = sum(a == b for a, b in zip(ast_outs, te_out)) / max(1, len(te_out))
-
-            # 4. Arm E1 & E2: 1-click and 2-click Version-Space Active Disambiguation (no peeking!)
+        r_top, meta = H.synthesize_topk(tr_in, tr_out, te_in, time_limit=T, max_exec=max_exec, top_k=top_k, order="lightest")
+        rec.update({"top_solved": r_top is not None, "light_right": False, "ast_right": False, "oracle_k": False, "n_fits": 0,
+                    "cpu": round(meta.get("cpu", 0.0), 4), "exec": int(meta.get("exec", 0))})
+        asked = {1: [], 2: []}
+        for k in (1, 2):
+            rec[f"active_{k}c_right"] = False
+        if r_top is not None:
+            fits, specs = r_top["fits_found"], r_top["view_specs"]
+            rec["n_fits"] = len(fits)
+            rec["light_right"] = _right(r_top, te_in, te_out)
+            f_ast, _ = H.choose_fit(fits, tr_in, tr_out, te_in, view_specs=specs, order="ast")
+            rec["ast_right"] = H.eval_fit_rows(f_ast, te_in, view_specs=specs) == te_out
+            rec["oracle_k"] = any(H.eval_fit_rows(f, te_in, view_specs=specs) == te_out for f in fits)
             row_to_label = {tuple(r): y for r, y in zip(te_in, te_out)}
 
             def user_click(row, _opts, lookup=row_to_label):
                 return lookup[tuple(row)]
 
-            f1_ch, ad1 = H.active_disambiguate(fits, tr_in, tr_out, te_in, user_click, view_specs=specs, max_clicks=1)
-            e1_right, _ = _eval_unqueried(f1_ch, te_in, te_out, specs, ad1["queried_rows"])
-            e1_clicks = ad1["clicks"]
+            for k in (1, 2):                             # clicks, judged on the rows that were not asked about
+                f_k, ad = H.active_disambiguate(fits, tr_in, tr_out, te_in, user_click, view_specs=specs, max_clicks=k)
+                asked[k] = list(ad["queried_rows"])
+                rec[f"active_{k}c_right"] = bool(_eval_unqueried(f_k, te_in, te_out, specs, asked[k])[0])
+            if not scrub_text:
+                rec["program"] = r_top["text"]
+        rng = random.Random(seed + ti)
+        for k in (1, 2):                                 # the controls: the same number of extra examples for the old engine
+            rec[f"active_{k}c_clicks"] = len(asked[k])
+            if not asked[k]:
+                rec[f"ctl_same_{k}c_right"] = rec[f"ctl_random_{k}c_right"] = rec["leg_right"]
+                continue
+            rec[f"ctl_same_{k}c_right"] = _right(legacy(ex + [(te_in[j], te_out[j]) for j in asked[k]], T, max_exec), te_in, te_out, asked[k])
+            rq = rng.sample(range(len(te_in)), len(asked[k]))
+            rec[f"ctl_random_{k}c_right"] = _right(legacy(ex + [(te_in[j], te_out[j]) for j in rq], T, max_exec), te_in, te_out, rq)
 
-            f2_ch, ad2 = H.active_disambiguate(fits, tr_in, tr_out, te_in, user_click, view_specs=specs, max_clicks=2)
-            e2_right, _ = _eval_unqueried(f2_ch, te_in, te_out, specs, ad2["queried_rows"])
-            e2_clicks = ad2["clicks"]
-
-        rec = {
-            "name": t["name"],
-            "category": t.get("category", "all"),
-            "split": t.get("split", "all"),
-            "n_test": len(te_out),
-            "leg_solved": leg_solved, "leg_right": leg_right,
-            "fix_solved": fix_solved, "fix_right": fix_right,
-            "oracle_k": oracle_k, "n_fits": n_fits,
-            "ast_solved": ast_solved, "ast_right": ast_right, "ast_row_share": round(ast_row_share, 4),
-            "ast_cpu": round(meta_ast.get("cpu", 0.0), 4),
-            "active_1c_right": e1_right, "active_1c_clicks": e1_clicks,
-            "active_2c_right": e2_right, "active_2c_clicks": e2_clicks,
-        }
-
-        # Optional real SLM arms (only when a live --backend ollama / openai is configured!)
+        # arms with a model (only with --backend); none has been run so far
         if llm is not None:
             r_d, meta_d = H.synthesize_with_slm(
-                tr_in, tr_out, te_in, llm, time_limit=t_limit, top_k=top_k, m_dist=m_dist,
+                tr_in, tr_out, te_in, llm, time_limit=T, max_exec=max_exec, top_k=top_k, m_dist=m_dist,
                 use_views=True, full_column_views=True, split=True, patience=2, fallback_constants=True,
             )
             d_right = bool(r_d and [r_d["run"](x) for x in te_in] == te_out)
             b_outs, meta_b = H.arm_direct_transduction(tr_in, tr_out, te_in, llm)
-            b_right = bool(b_outs is not None and b_outs == te_out)
-            c_outs, meta_c = H.arm_python_passk(tr_in, tr_out, te_in, llm, k=5)
-            c_right = bool(c_outs is not None and c_outs == te_out)
+            c_outs, meta_c = H.arm_python_passk(tr_in, tr_out, te_in, llm, k=5, allow_model_code=run_model_code)
             rec.update({
-                "arm_b_right": b_right, "arm_b_calls": meta_b["llm_calls"],
-                "arm_c_right": c_right, "arm_c_fits": meta_c["fits"],
+                "arm_b_right": bool(b_outs is not None and b_outs == te_out), "arm_b_calls": meta_b["llm_calls"],
+                "arm_c_right": None if meta_c.get("skipped") else bool(c_outs is not None and c_outs == te_out),
+                "arm_c_fits": meta_c["fits"],
                 "arm_d_right": d_right, "arm_d_calls": meta_d["llm_calls"],
                 "arm_d_abstained": bool(meta_d.get("abstained", False)),
             })
-
-        if not scrub_text and r_ast is not None:
-            rec["ast_program"] = r_ast["text"]
         rows.append(rec)
     return rows
 
@@ -429,83 +439,72 @@ def _sub_summary(sub):
     def pct(k):
         return round(100.0 * sum(bool(r[k]) for r in sub) / n, 1)
 
-    out = {
-        "n": len(sub),
-        "leg_right": pct("leg_right"),
-        "fix_right": pct("fix_right"),
-        "ast_ranker_right": pct("ast_right"),
-        "active_1c_right": pct("active_1c_right"),
-        "active_1c_mean_clicks": round(sum(r["active_1c_clicks"] for r in sub) / n, 2),
-        "active_2c_right": pct("active_2c_right"),
-        "active_2c_mean_clicks": round(sum(r["active_2c_clicks"] for r in sub) / n, 2),
-        "oracle_k_right": pct("oracle_k"),
-    }
+    out = {"n": len(sub)}
+    out.update({k: pct(k) for k in ARMS})
+    out["active_1c_mean_clicks"] = round(sum(r["active_1c_clicks"] for r in sub) / n, 2)
+    out["active_2c_mean_clicks"] = round(sum(r["active_2c_clicks"] for r in sub) / n, 2)
     if sub and "arm_d_right" in sub[0]:
-        out.update({
-            "arm_b_right": pct("arm_b_right"),
-            "arm_c_right": pct("arm_c_right"),
-            "arm_d_mc_right": pct("arm_d_right"),
-            "arm_d_abstain_rate": pct("arm_d_abstained"),
-        })
+        out.update({"arm_b_right": pct("arm_b_right"), "arm_d_mc_right": pct("arm_d_right"), "arm_d_abstain_rate": pct("arm_d_abstained")})
+        if sub[0]["arm_c_right"] is not None:
+            out["arm_c_right"] = pct("arm_c_right")
     return out
+
+
+COMPARISONS = (("lightest of k - legacy", "light_right", "leg_right"),
+               ("ranker - lightest of k", "ast_right", "light_right"),
+               ("click 1 - same rows", "active_1c_right", "ctl_same_1c_right"),
+               ("click 2 - same rows", "active_2c_right", "ctl_same_2c_right"),
+               ("same rows - random rows, 1", "ctl_same_1c_right", "ctl_random_1c_right"),
+               ("same rows - random rows, 2", "ctl_same_2c_right", "ctl_random_2c_right"))
 
 
 def summarize(rows, label=""):
     n = len(rows)
-
-    def pct(k):
-        return round(100.0 * sum(bool(r[k]) for r in rows) / max(1, n), 1)
-    by_split = {sp: _sub_summary([r for r in rows if r["split"] == sp]) for sp in sorted({r["split"] for r in rows})}
-    by_cat = {cat: _sub_summary([r for r in rows if r["category"] == cat]) for cat in sorted({r["category"] for r in rows})}
-
-    ident_rows = [r for r in rows if r["split"] == "identifiable"] or rows
-    ast_vs_fix = paired_bootstrap([r["ast_right"] for r in ident_rows], [r["fix_right"] for r in ident_rows])
-    ast_vs_leg = paired_bootstrap([r["ast_right"] for r in ident_rows], [r["leg_right"] for r in ident_rows])
-    e2_vs_ast = paired_bootstrap([r["active_2c_right"] for r in rows], [r["ast_right"] for r in rows])
-
+    diffs = {}
+    for i, (name, a, b) in enumerate(COMPARISONS):
+        xa, xb = [r[a] for r in rows], [r[b] for r in rows]
+        d, lo, hi = paired_bootstrap(xa, xb, seed=i)
+        only_a, only_b, p = mcnemar(xa, xb)
+        diffs[name] = {"points": round(d, 1), "ci95": [round(lo, 1), round(hi, 1)], "only first": only_a, "only second": only_b, "mcnemar p": p}
     return {
         "label": label,
         "n_tasks": n,
         "mean_test_rows": round(sum(r["n_test"] for r in rows) / max(1, n), 2),
         "overall": _sub_summary(rows),
         "mean_fits_collected": round(sum(r["n_fits"] for r in rows) / max(1, n), 2),
-        "mean_cpu_s": round(sum(r["ast_cpu"] for r in rows) / max(1, n), 3),
-        "diffs_pp_95ci": {
-            "identifiable: ast_ranker - legacy": [round(x, 1) for x in ast_vs_leg],
-            "identifiable: ast_ranker - fix": [round(x, 1) for x in ast_vs_fix],
-            "all: active_2c - ast_ranker": [round(x, 1) for x in e2_vs_ast],
-        },
-        "by_split": by_split,
-        "by_category": by_cat,
-        "leg_solved_pct": pct("leg_solved"),
-        "fix_solved_pct": pct("fix_solved"),
-        "ast_solved_pct": pct("ast_solved"),
+        "mean_cpu_s": round(sum(r["cpu"] for r in rows) / max(1, n), 3),
+        "paired": diffs,
+        "by_split": {sp: _sub_summary([r for r in rows if r["split"] == sp]) for sp in sorted({r["split"] for r in rows})},
+        "by_category": {c: _sub_summary([r for r in rows if r["category"] == c]) for c in sorted({r["category"] for r in rows})},
     }
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--set", dest="dataset", default="realistic",
-                    choices=["realistic", "identifiable", "ambiguous", "dates", "prose", "bustle"])
+    ap.add_argument("--set", dest="dataset", default="constructed",
+                    choices=["constructed", "realistic", "identifiable", "ambiguous", "dates", "prose", "bustle"])
     ap.add_argument("--backend", default="none", choices=["none", "ollama", "openai"])
     ap.add_argument("--model", default="qwen2.5:3b")
     ap.add_argument("--base-url", default=None)
-    ap.add_argument("--t", type=float, default=2.0)
+    ap.add_argument("--max-exec", type=int, default=3_000_000, help="executed operations a search (0: use the time limit --t)")
+    ap.add_argument("--t", type=float, default=2.0, help="CPU seconds a search, used only with --max-exec 0")
     ap.add_argument("--topk", type=int, default=8)
     ap.add_argument("--m", type=int, default=5)
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--run-model-code", action="store_true", help="arm C: run Python written by the model (see slm_hybrid.eval_python_restricted)")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
-    tasks = load_tasks(args.dataset, limit=args.limit)
+    name = "constructed" if args.dataset == "realistic" else args.dataset
+    tasks = load_tasks(name, limit=args.limit)
     llm = make_backend(args)
-    scrub = args.dataset == "prose"
     t0 = time.time()
-    rows = run_benchmark(tasks, llm=llm, t_limit=args.t, top_k=args.topk, m_dist=args.m, scrub_text=scrub)
-    bname = llm.name if llm else "zero_llm_plus_active"
-    summary = summarize(rows, label=f"{args.dataset} | {bname} | topk={args.topk} t={args.t}s")
+    rows = run_benchmark(tasks, llm=llm, t_limit=args.t, max_exec=args.max_exec, top_k=args.topk, m_dist=args.m,
+                         scrub_text=name == "prose", run_model_code=args.run_model_code)
+    budget = f"{args.max_exec} executions" if args.max_exec else f"{args.t} s"
+    summary = summarize(rows, label=f"{name} | {llm.name if llm else 'no model'} | k={args.topk} | {budget} a search")
     summary["wall_seconds"] = round(time.time() - t0, 2)
-    out_path = args.out or os.path.join(RES, f"bench_hybrid31_{args.dataset}.json")
+    out_path = args.out or os.path.join(RES, f"bench_hybrid31_{name}.json")
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     json.dump({"summary": summary, "rows": rows}, open(out_path, "w"), indent=1)
     print(json.dumps(summary, indent=1))

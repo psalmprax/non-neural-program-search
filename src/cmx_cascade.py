@@ -1,16 +1,23 @@
-"""Streaming Anomaly Cascade & Tree-Marginalized Base-Probability Residual Mixing on cmx.c.
+"""Three additions to the context mixer (cmx.c) and demos of each on generated streams.
 
-Three real production capabilities built directly on pure-integer cmx.c:
-  1. Cached 56-bit Semantic `aux` Mapper: maps unique raw merchant/log-template strings ONCE via an offline
-     tagger and caches `{template -> aux_56bit}` strictly in the lower 56 bits preserved by cmx.c's
-     `(uint64_t)aux << 8`.
-  2. Anomaly-Safe Gated Scoring (`mode=0` read-only / `cmx_score_gated`): scores every event read-only
-     first, escalating the top `alert_frac` tail asynchronously while REFUSING to commit flagged anomalies
-     into entity local tables or history (eliminating slow-drift state poisoning).
-  3. Tree-Marginalized Base-Probability Residual Mixing (`cmx_score_base` + `cmx_next_dist`): marginalizes
-     any V-way base distribution P_base(s) down cmx.c's binary tree into exact conditional bit probabilities
-     stretched via `stretch16`, enabling residual per-entity online adaptation on top of a frozen global
-     probabilistic model (outperforming both standalone base model and standalone CMX under entity drift).
+  1. Cached 56-bit `aux` mapper: a raw merchant or log-template string is mapped once to a class id and cached, in
+     the lower 56 bits that cmx.c keeps of `aux`.
+  2. Gated scoring (`mode=0` read-only, `cmx_score_gated`): every event is scored read-only first; an event above
+     the alert threshold is not learned by the entity's state, so a repeated anomaly cannot train itself in.
+     The price, not measured here: a real change of habit above the threshold is never learned either.
+  3. A base model mixed in (`cmx_score_base`, `cmx_next_dist`): any distribution over the V symbols is carried down
+     the mixer's binary tree as one more input of the mixer.
+
+What the demos do and do not show (docs/check_28761d7.md, section 5):
+  - In `make_synthetic_log_streams` every anomaly is a symbol from 200 up and every normal symbol is below 200.
+    Flagging a symbol the entity never produced in training finds all of them with no false alarm
+    (`set_lookup_baseline`, reported beside the mixer); the mixer does worse than that lookup, and worse again with
+    the aux mapper. The streams test that the code runs, not that the mixer detects anomalies well.
+  - `compute_reduction_x` is one divided by the share of events flagged.
+  - The poisoning demo repeats one unseen symbol; the same lookup flags every repeat.
+  - `make_multi_entity_drift_streams` draws each symbol from a mixture of a linear model of the features and an
+    entity habit, so "base model + mixer beats either" holds by construction. On BankSim, real payments, the base
+    model added nothing: 2.8802 against 2.8792 bits per token (results/validate_banksim.json).
 """
 import hashlib
 import json
@@ -293,6 +300,10 @@ def benchmark_poisoning_resistance(n_entities=20, train_len=250, burst_len=25, t
             aux_only = cas.aux_mapper.map_batch(atk_only_t)
             _, e_after, comm = cas.model.score_gated(e0, atk_only_s, aux=aux_only, mode=4, max_bits=cas.threshold)
             ro_preserved = (e_after == e0) and (not comm.any())
+        if gate:                                          # the lookup of benchmark_cascade on the same attack
+            hits = sum(int(sum(sy not in set(train_s[e][0]) for sy, lab in zip(attack_streams[e][0], attack_labels[e]) if lab))
+                       for e in attack_streams)
+            out["set_lookup_baseline"] = {"attack_recall_all": round(hits / max(1, sum(int(v.sum()) for v in attack_labels.values())), 4)}
         tag = "gated_readonly" if gate else "ungated_mode4"
         out[tag] = {
             "threshold_bits": round(cas.threshold, 4),
@@ -485,6 +496,22 @@ def benchmark_cascade():
             "anomaly_recall": round(rec, 4),
             "anomaly_f1": round(f1, 4),
         }
+    # the baseline these streams need: flag a symbol the entity never produced in training (no model, no state to poison)
+    tp = fp = fn = 0
+    for e in sorted(labels):
+        seen = set(train_s[e][0])
+        pred = np.array([sy not in seen for sy in test_s[e][0]])
+        yy = labels[e] == 1
+        tp += int((pred & yy).sum())
+        fp += int((pred & ~yy).sum())
+        fn += int((~pred & yy).sum())
+    out["set_lookup_baseline"] = {
+        "rule": "flag a symbol the entity never produced in training",
+        "anomaly_precision": round(tp / max(1, tp + fp), 4),
+        "anomaly_recall": round(tp / max(1, tp + fn), 4),
+        "anomaly_f1": round(2 * tp / max(1, 2 * tp + fp + fn), 4),
+        "alerts": tp + fp,
+    }
     out["poisoning_resistance"] = benchmark_poisoning_resistance()
     out["residual_base_mixing"] = benchmark_residual_base_mixing()
     return out

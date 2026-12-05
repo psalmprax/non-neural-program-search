@@ -1,15 +1,15 @@
 {
  "no_aux": {
   "train_events": 30000,
-  "train_sec": 0.0592,
-  "train_tok_per_sec": 506851.4,
+  "train_sec": 0.0282,
+  "train_tok_per_sec": 1065030.5,
   "threshold_bits": 8.6392,
   "entity_bytes": 532,
   "model_bytes": 923040,
   "aux_unique_cached": 0,
   "test_events": 30000,
   "test_mean_bits": 0.8879,
-  "hot_tok_per_sec": 653337.9,
+  "hot_tok_per_sec": 1200450.0,
   "alerts_escalated": 70,
   "quarantined_events": 70,
   "escalation_rate": 0.002333,
@@ -21,15 +21,15 @@
  },
  "with_semantic_aux": {
   "train_events": 30000,
-  "train_sec": 0.165,
-  "train_tok_per_sec": 181864.0,
+  "train_sec": 0.0716,
+  "train_tok_per_sec": 418915.8,
   "threshold_bits": 3.9834,
   "entity_bytes": 532,
   "model_bytes": 923040,
   "aux_unique_cached": 6,
   "test_events": 30000,
   "test_mean_bits": 0.1344,
-  "hot_tok_per_sec": 185356.7,
+  "hot_tok_per_sec": 396537.8,
   "alerts_escalated": 172,
   "quarantined_events": 172,
   "escalation_rate": 0.005733,
@@ -38,6 +38,13 @@
   "anomaly_precision": 0.2791,
   "anomaly_recall": 1.0,
   "anomaly_f1": 0.4364
+ },
+ "set_lookup_baseline": {
+  "rule": "flag a symbol the entity never produced in training",
+  "anomaly_precision": 1.0,
+  "anomaly_recall": 1.0,
+  "anomaly_f1": 1.0,
+  "alerts": 48
  },
  "poisoning_resistance": {
   "ungated_mode4": {
@@ -49,6 +56,9 @@
    "post_attack_normal_mean_bits": 0.1664,
    "quarantined_events": 0,
    "entity_state_unpoisoned_on_attack": false
+  },
+  "set_lookup_baseline": {
+   "attack_recall_all": 1.0
   },
   "gated_readonly": {
    "threshold_bits": 3.5145,

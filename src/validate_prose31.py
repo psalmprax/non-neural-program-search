@@ -1,19 +1,27 @@
-"""Real-world validation for Study 31 (PROSE Transformation.Text, 327 held-out tasks):
-Tests whether sx.c `top_k=8` + Zero-LLM `flashfill_rank_fits` (`ast_ranker`) + 1-click minimax
-version-space active disambiguation (`active_1c`) + optional real 3B Q4 SLM (`contrastive_mc_select`)
-closes the Study 31 `43.7% -> 81.0%` fit-to-right gap.
+"""PROSE Transformation.Text (study 31's test set, 327 tasks with held-out examples; used, so exploratory): sx.c's k
+lightest fits with the unlabeled rows in the search, and the ways of choosing one of them.
 
-Data hygiene (`docs/prereg_study31.md`):
-  Raw Microsoft PROSE example text, prompts, SLM raw responses, and synthesized program strings
-  (which embed string literal constants extracted from examples) are NEVER written into output JSON
-  files. Output records contain only task folder names, feature labels, counts, accuracy/click/margin
-  metrics, and CPU/wall timings.
+Arms (right: every held-out output exactly equal):
+  lightest_topk   the lightest of the k fits (the default order)
+  ast_ranker      the hand-set ranker of commit 28761d7 (opt-in)
+  oracle_topk     the best possible choice among the k fits: the ceiling of any way of choosing
+  active_1c, 2c   up to 1 or 2 clicks (the true output of a row the method picks); judged on the other rows
+  same rows       with --controls: study 31's engine with the clicked rows as extra examples, the control a click needs
+  slm_mc ...      with a model endpoint: multiple choice among the fits (not run so far)
+`etl_ref` is study 31's registered run (results/study31/etl_prose.json); analyze_hybrid31.py adds the language model.
+
+First run, on commit 28761d7 (docs/check_28761d7.md): ranker 32.4%, lightest 44.6%, best possible choice 51.7%,
+against 43.7% for study 31's engine and 76.1% for the language model.
+
+Data hygiene (`docs/prereg_study31.md`): PROSE example text, prompts, model replies and program text (which holds
+constants taken from the examples) are never written to the output JSON: task folder names, feature labels, row
+numbers, counts and scores only. `--save-pools DIR` writes the fits themselves, for experiments with choosing, and
+refuses a DIR inside this repository.
 
 Usage:
   python3 src/validate_prose31.py --check-only
-  python3 src/validate_prose31.py --dataset prose --top-k 8 --time-limit 10.0
+  python3 src/validate_prose31.py --dataset prose --only-heldout --controls
   python3 src/validate_prose31.py --dataset prose --top-k 8 --ollama-model qwen2.5:3b
-  python3 src/validate_prose31.py --dataset prose --top-k 8 --openai-url http://127.0.0.1:8080/v1 --openai-model qwen2.5-3b-instruct-q4
   python3 src/validate_prose31.py --dataset dates --top-k 8 --time-limit 3.0
 """
 import argparse
@@ -31,6 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
+import bench_hybrid31 as B31  # noqa: E402
 import devtasks31  # noqa: E402
 import prose31  # noqa: E402
 import slm_hybrid as SH  # noqa: E402
@@ -299,6 +308,33 @@ def _summarize(rows, etl_ref_rows=None, etl_budget=10.0):
                     "n": len(both_rows), "diff_pts": diff, "ci95": ci, "p": p,
                     "mcnemar_only_arm_only_ast_p": exact_mcnemar(ast_r, arm_r),
                 }
+    # clicks against their control (--controls), both judged on the rows not asked about
+    if any("controls" in r for r in held):
+        summary["clicks_vs_same_rows"] = {}
+        for k_idx, (arm, key) in enumerate((("active_1c", "same_rows_1c"), ("active_2c", "same_rows_2c"))):
+            pairs = []
+            for r in held:
+                a = r["arms"].get(arm, {})
+                click = 0.0 if not a.get("fits") else a.get("right_unqueried")      # no fit: no click, wrong on every row
+                c = (r.get("controls") or {}).get(key)
+                if c is not None:
+                    ctl = c.get("right_unqueried")
+                elif r["name"] in etl_map:                             # no click: study 31's registered run, three examples
+                    ctl = float(bool((answer_at(etl_map[r["name"]], etl_budget) or {}).get("right")))
+                elif "legacy3" in r:                                   # no registered run for this set: the same engine, run here
+                    ctl = r["legacy3"].get("right")
+                else:
+                    ctl = None
+                if click is not None and ctl is not None:
+                    pairs.append((float(bool(click)), float(bool(ctl))))
+            if pairs:
+                x, y = np.array([p_[0] for p_ in pairs]), np.array([p_[1] for p_ in pairs])
+                diff, ci, p_val = boot_diff(x - y, seed=31300 + k_idx)
+                summary["clicks_vs_same_rows"][arm] = {
+                    "n": len(pairs), "click_right_pct": round(100.0 * float(x.mean()), 2),
+                    "same_rows_right_pct": round(100.0 * float(y.mean()), 2), "diff_pts": diff, "ci95": ci, "p": p_val,
+                    "mcnemar_only_click_only_same_rows_p": exact_mcnemar(y, x),
+                }
     return summary
 
 
@@ -359,7 +395,8 @@ def run_validation(args):
         t0 = time.perf_counter()
         r_topk = synthesize_strings(
             ex,
-            time_limit=args.time_limit,
+            time_limit=None if args.max_exec else args.time_limit,
+            max_exec=args.max_exec,
             unlabeled=test_in or None,
             split=True,
             patience=args.patience,
@@ -435,12 +472,40 @@ def run_validation(args):
                         "fits": True,
                         "weight": ad_fit["weight"],
                         "clicks": ad_meta["clicks"],
+                        "queried_rows": list(ad_meta["queried_rows"]),
                         "remaining_classes": ad_meta["remaining_classes"],
                         "exhausted": ad_meta["exhausted"],
                         **_eval_outputs(ad_outs, test_out, exclude_indices=ad_meta["queried_rows"]),
                     }
                 else:
                     row["arms"][arm_key] = {"fits": True, "clicks": 0, "right": None, "share": None}
+
+            # The control a click needs: study 31's engine with the clicked rows as extra examples, judged on the
+            # other rows. Where no click was used the control is study 31's registered run (see _summarize).
+            if args.controls and test_out:
+                row["controls"] = {}
+                for clicks_k, arm_key in ((1, "active_1c"), (2, "active_2c")):
+                    asked = row["arms"][arm_key].get("queried_rows") or []
+                    key = f"same_rows_{clicks_k}c"
+                    if not asked:
+                        row["controls"][key] = None
+                    elif clicks_k == 2 and asked == (row["arms"]["active_1c"].get("queried_rows") or []):
+                        row["controls"][key] = row["controls"]["same_rows_1c"]      # the second click was not used
+                    else:
+                        r_c = B31.legacy(ex + [(test_in[q], test_out[q]) for q in asked],
+                                         None if args.max_exec else args.time_limit, args.max_exec)
+                        if r_c is None:
+                            row["controls"][key] = {"fits": False, **_eval_outputs(None, test_out, exclude_indices=asked)}
+                            if len(set(asked)) >= len(test_out):
+                                row["controls"][key]["right_unqueried"] = None
+                        else:
+                            row["controls"][key] = {"fits": True, "cpu": round(float(r_c["cpu"]), 3),
+                                                    **_eval_outputs([r_c["run"](x) for x in test_in], test_out, exclude_indices=asked)}
+
+            if args.save_pools:                           # the fits themselves: PROSE-derived text, kept out of the repository
+                with open(os.path.join(args.save_pools, name + ".json"), "w") as f:
+                    json.dump({"name": name, "view_specs": vspecs, "queried": {k: row["arms"][k].get("queried_rows") for k in ("active_1c", "active_2c")},
+                               "fits": [{"tree": ft["tree"], "weight": ft["weight"], "pieces": ft.get("pieces", 0), "text": ft["text"]} for ft in fits]}, f)
 
             # Arm 6 & 7: Real 3B Q4 SLM via contrastive_mc_select (+ optional escalation to active_1c on abstention)
             if llm is not None:
@@ -480,6 +545,10 @@ def run_validation(args):
                         "clicks": 0,
                     }
 
+        if args.controls and test_out and etl_ref_rows is None and (
+                r_topk is None or not all(row["arms"][a].get("queried_rows") for a in ("active_1c", "active_2c"))):
+            r_b = B31.legacy(ex, None if args.max_exec else args.time_limit, args.max_exec)   # the control where no click was used
+            row["legacy3"] = {"fits": r_b is not None, **_eval_outputs([r_b["run"](x) for x in test_in] if r_b else None, test_out)}
         rows.append(row)
         done.add(name)
         payload = {
@@ -487,6 +556,8 @@ def run_validation(args):
             "config": {
                 "top_k": args.top_k,
                 "time_limit": args.time_limit,
+                "max_exec": args.max_exec,
+                "controls": bool(args.controls),
                 "patience": args.patience,
                 "cons_pen": args.cons_pen,
                 "piece_pen": args.piece_pen,
@@ -540,6 +611,9 @@ def main():
     p.add_argument("--api-key", default=None)
     p.add_argument("--llm-timeout", type=float, default=120.0)
     p.add_argument("--only-heldout", action="store_true", help="Skip tasks without held-out examples (327 on PROSE)")
+    p.add_argument("--max-exec", type=int, default=0, help="executed operations a search instead of --time-limit (same result on every machine)")
+    p.add_argument("--controls", action="store_true", help="also run the control for clicks: study 31's engine with the clicked rows as extra examples")
+    p.add_argument("--save-pools", default=None, help="directory OUTSIDE this repository for the fits of each task (PROSE-derived text)")
     p.add_argument("--limit", type=int, default=None, help="Cap number of tasks (for quick smoke tests)")
     p.add_argument("--resume", action="store_true", help="Resume from existing output JSON")
     p.add_argument("--out", default=None, help="Output JSON path (default: results/validate_prose31_<dataset>.json)")
@@ -556,6 +630,13 @@ def main():
         print(json.dumps(info, indent=1))
         sys.exit(0 if info["prose_exists"] else 2)
 
+    if args.save_pools:
+        repo = os.path.realpath(os.path.join(HERE, ".."))
+        dest = os.path.realpath(args.save_pools)
+        if dest == repo or dest.startswith(repo + os.sep):
+            p.error("--save-pools must point outside this repository: the fits hold text taken from PROSE examples")
+        os.makedirs(dest, exist_ok=True)
+        args.save_pools = dest
     run_validation(args)
 
 

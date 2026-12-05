@@ -1,5 +1,5 @@
 {
- "z3_installed": false,
+ "z3_installed": true,
  "ruler_and_egraph_dag": {
   "rules_mined": 126,
   "all_rules_proved": true,
@@ -10,44 +10,44 @@
     "saved": 9,
     "text": "t0 = XOR(x1, x0)",
     "proved": true,
-    "method": "exact_bitwise_tt",
+    "method": "z3",
     "saturation": {
      "saturated": true,
      "iters": 6,
      "classes": 12,
      "nodes": 58
     },
-    "seconds": 0.0196
+    "seconds": 0.0131
    },
    "bitwise_mux_3in": {
     "orig_lines": 7,
     "opt_lines": 3,
     "saved": 4,
-    "text": "t0 = AND(x1, x0); t1 = ANDN(x2, x0); t2 = OR(t0, t1)",
+    "text": "t0 = ANDN(x2, x0); t1 = AND(x1, x0); t2 = OR(t0, t1)",
     "proved": true,
-    "method": "exact_bitwise_tt",
+    "method": "z3",
     "saturation": {
      "saturated": true,
      "iters": 5,
      "classes": 11,
      "nodes": 24
     },
-    "seconds": 0.0077
+    "seconds": 0.0066
    },
    "shared_dag_bitwise": {
     "orig_lines": 10,
     "opt_lines": 4,
     "saved": 6,
-    "text": "t0 = ANDN(x0, x1); t1 = AND(x2, t0); t2 = ANDN(x1, x0); t3 = OR(t1, t2)",
+    "text": "t0 = ANDN(x0, x1); t1 = AND(t0, x2); t2 = ANDN(x1, x0); t3 = OR(t1, t2)",
     "proved": true,
-    "method": "exact_bitwise_tt",
+    "method": "z3",
     "saturation": {
      "saturated": true,
      "iters": 6,
      "classes": 11,
      "nodes": 28
     },
-    "seconds": 0.0146
+    "seconds": 0.0101
    }
   }
  },
@@ -56,20 +56,21 @@
    "orig_lines": 14,
    "opt_lines": 12,
    "saved": 2,
-   "text": "t0 = SHR1(x0); t1 = AND55(t0); t2 = SUB(x0, t1); t3 = AND33(t2); t4 = SHR2(t2); t5 = AND33(t4); t6 = ADD(t3, t5); t7 = SHR4(t6); t8 = ADD(t6, t7); t9 = AND0F(t8); t10 = MUL01(t9); t11 = SHR56(t10)",
+   "text": "t0 = SHR1(x0); t1 = AND55(t0); t2 = SUB(x0, t1); t3 = AND33(t2); t4 = SHR2(t2); t5 = AND33(t4); t6 = ADD(t3, t5); t7 = SHR4(t6); t8 = ADD(t7, t6); t9 = AND0F(t8); t10 = MUL01(t9); t11 = SHR56(t10)",
    "rewrites": [
     {
      "pass": 0,
      "window": [
-      8,
-      13
+      7,
+      12
      ],
      "before": 5,
      "after": 4,
      "old_total": 14,
      "new_total": 13,
-     "method": "unverified_sampled",
-     "proved": false
+     "method": "z3",
+     "proved": true,
+     "proved_at": "window"
     },
     {
      "pass": 1,
@@ -81,14 +82,17 @@
      "after": 3,
      "old_total": 13,
      "new_total": 12,
-     "method": "unverified_sampled",
-     "proved": false
+     "method": "z3",
+     "proved": true,
+     "proved_at": "window"
     }
    ],
-   "proved": false,
-   "verification_method": "unverified_sampled",
-   "seconds": 46.438,
-   "matches_spec_samples": true
+   "proved": true,
+   "verification_method": "z3",
+   "seconds": 39.219,
+   "matches_spec_samples": true,
+   "spec_z3": "proved",
+   "spec_z3_seconds": 2.0175
   },
   "A1_avg_unsigned": {
    "orig_lines": 7,
@@ -106,14 +110,17 @@
      "after": 4,
      "old_total": 7,
      "new_total": 4,
-     "method": "unverified_sampled",
-     "proved": false
+     "method": "z3",
+     "proved": true,
+     "proved_at": "window"
     }
    ],
-   "proved": false,
-   "verification_method": "unverified_sampled",
-   "seconds": 0.41,
-   "matches_spec_samples": true
+   "proved": true,
+   "verification_method": "z3",
+   "seconds": 0.125,
+   "matches_spec_samples": true,
+   "spec_z3": "proved",
+   "spec_z3_seconds": 0.0244
   },
   "A2_abs_signed": {
    "orig_lines": 5,
@@ -131,8 +138,9 @@
      "after": 4,
      "old_total": 5,
      "new_total": 4,
-     "method": "unverified_sampled",
-     "proved": false
+     "method": "z3",
+     "proved": true,
+     "proved_at": "window"
     },
     {
      "pass": 1,
@@ -144,14 +152,17 @@
      "after": 3,
      "old_total": 4,
      "new_total": 3,
-     "method": "unverified_sampled",
-     "proved": false
+     "method": "z3",
+     "proved": true,
+     "proved_at": "window"
     }
    ],
-   "proved": false,
-   "verification_method": "unverified_sampled",
-   "seconds": 0.364,
-   "matches_spec_samples": true
+   "proved": true,
+   "verification_method": "z3",
+   "seconds": 0.056,
+   "matches_spec_samples": true,
+   "spec_z3": "proved",
+   "spec_z3_seconds": 0.0314
   },
   "A3_half_adder_sum": {
    "orig_lines": 6,
@@ -169,8 +180,9 @@
      "after": 2,
      "old_total": 6,
      "new_total": 2,
-     "method": "unverified_sampled",
-     "proved": false
+     "method": "z3",
+     "proved": true,
+     "proved_at": "window"
     },
     {
      "pass": 1,
@@ -182,14 +194,17 @@
      "after": 1,
      "old_total": 2,
      "new_total": 1,
-     "method": "unverified_sampled",
-     "proved": false
+     "method": "z3",
+     "proved": true,
+     "proved_at": "window"
     }
    ],
-   "proved": false,
-   "verification_method": "unverified_sampled",
-   "seconds": 0.296,
-   "matches_spec_samples": true
+   "proved": true,
+   "verification_method": "z3",
+   "seconds": 0.029,
+   "matches_spec_samples": true,
+   "spec_z3": "proved",
+   "spec_z3_seconds": 0.0021
   },
   "A4_hamming_swar": {
    "orig_lines": 17,
@@ -207,8 +222,9 @@
      "after": 5,
      "old_total": 17,
      "new_total": 15,
-     "method": "unverified_sampled",
-     "proved": false
+     "method": "z3",
+     "proved": true,
+     "proved_at": "window"
     },
     {
      "pass": 1,
@@ -220,8 +236,9 @@
      "after": 4,
      "old_total": 15,
      "new_total": 14,
-     "method": "unverified_sampled",
-     "proved": false
+     "method": "z3",
+     "proved": true,
+     "proved_at": "window"
     },
     {
      "pass": 2,
@@ -233,14 +250,17 @@
      "after": 4,
      "old_total": 14,
      "new_total": 13,
-     "method": "unverified_sampled",
-     "proved": false
+     "method": "z3",
+     "proved": true,
+     "proved_at": "window"
     }
    ],
-   "proved": false,
-   "verification_method": "unverified_sampled",
-   "seconds": 42.889,
-   "matches_spec_samples": true
+   "proved": true,
+   "verification_method": "z3",
+   "seconds": 34.525,
+   "matches_spec_samples": true,
+   "spec_z3": "proved",
+   "spec_z3_seconds": 4.2881
   }
  },
  "verified_algebraic_factory": {
@@ -248,10 +268,10 @@
   "ruler_all_proved": true,
   "pairs_generated": 15,
   "attempts": 16,
-  "seconds": 1.948,
+  "seconds": 1.001,
   "mean_lines_saved": 4.27,
   "all_pairs_proved": true,
-  "verification_method": "exact_bitwise_tt",
+  "verification_method": "z3",
   "sample_rules": [
    "AND(?a, ?b) -> AND(?b, ?a)",
    "OR(?a, ?b) -> OR(?b, ?a)",
@@ -273,7 +293,7 @@
     "naive": "t0 = NOT(x1); t1 = AND(x0, t0); t2 = NOT(t0); t3 = AND(t1, t2); t4 = NOT(t1); t5 = AND(t0, t4); t6 = OR(t3, t5)",
     "optimal": "t0 = NOT(x1); t1 = ANDN(t0, x0)",
     "proved": true,
-    "verification_method": "exact_bitwise_tt"
+    "verification_method": "z3"
    },
    {
     "nin": 2,
@@ -283,7 +303,7 @@
     "naive": "t0 = AND(x0, x1); t1 = NOT(x1); t2 = NOT(t1); t3 = AND(t0, t2); t4 = NOT(t0); t5 = AND(t1, t4); t6 = OR(t3, t5)",
     "optimal": "t0 = ANDN(x1, x0); t1 = NOT(t0)",
     "proved": true,
-    "verification_method": "exact_bitwise_tt"
+    "verification_method": "z3"
    },
    {
     "nin": 2,
@@ -293,7 +313,7 @@
     "naive": "t0 = AND(x1, x0); t1 = AND(t0, x0); t2 = NOT(t1); t3 = NOT(t0); t4 = OR(t2, t3); t5 = NOT(t4)",
     "optimal": "t0 = AND(x1, x0)",
     "proved": true,
-    "verification_method": "exact_bitwise_tt"
+    "verification_method": "z3"
    }
   ]
  }

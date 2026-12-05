@@ -4,8 +4,12 @@
      (supports OpenAI-compatible servers with `logprobs=True` and Ollama; NO cheating test-label oracle).
   3. 1-2 Click Version-Space Active Disambiguation (`active_disambiguate`) using minimax / max-entropy
      splitting over surviving candidate equivalence classes (strictly non-peeking).
-  4. Symmetric competing baselines: direct transduction (Arm B) and sandboxed Python pass@K (Arm C,
-     receiving the same unlabeled input rows symmetrically as sx.c).
+  4. Competing baselines: direct transduction (Arm B) and model-written Python pass@K (Arm C, given the same
+     unlabeled input rows as sx.c; run behind a filter and a restricted runner, and only when asked for).
+
+What a check of these parts found is in docs/check_28761d7.md: on PROSE the hand-set ranker (1) is 12 points below
+simply taking the lightest fit, so the lightest fit is the default order everywhere (`order="lightest"`) and the
+ranker is opt-in (`order="ast"`).
 """
 import ast
 import json
@@ -211,6 +215,23 @@ class SLMBackend:
         return codes, time.perf_counter() - t0
 
 
+_KEY_HOSTS = (("api.openai.com", "OPENAI_API_KEY"), ("huggingface.co", "HF_TOKEN"), ("integrate.api.nvidia.com", "NVIDIA_API_KEY"))
+
+
+def _env_key_for(base_url):
+    """An API key from the environment, only for the host it belongs to: a key is never sent to another server
+    (a local one, a typo, a proxy) unless it is passed as `api_key`."""
+    import urllib.parse
+    u = urllib.parse.urlparse(base_url)
+    host = (u.hostname or "").lower()
+    if u.scheme != "https":
+        return None
+    for h, var in _KEY_HOSTS:
+        if host == h or host.endswith("." + h):
+            return os.environ.get(var)
+    return None
+
+
 class OpenAICompatBackend(SLMBackend):
     """Works with llama-server, vLLM, SGLang, Ollama /v1, LM Studio, or Hugging Face Router."""
 
@@ -218,7 +239,7 @@ class OpenAICompatBackend(SLMBackend):
         self.model = model
         self.name = f"openai:{model}"
         self.url = base_url.rstrip("/") + "/chat/completions"
-        self.api_key = api_key or os.environ.get("OPENAI_API_KEY") or os.environ.get("HF_TOKEN") or "local"
+        self.api_key = api_key or _env_key_for(base_url) or "local"
         self.timeout = timeout
 
     def _post(self, payload):
@@ -359,11 +380,14 @@ def _eval_const_int(node):
 
 
 def _has_find_index(node):
-    """True if an integer-valued AST subtree uses a delimiter-anchored Find (ops 2, 3) on an input."""
+    """True if an integer-valued AST subtree uses a delimiter-anchored Find (ops 2, 3) on an input: a literal
+    string looked up in an input column, Find(' ', in1) or Find('-', in1, start).
+    Commit 28761d7 counted any Find that touches an input, so Find(Left('er', 1), Concatenate(Left(in1, 2), 'er'))
+    earned the bonus and a program of weight 11 beat Left(in1, 3) (docs/check_28761d7.md, section 4)."""
     if not isinstance(node, tuple) or node[0] in ("lit", "in"):
         return False
     op, kids = node
-    if op in (2, 3) and _depends_on_input(node):
+    if op in (2, 3) and kids[0][0] == "lit" and isinstance(kids[0][1], str) and kids[1][0] == "in":
         return True
     return any(_has_find_index(k) for k in kids)
 
@@ -560,26 +584,33 @@ def flashfill_ast_score(fit, train_in, train_out, unlabeled=None, view_specs=Non
     return ast_s + unl_s + occam
 
 
-def deduplicate_fits_by_behavior(fits, train_in, train_out, unlabeled, view_specs=None):
-    """Group fits into behaviorally distinct equivalence classes on `unlabeled`, keeping the highest
-    FlashFill-AST-ranked fit as representative of each class, sorted best-first."""
+ORDERS = ("lightest", "ast")
+
+
+def deduplicate_fits_by_behavior(fits, train_in, train_out, unlabeled, view_specs=None, order="lightest"):
+    """Group fits into classes that behave alike on `unlabeled`, keep the best fit of each class, best class first.
+    order="lightest" (default): by weight, then shorter text, as study 31's engine chooses.
+    order="ast": by flashfill_ast_score, the hand-set ranker of commit 28761d7. On PROSE that ranker is right on
+    32.4% of tasks where the lightest fit of the same pool is right on 44.6% (docs/check_28761d7.md), so it is
+    kept for experiments and is not the default anywhere."""
+    if order not in ORDERS:
+        raise ValueError(f"order is one of {ORDERS}")
     if not fits:
         return [], []
+    light = lambda f: (-f.get("weight", 0), -len(f.get("text", "")))
     if not unlabeled:
-        scored = sorted(
-            fits,
-            key=lambda f: (flashfill_ast_score(f, train_in, train_out), -f.get("weight", 0), -len(f.get("text", ""))),
-            reverse=True,
-        )
-        return [scored[0]], [()]
+        key = (lambda f: (flashfill_ast_score(f, train_in, train_out),) + light(f)) if order == "ast" else light
+        return [max(fits, key=key)], [()]
 
     work_rows = views_mod.apply_view_specs(unlabeled, view_specs) if view_specs else unlabeled
     best_per_beh = {}
     for f in fits:
         tree = f["tree"]
         outs = tuple(run30.ev(tree, r, filt=False) for r in work_rows)
-        sc = flashfill_ast_score(f, train_in, train_out, unlabeled, view_specs=view_specs, precomputed_outs=outs)
-        key = (sc, -f.get("weight", 0), -len(f.get("text", "")))
+        if order == "ast":
+            key = (flashfill_ast_score(f, train_in, train_out, unlabeled, view_specs=view_specs, precomputed_outs=outs),) + light(f)
+        else:
+            key = light(f)
         if outs not in best_per_beh or key > best_per_beh[outs][0]:
             best_per_beh[outs] = (key, f)
 
@@ -590,8 +621,9 @@ def deduplicate_fits_by_behavior(fits, train_in, train_out, unlabeled, view_spec
 
 
 def flashfill_rank_fits(fits, train_in, train_out, unlabeled=None, view_specs=None):
-    """Zero-LLM FlashFill-style AST + unlabeled boundary ranker over sx.c top-K fits."""
-    uniq_fits, uniq_outs = deduplicate_fits_by_behavior(fits, train_in, train_out, unlabeled or [], view_specs=view_specs)
+    """The hand-set ranker of commit 28761d7 (order="ast") over sx.c's k fits: syntactic prior plus checks of the
+    outputs on unlabeled rows. Opt-in: see deduplicate_fits_by_behavior for what it does on PROSE."""
+    uniq_fits, uniq_outs = deduplicate_fits_by_behavior(fits, train_in, train_out, unlabeled or [], view_specs=view_specs, order="ast")
     if not uniq_fits:
         return None, {"unique_behaviors": 0, "top_score": None, "second_score": None}
     s0 = flashfill_ast_score(uniq_fits[0], train_in, train_out, unlabeled, view_specs=view_specs, precomputed_outs=uniq_outs[0] or None)
@@ -605,6 +637,16 @@ def flashfill_rank_fits(fits, train_in, train_out, unlabeled=None, view_specs=No
         "second_score": round(s1, 3) if s1 is not None else None,
         "score_margin": round(s0 - s1, 3) if s1 is not None else None,
     }
+
+
+def choose_fit(fits, train_in, train_out, unlabeled=None, view_specs=None, order="lightest"):
+    """The fit to answer with: the lightest (default) or the hand-set ranker's choice (order="ast")."""
+    if order == "ast":
+        return flashfill_rank_fits(fits, train_in, train_out, unlabeled, view_specs=view_specs)
+    uniq_fits, _ = deduplicate_fits_by_behavior(fits, train_in, train_out, unlabeled or [], view_specs=view_specs, order=order)
+    if not uniq_fits:
+        return None, {"unique_behaviors": 0}
+    return uniq_fits[0], {"unique_behaviors": len(uniq_fits)}
 
 
 # -------------------------------------------- Distinguishing Rows & Contrastive Multiple-Choice SLM Selection
@@ -666,15 +708,15 @@ def build_contrastive_mc_prompt(train_in, train_out, unlabeled, uniq_fits, uniq_
 
 
 def contrastive_mc_select(fits, train_in, train_out, unlabeled, llm, view_specs=None, m=5,
-                          max_options=6, margin_threshold=0.7, require_logprobs=False):
+                          max_options=6, margin_threshold=0.7, require_logprobs=False, order="lightest"):
     """Contrastive multiple-choice SLM selection with logprob-margin abstention.
 
     - Zero LLM calls if all fits agree on all unlabeled rows.
     - If SLM returns a choice with logprob margin < margin_threshold (or fails to parse, or logprobs missing
-      when require_logprobs=True), abstains cleanly (`abstained=True`) and falls back to the Zero-LLM
-      FlashFill AST ranker (allowing callers to escalate abstained tasks to active user disambiguation).
+      when require_logprobs=True), abstains cleanly (`abstained=True`) and falls back to the first fit in
+      `order` (the lightest by default), allowing callers to escalate abstained tasks to active disambiguation.
     """
-    uniq_fits, uniq_outs = deduplicate_fits_by_behavior(fits, train_in, train_out, unlabeled or [], view_specs=view_specs)
+    uniq_fits, uniq_outs = deduplicate_fits_by_behavior(fits, train_in, train_out, unlabeled or [], view_specs=view_specs, order=order)
     if not uniq_fits:
         return None, {"llm_calls": 0, "llm_sec": 0.0, "unique_behaviors": 0, "dist_count": 0, "abstained": False}
     if len(uniq_fits) == 1 or not unlabeled or llm is None:
@@ -760,14 +802,16 @@ def select_minimax_split_row(uniq_outs, surviving, used):
     return best_j, best_opts
 
 
-def active_disambiguate(fits, train_in, train_out, unlabeled, query_fn, view_specs=None, max_clicks=2):
-    """1-2 click version-space active disambiguation (strictly non-peeking).
+def active_disambiguate(fits, train_in, train_out, unlabeled, query_fn, view_specs=None, max_clicks=2, order="lightest"):
+    """Up to max_clicks questions to the user: `query_fn(row, candidate_outputs)` returns the wanted output of one
+    unlabeled row, picked to split the fits that are still possible most evenly. No label is read while the fits
+    are collected or the row is picked.
 
-    `query_fn(row, candidate_outputs)` is invoked ONLY for the 1..max_clicks actively chosen distinguishing
-    unlabeled rows (representing a user confirming the intended output on that single row). Zero test labels
-    are ever read during candidate generation or row selection.
+    Each answer is one more labelled example. A comparison with a method that gets three examples is fair only if
+    that method gets the same rows too; with them, study 31's engine does about as well, and on PROSE better
+    (docs/check_28761d7.md, section 3). What a click adds beyond the example is the choice of the row.
     """
-    uniq_fits, uniq_outs = deduplicate_fits_by_behavior(fits, train_in, train_out, unlabeled or [], view_specs=view_specs)
+    uniq_fits, uniq_outs = deduplicate_fits_by_behavior(fits, train_in, train_out, unlabeled or [], view_specs=view_specs, order=order)
     if not uniq_fits:
         return None, {"clicks": 0, "initial_classes": 0, "remaining_classes": 0, "queried_rows": [], "exhausted": False}
     if len(uniq_fits) == 1 or not unlabeled or max_clicks <= 0:
@@ -815,39 +859,47 @@ def _make_runner(tree, view_specs):
     return run_chosen
 
 
-def synthesize_with_ast_ranker(train_in, train_out, unlabeled, time_limit=3.0, top_k=12,
-                               use_views=True, full_column_views=True, split=True, patience=2,
-                               cons_pen=6, piece_pen=6):
-    """Zero-LLM Arm A+: sx.c top-K + full-column views + split + FlashFill-style syntactic AST & boundary ranker."""
+def synthesize_topk(train_in, train_out, unlabeled, time_limit=3.0, top_k=12, use_views=True, full_column_views=True,
+                    split=True, patience=2, cons_pen=6, piece_pen=6, order="lightest", max_exec=0):
+    """No model, no click: sx.c's k lightest fits (with the unlabeled rows in the search, views over all rows,
+    splitting), then one of them by `order` ("lightest" by default, "ast" for the hand-set ranker).
+    time_limit=None with max_exec set gives the same pool on every machine."""
     ex = list(zip(train_in, train_out))
     r = synthesize_strings(
-        ex, time_limit=time_limit, unlabeled=unlabeled, split=split, patience=patience,
+        ex, time_limit=time_limit, max_exec=max_exec, unlabeled=unlabeled, split=split, patience=patience,
         use_views=use_views, full_column_views=full_column_views, top_k=top_k, unify=False,
         cons_pen=cons_pen, piece_pen=piece_pen,
     )
     if r is None:
         return None, {"found": False, "cpu": 0.0, "n_fits": 0, "unique_behaviors": 0}
-    chosen, meta = flashfill_rank_fits(r["fits_found"], train_in, train_out, unlabeled, view_specs=r["view_specs"])
-    meta.update({"found": True, "cpu": r["cpu"], "n_fits": len(r["fits_found"])})
+    chosen, meta = choose_fit(r["fits_found"], train_in, train_out, unlabeled, view_specs=r["view_specs"], order=order)
+    meta.update({"found": True, "cpu": r["cpu"], "exec": r["exec"], "n_fits": len(r["fits_found"]), "order": order})
     return {
         **chosen, "fits_found": r["fits_found"], "view_specs": r["view_specs"],
         "cpu": r["cpu"], "run": _make_runner(chosen["tree"], r["view_specs"]),
     }, meta
 
 
+def synthesize_with_ast_ranker(train_in, train_out, unlabeled, **kw):
+    """synthesize_topk with the hand-set ranker of commit 28761d7 (order="ast"); kept under its old name."""
+    kw.setdefault("order", "ast")
+    return synthesize_topk(train_in, train_out, unlabeled, **kw)
+
+
 def synthesize_with_slm(train_in, train_out, unlabeled, llm, time_limit=3.0, top_k=12, m_dist=5,
                         use_views=True, full_column_views=True, split=True, patience=2,
                         fallback_constants=True, margin_threshold=0.7, require_logprobs=False,
-                        query_fn=None, max_clicks=2, cons_pen=6, piece_pen=6):
+                        query_fn=None, max_clicks=2, cons_pen=6, piece_pen=6, order="lightest", max_exec=0):
     """Full hybrid pipeline:
       1. sx.c top-K exact fits + full-column views + split (+ optional SLM constant proposal on no-fit).
       2. Contrastive multiple-choice SLM selection with logprob-margin abstention (0 calls when unanimous).
-      3. On abstention (ambiguous task!), optionally escalate to 1-2 click version-space active disambiguation
-         if `query_fn` is provided, else fall back to Zero-LLM FlashFill AST ranker.
+      3. On abstention, optionally escalate to 1-2 clicks if `query_fn` is provided, else answer with the first
+         fit in `order` (the lightest by default).
+    Not run with a model so far: no number for steps 2 and 3 with a model exists (docs/check_28761d7.md).
     """
     ex = list(zip(train_in, train_out))
     r = synthesize_strings(
-        ex, time_limit=time_limit, unlabeled=unlabeled, split=split, patience=patience,
+        ex, time_limit=time_limit, max_exec=max_exec, unlabeled=unlabeled, split=split, patience=patience,
         use_views=use_views, full_column_views=full_column_views, top_k=top_k, unify=False,
         cons_pen=cons_pen, piece_pen=piece_pen,
     )
@@ -859,7 +911,8 @@ def synthesize_with_slm(train_in, train_out, unlabeled, llm, time_limit=3.0, top
         if consts:
             used_fallback = True
             r = synthesize_strings(
-                ex, time_limit=max(0.5, time_limit * 0.5), constants=[(c, 1) for c in consts],
+                ex, time_limit=None if time_limit is None else max(0.5, time_limit * 0.5),
+                max_exec=max_exec // 2 if max_exec else 0, constants=[(c, 1) for c in consts],
                 unlabeled=unlabeled, split=split, patience=patience,
                 use_views=use_views, full_column_views=full_column_views, top_k=top_k, unify=False,
                 cons_pen=cons_pen, piece_pen=piece_pen,
@@ -870,13 +923,13 @@ def synthesize_with_slm(train_in, train_out, unlabeled, llm, time_limit=3.0, top
     chosen, meta = contrastive_mc_select(
         r["fits_found"], train_in, train_out, unlabeled, llm,
         view_specs=r["view_specs"], m=m_dist, margin_threshold=margin_threshold,
-        require_logprobs=require_logprobs,
+        require_logprobs=require_logprobs, order=order,
     )
     clicks = 0
     if meta.get("abstained") and query_fn is not None and max_clicks > 0:
         chosen, ad_meta = active_disambiguate(
             r["fits_found"], train_in, train_out, unlabeled, query_fn,
-            view_specs=r["view_specs"], max_clicks=max_clicks,
+            view_specs=r["view_specs"], max_clicks=max_clicks, order=order,
         )
         clicks = ad_meta["clicks"]
         meta["active_disambig"] = ad_meta
@@ -908,57 +961,112 @@ def arm_direct_transduction(train_in, train_out, test_in, llm, chunk=40):
     return outs, {"llm_calls": calls, "llm_sec": total_t, "parsed": True}
 
 
-_SAFE_IMPORTS = {"re", "math", "datetime", "calendar", "string"}
+# Model-written Python: what it may import, and which attribute names it may touch. Everything else is refused.
+# This is a filter plus a restricted runner, NOT a security boundary: run code from a model you do not control only
+# inside a throwaway container or VM. arm_python_passk does not run it at all unless allow_model_code=True.
+_SAFE_MODULES = {
+    "re": ["compile", "match", "fullmatch", "search", "sub", "subn", "split", "findall", "finditer", "escape",
+           "IGNORECASE", "I", "MULTILINE", "M", "DOTALL", "S", "VERBOSE", "X", "ASCII", "A"],
+    "math": [n for n in dir(math) if not n.startswith("_")],
+    "datetime": ["datetime", "date", "time", "timedelta", "timezone", "MINYEAR", "MAXYEAR"],
+    "calendar": ["month_name", "month_abbr", "day_name", "day_abbr", "monthrange", "isleap", "leapdays", "weekday",
+                 "monthcalendar", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"],
+    "string": ["ascii_letters", "ascii_lowercase", "ascii_uppercase", "digits", "hexdigits", "octdigits", "punctuation",
+               "whitespace", "printable", "capwords"],
+}
+_SAFE_IMPORTS = set(_SAFE_MODULES)
+
+
+def _public(*types_):
+    return {n for t in types_ for n in dir(t) if not n.startswith("_")}
+
+
+import datetime as _dt  # noqa: E402
+
+_SAFE_ATTRS = frozenset(
+    {n for names in _SAFE_MODULES.values() for n in names}
+    | _public(str, list, dict, set, frozenset, tuple, int, float, bool, re.Pattern, re.Match,
+              _dt.datetime, _dt.date, _dt.time, _dt.timedelta, _dt.timezone)
+)
 _BANNED_CALLS = {
     "eval", "exec", "compile", "open", "__import__", "input", "breakpoint",
-    "globals", "locals", "vars", "getattr", "setattr", "delattr",
+    "globals", "locals", "vars", "getattr", "setattr", "delattr", "type", "object", "super", "memoryview",
 }
+_BANNED_NODES = (ast.ClassDef, ast.AsyncFunctionDef, ast.AsyncFor, ast.AsyncWith, ast.Await, ast.With, ast.Global, ast.Nonlocal)
 
 
 def _is_safe_python(code):
+    """The filter in front of the restricted runner: only the listed modules and their listed names may be imported,
+    only attribute names of the listed modules and of plain values (str, list, dict, set, tuple, numbers, regex
+    matches, dates) may be touched, no class, no `with`, no name or string containing a double underscore.
+    An attribute allow-list, not a deny-list: `calendar.sys`, generator frames (`gi_frame.f_back.f_globals`) and
+    whatever else is not a method of a plain value are refused without having to be named."""
     try:
         tree = ast.parse(code)
-    except SyntaxError:
+    except (SyntaxError, ValueError, RecursionError):
         return False
     for node in ast.walk(tree):
+        if isinstance(node, _BANNED_NODES):
+            return False
         if isinstance(node, ast.Import):
             for alias in node.names:
-                if alias.name.split(".")[0] not in _SAFE_IMPORTS:
+                if alias.name not in _SAFE_IMPORTS:
                     return False
         elif isinstance(node, ast.ImportFrom):
-            if not node.module or node.module.split(".")[0] not in _SAFE_IMPORTS:
+            if node.level or node.module not in _SAFE_IMPORTS:
+                return False
+            if any(alias.name not in _SAFE_MODULES[node.module] for alias in node.names):
                 return False
         elif isinstance(node, ast.Attribute):
-            if node.attr.startswith("__"):
+            if node.attr not in _SAFE_ATTRS:
                 return False
-        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
-            if node.func.id in _BANNED_CALLS:
+        elif isinstance(node, ast.Name):
+            if "__" in node.id or node.id in _BANNED_CALLS:
+                return False
+        elif isinstance(node, (ast.FunctionDef, ast.arg)):
+            if "__" in (node.name if isinstance(node, ast.FunctionDef) else node.arg):
+                return False
+        elif isinstance(node, ast.Constant):
+            if isinstance(node.value, str) and "__" in node.value:
                 return False
     return True
 
 
 _SANDBOX_RUNNER = r"""
-import _strptime, calendar, datetime, json, math, re, resource, string, sys, time
+import _strptime, calendar, datetime, json, math, re, resource, string, sys, time, types
 datetime.datetime.strptime("2000-01-01", "%Y-%m-%d")
-resource.setrlimit(resource.RLIMIT_CPU, (2, 2))
-resource.setrlimit(resource.RLIMIT_AS, (512 << 20, 512 << 20))
 payload = json.load(sys.stdin)
-safe_builtins = {
-    k: __builtins__[k] if isinstance(__builtins__, dict) else getattr(__builtins__, k)
-    for k in ("abs", "all", "any", "bool", "chr", "dict", "divmod", "enumerate", "filter", "float",
-              "int", "isinstance", "len", "list", "map", "max", "min", "ord", "pow", "range", "repr",
-              "reversed", "round", "set", "slice", "sorted", "str", "sum", "tuple", "zip", "Exception",
-              "ValueError", "IndexError", "TypeError", "KeyError")
-}
+# strptime and strftime import these two from C, through the caller's __import__: they get the one function each needs
+internal = {"_strptime": types.SimpleNamespace(**{n: getattr(_strptime, n) for n in dir(_strptime) if n.startswith("_strptime")}),
+            "time": types.SimpleNamespace(strftime=time.strftime)}
+real = {"re": re, "math": math, "datetime": datetime, "calendar": calendar, "string": string}
+# the code gets copies that hold the listed names only: no path from them back to sys or os
+mods = {m: types.SimpleNamespace(**{n: getattr(real[m], n) for n in names if hasattr(real[m], n)})
+        for m, names in payload["modules"].items()}
+# limits of the operating system, which hold whatever the code reaches: no new file or socket can be opened
+# (3 descriptors: stdin, stdout, stderr), nothing can be written to a file, 2 s of CPU, 512 MB
+for lim, val in ((resource.RLIMIT_CPU, 2), (resource.RLIMIT_AS, 512 << 20), (resource.RLIMIT_FSIZE, 0), (resource.RLIMIT_NPROC, 0),
+                 (resource.RLIMIT_NOFILE, 3)):
+    try:
+        resource.setrlimit(lim, (val, val))
+    except (ValueError, OSError):
+        pass
+bi = __builtins__ if isinstance(__builtins__, dict) else vars(__builtins__)
+safe_builtins = {k: bi[k] for k in (
+    "abs", "all", "any", "bool", "chr", "dict", "divmod", "enumerate", "filter", "float", "frozenset",
+    "int", "isinstance", "len", "list", "map", "max", "min", "ord", "pow", "range", "repr",
+    "reversed", "round", "set", "slice", "sorted", "str", "sum", "tuple", "zip", "Exception",
+    "ValueError", "IndexError", "TypeError", "KeyError", "AttributeError", "ZeroDivisionError", "True", "False", "None")
+    if k in bi}
 def _safe_import(name, globals=None, locals=None, fromlist=(), level=0):
-    allowed = {"re": re, "math": math, "datetime": datetime, "calendar": calendar, "string": string,
-               "_strptime": _strptime, "time": time}
-    root = name.split(".")[0]
-    if root not in allowed:
-        raise ImportError(root)
-    return allowed[root]
+    if not level and name in mods:
+        return mods[name]
+    if not level and name in internal:
+        return internal[name]
+    raise ImportError(name)
 safe_builtins["__import__"] = _safe_import
-ns = {"__builtins__": safe_builtins, "re": re, "math": math, "datetime": datetime, "calendar": calendar, "string": string}
+ns = {"__builtins__": safe_builtins, **mods}
+del real, bi
 exec(payload["code"], ns, ns)
 fn = ns.get("transform")
 if not callable(fn):
@@ -973,19 +1081,30 @@ print(json.dumps({"ok": True, "fits": True, "outputs": test_out}))
 """
 
 
-def eval_python_sandboxed(code, train_in, train_out, test_in, timeout_s=3.0):
-    """Execute candidate Python transform(row) in a CPU/RAM-limited subprocess; returns (fits, test_outputs).
-    Rejects programs that fail training examples OR crash on any unlabeled test_in row."""
-    if not _is_safe_python(code):
+def eval_python_restricted(code, train_in, train_out, test_in, timeout_s=3.0, _skip_filter=False):
+    """Run a candidate `transform(row)` in a separate Python process behind the filter above: copies of the allowed
+    modules holding only the listed names, a short list of builtins, an empty environment, an empty working
+    directory, and limits of the operating system: no new file or socket, no write to a file, 2 s of CPU, 512 MB.
+    Returns (fits, test_outputs); a program that fails a training example or stops on any `test_in` row is rejected.
+    Defence in depth, not a security boundary: with the filter skipped, code can still walk Python frames to the
+    runner's own modules and then delete or rename files as this user (it cannot read or write a file, open a
+    connection, or start a program that loads a shared library). `_skip_filter` is for the tests of the runner."""
+    import shutil
+    import tempfile
+    if not _skip_filter and not _is_safe_python(code):
         return False, None
-    payload = json.dumps({"code": code, "train_in": train_in, "train_out": train_out, "test_in": test_in})
+    payload = json.dumps({"code": code, "train_in": train_in, "train_out": train_out, "test_in": test_in,
+                          "modules": _SAFE_MODULES})
+    cwd = tempfile.mkdtemp(prefix="nnps_code_")
     try:
         proc = subprocess.run(
-            [sys.executable, "-I", "-c", _SANDBOX_RUNNER],
-            input=payload, text=True, capture_output=True, timeout=timeout_s,
+            [sys.executable, "-I", "-S", "-c", _SANDBOX_RUNNER],
+            input=payload, text=True, capture_output=True, timeout=timeout_s, env={}, cwd=cwd,
         )
     except subprocess.TimeoutExpired:
         return False, None
+    finally:
+        shutil.rmtree(cwd, ignore_errors=True)
     if proc.returncode != 0 or not proc.stdout.strip():
         return False, None
     try:
@@ -997,12 +1116,20 @@ def eval_python_sandboxed(code, train_in, train_out, test_in, timeout_s=3.0):
     return True, res.get("outputs")
 
 
-def arm_python_passk(train_in, train_out, test_in, llm, k=5, timeout_s=3.0):
-    """Arm C: standalone SLM generates up to k Python transform functions, receiving unlabeled `test_in`
-    symmetrically with sx.c and filtered on training examples + crash-free execution on `test_in`."""
+eval_python_sandboxed = eval_python_restricted           # the name commit 28761d7 used; it was not a sandbox
+
+
+def arm_python_passk(train_in, train_out, test_in, llm, k=5, timeout_s=3.0, allow_model_code=False):
+    """Arm C: the model writes up to k Python `transform` functions, seeing the unlabeled `test_in` rows as sx.c
+    does; the first that fits the training examples and runs on every `test_in` row answers.
+    Code written by a model is run only with allow_model_code=True (see eval_python_restricted for what stands
+    between that code and the machine, and why a throwaway container is still the place for it)."""
+    if not allow_model_code:
+        return None, {"llm_calls": 0, "llm_sec": 0.0, "fits": False,
+                      "skipped": "model-written code is not run unless allow_model_code=True"}
     codes, dt = llm.propose_python(train_in, train_out, unlabeled=test_in, k=k)
     for idx, code in enumerate(codes):
-        fits, outs = eval_python_sandboxed(code, train_in, train_out, test_in, timeout_s=timeout_s)
+        fits, outs = eval_python_restricted(code, train_in, train_out, test_in, timeout_s=timeout_s)
         if fits:
             return outs, {"llm_calls": len(codes), "llm_sec": dt, "fits": True, "attempt": idx + 1, "code": code}
     return None, {"llm_calls": len(codes), "llm_sec": dt, "fits": False}
