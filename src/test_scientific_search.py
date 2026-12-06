@@ -34,6 +34,7 @@ def test_one_supported_candidate_is_not_called_unique_without_complete_search():
     result = S.run_scientific_search(DemoAdapter([candidate("a")]), {"target": "y"})
     assert result["decision"] == "INSUFFICIENT_EVIDENCE"
     assert result["validated_candidate_ids"] == ["a"]
+    assert result["validated_candidates"][0]["payload"] == {"equation": "a"}
 
 
 def test_unique_support_requires_complete_declared_proposal_space():
@@ -113,3 +114,12 @@ def test_nnps_system_exposes_domain_adapter_pipeline():
     )
     assert result["decision"] == "INSUFFICIENT_EVIDENCE"
     assert result["validated_candidate_ids"] == ["equation-1"]
+
+
+def test_proposal_space_completeness_must_be_explicit_boolean():
+    import pytest
+    with pytest.raises(TypeError):
+        S.run_scientific_search(
+            DemoAdapter([candidate("a")]), {"target": "y"},
+            proposal_space_complete="true",
+        )
