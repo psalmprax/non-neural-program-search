@@ -68,7 +68,7 @@ Still required for a genuinely broad scientific platform: production adapters fo
 
 ## First quantitative science adapter: sparse polynomial equation discovery
 
-The first concrete science adapter is implemented in src/equation_discovery.py. It searches a bounded monomial basis up to a configured degree and term count, fits coefficients on the training split, and returns symbolic candidate equations. It does not claim general physical-law discovery: it is a transparent sparse-regression baseline for scalar response relationships.
+The first concrete science adapter is implemented in src/equation_discovery.py. It searches a bounded monomial basis up to a configured degree and term count, with a hard max_basis_terms cap to prevent combinatorial basis construction from exhausting memory. It fits coefficients on the training split and returns symbolic candidate equations. A truncated basis is explicitly recorded as incomplete. It does not claim general physical-law discovery: it is a transparent sparse-regression baseline for scalar response relationships.
 
 The adapter requires distinct data roles:
 
@@ -78,7 +78,7 @@ The adapter requires distinct data roles:
 - frozen forward: evaluate the untouched candidate on later/unseen observations without refitting;
 - replication: evaluate that same candidate on a separate replication dataset.
 
-Missing adjudication, stability, forward, or replication evidence remains unresolved. A failed stage blocks promotion. Candidate resource records include basis size, term count, and an estimated working-memory footprint. The search tracks whether it exhausted its bounded subset space, but callers must not promote it as unique unless the shared framework receives a justified complete-search declaration.
+Missing adjudication, stability, forward, or replication evidence remains unresolved. A failed stage blocks promotion. Candidate resource records include basis size, term count, and an estimated working-memory footprint. The adapter exposes last_search_summary with basis truncation, candidate-space size, evaluated subsets, and whether the configured subset space was exhausted. The search tracks whether it exhausted its bounded subset space, but callers must not promote it as unique unless the shared framework receives a justified complete-search declaration.
 
 Install and import:
 
