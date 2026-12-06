@@ -1099,7 +1099,8 @@ class QECXScientificAdapter:
     Problem keys:
       max_qubits: optional proposal-width override
       frozen_noise_cases: pre-registered model-based forward cases. Each case
-        must contain case_id, noise_model, baseline_code_n, baseline_code_k,
+        must contain code_type (CSS or STABILIZER), case_id, noise_model,
+        baseline_code_n, baseline_code_k,
         baseline_logical_failure_probability, and baseline_reference. CSS
         cases add p_x/p_z and use noise_model="css_iid_xz"; general stabilizer
         cases add p and use noise_model="depolarizing".
@@ -1308,11 +1309,21 @@ class QECXScientificAdapter:
 
     def forward_test(self, problem, candidate: ScientificCandidate, budget: ScientificBudget):
         problem = problem if isinstance(problem, Mapping) else {}
-        cases = problem.get("frozen_noise_cases")
-        if not isinstance(cases, list) or not cases:
+        all_cases = problem.get("frozen_noise_cases")
+        if not isinstance(all_cases, list) or not all_cases:
             return StageEvidence(
                 "forward_test", "unresolved", "frozen-model-noise-evaluation",
                 "no pre-registered frozen_noise_cases with same-size baseline evidence were supplied",
+            )
+        code_type = candidate.payload["code_type"]
+        cases = [
+            case for case in all_cases
+            if isinstance(case, Mapping) and case.get("code_type") == code_type
+        ]
+        if not cases:
+            return StageEvidence(
+                "forward_test", "unresolved", "frozen-model-noise-evaluation",
+                f"no frozen forward cases were supplied for code_type={code_type}",
             )
         candidate_record = candidate.payload["candidate"]
         referee = self._referee_cache.get(candidate.candidate_id, {})
@@ -1325,7 +1336,7 @@ class QECXScientificAdapter:
                     f"noise case {index} is not a mapping",
                 )
             required = (
-                "case_id", "noise_model", "baseline_code_n", "baseline_code_k",
+                "code_type", "case_id", "noise_model", "baseline_code_n", "baseline_code_k",
                 "baseline_logical_failure_probability", "baseline_reference",
             )
             if any(key not in case for key in required):
