@@ -56,6 +56,7 @@ def test_known_polynomial_law_is_recovered_and_validated_on_separate_splits():
     assert result["domain"] == "quantitative-equation-discovery"
     assert result["decision"] in {"MULTI_HYPOTHESIS", "INSUFFICIENT_EVIDENCE"}
     assert result["validated_candidates"]
+    assert adapter.last_search_summary["complete"] is True
     payloads = [row["payload"] for row in result["validated_candidates"]]
     assert any("position" in payload["equation"] and "time^2" in payload["equation"]
                for payload in payloads)
@@ -106,3 +107,26 @@ def test_invalid_equation_discovery_configuration_rejected():
         SparsePolynomialEquationAdapter(max_degree=0)
     with pytest.raises(ValueError):
         SparsePolynomialEquationAdapter(max_terms=-1)
+    with pytest.raises(ValueError):
+        SparsePolynomialEquationAdapter(max_basis_terms=0)
+
+
+def test_basis_truncation_is_bounded_and_never_reported_as_complete():
+    rng = np.random.default_rng(42)
+    x = rng.normal(size=(80, 12))
+    y = 1.0 + 2.0 * x[:, 0]
+    adapter = SparsePolynomialEquationAdapter(
+        max_degree=4, max_terms=2, max_basis_terms=7
+    )
+    result = run(
+        adapter,
+        {
+            "x_train": x, "y_train": y,
+            "x_adjudication": x[:20], "y_adjudication": y[:20],
+        },
+        S.ScientificBudget(time_limit_seconds=5, max_candidates=3),
+    )
+    assert adapter.last_search_summary["basis_terms"] == 7
+    assert adapter.last_search_summary["basis_truncated"] is True
+    assert adapter.last_search_summary["complete"] is False
+    assert result["proposed"] <= 3
