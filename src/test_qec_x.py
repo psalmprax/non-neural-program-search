@@ -123,6 +123,11 @@ def test_candidate_library_is_bounded_and_never_claims_unique_discovery():
     assert result["unique_support"] is False
     assert result["search"]["proposal_space_complete"] is False
     assert all(row["promotion_status"] == "NOT_PROMOTED" for row in result["candidates"])
+    assert any(
+        row["code_type"] == "STABILIZER"
+        and row["candidate"]["family"] == "five-qubit perfect stabilizer code"
+        for row in result["candidates"]
+    )
 
 
 def test_candidate_digest_is_stable_for_same_css_matrices():
@@ -181,7 +186,7 @@ def test_five_qubit_non_css_perfect_code_has_exact_parameters():
     assert result["code"]["parameters"] == "[[5,1,3]]"
     assert result["checks"]["stabilizer_rank"] == 4
     assert result["distance"]["distance"] == 3
-    assert result["distance"]["witness"]["pauli"] in {"IIXXX", "XXIIZ", "..."}
+    assert sum(symbol != "I" for symbol in result["distance"]["witness"]["pauli"]) == 3
 
 
 def test_general_stabilizer_referee_rejects_anticommuting_generators():
@@ -271,3 +276,15 @@ def test_general_stabilizer_input_validation():
         make_stabilizer_candidate(["AB"], n_qubits=2)
     with pytest.raises(ValueError):
         make_stabilizer_candidate(["X"], n_qubits=2)
+
+
+def test_full_discovery_path_runs_general_stabilizer_referee_without_promotion():
+    result = run_qec_discovery(max_qubits=7, time_limit_seconds=10.0)
+    five = [
+        row for row in result["candidates"]
+        if row["candidate"]["family"] == "five-qubit perfect stabilizer code"
+    ]
+    assert len(five) == 1
+    assert five[0]["mathematical_referee"]["code"]["parameters"] == "[[5,1,3]]"
+    assert result["verdict"] == "INSUFFICIENT_EVIDENCE"
+    assert five[0]["promotion_status"] == "NOT_PROMOTED"
