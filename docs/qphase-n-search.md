@@ -52,3 +52,20 @@ The first 10-case CI probe completed successfully. The fixed two-qubit-support c
 These timings are a single hosted-runner observation, not a statistically controlled performance claim. The wide-support stress cases reached the depth bound at 8 and 16 qubits; at 32, 64, and 128 qubits they hit the configured 750-state half-frontier budget. This demonstrates the expected support/vocabulary pressure, not a hard scalability limit.
 
 The CI runner did not have Qiskit or pytket installed, so the artifact records both comparators as unavailable. No comparison result or superiority claim is made. A controlled comparison remains a separate task requiring those toolchains and matching synthesis settings.
+
+
+## Resource-constrained synthesis and honest optimality
+
+The production-facing multi-proposer API now uses QuantumResourceBudget. Its default maximum is 61 allocated qubits, so a 62-qubit request returns resource-budget-exceeded before search. This is a hard width cap on this entry point; the lower-level QPhase-N semantics and referee remain variable-width for research and scaling tests.
+
+Resource estimates include allocated qubits (not merely touched qubits), declared ancillas, active support, total gates, CX count, T-count, a greedy per-qubit depth estimate, and a T-layer estimate. Optional budget fields constrain total gates, two-qubit gates, depth, T-depth, and ancillas. Ancillas must be declared explicitly; the estimator does not infer that an idle wire is safe to reuse or discard.
+
+The ensemble supports four lexicographic objectives:
+- balanced: two-qubit gates, depth, T-depth, T-count, then total gates;
+- gate_count: total gates first;
+- depth: estimated depth first;
+- fault_tolerant: T-count and T-depth first.
+
+Candidates that exceed resource limits are excluded before Z3 adjudication. Candidates that do pass are still only called proved when the full-domain equivalence miter is UNSAT. The returned optimality field is deliberately best-known-not-proven-optimal: the current proposer set and bounded BFS are not exhaustive over all circuits and all possible gate decompositions. Proof of equivalence is not proof of optimality.
+
+The current depth and T-depth are estimates for this restricted abstract gate model. They do not include device topology, routing, inserted SWAPs, calibration data, gate error rates, measurement latency, scheduling constraints, or error-correction overhead. Hardware-aware efficiency requires those costs to be supplied by a future backend adapter.
