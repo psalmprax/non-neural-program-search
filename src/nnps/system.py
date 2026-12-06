@@ -1,4 +1,4 @@
-"""One entry point over the three test languages and the sequence predictor."""
+"""Shared entry point for tested program-search domains and scientific adapters."""
 from .config import Config, Situation, plan
 
 
