@@ -123,3 +123,30 @@ def test_proposal_space_completeness_must_be_explicit_boolean():
             DemoAdapter([candidate("a")]), {"target": "y"},
             proposal_space_complete="true",
         )
+
+
+def test_adapter_can_veto_unique_claim_for_incomplete_model_family():
+    class BoundedAdapter(DemoAdapter):
+        uniqueness_supported = False
+
+    result = S.run_scientific_search(
+        BoundedAdapter([candidate("a")]), {"target": "y"},
+        proposal_space_complete=True,
+    )
+    assert result["validated_candidate_ids"] == ["a"]
+    assert result["decision"] == "INSUFFICIENT_EVIDENCE"
+    assert result["adapter_supports_unique"] is False
+    assert result["unique_decision_allowed"] is False
+
+
+def test_adapter_search_summary_is_returned_and_can_block_uniqueness():
+    class IncompleteSearch(DemoAdapter):
+        last_search_summary = {"complete": False, "evaluated_subsets": 3}
+
+    result = S.run_scientific_search(
+        IncompleteSearch([candidate("a")]), {"target": "y"},
+        proposal_space_complete=True,
+    )
+    assert result["decision"] == "INSUFFICIENT_EVIDENCE"
+    assert result["adapter_search_summary"]["evaluated_subsets"] == 3
+    assert result["unique_decision_allowed"] is False
