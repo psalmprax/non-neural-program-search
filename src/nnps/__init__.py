@@ -1,4 +1,7 @@
-"""nnps: the integrated non-neural program-search system (see docs/final_system.md).
+"""nnps: domain-adaptable scientific discovery and non-neural program search.
+
+The evaluated program-search components are documented in docs/final_system.md;
+the cross-science validation contract is documented in docs/scientific-platform.md.
 
     from nnps import System, Config, Situation
     sys_ = System(Config())                       # the core configuration
