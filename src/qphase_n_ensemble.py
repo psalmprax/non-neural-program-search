@@ -116,9 +116,11 @@ def synthesize_ensemble(target_operations, *, n_qubits, time_limit=10.0,
     generation = {"algebraic": 1, "stochastic": mutation_count, "bounded_bfs": "not-run"}
 
     remaining = time_limit - (time.monotonic() - started)
-    if remaining > 0 and len(pool) < max_candidates:
+    # Reserve at least half of the wall budget for the shared referee.
+    bfs_budget = remaining * 0.5
+    if bfs_budget > 0.01 and len(pool) < max_candidates:
         bfs = Search.synthesize(
-            target, n_qubits=n, time_limit=remaining, max_depth=max_depth,
+            target, n_qubits=n, time_limit=bfs_budget, max_depth=max_depth,
             max_states=max_states, initial_examples=initial_examples,
             max_examples=max_examples, seed=seed, z3_timeout_ms=z3_timeout_ms,
         )
@@ -136,8 +138,10 @@ def synthesize_ensemble(target_operations, *, n_qubits, time_limit=10.0,
         if time.monotonic() - started >= time_limit:
             break
         proof_started = time.monotonic()
+        remaining_ms = max(1, int((time_limit - (time.monotonic() - started)) * 1000))
         proof = Q.verify_equivalence(
-            target, item["operations"], n_qubits=n, timeout_ms=z3_timeout_ms
+            target, item["operations"], n_qubits=n,
+            timeout_ms=min(z3_timeout_ms, remaining_ms),
         )
         elapsed = time.monotonic() - proof_started
         adjudications.append({
