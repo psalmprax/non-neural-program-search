@@ -88,3 +88,52 @@ def test_topology_aware_cost_penalises_nonlocal_cx():
     )
     assert direct["routed_two_qubit_gate_estimate"] == 1
     assert nonlocal_route["routed_two_qubit_gate_estimate"] == 7
+
+
+def test_active_subcircuit_compaction_preserves_wire_mapping_and_pass_throughs():
+    compact = R.compact_active_subcircuit(
+        [("cx", (2, 7)), ("t", (7,))], n_qubits=9
+    )
+    assert compact["active_subcircuit_width"] == 2
+    assert compact["wire_map_original_to_compact"] == {2: 0, 7: 1}
+    assert compact["operations"] == [
+        {"name": "cx", "targets": [0, 1]},
+        {"name": "t", "targets": [1]},
+    ]
+    assert compact["pass_through_qubits"] == [0, 1, 3, 4, 5, 6, 8]
+
+
+def test_61_qubit_resource_constrained_ensemble_is_allowed():
+    result = E.synthesize_ensemble(
+        [("x", (60,)), ("x", (60,))], n_qubits=61,
+        time_limit=3, max_depth=1, mutation_count=0,
+    )
+    assert result["status"] == "proved"
+    assert result["num_qubits"] == 61
+    assert result["resource_usage"]["allocated_qubits"] == 61
+
+
+def test_ensemble_enforces_coupling_map_routing_budgets():
+    result = E.synthesize_ensemble(
+        [("cx", (0, 2))], n_qubits=3, time_limit=3,
+        max_depth=1, mutation_count=0,
+        resource_budget={
+            "max_qubits": 61,
+            "coupling_map": [[0, 1], [1, 2]],
+            "max_routing_swaps": 2,
+            "max_routed_two_qubit_gates": 7,
+        },
+    )
+    assert result["status"] == "proved"
+    assert result["resource_usage"]["routing_swap_estimate"] == 2
+    assert result["resource_usage"]["routed_two_qubit_gate_estimate"] == 7
+
+
+def test_routing_cost_is_used_as_candidate_ranking_tiebreaker():
+    direct = R.estimate_resources(
+        [("cx", (0, 1))], n_qubits=3, coupling_map=[(0, 1), (1, 2)]
+    )
+    remote = R.estimate_resources(
+        [("cx", (0, 2))], n_qubits=3, coupling_map=[(0, 1), (1, 2)]
+    )
+    assert E._objective_key(direct, "gate_count") < E._objective_key(remote, "gate_count")
