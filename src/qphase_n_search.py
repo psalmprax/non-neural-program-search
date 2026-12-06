@@ -1,0 +1,179 @@
+"""Bounded variable-width QPhase-N synthesis with counterexample-guided refinement.
+
+The proposer performs breadth-first search over packed-state signatures on a
+finite example set. Every returned candidate is independently checked by the
+QPhase-N Z3 referee. This is a bounded research backend, not a claim of
+polynomial-time or large-scale quantum compilation.
+"""
+from __future__ import annotations
+
+from collections import deque
+import random
+import time
+from typing import Iterable
+
+import qphase_n as Q
+
+
+def _gate_vocabulary(n_qubits: int, active_qubits: Iterable[int]):
+    active = tuple(sorted(set(int(q) for q in active_qubits)))
+    if any(q < 0 or q >= n_qubits for q in active):
+        raise ValueError("active_qubits contains an out-of-range index")
+    gates = [("x", (q,)) for q in active]
+    for control in active:
+        for target in active:
+            if control != target:
+                gates.append(("cx", (control, target)))
+    gates.extend(("t", (q,)) for q in active)
+    gates.extend(("tdg", (q,)) for q in active)
+    return tuple(gates)
+
+
+def _signature(inputs, operations, n_qubits):
+    return tuple(Q.apply_sequence(value, operations, n_qubits=n_qubits) for value in inputs)
+
+
+def _bounded_bfs(target_signature, inputs, *, n_qubits, vocabulary,
+                 max_depth, max_states, deadline):
+    """Find a shortest signature-matching circuit within explicit budgets."""
+    initial = tuple(inputs)
+    if initial == target_signature:
+        return (), {"states": 1, "depth_reached": 0, "budget_hit": False}
+    queue = deque([(initial, ())])
+    seen = {initial}
+    depth_reached = 0
+    while queue:
+        signature, path = queue.popleft()
+        depth = len(path)
+        depth_reached = max(depth_reached, depth)
+        if depth >= max_depth:
+            continue
+        for gate in vocabulary:
+            if time.monotonic() >= deadline or len(seen) >= max_states:
+                return None, {"states": len(seen), "depth_reached": depth_reached,
+                              "budget_hit": True}
+            next_signature = tuple(
+                Q.apply_gate(value, gate, n_qubits=n_qubits) for value in signature
+            )
+            if next_signature in seen:
+                continue
+            next_path = path + (gate,)
+            if next_signature == target_signature:
+                return next_path, {"states": len(seen) + 1,
+                                   "depth_reached": len(next_path), "budget_hit": False}
+            seen.add(next_signature)
+            queue.append((next_signature, next_path))
+    return None, {"states": len(seen), "depth_reached": depth_reached,
+                  "budget_hit": False}
+
+
+def synthesize(target_operations, *, n_qubits: int, time_limit: float = 10.0,
+               max_depth: int = 6, max_states: int = 100_000,
+               initial_examples: int = 12, max_examples: int = 32,
+               seed: int = 0, z3_timeout_ms: int = 10_000):
+    """Synthesize a circuit using bounded BFS + formal CEGIS.
+
+    The search vocabulary is restricted to qubits in the target's support.
+    A candidate is never returned as proved without a complete Z3 miter proof.
+    """
+    n = Q._validate_n(n_qubits)
+    target = Q.normalize_operations(target_operations)
+    Q._validate_targets(target, n)
+    if time_limit <= 0 or max_depth < 0 or max_states < 1:
+        raise ValueError("time_limit/max_states must be positive and max_depth non-negative")
+    if not 1 <= initial_examples <= max_examples:
+        raise ValueError("examples must satisfy 1 <= initial_examples <= max_examples")
+    started = time.monotonic()
+    deadline = started + time_limit
+    active = sorted({q for _, targets in target for q in targets})
+    vocabulary = _gate_vocabulary(n, active)
+    identity_check = Q.verify_equivalence(target, (), n_qubits=n, timeout_ms=z3_timeout_ms)
+    if identity_check["status"] == "equivalent":
+        return {
+            "schema_version": 1, "status": "proved", "num_qubits": n,
+            "operations": [], "proof": {"method": identity_check["method"],
+            "input_bits": identity_check["input_bits"], "proof": "unsat"},
+            "search": {"rounds": 0, "examples": 0, "counterexamples": 0,
+                       "states": 0, "elapsed_seconds": time.monotonic() - started},
+            "proposer": "QPhase-N bounded signature BFS + Z3 CEGIS",
+        }
+    if identity_check["status"] == "unresolved":
+        return {"schema_version": 1, "status": "unresolved-z3-unknown", "num_qubits": n,
+                "operations": [], "proof": None, "search": {"rounds": 0},
+                "proposer": "QPhase-N bounded signature BFS + Z3 CEGIS"}
+
+    rng = random.Random(seed)
+    inputs = []
+    # Include basis/phase corners and reproducible random packed states.
+    seeds = [0, 1, (1 << n) - 1, 7 << n, (1 << (n + 3)) - 1]
+    for value in seeds:
+        if value not in inputs:
+            inputs.append(value)
+        if len(inputs) >= initial_examples:
+            break
+    while len(inputs) < initial_examples:
+        value = rng.randrange(1 << (n + 3))
+        if value not in inputs:
+            inputs.append(value)
+
+    rounds = counterexamples = total_states = 0
+    while time.monotonic() < deadline:
+        rounds += 1
+        target_signature = _signature(inputs, target, n)
+        candidate, metrics = _bounded_bfs(
+            target_signature, inputs, n_qubits=n, vocabulary=vocabulary,
+            max_depth=max_depth, max_states=max_states, deadline=deadline,
+        )
+        total_states += metrics["states"]
+        if candidate is None:
+            status = "unresolved-search-budget" if metrics["budget_hit"] else "no-candidate-within-depth"
+            return {
+                "schema_version": 1, "status": status, "num_qubits": n,
+                "operations": [], "proof": None,
+                "search": {"rounds": rounds, "examples": len(inputs),
+                           "counterexamples": counterexamples, "states": total_states,
+                           "depth_reached": metrics["depth_reached"],
+                           "elapsed_seconds": time.monotonic() - started,
+                           "max_depth": max_depth, "max_states_per_round": max_states},
+                "proposer": "QPhase-N bounded signature BFS + Z3 CEGIS",
+            }
+
+        proof = Q.verify_equivalence(target, candidate, n_qubits=n, timeout_ms=z3_timeout_ms)
+        if proof["status"] == "equivalent":
+            return {
+                "schema_version": 1, "status": "proved", "num_qubits": n,
+                "operations": [{"name": k, "targets": list(t)} for k, t in candidate],
+                "proof": {"method": proof["method"], "input_bits": proof["input_bits"],
+                          "proof": "unsat", "domain": proof["domain"]},
+                "search": {"rounds": rounds, "examples": len(inputs),
+                           "counterexamples": counterexamples, "states": total_states,
+                           "candidate_depth": len(candidate),
+                           "elapsed_seconds": time.monotonic() - started},
+                "proposer": "QPhase-N bounded signature BFS + Z3 CEGIS",
+            }
+        if proof["status"] == "unresolved":
+            return {"schema_version": 1, "status": "unresolved-z3-unknown",
+                    "num_qubits": n, "operations": [
+                        {"name": k, "targets": list(t)} for k, t in candidate],
+                    "proof": None, "search": {"rounds": rounds, "examples": len(inputs),
+                    "counterexamples": counterexamples, "states": total_states,
+                    "reason": proof.get("reason")},
+                    "proposer": "QPhase-N bounded signature BFS + Z3 CEGIS"}
+
+        witness = proof["counterexample"]
+        if witness in inputs or len(inputs) >= max_examples:
+            return {"schema_version": 1, "status": "unresolved-example-budget",
+                    "num_qubits": n, "operations": [
+                        {"name": k, "targets": list(t)} for k, t in candidate],
+                    "proof": None, "search": {"rounds": rounds, "examples": len(inputs),
+                    "counterexamples": counterexamples, "states": total_states},
+                    "proposer": "QPhase-N bounded signature BFS + Z3 CEGIS"}
+        inputs.append(witness)
+        counterexamples += 1
+
+    return {"schema_version": 1, "status": "unresolved-timeout", "num_qubits": n,
+            "operations": [], "proof": None,
+            "search": {"rounds": rounds, "examples": len(inputs),
+                       "counterexamples": counterexamples, "states": total_states,
+                       "elapsed_seconds": time.monotonic() - started},
+            "proposer": "QPhase-N bounded signature BFS + Z3 CEGIS"}
