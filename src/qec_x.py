@@ -1,10 +1,10 @@
-"""QEC-X: evidence-first bounded discovery for CSS quantum error-correcting codes.
+"""QEC-X: evidence-first bounded CSS and general-stabilizer QEC discovery.
 
 This module is deliberately separate from QPhase-N reversible-circuit synthesis.
-It proposes a small, declared family of CSS constructions, independently checks
-their binary stabilizer algebra and (when budgets permit) exact code distance,
-and can evaluate an exact maximum-likelihood decoder for a narrowly stated
-phenomenological noise model.
+It proposes selected CSS and non-CSS stabilizer constructions, independently
+checks binary symplectic algebra (including stabilizer phase consistency) and
+exact code distance when budgets permit, and evaluates exact ML decoders under
+narrowly stated phenomenological data-error models.
 
 A VALID result means the stated mathematical checks passed. It does not mean a
 code is novel, fault-tolerant on a real device, threshold-competitive, or
@@ -24,7 +24,7 @@ from scientific_search import Adjudication, ScientificBudget, ScientificCandidat
 
 
 SCHEMA_VERSION = 1
-VALIDATOR_VERSION = "qec-x-css-referee-0.1.0"
+VALIDATOR_VERSION = "qec-x-symplectic-referee-0.2.0"
 
 
 def _validate_n(n_qubits: int) -> int:
