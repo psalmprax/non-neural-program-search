@@ -70,3 +70,31 @@ def test_bidirectional_search_finds_circuit_with_odd_depth_bound():
     assert result["status"] == "proved"
     assert result["proof"]["proof"] == "unsat"
     assert len(result["operations"]) <= 3
+
+
+def test_commutation_predicate_is_sound_over_complete_three_qubit_domain():
+    import qphase_n as Q
+
+    gates = S._gate_vocabulary(3, range(3))
+    for left in gates:
+        for right in gates:
+            if not S._gates_commute(left, right):
+                continue
+            for state in range(1 << 6):
+                lr = Q.apply_sequence(state, (left, right), n_qubits=3)
+                rl = Q.apply_sequence(state, (right, left), n_qubits=3)
+                assert lr == rl, (left, right, state)
+
+
+def test_canonical_append_rejects_only_redundant_adjacent_forms():
+    x0 = ("x", (0,))
+    x1 = ("x", (1,))
+    t0 = ("t", (0,))
+    tdg0 = ("tdg", (0,))
+    cx01 = ("cx", (0, 1))
+
+    assert not S._canonical_append((x1,), x0)  # commuting pair is key-ordered
+    assert not S._canonical_append((x0,), x0)  # self-inverse pair
+    assert not S._canonical_append((t0,), tdg0)  # phase inverse pair
+    assert S._canonical_append((cx01,), t0)  # T on CX control commutes, sorted order permits it
+    assert S._canonical_append((t0,), cx01)  # non-commuting order remains searchable
