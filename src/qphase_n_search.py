@@ -85,6 +85,8 @@ def _bounded_mitm(target_signature, inputs, *, n_qubits, vocabulary,
     the target outputs and applies inverse gates. Their intersection gives a
     candidate whose length is at most max_depth.
     """
+    if max_states < 2:
+        return None, {"states": 1, "depth_reached": 0, "budget_hit": True}
     left_depth = max_depth // 2
     right_depth = max_depth - left_depth
 
