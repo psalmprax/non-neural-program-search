@@ -1,7 +1,7 @@
-"""Multi-proposer QPhase-N synthesis with one independent adjudication boundary.
+"""Multi-proposer QPhase-N synthesis under explicit resource budgets.
 
-Proposers are deliberately untrusted. They may return candidates or nothing;
-only the shared full-domain Z3 miter can produce a proved result.
+Proposers are untrusted. Only the full-domain Z3 miter may certify
+equivalence; this module never labels a heuristic winner globally optimal.
 """
 from __future__ import annotations
 
@@ -10,6 +10,9 @@ import time
 
 import qphase_n as Q
 import qphase_n_search as Search
+from qphase_n_resources import (
+    QuantumResourceBudget, budget_violations, estimate_resources,
+)
 
 
 def _inverse(gate):
@@ -73,30 +76,58 @@ def _mutation_candidates(base, *, seed, count):
     return candidates
 
 
-def _circuit_depth(operations):
-    """Greedy per-qubit dependency depth; a ranking heuristic, not a proof."""
-    availability = {}
-    for name, targets in operations:
-        layer = max((availability.get(q, 0) for q in targets), default=0) + 1
-        for q in targets:
-            availability[q] = layer
-    return max(availability.values(), default=0)
+def _objective_key(resources, objective):
+    """Lexicographic resource objectives; proof status is handled separately."""
+    gates = resources["gate_count"]
+    two_qubit = resources["two_qubit_gates"]
+    depth = resources["depth_estimate"]
+    t_depth = resources["t_depth_estimate"]
+    t_count = resources["t_count"]
+    if objective == "gate_count":
+        return (gates, two_qubit, depth, t_count, t_depth)
+    if objective == "depth":
+        return (depth, t_depth, two_qubit, gates, t_count)
+    if objective == "fault_tolerant":
+        return (t_count, t_depth, two_qubit, depth, gates)
+    return (two_qubit, depth, t_depth, t_count, gates)
 
 
 def synthesize_ensemble(target_operations, *, n_qubits, time_limit=10.0,
                         max_depth=6, max_states=100_000, initial_examples=12,
                         max_examples=32, seed=0, z3_timeout_ms=10_000,
-                        mutation_count=24, max_candidates=128):
-    """Run algebraic, stochastic and bounded-BFS proposers; adjudicate centrally.
+                        mutation_count=24, max_candidates=128,
+                        resource_budget=None, ancilla_qubits=0,
+                        objective="balanced"):
+    """Run proposers and enforce the default hard ceiling of 61 allocated qubits.
 
-    Candidate ranking never determines correctness. A candidate is returned as
-    proved only after the shared Z3 miter reports UNSAT over the full state.
+    Supported objectives are balanced, gate_count, depth, and fault_tolerant.
+    Every candidate is resource-filtered and then independently checked by
+    Z3. The returned winner is best among candidates actually generated and
+    proved; no global or exhaustive optimality claim is made.
     """
     n = Q._validate_n(n_qubits)
     target = Q.normalize_operations(target_operations)
     Q._validate_targets(target, n)
     if time_limit <= 0 or mutation_count < 0 or max_candidates < 1:
         raise ValueError("invalid ensemble budget")
+    if objective not in {"balanced", "gate_count", "depth", "fault_tolerant"}:
+        raise ValueError("objective must be balanced, gate_count, depth, or fault_tolerant")
+    resource_budget = QuantumResourceBudget.from_value(resource_budget)
+    empty_resources = estimate_resources((), n_qubits=n, ancilla_qubits=ancilla_qubits)
+    structural_violations = budget_violations(empty_resources, resource_budget)
+    if structural_violations:
+        return {
+            "schema_version": 1, "status": "resource-budget-exceeded",
+            "num_qubits": n, "operations": [], "proof": None,
+            "resource_budget": resource_budget.__dict__,
+            "resource_usage": empty_resources,
+            "resource_violations": structural_violations,
+            "optimality": {"status": "not-assessed", "optimality_proven": False},
+            "search": {"candidate_count": 0, "adjudicated_count": 0,
+                       "elapsed_seconds": 0.0},
+            "proposer": "QPhase-N multi-proposer ensemble + shared Z3 referee",
+        }
+
     started = time.monotonic()
     pool = {}
 
@@ -116,11 +147,13 @@ def synthesize_ensemble(target_operations, *, n_qubits, time_limit=10.0,
     generation = {"algebraic": 1, "stochastic": mutation_count, "bounded_bfs": "not-run"}
 
     remaining = time_limit - (time.monotonic() - started)
-    # Reserve at least half of the wall budget for the shared referee.
     bfs_budget = remaining * 0.5
-    if bfs_budget > 0.01 and len(pool) < max_candidates:
+    bfs_depth = max_depth
+    if resource_budget.max_gates is not None:
+        bfs_depth = min(bfs_depth, resource_budget.max_gates)
+    if bfs_budget > 0.01 and len(pool) < max_candidates and bfs_depth >= 0:
         bfs = Search.synthesize(
-            target, n_qubits=n, time_limit=bfs_budget, max_depth=max_depth,
+            target, n_qubits=n, time_limit=bfs_budget, max_depth=bfs_depth,
             max_states=max_states, initial_examples=initial_examples,
             max_examples=max_examples, seed=seed, z3_timeout_ms=z3_timeout_ms,
         )
@@ -128,13 +161,30 @@ def synthesize_ensemble(target_operations, *, n_qubits, time_limit=10.0,
         if bfs.get("operations") is not None:
             add(bfs["operations"], "bidirectional-bfs-cegis")
 
-    ranked = sorted(pool.values(), key=lambda item: (
-        len(item["operations"]), _circuit_depth(item["operations"]),
-        tuple((name, *targets) for name, targets in item["operations"]),
-    ))
+    eligible = []
     adjudications = []
+    for item in pool.values():
+        usage = estimate_resources(
+            item["operations"], n_qubits=n, ancilla_qubits=ancilla_qubits
+        )
+        violations = budget_violations(usage, resource_budget)
+        if violations:
+            adjudications.append({
+                "gate_count": usage["gate_count"],
+                "resource_usage": usage,
+                "proposers": item["proposers"],
+                "status": "resource-rejected",
+                "resource_violations": violations,
+            })
+        else:
+            eligible.append((item, usage))
+
+    eligible.sort(key=lambda pair: (
+        _objective_key(pair[1], objective),
+        tuple((name, *targets) for name, targets in pair[0]["operations"]),
+    ))
     proved = []
-    for item in ranked:
+    for item, usage in eligible:
         if time.monotonic() - started >= time_limit:
             break
         proof_started = time.monotonic()
@@ -145,44 +195,81 @@ def synthesize_ensemble(target_operations, *, n_qubits, time_limit=10.0,
         )
         elapsed = time.monotonic() - proof_started
         adjudications.append({
-            "gate_count": len(item["operations"]),
-            "depth_estimate": _circuit_depth(item["operations"]),
+            "gate_count": usage["gate_count"],
+            "depth_estimate": usage["depth_estimate"],
+            "two_qubit_gates": usage["two_qubit_gates"],
+            "t_count": usage["t_count"],
+            "t_depth_estimate": usage["t_depth_estimate"],
+            "resource_usage": usage,
             "proposers": item["proposers"],
             "status": proof["status"],
             "proof_seconds": elapsed,
         })
         if proof["status"] == "equivalent":
-            proved.append((item, proof, elapsed))
+            proved.append((item, usage, proof, elapsed))
 
+    elapsed_total = time.monotonic() - started
     common_search = {
         "candidate_count": len(pool),
-        "adjudicated_count": len(adjudications),
+        "resource_eligible_count": len(eligible),
+        "adjudicated_count": sum(row["status"] in {"equivalent", "not-equivalent", "unresolved"}
+                                 for row in adjudications),
         "generation": generation,
         "adjudications": adjudications,
-        "elapsed_seconds": time.monotonic() - started,
+        "elapsed_seconds": elapsed_total,
+    }
+    optimality = {
+        "status": "best-known-not-proven-optimal",
+        "optimality_proven": False,
+        "objective": objective,
+        "scope": {
+            "gate_set": ["x", "cx", "t", "tdg"],
+            "max_qubits": resource_budget.max_qubits,
+            "max_gates": resource_budget.max_gates,
+            "max_depth": max_depth,
+            "max_states_per_round": max_states,
+            "proposers": ["algebraic-rewrite", "stochastic-local-mutation",
+                          "bidirectional-bfs-cegis"],
+        },
+        "reason": "candidate generation is bounded and not an exhaustive enumeration of all allowed circuits",
     }
     if proved:
-        item, proof, elapsed = min(proved, key=lambda entry: (
-            len(entry[0]["operations"]), _circuit_depth(entry[0]["operations"]),
-            entry[2],
-        ))
+        item, usage, proof, proof_elapsed = min(
+            proved, key=lambda entry: (
+                _objective_key(entry[1], objective),
+                entry[3],
+                tuple((name, *targets) for name, targets in entry[0]["operations"]),
+            )
+        )
         return {
             "schema_version": 1, "status": "proved", "num_qubits": n,
             "operations": [{"name": name, "targets": list(targets)}
                            for name, targets in item["operations"]],
             "proof": {"method": proof["method"], "input_bits": proof["input_bits"],
                       "proof": "unsat", "domain": proof["domain"]},
+            "resource_budget": resource_budget.__dict__,
+            "resource_usage": usage,
+            "optimality": optimality,
             "search": common_search,
             "proposer": "QPhase-N multi-proposer ensemble + shared Z3 referee",
             "selected_proposers": item["proposers"],
         }
-    timed_out = time.monotonic() - started >= time_limit
+    timed_out = elapsed_total >= time_limit
     unresolved = any(row["status"] == "unresolved" for row in adjudications)
-    status = "unresolved-timeout" if timed_out else (
-        "unresolved-z3-unknown" if unresolved else "no-proved-candidate"
+    all_rejected_by_budget = bool(adjudications) and all(
+        row["status"] == "resource-rejected" for row in adjudications
+    )
+    status = (
+        "unresolved-timeout" if timed_out else
+        "unresolved-z3-unknown" if unresolved else
+        "no-candidate-within-resource-budget" if all_rejected_by_budget else
+        "no-proved-candidate"
     )
     return {
         "schema_version": 1, "status": status, "num_qubits": n,
-        "operations": [], "proof": None, "search": common_search,
+        "operations": [], "proof": None,
+        "resource_budget": resource_budget.__dict__,
+        "optimality": optimality,
+        "search": common_search,
         "proposer": "QPhase-N multi-proposer ensemble + shared Z3 referee",
     }
