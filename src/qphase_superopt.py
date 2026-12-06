@@ -270,3 +270,50 @@ class QPhaseSuperoptimizer:
 
 def synthesize(target_operations, **kwargs) -> QPhaseResult:
     return QPhaseSuperoptimizer().synthesize(target_operations, **kwargs)
+
+def verify_equivalence(reference_operations, candidate_operations, *, timeout_ms: int = 10_000) -> dict[str, Any]:
+    """Independently adjudicate two supported circuits over every 64-bit input.
+
+    A result is equivalent only when Z3 proves the miter UNSAT. SAT returns a
+    concrete counterexample; UNKNOWN and timeout are explicitly unresolved.
+    This API is suitable for a downstream referee and never treats timeout as
+    evidence of equivalence.
+    """
+    import z3
+
+    reference = normalize_operations(reference_operations)
+    candidate = normalize_operations(candidate_operations)
+    if timeout_ms <= 0:
+        raise ValueError("timeout_ms must be positive")
+
+    state = z3.BitVec("qphase_verify_state", 64)
+    reference_expr = _target_z3(reference, state, z3)
+    candidate_expr = _target_z3(candidate, state, z3)
+    solver = z3.Solver()
+    solver.set("timeout", int(timeout_ms))
+    solver.add(reference_expr != candidate_expr)
+    verdict = solver.check()
+
+    common = {
+        "schema_version": 1,
+        "method": "z3-bitvector-miter",
+        "input_bits": 64,
+        "domain": "all 64-bit packed states; upper 58 bits are preserved",
+        "reference_operations": [
+            {"name": name, "targets": list(targets)} for name, targets in reference
+        ],
+        "candidate_operations": [
+            {"name": name, "targets": list(targets)} for name, targets in candidate
+        ],
+    }
+    if verdict == z3.unsat:
+        return {**common, "status": "equivalent", "proof": "unsat", "counterexample": None}
+    if verdict == z3.sat:
+        model = solver.model()
+        witness = V.s64(model.eval(state, model_completion=True).as_long())
+        return {**common, "status": "not-equivalent", "proof": None, "counterexample": witness}
+    return {
+        **common, "status": "unresolved", "proof": None, "counterexample": None,
+        "reason": solver.reason_unknown(),
+    }
+
