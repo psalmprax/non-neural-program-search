@@ -1,6 +1,9 @@
 """Strict geometry and Hessian evidence tests for external QM records."""
 import pytest
-from reaction_energy import validate_reaction_energy_evidence,validate_reaction_energy_path
+from reaction_energy import (
+    validate_reaction_energy_evidence, validate_reaction_energy_path,
+    refine_ase_neb_transition_state, run_ase_neb_path,
+)
 
 
 def _geometry():
@@ -75,3 +78,63 @@ def test_pH_and_catalyst_conditions_must_match_external_energy_provenance():
     assert validate_reaction_energy_evidence(
         record,conditions={"pH":7.0}
     )["status"]=="UNRESOLVED"
+
+
+
+def test_small_negative_numerical_mode_is_not_counted_as_a_second_imaginary_mode():
+    record = _record()
+    record["transition_state"]["frequencies_cm1"] = [-450.0, -0.5, 120.0, 450.0]
+    assert validate_reaction_energy_evidence(record)["status"] == "VALID"
+
+
+def test_ase_dimer_refinement_and_hessian_certify_a_first_order_saddle():
+    pytest.importorskip("ase")
+    import numpy as np
+    from ase import Atoms
+    from ase.calculators.calculator import Calculator, all_changes
+    from ase.constraints import FixAtoms
+
+    class DoubleWellCalculator(Calculator):
+        implemented_properties = ["energy", "forces"]
+
+        def calculate(self, atoms=None, properties=("energy", "forces"), system_changes=all_changes):
+            super().calculate(atoms, properties, system_changes)
+            positions = np.asarray(atoms.get_positions(), dtype=float)
+            x, y, z = positions[1] - positions[0]
+            k, a, b = 5.0, 2.0, 4.0
+            energy = 0.5 * k * (x*x + y*y) - 0.5 * a * z*z + 0.25 * b * z**4
+            gradient = np.asarray([k*x, k*y, -a*z + b*z**3])
+            forces = np.zeros_like(positions)
+            forces[1] = -gradient
+            forces[0] = gradient
+            self.results = {"energy": float(energy), "forces": forces}
+
+    def image(z):
+        atoms = Atoms("H2", positions=[[0, 0, 0], [0, 0, z]])
+        atoms.set_constraint(FixAtoms(indices=[0]))
+        return atoms
+
+    provenance = {
+        "engine": "SyntheticDoubleWell", "engine_version": "1.0",
+        "method": "analytic-test-potential", "basis_set": "not-applicable",
+        "dispersion": "none", "solvent_model": "gas-phase",
+        "solvent": "gas", "temperature_K": 298.15, "charge": 0,
+        "multiplicity": 1, "energy_kind": "electronic_energy",
+        "electronic_converged": True,
+        "provenance": "synthetic software test potential; not a scientific result",
+    }
+    result = run_ase_neb_path(
+        [image(-0.7), image(0.06), image(0.7)], DoubleWellCalculator,
+        fmax=0.03, max_steps=250, certify_transition_state=True,
+        transition_state_provenance=provenance,
+        transition_state_fmax=0.03, transition_state_max_steps=250,
+        vibration_delta_angstrom=0.005, imaginary_frequency_threshold_cm1=20.0,
+        min_reaction_mode_overlap=0.5,
+    )
+    assert result["transition_state_verified"] is True, result.get("transition_state_evidence")
+    assert result["transition_state_evidence"]["status"] == "VALID"
+    assert result["transition_state_energy_record"]["reactant"]["frequencies_cm1"]
+    assert result["transition_state_energy_record"]["product"]["frequencies_cm1"]
+    assert result["transition_state_refinement"]["imaginary_mode_count"] == 1
+    assert result["transition_state_refinement"]["imaginary_mode_neb_overlap"] >= 0.5
+    assert result["transition_state_refinement"]["max_force_eV_per_angstrom"] <= 0.03

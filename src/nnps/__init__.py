@@ -39,8 +39,11 @@ from molecular_io import (molecule_from_smiles, molecule_from_molblock, molecule
                           graph_from_smiles)  # noqa: E402
 from spectral_physics import isotope_envelope, score_isotope_envelope  # noqa: E402
 from materials_io import read_crystal_text, crystal_to_sample  # noqa: E402
+from cid_physics import (fit_cid_energy_calibration, validate_cid_calibration,
+                         rrkm_microcanonical_rate, build_cid_channel_from_qm_record,
+                         simulate_cid_spectrum)  # noqa: E402
 from reaction_energy import (validate_reaction_energy_evidence, validate_reaction_energy_path,
-                             run_ase_neb_path)  # noqa: E402
+                             run_ase_neb_path, refine_ase_neb_transition_state)  # noqa: E402
 from ase_calculations import evaluate_structure_with_ase  # noqa: E402
 from scientific_search import (                         # noqa: E402
     ScientificBudget, ScientificCandidate, Adjudication, StageEvidence,
@@ -57,4 +60,7 @@ __all__ = ["Config", "Situation", "Plan", "plan", "System", "SequenceModel", "pl
            "molecule_from_sdf", "molecule_to_graph", "molecule_from_graph", "molecule_to_smiles",
            "read_molecule", "graph_from_smiles", "isotope_envelope", "score_isotope_envelope",
            "read_crystal_text", "crystal_to_sample", "evaluate_structure_with_ase",
-           "validate_reaction_energy_evidence", "validate_reaction_energy_path", "run_ase_neb_path"]
+           "validate_reaction_energy_evidence", "validate_reaction_energy_path", "run_ase_neb_path",
+           "refine_ase_neb_transition_state", "fit_cid_energy_calibration",
+           "validate_cid_calibration", "rrkm_microcanonical_rate",
+           "build_cid_channel_from_qm_record", "simulate_cid_spectrum"]

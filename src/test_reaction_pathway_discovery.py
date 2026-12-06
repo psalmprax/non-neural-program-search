@@ -1,9 +1,12 @@
 """Multi-step reaction pathway tests: all spectra are synthetic fixtures."""
+import pytest
 from rdkit import Chem
 from rdkit.Chem import Descriptors
 import scientific_search as S
 from molecular_io import molecule_from_smiles
-from reaction_pathway_discovery import ReactionPathwayDiscoveryAdapter, _prepare_reactants
+from reaction_pathway_discovery import (
+    ReactionPathwayDiscoveryAdapter, _prepare_reactants, _materialize_cid_channels,
+)
 
 
 def _spectrum():
@@ -24,6 +27,8 @@ def _problem():
         "spectrum_train":spectrum,"spectrum_adjudication":spectrum,
         "spectra_stability":[spectrum,spectrum],"spectra_forward":[spectrum],
         "spectra_replication":[spectrum],"min_fragment_recall":0.2,
+        # Synthetic graph-cut fixtures are explicitly exploratory, not physical CID validation.
+        "require_calibrated_cid":False,
     }
 
 
@@ -80,3 +85,67 @@ def test_reaction_pathway_accepts_mol_sdf_and_graph_native_structures():
         parsed=_prepare_reactants(problem)
         assert parsed.GetNumAtoms()>=molecule.GetNumAtoms()
         assert all(atom.GetAtomMapNum()>0 for atom in parsed.GetAtoms())
+
+
+
+def _mapped_ethane_cut():
+    molecule = _prepare_reactants({"reactant_smiles": "CC"})
+    carbon_atoms = [atom for atom in molecule.GetAtoms() if atom.GetSymbol() == "C"]
+    bond = molecule.GetBondBetweenAtoms(carbon_atoms[0].GetIdx(), carbon_atoms[1].GetIdx())
+    cut = Chem.FragmentOnBonds(molecule, [bond.GetIdx()], addDummies=False)
+    fragments = Chem.GetMolFrags(cut, asMols=True, sanitizeFrags=True)
+    retained_fragment = next(
+        fragment for fragment in fragments
+        if any(atom.GetAtomMapNum() == carbon_atoms[0].GetAtomMapNum() for atom in fragment.GetAtoms())
+    )
+    retained = sorted(atom.GetAtomMapNum() for atom in retained_fragment.GetAtoms())
+    all_maps = sorted(atom.GetAtomMapNum() for atom in molecule.GetAtoms())
+    neutral_loss = sorted(set(all_maps) - set(retained))
+    return molecule, [
+        {
+            "channel_id": "ethane-homolysis",
+            "product_id": "methyl-ion",
+            "broken_bonds_atom_map_ids": [[
+                carbon_atoms[0].GetAtomMapNum(), carbon_atoms[1].GetAtomMapNum()
+            ]],
+            "retained_atom_map_ids": retained,
+            "neutral_loss_atom_map_ids": neutral_loss,
+            "ion_charge": 1,
+            "threshold_energy_eV": 0.5,
+            "reactant_frequencies_cm1": [150, 220, 310, 420, 560, 710],
+            "transition_state_frequencies_cm1": [-850, 180, 260, 350, 470, 600],
+        }
+    ]
+
+
+def test_cid_channel_mass_and_neutral_loss_are_reconstructed_from_atom_maps():
+    molecule, channels = _mapped_ethane_cut()
+    spectrum = {
+        "charge": 1,
+        "ion_offset_da": 1.007276466621,
+        "tolerance_ppm": 10.0,
+        "cid_channels": channels,
+    }
+    mapped = _materialize_cid_channels(molecule, spectrum)
+    atom_indices = {atom.GetAtomMapNum(): atom.GetIdx() for atom in molecule.GetAtoms()}
+    left_map, right_map = channels[0]["broken_bonds_atom_map_ids"][0]
+    bond = molecule.GetBondBetweenAtoms(atom_indices[left_map], atom_indices[right_map])
+    fragmented = Chem.FragmentOnBonds(molecule, [bond.GetIdx()], addDummies=False)
+    expected_fragment = next(
+        fragment for fragment in Chem.GetMolFrags(fragmented, asMols=True, sanitizeFrags=True)
+        if {atom.GetAtomMapNum() for atom in fragment.GetAtoms()}
+        == set(channels[0]["retained_atom_map_ids"])
+    )
+    expected_mz = Descriptors.ExactMolWt(expected_fragment) + spectrum["ion_offset_da"]
+    assert mapped[0]["product_mz"] == pytest.approx(expected_mz)
+    assert mapped[0]["retained_atom_map_ids"] == channels[0]["retained_atom_map_ids"]
+
+
+def test_cid_channel_rejects_nonconserving_ion_and_neutral_atom_inventory():
+    molecule, channels = _mapped_ethane_cut()
+    channels[0]["neutral_loss_atom_map_ids"].pop()
+    with pytest.raises(ValueError, match="partition the parent-ion inventory"):
+        _materialize_cid_channels(
+            molecule,
+            {"charge": 1, "ion_offset_da": 1.007276466621, "cid_channels": channels},
+        )

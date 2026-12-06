@@ -13,7 +13,7 @@ evidence that every intended scientific domain is already implemented or validat
 fixed its pass/fail criteria before running on fresh seeds, and every reported program solution was
 re-executed. Last run 2 December 2026.
 
-**Extended chemistry and materials interfaces:** NNPS now includes RDKit-backed SMILES/MOL/SDF input, isotope-aware MS/MS comparison, bounded multi-step reactant-only pathway proposals, external transition-state evidence checks, ASE-backed CIF/POSCAR parsing, additional structure/physics descriptors, and a provenance-preserving ASE calculator bridge. These are experimental software capabilities; real datasets and configured scientific engines are still required for empirical validation.
+**Extended chemistry and materials interfaces:** NNPS includes RDKit-backed molecular I/O, isotope-aware MS/MS, bounded multi-step pathway search, a held-out-calibrated harmonic-RRKM CID model with competing/sequential fragmentation kinetics, and an ASE NEB → dimer refinement → finite-difference Hessian transition-state workflow. Materials support includes CIF/POSCAR parsing, expanded physical descriptors and a provenance-preserving ASE calculator bridge. These are experimental capabilities; real instrument calibrations, blind MS/MS datasets and configured quantum-chemistry engines are still required for empirical validation.
 
 **Cross-science architecture:** [Scientific discovery platform](docs/scientific-platform.md) describes
 the shared proposal, resource-governance, independent-adjudication, stability, frozen-forward-test,

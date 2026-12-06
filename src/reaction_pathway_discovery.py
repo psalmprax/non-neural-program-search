@@ -17,6 +17,7 @@ from typing import Any, Mapping
 from molecular_io import molecule_from_smiles, molecule_from_graph, read_molecule
 from reaction_energy import validate_reaction_energy_path
 from spectral_physics import isotope_envelope, score_isotope_envelope
+from cid_physics import simulate_cid_spectrum
 from scientific_search import Adjudication, ScientificBudget, ScientificCandidate, StageEvidence
 
 
@@ -329,8 +330,185 @@ def _fragment_masses(molecule, *, max_cuts=2, max_hypotheses=5000):
     return sorted(masses), complete, states
 
 
+def _materialize_cid_channels(molecule, spectrum):
+    """Derive fragment-ion masses from atom-mapped graph cuts, never user labels."""
+    Chem, Descriptors = _chem()
+    raw_channels = spectrum.get("cid_channels")
+    if not isinstance(raw_channels, (list, tuple)) or not raw_channels:
+        raise ValueError("calibrated CID requires explicit QM-derived cid_channels")
+    atom_indices = {
+        int(atom.GetAtomMapNum()): atom.GetIdx()
+        for atom in molecule.GetAtoms() if atom.GetAtomMapNum()
+    }
+    precursor_charge = int(spectrum.get("charge", 1))
+    product_maps = {"precursor": set(atom_indices)}
+    product_cuts = {"precursor": set()}
+    product_charges = {"precursor": precursor_charge}
+    output = []
+    offset = float(spectrum.get("ion_offset_da", 1.007276466621))
+    known_products = {"precursor"}
+    for row in raw_channels:
+        if not isinstance(row, Mapping):
+            raise ValueError("each cid_channel must be a mapping")
+        channel = dict(row)
+        channel_id = str(channel.get("channel_id", "")).strip()
+        parent_id = str(channel.get("precursor_id", "precursor"))
+        product_id = str(channel.get("product_id", "")).strip()
+        if not channel_id or not product_id or product_id in known_products:
+            raise ValueError("CID channel/product identifiers must be unique and non-empty")
+        if parent_id not in product_maps:
+            raise ValueError("cid_channels must be topologically ordered and reference an existing parent fragment")
+        raw_cuts = channel.get("broken_bonds_atom_map_ids")
+        if not isinstance(raw_cuts, (list, tuple)) or not raw_cuts:
+            raise ValueError("each CID channel needs broken_bonds_atom_map_ids")
+        current_cuts = set()
+        for pair in raw_cuts:
+            if not isinstance(pair, (list, tuple)) or len(pair) != 2:
+                raise ValueError("each broken bond must identify two atom-map IDs")
+            edge = tuple(sorted((int(pair[0]), int(pair[1]))))
+            if edge[0] == edge[1] or edge[0] not in atom_indices or edge[1] not in atom_indices:
+                raise ValueError("CID broken-bond atom-map IDs are invalid")
+            if edge[0] not in product_maps[parent_id] or edge[1] not in product_maps[parent_id]:
+                raise ValueError("a CID secondary channel can only break bonds inside its parent ion")
+            if edge not in {
+                tuple(sorted((int(bond.GetBeginAtom().GetAtomMapNum()),
+                              int(bond.GetEndAtom().GetAtomMapNum()))))
+                for bond in molecule.GetBonds()
+            }:
+                raise ValueError(f"CID channel references non-existent precursor bond {edge}")
+            current_cuts.add(edge)
+        all_cuts = product_cuts[parent_id] | current_cuts
+        cut_indices = []
+        for edge in all_cuts:
+            bond = molecule.GetBondBetweenAtoms(atom_indices[edge[0]], atom_indices[edge[1]])
+            if bond is None:
+                raise ValueError(f"CID cumulative cut references missing bond {edge}")
+            cut_indices.append(bond.GetIdx())
+        fragmented = Chem.FragmentOnBonds(molecule, cut_indices, addDummies=False)
+        fragments = Chem.GetMolFrags(fragmented, asMols=True, sanitizeFrags=True)
+        retained = set(int(value) for value in channel.get("retained_atom_map_ids", []))
+        neutral_loss = set(int(value) for value in channel.get("neutral_loss_atom_map_ids", []))
+        parent_atoms = product_maps[parent_id]
+        if not retained or not neutral_loss:
+            raise ValueError("CID channels must declare retained_atom_map_ids and neutral_loss_atom_map_ids")
+        if retained & neutral_loss or retained | neutral_loss != parent_atoms:
+            raise ValueError("CID product-ion and neutral-loss atom maps must partition the parent-ion inventory exactly")
+        matches = []
+        for fragment in fragments:
+            fragment_maps = {int(atom.GetAtomMapNum()) for atom in fragment.GetAtoms()}
+            if fragment_maps == retained:
+                matches.append(fragment)
+        if len(matches) != 1:
+            raise ValueError("retained_atom_map_ids must match exactly one connected component after the declared bond cuts")
+        if not retained.issubset(product_maps[parent_id]):
+            raise ValueError("a CID secondary product cannot contain atoms absent from its parent ion")
+        ion_charge = channel.get("ion_charge")
+        if isinstance(ion_charge, bool) or int(ion_charge) != ion_charge or int(ion_charge) == 0:
+            raise ValueError("CID channel ion_charge must be a non-zero integer")
+        if abs(int(ion_charge)) > abs(product_charges[parent_id]):
+            raise ValueError("CID product-ion charge cannot exceed its parent-ion charge")
+        mass = float(Descriptors.ExactMolWt(matches[0]))
+        # ion_offset_da is the complete ion/adduct mass correction (default H+).
+        product_offset = float(channel.get("ion_offset_da", offset))
+        if not math.isfinite(product_offset):
+            raise ValueError("CID channel ion_offset_da must be finite")
+        if int(ion_charge) * product_charges[parent_id] <= 0:
+            raise ValueError("CID fragment-ion polarity must remain consistent with its parent")
+        product_mz = (mass + product_offset) / abs(int(ion_charge))
+        if not math.isfinite(product_mz) or product_mz <= 0:
+            raise ValueError("CID product-ion m/z is invalid")
+        if channel.get("product_mz") is not None:
+            reported = float(channel["product_mz"])
+            ppm = abs(reported - product_mz) / product_mz * 1e6
+            if not math.isfinite(reported) or ppm > float(spectrum.get("tolerance_ppm", 20.0)):
+                raise ValueError("provided product_mz conflicts with the atom-mapped fragment composition")
+        channel["product_mz"] = product_mz
+        output.append(channel)
+        product_maps[product_id] = retained
+        product_cuts[product_id] = all_cuts
+        product_charges[product_id] = int(ion_charge)
+        known_products.add(product_id)
+    return output
+
+
+def _score_cid_prediction(prediction, observed_peaks, tolerance_ppm):
+    predicted = list(prediction.get("peaks", []))
+    observed = [{"mz": float(mz), "intensity": float(intensity)} for mz, intensity in observed_peaks]
+    used = set()
+    matched = []
+    for row in sorted(predicted, key=lambda value: float(value["intensity"]), reverse=True):
+        best = None
+        for index, peak in enumerate(observed):
+            if index in used:
+                continue
+            ppm = abs(float(row["mz"]) - peak["mz"]) / peak["mz"] * 1e6
+            if ppm <= tolerance_ppm and (best is None or ppm < best[0]):
+                best = (ppm, index)
+        if best is not None:
+            used.add(best[1])
+            matched.append((row, observed[best[1]], best[0]))
+    predicted_fragments = [row for row in predicted if row["node_id"] != "precursor"]
+    matched_fragments = [row for row in matched if row[0]["node_id"] != "precursor"]
+    predicted_total = sum(float(row["intensity"]) for row in predicted_fragments)
+    matched_total = sum(float(row[0]["intensity"]) for row in matched_fragments)
+    dot = sum(float(left["intensity"]) * float(right["intensity"])
+              for left, right, _ in matched)
+    # Norms span every predicted and measured peak, so unmatched peaks are
+    # penalized rather than disappearing from the cosine calculation.
+    pred_norm = math.sqrt(sum(float(row["intensity"]) ** 2 for row in predicted))
+    obs_norm = math.sqrt(sum(float(row["intensity"]) ** 2 for row in observed))
+    cosine = dot / (pred_norm * obs_norm) if pred_norm > 0 and obs_norm > 0 else 0.0
+    return {
+        "predicted_fragment_count": len(predicted_fragments),
+        "matched_fragment_count": len(matched_fragments),
+        "fragment_recall": len(matched_fragments) / len(predicted_fragments) if predicted_fragments else 0.0,
+        "intensity_weighted_fragment_recall": matched_total / predicted_total if predicted_total > 0 else 0.0,
+        "intensity_cosine_similarity": cosine,
+        "max_matched_ppm_error": max((row[2] for row in matched), default=None),
+        "unmatched_observed_intensity_fraction": (
+            sum(peak["intensity"] for index, peak in enumerate(observed) if index not in used)
+            / max(sum(peak["intensity"] for peak in observed), 1e-12)
+        ),
+    }
+
+
 def _score_spectrum(molecule, spectrum, *, max_cuts=2, max_hypotheses=5000):
     peaks, charge, offset, tolerance, collision = _spectrum_metadata(spectrum)
+    if spectrum.get("cid_calibration") is not None:
+        if collision is None:
+            raise ValueError("calibrated CID scoring requires collision_energy_eV")
+        raw_charge = int(spectrum.get("charge", 1))
+        calculated_precursor_mz = (
+            float(_chem()[1].ExactMolWt(molecule)) + offset
+        ) / abs(raw_charge)
+        precursor_mz = float(spectrum.get("precursor_mz", calculated_precursor_mz))
+        precursor_error = abs(precursor_mz - calculated_precursor_mz) / calculated_precursor_mz * 1e6
+        if not math.isfinite(precursor_mz) or precursor_error > tolerance:
+            raise ValueError("declared precursor_mz conflicts with the supplied molecular structure")
+        channels = _materialize_cid_channels(molecule, spectrum)
+        prediction = simulate_cid_spectrum(
+            spectrum["cid_calibration"], channels,
+            collision_energy_eV=collision, precursor_mz=precursor_mz,
+            precursor_charge=raw_charge,
+            quadrature_points=int(spectrum.get("cid_quadrature_points", 25)),
+            bin_width_eV=float(spectrum.get("cid_energy_bin_width_eV", 0.01)),
+            max_depth=int(spectrum.get("cid_max_depth", 8)),
+        )
+        score = _score_cid_prediction(prediction, peaks, tolerance)
+        return {
+            **score,
+            "collision_energy_eV": collision,
+            "fragment_search_complete": True,
+            "fragmentation_hypotheses_examined": len(channels),
+            "isotope_envelope": None,
+            "cid_physics_status": "CALIBRATED",
+            "fragmentation_model": prediction["model"],
+            "cid_calibration_id": prediction["calibration_id"],
+            "internal_energy_mean_eV": prediction["internal_energy_mean_eV"],
+            "internal_energy_sigma_eV": prediction["internal_energy_sigma_eV"],
+            "predicted_cid_spectrum": prediction["peaks"],
+            "cid_model_assumptions": prediction["assumptions"],
+        }
     energy_cuts = 1 if collision is not None and collision < 10 else (2 if collision is None or collision < 30 else 3)
     masses, complete, states = _fragment_masses(
         molecule, max_cuts=min(max_cuts, energy_cuts), max_hypotheses=max_hypotheses
@@ -366,6 +544,9 @@ def _score_spectrum(molecule, spectrum, *, max_cuts=2, max_hypotheses=5000):
         "max_matched_ppm_error":max(errors,default=None),
         "collision_energy_eV":collision,"fragment_search_complete":complete,
         "fragmentation_hypotheses_examined":states,"isotope_envelope":isotope,
+        "cid_physics_status":"UNAVAILABLE_UNCALIBRATED",
+        "fragmentation_model":"bounded_graph_cut_surrogate",
+        "evidence_grade":"exploratory-heuristic-only",
     }
 
 
@@ -391,7 +572,9 @@ class ReactionPathwayDiscoveryAdapter:
     def __init__(self, *, max_steps=3, max_atoms=32, max_states=3000,
                  max_candidates=500, max_fragment_cuts=2,
                  max_fragment_hypotheses=5000, min_fragment_recall=0.7,
-                 min_isotope_similarity=0.8):
+                 min_isotope_similarity=0.8, require_calibrated_cid=True,
+                 min_cid_intensity_cosine=0.8,
+                 max_unmatched_observed_intensity_fraction=0.2):
         for name,value in (("max_steps",max_steps),("max_atoms",max_atoms),
                            ("max_states",max_states),("max_candidates",max_candidates),
                            ("max_fragment_cuts",max_fragment_cuts),
@@ -400,11 +583,21 @@ class ReactionPathwayDiscoveryAdapter:
                 raise ValueError(f"{name} must be a positive integer")
         if not 0<min_fragment_recall<=1 or not 0<min_isotope_similarity<=1:
             raise ValueError("spectral thresholds must be in (0,1]")
+        if not 0<=min_cid_intensity_cosine<=1 or not 0<=max_unmatched_observed_intensity_fraction<=1:
+            raise ValueError("CID intensity thresholds must be in [0,1]")
         self.max_steps,self.max_atoms,self.max_states=int(max_steps),int(max_atoms),int(max_states)
         self.max_candidates,self.max_fragment_cuts=int(max_candidates),int(max_fragment_cuts)
         self.max_fragment_hypotheses=int(max_fragment_hypotheses)
+        if not isinstance(require_calibrated_cid, bool):
+            raise ValueError("require_calibrated_cid must be boolean")
         self.min_fragment_recall,self.min_isotope_similarity=float(min_fragment_recall),float(min_isotope_similarity)
+        self.min_cid_intensity_cosine=float(min_cid_intensity_cosine)
+        self.max_unmatched_observed_intensity_fraction=float(max_unmatched_observed_intensity_fraction)
+        self.require_calibrated_cid=require_calibrated_cid
         self.last_search_summary={"complete":False,"states_examined":0}
+
+    def _requires_calibrated_cid(self, problem):
+        return bool(problem.get("require_calibrated_cid", self.require_calibrated_cid))
 
     def propose(self,problem:Mapping[str,Any],budget:ScientificBudget):
         conditions=_conditions(problem)
@@ -469,7 +662,8 @@ class ReactionPathwayDiscoveryAdapter:
                     # propose even a spectrum-weak graph so the energy gate can
                     # report UNRESOLVED/INVALID rather than silently dropping it.
                     energy_required=bool(problem.get("require_energy_evidence",False))
-                    if score["fragment_recall"]>0 or energy_required:
+                    cid_required=self._requires_calibrated_cid(problem)
+                    if score["fragment_recall"]>0 or energy_required or cid_required:
                         digest=sha256(repr((new_states,new_steps)).encode()).hexdigest()[:16]
                         if digest not in candidate_ids:
                             if emitted>=cap:
@@ -494,6 +688,9 @@ class ReactionPathwayDiscoveryAdapter:
                                     "matched_fragments":score["matched_fragment_count"],
                                     "collision_energy_eV":score["collision_energy_eV"],
                                     "fragment_search_complete":score["fragment_search_complete"],
+                                    "cid_physics_status":score.get("cid_physics_status"),
+                                    "cid_calibration_id":score.get("cid_calibration_id"),
+                                    "fragmentation_model":score.get("fragmentation_model"),
                                     "isotope_envelope_cosine":None if score["isotope_envelope"] is None
                                         else score["isotope_envelope"]["cosine_similarity"],
                                     "edit_families":[row["edit_family"] for row in new_steps],
@@ -593,6 +790,14 @@ class ReactionPathwayDiscoveryAdapter:
                 max_cuts=self.max_fragment_cuts,max_hypotheses=self.max_fragment_hypotheses)
         except (KeyError,ValueError,RuntimeError) as exc:
             return Adjudication("UNRESOLVED","independent-msms-referee",str(exc))
+        if self._requires_calibrated_cid(problem) and score.get("cid_physics_status") != "CALIBRATED":
+            return Adjudication("UNRESOLVED","calibrated-cid-physics-referee",
+                "instrument-calibrated CID data and QM-derived fragmentation channels are required for promotion",score)
+        if self._requires_calibrated_cid(problem):
+            training_calibration = candidate.metadata.get("cid_calibration_id")
+            if training_calibration and score.get("cid_calibration_id") != training_calibration:
+                return Adjudication("UNRESOLVED","calibrated-cid-physics-referee",
+                    "training and adjudication spectra use different CID calibration identities",score)
         if not score["fragment_search_complete"]:
             return Adjudication("UNRESOLVED","bounded-fragment-referee","fragment search cap reached",score)
         isotope=score["isotope_envelope"]
@@ -600,10 +805,18 @@ class ReactionPathwayDiscoveryAdapter:
             return Adjudication("UNRESOLVED","isotope-envelope-referee","isotope envelope incomplete or unavailable",score)
         isotope_ok=isotope is None or isotope["cosine_similarity"]>=float(problem.get("min_isotope_similarity",self.min_isotope_similarity))
         threshold=float(problem.get("min_fragment_recall",self.min_fragment_recall))
-        passed=score["fragment_recall"]>=threshold and isotope_ok
+        cid_intensity_ok=True
+        if score.get("cid_physics_status")=="CALIBRATED":
+            cid_intensity_ok=(
+                score["intensity_cosine_similarity"]>=self.min_cid_intensity_cosine
+                and score["unmatched_observed_intensity_fraction"]<=self.max_unmatched_observed_intensity_fraction
+            )
+        passed=score["fragment_recall"]>=threshold and isotope_ok and cid_intensity_ok
         return Adjudication("VALID" if passed else "INVALID","independent-product-graph-msms-referee",
-            "graph path passes invariants, energy gate and held-out spectral checks" if passed else "held-out MS/MS contradicts path",
-            {"structural_evidence":reason,**score,"energy_evidence":energy,"threshold":threshold})
+            "graph path passes invariants, energy gate and held-out spectral checks" if passed else "held-out MS/MS or calibrated CID intensity profile contradicts path",
+            {"structural_evidence":reason,**score,"energy_evidence":energy,"threshold":threshold,
+             "min_cid_intensity_cosine":self.min_cid_intensity_cosine,
+             "max_unmatched_observed_intensity_fraction":self.max_unmatched_observed_intensity_fraction})
 
     def _stage(self,problem,candidate,stage,key):
         valid,reason=self._referee(problem,candidate)
@@ -619,6 +832,19 @@ class ReactionPathwayDiscoveryAdapter:
                 max_hypotheses=self.max_fragment_hypotheses) for row in spectra]
         except (ValueError,RuntimeError) as exc:
             return StageEvidence(stage,"unresolved","independent-msms-holdout-referee",str(exc))
+        if self._requires_calibrated_cid(problem) and any(
+            row.get("cid_physics_status") != "CALIBRATED" for row in scores
+        ):
+            return StageEvidence(stage,"unresolved","calibrated-cid-physics-referee",
+                "every frozen/replication spectrum needs matching instrument calibration and QM-derived CID channels",
+                {"cid_physics_statuses":[row.get("cid_physics_status") for row in scores]})
+        if self._requires_calibrated_cid(problem):
+            training_calibration = candidate.metadata.get("cid_calibration_id")
+            if training_calibration and any(
+                row.get("cid_calibration_id") != training_calibration for row in scores
+            ):
+                return StageEvidence(stage,"unresolved","calibrated-cid-physics-referee",
+                    "training, frozen-forward and replication spectra must share the same instrument calibration identity")
         if any(not row["fragment_search_complete"] for row in scores):
             return StageEvidence(stage,"unresolved","bounded-fragment-referee","fragment search cap reached")
         recalls=[row["fragment_recall"] for row in scores]
@@ -626,11 +852,19 @@ class ReactionPathwayDiscoveryAdapter:
         if any(row["status"]=="UNRESOLVED" for row in isotopes):
             return StageEvidence(stage,"unresolved","isotope-envelope-referee","isotope envelope incomplete")
         isotope_ok=all(row["cosine_similarity"]>=float(problem.get("min_isotope_similarity",self.min_isotope_similarity)) for row in isotopes)
+        cid_ok=all(
+            row.get("cid_physics_status")!="CALIBRATED" or (
+                row["intensity_cosine_similarity"]>=self.min_cid_intensity_cosine
+                and row["unmatched_observed_intensity_fraction"]<=self.max_unmatched_observed_intensity_fraction
+            ) for row in scores
+        )
         threshold=float(problem.get("min_fragment_recall",self.min_fragment_recall))
-        passed=min(recalls)>=threshold and isotope_ok
+        passed=min(recalls)>=threshold and isotope_ok and cid_ok
         return StageEvidence(stage,"passed" if passed else "failed","frozen-multistep-product-msms-validation",
-            "independent spectra support frozen product path" if passed else "one or more holdout spectra contradict path",
+            "independent spectra support frozen product path" if passed else "one or more holdout spectra contradict path or calibrated CID intensity",
             {"spectrum_count":len(scores),"fragment_recalls":recalls,"threshold":threshold,
+             "cid_intensity_cosines":[row.get("intensity_cosine_similarity") for row in scores],
+             "unmatched_observed_intensity_fractions":[row.get("unmatched_observed_intensity_fraction") for row in scores],
              "collision_energies_eV":[row["collision_energy_eV"] for row in scores],
              "isotope_cosines":[row["cosine_similarity"] for row in isotopes],"energy_evidence":energy})
 
