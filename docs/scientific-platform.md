@@ -245,3 +245,12 @@ Oxidation, magnetism, defects, surfaces, phonons and finite-temperature properti
 ## What code changes cannot establish
 
 The file adapters, graph search, descriptor and calculator interfaces close several implementation gaps, but they cannot substitute for measurements. No real-world chemistry/materials validation claim is made from synthetic tests. A scientifically credible next stage must run blind, versioned real MS/MS and measured materials datasets, publish data provenance/splits, compare against established baselines on identical inputs, and replicate with an independent measurement or calculation pipeline. Quantum-chemistry evidence is only as trustworthy as its engine, method, basis, convergence, solvation and provenance.
+
+
+## Quantum error-correction adapter: QEC-X
+
+The separate QEC-X module in src/qec_x.py implements an initial bounded CSS-code construction search. It proposes Steane/Hamming CSS and small hypergraph-product families, then independently recomputes the GF(2) CSS commutation relation, stabilizer ranks, encoded logical dimension, and (within explicit state/time budgets) exact X/Z logical distances. Budget exhaustion returns UNRESOLVED. Candidate records are content-addressed and no code is automatically promoted.
+
+QEC-X also includes exact maximum-likelihood decoding over stabilizer-equivalence classes for independent phenomenological X/Z data errors with perfect syndrome measurement. This is a finite-size model evaluation, not a threshold result or a practical-decoder benchmark. It does not yet model circuit-level gate/measurement faults, leakage, coherent or correlated noise, repeated syndrome rounds, decoder implementation overhead, hardware layout, or routing. The current bounded constructor family is not complete, so the top-level discovery verdict remains INSUFFICIENT_EVIDENCE and uniqueness is disabled.
+
+See docs/qec-x.md for the precise mathematical definitions, use, tests, and remaining validation gates. QEC-X and QPhase-N remain distinct adapters: circuit equivalence does not establish error-correction capability, and a valid CSS code does not establish an efficient fault-tolerant circuit implementation.
