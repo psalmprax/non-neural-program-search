@@ -20,6 +20,7 @@ from typing import Any, Mapping
 
 from molecular_discovery import (
     _ATOMIC_MASS,
+    _MAX_VALENCE,
     _formula,
     _formula_signature,
     _normalise_graph,
@@ -86,7 +87,7 @@ def _derive_edits(original, proposed):
     return edits
 
 
-def _enumerate_graph_edits(bonds, atom_count, max_edits, max_hypotheses):
+def _enumerate_graph_edits(bonds, atom_count, max_edits, max_hypotheses, deadline):
     """Enumerate a finite graph-edit grammar with a hard hypothesis-state cap."""
     hypotheses = []
     seen = set()
@@ -94,6 +95,9 @@ def _enumerate_graph_edits(bonds, atom_count, max_edits, max_hypotheses):
 
     def add(updated, label):
         nonlocal truncated
+        if time.monotonic() >= deadline:
+            truncated = True
+            return False
         signature = tuple(sorted(updated.items()))
         if signature == tuple(sorted(bonds.items())) or signature in seen:
             return True
@@ -108,6 +112,9 @@ def _enumerate_graph_edits(bonds, atom_count, max_edits, max_hypotheses):
         return True
 
     for edge in sorted(bonds):
+        if time.monotonic() >= deadline:
+            truncated = True
+            break
         updated = dict(bonds)
         del updated[edge]
         if not add(updated, "single-bond-cleavage"):
@@ -115,6 +122,9 @@ def _enumerate_graph_edits(bonds, atom_count, max_edits, max_hypotheses):
 
     if not truncated:
         for edge, order in sorted(bonds.items()):
+            if time.monotonic() >= deadline:
+                truncated = True
+                break
             for changed in (order - 1.0, order + 1.0):
                 if 1.0 <= changed <= 3.0:
                     updated = dict(bonds)
@@ -126,6 +136,9 @@ def _enumerate_graph_edits(bonds, atom_count, max_edits, max_hypotheses):
 
     if not truncated:
         for left, right in combinations(range(atom_count), 2):
+            if time.monotonic() >= deadline:
+                truncated = True
+                break
             edge = (left, right)
             if edge in bonds:
                 continue
@@ -137,6 +150,9 @@ def _enumerate_graph_edits(bonds, atom_count, max_edits, max_hypotheses):
     if not truncated:
         edges = list(sorted(bonds))
         for (a, b), (c, d) in combinations(edges, 2):
+            if time.monotonic() >= deadline:
+                truncated = True
+                break
             if len({a, b, c, d}) != 4:
                 continue
             remaining = set(edges) - {(a, b), (c, d)}
@@ -385,15 +401,16 @@ class ReactantOnlyMechanismDiscoveryAdapter:
             raise ValueError("reactant atom count exceeds max_atoms")
         spectrum = problem["spectrum_train"]
         _spectrum_fields(spectrum)
+        started = time.monotonic()
         edit_hypotheses, edit_grammar_complete = _enumerate_graph_edits(
-            bonds, len(atoms), self.max_bond_edits, self.max_edit_hypotheses
+            bonds, len(atoms), self.max_bond_edits, self.max_edit_hypotheses,
+            started + budget.time_limit_seconds,
         )
         cap = min(self.max_candidate_graphs, budget.max_candidates)
-        started = time.monotonic()
         candidates = []
         evaluated = 0
         rejected_valence = 0
-        truncated = False
+        truncated = not edit_grammar_complete
         for signature, edits, family in edit_hypotheses:
             if evaluated >= cap or time.monotonic() - started >= budget.time_limit_seconds:
                 truncated = True
@@ -455,9 +472,14 @@ class ReactantOnlyMechanismDiscoveryAdapter:
     def _independent_structure_referee(self, problem, candidate):
         try:
             reactant = _normalise_graph(problem["reactant_graph"], "reactant_graph")
+            declared_reactant = _normalise_graph(
+                candidate.payload["reactant_graph"], "candidate_reactant_graph"
+            )
             product = _normalise_graph(candidate.payload["product_graph"], "proposed_product_graph")
         except (KeyError, ValueError, TypeError) as exc:
             return False, f"reactant/product graph invalid: {exc}"
+        if declared_reactant["atoms"] != reactant["atoms"] or declared_reactant["bonds"] != reactant["bonds"]:
+            return False, "candidate lineage does not match the supplied reactant graph"
         if len(reactant["atoms"]) != len(product["atoms"]):
             return False, "atom count changed"
         for before, after in zip(reactant["atoms"], product["atoms"]):
@@ -469,10 +491,44 @@ class ReactantOnlyMechanismDiscoveryAdapter:
             return False, "isotope-resolved atom balance failed"
         if _charge(reactant["atoms"]) != _charge(product["atoms"]):
             return False, "total formal-charge conservation failed"
-        reconstructed = _derive_edits(reactant["bonds"], product["bonds"])
-        if reconstructed != candidate.payload["bond_edits"]:
-            return False, "stored bond edits do not reconstruct the proposed product graph"
-        return True, "atom/isotope inventory, formal charge, valence bounds and graph edits independently verified"
+
+        # Independent valence accounting: do not delegate this gate to the
+        # proposer's graph normaliser.
+        valences = [0.0] * len(product["atoms"])
+        for (left, right), order in product["bonds"].items():
+            valences[left] += float(order)
+            valences[right] += float(order)
+        for index, atom in enumerate(product["atoms"]):
+            maximum = _MAX_VALENCE.get(atom["element"])
+            if maximum is None or valences[index] > float(maximum) + 1e-8:
+                return False, f"independent valence bound failed at atom {index}"
+
+        # Reconstruct the complete edge delta with a separate referee loop.
+        reconstructed = []
+        all_edges = sorted(set(reactant["bonds"]) | set(product["bonds"]))
+        for edge in all_edges:
+            before_order = reactant["bonds"].get(edge)
+            after_order = product["bonds"].get(edge)
+            if before_order is None:
+                reconstructed.append({
+                    "kind": "formed", "a": edge[0], "b": edge[1],
+                    "to_order": after_order,
+                })
+            elif after_order is None:
+                reconstructed.append({
+                    "kind": "broken", "a": edge[0], "b": edge[1],
+                    "from_order": before_order,
+                })
+            elif abs(float(before_order) - float(after_order)) > 1e-10:
+                reconstructed.append({
+                    "kind": "order_changed", "a": edge[0], "b": edge[1],
+                    "from_order": before_order, "to_order": after_order,
+                })
+        if reconstructed != candidate.payload.get("bond_edits"):
+            return False, "stored bond edits do not independently reconstruct the proposed product graph"
+        if len(reconstructed) > self.max_bond_edits:
+            return False, "candidate exceeds configured bond-edit budget"
+        return True, "atom/isotope inventory, per-atom and total charge, valence and graph-edit reconstruction independently verified"
 
     def adjudicate(self, problem, candidate, budget):
         valid, reason = self._independent_structure_referee(problem, candidate)
