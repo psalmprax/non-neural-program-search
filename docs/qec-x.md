@@ -148,3 +148,24 @@ noise = evaluate_stabilizer_depolarizing_noise(
 print(noise["logical_failure_probability"])
 \`\`\`
 
+
+
+## Shared NNPS scientific-search integration
+
+QEC-X is available as nnps.QECXScientificAdapter and can be run through the same shared lifecycle used by the other scientific domains:
+
+\`\`\`python
+from nnps import System, QECXScientificAdapter, ScientificBudget
+
+adapter = QECXScientificAdapter(max_qubits=18)
+result = System().scientific_search(
+    adapter,
+    {"max_qubits": 18},
+    budget=ScientificBudget(time_limit_seconds=60, max_candidates=100),
+)
+print(result["decision"])  # INSUFFICIENT_EVIDENCE without the external gates
+\`\`\`
+
+The adapter's stability stage checks invariance under equivalent check-row/generator presentations. That is an algebraic consistency test, not physical-noise stability. The forward stage requires pre-registered frozen_noise_cases, with a code_type of CSS or STABILIZER, a matching noise model, same-n,k baseline parameters, a baseline logical-failure probability, and a named baseline reference. CSS cases use noise_model="css_iid_xz" with p_x and p_z; general stabilizer cases use noise_model="depolarizing" with p. Cases are compared only within the matching code type.
+
+The replication stage is deliberately UNRESOLVED: QEC-X does not yet have a separate, independently implemented verifier/decoder to certify its own result. Consequently the shared runner cannot promote a code, even when mathematical adjudication and a supplied model-based forward comparison pass. A caller-supplied baseline or synthetic CI test is not a substitute for independent replication or physical experiments.
