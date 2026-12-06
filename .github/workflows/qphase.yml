@@ -11,6 +11,7 @@ on:
       - "src/qphase_superopt.py"
       - "src/test_qphase.py"
       - "src/test_qphase_extended.py"
+      - "src/test_qphase_extended.py"
       - "scripts/bench_qphase.py"
       - "docs/qphase-apedp-integration.md"
       - "pyproject.toml"
