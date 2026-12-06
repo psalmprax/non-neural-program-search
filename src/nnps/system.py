@@ -40,3 +40,19 @@ class System:
         p = plan_sequence(self.config, kind, low_bits)
         self.log(f"stream of {kind}: {p['model']}\n" + "\n".join(f"  - {r}" for r in p["reasons"]))
         return SequenceModel(p, nbits=nbits, log=self.log, gru_seconds=gru_seconds)
+
+
+    def scientific_search(self, adapter, problem, *, budget=None,
+                          proposal_space_complete=False):
+        """Run an evidence-first search through a domain-specific science adapter.
+
+        The adapter owns the field's semantics, data provenance, independent
+        adjudicator, frozen forward test, and replication protocol.
+        """
+        from scientific_search import run_scientific_search
+        result = run_scientific_search(
+            adapter, problem, budget=budget,
+            proposal_space_complete=proposal_space_complete,
+        )
+        self.log(f"scientific domain {result['domain']}: {result['decision']}")
+        return result
