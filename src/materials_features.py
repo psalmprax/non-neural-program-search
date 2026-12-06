@@ -234,7 +234,10 @@ def structure_features(structure: Mapping[str, Any]):
         float(np.mean(defects)) if defects is not None else 0.0, float(defects is not None),
         float(np.mean(surfaces)) if surfaces is not None else 0.0, float(surfaces is not None),
         float(np.mean(phonons)) if phonons is not None else 0.0,
-        float(np.std(phonons)) if phonons is not None else 0.0, float(phonons is not None),
+        float(np.std(phonons)) if phonons is not None else 0.0,
+        float(np.min(phonons)) if phonons is not None else 0.0,
+        float(np.mean(phonons < 0)) if phonons is not None else 0.0,
+        float(phonons is not None),
         float(temperature or 0.0), float(temperature is not None),
         float(vacancy or 0.0), float(vacancy is not None),
     ], dtype=float)

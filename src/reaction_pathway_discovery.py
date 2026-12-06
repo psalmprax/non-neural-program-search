@@ -408,77 +408,128 @@ class ReactionPathwayDiscoveryAdapter:
 
     def propose(self,problem:Mapping[str,Any],budget:ScientificBudget):
         conditions=_conditions(problem)
-        start=_prepare_reactants(problem)
-        if start.GetNumAtoms()>self.max_atoms:
+        start_molecule=_prepare_reactants(problem)
+        if start_molecule.GetNumAtoms()>self.max_atoms:
             raise ValueError("reactant atom count exceeds max_atoms")
         _spectrum_metadata(problem["spectrum_train"])
-        initial=_state_smiles(start)
-        frontier=[(start,[initial],[])]
-        visited_states={initial}; visited_paths=set(); candidates={}; examined=0; truncated=False; output_truncated=False
+        initial=_state_smiles(start_molecule)
+        frontier=[(start_molecule,[initial],[])]
+        visited_states={initial}
+        visited_paths=set()
+        candidate_ids=set()
+        examined=0
+        emitted=0
+        truncated=False
+        output_truncated=False
         started=time.monotonic()
         cap=min(self.max_candidates,budget.max_candidates)
+        self.last_search_summary={
+            "complete":False,"max_steps":self.max_steps,"states_examined":0,
+            "candidate_count":0,"state_space_size_seen":1,"unique_paths_seen":0,
+            "truncated":False,"candidate_output_truncated":False,"max_states":self.max_states,
+        }
+
         for depth in range(1,self.max_steps+1):
             next_frontier=[]
             for molecule,state_path,step_path in frontier:
                 if time.monotonic()-started>=budget.time_limit_seconds:
-                    truncated=True; break
+                    truncated=True
+                    break
                 for product,label in _expand(molecule,conditions):
                     if examined>=self.max_states or time.monotonic()-started>=budget.time_limit_seconds:
-                        truncated=True; break
+                        truncated=True
+                        break
                     key=_state_smiles(product)
-                    # Preserve distinct reaction routes to the same intermediate,
-                    # but prevent cycles within a single path and duplicate route records.
+                    # Preserve alternative pathways to the same intermediate, but
+                    # prohibit cycles within any one pathway.
                     if key in state_path:
                         continue
                     step={"from_smiles":state_path[-1],"to_smiles":key,
                           "edit_family":label,"edits":_diff_step(molecule,product)}
-                    new_states=state_path+[key]; new_steps=step_path+[step]
-                    route_key=tuple((row["from_smiles"],row["to_smiles"],row["edit_family"],repr(row["edits"])) for row in new_steps)
+                    new_states=state_path+[key]
+                    new_steps=step_path+[step]
+                    route_key=tuple(
+                        (row["from_smiles"],row["to_smiles"],row["edit_family"],repr(row["edits"]))
+                        for row in new_steps
+                    )
                     if route_key in visited_paths:
                         continue
                     visited_paths.add(route_key)
                     visited_states.add(key)
                     examined+=1
                     next_frontier.append((product,new_states,new_steps))
-                    score=_score_spectrum(product,problem["spectrum_train"],
-                        max_cuts=self.max_fragment_cuts,max_hypotheses=self.max_fragment_hypotheses)
-                    if score["fragment_recall"]>0:
+
+                    score=_score_spectrum(
+                        product,problem["spectrum_train"],
+                        max_cuts=self.max_fragment_cuts,
+                        max_hypotheses=self.max_fragment_hypotheses,
+                    )
+                    # Stream candidates to the independent referee as soon as
+                    # useful evidence exists. If energy evidence is compulsory,
+                    # propose even a spectrum-weak graph so the energy gate can
+                    # report UNRESOLVED/INVALID rather than silently dropping it.
+                    energy_required=bool(problem.get("require_energy_evidence",False))
+                    if score["fragment_recall"]>0 or energy_required:
                         digest=sha256(repr((new_states,new_steps)).encode()).hexdigest()[:16]
-                        candidates[digest]=ScientificCandidate(
-                            candidate_id=f"reaction-path-{digest}",
-                            payload={"state_path":new_states,"steps":new_steps,
-                                     "reactant_conditions":conditions,
-                                     "energy_evidence":_energy_evidence(problem,new_steps,conditions)},
-                            proposer="bounded-rdkit-multi-step-graph-edit-search",
-                            resource_usage={"reaction_steps":len(new_steps),"molecular_atoms":product.GetNumAtoms(),
-                                "states_examined":examined,"memory_bytes":int(512+len(new_states)*product.GetNumAtoms()*128)},
-                            metadata={"training_fragment_recall":score["fragment_recall"],
-                                "matched_fragments":score["matched_fragment_count"],
-                                "collision_energy_eV":score["collision_energy_eV"],
-                                "isotope_envelope_cosine":None if score["isotope_envelope"] is None else score["isotope_envelope"]["cosine_similarity"],
-                                "edit_families":[row["edit_family"] for row in new_steps]},
-                        )
-                        # Candidate-output caps must not prematurely terminate
-                        # pathway exploration; retain the highest-ranked bounded set.
-                        if len(candidates)>cap:
-                            output_truncated=True
-                            ranked=sorted(candidates.values(),key=lambda row:(
-                                -float(row.metadata["training_fragment_recall"]),
-                                int(row.resource_usage["reaction_steps"]),row.candidate_id))
-                            keep={row.candidate_id:row for row in ranked[:cap]}
-                            candidates.clear()
-                            candidates.update(keep)
-                if truncated: break
-            if truncated: break
+                        if digest not in candidate_ids:
+                            if emitted>=cap:
+                                output_truncated=True
+                                truncated=True
+                                break
+                            candidate_ids.add(digest)
+                            candidate=ScientificCandidate(
+                                candidate_id=f"reaction-path-{digest}",
+                                payload={"state_path":new_states,"steps":new_steps,
+                                         "reactant_conditions":conditions,
+                                         "energy_evidence":_energy_evidence(problem,new_steps,conditions)},
+                                proposer="bounded-rdkit-multi-step-graph-edit-search",
+                                resource_usage={
+                                    "reaction_steps":len(new_steps),
+                                    "molecular_atoms":product.GetNumAtoms(),
+                                    "states_examined":examined,
+                                    "memory_bytes":int(512+len(new_states)*product.GetNumAtoms()*128),
+                                },
+                                metadata={
+                                    "training_fragment_recall":score["fragment_recall"],
+                                    "matched_fragments":score["matched_fragment_count"],
+                                    "collision_energy_eV":score["collision_energy_eV"],
+                                    "fragment_search_complete":score["fragment_search_complete"],
+                                    "isotope_envelope_cosine":None if score["isotope_envelope"] is None
+                                        else score["isotope_envelope"]["cosine_similarity"],
+                                    "edit_families":[row["edit_family"] for row in new_steps],
+                                },
+                            )
+                            emitted+=1
+                            self.last_search_summary={
+                                "complete":False,"max_steps":self.max_steps,
+                                "states_examined":examined,"candidate_count":emitted,
+                                "state_space_size_seen":len(visited_states),
+                                "unique_paths_seen":len(visited_paths),"truncated":False,
+                                "candidate_output_truncated":False,"max_states":self.max_states,
+                            }
+                            yield candidate
+                    if examined>=self.max_states:
+                        truncated=True
+                        break
+                if truncated:
+                    break
+            if truncated:
+                break
             frontier=next_frontier
-            if not frontier: break
-        self.last_search_summary={"complete":not truncated and not output_truncated,"max_steps":self.max_steps,
-            "states_examined":examined,"candidate_count":len(candidates),
-            "state_space_size_seen":len(visited_states),"unique_paths_seen":len(visited_paths),
-            "truncated":truncated,"candidate_output_truncated":output_truncated,"max_states":self.max_states}
-        yield from sorted(candidates.values(),key=lambda row:(
-            -float(row.metadata["training_fragment_recall"]),
-            int(row.resource_usage["reaction_steps"]),row.candidate_id))
+            if not frontier:
+                break
+
+        self.last_search_summary={
+            "complete":not truncated and not output_truncated,
+            "max_steps":self.max_steps,
+            "states_examined":examined,
+            "candidate_count":emitted,
+            "state_space_size_seen":len(visited_states),
+            "unique_paths_seen":len(visited_paths),
+            "truncated":truncated,
+            "candidate_output_truncated":output_truncated,
+            "max_states":self.max_states,
+        }
 
     def _referee(self,problem,candidate):
         Chem,_=_chem()

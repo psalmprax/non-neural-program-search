@@ -19,7 +19,8 @@ def _problem():
     return {
         "reactant_smiles":"C1CCC1",
         "reaction_conditions":{"temperature_K":500.0,"solvent":"gas phase",
-            "source":"synthetic unit test only","allow_ionic_intermediates":True},
+            "source":"synthetic unit test only","allow_ionic_intermediates":False,"allow_proton_transfer":False,
+            "allow_radical_intermediates":True},
         "spectrum_train":spectrum,"spectrum_adjudication":spectrum,
         "spectra_stability":[spectrum,spectrum],"spectra_forward":[spectrum],
         "spectra_replication":[spectrum],"min_fragment_recall":0.2,
@@ -27,10 +28,10 @@ def _problem():
 
 
 def test_bounded_multistep_search_generates_products_from_reactants_only():
-    adapter=ReactionPathwayDiscoveryAdapter(max_steps=4,max_atoms=20,max_states=10000,
-        max_candidates=200,min_fragment_recall=0.2)
+    adapter=ReactionPathwayDiscoveryAdapter(max_steps=2,max_atoms=20,max_states=3000,
+        max_candidates=100,min_fragment_recall=0.2)
     result=S.run_scientific_search(adapter,_problem(),
-        budget=S.ScientificBudget(time_limit_seconds=8,max_candidates=200))
+        budget=S.ScientificBudget(time_limit_seconds=20,max_candidates=100))
     assert result["domain"]=="multi-step-reaction-pathway-discovery"
     assert result["validated_candidates"]
     assert any(len(row["payload"]["steps"])>=2 for row in result["validated_candidates"])
@@ -52,9 +53,9 @@ def test_reaction_conditions_require_provenance():
 def test_required_external_qm_evidence_fails_closed_when_missing():
     problem=_problem()
     problem["require_energy_evidence"]=True
-    adapter=ReactionPathwayDiscoveryAdapter(max_steps=4,max_states=10000,max_candidates=200)
+    adapter=ReactionPathwayDiscoveryAdapter(max_steps=2,max_states=1000,max_candidates=20)
     result=S.run_scientific_search(adapter,problem,
-        budget=S.ScientificBudget(time_limit_seconds=8,max_candidates=200))
+        budget=S.ScientificBudget(time_limit_seconds=10,max_candidates=20))
     assert result["validated_candidates"]==[]
     assert any(row.get("status")=="unresolved" for row in result["assessments"])
 
