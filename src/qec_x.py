@@ -599,14 +599,84 @@ def _stabilizer_vector(row: tuple[int, int], n_qubits: int) -> int:
     return x_mask | (z_mask << n_qubits)
 
 
+def _multiply_pauli_operators(
+    left: tuple[int, int, int],
+    right: tuple[int, int, int],
+) -> tuple[int, int, int]:
+    """Multiply Pauli operators in i**phase * P(x,z) representation."""
+    lx, lz, lp = left
+    rx, rz, rp = right
+    x_mask = lx ^ rx
+    z_mask = lz ^ rz
+    phase = (
+        lp + rp
+        + 2 * (lz & rx).bit_count()
+        + (lx & lz).bit_count()
+        + (rx & rz).bit_count()
+        - (x_mask & z_mask).bit_count()
+    ) % 4
+    return x_mask, z_mask, phase
+
+
+def _phase_aware_stabilizer_basis(
+    parsed: Sequence[tuple[int, int]], n_qubits: int
+) -> tuple[dict[int, tuple[int, int, int]], int | None]:
+    """Build canonical symplectic RREF rows with their exact Pauli phases.
+
+    The returned conflict index is non-null if dependent +1 generators imply
+    -I. This check is needed because binary symplectic rank alone loses signs.
+    """
+    basis: dict[int, tuple[int, int, int]] = {}
+    dependent = 0
+    for generator_index, (x_mask, z_mask) in enumerate(parsed):
+        current = (x_mask, z_mask, 0)
+        for pivot in sorted(basis):
+            vector = _stabilizer_vector((current[0], current[1]), n_qubits)
+            if (vector >> pivot) & 1:
+                current = _multiply_pauli_operators(current, basis[pivot])
+        vector = _stabilizer_vector((current[0], current[1]), n_qubits)
+        if vector == 0:
+            dependent += 1
+            if current[2] == 2:
+                return basis, generator_index
+            if current[2] != 0:
+                return basis, generator_index
+            continue
+        pivot = (vector & -vector).bit_length() - 1
+        basis[pivot] = current
+
+    # Convert the echelon basis to unique reduced row-echelon form while
+    # applying the identical row operations to the signed Pauli operators.
+    for pivot in sorted(basis, reverse=True):
+        pivot_operator = basis[pivot]
+        for other_pivot in sorted(basis):
+            if other_pivot >= pivot:
+                continue
+            other = basis[other_pivot]
+            other_vector = _stabilizer_vector((other[0], other[1]), n_qubits)
+            if (other_vector >> pivot) & 1:
+                basis[other_pivot] = _multiply_pauli_operators(other, pivot_operator)
+    return basis, None
+
+
 def _stabilizer_digest(generators: Sequence[str], n_qubits: int) -> str:
-    rows = [_stabilizer_vector(_parse_pauli_string(row, n_qubits), n_qubits)
-            for row in generators]
-    canonical, _pivots = _rref(rows, 2 * n_qubits)
+    parsed = [_parse_pauli_string(row, n_qubits) for row in generators]
+    basis, conflict = _phase_aware_stabilizer_basis(parsed, n_qubits)
+    if conflict is not None:
+        # Keep construction deterministic; the referee will reject this set.
+        canonical = {"inconsistent_generator_index": conflict}
+    else:
+        canonical = [
+            {
+                "vector": _stabilizer_vector((operator[0], operator[1]), n_qubits),
+                "phase_mod4": operator[2],
+            }
+            for _pivot, operator in sorted(basis.items())
+        ]
     payload = {
         "n_qubits": n_qubits,
-        "stabilizer_rowspace_gf2": list(canonical),
-        "pauli_convention": "x bits in low n positions; z bits in high n positions",
+        "canonical_signed_stabilizer_basis": canonical,
+        "pauli_convention": "i**phase * P(x,z), with x bits low and z bits high",
     }
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
