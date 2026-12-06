@@ -76,3 +76,26 @@ The current depth and T-depth are estimates for this restricted abstract gate mo
 When QuantumResourceBudget includes an undirected coupling_map, the estimator checks whether each CX can be routed. For a non-adjacent CX it estimates a conservative route-and-restore sequence: move one endpoint along a shortest path using SWAPs, apply the CX, then restore the original logical-to-physical placement. It counts each SWAP as three CX-equivalent two-qubit gates. Balanced and fault-tolerant ranking use this routed two-qubit estimate when available. Budgets may constrain max_routing_swaps and max_routed_two_qubit_gates; disconnected interactions are rejected before adjudication.
 
 This is a deliberately conservative per-gate estimate, not a full router. It assumes undirected connectivity, restores the mapping after each CX, and does not model gate direction, calibrated error rates, pulse durations, crosstalk, measurement/reset, or global layout optimisation. Hardware-specific output must therefore be validated by a real transpiler and device model before deployment.
+
+
+### Active-wire compaction
+
+The resource report lists active qubit indices and an original-to-compact wire map. The helper compact_active_subcircuit returns the circuit restricted to touched wires plus an explicit pass_through_qubits list. This permits an embedding or downstream compiler to compact a local subcircuit without silently discarding untouched logical wires. It does not prove that the entire algorithm can run on fewer physical qubits: if the full input state or downstream outputs require those pass-through wires to remain resident, those logical qubits are still required.
+
+Example:
+
+```python
+from qphase_n_ensemble import synthesize_ensemble
+
+result = synthesize_ensemble(
+    [("cx", (0, 2)), ("t", (2,))],
+    n_qubits=3,
+    resource_budget={
+        "max_qubits": 61,
+        "coupling_map": [(0, 1), (1, 2)],
+        "max_routing_swaps": 2,
+        "max_routed_two_qubit_gates": 7,
+    },
+    objective="balanced",
+)
+```
