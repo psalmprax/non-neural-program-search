@@ -11,6 +11,7 @@ from qec_x import (
     gf2_rank,
     make_css_candidate,
     make_stabilizer_candidate,
+    QECXScientificAdapter,
     propose_css_candidates,
     propose_stabilizer_candidates,
     run_qec_discovery,
@@ -327,3 +328,25 @@ def test_stabilizer_proposer_digest_and_referee_agree_for_permuted_checks():
     permuted = verify_stabilizer_code(reversed_candidate, n_qubits=5)
     assert original["evidence"]["candidate_digest"] == permuted["evidence"]["candidate_digest"]
     assert original["code"]["parameters"] == permuted["code"]["parameters"]
+
+
+def test_qec_x_uses_shared_nnps_scientific_search_and_abstains_without_forward_evidence():
+    from nnps import System
+    from scientific_search import ScientificBudget
+
+    adapter = QECXScientificAdapter(
+        max_qubits=5,
+        max_distance_states=100_000,
+        candidate_time_limit_seconds=5.0,
+    )
+    result = System(log=lambda _message: None).scientific_search(
+        adapter,
+        {"max_qubits": 5},
+        budget=ScientificBudget(time_limit_seconds=10.0, max_candidates=1),
+    )
+    assert result["domain"] == "qec-x"
+    assert result["decision"] == "INSUFFICIENT_EVIDENCE"
+    assert result["validated_candidate_ids"] == []
+    assert result["assessments"][0]["stages"][0]["verdict"] == "VALID"
+    assert result["assessments"][0]["stages"][1]["status"] == "passed"
+    assert result["assessments"][0]["stages"][2]["status"] == "unresolved"
