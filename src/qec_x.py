@@ -1015,22 +1015,39 @@ def run_qec_discovery(
         raise ValueError("max_distance_states must be a positive integer")
     if time_limit_seconds <= 0:
         raise ValueError("time_limit_seconds must be positive")
-    proposed = propose_css_candidates(max_qubits=max_qubits)
+    proposed = [
+        {"code_type": "CSS", "candidate": candidate}
+        for candidate in propose_css_candidates(max_qubits=max_qubits)
+    ]
+    proposed.extend(
+        {"code_type": "STABILIZER", "candidate": candidate}
+        for candidate in propose_stabilizer_candidates(max_qubits=min(max_qubits, 10))
+    )
     started = time.monotonic()
     candidates = []
     valid_count = 0
     unresolved_count = 0
     invalid_count = 0
-    for proposal in proposed:
+    for item in proposed:
+        proposal = item["candidate"]
         remaining = max(0.001, time_limit_seconds - (time.monotonic() - started))
-        verdict = verify_css_code(
-            proposal["hx"],
-            proposal["hz"],
-            n_qubits=proposal["n_qubits"],
-            max_states=max_distance_states,
-            time_limit_seconds=remaining,
-        )
+        if item["code_type"] == "CSS":
+            verdict = verify_css_code(
+                proposal["hx"],
+                proposal["hz"],
+                n_qubits=proposal["n_qubits"],
+                max_states=max_distance_states,
+                time_limit_seconds=remaining,
+            )
+        else:
+            verdict = verify_stabilizer_code(
+                proposal["generators"],
+                n_qubits=proposal["n_qubits"],
+                max_states=max_distance_states,
+                time_limit_seconds=remaining,
+            )
         record = {
+            "code_type": item["code_type"],
             "candidate": proposal,
             "mathematical_referee": verdict,
             "promotion_status": "NOT_PROMOTED",
@@ -1049,7 +1066,7 @@ def run_qec_discovery(
 
     return {
         "schema_version": SCHEMA_VERSION,
-        "engine": "QEC-X bounded CSS construction search",
+        "engine": "QEC-X bounded CSS and stabilizer construction search",
         "verdict": "INSUFFICIENT_EVIDENCE",
         "status": "INSUFFICIENT_EVIDENCE",
         "unique_support": False,
@@ -1061,12 +1078,12 @@ def run_qec_discovery(
             "invalid": invalid_count,
             "unresolved": unresolved_count,
             "proposal_space_complete": False,
-            "proposal_space": "Steane CSS, small repetition hypergraph products, and small cycle hypergraph products",
+            "proposal_space": "bounded Steane and hypergraph-product CSS families, plus a five-qubit non-CSS stabilizer code and small CSS-to-stabilizer representations",
             "elapsed_seconds": time.monotonic() - started,
         },
         "candidates": candidates,
         "blockers": [
-            "The enumerated construction library is bounded and does not cover all CSS, stabilizer, subsystem, or quantum-LDPC codes.",
+            "The enumerated construction library is bounded; it does not cover all CSS or stabilizer codes, subsystem codes, or general quantum-LDPC families.",
             "The initial noise evaluator covers independent data-qubit X/Z errors with perfect syndrome measurements only.",
             "Circuit-level faults, measurement errors, leakage, coherent/correlated noise, and hardware connectivity are not modelled.",
             "No practical-decoder comparison, frozen hardware-noise forward test, threshold confidence interval, or independent replication is present.",
