@@ -3539,6 +3539,12 @@ In `results/`: `results*.json` (raw per-task results including every program fou
 `analysis*_output.txt`.
 
 
+## Quantum error-correction discovery (QEC-X)
+
+QEC-X is a separate, initial CSS-code discovery adapter. It proposes a bounded family of Steane and hypergraph-product constructions, independently checks CSS commutation and logical dimension, and computes exact small-code distance only when its exhaustive budget completes. It also includes exact maximum-likelihood decoding for independent X/Z data errors with perfect syndrome measurements.
+
+This is not yet a general QEC discovery engine or a claim of a new code. The construction space is incomplete; circuit-level noise, measurement faults, practical decoder comparisons, threshold studies, hardware mapping, frozen forward tests and independent replication remain outstanding. See [docs/qec-x.md](docs/qec-x.md) for the implemented scope and evidence gates.
+
 ## Experimental reversible quantum gate search
 
 See [docs/qphase.md](docs/qphase.md) for a fixed three-qubit CNOT-dihedral prototype (X/CX/T/T-dagger), a matching C/Python/Z3 vocabulary and a counterexample-guided superoptimizer. Only candidates with a full 64-bit Z3-UNSAT proof are labelled `proved`; this is an experimental proposal engine, not a complete quantum compiler or optimality certificate.
