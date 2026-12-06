@@ -86,6 +86,7 @@ def test_calibration_rejects_unspanned_or_missing_detector_standards():
             instrument={"model": "x", "serial": "y", "software_version": "z"},
             collision_gas="nitrogen", collision_pressure_mbar=0.2,
             gas_temperature_K=300, residence_time_ms=2, precursor_charge=1, source="fixture",
+            validation_energy_points=[], validation_detector_response_points=[],
         )
 
 
@@ -164,6 +165,7 @@ def test_cid_calibration_cannot_be_promoted_without_independent_holdout():
         collision_gas="nitrogen", collision_pressure_mbar=0.2,
         gas_temperature_K=300, residence_time_ms=2, precursor_charge=1,
         source="synthetic fixture",
+        validation_energy_points=[], validation_detector_response_points=[],
     )
     with pytest.raises(ValueError, match="held-out energy-transfer"):
         fit_cid_energy_calibration(
