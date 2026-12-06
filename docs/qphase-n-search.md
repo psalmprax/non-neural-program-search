@@ -14,3 +14,8 @@ The CI suite tests single- and two-gate synthesis, bidirectional reconstruction 
 ## Bidirectional search details
 
 For a configured maximum circuit depth `D`, the proposer searches forward to `floor(D/2)` and backward to `ceil(D/2)`. The backward vocabulary uses exact gate inverses (`T` and `Tdg` exchange; `X` and `CX` are self-inverse). A join reconstructs a candidate in forward execution order. The total visited-state budget is split across the two frontiers and enforced explicitly. This improves the depth exponent for suitable targets, but does not remove exponential state growth or guarantee a join within the configured budget.
+
+
+## Canonical search pruning
+
+The bidirectional frontier applies two semantics-preserving local reductions: adjacent inverse pairs are skipped, and adjacent commuting gates are kept in a deterministic key order. The commutation predicate is conservative and specific to the supported `X`, `CX`, `T`, and `Tdg` gates. Because successor legality depends on the preceding gate, frontier nodes retain both the packed-example signature and last-gate context; merging by signature alone would be unsound for this pruning rule. A test exhaustively checks every pair classified as commuting over the complete three-qubit packed-state domain. The independent full-width Z3 referee remains mandatory.
