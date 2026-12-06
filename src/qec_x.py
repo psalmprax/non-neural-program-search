@@ -507,8 +507,8 @@ def evaluate_css_iid_noise(
             raise ValueError(f"{label} must be a number in [0, 0.5]")
     if isinstance(max_states, bool) or not isinstance(max_states, int) or max_states < 1:
         raise ValueError("max_states must be a positive integer")
-    if time_limit_seconds <= 0:
-        raise ValueError("time_limit_seconds must be positive")
+    if not isinstance(time_limit_seconds, (int, float)) or not math.isfinite(time_limit_seconds) or time_limit_seconds <= 0:
+        raise ValueError("time_limit_seconds must be a finite positive number")
 
     rank_x = len(_rref(x_rows, n)[0])
     rank_z = len(_rref(z_rows, n)[0])
@@ -842,8 +842,8 @@ def verify_stabilizer_code(
     n = _validate_n(n_qubits)
     if isinstance(max_states, bool) or not isinstance(max_states, int) or max_states < 1:
         raise ValueError("max_states must be a positive integer")
-    if time_limit_seconds <= 0:
-        raise ValueError("time_limit_seconds must be positive")
+    if not isinstance(time_limit_seconds, (int, float)) or not math.isfinite(time_limit_seconds) or time_limit_seconds <= 0:
+        raise ValueError("time_limit_seconds must be a finite positive number")
 
     rows = [str(row).upper() for row in generators]
     parsed = [_parse_pauli_string(row, n) for row in rows]
