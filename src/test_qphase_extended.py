@@ -188,3 +188,17 @@ def test_exact_depth_baseline_reports_bound_instead_of_claiming_global_optimalit
     assert result["minimum_depth"] is None
     assert result["bound"] == 1
 
+def test_result_serialization_matches_the_apedp_nnps_proposer_contract():
+    result = QPhaseSuperoptimizer(max_values=100_000).synthesize(
+        [("cx", (0, 1))], time_limit=8.0, max_lines=1, seed=23
+    )
+    payload = result.to_dict()
+    assert payload["schema_version"] == 1
+    assert payload["status"] == "proved"
+    assert payload["num_qubits"] == 3
+    assert payload["proof"]["method"] == "z3-unsat"
+    assert payload["proof"]["input_bits"] == 64
+    assert payload["operations"]
+    assert payload["proposer"] == "NNPS CNOT-dihedral CEGIS"
+    assert isinstance(payload["search"], dict)
+\n
