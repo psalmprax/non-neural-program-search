@@ -83,8 +83,8 @@ def test_topology_aware_cost_penalises_nonlocal_cx():
     direct = R.estimate_resources(
         [("cx", (0, 1))], n_qubits=3, coupling_map=[(0, 1), (1, 2)]
     )
-    nonlocal = R.estimate_resources(
+    nonlocal_route = R.estimate_resources(
         [("cx", (0, 2))], n_qubits=3, coupling_map=[(0, 1), (1, 2)]
     )
     assert direct["routed_two_qubit_gate_estimate"] == 1
-    assert nonlocal["routed_two_qubit_gate_estimate"] == 7
+    assert nonlocal_route["routed_two_qubit_gate_estimate"] == 7
