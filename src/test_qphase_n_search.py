@@ -1,0 +1,41 @@
+"""Tests for QPhase-N bounded proposer and formal CEGIS referee."""
+import qphase_n_search as S
+
+
+def test_synthesizes_single_gate_with_formal_proof():
+    result = S.synthesize([("x", (2,))], n_qubits=5, max_depth=2,
+                          time_limit=5, initial_examples=6, max_examples=12)
+    assert result["status"] == "proved"
+    assert result["proof"]["proof"] == "unsat"
+    assert result["num_qubits"] == 5
+
+
+def test_synthesizes_two_gate_circuit_with_formal_proof():
+    target = [("cx", (0, 2)), ("t", (2,))]
+    result = S.synthesize(target, n_qubits=8, max_depth=2,
+                          time_limit=5, initial_examples=8, max_examples=16)
+    assert result["status"] == "proved"
+    assert len(result["operations"]) == 2
+    assert result["proof"]["input_bits"] == 11
+
+
+def test_identity_is_proved_without_search():
+    result = S.synthesize([("x", (1,)), ("x", (1,))], n_qubits=4)
+    assert result["status"] == "proved"
+    assert result["operations"] == []
+    assert result["search"]["rounds"] == 0
+
+
+def test_depth_limit_is_reported_as_unresolved_not_failure_proof():
+    result = S.synthesize([("x", (1,)), ("t", (1,))], n_qubits=3,
+                          max_depth=0, time_limit=2, initial_examples=4, max_examples=8)
+    assert result["status"] == "no-candidate-within-depth"
+    assert result["proof"] is None
+
+
+def test_search_state_budget_is_reported_explicitly():
+    result = S.synthesize([("x", (0,)), ("t", (0,))], n_qubits=4,
+                          max_depth=5, max_states=1, time_limit=2,
+                          initial_examples=4, max_examples=8)
+    assert result["status"] == "unresolved-search-budget"
+    assert result["proof"] is None
