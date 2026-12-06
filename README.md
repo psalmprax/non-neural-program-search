@@ -15,7 +15,7 @@ re-executed. Last run 2 December 2026.
 
 **Cross-science architecture:** [Scientific discovery platform](docs/scientific-platform.md) describes
 the shared proposal, resource-governance, independent-adjudication, stability, frozen-forward-test,
-and replication contract. The QPhase backend is one domain-specific user of that architecture.
+and replication contract. The QPhase backend is one domain-specific user of that architecture. Its resource-constrained ensemble defaults to at most 61 allocated qubits, supports multiple gate/depth objectives and optional coupling-map routing estimates, and explicitly distinguishes equivalence proofs from optimality claims.
 
 **Start here**
 
