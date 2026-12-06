@@ -115,6 +115,8 @@ class SparsePolynomialEquationAdapter:
     """
 
     domain_id = "quantitative-equation-discovery"
+    # A bounded polynomial basis cannot establish uniqueness among all possible laws.
+    uniqueness_supported = False
 
     def __init__(self, *, max_degree=2, max_terms=3, max_basis_terms=128,
                  max_normalized_rmse=0.03,
