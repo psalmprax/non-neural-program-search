@@ -166,7 +166,7 @@ def synthesize(target_operations, *, n_qubits: int, time_limit: float = 10.0,
     if identity_check["status"] == "unresolved":
         return {"schema_version": 1, "status": "unresolved-z3-unknown", "num_qubits": n,
                 "operations": [], "proof": None, "search": {"rounds": 0},
-                "proposer": "QPhase-N bounded signature BFS + Z3 CEGIS"}
+                "proposer": "QPhase-N bidirectional signature BFS + Z3 CEGIS"}
 
     rng = random.Random(seed)
     inputs = []
@@ -201,7 +201,7 @@ def synthesize(target_operations, *, n_qubits: int, time_limit: float = 10.0,
                            "depth_reached": metrics["depth_reached"],
                            "elapsed_seconds": time.monotonic() - started,
                            "max_depth": max_depth, "max_states_per_round": max_states},
-                "proposer": "QPhase-N bounded signature BFS + Z3 CEGIS",
+                "proposer": "QPhase-N bidirectional signature BFS + Z3 CEGIS",
             }
 
         proof = Q.verify_equivalence(target, candidate, n_qubits=n, timeout_ms=z3_timeout_ms)
@@ -215,7 +215,7 @@ def synthesize(target_operations, *, n_qubits: int, time_limit: float = 10.0,
                            "counterexamples": counterexamples, "states": total_states,
                            "candidate_depth": len(candidate),
                            "elapsed_seconds": time.monotonic() - started},
-                "proposer": "QPhase-N bounded signature BFS + Z3 CEGIS",
+                "proposer": "QPhase-N bidirectional signature BFS + Z3 CEGIS",
             }
         if proof["status"] == "unresolved":
             return {"schema_version": 1, "status": "unresolved-z3-unknown",
@@ -224,7 +224,7 @@ def synthesize(target_operations, *, n_qubits: int, time_limit: float = 10.0,
                     "proof": None, "search": {"rounds": rounds, "examples": len(inputs),
                     "counterexamples": counterexamples, "states": total_states,
                     "reason": proof.get("reason")},
-                    "proposer": "QPhase-N bounded signature BFS + Z3 CEGIS"}
+                    "proposer": "QPhase-N bidirectional signature BFS + Z3 CEGIS"}
 
         witness = proof["counterexample"]
         if witness in inputs or len(inputs) >= max_examples:
@@ -233,7 +233,7 @@ def synthesize(target_operations, *, n_qubits: int, time_limit: float = 10.0,
                         {"name": k, "targets": list(t)} for k, t in candidate],
                     "proof": None, "search": {"rounds": rounds, "examples": len(inputs),
                     "counterexamples": counterexamples, "states": total_states},
-                    "proposer": "QPhase-N bounded signature BFS + Z3 CEGIS"}
+                    "proposer": "QPhase-N bidirectional signature BFS + Z3 CEGIS"}
         inputs.append(witness)
         counterexamples += 1
 
@@ -242,4 +242,4 @@ def synthesize(target_operations, *, n_qubits: int, time_limit: float = 10.0,
             "search": {"rounds": rounds, "examples": len(inputs),
                        "counterexamples": counterexamples, "states": total_states,
                        "elapsed_seconds": time.monotonic() - started},
-            "proposer": "QPhase-N bounded signature BFS + Z3 CEGIS"}
+            "proposer": "QPhase-N bidirectional signature BFS + Z3 CEGIS"}
