@@ -1,0 +1,97 @@
+"""Tests for domain-neutral scientific discovery contracts."""
+import scientific_search as S
+
+
+class DemoAdapter:
+    domain_id = "demo-equation-discovery"
+
+    def __init__(self, candidates, adjudication="VALID", stage_status="passed"):
+        self.candidates = candidates
+        self.adjudication_verdict = adjudication
+        self.stage_status = stage_status
+
+    def propose(self, problem, budget):
+        return iter(self.candidates)
+
+    def adjudicate(self, problem, candidate, budget):
+        return S.Adjudication(self.adjudication_verdict, "symbolic-check", "independent residual check")
+
+    def stability(self, problem, candidate, budget):
+        return S.StageEvidence("stability", self.stage_status, "seed-sweep", "stable over held-out seeds")
+
+    def forward_test(self, problem, candidate, budget):
+        return S.StageEvidence("forward_test", self.stage_status, "frozen-forward-set", "passed unseen observations")
+
+    def replicate(self, problem, candidate, budget):
+        return S.StageEvidence("replication", self.stage_status, "independent-replication", "replicated")
+
+
+def candidate(name, resources=None):
+    return S.ScientificCandidate(name, {"equation": name}, "demo-proposer", resources or {})
+
+
+def test_one_supported_candidate_is_not_called_unique_without_complete_search():
+    result = S.run_scientific_search(DemoAdapter([candidate("a")]), {"target": "y"})
+    assert result["decision"] == "INSUFFICIENT_EVIDENCE"
+    assert result["validated_candidate_ids"] == ["a"]
+
+
+def test_unique_support_requires_complete_declared_proposal_space():
+    result = S.run_scientific_search(
+        DemoAdapter([candidate("a")]), {"target": "y"}, proposal_space_complete=True
+    )
+    assert result["decision"] == "UNIQUE_SUPPORT"
+
+
+def test_multiple_candidates_are_preserved_as_multiple_hypotheses():
+    result = S.run_scientific_search(
+        DemoAdapter([candidate("a"), candidate("b")]), {"target": "y"},
+        proposal_space_complete=True,
+    )
+    assert result["decision"] == "MULTI_HYPOTHESIS"
+    assert result["validated_candidate_ids"] == ["a", "b"]
+
+
+def test_unresolved_forward_validation_prevents_promotion():
+    class UnresolvedForward(DemoAdapter):
+        def forward_test(self, problem, candidate, budget):
+            return S.StageEvidence("forward_test", "unresolved", "test", "holdout unavailable")
+
+    result = S.run_scientific_search(
+        UnresolvedForward([candidate("a")]), {"target": "y"},
+        proposal_space_complete=True,
+    )
+    assert result["decision"] == "INSUFFICIENT_EVIDENCE"
+    assert result["validated_candidate_ids"] == []
+
+
+def test_invalid_candidate_is_not_promoted():
+    result = S.run_scientific_search(
+        DemoAdapter([candidate("bad")], adjudication="INVALID"),
+        {"target": "y"}, proposal_space_complete=True,
+    )
+    assert result["decision"] == "NO_VALID_CANDIDATE"
+
+
+def test_generic_resource_limits_filter_candidates_before_adjudication():
+    result = S.run_scientific_search(
+        DemoAdapter([candidate("too-large", {"memory_bytes": 2048}),
+                     candidate("fits", {"memory_bytes": 512})]),
+        {"target": "y"},
+        budget=S.ScientificBudget(
+            max_memory_bytes=1024, resource_limits={"solver_calls": 100}
+        ),
+        proposal_space_complete=True,
+    )
+    assert result["decision"] == "UNIQUE_SUPPORT"
+    assert result["validated_candidate_ids"] == ["fits"]
+    assert result["assessments"][0]["status"] == "rejected-resource-budget"
+
+
+def test_duplicate_candidate_ids_are_not_double_counted():
+    result = S.run_scientific_search(
+        DemoAdapter([candidate("same"), candidate("same")]), {"target": "y"},
+        proposal_space_complete=True,
+    )
+    assert result["decision"] == "UNIQUE_SUPPORT"
+    assert result["validated_candidate_ids"] == ["same"]
