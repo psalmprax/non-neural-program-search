@@ -95,3 +95,21 @@ def test_duplicate_candidate_ids_are_not_double_counted():
     )
     assert result["decision"] == "UNIQUE_SUPPORT"
     assert result["validated_candidate_ids"] == ["same"]
+
+
+def test_nnps_system_exposes_domain_adapter_pipeline():
+    from nnps import System, ScientificBudget, ScientificCandidate
+
+    class Adapter(DemoAdapter):
+        def propose(self, problem, budget):
+            assert isinstance(budget, ScientificBudget)
+            return [ScientificCandidate("equation-1", {"formula": "y=x"},
+                                        "symbolic-proposer", {"memory_bytes": 64})]
+
+    result = System(log=lambda message: None).scientific_search(
+        Adapter([]), {"observations": [1, 2, 3]},
+        budget=ScientificBudget(max_memory_bytes=1024),
+        proposal_space_complete=False,
+    )
+    assert result["decision"] == "INSUFFICIENT_EVIDENCE"
+    assert result["validated_candidate_ids"] == ["equation-1"]
