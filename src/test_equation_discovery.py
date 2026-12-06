@@ -54,6 +54,8 @@ def test_known_polynomial_law_is_recovered_and_validated_on_separate_splits():
     adapter = SparsePolynomialEquationAdapter(max_degree=2, max_terms=2)
     result = run(adapter, make_problem())
     assert result["domain"] == "quantitative-equation-discovery"
+    assert result["adapter_search_summary"]["complete"] is True
+    assert result["adapter_supports_unique"] is False
     assert result["decision"] in {"MULTI_HYPOTHESIS", "INSUFFICIENT_EVIDENCE"}
     assert result["validated_candidates"]
     assert adapter.last_search_summary["complete"] is True
@@ -130,3 +132,16 @@ def test_basis_truncation_is_bounded_and_never_reported_as_complete():
     assert adapter.last_search_summary["basis_truncated"] is True
     assert adapter.last_search_summary["complete"] is False
     assert result["proposed"] <= 3
+
+
+def test_bounded_polynomial_adapter_never_claims_global_unique_law():
+    adapter = SparsePolynomialEquationAdapter(max_degree=2, max_terms=2)
+    result = S.run_scientific_search(
+        adapter, make_problem(),
+        budget=S.ScientificBudget(time_limit_seconds=10, max_candidates=2000),
+        proposal_space_complete=True,
+    )
+    assert result["adapter_search_summary"]["complete"] is True
+    assert result["adapter_supports_unique"] is False
+    assert result["unique_decision_allowed"] is False
+    assert result["decision"] != "UNIQUE_SUPPORT"
