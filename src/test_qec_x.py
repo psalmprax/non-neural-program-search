@@ -302,3 +302,28 @@ def test_phase_aware_referee_accepts_consistent_redundant_generators():
     assert result["status"] == "VALID"
     assert result["checks"]["stabilizer_rank"] == 2
     assert result["checks"]["dependent_generators_removed_by_rank"] == 1
+
+
+def test_phase_conflicting_stabilizer_is_rejected_by_exact_decoder():
+    with pytest.raises(ValueError):
+        evaluate_stabilizer_depolarizing_noise(
+            ["XX", "ZZ", "YY"], n_qubits=2, p=0.01, max_states=16
+        )
+
+
+def test_stabilizer_referee_rejects_nan_time_budget():
+    with pytest.raises(ValueError):
+        verify_stabilizer_code(
+            five_qubit_perfect_code()["generators"],
+            n_qubits=5,
+            time_limit_seconds=float("nan"),
+        )
+
+
+def test_stabilizer_proposer_digest_and_referee_agree_for_permuted_checks():
+    candidate = five_qubit_perfect_code()
+    reversed_candidate = list(reversed(candidate["generators"]))
+    original = verify_stabilizer_code(candidate["generators"], n_qubits=5)
+    permuted = verify_stabilizer_code(reversed_candidate, n_qubits=5)
+    assert original["evidence"]["candidate_digest"] == permuted["evidence"]["candidate_digest"]
+    assert original["code"]["parameters"] == permuted["code"]["parameters"]
