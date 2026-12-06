@@ -99,3 +99,10 @@ result = synthesize_ensemble(
     objective="balanced",
 )
 ```
+
+
+Install the quantum extra to obtain the independent SMT proof dependency:
+
+```bash
+python -m pip install -e ".[quantum]"
+```
