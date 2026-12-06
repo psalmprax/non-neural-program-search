@@ -64,3 +64,39 @@ A candidate can be **formally equivalent** without being **optimal**. The multi-
 Implemented now: generic scientific lifecycle contracts and evidence gating; generic named resource budgets; QPhase-N resource accounting and the default 61-qubit cap in its ensemble; objective-aware candidate ranking; and explicit non-optimality reporting.
 
 Still required for a genuinely broad scientific platform: production adapters for individual sciences, typed data/provenance and unit systems, uncertainty-aware evaluators, domain-specific stability and forward-test protocols, experiment-design adapters, replication integrations, hardware-aware quantum compilation, and controlled baseline comparisons. The architecture makes these extensions share a common governance layer without pretending that one evaluator can validate every science.
+
+
+## First quantitative science adapter: sparse polynomial equation discovery
+
+The first concrete science adapter is implemented in src/equation_discovery.py. It searches a bounded monomial basis up to a configured degree and term count, fits coefficients on the training split, and returns symbolic candidate equations. It does not claim general physical-law discovery: it is a transparent sparse-regression baseline for scalar response relationships.
+
+The adapter requires distinct data roles:
+
+- training: coefficient fitting and candidate generation only;
+- adjudication: independent scalar equation evaluation against a configured normalised-residual threshold;
+- stability: refit the fixed symbolic support on separate stability splits and measure coefficient drift;
+- frozen forward: evaluate the untouched candidate on later/unseen observations without refitting;
+- replication: evaluate that same candidate on a separate replication dataset.
+
+Missing adjudication, stability, forward, or replication evidence remains unresolved. A failed stage blocks promotion. Candidate resource records include basis size, term count, and an estimated working-memory footprint. The search tracks whether it exhausted its bounded subset space, but callers must not promote it as unique unless the shared framework receives a justified complete-search declaration.
+
+Install and import:
+
+```bash
+pip install -e .
+```
+
+```python
+from equation_discovery import SparsePolynomialEquationAdapter
+from scientific_search import ScientificBudget, run_scientific_search
+
+adapter = SparsePolynomialEquationAdapter(max_degree=2, max_terms=3)
+result = run_scientific_search(
+    adapter,
+    problem,  # separate train/adjudication/stability/forward/replication splits
+    budget=ScientificBudget(time_limit_seconds=30, max_candidates=2000),
+    proposal_space_complete=False,
+)
+```
+
+The test suite uses known synthetic relationships and corrupted/missing holdouts to test rejection and abstention. Passing those tests demonstrates correct operation on those controlled cases, not discovery of new natural laws or readiness for experimental/clinical use. Future physics, chemistry, biology, and other adapters must supply their own units, invariants, uncertainty models, data provenance, and domain-valid adjudicators.
