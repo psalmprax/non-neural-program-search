@@ -3541,9 +3541,9 @@ In `results/`: `results*.json` (raw per-task results including every program fou
 
 ## Quantum error-correction discovery (QEC-X)
 
-QEC-X is a separate, initial CSS-code discovery adapter. It proposes a bounded family of Steane and hypergraph-product constructions, independently checks CSS commutation and logical dimension, and computes exact small-code distance only when its exhaustive budget completes. It also includes exact maximum-likelihood decoding for independent X/Z data errors with perfect syndrome measurements.
+QEC-X is a separate, initial quantum error-correction adapter. It proposes bounded Steane and hypergraph-product CSS families plus a non-CSS five-qubit stabilizer reference; independently checks CSS or general symplectic commutation, logical dimension and exact small-code distance under explicit budgets; and includes exact maximum-likelihood decoding for idealized iid data-error models with perfect syndrome measurements.
 
-This is not yet a general QEC discovery engine or a claim of a new code. The construction space is incomplete; circuit-level noise, measurement faults, practical decoder comparisons, threshold studies, hardware mapping, frozen forward tests and independent replication remain outstanding. See [docs/qec-x.md](docs/qec-x.md) for the implemented scope and evidence gates.
+This is not yet a general QEC discovery engine or a claim of a new code. Subsystem codes, broad quantum-LDPC search, circuit-level noise, measurement faults, practical decoder comparisons, threshold studies, hardware mapping, frozen forward tests and independent replication remain outstanding. See [docs/qec-x.md](docs/qec-x.md) for the implemented scope and evidence gates.
 
 ## Experimental reversible quantum gate search
 
