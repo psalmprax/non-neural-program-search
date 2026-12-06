@@ -136,24 +136,25 @@ def _bounded_mitm(target_signature, inputs, *, n_qubits, vocabulary,
     right_depth = max_depth - left_depth
 
     def expand(root, gates, limit, budget):
-        frontier = {root: ()}
+        frontier = {(root, None): ()}
         seen = dict(frontier)
         reached = 0
         while frontier and reached < limit:
             next_frontier = {}
-            for signature, path in frontier.items():
+            for (signature, last_gate), path in frontier.items():
                 for gate in gates:
-                    if not _canonical_append(path, gate):
+                    if path and not _canonical_append(path, gate):
                         continue
                     if time.monotonic() >= deadline or len(seen) >= budget:
                         return seen, reached, True
                     nxt = tuple(Q.apply_gate(value, gate, n_qubits=n_qubits)
                                 for value in signature)
-                    if nxt in seen:
+                    node_key = (nxt, gate)
+                    if node_key in seen:
                         continue
                     next_path = path + (gate,)
-                    seen[nxt] = next_path
-                    next_frontier[nxt] = next_path
+                    seen[node_key] = next_path
+                    next_frontier[node_key] = next_path
             frontier = next_frontier
             reached += 1
         return seen, reached, False
@@ -169,11 +170,19 @@ def _bounded_mitm(target_signature, inputs, *, n_qubits, vocabulary,
     if hit:
         return None, {"states": len(forward) + len(backward),
                       "depth_reached": fd + bd, "budget_hit": True}
-    common = forward.keys() & backward.keys()
+    forward_by_signature = {}
+    for (signature, _last), path in forward.items():
+        if signature not in forward_by_signature or len(path) < len(forward_by_signature[signature]):
+            forward_by_signature[signature] = path
+    backward_by_signature = {}
+    for (signature, _last), path in backward.items():
+        if signature not in backward_by_signature or len(path) < len(backward_by_signature[signature]):
+            backward_by_signature[signature] = path
+    common = forward_by_signature.keys() & backward_by_signature.keys()
     if common:
-        meeting = min(common, key=lambda sig: len(forward[sig]) + len(backward[sig]))
-        reverse_path = backward[meeting]
-        candidate = forward[meeting] + tuple(_inverse_gate(g) for g in reversed(reverse_path))
+        meeting = min(common, key=lambda sig: len(forward_by_signature[sig]) + len(backward_by_signature[sig]))
+        reverse_path = backward_by_signature[meeting]
+        candidate = forward_by_signature[meeting] + tuple(_inverse_gate(g) for g in reversed(reverse_path))
         return candidate, {"states": len(forward) + len(backward),
                            "depth_reached": len(candidate), "budget_hit": False}
     return None, {"states": len(forward) + len(backward),
