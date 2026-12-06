@@ -12,6 +12,7 @@ dependencies = ["numpy>=1.26", "lightgbm>=4.0"]
 
 [project.optional-dependencies]
 studies = ["scipy", "scikit-learn", "matplotlib", "jax", "z3-solver"]
+quantum = ["z3-solver>=4.12"]
 
 # Editable install only (pip install -e .): the engine is compiled on first use from src/xe.c and the
 # vocabulary headers next to it, into NNPS_BUILD or ~/.cache/nnps; a C compiler (gcc) is needed.
