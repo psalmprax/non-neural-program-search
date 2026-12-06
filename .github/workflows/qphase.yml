@@ -17,6 +17,8 @@ on:
       - "src/scientific_search.py"
       - "src/test_qphase_n_resources.py"
       - "src/test_scientific_search.py"
+      - "src/nnps/system.py"
+      - "src/nnps/__init__.py"
       - "src/test_qphase_n_ensemble.py"
       - "README.md"
       - "docs/scientific-platform.md"
