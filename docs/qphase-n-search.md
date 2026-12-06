@@ -19,3 +19,12 @@ For a configured maximum circuit depth `D`, the proposer searches forward to `fl
 ## Canonical search pruning
 
 The bidirectional frontier applies two semantics-preserving local reductions: adjacent inverse pairs are skipped, and adjacent commuting gates are kept in a deterministic key order. The commutation predicate is conservative and specific to the supported `X`, `CX`, `T`, and `Tdg` gates. Because successor legality depends on the preceding gate, frontier nodes retain both the packed-example signature and last-gate context; merging by signature alone would be unsound for this pruning rule. A test exhaustively checks every pair classified as commuting over the complete three-qubit packed-state domain. The independent full-width Z3 referee remains mandatory.
+
+
+## Multi-proposer ensemble and shared adjudication
+
+`src/qphase_n_ensemble.py` adds three candidate-generation paths: (1) deterministic algebraic rewriting (adjacent inverse cancellation and canonical ordering of commuting gates), (2) seeded stochastic local mutations (inverse-pair insertion/removal and commuting-neighbor swaps), and (3) the existing bidirectional BFS + CEGIS proposer. Candidate generation is not trusted as evidence of equivalence.
+
+All unique candidates enter one shared adjudication loop using the full-domain QPhase-N Z3 bit-vector miter. The ensemble emits `status=proved` only for an UNSAT miter. SAT candidates are rejected; solver UNKNOWN and time-budget exhaustion remain unresolved. Candidate ranking uses gate count, a greedy per-qubit depth estimate, and proof time only after correctness has been established. Ranking is a search heuristic and does not influence the referee verdict.
+
+The mutation proposer currently explores semantics-preserving local transformations of the supplied reference circuit; it is not an unconstrained circuit generator. The bounded BFS proposer supplies the broader bounded search. The ensemble is a first multi-proposer orchestration layer, not a claim of superiority to Qiskit/tket or a scalable global optimizer.
