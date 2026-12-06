@@ -75,8 +75,8 @@ def test_invalid_candidate_is_not_promoted():
 
 def test_generic_resource_limits_filter_candidates_before_adjudication():
     result = S.run_scientific_search(
-        DemoAdapter([candidate("too-large", {"memory_bytes": 2048}),
-                     candidate("fits", {"memory_bytes": 512})]),
+        DemoAdapter([candidate("too-large", {"memory_bytes": 2048, "solver_calls": 1}),
+                     candidate("fits", {"memory_bytes": 512, "solver_calls": 1})]),
         {"target": "y"},
         budget=S.ScientificBudget(
             max_memory_bytes=1024, resource_limits={"solver_calls": 100}
