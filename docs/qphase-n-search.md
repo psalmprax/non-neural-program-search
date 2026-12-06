@@ -69,3 +69,10 @@ The ensemble supports four lexicographic objectives:
 Candidates that exceed resource limits are excluded before Z3 adjudication. Candidates that do pass are still only called proved when the full-domain equivalence miter is UNSAT. The returned optimality field is deliberately best-known-not-proven-optimal: the current proposer set and bounded BFS are not exhaustive over all circuits and all possible gate decompositions. Proof of equivalence is not proof of optimality.
 
 The current depth and T-depth are estimates for this restricted abstract gate model. They do not include device topology, routing, inserted SWAPs, calibration data, gate error rates, measurement latency, scheduling constraints, or error-correction overhead. Hardware-aware efficiency requires those costs to be supplied by a future backend adapter.
+
+
+### Processor-connectivity-aware cost estimates
+
+When QuantumResourceBudget includes an undirected coupling_map, the estimator checks whether each CX can be routed. For a non-adjacent CX it estimates a conservative route-and-restore sequence: move one endpoint along a shortest path using SWAPs, apply the CX, then restore the original logical-to-physical placement. It counts each SWAP as three CX-equivalent two-qubit gates. Balanced and fault-tolerant ranking use this routed two-qubit estimate when available. Budgets may constrain max_routing_swaps and max_routed_two_qubit_gates; disconnected interactions are rejected before adjudication.
+
+This is a deliberately conservative per-gate estimate, not a full router. It assumes undirected connectivity, restores the mapping after each CX, and does not model gate direction, calibrated error rates, pulse durations, crosstalk, measurement/reset, or global layout optimisation. Hardware-specific output must therefore be validated by a real transpiler and device model before deployment.
