@@ -157,3 +157,10 @@ def test_noise_probability_out_of_range_is_rejected():
 def test_discovery_rejects_nonpositive_search_budget():
     with pytest.raises(ValueError):
         run_qec_discovery(max_qubits=10, time_limit_seconds=0)
+
+
+def test_all_bounded_generated_candidates_satisfy_css_commutation_independently():
+    for candidate in propose_css_candidates(max_qubits=18):
+        for x_row in candidate["hx"]:
+            for z_row in candidate["hz"]:
+                assert (x_row & z_row).bit_count() % 2 == 0
