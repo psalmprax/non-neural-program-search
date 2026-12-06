@@ -169,3 +169,8 @@ print(result["decision"])  # INSUFFICIENT_EVIDENCE without the external gates
 The adapter's stability stage checks invariance under equivalent check-row/generator presentations. That is an algebraic consistency test, not physical-noise stability. The forward stage requires pre-registered frozen_noise_cases, with a code_type of CSS or STABILIZER, a matching noise model, same-n,k baseline parameters, a baseline logical-failure probability, and a named baseline reference. CSS cases use noise_model="css_iid_xz" with p_x and p_z; general stabilizer cases use noise_model="depolarizing" with p. Cases are compared only within the matching code type.
 
 The replication stage is deliberately UNRESOLVED: QEC-X does not yet have a separate, independently implemented verifier/decoder to certify its own result. Consequently the shared runner cannot promote a code, even when mathematical adjudication and a supplied model-based forward comparison pass. A caller-supplied baseline or synthetic CI test is not a substitute for independent replication or physical experiments.
+
+
+## Automated regression coverage
+
+The QEC-X regression suite is included in the repository's scientific validation workflow. It covers CSS and general-stabilizer algebra, exact reference-code parameters, phase-consistency rejection, decoder budget abstention, idealized noise evaluation, and the shared NNPS discovery-runner integration. Passing these software tests does not establish a novel code or real-device performance.
