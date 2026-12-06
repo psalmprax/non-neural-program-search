@@ -67,6 +67,70 @@ def _bounded_bfs(target_signature, inputs, *, n_qubits, vocabulary,
                   "budget_hit": False}
 
 
+
+def _inverse_gate(gate):
+    name, targets = gate
+    if name == "t":
+        return ("tdg", targets)
+    if name == "tdg":
+        return ("t", targets)
+    return gate
+
+
+def _bounded_mitm(target_signature, inputs, *, n_qubits, vocabulary,
+                  max_depth, max_states, deadline):
+    """Bidirectional BFS over example signatures, bounded by total depth.
+
+    The forward side starts at the input examples. The reverse side starts at
+    the target outputs and applies inverse gates. Their intersection gives a
+    candidate whose length is at most max_depth.
+    """
+    left_depth = max_depth // 2
+    right_depth = max_depth - left_depth
+
+    def expand(root, gates, limit, budget):
+        frontier = {root: ()}
+        seen = dict(frontier)
+        reached = 0
+        while frontier and reached < limit:
+            next_frontier = {}
+            for signature, path in frontier.items():
+                for gate in gates:
+                    if time.monotonic() >= deadline or len(seen) >= budget:
+                        return seen, reached, True
+                    nxt = tuple(Q.apply_gate(value, gate, n_qubits=n_qubits)
+                                for value in signature)
+                    if nxt in seen:
+                        continue
+                    next_path = path + (gate,)
+                    seen[nxt] = next_path
+                    next_frontier[nxt] = next_path
+            frontier = next_frontier
+            reached += 1
+        return seen, reached, False
+
+    forward, fd, hit = expand(tuple(inputs), vocabulary, left_depth,
+                              max_states // 2 if max_states > 1 else 1)
+    if hit:
+        return None, {"states": len(forward), "depth_reached": fd,
+                      "budget_hit": True}
+    backward_gates = tuple(_inverse_gate(g) for g in vocabulary)
+    backward, bd, hit = expand(tuple(target_signature), backward_gates,
+                               right_depth, max_states - len(forward))
+    if hit:
+        return None, {"states": len(forward) + len(backward),
+                      "depth_reached": fd + bd, "budget_hit": True}
+    common = forward.keys() & backward.keys()
+    if common:
+        meeting = min(common, key=lambda sig: len(forward[sig]) + len(backward[sig]))
+        reverse_path = backward[meeting]
+        candidate = forward[meeting] + tuple(_inverse_gate(g) for g in reversed(reverse_path))
+        return candidate, {"states": len(forward) + len(backward),
+                           "depth_reached": len(candidate), "budget_hit": False}
+    return None, {"states": len(forward) + len(backward),
+                  "depth_reached": fd + bd, "budget_hit": False}
+
+
 def synthesize(target_operations, *, n_qubits: int, time_limit: float = 10.0,
                max_depth: int = 6, max_states: int = 100_000,
                initial_examples: int = 12, max_examples: int = 32,
@@ -95,7 +159,7 @@ def synthesize(target_operations, *, n_qubits: int, time_limit: float = 10.0,
             "input_bits": identity_check["input_bits"], "proof": "unsat"},
             "search": {"rounds": 0, "examples": 0, "counterexamples": 0,
                        "states": 0, "elapsed_seconds": time.monotonic() - started},
-            "proposer": "QPhase-N bounded signature BFS + Z3 CEGIS",
+            "proposer": "QPhase-N bidirectional signature BFS + Z3 CEGIS",
         }
     if identity_check["status"] == "unresolved":
         return {"schema_version": 1, "status": "unresolved-z3-unknown", "num_qubits": n,
@@ -120,7 +184,7 @@ def synthesize(target_operations, *, n_qubits: int, time_limit: float = 10.0,
     while time.monotonic() < deadline:
         rounds += 1
         target_signature = _signature(inputs, target, n)
-        candidate, metrics = _bounded_bfs(
+        candidate, metrics = _bounded_mitm(
             target_signature, inputs, n_qubits=n, vocabulary=vocabulary,
             max_depth=max_depth, max_states=max_states, deadline=deadline,
         )
