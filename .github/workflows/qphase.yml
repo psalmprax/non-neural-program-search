@@ -25,6 +25,7 @@ on:
       - ".github/workflows/qphase.yml"
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
