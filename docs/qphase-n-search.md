@@ -35,3 +35,20 @@ The mutation proposer currently explores semantics-preserving local transformati
 `scripts/bench_qphase_n_scaling.py` measures widths 8, 16, 32, 64, and 128 in two distinct tracks. The sparse-support track holds the gate support to two qubits while increasing packed-register width; the wide-support track increases the active support and therefore the X/CX/T/Tdg vocabulary, under an intentionally restrictive depth and state budget. Every row records status, state count, elapsed time, support size, and whether a full Z3 UNSAT proof was obtained. An unresolved row is a measured budget/depth outcome, not a failed proof or a successful synthesis.
 
 The script also reports whether Qiskit and pytket are installed. This is only an environment capability check; no apples-to-apples comparison is claimed. A meaningful comparator needs matching gate sets, optimization objectives, hardware constraints, and time budgets, followed by independent equivalence checks.
+
+
+### Initial CI scaling observation (6 December 2026)
+
+The first 10-case CI probe completed successfully. The fixed two-qubit-support circuit was formally proved at all tested register widths:
+
+| Register width | Sparse-support wall time | Result |
+|---:|---:|---|
+| 8 | 0.0480 s | UNSAT proof |
+| 16 | 0.0122 s | UNSAT proof |
+| 32 | 0.0097 s | UNSAT proof |
+| 64 | 0.0074 s | UNSAT proof |
+| 128 | 0.0077 s | UNSAT proof |
+
+These timings are a single hosted-runner observation, not a statistically controlled performance claim. The wide-support stress cases reached the depth bound at 8 and 16 qubits; at 32, 64, and 128 qubits they hit the configured 750-state half-frontier budget. This demonstrates the expected support/vocabulary pressure, not a hard scalability limit.
+
+The CI runner did not have Qiskit or pytket installed, so the artifact records both comparators as unavailable. No comparison result or superiority claim is made. A controlled comparison remains a separate task requiring those toolchains and matching synthesis settings.
