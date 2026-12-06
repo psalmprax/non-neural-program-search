@@ -30,7 +30,7 @@ def test_mol_and_sdf_readers_parse_multiple_structures():
     block=Chem.MolToMolBlock(molecule)
     parsed=molecule_from_molblock(block)
     assert Chem.MolToSmiles(parsed,isomericSmiles=True)==Chem.MolToSmiles(molecule,isomericSmiles=True)
-    sdf=block+"\\n$$$$\\n"+Chem.MolToMolBlock(molecule_from_smiles("c1ccccc1"))+"\\n$$$$\\n"
+    sdf=block+"\n$$$$\n"+Chem.MolToMolBlock(molecule_from_smiles("c1ccccc1"))+"\n$$$$\n"
     assert len(molecule_from_sdf(sdf))==2
 
 
