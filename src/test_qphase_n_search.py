@@ -50,3 +50,23 @@ def test_cegis_adds_counterexample_when_initial_sample_is_insufficient():
     assert result["search"]["rounds"] >= 2
     assert result["search"]["counterexamples"] >= 1
     assert result["proof"]["proof"] == "unsat"
+
+def test_bidirectional_join_reconstructs_non_self_inverse_phase_gates():
+    target = [("t", (0,)), ("cx", (0, 1)), ("tdg", (1,))]
+    result = S.synthesize(target, n_qubits=3, max_depth=3,
+                          time_limit=8, max_states=20_000,
+                          initial_examples=8, max_examples=16)
+    assert result["status"] == "proved"
+    assert result["proof"]["proof"] == "unsat"
+    assert len(result["operations"]) <= 3
+    assert result["proposer"].startswith("QPhase-N bidirectional")
+
+
+def test_bidirectional_search_finds_circuit_with_odd_depth_bound():
+    target = [("cx", (0, 1)), ("t", (1,)), ("x", (0,))]
+    result = S.synthesize(target, n_qubits=2, max_depth=3,
+                          time_limit=8, max_states=20_000,
+                          initial_examples=8, max_examples=16)
+    assert result["status"] == "proved"
+    assert result["proof"]["proof"] == "unsat"
+    assert len(result["operations"]) <= 3
