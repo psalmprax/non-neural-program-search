@@ -1,13 +1,25 @@
-# Non-neural proposers for program search: thirty-one pre-registered studies
+# NNPS: non-neural program search and cross-science discovery
 
 Question: can a non-neural "intuition" guide program search as well as a neural network, and does a
 self-improvement loop built on it compound?
 
-Status: a research record at toy scale. Every study fixed its pass/fail criteria before running on
-fresh seeds, and every reported solution was re-executed. Last run 2 December 2026.
+Status: a research platform with a measured program-search foundation and growing domain adapters.
+The long-term mission is scientific discovery across mathematics, physics, chemistry, materials,
+biology, earth science, engineering, and other fields—not quantum computing alone. Domain-specific
+scientific claims require their own data, independent validation, forward tests, and replication.
+
+The thirty-one pre-registered studies below remain the empirical research record; they are not
+evidence that every intended scientific domain is already implemented or validated. Every study
+fixed its pass/fail criteria before running on fresh seeds, and every reported program solution was
+re-executed. Last run 2 December 2026.
+
+**Cross-science architecture:** [Scientific discovery platform](docs/scientific-platform.md) describes
+the shared proposal, resource-governance, independent-adjudication, stability, frozen-forward-test,
+and replication contract. The QPhase backend is one domain-specific user of that architecture.
 
 **Start here**
 
+- [Scientific discovery platform](docs/scientific-platform.md): cross-science mission, adapter architecture, evidence rules, and implementation boundaries.
 - [What goes into the final system](docs/final_system.md): every tested component in one of five categories.
 - [Project log](docs/project_log.md): the path from the opening question to thirty-one studies.
 - [Architecture](docs/architecture.md): the system drawn as a layered network, and where each part
