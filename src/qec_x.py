@@ -1134,13 +1134,19 @@ class QECXScientificAdapter:
         self._referee_cache: dict[str, dict] = {}
 
     def _limits(self, problem: Mapping, budget: ScientificBudget) -> tuple[int, int, float]:
-        max_qubits = _validate_n(int(problem.get("max_qubits", self.max_qubits)))
-        max_states = int(problem.get("max_distance_states", self.max_distance_states))
-        if max_states < 1:
-            raise ValueError("problem.max_distance_states must be positive")
+        max_qubits = _validate_n(problem.get("max_qubits", self.max_qubits))
+        max_states = problem.get("max_distance_states", self.max_distance_states)
+        if isinstance(max_states, bool) or not isinstance(max_states, int) or max_states < 1:
+            raise ValueError("problem.max_distance_states must be a positive integer")
+        requested_time = problem.get(
+            "candidate_time_limit_seconds", self.candidate_time_limit_seconds
+        )
+        if (not isinstance(requested_time, (int, float))
+                or not math.isfinite(requested_time) or requested_time <= 0):
+            raise ValueError("problem.candidate_time_limit_seconds must be finite and positive")
         time_limit = min(
             self.candidate_time_limit_seconds,
-            float(problem.get("candidate_time_limit_seconds", self.candidate_time_limit_seconds)),
+            float(requested_time),
             budget.time_limit_seconds,
         )
         if not math.isfinite(time_limit) or time_limit <= 0:
@@ -1327,6 +1333,11 @@ class QECXScientificAdapter:
                     "forward_test", "unresolved", "frozen-model-noise-evaluation",
                     f"noise case {index} lacks required frozen baseline fields",
                 )
+            if not str(case["case_id"]).strip() or not str(case["baseline_reference"]).strip():
+                return StageEvidence(
+                    "forward_test", "unresolved", "frozen-model-noise-evaluation",
+                    f"noise case {index} needs a non-empty case_id and baseline_reference",
+                )
             baseline = case["baseline_logical_failure_probability"]
             if (not isinstance(baseline, (int, float)) or not math.isfinite(baseline)
                     or not 0.0 <= baseline <= 1.0):
@@ -1341,16 +1352,30 @@ class QECXScientificAdapter:
                     "forward_test", "unresolved", "frozen-model-noise-evaluation",
                     f"noise case {case['case_id']} baseline does not match candidate n and k",
                 )
-            max_states = int(case.get("max_states", self.max_distance_states))
-            time_limit = min(
-                float(case.get("time_limit_seconds", self.candidate_time_limit_seconds)),
-                budget.time_limit_seconds,
-            )
+            max_states = case.get("max_states", self.max_distance_states)
+            if isinstance(max_states, bool) or not isinstance(max_states, int) or max_states < 1:
+                return StageEvidence(
+                    "forward_test", "unresolved", "frozen-model-noise-evaluation",
+                    f"noise case {case['case_id']} has an invalid max_states budget",
+                )
+            requested_time = case.get("time_limit_seconds", self.candidate_time_limit_seconds)
+            if (not isinstance(requested_time, (int, float))
+                    or not math.isfinite(requested_time) or requested_time <= 0):
+                return StageEvidence(
+                    "forward_test", "unresolved", "frozen-model-noise-evaluation",
+                    f"noise case {case['case_id']} has an invalid time limit",
+                )
+            time_limit = min(float(requested_time), budget.time_limit_seconds)
             if candidate.payload["code_type"] == "CSS":
                 if case["noise_model"] != "css_iid_xz":
                     return StageEvidence(
                         "forward_test", "unresolved", "frozen-model-noise-evaluation",
                         "CSS candidate requires a css_iid_xz frozen noise case",
+                    )
+                if "p_x" not in case or "p_z" not in case:
+                    return StageEvidence(
+                        "forward_test", "unresolved", "frozen-model-noise-evaluation",
+                        f"CSS noise case {case['case_id']} must provide p_x and p_z",
                     )
                 result = evaluate_css_iid_noise(
                     candidate_record["hx"], candidate_record["hz"],
@@ -1363,6 +1388,11 @@ class QECXScientificAdapter:
                     return StageEvidence(
                         "forward_test", "unresolved", "frozen-model-noise-evaluation",
                         "general stabilizer candidate requires a depolarizing frozen noise case",
+                    )
+                if "p" not in case:
+                    return StageEvidence(
+                        "forward_test", "unresolved", "frozen-model-noise-evaluation",
+                        f"stabilizer noise case {case['case_id']} must provide p",
                     )
                 result = evaluate_stabilizer_depolarizing_noise(
                     candidate_record["generators"],
