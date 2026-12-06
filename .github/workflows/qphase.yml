@@ -20,11 +20,13 @@ on:
       - "src/population_dynamics.py"
       - "src/molecular_discovery.py"
       - "src/materials_discovery.py"
+      - "src/spectral_discovery.py"
       - "src/test_dynamics_discovery.py"
       - "src/test_reaction_network_discovery.py"
       - "src/test_population_dynamics.py"
       - "src/test_molecular_discovery.py"
       - "src/test_materials_discovery.py"
+      - "src/test_spectral_discovery.py"
       - "src/equation_discovery.py"
       - "src/test_equation_discovery.py"
       - "src/test_qphase_n_resources.py"
@@ -63,11 +65,13 @@ on:
       - "src/population_dynamics.py"
       - "src/molecular_discovery.py"
       - "src/materials_discovery.py"
+      - "src/spectral_discovery.py"
       - "src/test_dynamics_discovery.py"
       - "src/test_reaction_network_discovery.py"
       - "src/test_population_dynamics.py"
       - "src/test_molecular_discovery.py"
       - "src/test_materials_discovery.py"
+      - "src/test_spectral_discovery.py"
       - "src/test_qphase_n_resources.py"
       - "src/test_scientific_search.py"
       - "src/test_qphase_n_ensemble.py"
@@ -107,7 +111,7 @@ jobs:
           python -m pip install -e ".[quantum]"
           python -m pip install pytest
       - name: Run C/Python/Z3 parity, property, referee and CEGIS tests
-        run: python -m pytest src/test_qphase.py src/test_qphase_extended.py src/test_qphase_n.py src/test_qphase_n_search.py src/test_qphase_n_ensemble.py src/test_qphase_n_resources.py src/test_scientific_search.py src/test_equation_discovery.py src/test_dynamics_discovery.py src/test_reaction_network_discovery.py src/test_population_dynamics.py src/test_molecular_discovery.py src/test_materials_discovery.py -q
+        run: python -m pytest src/test_qphase.py src/test_qphase_extended.py src/test_qphase_n.py src/test_qphase_n_search.py src/test_qphase_n_ensemble.py src/test_qphase_n_resources.py src/test_scientific_search.py src/test_equation_discovery.py src/test_dynamics_discovery.py src/test_reaction_network_discovery.py src/test_population_dynamics.py src/test_molecular_discovery.py src/test_materials_discovery.py src/test_spectral_discovery.py -q
       - name: Run exact-depth search-quality benchmark
         run: python src/qphase_benchmark.py --time-limit 8 > qphase-benchmark.json
       - name: Upload benchmark report

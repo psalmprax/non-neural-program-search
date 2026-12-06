@@ -20,4 +20,4 @@ quantum = ["z3-solver>=4.12"]
 [tool.setuptools]
 package-dir = {"" = "src"}
 packages = ["nnps"]
-py-modules = ["xe", "vocab", "voc_il", "voc_st", "voc_bv", "voc_dc", "voc_b64", "voc_qphase", "qphase_superopt", "qphase_benchmark", "qphase_n", "qphase_n_search", "qphase_n_ensemble", "qphase_n_resources", "scientific_search", "equation_discovery", "dynamics_discovery", "reaction_network_discovery", "population_dynamics", "molecular_discovery", "materials_discovery", "run28", "run29", "run30", "deepcoder", "sx", "bustle", "cmx", "superopt"]
+py-modules = ["xe", "vocab", "voc_il", "voc_st", "voc_bv", "voc_dc", "voc_b64", "voc_qphase", "qphase_superopt", "qphase_benchmark", "qphase_n", "qphase_n_search", "qphase_n_ensemble", "qphase_n_resources", "scientific_search", "equation_discovery", "dynamics_discovery", "reaction_network_discovery", "population_dynamics", "molecular_discovery", "materials_discovery", "spectral_discovery", "run28", "run29", "run30", "deepcoder", "sx", "bustle", "cmx", "superopt"]
