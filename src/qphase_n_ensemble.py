@@ -93,9 +93,9 @@ def _objective_key(resources, objective):
     t_depth = resources["t_depth_estimate"]
     t_count = resources["t_count"]
     if objective == "gate_count":
-        return (gates, two_qubit, depth, t_count, t_depth)
+        return (gates, two_qubit_cost, depth, t_count, t_depth)
     if objective == "depth":
-        return (depth, t_depth, two_qubit, gates, t_count)
+        return (depth, t_depth, two_qubit_cost, gates, t_count)
     if objective == "fault_tolerant":
         return (t_count, t_depth, two_qubit_cost, depth, gates)
     return (two_qubit_cost, depth, t_depth, t_count, gates)
