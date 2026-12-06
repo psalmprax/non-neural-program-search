@@ -135,6 +135,8 @@ def run_scientific_search(adapter: ScientificDomainAdapter, problem: Any, *,
     the adapter; this runner cannot establish scientific search completeness.
     """
     budget = budget or ScientificBudget()
+    if not isinstance(proposal_space_complete, bool):
+        raise TypeError("proposal_space_complete must be a bool")
     started = time.monotonic()
     deadline = started + budget.time_limit_seconds
     assessments = []
@@ -264,6 +266,16 @@ def run_scientific_search(adapter: ScientificDomainAdapter, problem: Any, *,
         "proposal_space_complete": bool(proposal_space_complete),
         "proposed": proposed,
         "validated_candidate_ids": [candidate.candidate_id for candidate in promoted],
+        "validated_candidates": [
+            {
+                "candidate_id": candidate.candidate_id,
+                "payload": candidate.payload,
+                "proposer": candidate.proposer,
+                "resource_usage": dict(candidate.resource_usage),
+                "metadata": dict(candidate.metadata),
+            }
+            for candidate in promoted
+        ],
         "assessments": assessments,
         "budget": {
             "time_limit_seconds": budget.time_limit_seconds,
