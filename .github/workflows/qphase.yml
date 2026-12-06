@@ -82,8 +82,8 @@ jobs:
       - name: Install NNPS and proof-test dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e .
-          python -m pip install pytest z3-solver
+          python -m pip install -e ".[quantum]"
+          python -m pip install pytest
       - name: Run C/Python/Z3 parity, property, referee and CEGIS tests
         run: python -m pytest src/test_qphase.py src/test_qphase_extended.py src/test_qphase_n.py src/test_qphase_n_search.py src/test_qphase_n_ensemble.py src/test_qphase_n_resources.py src/test_scientific_search.py -q
       - name: Run exact-depth search-quality benchmark
