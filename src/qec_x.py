@@ -872,8 +872,22 @@ def verify_stabilizer_code(
                     "code": {"n": n, "k": None, "d": None},
                 }
 
-    vectors = [_stabilizer_vector(row, n) for row in parsed]
-    stabilizer_rref, stabilizer_pivots = _rref(vectors, 2 * n)
+    phase_basis, phase_conflict = _phase_aware_stabilizer_basis(parsed, n)
+    if phase_conflict is not None:
+        return {
+            "schema_version": SCHEMA_VERSION,
+            "validator": VALIDATOR_VERSION,
+            "status": "INVALID",
+            "reason": "dependent +1 generators imply the forbidden -I stabilizer",
+            "commutation": {"passed": True},
+            "checks": {"first_phase_conflict_generator": phase_conflict},
+            "code": {"n": n, "k": None, "d": None},
+        }
+    stabilizer_pivots = sorted(phase_basis)
+    stabilizer_rref = [
+        _stabilizer_vector((phase_basis[pivot][0], phase_basis[pivot][1]), n)
+        for pivot in stabilizer_pivots
+    ]
     stabilizer_rank = len(stabilizer_rref)
     k = n - stabilizer_rank
     if k < 0:
@@ -1043,8 +1057,14 @@ def evaluate_stabilizer_depolarizing_noise(
         for right in parsed[left_index + 1:]:
             if _symplectic_product(left, right):
                 raise ValueError("stabilizer generators do not mutually commute")
-    vectors = [_stabilizer_vector(row, n) for row in parsed]
-    stabilizer_rref, stabilizer_pivots = _rref(vectors, 2 * n)
+    phase_basis, phase_conflict = _phase_aware_stabilizer_basis(parsed, n)
+    if phase_conflict is not None:
+        raise ValueError("dependent +1 generators imply the forbidden -I stabilizer")
+    stabilizer_pivots = sorted(phase_basis)
+    stabilizer_rref = [
+        _stabilizer_vector((phase_basis[pivot][0], phase_basis[pivot][1]), n)
+        for pivot in stabilizer_pivots
+    ]
     rank = len(stabilizer_rref)
     k = n - rank
     if k < 0:
