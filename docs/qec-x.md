@@ -61,7 +61,7 @@ QEC-X also accepts a general Pauli stabilizer generator list over the alphabet \
 = x_i\cdot z_j + z_i\cdot x_j = 0 \pmod 2.
 \]
 
-It calculates the stabilizer rank over the \(2n\)-bit representation and the encoded dimension \(k=n-r\). For \(k>0\), it enumerates all non-identity Pauli errors in increasing support weight, retaining only errors that commute with every stabilizer and are not themselves in the stabilizer row space. Exact distance is reported only after all lower-weight Paulis have been excluded. State/time exhaustion is UNRESOLVED.
+It performs phase-aware row reduction as well as binary symplectic rank calculation. This catches dependent +1 generators whose product would imply the forbidden \(-I\), a consistency check that binary commutation/rank alone cannot provide. Input Pauli strings are interpreted as +1 stabilizer generators. It calculates the stabilizer rank over the \(2n\)-bit representation and the encoded dimension \(k=n-r\). For \(k>0\), it enumerates all non-identity Pauli errors in increasing support weight, retaining only errors that commute with every stabilizer and are not themselves in the stabilizer row space. Exact distance is reported only after all lower-weight Paulis have been excluded. State/time exhaustion is UNRESOLVED.
 
 The proposal library includes the standard non-CSS five-qubit perfect code, independently checked as \([[5,1,3]]\), as well as general-Pauli representations of small CSS candidates. This is a reference suite, not a broad search over non-CSS stabilizer constructions. Subsystem codes and general non-CSS quantum-LDPC families are not implemented.
 
