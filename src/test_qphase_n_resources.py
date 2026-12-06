@@ -56,3 +56,35 @@ def test_candidate_over_two_qubit_budget_is_not_adjudicated_as_accepted():
     )
     assert result["status"] == "no-candidate-within-resource-budget"
     assert result["proof"] is None
+
+
+def test_coupling_map_estimates_restore_swaps_and_two_qubit_overhead():
+    routed = R.estimate_resources(
+        [("cx", (0, 2))], n_qubits=3, coupling_map=[(0, 1), (1, 2)]
+    )
+    assert routed["routing_feasible"] is True
+    assert routed["routing_swap_estimate"] == 2
+    assert routed["routed_two_qubit_gate_estimate"] == 7
+
+
+def test_disconnected_hardware_topology_rejects_unroutable_cx():
+    budget = R.QuantumResourceBudget(
+        max_qubits=61, coupling_map=((0, 1),), max_routing_swaps=3
+    )
+    usage = R.estimate_resources(
+        [("cx", (0, 2))], n_qubits=3, coupling_map=budget.coupling_map
+    )
+    violations = R.budget_violations(usage, budget)
+    assert usage["routing_feasible"] is False
+    assert any("unreachable" in message for message in violations)
+
+
+def test_topology_aware_cost_penalises_nonlocal_cx():
+    direct = R.estimate_resources(
+        [("cx", (0, 1))], n_qubits=3, coupling_map=[(0, 1), (1, 2)]
+    )
+    nonlocal = R.estimate_resources(
+        [("cx", (0, 2))], n_qubits=3, coupling_map=[(0, 1), (1, 2)]
+    )
+    assert direct["routed_two_qubit_gate_estimate"] == 1
+    assert nonlocal["routed_two_qubit_gate_estimate"] == 7
