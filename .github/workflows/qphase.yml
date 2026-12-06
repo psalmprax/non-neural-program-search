@@ -12,6 +12,8 @@ on:
       - "src/qphase_n.py"
       - "src/test_qphase_n.py"
       - "src/qphase_n_search.py"
+      - "src/qphase_n_ensemble.py"
+      - "src/test_qphase_n_ensemble.py"
       - "src/test_qphase_n_search.py"
       - "src/qphase_benchmark.py"
       - "src/test_qphase.py"
