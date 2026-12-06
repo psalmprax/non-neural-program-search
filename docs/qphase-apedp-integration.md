@@ -25,7 +25,7 @@ APEDP-X must treat `proved` plus a recognised proof receipt as necessary, not su
 
 ## Explicit non-claims
 
-The current certificate is a compact proof receipt, not a portable proof object. It does not contain a solver proof trace or independent checker artifact. The current QPhase implementation is not yet registered as a native APEDP-X proposer. A direct adapter must be added in the APEDP-X repository after its current stage interfaces and governance requirements are inspected.
+The current certificate is a compact proof receipt, not a portable proof object. It does not contain a solver proof trace or independent checker artifact. The current QPhase implementation is not yet registered as a native APEDP-X proposer. The APEDP-X `stage` branch already contains `apedp_dyn.vqc.nnps_proposer.verify_nnps_result`, which accepts this schema and independently re-adjudicates the candidate with APEDP's VQC unitary referee. Its adapter tests are in `tests/test_vqc_nnps_proposer.py`. The NNPS extended suite now tests that `QPhaseResult.to_dict()` emits the required schema fields. This is a tested serialization boundary, not yet a live cross-repository runtime dependency: APEDP-X does not import or launch the NNPS package automatically.
 
 ## Benchmark interpretation
 
