@@ -20,113 +20,14 @@ import numpy as np
 from scientific_search import Adjudication, ScientificBudget, ScientificCandidate, StageEvidence
 
 
-# Compact descriptor table. Values are standard approximate elemental
-# descriptors; unsupported elements are rejected rather than guessed.
-# tuple: atomic mass (u), atomic number, Pauling electronegativity, covalent
-# radius (angstrom), nominal valence-electron count.
-_ELEMENT = {
-    "H": (1.008, 1, 2.20, 0.31, 1), "Li": (6.94, 3, 0.98, 1.28, 1),
-    "B": (10.81, 5, 2.04, 0.84, 3), "C": (12.011, 6, 2.55, 0.76, 4),
-    "N": (14.007, 7, 3.04, 0.71, 5), "O": (15.999, 8, 3.44, 0.66, 6),
-    "F": (18.998, 9, 3.98, 0.57, 7), "Na": (22.990, 11, 0.93, 1.66, 1),
-    "Mg": (24.305, 12, 1.31, 1.41, 2), "Al": (26.982, 13, 1.61, 1.21, 3),
-    "Si": (28.085, 14, 1.90, 1.11, 4), "P": (30.974, 15, 2.19, 1.07, 5),
-    "S": (32.06, 16, 2.58, 1.05, 6), "Cl": (35.45, 17, 3.16, 1.02, 7),
-    "K": (39.098, 19, 0.82, 2.03, 1), "Ca": (40.078, 20, 1.00, 1.76, 2),
-    "Ti": (47.867, 22, 1.54, 1.60, 4), "V": (50.942, 23, 1.63, 1.53, 5),
-    "Cr": (51.996, 24, 1.66, 1.39, 6), "Mn": (54.938, 25, 1.55, 1.39, 7),
-    "Fe": (55.845, 26, 1.83, 1.32, 8), "Co": (58.933, 27, 1.88, 1.26, 9),
-    "Ni": (58.693, 28, 1.91, 1.24, 10), "Cu": (63.546, 29, 1.90, 1.32, 11),
-    "Zn": (65.38, 30, 1.65, 1.22, 12), "Ga": (69.723, 31, 1.81, 1.22, 3),
-    "Ge": (72.630, 32, 2.01, 1.20, 4), "As": (74.922, 33, 2.18, 1.19, 5),
-    "Se": (78.971, 34, 2.55, 1.20, 6), "Br": (79.904, 35, 2.96, 1.20, 7),
-    "Sr": (87.62, 38, 0.95, 1.95, 2), "Zr": (91.224, 40, 1.33, 1.75, 4),
-    "Mo": (95.95, 42, 2.16, 1.54, 6), "Ag": (107.868, 47, 1.93, 1.45, 11),
-    "Sn": (118.710, 50, 1.96, 1.39, 4), "I": (126.904, 53, 2.66, 1.39, 7),
-    "Ba": (137.327, 56, 0.89, 2.15, 2), "W": (183.84, 74, 2.36, 1.62, 6),
-    "Pt": (195.084, 78, 2.28, 1.36, 10), "Au": (196.967, 79, 2.54, 1.36, 11),
-}
-
-_FEATURES = (
-    "n_atoms", "volume_per_atom", "density_g_cm3", "mean_atomic_number",
-    "std_atomic_number", "mean_electronegativity", "std_electronegativity",
-    "mean_covalent_radius", "mean_atomic_mass", "mean_valence_electrons",
-    "mean_nearest_neighbor", "std_nearest_neighbor", "mean_coordination",
+from materials_features import (
+    _ELEMENT, _FEATURES, _FEATURE_UNITS, _AMU_ANGSTROM3_TO_G_CM3,
+    structure_features as _structure_features,
+    referee_structure_features as _referee_structure_features,
 )
-_FEATURE_UNITS = {
-    "n_atoms": "1", "volume_per_atom": "angstrom^3/atom",
-    "density_g_cm3": "g/cm^3", "mean_atomic_number": "1",
-    "std_atomic_number": "1", "mean_electronegativity": "1",
-    "std_electronegativity": "1", "mean_covalent_radius": "angstrom",
-    "mean_atomic_mass": "u", "mean_valence_electrons": "electron/atom",
-    "mean_nearest_neighbor": "angstrom", "std_nearest_neighbor": "angstrom",
-    "mean_coordination": "1",
-}
-_AMU_ANGSTROM3_TO_G_CM3 = 1.66053906660
 
 
-def _structure_features(structure: Mapping[str, Any]):
-    if not isinstance(structure, Mapping):
-        raise ValueError("each structure must be a mapping")
-    species = list(structure.get("species", []))
-    if not species or any(str(element) not in _ELEMENT for element in species):
-        raise ValueError("structure species must be non-empty and in the supported element table")
-    lattice = np.asarray(structure.get("lattice"), dtype=float)
-    fractional = np.asarray(structure.get("fractional_positions"), dtype=float)
-    if lattice.shape != (3, 3) or fractional.shape != (len(species), 3):
-        raise ValueError("lattice must be 3x3 and fractional_positions must be N x 3")
-    if not np.isfinite(lattice).all() or not np.isfinite(fractional).all():
-        raise ValueError("lattice and fractional coordinates must be finite")
-    volume = float(abs(np.linalg.det(lattice)))
-    if volume <= 1e-8:
-        raise ValueError("crystal lattice must have positive non-zero volume")
-    properties = np.asarray([_ELEMENT[element] for element in species], dtype=float)
-    masses, atomic_numbers, electronegativities, radii, valence = properties.T
-    n_atoms = len(species)
-    density = _AMU_ANGSTROM3_TO_G_CM3 * float(np.sum(masses)) / volume
-    if not math.isfinite(density) or density <= 0:
-        raise ValueError("computed crystal density is invalid")
-
-    nearest = np.full(n_atoms, np.inf, dtype=float)
-    coordination = np.zeros(n_atoms, dtype=float)
-    cutoff = float(structure.get("neighbor_cutoff_angstrom", 3.5))
-    if not math.isfinite(cutoff) or cutoff <= 0:
-        raise ValueError("neighbor cutoff must be positive and finite")
-    for left in range(n_atoms):
-        for right in range(left + 1, n_atoms):
-            delta = fractional[left] - fractional[right]
-            delta -= np.round(delta)
-            distance = float(np.linalg.norm(delta @ lattice))
-            if not math.isfinite(distance) or distance <= 1e-8:
-                raise ValueError("distinct atoms must not occupy the same periodic position")
-            nearest[left] = min(nearest[left], distance)
-            nearest[right] = min(nearest[right], distance)
-            if distance <= cutoff:
-                coordination[left] += 1
-                coordination[right] += 1
-    nearest[~np.isfinite(nearest)] = 0.0
-
-    values = np.asarray([
-        float(n_atoms),
-        volume / n_atoms,
-        density,
-        float(np.mean(atomic_numbers)),
-        float(np.std(atomic_numbers)),
-        float(np.mean(electronegativities)),
-        float(np.std(electronegativities)),
-        float(np.mean(radii)),
-        float(np.mean(masses)),
-        float(np.mean(valence)),
-        float(np.mean(nearest)),
-        float(np.std(nearest)),
-        float(np.mean(coordination)),
-    ], dtype=float)
-    if not np.isfinite(values).all():
-        raise ValueError("structure descriptors are not finite")
-    return values
-
-
-def _samples(problem, prefix):
+def _samples(problem, prefix, *, independent=False):
     key, target_key = f"samples_{prefix}", f"properties_{prefix}"
     if key not in problem or target_key not in problem:
         raise KeyError(f"materials problem requires {key} and {target_key}")
@@ -134,7 +35,8 @@ def _samples(problem, prefix):
     target = np.asarray(problem[target_key], dtype=float).reshape(-1)
     if not structures or len(structures) != len(target) or not np.isfinite(target).all():
         raise ValueError(f"{prefix} structures and properties must be matching, finite, non-empty data")
-    features = np.vstack([_structure_features(item) for item in structures])
+    descriptor = _referee_structure_features if independent else _structure_features
+    features = np.vstack([descriptor(item) for item in structures])
     return features, target
 
 
@@ -278,19 +180,33 @@ class MaterialsStructurePropertyAdapter:
 
     def _physical_check(self, problem, observed, predicted):
         bounds = problem.get("property_bounds")
+        kind = str(problem.get("property_kind", "generic")).strip().lower()
+        strict_positive = {"density", "bulk_modulus", "shear_modulus",
+                           "youngs_modulus", "elastic_modulus"}
+        non_negative = {"band_gap", "formation_energy_above_hull",
+                        "phonon_frequency", "heat_capacity"}
         if bounds is None:
-            return True, None
-        if not isinstance(bounds, (tuple, list)) or len(bounds) != 2:
-            raise ValueError("property_bounds must be [minimum, maximum]")
-        lower, upper = float(bounds[0]), float(bounds[1])
-        if lower > upper:
+            lower = 0.0 if kind in strict_positive | non_negative else None
+            upper = None
+        else:
+            if not isinstance(bounds, (tuple, list)) or len(bounds) != 2:
+                raise ValueError("property_bounds must be [minimum, maximum]")
+            lower = None if bounds[0] is None else float(bounds[0])
+            upper = None if bounds[1] is None else float(bounds[1])
+        if lower is not None and upper is not None and lower > upper:
             raise ValueError("property_bounds minimum exceeds maximum")
-        valid = bool(np.all(observed >= lower) and np.all(observed <= upper)
-                     and np.all(predicted >= lower) and np.all(predicted <= upper))
-        return valid, [lower, upper]
+        valid = np.isfinite(observed).all() and np.isfinite(predicted).all()
+        if lower is not None:
+            if kind in strict_positive:
+                valid = valid and bool(np.all(observed > lower) and np.all(predicted > lower))
+            else:
+                valid = valid and bool(np.all(observed >= lower) and np.all(predicted >= lower))
+        if upper is not None:
+            valid = valid and bool(np.all(observed <= upper) and np.all(predicted <= upper))
+        return bool(valid), {"minimum": lower, "maximum": upper, "property_kind": kind}
 
     def _evaluate(self, problem, prefix, payload, threshold_key):
-        features, actual = _samples(problem, prefix)
+        features, actual = _samples(problem, prefix, independent=True)
         predicted, uncertainty = _predict(features, payload)
         rmse, normalised = _normalised_rmse(actual, predicted)
         coverage = float(np.mean(np.abs(actual - predicted) <= 1.96 * uncertainty))
@@ -334,7 +250,7 @@ class MaterialsStructurePropertyAdapter:
         drifts = []
         for split in splits:
             try:
-                features = np.vstack([_structure_features(row) for row in split["structures"]])
+                features = np.vstack([_referee_structure_features(row) for row in split["structures"]])
                 target = np.asarray(split["properties"], dtype=float).reshape(-1)
                 if len(target) != len(features) or not len(target) or not np.isfinite(target).all():
                     raise ValueError("stability properties do not match structures")

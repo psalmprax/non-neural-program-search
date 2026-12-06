@@ -3,7 +3,7 @@
 Question: can a non-neural "intuition" guide program search as well as a neural network, and does a
 self-improvement loop built on it compound?
 
-Status: a research platform with a measured program-search foundation and eight experimental scientific model adapters: scalar polynomial equations, general polynomial dynamics, mass-action reaction networks, generalized Lotka–Volterra population dynamics, graph-derived molecular reaction hypotheses, spectrum-first fragment/neutral-loss discovery, reactant-only product-graph generation constrained by MS/MS, and periodic-structure materials property discovery.
+Status: a research platform with a measured program-search foundation and nine experimental scientific model adapters: scalar polynomial equations, general polynomial dynamics, mass-action reaction networks, generalized Lotka–Volterra population dynamics, graph-derived molecular reaction hypotheses, spectrum-first fragment/neutral-loss discovery, reactant-only multi-step product-pathway generation constrained by MS/MS, and periodic-structure materials property discovery.
 The long-term mission is scientific discovery across mathematics, physics, chemistry, materials,
 biology, earth science, engineering, and other fields—not quantum computing alone. Domain-specific
 scientific claims require their own data, independent validation, forward tests, and replication.
@@ -12,6 +12,8 @@ The thirty-one pre-registered studies below remain the empirical research record
 evidence that every intended scientific domain is already implemented or validated. Every study
 fixed its pass/fail criteria before running on fresh seeds, and every reported program solution was
 re-executed. Last run 2 December 2026.
+
+**Extended chemistry and materials interfaces:** NNPS now includes RDKit-backed SMILES/MOL/SDF input, isotope-aware MS/MS comparison, bounded multi-step reactant-only pathway proposals, external transition-state evidence checks, ASE-backed CIF/POSCAR parsing, additional structure/physics descriptors, and a provenance-preserving ASE calculator bridge. These are experimental software capabilities; real datasets and configured scientific engines are still required for empirical validation.
 
 **Cross-science architecture:** [Scientific discovery platform](docs/scientific-platform.md) describes
 the shared proposal, resource-governance, independent-adjudication, stability, frozen-forward-test,

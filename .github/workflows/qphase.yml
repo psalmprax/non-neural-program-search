@@ -22,6 +22,13 @@ on:
       - "src/materials_discovery.py"
       - "src/spectral_discovery.py"
       - "src/reactant_only_mechanism_discovery.py"
+      - "src/ase_calculations.py"
+      - "src/materials_io.py"
+      - "src/materials_features.py"
+      - "src/spectral_physics.py"
+      - "src/reaction_pathway_discovery.py"
+      - "src/reaction_energy.py"
+      - "src/molecular_io.py"
       - "src/test_dynamics_discovery.py"
       - "src/test_reaction_network_discovery.py"
       - "src/test_population_dynamics.py"
@@ -29,6 +36,13 @@ on:
       - "src/test_materials_discovery.py"
       - "src/test_spectral_discovery.py"
       - "src/test_reactant_only_mechanism_discovery.py"
+      - "src/test_ase_calculations.py"
+      - "src/test_materials_io.py"
+      - "src/test_materials_features.py"
+      - "src/test_spectral_physics.py"
+      - "src/test_reaction_pathway_discovery.py"
+      - "src/test_reaction_energy.py"
+      - "src/test_molecular_io.py"
       - "src/equation_discovery.py"
       - "src/test_equation_discovery.py"
       - "src/test_qphase_n_resources.py"
@@ -69,6 +83,13 @@ on:
       - "src/materials_discovery.py"
       - "src/spectral_discovery.py"
       - "src/reactant_only_mechanism_discovery.py"
+      - "src/ase_calculations.py"
+      - "src/materials_io.py"
+      - "src/materials_features.py"
+      - "src/spectral_physics.py"
+      - "src/reaction_pathway_discovery.py"
+      - "src/reaction_energy.py"
+      - "src/molecular_io.py"
       - "src/test_dynamics_discovery.py"
       - "src/test_reaction_network_discovery.py"
       - "src/test_population_dynamics.py"
@@ -76,6 +97,13 @@ on:
       - "src/test_materials_discovery.py"
       - "src/test_spectral_discovery.py"
       - "src/test_reactant_only_mechanism_discovery.py"
+      - "src/test_ase_calculations.py"
+      - "src/test_materials_io.py"
+      - "src/test_materials_features.py"
+      - "src/test_spectral_physics.py"
+      - "src/test_reaction_pathway_discovery.py"
+      - "src/test_reaction_energy.py"
+      - "src/test_molecular_io.py"
       - "src/test_qphase_n_resources.py"
       - "src/test_scientific_search.py"
       - "src/test_qphase_n_ensemble.py"
@@ -112,10 +140,10 @@ jobs:
       - name: Install NNPS and proof-test dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e ".[quantum]"
+          python -m pip install -e ".[quantum,chemistry,materials]"
           python -m pip install pytest
       - name: Run C/Python/Z3 parity, property, referee and CEGIS tests
-        run: python -m pytest src/test_qphase.py src/test_qphase_extended.py src/test_qphase_n.py src/test_qphase_n_search.py src/test_qphase_n_ensemble.py src/test_qphase_n_resources.py src/test_scientific_search.py src/test_equation_discovery.py src/test_dynamics_discovery.py src/test_reaction_network_discovery.py src/test_population_dynamics.py src/test_molecular_discovery.py src/test_materials_discovery.py src/test_spectral_discovery.py src/test_reactant_only_mechanism_discovery.py -q
+        run: python -m pytest src/test_qphase.py src/test_qphase_extended.py src/test_qphase_n.py src/test_qphase_n_search.py src/test_qphase_n_ensemble.py src/test_qphase_n_resources.py src/test_scientific_search.py src/test_equation_discovery.py src/test_dynamics_discovery.py src/test_reaction_network_discovery.py src/test_population_dynamics.py src/test_molecular_discovery.py src/test_materials_discovery.py src/test_spectral_discovery.py src/test_reactant_only_mechanism_discovery.py src/test_molecular_io.py src/test_reaction_energy.py src/test_reaction_pathway_discovery.py src/test_spectral_physics.py src/test_materials_features.py src/test_materials_io.py src/test_ase_calculations.py -q
       - name: Run exact-depth search-quality benchmark
         run: python src/qphase_benchmark.py --time-limit 8 > qphase-benchmark.json
       - name: Upload benchmark report

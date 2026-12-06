@@ -33,6 +33,15 @@ from molecular_discovery import MolecularReactionDiscoveryAdapter  # noqa: E402
 from materials_discovery import MaterialsStructurePropertyAdapter  # noqa: E402
 from spectral_discovery import SpectralFormulaDiscoveryAdapter  # noqa: E402
 from reactant_only_mechanism_discovery import ReactantOnlyMechanismDiscoveryAdapter  # noqa: E402
+from reaction_pathway_discovery import ReactionPathwayDiscoveryAdapter  # noqa: E402
+from molecular_io import (molecule_from_smiles, molecule_from_molblock, molecule_from_sdf,
+                          molecule_to_graph, molecule_from_graph, molecule_to_smiles, read_molecule,
+                          graph_from_smiles)  # noqa: E402
+from spectral_physics import isotope_envelope, score_isotope_envelope  # noqa: E402
+from materials_io import read_crystal_text, crystal_to_sample  # noqa: E402
+from reaction_energy import (validate_reaction_energy_evidence, validate_reaction_energy_path,
+                             run_ase_neb_path)  # noqa: E402
+from ase_calculations import evaluate_structure_with_ase  # noqa: E402
 from scientific_search import (                         # noqa: E402
     ScientificBudget, ScientificCandidate, Adjudication, StageEvidence,
     ScientificDomainAdapter, run_scientific_search,
@@ -43,4 +52,9 @@ __all__ = ["Config", "Situation", "Plan", "plan", "System", "SequenceModel", "pl
            "SparsePolynomialEquationAdapter", "PolynomialDynamicsAdapter",
            "MassActionReactionNetworkAdapter", "GeneralizedLotkaVolterraAdapter",
            "MolecularReactionDiscoveryAdapter", "MaterialsStructurePropertyAdapter",
-           "SpectralFormulaDiscoveryAdapter", "ReactantOnlyMechanismDiscoveryAdapter"]
+           "SpectralFormulaDiscoveryAdapter", "ReactantOnlyMechanismDiscoveryAdapter",
+           "ReactionPathwayDiscoveryAdapter", "molecule_from_smiles", "molecule_from_molblock",
+           "molecule_from_sdf", "molecule_to_graph", "molecule_from_graph", "molecule_to_smiles",
+           "read_molecule", "graph_from_smiles", "isotope_envelope", "score_isotope_envelope",
+           "read_crystal_text", "crystal_to_sample", "evaluate_structure_with_ase",
+           "validate_reaction_energy_evidence", "validate_reaction_energy_path", "run_ase_neb_path"]
