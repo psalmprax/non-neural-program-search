@@ -43,6 +43,7 @@ _FEATURES = (
     "std_magnetic_moment_muB", "has_magnetic_moment_data",
     "defect_site_fraction", "has_defect_data", "surface_site_fraction",
     "has_surface_data", "mean_phonon_frequency_THz", "std_phonon_frequency_THz",
+    "min_phonon_frequency_THz", "imaginary_phonon_mode_fraction",
     "has_phonon_data", "temperature_K", "has_temperature_data",
     "vacancy_concentration", "has_vacancy_concentration_data",
 )
