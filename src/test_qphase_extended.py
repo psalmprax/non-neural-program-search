@@ -164,3 +164,27 @@ def test_equivalence_referee_rejects_invalid_operations_and_timeout():
         verify_equivalence([("h", (0,))], [])
     with pytest.raises(ValueError):
         verify_equivalence([], [], timeout_ms=0)
+
+
+def test_exact_depth_baseline_finds_known_shortest_circuits():
+    from qphase_benchmark import exact_depth_bfs
+
+    identity = exact_depth_bfs([], max_depth=2)
+    one_gate = exact_depth_bfs([("cx", (0, 1))], max_depth=2)
+    two_gates = exact_depth_bfs([("cx", (0, 1)), ("t", (2,))], max_depth=2)
+    assert identity["found"] and identity["minimum_depth"] == 0
+    assert one_gate["found"] and one_gate["minimum_depth"] == 1
+    assert two_gates["found"] and two_gates["minimum_depth"] == 2
+
+
+def test_exact_depth_baseline_reports_bound_instead_of_claiming_global_optimality():
+    from qphase_benchmark import exact_depth_bfs
+
+    result = exact_depth_bfs(
+        [("cx", (0, 1)), ("t", (2,)), ("x", (1,))],
+        max_depth=1,
+    )
+    assert result["found"] is False
+    assert result["minimum_depth"] is None
+    assert result["bound"] == 1
+
