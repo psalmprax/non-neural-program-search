@@ -288,3 +288,17 @@ def test_full_discovery_path_runs_general_stabilizer_referee_without_promotion()
     assert five[0]["mathematical_referee"]["code"]["parameters"] == "[[5,1,3]]"
     assert result["verdict"] == "INSUFFICIENT_EVIDENCE"
     assert five[0]["promotion_status"] == "NOT_PROMOTED"
+
+
+def test_phase_aware_referee_rejects_dependent_generators_whose_product_is_minus_identity():
+    # XX and ZZ commute, as does YY, but XX * ZZ * YY = -I.
+    result = verify_stabilizer_code(["XX", "ZZ", "YY"], n_qubits=2)
+    assert result["status"] == "INVALID"
+    assert "-I" in result["reason"]
+
+
+def test_phase_aware_referee_accepts_consistent_redundant_generators():
+    result = verify_stabilizer_code(["XX", "ZZ", "XX"], n_qubits=2)
+    assert result["status"] == "VALID"
+    assert result["checks"]["stabilizer_rank"] == 2
+    assert result["checks"]["dependent_generators_removed_by_rank"] == 1
