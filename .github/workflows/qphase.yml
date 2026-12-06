@@ -65,7 +65,7 @@ jobs:
           python -m pip install -e .
           python -m pip install pytest z3-solver
       - name: Run C/Python/Z3 parity, property, referee and CEGIS tests
-        run: python -m pytest src/test_qphase.py src/test_qphase_extended.py src/test_qphase_n.py src/test_qphase_n_search.py -q
+        run: python -m pytest src/test_qphase.py src/test_qphase_extended.py src/test_qphase_n.py src/test_qphase_n_search.py src/test_qphase_n_ensemble.py -q
       - name: Run exact-depth search-quality benchmark
         run: python src/qphase_benchmark.py --time-limit 8 > qphase-benchmark.json
       - name: Upload benchmark report
