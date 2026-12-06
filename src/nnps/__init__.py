@@ -22,5 +22,10 @@ from .system import System                             # noqa: E402
 from .sequence import SequenceModel, plan_sequence     # noqa: E402
 from .synth import synthesize                          # noqa: E402
 from .strings import synthesize_strings                # noqa: E402
+from scientific_search import (                         # noqa: E402
+    ScientificBudget, ScientificCandidate, Adjudication, StageEvidence,
+    ScientificDomainAdapter, run_scientific_search,
+)
 
-__all__ = ["Config", "Situation", "Plan", "plan", "System", "SequenceModel", "plan_sequence", "synthesize", "synthesize_strings"]
+__all__ = ["Config", "Situation", "Plan", "plan", "System", "SequenceModel", "plan_sequence", "synthesize", "synthesize_strings", "ScientificBudget", "ScientificCandidate", "Adjudication",
+           "StageEvidence", "ScientificDomainAdapter", "run_scientific_search"]
