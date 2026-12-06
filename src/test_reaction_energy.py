@@ -102,15 +102,17 @@ def test_ase_dimer_refinement_and_hessian_certify_a_first_order_saddle():
             positions = np.asarray(atoms.get_positions(), dtype=float)
             x, y, z = positions[1] - positions[0]
             k, a, b = 5.0, 2.0, 4.0
-            energy = 0.5 * k * (x*x + y*y) - 0.5 * a * z*z + 0.25 * b * z**4
-            gradient = np.asarray([k*x, k*y, -a*z + b*z**3])
+            # The reaction coordinate is x; y=2 keeps the H-H distance finite
+            # throughout IDPP interpolation while x crosses a double well.
+            energy = 0.5 * k * ((y-2.0)**2 + z*z) - 0.5 * a * x*x + 0.25 * b * x**4
+            gradient = np.asarray([-a*x + b*x**3, k*(y-2.0), k*z])
             forces = np.zeros_like(positions)
             forces[1] = -gradient
             forces[0] = gradient
             self.results = {"energy": float(energy), "forces": forces}
 
     def image(z):
-        atoms = Atoms("H2", positions=[[0, 0, 0], [0, 0, z]])
+        atoms = Atoms("H2", positions=[[0, 0, 0], [z, 2.0, 0]])
         atoms.set_constraint(FixAtoms(indices=[0]))
         return atoms
 
