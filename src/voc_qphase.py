@@ -99,14 +99,18 @@ NAMES = [
     else f"TDG{targets[0]}"
     for kind, targets in GATE_SPECS
 ]
+FUNCS = [
+    (name, (I,), I,
+     lambda state, kind=kind, targets=targets: _apply_gate(state, kind, targets))
+    for name, (kind, targets) in zip(NAMES, GATE_SPECS)
+]
 GATE_INDEX = {spec: index for index, spec in enumerate(GATE_SPECS)}
 
 
 def apply(f: int, args: list[int] | tuple[int, ...]) -> int:
     if len(args) != 1:
         raise ValueError("qphase primitives are unary state transformations")
-    kind, targets = GATE_SPECS[f]
-    return _apply_gate(args[0], kind, targets)
+    return FUNCS[f][3](*args)
 
 
 def apply_sequence(state: int, operations: list[tuple[str, tuple[int, ...]]] | tuple) -> int:

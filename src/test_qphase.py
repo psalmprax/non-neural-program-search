@@ -87,3 +87,15 @@ def test_identity_cancellation_is_proved_without_search():
     assert result.status == "proved"
     assert result.operations == ()
     assert result.proof["method"] == "z3-unsat"
+
+def test_vocabulary_matches_nnps_engine_contract():
+    assert len(V.FUNCS) == len(V.GATE_SPECS) == 15
+    assert V.NAMES == [function[0] for function in V.FUNCS]
+    assert all(
+        arguments == (V.I,) and result_type == V.I
+        for _name, arguments, result_type, _implementation in V.FUNCS
+    )
+    for index, (kind, targets) in enumerate(V.GATE_SPECS):
+        assert V.apply(index, [V.encode_state(5, 3)]) == V._apply_gate(
+            V.encode_state(5, 3), kind, targets
+        )
