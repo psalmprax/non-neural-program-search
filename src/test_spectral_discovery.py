@@ -72,12 +72,10 @@ def test_spectrum_first_missing_replication_is_unresolved():
 
 def test_formula_search_budget_reports_truncation():
     problem = _problem()
-    # Add a deliberately ambiguous peak with several plausible precursor sub-formulas.
-    problem["spectrum_train"]["peaks"].append({
-        "mz": _ATOMIC_MASS["C"] + _ATOMIC_MASS["H"] + _PROTON_MASS,
-        "intensity": 30.0,
-    })
-    adapter = SpectralFormulaDiscoveryAdapter(max_peaks=8, max_formula_assignments=1)
+    # Widen proposal-only tolerance so a peak has multiple precursor-subformula
+    # explanations; the bounded assignment search must report truncation.
+    problem["spectrum_train"]["tolerance_ppm"] = 100000.0
+    adapter = SpectralFormulaDiscoveryAdapter(max_peaks=1, max_formula_assignments=1)
     list(adapter.propose(problem, S.ScientificBudget(max_candidates=1)))
     assert adapter.last_search_summary["complete"] is False
     assert adapter.last_search_summary["evaluated_assignments"] == 1
