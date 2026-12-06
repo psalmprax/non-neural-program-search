@@ -201,4 +201,4 @@ def test_result_serialization_matches_the_apedp_nnps_proposer_contract():
     assert payload["operations"]
     assert payload["proposer"] == "NNPS CNOT-dihedral CEGIS"
     assert isinstance(payload["search"], dict)
-\n
+
