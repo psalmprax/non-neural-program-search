@@ -76,6 +76,13 @@ def _mutation_candidates(base, *, seed, count):
     return candidates
 
 
+def _circuit_depth(operations):
+    """Compatibility wrapper around the new qubit-aware resource estimator."""
+    normalized = Q.normalize_operations(operations)
+    n_qubits = max((q for _, targets in normalized for q in targets), default=0) + 1
+    return estimate_resources(normalized, n_qubits=max(1, n_qubits))["depth_estimate"]
+
+
 def _objective_key(resources, objective):
     """Lexicographic resource objectives; proof status is handled separately."""
     gates = resources["gate_count"]
