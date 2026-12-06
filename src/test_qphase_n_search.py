@@ -39,3 +39,14 @@ def test_search_state_budget_is_reported_explicitly():
                           initial_examples=4, max_examples=8)
     assert result["status"] == "unresolved-search-budget"
     assert result["proof"] is None
+
+
+def test_cegis_adds_counterexample_when_initial_sample_is_insufficient():
+    # The first sample is |000>, on which T0 looks identical to identity.
+    # The all-input Z3 miter must reject identity and force a second search round.
+    result = S.synthesize([("t", (0,))], n_qubits=3, max_depth=1,
+                          time_limit=5, initial_examples=1, max_examples=4, seed=7)
+    assert result["status"] == "proved"
+    assert result["search"]["rounds"] >= 2
+    assert result["search"]["counterexamples"] >= 1
+    assert result["proof"]["proof"] == "unsat"
