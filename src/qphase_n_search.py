@@ -68,6 +68,51 @@ def _bounded_bfs(target_signature, inputs, *, n_qubits, vocabulary,
 
 
 
+
+def _gate_key(gate):
+    return (gate[0],) + tuple(gate[1])
+
+
+def _inverse_pair(left, right):
+    if left[1] != right[1]:
+        return False
+    if left[0] in {"x", "cx"}:
+        return left[0] == right[0]
+    return (left[0], right[0]) in {("t", "tdg"), ("tdg", "t")}
+
+
+def _gates_commute(left, right):
+    """Conservative exact commutation predicate for the QPhase-N gate set."""
+    lk, lt = left
+    rk, rt = right
+    if lk in {"t", "tdg"} and rk in {"t", "tdg"}:
+        return True
+    if lk in {"t", "tdg"}:
+        return lt[0] == rt[0] if rk == "cx" else lt[0] != rt[0]
+    if rk in {"t", "tdg"}:
+        return rt[0] == lt[0] if lk == "cx" else rt[0] != lt[0]
+    if lk == "x" and rk == "x":
+        return True
+    if lk == "x" and rk == "cx":
+        return lt[0] != rt[0] or lt[0] == rt[1]
+    if lk == "cx" and rk == "x":
+        return rt[0] != lt[0] or rt[0] == lt[1]
+    if lk == "cx" and rk == "cx":
+        return lt[0] != rt[1] and rt[0] != lt[1]
+    return False
+
+
+def _canonical_append(path, gate):
+    """Reject adjacent inverse pairs and descending commuting neighbors."""
+    if path:
+        previous = path[-1]
+        if _inverse_pair(previous, gate):
+            return False
+        if _gates_commute(previous, gate) and _gate_key(gate) < _gate_key(previous):
+            return False
+    return True
+
+
 def _inverse_gate(gate):
     name, targets = gate
     if name == "t":
@@ -98,6 +143,8 @@ def _bounded_mitm(target_signature, inputs, *, n_qubits, vocabulary,
             next_frontier = {}
             for signature, path in frontier.items():
                 for gate in gates:
+                    if not _canonical_append(path, gate):
+                        continue
                     if time.monotonic() >= deadline or len(seen) >= budget:
                         return seen, reached, True
                     nxt = tuple(Q.apply_gate(value, gate, n_qubits=n_qubits)
