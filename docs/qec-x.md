@@ -2,7 +2,7 @@
 
 ## Purpose and boundary
 
-QEC-X is a separate quantum error-correction (QEC) adapter for NNPS. It does not extend the QPhase-N reversible-circuit gate vocabulary and does not treat reversible-circuit equivalence as evidence that a code corrects errors. Its first implementation searches a small, explicit family of CSS constructions, then applies a mathematical referee written independently of the construction routines.
+QEC-X is a separate quantum error-correction (QEC) adapter for NNPS. It does not extend the QPhase-N reversible-circuit gate vocabulary and does not treat reversible-circuit equivalence as evidence that a code corrects errors. It searches a small, explicit family of CSS constructions and a bounded general-stabilizer family, then applies mathematical referees that recompute the binary algebra independently of the construction routines.
 
 The current implementation is a research foundation for generating and rejecting code hypotheses. It is not yet a general quantum-code discovery engine, a quantum compiler, or evidence that NNPS has discovered a new or hardware-superior code.
 
@@ -52,6 +52,19 @@ A distance is called exact only after every lower-weight vector has been exclude
 
 Each candidate has a deterministic SHA-256 digest of its matrices and width. Referee records include matrix ranks, dependent check-row counts, the distance witnesses, validator version, and configured budgets.
 
+### General stabilizer codes (including non-CSS)
+
+QEC-X also accepts a general Pauli stabilizer generator list over the alphabet \(I,X,Y,Z\). Each generator is mapped to a binary symplectic vector \((x\mid z)\) over GF(2). The referee checks pairwise commutation:
+
+\[
+\langle (x_i\mid z_i),(x_j\mid z_j)\rangle
+= x_i\cdot z_j + z_i\cdot x_j = 0 \pmod 2.
+\]
+
+It calculates the stabilizer rank over the \(2n\)-bit representation and the encoded dimension \(k=n-r\). For \(k>0\), it enumerates all non-identity Pauli errors in increasing support weight, retaining only errors that commute with every stabilizer and are not themselves in the stabilizer row space. Exact distance is reported only after all lower-weight Paulis have been excluded. State/time exhaustion is UNRESOLVED.
+
+The proposal library includes the standard non-CSS five-qubit perfect code, independently checked as \([[5,1,3]]\), as well as general-Pauli representations of small CSS candidates. This is a reference suite, not a broad search over non-CSS stabilizer constructions. Subsystem codes and general non-CSS quantum-LDPC families are not implemented.
+
 ### Exact decoder under a limited noise model
 
 The function evaluate_css_iid_noise enumerates all \(2^n\) data-error masks and uses exact maximum-likelihood decoding over syndrome and stabilizer-equivalence classes. X and Z errors are evaluated separately, and the reported combined failure probability assumes independent X/Z data-error channels.
@@ -64,6 +77,9 @@ The assumptions are deliberately narrow:
 - Exact decoding is limited by an explicit \(2^n\) state budget and wall-clock budget.
 
 The reported quantity is a finite-size logical failure probability under this stated model. It is not a threshold estimate, a circuit-level logical error rate, or proof that a practical decoder can achieve the same performance.
+
+For general stabilizer codes, \`evaluate_stabilizer_depolarizing_noise\` separately evaluates an iid depolarizing data channel with total non-identity probability \(p\), assigning \(p/3\) to each of X, Y, and Z on a qubit. It enumerates \(4^n\) Pauli errors and performs exact maximum-likelihood decoding by syndrome and stabilizer coset. This still assumes perfect syndrome measurements and is capped at small \(n\); it does not simulate repeated rounds or faults in the syndrome-extraction circuit.
+
 
 ## Use
 
@@ -113,4 +129,22 @@ A credible claim that a candidate is a new, useful QEC code still requires all o
 7. Hardware-layout and routing/resource accounting, including ancilla and measurement overhead.
 8. Frozen forward tests and independent replication without post-hoc changes to the candidate or decoder.
 
-The next engineering stage should extend the candidate families and support a wider stabilizer representation while keeping the referee independent; then add circuit-level noise and practical decoders. Those additions must not weaken abstention or turn a synthetic test pass into a scientific discovery claim.
+The next engineering stage should expand the candidate families (including subsystem and broader quantum-LDPC constructions) while keeping the referee independent; then add circuit-level noise and practical decoders. Those additions must not weaken abstention or turn a synthetic test pass into a scientific discovery claim.
+
+
+## General stabilizer-code use
+
+\`\`\`python
+from qec_x import five_qubit_perfect_code, verify_stabilizer_code
+from qec_x import evaluate_stabilizer_depolarizing_noise
+
+candidate = five_qubit_perfect_code()
+proof = verify_stabilizer_code(candidate["generators"], n_qubits=5)
+print(proof["code"])  # [[5,1,3]] when exact enumeration completes
+
+noise = evaluate_stabilizer_depolarizing_noise(
+    candidate["generators"], n_qubits=5, p=0.01, max_states=4**5
+)
+print(noise["logical_failure_probability"])
+\`\`\`
+
