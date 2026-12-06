@@ -40,13 +40,17 @@ class ScientificBudget:
     def violations(self, usage: Mapping[str, float]) -> list[str]:
         failures = []
         for name, limit in self.resource_limits.items():
-            if name in usage and usage[name] > limit:
+            if name not in usage:
+                failures.append(f"{name} missing from reported resource_usage")
+            elif usage[name] > limit:
                 failures.append(f"{name}={usage[name]} exceeds limit {limit}")
-        if (self.max_memory_bytes is not None and
-                "memory_bytes" in usage and usage["memory_bytes"] > self.max_memory_bytes):
-            failures.append(
-                f"memory_bytes={usage['memory_bytes']} exceeds limit {self.max_memory_bytes}"
-            )
+        if self.max_memory_bytes is not None:
+            if "memory_bytes" not in usage:
+                failures.append("memory_bytes missing from reported resource_usage")
+            elif usage["memory_bytes"] > self.max_memory_bytes:
+                failures.append(
+                    f"memory_bytes={usage['memory_bytes']} exceeds limit {self.max_memory_bytes}"
+                )
         return failures
 
 
@@ -172,6 +176,12 @@ def run_scientific_search(adapter: ScientificDomainAdapter, problem: Any, *,
             }
             try:
                 adjudication = adapter.adjudicate(problem, candidate, budget)
+                if time.monotonic() >= deadline:
+                    budget_exhausted = True
+                    row["status"] = "unresolved-budget-exhausted"
+                    saw_unresolved = True
+                    assessments.append(row)
+                    continue
                 if not isinstance(adjudication, Adjudication):
                     raise TypeError("adjudicate() must return Adjudication")
                 row["stages"].append({
@@ -198,6 +208,14 @@ def run_scientific_search(adapter: ScientificDomainAdapter, problem: Any, *,
                         budget_exhausted = True
                         break
                     evidence = method(problem, candidate, budget)
+                    if time.monotonic() >= deadline:
+                        budget_exhausted = True
+                        unresolved = True
+                        row["stages"].append({
+                            "stage": stage_name, "status": "unresolved",
+                            "method": "budget-guard", "evidence": "stage exceeded the run time budget",
+                        })
+                        break
                     if not isinstance(evidence, StageEvidence) or evidence.stage != stage_name:
                         raise TypeError(f"{stage_name}() must return matching StageEvidence")
                     row["stages"].append(asdict(evidence))
