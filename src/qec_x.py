@@ -12,7 +12,7 @@ experimentally validated. Search-space incompleteness is always reported.
 """
 from __future__ import annotations
 
-from itertools import combinations
+from itertools import combinations, product
 import hashlib
 import json
 import time
@@ -556,6 +556,444 @@ def evaluate_css_iid_noise(
         "z_error_channel": z_result,
         "logical_failure_probability": 1.0 - (1.0 - px_fail) * (1.0 - pz_fail),
         "interpretation": "probability of at least one logical X- or Z-channel decoding failure",
+    }
+
+
+def _parse_pauli_string(pauli: str, n_qubits: int) -> tuple[int, int]:
+    if not isinstance(pauli, str) or len(pauli) != n_qubits:
+        raise ValueError(f"each Pauli generator must be a string of length {n_qubits}")
+    x_mask = 0
+    z_mask = 0
+    for qubit, symbol in enumerate(pauli.upper()):
+        bit = 1 << qubit
+        if symbol == "X":
+            x_mask |= bit
+        elif symbol == "Z":
+            z_mask |= bit
+        elif symbol == "Y":
+            x_mask |= bit
+            z_mask |= bit
+        elif symbol != "I":
+            raise ValueError("Pauli strings may contain only I, X, Y, and Z")
+    return x_mask, z_mask
+
+
+def _pauli_masks_to_string(x_mask: int, z_mask: int, n_qubits: int) -> str:
+    symbols = []
+    for qubit in range(n_qubits):
+        x_bit = (x_mask >> qubit) & 1
+        z_bit = (z_mask >> qubit) & 1
+        symbols.append("Y" if x_bit and z_bit else "X" if x_bit else "Z" if z_bit else "I")
+    return "".join(symbols)
+
+
+def _symplectic_product(left: tuple[int, int], right: tuple[int, int]) -> int:
+    lx, lz = left
+    rx, rz = right
+    return ((lx & rz).bit_count() + (lz & rx).bit_count()) & 1
+
+
+def _stabilizer_vector(row: tuple[int, int], n_qubits: int) -> int:
+    x_mask, z_mask = row
+    return x_mask | (z_mask << n_qubits)
+
+
+def _stabilizer_digest(generators: Sequence[str], n_qubits: int) -> str:
+    rows = [_stabilizer_vector(_parse_pauli_string(row, n_qubits), n_qubits)
+            for row in generators]
+    canonical, _pivots = _rref(rows, 2 * n_qubits)
+    payload = {
+        "n_qubits": n_qubits,
+        "stabilizer_rowspace_gf2": list(canonical),
+        "pauli_convention": "x bits in low n positions; z bits in high n positions",
+    }
+    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def make_stabilizer_candidate(
+    generators: Iterable[str],
+    *,
+    n_qubits: int,
+    family: str = "user-supplied stabilizer code",
+    description: str = "",
+    metadata: dict | None = None,
+) -> dict:
+    """Create a general stabilizer candidate from I/X/Y/Z generator strings."""
+    n = _validate_n(n_qubits)
+    rows = [str(row).upper() for row in generators]
+    for index, row in enumerate(rows):
+        if len(row) != n:
+            raise ValueError(f"generator[{index}] must have length {n_qubits}")
+        if any(symbol not in "IXYZ" for symbol in row):
+            raise ValueError(f"generator[{index}] contains a non-Pauli symbol")
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "candidate_id": _stabilizer_digest(rows, n),
+        "code_type": "stabilizer",
+        "family": str(family),
+        "description": str(description),
+        "n_qubits": n,
+        "generators": rows,
+        "metadata": dict(metadata or {}),
+    }
+
+
+def five_qubit_perfect_code() -> dict:
+    """Return the standard cyclic five-qubit perfect [[5,1,3]] code."""
+    return make_stabilizer_candidate(
+        ["XZZXI", "IXZZX", "XIXZZ", "ZXIXZ"],
+        n_qubits=5,
+        family="five-qubit perfect stabilizer code",
+        description="Cyclic non-CSS perfect [[5,1,3]] stabilizer construction",
+        metadata={"reference_parameters": {"n": 5, "k": 1, "d": 3}},
+    )
+
+
+def css_as_stabilizer_candidate(candidate: dict) -> dict:
+    """Represent a CSS candidate as a general Pauli stabilizer generator list."""
+    n = _validate_n(candidate.get("n_qubits"))
+    hx = _validate_rows(candidate.get("hx", ()), n, "hx")
+    hz = _validate_rows(candidate.get("hz", ()), n, "hz")
+    generators = []
+    for row in hx:
+        generators.append(_pauli_masks_to_string(row, 0, n))
+    for row in hz:
+        generators.append(_pauli_masks_to_string(0, row, n))
+    return make_stabilizer_candidate(
+        generators,
+        n_qubits=n,
+        family=f"stabilizer representation of {candidate.get('family', 'CSS code')}",
+        description="CSS check matrices represented as general Pauli stabilizer generators",
+        metadata={"source_css_candidate_id": candidate.get("candidate_id")},
+    )
+
+
+def propose_stabilizer_candidates(max_qubits: int = 10) -> list[dict]:
+    """Return a small general-stabilizer proposal library.
+
+    The library includes a non-CSS five-qubit code and general-Pauli
+    representations of small CSS candidates. It is intentionally finite.
+    """
+    max_qubits = _validate_n(max_qubits)
+    proposed = []
+    seen = set()
+
+    def add(candidate):
+        if candidate["n_qubits"] <= max_qubits and candidate["candidate_id"] not in seen:
+            seen.add(candidate["candidate_id"])
+            proposed.append(candidate)
+
+    add(five_qubit_perfect_code())
+    for css_candidate in propose_css_candidates(max_qubits=min(max_qubits, 10)):
+        add(css_as_stabilizer_candidate(css_candidate))
+    return proposed
+
+
+def _minimum_stabilizer_logical_weight(
+    generators: Sequence[tuple[int, int]],
+    stabilizer_rref: Sequence[int],
+    stabilizer_pivots: Sequence[int],
+    n_qubits: int,
+    *,
+    max_states: int,
+    deadline: float,
+) -> dict:
+    examined = 0
+    for weight in range(1, n_qubits + 1):
+        for positions in combinations(range(n_qubits), weight):
+            for labels in product(("X", "Y", "Z"), repeat=weight):
+                if examined >= max_states:
+                    return {
+                        "status": "UNRESOLVED",
+                        "distance": None,
+                        "witness": None,
+                        "states_examined": examined,
+                        "reason": "exact stabilizer-distance state budget exhausted",
+                    }
+                if (examined & 1023) == 0 and time.monotonic() >= deadline:
+                    return {
+                        "status": "UNRESOLVED",
+                        "distance": None,
+                        "witness": None,
+                        "states_examined": examined,
+                        "reason": "exact stabilizer-distance wall-clock budget exhausted",
+                    }
+                examined += 1
+                x_mask = z_mask = 0
+                for qubit, label in zip(positions, labels):
+                    bit = 1 << qubit
+                    if label in ("X", "Y"):
+                        x_mask |= bit
+                    if label in ("Z", "Y"):
+                        z_mask |= bit
+                error = (x_mask, z_mask)
+                if any(_symplectic_product(error, generator) for generator in generators):
+                    continue
+                vector = _stabilizer_vector(error, n_qubits)
+                if _reduce_mod_rowspace(vector, stabilizer_rref, stabilizer_pivots) == 0:
+                    continue
+                return {
+                    "status": "EXACT",
+                    "distance": weight,
+                    "witness": {
+                        "pauli": _pauli_masks_to_string(x_mask, z_mask, n_qubits),
+                        "x_mask": x_mask,
+                        "z_mask": z_mask,
+                    },
+                    "states_examined": examined,
+                    "reason": "all lower-weight Pauli errors were exhaustively excluded",
+                }
+    return {
+        "status": "EXACT",
+        "distance": None,
+        "witness": None,
+        "states_examined": examined,
+        "reason": "no nontrivial logical Pauli exists for the declared zero-logical-qubit code",
+    }
+
+
+def verify_stabilizer_code(
+    generators: Iterable[str],
+    *,
+    n_qubits: int,
+    max_states: int = 1_000_000,
+    time_limit_seconds: float = 10.0,
+) -> dict:
+    """Referee a general Pauli stabilizer code using binary symplectic algebra.
+
+    Logical distance is found by enumerating every non-identity Pauli in
+    increasing weight and excluding the stabilizer row space. Results are
+    exact only if all lower-weight Paulis were checked.
+    """
+    n = _validate_n(n_qubits)
+    if isinstance(max_states, bool) or not isinstance(max_states, int) or max_states < 1:
+        raise ValueError("max_states must be a positive integer")
+    if time_limit_seconds <= 0:
+        raise ValueError("time_limit_seconds must be positive")
+
+    rows = [str(row).upper() for row in generators]
+    parsed = [_parse_pauli_string(row, n) for row in rows]
+    if any((x_mask | z_mask) == 0 for x_mask, z_mask in parsed):
+        return {
+            "schema_version": SCHEMA_VERSION,
+            "validator": VALIDATOR_VERSION,
+            "status": "INVALID",
+            "reason": "identity is not an admissible stabilizer generator",
+            "commutation": {"passed": False},
+            "code": {"n": n, "k": None, "d": None},
+        }
+
+    for left_index, left in enumerate(parsed):
+        for right_index in range(left_index + 1, len(parsed)):
+            if _symplectic_product(left, parsed[right_index]):
+                return {
+                    "schema_version": SCHEMA_VERSION,
+                    "validator": VALIDATOR_VERSION,
+                    "status": "INVALID",
+                    "reason": "stabilizer generators do not mutually commute",
+                    "commutation": {
+                        "passed": False,
+                        "first_violating_rows": [left_index, right_index],
+                    },
+                    "code": {"n": n, "k": None, "d": None},
+                }
+
+    vectors = [_stabilizer_vector(row, n) for row in parsed]
+    stabilizer_rref, stabilizer_pivots = _rref(vectors, 2 * n)
+    stabilizer_rank = len(stabilizer_rref)
+    k = n - stabilizer_rank
+    if k < 0:
+        return {
+            "schema_version": SCHEMA_VERSION,
+            "validator": VALIDATOR_VERSION,
+            "status": "INVALID",
+            "reason": "commuting stabilizer rank exceeds n",
+            "commutation": {"passed": True},
+            "checks": {"stabilizer_rank": stabilizer_rank},
+            "code": {"n": n, "k": k, "d": None},
+        }
+
+    result = {
+        "schema_version": SCHEMA_VERSION,
+        "validator": VALIDATOR_VERSION,
+        "status": "VALID",
+        "code_type": "general stabilizer",
+        "commutation": {
+            "passed": True,
+            "equation": "x_i dot z_j + z_i dot x_j = 0 over GF(2)",
+        },
+        "checks": {
+            "num_generators": len(parsed),
+            "stabilizer_rank": stabilizer_rank,
+            "dependent_generators_removed_by_rank": len(parsed) - stabilizer_rank,
+        },
+        "code": {"n": n, "k": k, "d": None, "parameters": f"[[{n},{k},?]]"},
+        "distance": {"status": "NOT_APPLICABLE" if k == 0 else "PENDING"},
+        "evidence": {
+            "candidate_digest": _stabilizer_digest(rows, n),
+            "field": "GF(2) binary symplectic representation",
+            "distance_method": "increasing-weight exhaustive Pauli enumeration modulo stabilizer row space",
+            "max_states": max_states,
+            "time_limit_seconds": time_limit_seconds,
+        },
+    }
+    if k == 0:
+        result["code"]["parameters"] = f"[[{n},0,not-applicable]]"
+        result["distance"]["reason"] = "there are no encoded logical qubits"
+        return result
+
+    distance = _minimum_stabilizer_logical_weight(
+        parsed,
+        stabilizer_rref,
+        stabilizer_pivots,
+        n,
+        max_states=max_states,
+        deadline=time.monotonic() + time_limit_seconds,
+    )
+    result["distance"] = distance
+    if distance["status"] != "EXACT":
+        result["status"] = "UNRESOLVED"
+        result["reason"] = distance["reason"]
+        return result
+    if distance["distance"] is None:
+        result["status"] = "INVALID"
+        result["reason"] = "nonzero logical dimension but no nontrivial logical Pauli was found"
+        return result
+
+    result["code"]["d"] = distance["distance"]
+    result["code"]["parameters"] = f"[[{n},{k},{distance['distance']}]]"
+    return result
+
+
+def _exact_stabilizer_depolarizing_failure_probability(
+    generators: Sequence[tuple[int, int]],
+    stabilizer_rref: Sequence[int],
+    stabilizer_pivots: Sequence[int],
+    n_qubits: int,
+    probability: float,
+    *,
+    max_states: int,
+    deadline: float,
+) -> dict:
+    required = 4 ** n_qubits
+    if required > max_states:
+        return {
+            "status": "UNRESOLVED",
+            "logical_failure_probability": None,
+            "states_examined": 0,
+            "required_states": required,
+            "reason": "exact depolarizing decoder budget is smaller than 4**n",
+        }
+    class_masses: dict[tuple[int, int], float] = {}
+    identity_probability = 1.0 - probability
+    pauli_probability = probability / 3.0
+    for encoded_error in range(required):
+        if (encoded_error & 1023) == 0 and time.monotonic() >= deadline:
+            return {
+                "status": "UNRESOLVED",
+                "logical_failure_probability": None,
+                "states_examined": encoded_error,
+                "required_states": required,
+                "reason": "exact depolarizing decoder wall-clock budget exhausted",
+            }
+        value = encoded_error
+        x_mask = z_mask = weight = 0
+        for qubit in range(n_qubits):
+            digit = value & 3
+            value >>= 2
+            if digit:
+                weight += 1
+                bit = 1 << qubit
+                if digit in (1, 2):
+                    x_mask |= bit
+                if digit in (2, 3):
+                    z_mask |= bit
+        error = (x_mask, z_mask)
+        syndrome = 0
+        for index, generator in enumerate(generators):
+            if _symplectic_product(error, generator):
+                syndrome |= 1 << index
+        coset = _reduce_mod_rowspace(
+            _stabilizer_vector(error, n_qubits),
+            stabilizer_rref,
+            stabilizer_pivots,
+        )
+        key = (syndrome, coset)
+        mass = (identity_probability ** (n_qubits - weight)) * (pauli_probability ** weight)
+        class_masses[key] = class_masses.get(key, 0.0) + mass
+
+    syndrome_totals: dict[int, float] = {}
+    syndrome_best: dict[int, float] = {}
+    for (syndrome, _coset), mass in class_masses.items():
+        syndrome_totals[syndrome] = syndrome_totals.get(syndrome, 0.0) + mass
+        syndrome_best[syndrome] = max(syndrome_best.get(syndrome, 0.0), mass)
+    failure = sum(
+        max(0.0, syndrome_totals[syndrome] - syndrome_best[syndrome])
+        for syndrome in syndrome_totals
+    )
+    return {
+        "status": "EXACT",
+        "logical_failure_probability": min(1.0, max(0.0, failure)),
+        "states_examined": required,
+        "required_states": required,
+        "decoder": "exact maximum-likelihood over full Pauli stabilizer-equivalence classes",
+        "assumption": "iid depolarizing data-qubit channel with perfect syndrome measurement",
+    }
+
+
+def evaluate_stabilizer_depolarizing_noise(
+    generators: Iterable[str],
+    *,
+    n_qubits: int,
+    p: float,
+    max_states: int = 1 << 16,
+    time_limit_seconds: float = 10.0,
+) -> dict:
+    """Exact ML decoding for iid depolarizing data errors and perfect syndrome.
+
+    This finite-size evaluator enumerates 4**n Pauli errors. It is not a
+    circuit-level noise model or a threshold estimator.
+    """
+    n = _validate_n(n_qubits)
+    if not isinstance(p, (int, float)) or not 0.0 <= p <= 0.75:
+        raise ValueError("p must be a number in [0, 0.75]")
+    if isinstance(max_states, bool) or not isinstance(max_states, int) or max_states < 1:
+        raise ValueError("max_states must be a positive integer")
+    if time_limit_seconds <= 0:
+        raise ValueError("time_limit_seconds must be positive")
+    rows = [str(row).upper() for row in generators]
+    parsed = [_parse_pauli_string(row, n) for row in rows]
+    if any((x_mask | z_mask) == 0 for x_mask, z_mask in parsed):
+        raise ValueError("identity is not an admissible stabilizer generator")
+    for left_index, left in enumerate(parsed):
+        for right in parsed[left_index + 1:]:
+            if _symplectic_product(left, right):
+                raise ValueError("stabilizer generators do not mutually commute")
+    vectors = [_stabilizer_vector(row, n) for row in parsed]
+    stabilizer_rref, stabilizer_pivots = _rref(vectors, 2 * n)
+    rank = len(stabilizer_rref)
+    k = n - rank
+    if k < 0:
+        raise ValueError("commuting stabilizer rank exceeds n")
+    channel = _exact_stabilizer_depolarizing_failure_probability(
+        parsed, stabilizer_rref, stabilizer_pivots, n, float(p),
+        max_states=max_states,
+        deadline=time.monotonic() + time_limit_seconds,
+    )
+    return {
+        "status": channel["status"],
+        "code": {"n": n, "k": k},
+        "noise_model": {
+            "type": "independent depolarizing data errors",
+            "p_total_non_identity": float(p),
+            "p_x": float(p) / 3.0,
+            "p_y": float(p) / 3.0,
+            "p_z": float(p) / 3.0,
+            "perfect_syndrome_measurement": True,
+        },
+        "decoder_result": channel,
+        "logical_failure_probability": channel["logical_failure_probability"],
     }
 
 
