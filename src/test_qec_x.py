@@ -143,3 +143,12 @@ def test_hypergraph_product_rejects_empty_or_bad_dimension_inputs():
         build_hypergraph_product([], 2, [0b11], 2)
     with pytest.raises(ValueError):
         build_hypergraph_product([0b100], 2, [0b11], 2)
+
+
+def test_noise_probability_out_of_range_is_rejected():
+    candidate = steane_7_1_3()
+    with pytest.raises(ValueError):
+        evaluate_css_iid_noise(
+            candidate["hx"], candidate["hz"], n_qubits=7,
+            p_x=0.6, p_z=0.01, max_states=128,
+        )
