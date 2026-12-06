@@ -3,14 +3,20 @@ import pytest
 
 from qec_x import (
     build_hypergraph_product,
+    css_as_stabilizer_candidate,
     cycle_incidence_matrix,
+    evaluate_stabilizer_depolarizing_noise,
+    five_qubit_perfect_code,
     evaluate_css_iid_noise,
     gf2_rank,
     make_css_candidate,
+    make_stabilizer_candidate,
     propose_css_candidates,
+    propose_stabilizer_candidates,
     run_qec_discovery,
     steane_7_1_3,
     verify_css_code,
+    verify_stabilizer_code,
 )
 
 
@@ -164,3 +170,104 @@ def test_all_bounded_generated_candidates_satisfy_css_commutation_independently(
         for x_row in candidate["hx"]:
             for z_row in candidate["hz"]:
                 assert (x_row & z_row).bit_count() % 2 == 0
+
+
+def test_five_qubit_non_css_perfect_code_has_exact_parameters():
+    candidate = five_qubit_perfect_code()
+    result = verify_stabilizer_code(
+        candidate["generators"], n_qubits=candidate["n_qubits"]
+    )
+    assert result["status"] == "VALID"
+    assert result["code"]["parameters"] == "[[5,1,3]]"
+    assert result["checks"]["stabilizer_rank"] == 4
+    assert result["distance"]["distance"] == 3
+    assert result["distance"]["witness"]["pauli"] in {"IIXXX", "XXIIZ", "..."}
+
+
+def test_general_stabilizer_referee_rejects_anticommuting_generators():
+    result = verify_stabilizer_code(["X", "Z"], n_qubits=1)
+    assert result["status"] == "INVALID"
+    assert result["commutation"]["passed"] is False
+
+
+def test_general_stabilizer_referee_rejects_identity_generator():
+    result = verify_stabilizer_code(["II"], n_qubits=2)
+    assert result["status"] == "INVALID"
+
+
+def test_redundant_generators_do_not_change_general_stabilizer_rank():
+    candidate = five_qubit_perfect_code()
+    generators = candidate["generators"] + [candidate["generators"][0]]
+    result = verify_stabilizer_code(generators, n_qubits=5)
+    assert result["status"] == "VALID"
+    assert result["code"]["parameters"] == "[[5,1,3]]"
+    assert result["checks"]["dependent_generators_removed_by_rank"] == 1
+
+
+def test_general_stabilizer_distance_budget_exhaustion_abstains():
+    candidate = five_qubit_perfect_code()
+    result = verify_stabilizer_code(
+        candidate["generators"], n_qubits=5, max_states=2
+    )
+    assert result["status"] == "UNRESOLVED"
+    assert result["code"]["d"] is None
+
+
+def test_css_code_converted_to_general_pauli_representation():
+    css = steane_7_1_3()
+    stabilizer = css_as_stabilizer_candidate(css)
+    result = verify_stabilizer_code(
+        stabilizer["generators"], n_qubits=stabilizer["n_qubits"]
+    )
+    assert result["status"] == "VALID"
+    assert result["code"]["parameters"] == "[[7,1,3]]"
+
+
+def test_exact_depolarizing_ml_decoder_for_uncoded_qubit():
+    result = evaluate_stabilizer_depolarizing_noise(
+        [], n_qubits=1, p=0.12, max_states=4
+    )
+    assert result["status"] == "EXACT"
+    assert result["logical_failure_probability"] == pytest.approx(0.12)
+
+
+def test_five_qubit_code_suppresses_iid_depolarizing_data_errors():
+    candidate = five_qubit_perfect_code()
+    result = evaluate_stabilizer_depolarizing_noise(
+        candidate["generators"], n_qubits=5, p=0.01, max_states=4**5
+    )
+    assert result["status"] == "EXACT"
+    assert result["logical_failure_probability"] < 0.01
+    assert result["noise_model"]["perfect_syndrome_measurement"] is True
+
+
+def test_depolarizing_decoder_budget_exhaustion_is_unresolved():
+    candidate = five_qubit_perfect_code()
+    result = evaluate_stabilizer_depolarizing_noise(
+        candidate["generators"], n_qubits=5, p=0.01, max_states=4**5 - 1
+    )
+    assert result["status"] == "UNRESOLVED"
+    assert result["logical_failure_probability"] is None
+
+
+def test_general_stabilizer_digest_is_invariant_to_generator_order_and_redundancy():
+    candidate = five_qubit_perfect_code()
+    reordered = make_stabilizer_candidate(
+        list(reversed(candidate["generators"])) + [candidate["generators"][0]],
+        n_qubits=5,
+    )
+    assert candidate["candidate_id"] == reordered["candidate_id"]
+
+
+def test_stabilizer_proposer_includes_non_css_reference_code():
+    candidates = propose_stabilizer_candidates(max_qubits=7)
+    assert any(candidate["family"] == "five-qubit perfect stabilizer code"
+               for candidate in candidates)
+    assert all(candidate["n_qubits"] <= 7 for candidate in candidates)
+
+
+def test_general_stabilizer_input_validation():
+    with pytest.raises(ValueError):
+        make_stabilizer_candidate(["AB"], n_qubits=2)
+    with pytest.raises(ValueError):
+        make_stabilizer_candidate(["X"], n_qubits=2)
