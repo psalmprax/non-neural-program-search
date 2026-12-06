@@ -27,7 +27,7 @@ The platform separates domain-independent search governance from domain-specific
 5. **Stability and robustness:** tests sensitivity to seeds, initial conditions, parameter variation, noise, and reasonable modelling choices.
 6. **Frozen forward test:** tests on data or conditions not available during proposal and tuning. No post-hoc repair using the forward set.
 7. **Replication:** asks an independent pipeline, dataset, simulation, laboratory, or research group to reproduce the result.
-8. **Evidence ledger:** records candidate lineage, data versions, assumptions, resource use, test outcomes, proof/evaluation methods, and unresolved questions.
+8. **Per-run evidence record:** returns candidate IDs and payloads, proposer lineage, resource use, adjudication results, validation-stage evidence, and unresolved questions.
 
 The shared orchestration contract is implemented in src/scientific_search.py and exposed through nnps.run_scientific_search and System.scientific_search. Domain adapters implement ScientificDomainAdapter and return typed candidates, adjudication records, and stage evidence. The runner is deliberately abstention-first:
 
@@ -38,7 +38,7 @@ The shared orchestration contract is implemented in src/scientific_search.py and
 | INSUFFICIENT_EVIDENCE | Some evidence exists, but completeness, adjudication, stability, forward testing, or replication is unresolved |
 | NO_VALID_CANDIDATE | The declared complete search produced no candidate that passed validation |
 
-A single successful candidate from an incomplete search is **not** labelled unique. The runner cannot prove that a domain adapter's search space is complete; that declaration must be justified and audited by the adapter. Missing resource measurements fail closed whenever a corresponding resource limit is configured.
+A single successful candidate from an incomplete search is **not** labelled unique. The runner cannot prove that a domain adapter's search space is complete; that declaration must be justified and audited by the adapter. Missing resource measurements fail closed whenever a corresponding resource limit is configured. The current record is returned to the caller; a persistent evidence database, dataset registry, and immutable run-artifact store are not implemented yet and must be added before treating it as a long-lived scientific ledger.
 
 ## Quantum as one adapter
 
