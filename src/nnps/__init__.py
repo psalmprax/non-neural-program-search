@@ -26,6 +26,9 @@ from .sequence import SequenceModel, plan_sequence     # noqa: E402
 from .synth import synthesize                          # noqa: E402
 from .strings import synthesize_strings                # noqa: E402
 from equation_discovery import SparsePolynomialEquationAdapter  # noqa: E402
+from dynamics_discovery import PolynomialDynamicsAdapter  # noqa: E402
+from reaction_network_discovery import MassActionReactionNetworkAdapter  # noqa: E402
+from population_dynamics import GeneralizedLotkaVolterraAdapter  # noqa: E402
 from scientific_search import (                         # noqa: E402
     ScientificBudget, ScientificCandidate, Adjudication, StageEvidence,
     ScientificDomainAdapter, run_scientific_search,
@@ -33,4 +36,5 @@ from scientific_search import (                         # noqa: E402
 
 __all__ = ["Config", "Situation", "Plan", "plan", "System", "SequenceModel", "plan_sequence", "synthesize", "synthesize_strings", "ScientificBudget", "ScientificCandidate", "Adjudication",
            "StageEvidence", "ScientificDomainAdapter", "run_scientific_search",
-           "SparsePolynomialEquationAdapter"]
+           "SparsePolynomialEquationAdapter", "PolynomialDynamicsAdapter",
+           "MassActionReactionNetworkAdapter", "GeneralizedLotkaVolterraAdapter"]

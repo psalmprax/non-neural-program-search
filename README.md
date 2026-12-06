@@ -3,7 +3,7 @@
 Question: can a non-neural "intuition" guide program search as well as a neural network, and does a
 self-improvement loop built on it compound?
 
-Status: a research platform with a measured program-search foundation and growing domain adapters.
+Status: a research platform with a measured program-search foundation and four experimental scientific model adapters: scalar polynomial equations, general polynomial dynamics, mass-action reaction networks, and generalized Lotka–Volterra population dynamics.
 The long-term mission is scientific discovery across mathematics, physics, chemistry, materials,
 biology, earth science, engineering, and other fields—not quantum computing alone. Domain-specific
 scientific claims require their own data, independent validation, forward tests, and replication.

@@ -63,7 +63,7 @@ A candidate can be **formally equivalent** without being **optimal**. The multi-
 
 Implemented now: generic scientific lifecycle contracts and evidence gating; generic named resource budgets; QPhase-N resource accounting and the default 61-qubit cap in its ensemble; objective-aware candidate ranking; and explicit non-optimality reporting.
 
-Still required for a genuinely broad scientific platform: production adapters for individual sciences, typed data/provenance and unit systems, uncertainty-aware evaluators, domain-specific stability and forward-test protocols, experiment-design adapters, replication integrations, hardware-aware quantum compilation, and controlled baseline comparisons. The architecture makes these extensions share a common governance layer without pretending that one evaluator can validate every science.
+Still required for a genuinely broad scientific platform: independently benchmarked and mature adapters for additional fields, typed data/provenance and unit systems, uncertainty-aware evaluators, validated measurement-error models, experiment-design adapters, external replication integrations, hardware-aware quantum compilation, and controlled baseline comparisons. The three additional adapters below are research prototypes tested on synthetic systems; they are not yet production-validated against real chemistry, ecology, or physical-science datasets. The architecture shares governance without pretending that one evaluator can validate every science.
 
 
 ## First quantitative science adapter: sparse polynomial equation discovery
@@ -100,3 +100,64 @@ result = run_scientific_search(
 ```
 
 The test suite uses known synthetic relationships and corrupted/missing holdouts to test rejection and abstention. Passing those tests demonstrates correct operation on those controlled cases, not discovery of new natural laws or readiness for experimental/clinical use. Future physics, chemistry, biology, and other adapters must supply their own units, invariants, uncertainty models, data provenance, and domain-valid adjudicators.
+
+
+## Additional scientific model adapters
+
+The following three adapters extend the original scalar response-equation baseline. They implement different scientific model families and use validation logic that is not delegated to the proposer. Their tests are synthetic and controlled; this verifies software behavior on known systems, not scientific discovery performance on field data.
+
+### Dynamical systems and system identification
+
+`src/dynamics_discovery.py` implements `PolynomialDynamicsAdapter` for autonomous first-order vector fields:
+
+```
+dx/dt = f(x)
+```
+
+The proposer enumerates bounded sparse polynomial supports and fits all state derivatives jointly. The referee independently evaluates each symbolic monomial term against held-out derivative observations. Stability refits the fixed support on separate samples. Frozen forward and replication gates numerically integrate the candidate with RK4 from unseen initial conditions and compare complete trajectories without refitting. Missing trajectory sets remain unresolved; non-finite integration or excessive rollout error fails validation.
+
+This model family is useful as a starting point for mechanics, system identification, control, and some biological or environmental dynamics. It is limited to autonomous polynomial vector fields with derivative observations; it does not yet infer latent variables, delays, stochastic differential equations, discontinuities, forcing functions, or conserved quantities.
+
+### Chemical reaction-network kinetics
+
+`src/reaction_network_discovery.py` implements `MassActionReactionNetworkAdapter`. It searches combinations from an explicitly supplied reaction-channel library and estimates non-negative elementary mass-action rate constants. Each candidate reaction is checked against the supplied elemental composition matrix before search; the independent referee recomputes mass-action rates directly and checks both held-out derivatives and observed elemental balance. Stability refits rate constants on independent concentration data. Frozen forward and replication gates integrate concentration trajectories with RK4 and check non-negative concentrations and elemental conservation.
+
+This is a chemistry/biochemistry-specific model, not an unrestricted reaction-discovery engine. The reaction topology must be supplied as a candidate library, and atom counts must be supplied for each species. The current implementation does not parse molecular structures or spectra, discover candidate chemistry from first principles, model charge unless encoded as an additional conserved row, handle reversible thermodynamics automatically, or include enzyme saturation and activity corrections.
+
+### Ecological population dynamics
+
+`src/population_dynamics.py` implements `GeneralizedLotkaVolterraAdapter` for:
+
+```
+dN_i/dt = N_i (r_i + sum_j A_ij N_j)
+```
+
+It searches bounded interaction supports and fits per-capita growth/interactions. Its separate ecological referee checks held-out derivatives, the extinction boundary condition (zero population cannot spontaneously acquire a non-zero derivative under this model), and optional interaction-sign priors supplied by the researcher. Stability refits the same interaction graph. Forward and replication gates integrate the frozen model and reject negative abundance trajectories or excessive trajectory error.
+
+This is a structured baseline for population/community dynamics, not a general model of ecosystems. It assumes generalized Lotka–Volterra structure and does not infer migration, age structure, spatial effects, environmental forcing, disease compartments, or stochastic ecological processes.
+
+### Package use
+
+The adapters are importable from `nnps` or their top-level modules:
+
+```python
+from nnps import (
+    PolynomialDynamicsAdapter,
+    MassActionReactionNetworkAdapter,
+    GeneralizedLotkaVolterraAdapter,
+    ScientificBudget,
+    run_scientific_search,
+)
+
+result = run_scientific_search(
+    PolynomialDynamicsAdapter(max_degree=2, max_terms=3),
+    problem,  # separate derivative, stability, forward-trajectory and replication sets
+    budget=ScientificBudget(time_limit_seconds=30, max_candidates=2000),
+)
+```
+
+All adapters set `uniqueness_supported = False`: a bounded model family, supplied reaction library, or finite interaction grammar cannot establish that no alternative scientific explanation exists. A candidate that passes means only that it survived the stated model-specific tests and thresholds. It is not automatically a causal mechanism, universal law, calibrated uncertainty statement, or experimentally confirmed result.
+
+### Remaining field-specific work
+
+Mathematics/quantitative equation fitting, deterministic dynamical systems, elementary reaction kinetics, and generalized Lotka–Volterra population dynamics now have concrete experimental adapters. Materials science, molecular structure/property modelling, astronomy, climate and Earth-system science, engineering design beyond the current ODE/GLV cases, biomedical research, and other fields still need their own data models, physical/biological constraints, uncertainty treatment, independent validators, real-data benchmarks, and replication protocols. No generic polynomial fit should be treated as a substitute for those domain models.
