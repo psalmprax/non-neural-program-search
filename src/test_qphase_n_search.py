@@ -90,6 +90,7 @@ def test_canonical_append_rejects_only_redundant_adjacent_forms():
     x0 = ("x", (0,))
     x1 = ("x", (1,))
     t0 = ("t", (0,))
+    t1 = ("t", (1,))
     tdg0 = ("tdg", (0,))
     cx01 = ("cx", (0, 1))
 
@@ -97,4 +98,4 @@ def test_canonical_append_rejects_only_redundant_adjacent_forms():
     assert not S._canonical_append((x0,), x0)  # self-inverse pair
     assert not S._canonical_append((t0,), tdg0)  # phase inverse pair
     assert S._canonical_append((cx01,), t0)  # T on CX control commutes, sorted order permits it
-    assert S._canonical_append((t0,), cx01)  # non-commuting order remains searchable
+    assert S._canonical_append((t1,), cx01)  # T on CX target does not commute
