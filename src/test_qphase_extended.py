@@ -134,5 +134,5 @@ def test_cegis_proof_is_not_inferred_from_training_examples():
     solver = z3.Solver()
     solver.add(candidate != target)
     assert solver.check() == z3.sat
-    counterexample = solver.model().eval(state, model_completion=True).as_long()
-    assert candidate.substitute if False else counterexample >= 0
+    model = solver.model()
+    assert model.eval(candidate, model_completion=True).as_long() != model.eval(target, model_completion=True).as_long()
