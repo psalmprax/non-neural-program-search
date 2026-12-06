@@ -12,7 +12,6 @@ on:
       - "src/qphase_benchmark.py"
       - "src/test_qphase.py"
       - "src/test_qphase_extended.py"
-      - "src/test_qphase_extended.py"
       - "scripts/bench_qphase.py"
       - "docs/qphase-apedp-integration.md"
       - "pyproject.toml"
@@ -25,13 +24,13 @@ on:
       - "src/voc_qphase.py"
       - "src/dom_qphase.h"
       - "src/qphase_superopt.py"
+      - "src/qphase_benchmark.py"
       - "src/test_qphase.py"
       - "src/test_qphase_extended.py"
       - "scripts/bench_qphase.py"
       - "docs/qphase-apedp-integration.md"
       - "pyproject.toml"
       - ".github/workflows/qphase.yml"
-
 permissions:
   actions: read
   contents: read
