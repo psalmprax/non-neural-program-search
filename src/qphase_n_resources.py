@@ -137,7 +137,9 @@ def estimate_resources(operations: Iterable, *, n_qubits: int,
         if name in {"t", "tdg"}:
             t_layers.add(layer)
 
-    active = {qubit for _, targets in ops for qubit in targets}
+    active_indices = sorted({qubit for _, targets in ops for qubit in targets})
+    active = set(active_indices)
+    active_map = {original: compact for compact, original in enumerate(active_indices)}
     gate_count = len(ops)
     two_qubit = sum(name == "cx" for name, _ in ops)
     t_count = sum(name in {"t", "tdg"} for name, _ in ops)
@@ -146,6 +148,10 @@ def estimate_resources(operations: Iterable, *, n_qubits: int,
         "logical_qubits": n - ancilla_qubits,
         "ancilla_qubits": ancilla_qubits,
         "active_qubits": len(active),
+        "active_qubit_indices": active_indices,
+        "active_qubit_map": active_map,
+        "inactive_qubits": n - len(active),
+        "active_subcircuit_width": len(active),
         "gate_count": gate_count,
         "single_qubit_gates": gate_count - two_qubit,
         "two_qubit_gates": two_qubit,
@@ -190,3 +196,34 @@ def budget_violations(resources: dict, budget: QuantumResourceBudget) -> list[st
         elif value > limit:
             failures.append(f"{metric}={value} exceeds {limit_name}={limit}")
     return failures
+
+
+
+def compact_active_subcircuit(operations: Iterable, *, n_qubits: int) -> dict:
+    """Return a compact renumbering of touched wires plus explicit pass-throughs.
+
+    This compacts only the active subcircuit. Untouched logical wires are
+    returned separately as identity/pass-through wires; they are not discarded
+    from the semantics of the original n-qubit operation.
+    """
+    n = Q._validate_n(n_qubits)
+    ops = Q.normalize_operations(operations)
+    Q._validate_targets(ops, n)
+    active = sorted({q for _, targets in ops for q in targets})
+    mapping = {original: compact for compact, original in enumerate(active)}
+    compact_ops = tuple(
+        (name, tuple(mapping[q] for q in targets))
+        for name, targets in ops
+    )
+    active_set = set(active)
+    return {
+        "active_subcircuit_width": len(active),
+        "active_original_qubits": active,
+        "wire_map_original_to_compact": mapping,
+        "operations": [
+            {"name": name, "targets": list(targets)}
+            for name, targets in compact_ops
+        ],
+        "pass_through_qubits": [q for q in range(n) if q not in active_set],
+        "pass_through_semantics": "untouched wires remain identity/pass-through; not removed from the full-register contract",
+    }
