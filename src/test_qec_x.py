@@ -152,3 +152,10 @@ def test_noise_probability_out_of_range_is_rejected():
             candidate["hx"], candidate["hz"], n_qubits=7,
             p_x=0.6, p_z=0.01, max_states=128,
         )
+
+
+def test_all_bounded_generated_candidates_satisfy_css_commutation_independently():
+    for candidate in propose_css_candidates(max_qubits=18):
+        for x_row in candidate["hx"]:
+            for z_row in candidate["hz"]:
+                assert (x_row & z_row).bit_count() % 2 == 0
