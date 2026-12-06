@@ -19,6 +19,7 @@ on:
       - "src/test_qphase.py"
       - "src/test_qphase_extended.py"
       - "scripts/bench_qphase.py"
+      - "scripts/bench_qphase_n_scaling.py"
       - "docs/qphase-apedp-integration.md"
       - "pyproject.toml"
       - ".github/workflows/qphase.yml"
@@ -75,3 +76,10 @@ jobs:
           path: qphase-benchmark.json
       - name: Run reproducible synthesis benchmark smoke test
         run: python scripts/bench_qphase.py --time-limit 8 --seed 20261206
+      - name: Run QPhase-N width and support scaling probe
+        run: python scripts/bench_qphase_n_scaling.py --time-limit-per-case 0.4 --max-states 5000 --seed 20261206 > qphase-n-scaling-benchmark.json
+      - name: Upload QPhase-N scaling report
+        uses: actions/upload-artifact@v4
+        with:
+          name: qphase-n-scaling-benchmark
+          path: qphase-n-scaling-benchmark.json
