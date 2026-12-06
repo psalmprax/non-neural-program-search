@@ -87,6 +87,8 @@ def _objective_key(resources, objective):
     """Lexicographic resource objectives; proof status is handled separately."""
     gates = resources["gate_count"]
     two_qubit = resources["two_qubit_gates"]
+    routed_two_qubit = resources.get("routed_two_qubit_gate_estimate")
+    two_qubit_cost = two_qubit if routed_two_qubit is None else routed_two_qubit
     depth = resources["depth_estimate"]
     t_depth = resources["t_depth_estimate"]
     t_count = resources["t_count"]
@@ -95,8 +97,8 @@ def _objective_key(resources, objective):
     if objective == "depth":
         return (depth, t_depth, two_qubit, gates, t_count)
     if objective == "fault_tolerant":
-        return (t_count, t_depth, two_qubit, depth, gates)
-    return (two_qubit, depth, t_depth, t_count, gates)
+        return (t_count, t_depth, two_qubit_cost, depth, gates)
+    return (two_qubit_cost, depth, t_depth, t_count, gates)
 
 
 def synthesize_ensemble(target_operations, *, n_qubits, time_limit=10.0,
@@ -120,7 +122,10 @@ def synthesize_ensemble(target_operations, *, n_qubits, time_limit=10.0,
     if objective not in {"balanced", "gate_count", "depth", "fault_tolerant"}:
         raise ValueError("objective must be balanced, gate_count, depth, or fault_tolerant")
     resource_budget = QuantumResourceBudget.from_value(resource_budget)
-    empty_resources = estimate_resources((), n_qubits=n, ancilla_qubits=ancilla_qubits)
+    empty_resources = estimate_resources(
+        (), n_qubits=n, ancilla_qubits=ancilla_qubits,
+        coupling_map=resource_budget.coupling_map,
+    )
     structural_violations = budget_violations(empty_resources, resource_budget)
     if structural_violations:
         return {
@@ -172,7 +177,8 @@ def synthesize_ensemble(target_operations, *, n_qubits, time_limit=10.0,
     adjudications = []
     for item in pool.values():
         usage = estimate_resources(
-            item["operations"], n_qubits=n, ancilla_qubits=ancilla_qubits
+            item["operations"], n_qubits=n, ancilla_qubits=ancilla_qubits,
+            coupling_map=resource_budget.coupling_map,
         )
         violations = budget_violations(usage, resource_budget)
         if violations:
@@ -205,6 +211,8 @@ def synthesize_ensemble(target_operations, *, n_qubits, time_limit=10.0,
             "gate_count": usage["gate_count"],
             "depth_estimate": usage["depth_estimate"],
             "two_qubit_gates": usage["two_qubit_gates"],
+            "routed_two_qubit_gate_estimate": usage["routed_two_qubit_gate_estimate"],
+            "routing_swap_estimate": usage["routing_swap_estimate"],
             "t_count": usage["t_count"],
             "t_depth_estimate": usage["t_depth_estimate"],
             "resource_usage": usage,
