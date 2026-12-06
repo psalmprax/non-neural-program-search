@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from itertools import combinations, product
 import hashlib
+import math
 import json
 import time
 from typing import Iterable, Sequence
@@ -335,8 +336,8 @@ def verify_css_code(
     z_rows = _validate_rows(hz, n, "hz")
     if isinstance(max_states, bool) or not isinstance(max_states, int) or max_states < 1:
         raise ValueError("max_states must be a positive integer")
-    if time_limit_seconds <= 0:
-        raise ValueError("time_limit_seconds must be positive")
+    if not isinstance(time_limit_seconds, (int, float)) or not math.isfinite(time_limit_seconds) or time_limit_seconds <= 0:
+        raise ValueError("time_limit_seconds must be a finite positive number")
 
     violation = _first_noncommuting_pair(x_rows, z_rows)
     if violation is not None:
@@ -657,9 +658,11 @@ def css_as_stabilizer_candidate(candidate: dict) -> dict:
     hz = _validate_rows(candidate.get("hz", ()), n, "hz")
     generators = []
     for row in hx:
-        generators.append(_pauli_masks_to_string(row, 0, n))
+        if row:
+            generators.append(_pauli_masks_to_string(row, 0, n))
     for row in hz:
-        generators.append(_pauli_masks_to_string(0, row, n))
+        if row:
+            generators.append(_pauli_masks_to_string(0, row, n))
     return make_stabilizer_candidate(
         generators,
         n_qubits=n,
@@ -960,8 +963,8 @@ def evaluate_stabilizer_depolarizing_noise(
         raise ValueError("p must be a number in [0, 0.75]")
     if isinstance(max_states, bool) or not isinstance(max_states, int) or max_states < 1:
         raise ValueError("max_states must be a positive integer")
-    if time_limit_seconds <= 0:
-        raise ValueError("time_limit_seconds must be positive")
+    if not isinstance(time_limit_seconds, (int, float)) or not math.isfinite(time_limit_seconds) or time_limit_seconds <= 0:
+        raise ValueError("time_limit_seconds must be a finite positive number")
     rows = [str(row).upper() for row in generators]
     parsed = [_parse_pauli_string(row, n) for row in rows]
     if any((x_mask | z_mask) == 0 for x_mask, z_mask in parsed):
@@ -1003,7 +1006,7 @@ def run_qec_discovery(
     max_distance_states: int = 1_000_000,
     time_limit_seconds: float = 20.0,
 ) -> dict:
-    """Run the bounded CSS construction search and mathematical referee.
+    """Run bounded CSS and general-stabilizer proposal/referee pipelines.
 
     The returned top-level verdict deliberately remains INSUFFICIENT_EVIDENCE:
     this finite construction library is not the space of all quantum codes,
@@ -1013,8 +1016,8 @@ def run_qec_discovery(
     max_qubits = _validate_n(max_qubits)
     if isinstance(max_distance_states, bool) or not isinstance(max_distance_states, int) or max_distance_states < 1:
         raise ValueError("max_distance_states must be a positive integer")
-    if time_limit_seconds <= 0:
-        raise ValueError("time_limit_seconds must be positive")
+    if not isinstance(time_limit_seconds, (int, float)) or not math.isfinite(time_limit_seconds) or time_limit_seconds <= 0:
+        raise ValueError("time_limit_seconds must be a finite positive number")
     proposed = [
         {"code_type": "CSS", "candidate": candidate}
         for candidate in propose_css_candidates(max_qubits=max_qubits)
@@ -1084,7 +1087,7 @@ def run_qec_discovery(
         "candidates": candidates,
         "blockers": [
             "The enumerated construction library is bounded; it does not cover all CSS or stabilizer codes, subsystem codes, or general quantum-LDPC families.",
-            "The initial noise evaluator covers independent data-qubit X/Z errors with perfect syndrome measurements only.",
+            "The exact noise evaluators cover iid CSS X/Z or depolarizing data errors with perfect syndrome measurements only.",
             "Circuit-level faults, measurement errors, leakage, coherent/correlated noise, and hardware connectivity are not modelled.",
             "No practical-decoder comparison, frozen hardware-noise forward test, threshold confidence interval, or independent replication is present.",
             "Novelty against the literature is not adjudicated by this implementation.",
