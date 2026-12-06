@@ -152,3 +152,8 @@ def test_noise_probability_out_of_range_is_rejected():
             candidate["hx"], candidate["hz"], n_qubits=7,
             p_x=0.6, p_z=0.01, max_states=128,
         )
+
+
+def test_discovery_rejects_nonpositive_search_budget():
+    with pytest.raises(ValueError):
+        run_qec_discovery(max_qubits=10, time_limit_seconds=0)
