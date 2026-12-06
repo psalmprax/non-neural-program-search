@@ -10,6 +10,9 @@ on:
       - "src/dom_qphase.h"
       - "src/qphase_superopt.py"
       - "src/test_qphase.py"
+      - "src/test_qphase_extended.py"
+      - "scripts/bench_qphase.py"
+      - "docs/qphase-apedp-integration.md"
       - "pyproject.toml"
       - ".github/workflows/qphase.yml"
   pull_request:
@@ -48,4 +51,6 @@ jobs:
           python -m pip install -e .
           python -m pip install pytest z3-solver
       - name: Run C/Python/Z3 parity, reversibility and CEGIS tests
-        run: python -m pytest src/test_qphase.py -q
+        run: python -m pytest src/test_qphase.py src/test_qphase_extended.py -q
+      - name: Run reproducible synthesis benchmark smoke test
+        run: python scripts/bench_qphase.py --time-limit 8 --seed 20261206
