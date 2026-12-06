@@ -32,6 +32,7 @@ from population_dynamics import GeneralizedLotkaVolterraAdapter  # noqa: E402
 from molecular_discovery import MolecularReactionDiscoveryAdapter  # noqa: E402
 from materials_discovery import MaterialsStructurePropertyAdapter  # noqa: E402
 from spectral_discovery import SpectralFormulaDiscoveryAdapter  # noqa: E402
+from reactant_only_mechanism_discovery import ReactantOnlyMechanismDiscoveryAdapter  # noqa: E402
 from scientific_search import (                         # noqa: E402
     ScientificBudget, ScientificCandidate, Adjudication, StageEvidence,
     ScientificDomainAdapter, run_scientific_search,
@@ -42,4 +43,4 @@ __all__ = ["Config", "Situation", "Plan", "plan", "System", "SequenceModel", "pl
            "SparsePolynomialEquationAdapter", "PolynomialDynamicsAdapter",
            "MassActionReactionNetworkAdapter", "GeneralizedLotkaVolterraAdapter",
            "MolecularReactionDiscoveryAdapter", "MaterialsStructurePropertyAdapter",
-           "SpectralFormulaDiscoveryAdapter"]
+           "SpectralFormulaDiscoveryAdapter", "ReactantOnlyMechanismDiscoveryAdapter"]
