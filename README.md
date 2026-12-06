@@ -3523,3 +3523,8 @@ streams), `ngram_np.py` (Kneser-Ney baseline), `gru_char.py` (recurrent-net refe
 
 In `results/`: `results*.json` (raw per-task results including every program found), `summary*.json`,
 `analysis*_output.txt`.
+
+
+## Experimental reversible quantum gate search
+
+See [docs/qphase.md](docs/qphase.md) for a fixed three-qubit CNOT-dihedral prototype (X/CX/T/T-dagger), a matching C/Python/Z3 vocabulary and a counterexample-guided superoptimizer. Only candidates with a full 64-bit Z3-UNSAT proof are labelled `proved`; this is an experimental proposal engine, not a complete quantum compiler or optimality certificate.
