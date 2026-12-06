@@ -161,3 +161,6 @@ All adapters set `uniqueness_supported = False`: a bounded model family, supplie
 ### Remaining field-specific work
 
 Mathematics/quantitative equation fitting, deterministic dynamical systems, elementary reaction kinetics, and generalized Lotka–Volterra population dynamics now have concrete experimental adapters. Materials science, molecular structure/property modelling, astronomy, climate and Earth-system science, engineering design beyond the current ODE/GLV cases, biomedical research, and other fields still need their own data models, physical/biological constraints, uncertainty treatment, independent validators, real-data benchmarks, and replication protocols. No generic polynomial fit should be treated as a substitute for those domain models.
+
+
+**Frozen-trajectory input contract:** for each dynamics, chemistry, or population trajectory, the supplied initial state (`x0`, `c0`, or `n0`) must match the first frozen reference observation. Rollouts use that declared initial state and the supplied time grid without refitting. Chemical integrations check intermediate RK4 states as well as final concentrations for non-negativity; the chemical validator checks elemental drift in both simulated and reference trajectories. Population integrations likewise reject negative intermediate abundance states.
