@@ -29,7 +29,7 @@ The platform separates domain-independent search governance from domain-specific
 7. **Replication:** asks an independent pipeline, dataset, simulation, laboratory, or research group to reproduce the result.
 8. **Evidence ledger:** records candidate lineage, data versions, assumptions, resource use, test outcomes, proof/evaluation methods, and unresolved questions.
 
-The shared orchestration contract is implemented in src/scientific_search.py. Domain adapters implement ScientificDomainAdapter and return typed candidates, adjudication records, and stage evidence. The runner is deliberately abstention-first:
+The shared orchestration contract is implemented in src/scientific_search.py and exposed through nnps.run_scientific_search and System.scientific_search. Domain adapters implement ScientificDomainAdapter and return typed candidates, adjudication records, and stage evidence. The runner is deliberately abstention-first:
 
 | Decision | Meaning |
 |---|---|
