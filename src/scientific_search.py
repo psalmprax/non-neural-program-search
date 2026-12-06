@@ -249,11 +249,23 @@ def run_scientific_search(adapter: ScientificDomainAdapter, problem: Any, *,
             "elapsed_seconds": time.monotonic() - started,
         }
 
+    adapter_summary = getattr(adapter, "last_search_summary", None)
+    if not isinstance(adapter_summary, Mapping):
+        adapter_summary = None
+    adapter_supports_unique = bool(getattr(adapter, "uniqueness_supported", True))
+    adapter_search_complete = (
+        None if adapter_summary is None else adapter_summary.get("complete")
+    )
+    complete_enough_for_uniqueness = (
+        proposal_space_complete and adapter_supports_unique
+        and adapter_search_complete is not False and not budget_exhausted
+    )
+
     if len(promoted) > 1:
         decision, reason = "MULTI_HYPOTHESIS", "multiple candidates passed every required validation stage"
-    elif len(promoted) == 1 and proposal_space_complete and not budget_exhausted:
-        decision, reason = "UNIQUE_SUPPORT", "one candidate passed and the declared proposal space was completely searched"
-    elif promoted or saw_unresolved or budget_exhausted or not proposal_space_complete:
+    elif len(promoted) == 1 and complete_enough_for_uniqueness:
+        decision, reason = "UNIQUE_SUPPORT", "one candidate passed and both caller and adapter support complete search"
+    elif promoted or saw_unresolved or budget_exhausted or not complete_enough_for_uniqueness:
         decision, reason = "INSUFFICIENT_EVIDENCE", "available evidence does not establish a unique supported candidate"
     else:
         decision, reason = "NO_VALID_CANDIDATE", "all proposed candidates were rejected or failed validation"
@@ -264,6 +276,9 @@ def run_scientific_search(adapter: ScientificDomainAdapter, problem: Any, *,
         "decision": decision,
         "reason": reason,
         "proposal_space_complete": bool(proposal_space_complete),
+        "adapter_supports_unique": adapter_supports_unique,
+        "adapter_search_summary": None if adapter_summary is None else dict(adapter_summary),
+        "unique_decision_allowed": complete_enough_for_uniqueness,
         "proposed": proposed,
         "validated_candidate_ids": [candidate.candidate_id for candidate in promoted],
         "validated_candidates": [
