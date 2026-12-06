@@ -572,6 +572,11 @@ def run_qec_discovery(
     and no frozen hardware-noise forward test or independent replication is
     part of this initial adapter.
     """
+    max_qubits = _validate_n(max_qubits)
+    if isinstance(max_distance_states, bool) or not isinstance(max_distance_states, int) or max_distance_states < 1:
+        raise ValueError("max_distance_states must be a positive integer")
+    if time_limit_seconds <= 0:
+        raise ValueError("time_limit_seconds must be positive")
     proposed = propose_css_candidates(max_qubits=max_qubits)
     started = time.monotonic()
     candidates = []
@@ -612,7 +617,8 @@ def run_qec_discovery(
         "unique_support": False,
         "search": {
             "max_qubits": max_qubits,
-            "proposed": len(candidates),
+            "proposed": len(proposed),
+            "evaluated": len(candidates),
             "valid": valid_count,
             "invalid": invalid_count,
             "unresolved": unresolved_count,
