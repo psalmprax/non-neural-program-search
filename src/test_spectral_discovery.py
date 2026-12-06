@@ -87,3 +87,20 @@ def test_spectrum_first_rejects_nonpositive_or_unknown_precursor_inventory():
     problem["precursor_formula"] = {"C": -1}
     with pytest.raises(ValueError):
         list(SpectralFormulaDiscoveryAdapter().propose(problem, S.ScientificBudget()))
+
+
+def test_formula_enumerator_has_a_hard_internal_state_cap():
+    problem = _problem()
+    adapter = SpectralFormulaDiscoveryAdapter(max_formula_states=1)
+    list(adapter.propose(problem, S.ScientificBudget(max_candidates=100)))
+    assert adapter.last_search_summary["formula_states_examined"] == 1
+    assert adapter.last_search_summary["formula_enumeration_complete"] is False
+    assert adapter.last_search_summary["complete"] is False
+
+
+def test_precursor_formula_size_is_bounded():
+    import pytest
+    problem = _problem()
+    problem["precursor_formula"] = {"C": 129}
+    with pytest.raises(ValueError, match="max_precursor_atoms"):
+        list(SpectralFormulaDiscoveryAdapter().propose(problem, S.ScientificBudget()))

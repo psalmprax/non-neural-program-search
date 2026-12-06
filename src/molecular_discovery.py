@@ -101,6 +101,10 @@ def _formula_signature(formula):
     return tuple(sorted((element, isotope, count) for (element, isotope), count in formula.items()))
 
 
+def _total_formal_charge(graph):
+    return sum(int(atom["formal_charge"]) for atom in graph["atoms"])
+
+
 def _mapping_count(reactant, product):
     r_groups, p_groups = {}, {}
     for i, atom in enumerate(reactant["atoms"]):
@@ -294,6 +298,8 @@ class MolecularReactionDiscoveryAdapter:
         product = _normalise_graph(problem["product_graph"], "product_graph")
         if _formula_signature(_formula(reactant)) != _formula_signature(_formula(product)):
             raise ValueError("single-step atom mapping requires isotope-resolved elemental formula conservation")
+        if _total_formal_charge(reactant) != _total_formal_charge(product):
+            raise ValueError("single-step atom mapping requires total formal-charge conservation")
         return reactant, product
 
     def propose(self, problem: Mapping[str, Any], budget: ScientificBudget):
@@ -367,7 +373,9 @@ class MolecularReactionDiscoveryAdapter:
             return False, "proposed bond edits do not reconstruct the product graph"
         if _formula_signature(_formula(reactant)) != _formula_signature(_formula(product)):
             return False, "isotope-resolved atom balance failed"
-        return True, "atom bijection, valence bounds, atom balance, and graph edit reconstruction pass"
+        if _total_formal_charge(reactant) != _total_formal_charge(product):
+            return False, "total formal-charge conservation failed"
+        return True, "atom bijection, valence bounds, atom/charge balance, and graph edit reconstruction pass"
 
     def _score_many(self, problem, spectra):
         if not spectra:

@@ -61,7 +61,7 @@ def _spectrum_metadata(spectrum):
     return peaks, charge, offset, tolerance
 
 
-def _fragment_formula_options(peak_mz, precursor, charge, offset, tolerance_ppm):
+def _fragment_formula_options(peak_mz, precursor, charge, offset, tolerance_ppm, max_states):
     target_mass = peak_mz * charge - offset
     if target_mass <= 0:
         return []
@@ -70,8 +70,15 @@ def _fragment_formula_options(peak_mz, precursor, charge, offset, tolerance_ppm)
     masses = {element: _ATOMIC_MASS[element] for element in elements}
     options = []
     current = {}
+    states = 0
+    complete = True
 
     def visit(position, mass):
+        nonlocal states, complete
+        if states >= max_states:
+            complete = False
+            return
+        states += 1
         if mass > target_mass + tolerance_da:
             return
         if position == len(elements):
@@ -93,6 +100,8 @@ def _fragment_formula_options(peak_mz, precursor, charge, offset, tolerance_ppm)
             return
         element = elements[position]
         for count in range(precursor[element] + 1):
+            if not complete:
+                break
             if count:
                 current[element] = count
             else:
@@ -102,7 +111,7 @@ def _fragment_formula_options(peak_mz, precursor, charge, offset, tolerance_ppm)
 
     visit(0, 0.0)
     options.sort(key=lambda row: (row["ppm_error"], tuple(sorted(row["formula"].items()))))
-    return options
+    return options, states, complete
 
 
 def _formula_is_subformula(fragment, precursor):
@@ -168,38 +177,62 @@ class SpectralFormulaDiscoveryAdapter:
     uniqueness_supported = False
 
     def __init__(self, *, max_peaks=8, max_formula_assignments=2000,
+                 max_formula_states=250000, max_precursor_atoms=128,
                  min_peak_recall=0.8):
         if isinstance(max_peaks, bool) or int(max_peaks) != max_peaks or max_peaks < 1:
             raise ValueError("max_peaks must be a positive integer")
         if isinstance(max_formula_assignments, bool) or int(max_formula_assignments) != max_formula_assignments or max_formula_assignments < 1:
             raise ValueError("max_formula_assignments must be a positive integer")
+        if isinstance(max_formula_states, bool) or int(max_formula_states) != max_formula_states or max_formula_states < 1:
+            raise ValueError("max_formula_states must be a positive integer")
+        if isinstance(max_precursor_atoms, bool) or int(max_precursor_atoms) != max_precursor_atoms or max_precursor_atoms < 1:
+            raise ValueError("max_precursor_atoms must be a positive integer")
         if not 0 < min_peak_recall <= 1:
             raise ValueError("min_peak_recall must be in (0, 1]")
         self.max_peaks = int(max_peaks)
         self.max_formula_assignments = int(max_formula_assignments)
+        self.max_formula_states = int(max_formula_states)
+        self.max_precursor_atoms = int(max_precursor_atoms)
         self.min_peak_recall = float(min_peak_recall)
         self.last_search_summary = {"complete": False, "evaluated_assignments": 0}
 
     def propose(self, problem: Mapping[str, Any], budget: ScientificBudget):
         precursor = _precursor_formula(problem["precursor_formula"])
+        precursor_atoms = sum(precursor.values())
+        if precursor_atoms > self.max_precursor_atoms:
+            raise ValueError("precursor atom count exceeds max_precursor_atoms")
         peaks, charge, offset, tolerance = _spectrum_metadata(problem["spectrum_train"])
         selected = sorted(peaks, key=lambda row: (-row["intensity"], row["index"]))[:self.max_peaks]
         selected.sort(key=lambda row: row["index"])
         options_by_peak = []
         unassigned = []
+        formula_states = 0
+        formula_enumeration_complete = True
+        per_peak_states = []
         for peak in selected:
-            options = _fragment_formula_options(
-                peak["mz"], precursor, charge, offset, tolerance
+            remaining_states = max(1, self.max_formula_states - formula_states)
+            options, states, complete = _fragment_formula_options(
+                peak["mz"], precursor, charge, offset, tolerance, remaining_states
             )
+            formula_states += states
+            formula_enumeration_complete &= complete
+            per_peak_states.append(states)
             if options:
                 options_by_peak.append((peak, options))
             else:
                 unassigned.append(peak["index"])
+            if formula_states >= self.max_formula_states:
+                formula_enumeration_complete = False
+                break
         if not options_by_peak:
             self.last_search_summary = {
-                "complete": True, "selected_peak_count": len(selected),
+                "complete": formula_enumeration_complete,
+                "selected_peak_count": len(selected),
                 "assignable_peak_count": 0, "total_formula_assignments": 0,
                 "evaluated_assignments": 0,
+                "formula_states_examined": formula_states,
+                "formula_enumeration_complete": formula_enumeration_complete,
+                "max_formula_states": self.max_formula_states,
             }
             return
         total = math.prod(len(options) for _, options in options_by_peak)
@@ -210,6 +243,10 @@ class SpectralFormulaDiscoveryAdapter:
             "unassigned_peak_indices": unassigned,
             "formula_options_per_peak": [len(options) for _, options in options_by_peak],
             "total_formula_assignments": total, "evaluated_assignments": 0,
+            "formula_states_examined": formula_states,
+            "formula_enumeration_complete": formula_enumeration_complete,
+            "per_peak_formula_states": per_peak_states,
+            "max_formula_states": self.max_formula_states,
         }
         started = time.monotonic()
         for choice in product(*(options for _, options in options_by_peak)):
@@ -249,7 +286,8 @@ class SpectralFormulaDiscoveryAdapter:
                 metadata={"assignments": len(assignments), "precursor_formula": precursor},
             )
         self.last_search_summary["complete"] = (
-            self.last_search_summary["evaluated_assignments"] == total
+            formula_enumeration_complete
+            and self.last_search_summary["evaluated_assignments"] == total
         )
 
     def adjudicate(self, problem, candidate, budget):

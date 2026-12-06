@@ -90,3 +90,11 @@ def test_nonconserving_atom_inventory_is_rejected_before_proposal():
     adapter = MolecularReactionDiscoveryAdapter()
     with pytest.raises(ValueError, match="atom mapping"):
         list(adapter.propose(problem, S.ScientificBudget()))
+
+
+def test_total_formal_charge_must_be_conserved_for_single_graph_transformations():
+    import pytest
+    problem = _problem()
+    problem["reactant_graph"]["atoms"][0] = {"element": "C", "formal_charge": 1}
+    with pytest.raises(ValueError, match="formal-charge"):
+        list(MolecularReactionDiscoveryAdapter().propose(problem, S.ScientificBudget()))
