@@ -53,7 +53,7 @@ def _mutation_candidates(base, *, seed, count):
             if path:
                 index = rng.randrange(len(path))
                 gate = path[index]
-                path[index:index + 1] = [gate, _inverse(gate)]
+                path[index:index] = [gate, _inverse(gate)]
             else:
                 gate = ("x", (0,))
                 path = [gate, _inverse(gate)]
