@@ -25,6 +25,7 @@ on:
       - "src/dom_qphase.h"
       - "src/qphase_superopt.py"
       - "src/qphase_benchmark.py"
+      - "src/qphase_benchmark.py"
       - "src/test_qphase.py"
       - "src/test_qphase_extended.py"
       - "scripts/bench_qphase.py"
