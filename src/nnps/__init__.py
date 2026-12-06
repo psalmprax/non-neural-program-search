@@ -49,6 +49,11 @@ from scientific_search import (                         # noqa: E402
     ScientificBudget, ScientificCandidate, Adjudication, StageEvidence,
     ScientificDomainAdapter, run_scientific_search,
 )
+from qec_x import (                                     # noqa: E402
+    QECXScientificAdapter, run_qec_discovery, verify_css_code,
+    verify_stabilizer_code, five_qubit_perfect_code,
+    evaluate_css_iid_noise, evaluate_stabilizer_depolarizing_noise,
+)
 
 __all__ = ["Config", "Situation", "Plan", "plan", "System", "SequenceModel", "plan_sequence", "synthesize", "synthesize_strings", "ScientificBudget", "ScientificCandidate", "Adjudication",
            "StageEvidence", "ScientificDomainAdapter", "run_scientific_search",
@@ -63,4 +68,7 @@ __all__ = ["Config", "Situation", "Plan", "plan", "System", "SequenceModel", "pl
            "validate_reaction_energy_evidence", "validate_reaction_energy_path", "run_ase_neb_path",
            "refine_ase_neb_transition_state", "fit_cid_energy_calibration",
            "validate_cid_calibration", "rrkm_microcanonical_rate",
-           "build_cid_channel_from_qm_record", "simulate_cid_spectrum"]
+           "build_cid_channel_from_qm_record", "simulate_cid_spectrum",
+           "QECXScientificAdapter", "run_qec_discovery", "verify_css_code",
+           "verify_stabilizer_code", "five_qubit_perfect_code",
+           "evaluate_css_iid_noise", "evaluate_stabilizer_depolarizing_noise"]
