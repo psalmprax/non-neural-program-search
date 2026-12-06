@@ -18,6 +18,9 @@ import math
 import json
 import time
 from typing import Iterable, Sequence
+from collections.abc import Mapping
+
+from scientific_search import Adjudication, ScientificBudget, ScientificCandidate, StageEvidence
 
 
 SCHEMA_VERSION = 1
@@ -1088,6 +1091,327 @@ def evaluate_stabilizer_depolarizing_noise(
         "decoder_result": channel,
         "logical_failure_probability": channel["logical_failure_probability"],
     }
+
+
+class QECXScientificAdapter:
+    """Expose QEC-X through NNPS's shared evidence-first scientific runner.
+
+    Problem keys:
+      max_qubits: optional proposal-width override
+      frozen_noise_cases: pre-registered model-based forward cases. Each case
+        must contain case_id, noise_model, baseline_code_n, baseline_code_k,
+        baseline_logical_failure_probability, and baseline_reference. CSS
+        cases add p_x/p_z and use noise_model="css_iid_xz"; general stabilizer
+        cases add p and use noise_model="depolarizing".
+    Independent replication is intentionally unresolved until a separate,
+    independently implemented validator is integrated.
+    """
+
+    domain_id = "qec-x"
+    uniqueness_supported = False
+
+    def __init__(
+        self,
+        *,
+        max_qubits: int = 18,
+        max_distance_states: int = 1_000_000,
+        candidate_time_limit_seconds: float = 5.0,
+    ):
+        self.max_qubits = _validate_n(max_qubits)
+        if isinstance(max_distance_states, bool) or not isinstance(max_distance_states, int) or max_distance_states < 1:
+            raise ValueError("max_distance_states must be a positive integer")
+        if (not isinstance(candidate_time_limit_seconds, (int, float))
+                or not math.isfinite(candidate_time_limit_seconds)
+                or candidate_time_limit_seconds <= 0):
+            raise ValueError("candidate_time_limit_seconds must be finite and positive")
+        self.max_distance_states = max_distance_states
+        self.candidate_time_limit_seconds = float(candidate_time_limit_seconds)
+        self.last_search_summary = {
+            "complete": False,
+            "proposal_space": "bounded CSS and selected stabilizer reference constructions",
+            "proposed": 0,
+        }
+        self._referee_cache: dict[str, dict] = {}
+
+    def _limits(self, problem: Mapping, budget: ScientificBudget) -> tuple[int, int, float]:
+        max_qubits = _validate_n(int(problem.get("max_qubits", self.max_qubits)))
+        max_states = int(problem.get("max_distance_states", self.max_distance_states))
+        if max_states < 1:
+            raise ValueError("problem.max_distance_states must be positive")
+        time_limit = min(
+            self.candidate_time_limit_seconds,
+            float(problem.get("candidate_time_limit_seconds", self.candidate_time_limit_seconds)),
+            budget.time_limit_seconds,
+        )
+        if not math.isfinite(time_limit) or time_limit <= 0:
+            raise ValueError("candidate time limit must be finite and positive")
+        return max_qubits, max_states, time_limit
+
+    def propose(self, problem, budget: ScientificBudget):
+        problem = problem if isinstance(problem, Mapping) else {}
+        max_qubits, max_states, _time_limit = self._limits(problem, budget)
+        proposals = [
+            {"code_type": "CSS", "candidate": candidate}
+            for candidate in propose_css_candidates(max_qubits=max_qubits)
+        ]
+        proposals.extend(
+            {"code_type": "STABILIZER", "candidate": candidate}
+            for candidate in propose_stabilizer_candidates(max_qubits=min(max_qubits, 10))
+        )
+        emitted = 0
+        self.last_search_summary = {
+            "complete": False,
+            "proposal_space_complete": False,
+            "proposal_space": "bounded CSS and selected stabilizer reference constructions",
+            "total_bounded_proposals": len(proposals),
+            "proposed": 0,
+            "candidate_limit": budget.max_candidates,
+        }
+        for item in proposals:
+            if emitted >= budget.max_candidates:
+                break
+            candidate = item["candidate"]
+            generator_count = (
+                len(candidate["hx"]) + len(candidate["hz"])
+                if item["code_type"] == "CSS"
+                else len(candidate["generators"])
+            )
+            payload = {"code_type": item["code_type"], "candidate": candidate}
+            yield ScientificCandidate(
+                candidate_id=f"{item['code_type'].lower()}-{candidate['candidate_id']}",
+                payload=payload,
+                proposer="qec-x-bounded-construction-library",
+                resource_usage={
+                    "qubits": candidate["n_qubits"],
+                    "stabilizer_generators": generator_count,
+                },
+                metadata={
+                    "family": candidate.get("family", ""),
+                    "code_type": item["code_type"],
+                    "candidate_digest": candidate["candidate_id"],
+                },
+            )
+            emitted += 1
+            self.last_search_summary["proposed"] = emitted
+
+    def _verify_candidate(self, payload: Mapping, *, max_states: int, time_limit: float) -> dict:
+        code_type = payload["code_type"]
+        candidate = payload["candidate"]
+        if code_type == "CSS":
+            return verify_css_code(
+                candidate["hx"], candidate["hz"],
+                n_qubits=candidate["n_qubits"],
+                max_states=max_states,
+                time_limit_seconds=time_limit,
+            )
+        if code_type == "STABILIZER":
+            return verify_stabilizer_code(
+                candidate["generators"],
+                n_qubits=candidate["n_qubits"],
+                max_states=max_states,
+                time_limit_seconds=time_limit,
+            )
+        raise ValueError(f"unsupported QEC-X code type: {code_type}")
+
+    def adjudicate(self, problem, candidate: ScientificCandidate, budget: ScientificBudget):
+        problem = problem if isinstance(problem, Mapping) else {}
+        _max_qubits, max_states, time_limit = self._limits(problem, budget)
+        result = self._verify_candidate(
+            candidate.payload, max_states=max_states, time_limit=time_limit
+        )
+        self._referee_cache[candidate.candidate_id] = result
+        verdict = result["status"]
+        if verdict not in {"VALID", "INVALID", "UNRESOLVED"}:
+            verdict = "UNRESOLVED"
+        return Adjudication(
+            verdict,
+            result.get("validator", VALIDATOR_VERSION),
+            result.get("reason", "independent binary stabilizer referee completed"),
+            {
+                "code": result.get("code"),
+                "checks": result.get("checks"),
+                "commutation": result.get("commutation"),
+                "distance": result.get("distance"),
+                "candidate_digest": candidate.payload["candidate"]["candidate_id"],
+            },
+        )
+
+    def stability(self, problem, candidate: ScientificCandidate, budget: ScientificBudget):
+        problem = problem if isinstance(problem, Mapping) else {}
+        _max_qubits, max_states, time_limit = self._limits(problem, budget)
+        payload = candidate.payload
+        record = payload["candidate"]
+        if payload["code_type"] == "CSS":
+            transformed = {
+                "code_type": "CSS",
+                "candidate": {
+                    **record,
+                    "hx": list(reversed(record["hx"])),
+                    "hz": list(reversed(record["hz"])),
+                },
+            }
+        else:
+            generators = list(reversed(record["generators"]))
+            if generators:
+                generators.append(generators[0])
+            transformed = {
+                "code_type": "STABILIZER",
+                "candidate": {**record, "generators": generators},
+            }
+        original_result = self._referee_cache.get(candidate.candidate_id)
+        transformed_result = self._verify_candidate(
+            transformed, max_states=max_states, time_limit=time_limit
+        )
+        if original_result is None or original_result.get("status") != "VALID":
+            return StageEvidence(
+                "stability", "unresolved", "equivalent-generator-presentation",
+                "initial mathematical adjudication is unavailable or unresolved",
+            )
+        if transformed_result.get("status") != "VALID":
+            return StageEvidence(
+                "stability", "failed" if transformed_result.get("status") == "INVALID" else "unresolved",
+                "equivalent-generator-presentation",
+                "equivalent generator presentation did not reproduce a valid code",
+                {"transformed_referee": transformed_result},
+            )
+        original_code = original_result.get("code", {})
+        transformed_code = transformed_result.get("code", {})
+        same_parameters = (
+            original_code.get("n"),
+            original_code.get("k"),
+            original_code.get("d"),
+        ) == (
+            transformed_code.get("n"),
+            transformed_code.get("k"),
+            transformed_code.get("d"),
+        )
+        if not same_parameters:
+            return StageEvidence(
+                "stability", "failed", "equivalent-generator-presentation",
+                "code parameters changed under an equivalent check presentation",
+                {"original_code": original_code, "transformed_code": transformed_code},
+            )
+        return StageEvidence(
+            "stability", "passed", "equivalent-generator-presentation",
+            "independent referee reproduced the code parameters after check reordering and redundant-row insertion",
+            {
+                "code_parameters": original_code.get("parameters"),
+                "scope": "algebraic presentation invariance only; not physical-noise stability",
+            },
+        )
+
+    def forward_test(self, problem, candidate: ScientificCandidate, budget: ScientificBudget):
+        problem = problem if isinstance(problem, Mapping) else {}
+        cases = problem.get("frozen_noise_cases")
+        if not isinstance(cases, list) or not cases:
+            return StageEvidence(
+                "forward_test", "unresolved", "frozen-model-noise-evaluation",
+                "no pre-registered frozen_noise_cases with same-size baseline evidence were supplied",
+            )
+        candidate_record = candidate.payload["candidate"]
+        referee = self._referee_cache.get(candidate.candidate_id, {})
+        code = referee.get("code") or {}
+        outcomes = []
+        for index, case in enumerate(cases):
+            if not isinstance(case, Mapping):
+                return StageEvidence(
+                    "forward_test", "unresolved", "frozen-model-noise-evaluation",
+                    f"noise case {index} is not a mapping",
+                )
+            required = (
+                "case_id", "noise_model", "baseline_code_n", "baseline_code_k",
+                "baseline_logical_failure_probability", "baseline_reference",
+            )
+            if any(key not in case for key in required):
+                return StageEvidence(
+                    "forward_test", "unresolved", "frozen-model-noise-evaluation",
+                    f"noise case {index} lacks required frozen baseline fields",
+                )
+            baseline = case["baseline_logical_failure_probability"]
+            if (not isinstance(baseline, (int, float)) or not math.isfinite(baseline)
+                    or not 0.0 <= baseline <= 1.0):
+                return StageEvidence(
+                    "forward_test", "unresolved", "frozen-model-noise-evaluation",
+                    f"noise case {case['case_id']} has an invalid baseline probability",
+                )
+            if (case["baseline_code_n"], case["baseline_code_k"]) != (
+                code.get("n"), code.get("k")
+            ):
+                return StageEvidence(
+                    "forward_test", "unresolved", "frozen-model-noise-evaluation",
+                    f"noise case {case['case_id']} baseline does not match candidate n and k",
+                )
+            max_states = int(case.get("max_states", self.max_distance_states))
+            time_limit = min(
+                float(case.get("time_limit_seconds", self.candidate_time_limit_seconds)),
+                budget.time_limit_seconds,
+            )
+            if candidate.payload["code_type"] == "CSS":
+                if case["noise_model"] != "css_iid_xz":
+                    return StageEvidence(
+                        "forward_test", "unresolved", "frozen-model-noise-evaluation",
+                        "CSS candidate requires a css_iid_xz frozen noise case",
+                    )
+                result = evaluate_css_iid_noise(
+                    candidate_record["hx"], candidate_record["hz"],
+                    n_qubits=candidate_record["n_qubits"],
+                    p_x=case["p_x"], p_z=case["p_z"],
+                    max_states=max_states, time_limit_seconds=time_limit,
+                )
+            else:
+                if case["noise_model"] != "depolarizing":
+                    return StageEvidence(
+                        "forward_test", "unresolved", "frozen-model-noise-evaluation",
+                        "general stabilizer candidate requires a depolarizing frozen noise case",
+                    )
+                result = evaluate_stabilizer_depolarizing_noise(
+                    candidate_record["generators"],
+                    n_qubits=candidate_record["n_qubits"],
+                    p=case["p"],
+                    max_states=max_states,
+                    time_limit_seconds=time_limit,
+                )
+            if result["status"] != "EXACT":
+                return StageEvidence(
+                    "forward_test", "unresolved", "frozen-model-noise-evaluation",
+                    f"noise case {case['case_id']} could not be evaluated exactly",
+                    {"case": case["case_id"], "result": result},
+                )
+            value = result["logical_failure_probability"]
+            improved = value < float(baseline)
+            outcomes.append({
+                "case_id": str(case["case_id"]),
+                "noise_model": case["noise_model"],
+                "candidate_logical_failure_probability": value,
+                "baseline_logical_failure_probability": float(baseline),
+                "baseline_reference": str(case["baseline_reference"]),
+                "improved": improved,
+            })
+            if not improved:
+                return StageEvidence(
+                    "forward_test", "failed", "frozen-model-noise-evaluation",
+                    f"candidate did not outperform the matched baseline in case {case['case_id']}",
+                    {"outcomes": outcomes},
+                )
+        return StageEvidence(
+            "forward_test", "passed", "frozen-model-noise-evaluation",
+            "candidate outperformed the supplied matched baselines on every pre-registered model-based forward case",
+            {
+                "outcomes": outcomes,
+                "scope": "simulated data-error models only; not hardware or circuit-level validation",
+            },
+        )
+
+    def replicate(self, problem, candidate: ScientificCandidate, budget: ScientificBudget):
+        return StageEvidence(
+            "replication", "unresolved", "independent-qec-implementation",
+            "independent replication is not implemented; QEC-X will not self-certify its own result",
+            {
+                "candidate_id": candidate.candidate_id,
+                "required": "separate implementation, independent decoder/noise pipeline, frozen evidence receipt",
+            },
+        )
+
 
 
 def run_qec_discovery(
