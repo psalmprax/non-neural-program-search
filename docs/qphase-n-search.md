@@ -28,3 +28,10 @@ The bidirectional frontier applies two semantics-preserving local reductions: ad
 All unique candidates enter one shared adjudication loop using the full-domain QPhase-N Z3 bit-vector miter. The ensemble emits `status=proved` only for an UNSAT miter. SAT candidates are rejected; solver UNKNOWN and time-budget exhaustion remain unresolved. Candidate ranking uses gate count, a greedy per-qubit depth estimate, and proof time only after correctness has been established. Ranking is a search heuristic and does not influence the referee verdict.
 
 The mutation proposer currently explores semantics-preserving local transformations of the supplied reference circuit; it is not an unconstrained circuit generator. The bounded BFS proposer supplies the broader bounded search. The ensemble is a first multi-proposer orchestration layer, not a claim of superiority to Qiskit/tket or a scalable global optimizer.
+
+
+## Width and support scaling probe
+
+`scripts/bench_qphase_n_scaling.py` measures widths 8, 16, 32, 64, and 128 in two distinct tracks. The sparse-support track holds the gate support to two qubits while increasing packed-register width; the wide-support track increases the active support and therefore the X/CX/T/Tdg vocabulary, under an intentionally restrictive depth and state budget. Every row records status, state count, elapsed time, support size, and whether a full Z3 UNSAT proof was obtained. An unresolved row is a measured budget/depth outcome, not a failed proof or a successful synthesis.
+
+The script also reports whether Qiskit and pytket are installed. This is only an environment capability check; no apples-to-apples comparison is claimed. A meaningful comparator needs matching gate sets, optimization objectives, hardware constraints, and time budgets, followed by independent equivalence checks.
