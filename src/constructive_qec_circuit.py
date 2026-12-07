@@ -479,11 +479,21 @@ def audit_single_fault_tolerance(schedule: dict) -> dict[str, Any]:
 
     coefficient = 0.0
     ambiguous_signatures = 0
-    for classes in grouped.values():
+    for signature, classes in grouped.items():
         masses = list(classes.values())
-        total = sum(masses)
-        maximum = max(masses) if masses else 0.0
-        coefficient += total - maximum
+        if signature == zero_signature:
+            # At zero syndrome, the no-fault identity class has O(1) prior
+            # probability. Every non-identity logical class is therefore an
+            # undetected first-order failure; do not let an unscaled sum of
+            # fault weights displace the no-fault prior.
+            coefficient += sum(mass for logical_class, mass in classes.items()
+                               if logical_class != identity)
+        else:
+            # Every class at a nonzero syndrome is O(p); an ML decoder picks
+            # the class with the largest first-order coefficient.
+            total = sum(masses)
+            maximum = max(masses) if masses else 0.0
+            coefficient += total - maximum
         if sum(mass > 0.0 for mass in masses) > 1:
             ambiguous_signatures += 1
 
