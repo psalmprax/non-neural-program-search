@@ -406,5 +406,6 @@ __all__ = [
     "bacon_shor_grid",
     "verify_css_subsystem",
     "exact_code_capacity_ml",
-    "search_random_two_body_subsystem_codes",\n    "search_random_css_stabilizer_codes",
+    "search_random_two_body_subsystem_codes",
+    "search_random_css_stabilizer_codes",
 ]
