@@ -54,6 +54,12 @@ from qec_x import (                                     # noqa: E402
     verify_stabilizer_code, five_qubit_perfect_code,
     evaluate_css_iid_noise, evaluate_stabilizer_depolarizing_noise,
 )
+from qec_x_temporal import (                             # noqa: E402
+    QECXTemporalScientificAdapter, subsystem_center_generators,
+    build_subsystem_extraction_circuit, build_temporal_detector_error_model,
+    decode_temporal_detector_bp_osd, run_subsystem_circuit_monte_carlo,
+    subsystem_case_manifest_digest, run_frozen_subsystem_comparison,
+)
 from qec_x_advanced import (                             # noqa: E402
     QECXAdvancedScientificAdapter, CircuitNoiseModel,
     make_subsystem_candidate, bacon_shor_subsystem, bacon_shor_3x3,
@@ -84,4 +90,8 @@ __all__ = ["Config", "Situation", "Plan", "plan", "System", "SequenceModel", "pl
            "bacon_shor_subsystem", "bacon_shor_3x3", "propose_bacon_shor_candidates",
            "verify_subsystem_code", "simulate_circuit_level_noise", "decode_css_bp_osd",
            "decode_graphlike_mwpm", "wilson_interval", "run_finite_size_sweep",
-           "analyze_finite_size_crossings", "estimate_hardware_resources"]
+           "analyze_finite_size_crossings", "estimate_hardware_resources",
+           "QECXTemporalScientificAdapter", "subsystem_center_generators",
+           "build_subsystem_extraction_circuit", "build_temporal_detector_error_model",
+           "decode_temporal_detector_bp_osd", "run_subsystem_circuit_monte_carlo",
+           "subsystem_case_manifest_digest", "run_frozen_subsystem_comparison"]
