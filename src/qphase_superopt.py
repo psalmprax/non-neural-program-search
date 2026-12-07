@@ -13,6 +13,7 @@ import time
 from typing import Any
 
 import voc_qphase as V
+from qphase_n import read_operation, shown
 
 
 @dataclass(frozen=True)
@@ -39,17 +40,15 @@ class QPhaseResult:
 
 
 def normalize_operations(operations) -> tuple[tuple[str, tuple[int, ...]], ...]:
+    """Read each operation as written (``qphase_n.read_operation``) and hold it to the vocabulary."""
     normalized = []
     for operation in operations:
-        if isinstance(operation, dict):
-            name = str(operation["name"]).lower()
-            targets = tuple(int(value) for value in operation["targets"])
-        else:
-            name, targets = operation
-            name = str(name).lower()
-            targets = tuple(int(value) for value in targets)
+        name, targets = read_operation(operation)
         if (name, targets) not in V.GATE_INDEX:
-            raise ValueError(f"unsupported three-qubit CNOT-dihedral operation: {(name, targets)!r}")
+            raise ValueError(
+                "unsupported three-qubit CNOT-dihedral operation: "
+                f"{shown(name)} on {', '.join(shown(q) for q in targets) or 'no qubit'}"
+            )
         normalized.append((name, targets))
     return tuple(normalized)
 

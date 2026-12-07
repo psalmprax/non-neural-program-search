@@ -99,3 +99,46 @@ def test_vocabulary_matches_nnps_engine_contract():
         assert V.apply(index, [V.encode_state(5, 3)]) == V._apply_gate(
             V.encode_state(5, 3), kind, targets
         )
+
+
+# ---- operations are read as written (7 December 2026); the shared reader is qphase_n.read_operation
+LOOSE_OPERATIONS = [
+    {"name": "x", "targets": [1.9]},                    # was X on qubit 1
+    {"name": "x", "targets": ["1"]},                    # was X on qubit 1
+    {"name": "cx", "targets": "01"},                    # was CX on qubits 0 and 1
+    {"name": "t", "targets": [True]},                   # was T on qubit 1
+    {"name": "x", "targets": [0], "condition": "c0"},   # the condition was dropped
+    "x0",                                               # was X on qubit 0
+    ("x", "0"),
+    ("x", (0.5,)),
+    ("x", (False,)),
+    {"name": "x", "targets": {0}},
+    {"name": "x"},
+    None,
+]
+
+
+@pytest.mark.parametrize("operation", LOOSE_OPERATIONS, ids=[str(index) for index in range(len(LOOSE_OPERATIONS))])
+def test_a_loosely_typed_operation_is_refused_by_both_three_qubit_readers(operation):
+    from qphase_superopt import normalize_operations, verify_equivalence
+
+    with pytest.raises(ValueError):
+        normalize_operations([operation])
+    with pytest.raises(ValueError):
+        V.apply_sequence(0, [operation])
+    with pytest.raises(ValueError):
+        verify_equivalence([operation], [("x", (0,))])
+    with pytest.raises(ValueError):
+        QPhaseSuperoptimizer().synthesize([operation], time_limit=1.0)
+
+
+def test_the_scalar_semantics_apply_only_operations_of_the_vocabulary():
+    # X on "qubit" 5 of three flipped a phase bit: state 0 became basis 0 with phase 4
+    for operation in (("x", (5,)), ("x", (-1,)), ("cx", (0, 3)), ("cx", (1, 1)), ("h", (0,)), ("x", ())):
+        with pytest.raises(ValueError):
+            V.apply_sequence(0, [operation])
+    for index, specification in enumerate(V.GATE_SPECS):
+        kind, targets = specification
+        as_written = [specification, [kind.upper(), list(targets)], {"name": kind, "targets": list(targets)}]
+        for operation in as_written:
+            assert V.apply_sequence(V.encode_state(5, 3), [operation]) == V.apply(index, [V.encode_state(5, 3)])

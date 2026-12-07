@@ -12,6 +12,8 @@ X, CX, T and T-dagger; the Python, C and Z3 meanings are kept in lockstep.
 import ctypes
 import random
 
+from qphase_n import read_operation, shown
+
 NAME = "qphase"
 ELEM = ctypes.c_int64
 MAXLEN = 1
@@ -114,13 +116,18 @@ def apply(f: int, args: list[int] | tuple[int, ...]) -> int:
 
 
 def apply_sequence(state: int, operations: list[tuple[str, tuple[int, ...]]] | tuple) -> int:
+    """Apply operations of this vocabulary in order; anything else is refused with ``ValueError``.
+
+    Each operation is read as written (``qphase_n.read_operation``) and must be one of ``GATE_SPECS``.
+    A target outside the three qubits used to be applied all the same: X on "qubit" 5 flipped a
+    phase bit.
+    """
     value = s64(state)
     for operation in operations:
-        if isinstance(operation, dict):
-            kind, targets = str(operation["name"]).lower(), tuple(int(x) for x in operation["targets"])
-        else:
-            kind, targets = operation
-        value = _apply_gate(value, kind.lower(), tuple(targets))
+        kind, targets = read_operation(operation)
+        if (kind, targets) not in GATE_INDEX:
+            raise ValueError(f"not an operation of the three-qubit vocabulary: {shown(kind)}")
+        value = _apply_gate(value, kind, targets)
     return value
 
 

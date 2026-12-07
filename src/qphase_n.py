@@ -1,21 +1,66 @@
 """Variable-width QPhase semantics and independent bit-vector referee."""
 from __future__ import annotations
 from dataclasses import dataclass
+import operator
 import random
 from typing import Any, Iterable
 
 SUPPORTED = {"x", "cx", "t", "tdg"}
+MOST_TARGETS = 2  # no supported gate acts on more qubits
+
+def shown(value) -> str:
+    """A value named briefly for an error message: never the whole of a long one, never its own repr."""
+    if value is None or type(value) in (bool, float):
+        return repr(value)
+    if type(value) is int:
+        return repr(value) if -(10**12) < value < 10**12 else "a whole number of more than 12 digits"
+    if type(value) is str:
+        return repr(value[:40]) + (" and more" if len(value) > 40 else "")
+    return f"a value of type {type(value).__name__[:40]}"
+
+def whole_number(value, what: str) -> int:
+    """`value` as an int if it is a whole number and not a boolean. Nothing is rounded or parsed."""
+    if isinstance(value, bool):
+        raise ValueError(f"{what} must be a whole number, got {value!r}")
+    try:
+        return operator.index(value)
+    except TypeError:
+        raise ValueError(f"{what} must be a whole number, got {shown(value)}") from None
+
+def read_operation(operation):
+    """One operation as ``(name, targets)``: read as written, or refused with ``ValueError``.
+
+    An operation is a dict with exactly the keys ``name`` and ``targets``, or a ``(name, targets)``
+    pair. The name is a text (capitals are accepted) and the targets are a list or tuple of whole
+    numbers. Nothing is converted on the way in. Until 7 December 2026 the three readers of this
+    project (here, ``qphase_superopt`` and ``voc_qphase``) passed names through ``str`` and targets
+    through ``int``: ``1.9`` was qubit 1, ``True`` was qubit 1, the text ``"01"`` was qubits 0 and
+    1, the text ``"x0"`` was unpacked into a gate and its qubit, and a key the reader did not know
+    (a condition, a parameter) was dropped. The Z3 referee then certified the gate that the reader
+    had made of it. All three readers call this function now.
+    """
+    if isinstance(operation, dict):
+        if len(operation) != 2 or "name" not in operation or "targets" not in operation:
+            raise ValueError("an operation given as a dict has exactly the keys 'name' and 'targets'")
+        name, targets = operation["name"], operation["targets"]
+    elif isinstance(operation, (tuple, list)) and len(operation) == 2:
+        name, targets = operation
+    else:
+        raise ValueError(f"an operation is a dict or a (name, targets) pair, got {shown(operation)}")
+    if not isinstance(name, str):
+        raise ValueError(f"a gate name must be a text, got {shown(name)}")
+    if not isinstance(targets, (tuple, list)):
+        raise ValueError(f"targets must be a list or a tuple of whole numbers, got {shown(targets)}")
+    if len(targets) > MOST_TARGETS:
+        raise ValueError(f"{len(targets)} targets: no supported gate acts on more than {MOST_TARGETS} qubits")
+    return name.lower(), tuple(whole_number(value, "a target") for value in targets)
 
 def normalize_operations(operations: Iterable):
     normalized = []
     for operation in operations:
-        if isinstance(operation, dict):
-            name, targets = str(operation["name"]).lower(), tuple(int(v) for v in operation["targets"])
-        else:
-            name, targets = operation
-            name, targets = str(name).lower(), tuple(int(v) for v in targets)
+        name, targets = read_operation(operation)
         if name not in SUPPORTED:
-            raise ValueError(f"unsupported QPhase-N gate: {name!r}")
+            raise ValueError(f"unsupported QPhase-N gate: {shown(name)}")
         expected = 2 if name == "cx" else 1
         if len(targets) != expected or any(q < 0 for q in targets):
             raise ValueError(f"invalid qubit indices for {name}")
@@ -25,14 +70,15 @@ def normalize_operations(operations: Iterable):
     return tuple(normalized)
 
 def _validate_n(n_qubits: int) -> int:
-    if isinstance(n_qubits, bool) or int(n_qubits) != n_qubits or n_qubits < 1:
+    n = whole_number(n_qubits, "n_qubits")
+    if n < 1:
         raise ValueError("n_qubits must be a positive integer")
-    return int(n_qubits)
+    return n
 
 def _validate_targets(operations, n):
     for name, targets in operations:
         if any(q >= n for q in targets):
-            raise ValueError(f"{name}{targets} is outside a {n}-qubit register")
+            raise ValueError(f"{name} has a target outside a {n}-qubit register")
 
 def encode_state(basis: int, phase: int = 0, *, n_qubits: int) -> int:
     n = _validate_n(n_qubits)

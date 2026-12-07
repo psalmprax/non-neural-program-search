@@ -62,3 +62,99 @@ def test_variable_width_result_serialization():
     assert payload["status"] == "equivalent"
     assert payload["num_qubits"] == 8
     assert payload["proof"]["input_bits"] == 11
+
+# ---- operations are read as written (7 December 2026) ---------------------------------------
+# Names went through str() and targets through int(), so each of these was read as a gate and
+# the Z3 referee certified the gate it had been turned into. The same reader now serves
+# qphase_n, qphase_superopt and voc_qphase (the other two are tested in test_qphase.py).
+LOOSE_OPERATIONS = {
+    "a fraction as a target": {"name": "x", "targets": [1.9]},
+    "1.0 as a target": {"name": "x", "targets": [1.0]},
+    "a text as a target": {"name": "x", "targets": ["1"]},
+    "the text '01' as the targets": {"name": "cx", "targets": "01"},
+    "True as a target": {"name": "t", "targets": [True]},
+    "a key that is not read": {"name": "x", "targets": [0], "condition": "c0"},
+    "the text 'x0' as an operation": "x0",
+    "a pair whose targets are a text": ("x", "0"),
+    "a pair with a fraction": ("x", (0.5,)),
+    "a pair with False": ("x", (False,)),
+    "a name that is a number": {"name": 7, "targets": [0]},
+    "a name that is bytes": {"name": b"x", "targets": [0]},
+    "a name that is None": {"name": None, "targets": [0]},
+    "targets that are a set": {"name": "x", "targets": {0}},
+    "targets that are a number": {"name": "x", "targets": 0},
+    "no targets": {"name": "x"},
+    "no name": {"targets": [0]},
+    "three items": ("x", (0,), "extra"),
+    "one item": ("x",),
+    "three targets": ("x", (0, 1, 2)),
+    "None": None,
+    "a number": 5,
+}
+
+@pytest.mark.parametrize("label", sorted(LOOSE_OPERATIONS))
+def test_a_loosely_typed_operation_is_refused_not_converted(label):
+    operation = LOOSE_OPERATIONS[label]
+    with pytest.raises(ValueError):
+        Q.read_operation(operation)
+    with pytest.raises(ValueError):
+        Q.normalize_operations([operation])
+    with pytest.raises(ValueError):
+        Q.apply_gate(0, operation, n_qubits=3)
+    with pytest.raises(ValueError):
+        Q.verify_equivalence([operation], [("x", (0,))], n_qubits=3)
+    with pytest.raises(ValueError):
+        Q.verify_circuit([operation], n_qubits=3)
+
+def test_the_referee_no_longer_certifies_a_gate_the_reader_made_up():
+    # each of these three came back "equivalent" with an UNSAT proof
+    for made_up, real in (
+        ([("x", (1.9,))], [("x", (1,))]),
+        (["x0"], [("x", (0,))]),
+        ([("t", (True,))], [("t", (1,))]),
+    ):
+        with pytest.raises(ValueError):
+            Q.verify_equivalence(made_up, real, n_qubits=2)
+        assert Q.verify_equivalence(real, real, n_qubits=2)["status"] == "equivalent"
+
+def test_well_formed_operations_are_read_as_before():
+    expected = (("x", (0,)), ("cx", (0, 1)), ("t", (1,)), ("tdg", (0,)))
+    as_pairs = [("x", (0,)), ("cx", (0, 1)), ("t", (1,)), ("tdg", (0,))]
+    as_lists = [["X", [0]], ["CX", [0, 1]], ["T", [1]], ["TDG", [0]]]
+    as_dicts = [{"name": name, "targets": list(targets)} for name, targets in expected]
+    for operations in (as_pairs, as_lists, as_dicts, tuple(as_pairs), iter(as_pairs)):
+        assert Q.normalize_operations(operations) == expected
+    # a result in the form to_dict() writes is read back unchanged
+    written = Q.verify_circuit(expected, n_qubits=2).to_dict()["operations"]
+    assert Q.normalize_operations(written) == expected
+
+def test_whole_numbers_of_other_integer_types_are_still_targets():
+    np = pytest.importorskip("numpy")
+    assert Q.normalize_operations([("cx", (np.int64(0), np.int32(1)))]) == (("cx", (0, 1)),)
+    assert Q.encode_state(1, n_qubits=np.int64(3)) == 1
+    with pytest.raises(ValueError):
+        Q.normalize_operations([("x", (np.float64(1.0),))])
+    with pytest.raises(ValueError):
+        Q.normalize_operations([("x", (np.bool_(True),))])
+
+@pytest.mark.parametrize("n_qubits", [3.0, 2.5, True, "3", None, float("nan"), float("inf"), 0, -1, [3]])
+def test_the_number_of_qubits_is_a_whole_number_or_refused(n_qubits):
+    # 3.0 was taken as 3, and infinity ended in OverflowError
+    with pytest.raises(ValueError):
+        Q.encode_state(0, n_qubits=n_qubits)
+    with pytest.raises(ValueError):
+        Q.verify_equivalence([], [], n_qubits=n_qubits)
+
+def test_a_refusal_names_a_long_value_briefly():
+    cases = [
+        lambda: Q.normalize_operations([("x" * 10_000_000, (0,))]),   # the message was ten million characters
+        lambda: Q.normalize_operations([(10**5000, (0,))]),
+        lambda: Q.apply_gate(0, ("x", (10**5000,)), n_qubits=3),         # Python cannot print this number
+        lambda: Q.normalize_operations([("x", list(range(1_000_000)))]),
+        lambda: Q.normalize_operations(["x" * 10_000_000]),
+        lambda: Q.encode_state(0, n_qubits="3" * 10_000_000),
+    ]
+    for case in cases:
+        with pytest.raises(ValueError) as refusal:
+            case()
+        assert len(str(refusal.value)) <= 200
