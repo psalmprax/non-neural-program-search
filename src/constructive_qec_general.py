@@ -162,8 +162,8 @@ def verify_css_subsystem(
         raise ArithmeticError("gauge rank minus centre rank must be a nonnegative even number")
     gauge_qubits = numerator // 2
     k = n - gauge_qubits - rs
-    if k < 0:
-        raise ValueError("gauge generators define a negative logical-qubit count")
+    if k < 1:
+        raise ValueError("a QEC discovery candidate must encode at least one logical qubit")
     result = {
         "status": "EXACT_ALGEBRA",
         "n": n,
@@ -262,7 +262,7 @@ def search_random_two_body_subsystem_codes(
     min_d_z: int = 2,
 ) -> dict:
     """Search arbitrary two-body CSS gauge sets, not restricted to BBS matrices."""
-    if n < 3 or n > 18 or trials < 0 or k_target < 0:
+    if n < 3 or n > 18 or trials < 0 or k_target < 1:
         raise ValueError("invalid random subsystem search bounds")
     if not 0.0 <= p_x < 0.5 or not 0.0 <= p_z < 0.5:
         raise ValueError("noise probabilities must be in [0, 0.5)")
