@@ -229,7 +229,10 @@ def build_temporal_detector_error_model(
                 "fault_event_count": len(events), "fault_events": [], "detector_matrix": []}
 
     n_total, n_data = extraction["n_total_qubits"], extraction["n_data_qubits"]
-    ideal = simulate_circuit_level_noise(circuit, n_qubits=n_total,
+    ideal_circuit = [({**operation, "probability": 0.0}
+                      if operation.get("op") == "CORRELATED_PAULI" else dict(operation))
+                     for operation in circuit]
+    ideal = simulate_circuit_level_noise(ideal_circuit, n_qubits=n_total,
                                          noise=CircuitNoiseModel(), seed=0, detectors=detectors)
     detector_ids = list(detectors)
     ideal_bits = [ideal["detector_events"][key] for key in detector_ids]
