@@ -102,6 +102,7 @@ def compile_gauge_schedule(
     *,
     rounds: int = 2,
     x_direction: str = "ancilla_control",
+    ancilla_budget: int | None = None,
 ) -> dict[str, Any]:
     """Compile repeated X/Z weight-two gauge measurements.
 
@@ -122,7 +123,13 @@ def compile_gauge_schedule(
     x_combos, z_combos, x_centres, z_centres = _center_coefficients(matrix, x_pairs, z_pairs)
     alg = _algebra(matrix)
     n = alg["n"]
-    n_ancillas = max(len(x_pairs), len(z_pairs))
+    maximum_ancillas = max(len(x_pairs), len(z_pairs))
+    if ancilla_budget is None:
+        n_ancillas = maximum_ancillas
+    elif isinstance(ancilla_budget, bool) or not isinstance(ancilla_budget, int) or not 1 <= ancilla_budget <= maximum_ancillas:
+        raise ValueError(f"ancilla_budget must be in [1, {maximum_ancillas}]")
+    else:
+        n_ancillas = ancilla_budget
     ops: list[dict] = []
     measurement_records: list[dict] = []
     slot = 0
@@ -136,13 +143,9 @@ def compile_gauge_schedule(
 
     def phase(axis: str, pairs: Sequence[tuple[int, int]], round_index: int) -> None:
         nonlocal slot
-        prep = "RESET_PLUS" if axis == "X" and x_direction == "ancilla_control" else "RESET_ZERO"
-        # Reset the ancilla pool used by this phase. A fresh preparation is
-        # modelled at every check location, not a noiseless re-use.
-        for gauge_index in range(len(pairs)):
-            anc = n + gauge_index
-            _append(ops, prep, (anc,), round=round_index, axis=axis, gauge_index=gauge_index, slot=slot)
-        idle_slot(set(), f"r{round_index}-{axis}-prep")
+        batch_size = n_ancillas
+        batches = [list(range(begin, min(begin + batch_size, len(pairs))))
+                   for begin in range(0, len(pairs), batch_size)]
 
         if axis == "X" and x_direction == "data_control":
             # H^{⊗n} maps the desired XX checks to ZZ. The |0> ancillas,
@@ -152,48 +155,68 @@ def compile_gauge_schedule(
                         basis_change="X_to_Z", slot=slot)
             idle_slot(set(range(n)), f"r{round_index}-X-data-basis-in")
 
-        for endpoint in (0, 1):
-            active: set[int] = set()
-            cnot_ops: list[dict] = []
-            for gauge_index, (a, b) in enumerate(pairs):
-                data_q = (a, b)[endpoint]
-                anc = n + gauge_index
-                active.add(data_q)
-                if axis == "X" and x_direction == "ancilla_control":
-                    control, target = anc, data_q
-                else:
-                    # X-target orientation or standard Z-parity measurement.
-                    control, target = data_q, anc
-                cnot_ops.append({
-                    "kind": "CX", "qubits": (control, target),
-                    "round": round_index, "axis": axis, "gauge_index": gauge_index,
-                    "slot": slot, "slot_name": f"r{round_index}-{axis}-cx{endpoint}",
+        for batch_index, gauge_indices in enumerate(batches):
+            # A bounded ancilla pool is reused across batches. All checks in
+            # one batch receive distinct ancillas; the next batch begins only
+            # after their measurements, so reset is explicit.
+            for gauge_index in gauge_indices:
+                local_ancilla = gauge_index % batch_size
+                anc = n + local_ancilla
+                prep = "RESET_PLUS" if axis == "X" and x_direction == "ancilla_control" else "RESET_ZERO"
+                _append(ops, prep, (anc,), round=round_index, axis=axis,
+                        gauge_index=gauge_index, batch_index=batch_index, slot=slot)
+            idle_slot(set(), f"r{round_index}-{axis}-b{batch_index}-prep")
+
+            for endpoint in (0, 1):
+                active: set[int] = set()
+                cnot_ops: list[dict] = []
+                for gauge_index in gauge_indices:
+                    a, b = pairs[gauge_index]
+                    data_q = (a, b)[endpoint]
+                    local_ancilla = gauge_index % batch_size
+                    anc = n + local_ancilla
+                    active.add(data_q)
+                    if axis == "X" and x_direction == "ancilla_control":
+                        control, target = anc, data_q
+                    else:
+                        # Standard Z-parity measurement, or an X check after
+                        # conjugating every data qubit by H.
+                        control, target = data_q, anc
+                    cnot_ops.append({
+                        "kind": "CX", "qubits": (control, target),
+                        "round": round_index, "axis": axis, "gauge_index": gauge_index,
+                        "batch_index": batch_index, "slot": slot,
+                        "slot_name": f"r{round_index}-{axis}-b{batch_index}-cx{endpoint}",
+                    })
+                # Within a path, each endpoint is unique in its layer. Batching
+                # also prevents two checks from sharing the same reused ancilla.
+                touched = [q for op in cnot_ops for q in op["qubits"]]
+                if len(touched) != len(set(touched)):
+                    raise ArithmeticError(f"{axis} gauge batch {batch_index} layer {endpoint} has a qubit conflict")
+                ops.extend(cnot_ops)
+                idle_slot(active, f"r{round_index}-{axis}-b{batch_index}-cx{endpoint}")
+
+            if axis == "X" and x_direction == "ancilla_control":
+                for gauge_index in gauge_indices:
+                    anc = n + (gauge_index % batch_size)
+                    _append(ops, "H", (anc,), round=round_index, axis=axis,
+                            gauge_index=gauge_index, batch_index=batch_index, slot=slot)
+                idle_slot(set(), f"r{round_index}-{axis}-b{batch_index}-basis-rotation")
+
+            for gauge_index in gauge_indices:
+                anc = n + (gauge_index % batch_size)
+                measurement_id = len(measurement_records)
+                _append(
+                    ops, "MEASURE_Z", (anc,), round=round_index, axis=axis,
+                    gauge_index=gauge_index, batch_index=batch_index,
+                    measurement_id=measurement_id, slot=slot,
+                )
+                measurement_records.append({
+                    "measurement_id": measurement_id, "round": round_index,
+                    "axis": axis, "gauge_index": gauge_index, "ancilla": anc,
+                    "batch_index": batch_index,
                 })
-            # Check that the selected endpoints are disjoint in this CNOT layer.
-            touched = [q for op in cnot_ops for q in op["qubits"]]
-            if len(touched) != len(set(touched)):
-                raise ArithmeticError(f"{axis} gauge layer {endpoint} has a qubit conflict")
-            ops.extend(cnot_ops)
-            idle_slot(active, f"r{round_index}-{axis}-cx{endpoint}")
-
-        if axis == "X" and x_direction == "ancilla_control":
-            for gauge_index in range(len(pairs)):
-                anc = n + gauge_index
-                _append(ops, "H", (anc,), round=round_index, axis=axis, gauge_index=gauge_index, slot=slot)
-            idle_slot(set(), f"r{round_index}-{axis}-basis-rotation")
-
-        for gauge_index in range(len(pairs)):
-            anc = n + gauge_index
-            measurement_id = len(measurement_records)
-            _append(
-                ops, "MEASURE_Z", (anc,), round=round_index, axis=axis,
-                gauge_index=gauge_index, measurement_id=measurement_id, slot=slot,
-            )
-            measurement_records.append({
-                "measurement_id": measurement_id, "round": round_index,
-                "axis": axis, "gauge_index": gauge_index, "ancilla": anc,
-            })
-        idle_slot(set(), f"r{round_index}-{axis}-readout")
+            idle_slot(set(), f"r{round_index}-{axis}-b{batch_index}-readout")
 
         if axis == "X" and x_direction == "data_control":
             for q in range(n):
@@ -213,6 +236,7 @@ def compile_gauge_schedule(
         "n_total_qubits": n + n_ancillas,
         "rounds": rounds,
         "x_direction": x_direction,
+        "ancilla_budget": n_ancillas,
         "x_gauge_pairs": [list(pair) for pair in x_pairs],
         "z_gauge_pairs": [list(pair) for pair in z_pairs],
         "x_center_combinations": list(x_combos),
@@ -229,7 +253,10 @@ def compile_gauge_schedule(
             "measurement": sum(op["kind"] == "MEASURE_Z" for op in ops),
             "idle_data_locations": sum(op["kind"] == "IDLE" for op in ops),
         },
-        "cnot_layers_per_round": 4,
+        "cnot_layers_per_round": 2 * (
+            (len(x_pairs) + n_ancillas - 1) // n_ancillas
+            + (len(z_pairs) + n_ancillas - 1) // n_ancillas
+        ),
         "scope": "Pauli gauge measurements, ideal encoded initial state, perfect final centre readout; no ancilla-idle or non-Pauli noise",
     }
 
@@ -270,18 +297,16 @@ def _heisenberg_measurement(schedule: dict, measurement_id: int) -> dict[str, An
     expected_axis = record["axis"]
     expected_x = _pair_masks((tuple(schedule["x_gauge_pairs"][record["gauge_index"]]),))[0] if expected_axis == "X" else 0
     expected_z = _pair_masks((tuple(schedule["z_gauge_pairs"][record["gauge_index"]]),))[0] if expected_axis == "Z" else 0
-    gauge_bit = 1 << record["gauge_index"]
+    gauge_bit = 1 << (anc - schedule["n_data"])
     expected_ancilla = (
         "X" if expected_axis == "X" and schedule["x_direction"] == "ancilla_control"
         else "Z"
     )
     if expected_ancilla == "X":
-        allowed_prepared = (1 << len(schedule["x_gauge_pairs"])) - 1
+        allowed_prepared = (1 << schedule["n_ancillas"]) - 1
         ancilla_valid = bool(anc_x & gauge_bit) and (anc_x & ~allowed_prepared) == 0 and anc_z == 0
     else:
-        prepared_count = (len(schedule["x_gauge_pairs"]) if expected_axis == "X"
-                          else len(schedule["z_gauge_pairs"]))
-        allowed_prepared = (1 << prepared_count) - 1
+        allowed_prepared = (1 << schedule["n_ancillas"]) - 1
         ancilla_valid = bool(anc_z & gauge_bit) and (anc_z & ~allowed_prepared) == 0 and anc_x == 0
     expected_ok = data_mask_x == expected_x and data_mask_z == expected_z and ancilla_valid
     return {
