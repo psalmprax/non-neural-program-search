@@ -106,11 +106,12 @@ def compile_gauge_schedule(
 ) -> dict[str, Any]:
     """Compile repeated X/Z weight-two gauge measurements.
 
-    One ancilla is reused per gauge check index; the pool size is max(n_X,n_Z).
-    Each axis phase uses two CNOT layers. Within each layer, support endpoints
-    are disjoint because each row/column gauge graph is a path. X checks can be
-    measured with either CNOT orientation; Z checks use data-control/ancilla-
-    target with |0> preparation and Z readout.
+    The ancilla pool is configurable from one up to max(n_X,n_Z). Gauge checks
+    are measured in sequential batches, reusing ancillas between batches. With
+    a full pool, each axis needs two CNOT layers; smaller pools trade ancillas
+    for extra batches and idle exposure. X checks support either an ancilla-
+    control |+> measurement or an H-conjugated data-control |0> measurement;
+    Z checks use data-control/ancilla-target with |0> preparation and Z readout.
 
     IDLE fault locations are inserted for every data qubit not participating in
     a CNOT layer, and during reset/readout slots. Ancilla-idle noise is omitted.
@@ -295,6 +296,11 @@ def _heisenberg_measurement(schedule: dict, measurement_id: int) -> dict[str, An
     data_mask_z = z & ((1 << schedule["n_data"]) - 1)
     anc_x, anc_z = (x >> schedule["n_data"]) & ((1 << schedule["n_ancillas"]) - 1), (z >> schedule["n_data"]) & ((1 << schedule["n_ancillas"]) - 1)
     expected_axis = record["axis"]
+    if expected_axis == "X" and schedule["x_direction"] == "data_control":
+        # The pullback above reaches the state after the global H^{⊗n}
+        # pre-rotation (which precedes the ancilla reset). Translate it back
+        # to the original data basis by swapping every data X/Z component.
+        data_mask_x, data_mask_z = data_mask_z, data_mask_x
     expected_x = _pair_masks((tuple(schedule["x_gauge_pairs"][record["gauge_index"]]),))[0] if expected_axis == "X" else 0
     expected_z = _pair_masks((tuple(schedule["z_gauge_pairs"][record["gauge_index"]]),))[0] if expected_axis == "Z" else 0
     gauge_bit = 1 << (anc - schedule["n_data"])
