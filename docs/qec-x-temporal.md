@@ -82,6 +82,11 @@ observables were flipped and counts a failure when the answer is wrong. Decoders
   by one XOR-convolution per variable, and each record is decoded to its likeliest observable value. The table
   also gives the exact failure probability of that decoder under the model, with no sampling. The state count
   is capped (4,194,304 by default); larger models return `UNRESOLVED`.
+- `"ML_CATEGORICAL"`: `exact_categorical_ml_decoder_table` groups the unmerged fault events by physical
+  circuit location. Exactly one alternative or no fault can occur at each location; independent locations are
+  XOR-convolved. This avoids the legacy model's independent-marginal approximation for mutually exclusive
+  depolarizing alternatives. It is exact for the finite per-location model supplied by the DEM, not for unmodelled
+  leakage, coherent errors or cross-location correlations. The same explicit state cap applies.
 - `"MWPM"`: graphlike models only; hyperedges return `UNRESOLVED`.
 
 - `exact_categorical_ml_decoder_table` (module `qec_x_categorical`) consumes the
