@@ -37,7 +37,7 @@ The current exact evaluator is limited to (n\le18), independent X/Z component er
 
 The initial proposer samples arbitrary two-body X- and Z-gauge generator sets, derives the centre and subsystem parameters, filters by target (k,d_X,d_Z), and ranks feasible candidates using exact code-capacity ML. It is intentionally an exploratory search, not an optimality guarantee. Seeded search is reproducible.
 
-The standard 3×3 Bacon–Shor subsystem code is included as a known control. The tests verify its ([[9,1,4,3]])-style subsystem parameters ((n=9,k=1,r=4,d_X=d_Z=3)) and independently recompute exact ML failure by full error enumeration.
+The standard 3×3 Bacon–Shor subsystem code is included as a known control. The CI smoke benchmark searches 15 data qubits and 3 logical qubits with dX,dZ at least 3 under pX=10^-3 and pZ=10^-4, using both construction strategies. The tests verify its ([[9,1,4,3]])-style subsystem parameters ((n=9,k=1,r=4,d_X=d_Z=3)) and independently recompute exact ML failure by full error enumeration.
 
 ## Evidence boundary and next gates
 
