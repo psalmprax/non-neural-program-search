@@ -39,6 +39,14 @@ def _pair_masks(pairs: Sequence[tuple[int, int]]) -> tuple[int, ...]:
     return tuple((1 << a) | (1 << b) for a, b in pairs)
 
 
+def _xor_selected(basis: Sequence[int], coefficients: int) -> int:
+    result = 0
+    for index, value in enumerate(basis):
+        if (coefficients >> index) & 1:
+            result ^= value
+    return result
+
+
 def _coordinates_in_generators(target: int, generators: Sequence[int]) -> int:
     """Return coefficient bits expressing target as XOR of independent generators."""
     echelon: dict[int, tuple[int, int]] = {}
