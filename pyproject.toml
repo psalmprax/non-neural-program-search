@@ -11,7 +11,9 @@ requires-python = ">=3.10"
 dependencies = ["numpy>=1.26", "lightgbm>=4.0"]
 
 [project.optional-dependencies]
-studies = ["scipy", "scikit-learn", "matplotlib", "jax", "z3-solver"]
+studies = ["scipy", "scikit-learn", "matplotlib", "jax", "z3-solver", "pandas"]
+# What the core test files import beyond the base dependencies (.github/workflows/core.yml).
+core-tests = ["pytest", "z3-solver>=4.12", "pandas", "scikit-learn"]
 quantum = ["z3-solver>=4.12"]
 chemistry = ["rdkit>=2023.9.5"]
 materials = ["ase>=3.22"]

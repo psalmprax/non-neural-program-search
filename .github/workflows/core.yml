@@ -1,0 +1,53 @@
+name: Core engine tests
+
+# The older test files: the search engines (xe.c, sx.c), the string pipeline, the context
+# mixer, the superoptimizers and the package entry points. Added 7 December 2026; until then
+# CI ran only the QPhase, scientific-search and QEC-X tests (docs/check_6bbdc0d.md, section 2).
+# Tests that need files kept outside the repository (trained scorers, study task files,
+# benchmark data) skip themselves.
+
+on:
+  push:
+    branches: [stage]
+    paths:
+      - "src/**"
+      - "pyproject.toml"
+      - ".github/workflows/core.yml"
+  pull_request:
+    branches: [stage]
+    paths:
+      - "src/**"
+      - "pyproject.toml"
+      - ".github/workflows/core.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install NNPS and what the core tests import
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[core-tests]"
+      - name: Show the toolchain
+        run: |
+          gcc --version | head -1
+          python -c "import numpy, lightgbm, z3; print('numpy', numpy.__version__, 'lightgbm', lightgbm.__version__, 'z3', z3.get_version_string())"
+      - name: Engines, string pipeline, context mixer, superoptimizers, package
+        working-directory: src
+        run: python -m pytest test_xe.py test_sx.py test_strings.py test_cmx.py test_superopt.py test_hybrid_all.py test_nnps.py -q -rs
+      - name: Earlier study code
+        working-directory: src
+        run: python -m pytest test_distsearch.py test_engine3.py test_oe.py test_oeg.py test_run24.py test_side.py test_study23.py -q -rs
