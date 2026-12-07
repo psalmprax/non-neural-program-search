@@ -259,3 +259,330 @@ def build_temporal_detector_error_model(
             "the caller-supplied circuit and detector definitions are assumed correct",
         ],
     }
+
+
+
+def _solve_gf2(rows: Sequence[int], rhs: Sequence[int], n_variables: int) -> list[int] | None:
+    if len(rows) != len(rhs):
+        raise ValueError("rows and rhs must have equal lengths")
+    work = [int(row) | ((int(value) & 1) << n_variables) for row, value in zip(rows, rhs)]
+    pivots, rank = [], 0
+    for column in range(n_variables):
+        pivot = next((i for i in range(rank, len(work)) if (work[i] >> column) & 1), None)
+        if pivot is None:
+            continue
+        work[rank], work[pivot] = work[pivot], work[rank]
+        for i in range(len(work)):
+            if i != rank and ((work[i] >> column) & 1):
+                work[i] ^= work[rank]
+        pivots.append(column)
+        rank += 1
+    rhs_bit = 1 << n_variables
+    if any((row & ((1 << n_variables) - 1)) == 0 and (row & rhs_bit) for row in work):
+        return None
+    solution = [0] * n_variables
+    for row, pivot in zip(work[:rank], pivots):
+        solution[pivot] = 1 if row & rhs_bit else 0
+    return solution
+
+
+def decode_temporal_detector_bp_osd(
+    detector_matrix: Sequence[int],
+    syndrome: Sequence[int],
+    fault_probabilities: Sequence[float],
+    *,
+    max_iterations: int = 40,
+    osd_order: int = 2,
+    osd_window: int = 20,
+) -> dict:
+    """Decode a time-resolved detector record with heterogeneous BP+OSD priors."""
+    rows, m = [int(row) for row in detector_matrix], len(fault_probabilities)
+    if len(rows) != len(syndrome):
+        raise ValueError("one syndrome bit is required per detector row")
+    if any(row < 0 or row >> m for row in rows):
+        raise ValueError("detector matrix contains variables outside the declared fault register")
+    if any(bit not in (0, 1) for bit in syndrome):
+        raise ValueError("syndrome must contain binary detector events")
+    if any(isinstance(p, bool) or not isinstance(p, (int, float)) or not math.isfinite(p) or not 0 <= p <= 1
+           for p in fault_probabilities):
+        raise ValueError("fault probabilities must be finite values in [0,1]")
+    if isinstance(max_iterations, bool) or not isinstance(max_iterations, int) or max_iterations < 1:
+        raise ValueError("max_iterations must be positive")
+    if isinstance(osd_order, bool) or not isinstance(osd_order, int) or not 0 <= osd_order <= 4:
+        raise ValueError("osd_order must be in [0,4]")
+    if isinstance(osd_window, bool) or not isinstance(osd_window, int) or osd_window < 1:
+        raise ValueError("osd_window must be positive")
+
+    check_neighbours = [[v for v in range(m) if (row >> v) & 1] for row in rows]
+    variable_neighbours = [[] for _ in range(m)]
+    for check, neighbours in enumerate(check_neighbours):
+        for variable in neighbours:
+            variable_neighbours[variable].append(check)
+    for check, neighbours in enumerate(check_neighbours):
+        if not neighbours and syndrome[check]:
+            return {"status": "NO_SOLUTION", "reason": "nonzero detector event on an empty DEM row"}
+    if m == 0:
+        if any(syndrome):
+            return {"status": "NO_SOLUTION", "reason": "no fault variables can explain nonzero detector events"}
+        return {"status": "DECODED", "method": "temporal detector BP+OSD",
+                "correction_event_indices": [], "iterations": 0, "osd_patterns_tested": 1}
+
+    eps = 1e-12
+    priors = []
+    for probability in fault_probabilities:
+        clipped = min(1 - eps, max(eps, probability))
+        priors.append(max(-60.0, min(60.0, math.log((1 - clipped) / clipped))))
+    q_messages = {(c, v): priors[v] for c, ns in enumerate(check_neighbours) for v in ns}
+    r_messages = {(c, v): 0.0 for c, ns in enumerate(check_neighbours) for v in ns}
+    posterior = priors[:]
+    target_mask = sum(bit << index for index, bit in enumerate(syndrome))
+    bp_candidate, iterations = None, 0
+
+    def syndrome_mask(error):
+        return sum(((error & row).bit_count() & 1) << index for index, row in enumerate(rows))
+
+    for iteration in range(1, max_iterations + 1):
+        for check, neighbours in enumerate(check_neighbours):
+            sign = -1.0 if syndrome[check] else 1.0
+            for variable in neighbours:
+                value = sign
+                for other in neighbours:
+                    if other != variable:
+                        value *= math.tanh(q_messages[(check, other)] / 2.0)
+                value = max(-0.999999999, min(0.999999999, value))
+                r_messages[(check, variable)] = 2 * math.atanh(value)
+        for variable, neighbours in enumerate(variable_neighbours):
+            posterior[variable] = priors[variable] + sum(r_messages[(check, variable)] for check in neighbours)
+        for check, neighbours in enumerate(check_neighbours):
+            for variable in neighbours:
+                q_messages[(check, variable)] = priors[variable] + sum(
+                    r_messages[(other, variable)] for other in variable_neighbours[variable] if other != check
+                )
+        hard = sum((1 << variable) for variable, value in enumerate(posterior) if value < 0)
+        iterations = iteration
+        if syndrome_mask(hard) == target_mask:
+            bp_candidate = hard
+            break
+
+    def score(candidate):
+        total = 0.0
+        for variable, probability in enumerate(fault_probabilities):
+            probability = min(1 - eps, max(eps, probability))
+            total -= math.log(probability if (candidate >> variable) & 1 else 1 - probability)
+        return total
+
+    columns = [sum(((row >> variable) & 1) << check for check, row in enumerate(rows))
+               for variable in range(m)]
+    basis_variables, basis_columns = [], []
+    for variable in sorted(range(m), key=lambda v: (-abs(posterior[v]), v)):
+        if len(_rref(basis_columns + [columns[variable]], len(rows))[0]) > len(basis_columns):
+            basis_variables.append(variable)
+            basis_columns.append(columns[variable])
+    rank = len(basis_variables)
+    nonbasis = sorted((v for v in range(m) if v not in set(basis_variables)),
+                      key=lambda v: (abs(posterior[v]), v))
+    window = nonbasis[:min(len(nonbasis), osd_window)]
+    check_rows_for_basis = [
+        sum(((row >> variable) & 1) << index for index, variable in enumerate(basis_variables))
+        for row in rows
+    ]
+    best = bp_candidate
+    best_cost = score(bp_candidate) if bp_candidate is not None else float("inf")
+    patterns_tested = 0
+    for order in range(min(osd_order, len(window)) + 1):
+        for subset in combinations(window, order):
+            patterns_tested += 1
+            residual = target_mask
+            pattern_mask = 0
+            for variable in subset:
+                pattern_mask |= 1 << variable
+                residual ^= columns[variable]
+            rhs = [(residual >> check) & 1 for check in range(len(rows))]
+            solution = _solve_gf2(check_rows_for_basis, rhs, rank)
+            if solution is None:
+                continue
+            candidate = pattern_mask
+            for index, bit in enumerate(solution):
+                if bit:
+                    candidate |= 1 << basis_variables[index]
+            if syndrome_mask(candidate) != target_mask:
+                continue
+            candidate_cost = score(candidate)
+            if candidate_cost < best_cost:
+                best, best_cost = candidate, candidate_cost
+    if best is None:
+        return {"status": "NO_SOLUTION", "reason": "BP+OSD could not satisfy the detector record",
+                "iterations": iterations, "osd_patterns_tested": patterns_tested}
+    return {
+        "status": "DECODED",
+        "method": "heterogeneous sum-product BP with bounded reliability-ordered OSD",
+        "correction_event_indices": [v for v in range(m) if (best >> v) & 1],
+        "correction_mask": best, "iterations": iterations,
+        "bp_converged": bp_candidate is not None, "osd_patterns_tested": patterns_tested,
+        "osd_window": window, "negative_log_likelihood": best_cost,
+        "model": "independent circuit-location fault variables with circuit-derived detector signatures",
+    }
+
+
+def _frame_masks(pauli_string: str) -> tuple[int, int]:
+    x_mask = z_mask = 0
+    for qubit, symbol in enumerate(pauli_string):
+        if symbol in ("X", "Y"):
+            x_mask |= 1 << qubit
+        if symbol in ("Z", "Y"):
+            z_mask |= 1 << qubit
+    return x_mask, z_mask
+
+
+def _is_gauge_equivalent(pauli_string: str, gauge_generators: Sequence[str]) -> bool:
+    n = len(pauli_string)
+    x_mask, z_mask = _frame_masks(pauli_string)
+    residual = _stabilizer_vector((x_mask, z_mask), n)
+    gauge_vectors = []
+    for generator in gauge_generators:
+        gx, gz = _parse_pauli_string(generator, n)
+        gauge_vectors.append(_stabilizer_vector((gx, gz), n))
+    reduced, pivots = _rref(gauge_vectors, 2 * n)
+    for row, pivot in zip(reduced, pivots):
+        if (residual >> pivot) & 1:
+            residual ^= row
+    return residual == 0
+
+
+def run_subsystem_circuit_monte_carlo(
+    candidate: Mapping,
+    *,
+    rounds: int,
+    shots: int,
+    noise: CircuitNoiseModel,
+    seed: int = 0,
+    decoder: str = "BP_OSD",
+    max_fault_events: int = 20_000,
+    osd_order: int = 2,
+    osd_window: int = 20,
+) -> dict:
+    """Extract noisy subsystem syndromes over multiple rounds, decode, and score logical failures.
+
+    Success means the residual data Pauli belongs to the full gauge group and
+    therefore acts trivially on the protected logical subsystem. Leakage is
+    explicitly unresolved until a leakage-aware detector decoder is available.
+    """
+    if not isinstance(candidate, Mapping) or candidate.get("code_type") != "subsystem":
+        raise ValueError("candidate must be a qec_x_advanced subsystem candidate")
+    if not isinstance(noise, CircuitNoiseModel):
+        raise TypeError("noise must be a CircuitNoiseModel")
+    if decoder not in ("BP_OSD", "MWPM"):
+        raise ValueError("decoder must be BP_OSD or MWPM")
+    if noise.leakage_rate or noise.leakage_spread_probability:
+        return {"status": "UNRESOLVED", "reason": "temporal detector decoder does not yet decode leakage flags"}
+    if isinstance(shots, bool) or not isinstance(shots, int) or shots < 1:
+        raise ValueError("shots must be a positive integer")
+
+    n = candidate["n_qubits"]
+    extraction = build_subsystem_extraction_circuit(
+        candidate["gauge_generators"], n_data_qubits=n, rounds=rounds
+    )
+    dem = build_temporal_detector_error_model(extraction, noise=noise,
+                                               max_fault_events=max_fault_events)
+    if dem["status"] != "BUILT":
+        return {"status": "UNRESOLVED", "reason": dem.get("reason", "detector error model unavailable"),
+                "detector_error_model": dem}
+    events = dem["fault_events"]
+    probabilities, matrix = [event["probability"] for event in events], dem["detector_matrix"]
+    detector_ids = dem["detector_ids"]
+    graph_edges = None
+    if decoder == "MWPM":
+        graph_edges = []
+        for event in events:
+            signature = [index for index, bit in enumerate(event["detector_signature"]) if bit]
+            probability = event["probability"]
+            if len(signature) > 2:
+                return {"status": "UNRESOLVED",
+                        "reason": "circuit-derived detector model contains hyperedges; MWPM supports graphlike faults only"}
+            if not 0 < probability < 0.5:
+                return {"status": "UNRESOLVED", "reason": "MWPM requires event probabilities strictly between 0 and 0.5"}
+            if len(signature) == 1:
+                u, v = signature[0], None
+            elif len(signature) == 2:
+                u, v = signature
+            else:
+                continue
+            graph_edges.append({"u": u, "v": v,
+                                "weight": math.log((1 - probability) / probability),
+                                "qubit_id": event["event_index"]})
+
+    cache, failures, total_faults = {}, 0, 0
+    start = time.monotonic()
+    event_by_key = {event["fault_key"]: event for event in events}
+    for shot_index in range(shots):
+        shot_seed = (int(seed) + 0x9E3779B9 * (shot_index + 1)) & 0xFFFFFFFF
+        sampled = simulate_circuit_level_noise(
+            extraction["circuit"], n_qubits=extraction["n_total_qubits"],
+            noise=noise, seed=shot_seed, detectors=extraction["detectors"],
+        )
+        detector_bits = [sampled["detector_events"][detector_id] for detector_id in detector_ids]
+        syndrome_mask = sum(bit << index for index, bit in enumerate(detector_bits))
+        if decoder == "BP_OSD":
+            if syndrome_mask not in cache:
+                cache[syndrome_mask] = decode_temporal_detector_bp_osd(
+                    matrix, detector_bits, probabilities, osd_order=osd_order, osd_window=osd_window
+                )
+            decoded = cache[syndrome_mask]
+            correction_indices = decoded.get("correction_event_indices", [])
+        else:
+            decoded = decode_graphlike_mwpm(detector_bits, graph_edges,
+                                             detector_count=len(detector_ids))
+            correction_indices = decoded.get("correction_qubits", []) if decoded.get("status") == "DECODED" else []
+
+        data_frame = sampled["final_pauli_frame"][:n]
+        x_mask, z_mask = _frame_masks(data_frame)
+        unmapped = []
+        for fault in sampled["faults"]:
+            key = _fault_key(fault["location"], fault["type"], fault.get("pauli"))
+            if key not in event_by_key:
+                unmapped.append(fault)
+            else:
+                total_faults += 1
+        if unmapped:
+            return {"status": "UNRESOLVED",
+                    "reason": "sampled physical fault did not map to the precomputed detector model",
+                    "unmapped_faults": unmapped[:10]}
+        if decoded.get("status") != "DECODED":
+            failures += 1
+            continue
+        for event_index in correction_indices:
+            if isinstance(event_index, bool) or not isinstance(event_index, int) or not 0 <= event_index < len(events):
+                return {"status": "UNRESOLVED", "reason": "decoder returned a correction outside the detector error model"}
+            ex, ez = _frame_masks(events[event_index]["data_pauli"])
+            x_mask ^= ex
+            z_mask ^= ez
+        residual = "".join(
+            "Y" if (x_mask >> q) & 1 and (z_mask >> q) & 1
+            else "X" if (x_mask >> q) & 1
+            else "Z" if (z_mask >> q) & 1 else "I"
+            for q in range(n)
+        )
+        if not _is_gauge_equivalent(residual, candidate["gauge_generators"]):
+            failures += 1
+
+    lower, upper = wilson_interval(failures, shots)
+    return {
+        "status": "COMPLETED", "validator": TEMPORAL_VALIDATOR_VERSION,
+        "code": {"n": n, "rounds": rounds,
+                 "stabilizer_generators": len(extraction["stabilizer_generators"]),
+                 "ancillas": extraction["n_ancilla_qubits"]},
+        "decoder": decoder, "shots": shots, "logical_failures": failures,
+        "logical_failure_rate": failures / shots, "wilson_95_interval": [lower, upper],
+        "seed": seed, "sampled_fault_events": total_faults,
+        "detector_error_model": {"fault_variables": len(events),
+                                 "detectors": len(detector_ids), "matrix_rows": matrix},
+        "decoder_cache_entries": len(cache), "elapsed_seconds": time.monotonic() - start,
+        "assumptions": extraction["assumptions"],
+        "limits": [
+            "finite number of shots and rounds; rate is not an asymptotic threshold",
+            "initial state is assumed to be in the +1 code space",
+            "logical equivalence is evaluated modulo the full gauge group",
+            "leakage noise is not decoded in this milestone",
+            "independent location faults are assumed except explicit correlated Pauli events",
+        ],
+    }
