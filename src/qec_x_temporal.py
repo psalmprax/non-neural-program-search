@@ -159,6 +159,7 @@ def _enumerate_fault_events(circuit: Sequence[Mapping], noise: CircuitNoiseModel
     def add(location, fault_type, qubits, pauli, probability, placement):
         if probability > 0:
             events.append({"event_index": len(events), "location": location,
+                           "event_group": f"location-{location}",
                            "fault_type": fault_type, "qubits": list(qubits),
                            "pauli": pauli, "probability": float(probability),
                            "placement": placement,
@@ -260,6 +261,7 @@ def build_temporal_detector_error_model(
             "independent Pauli faults and explicit correlated Pauli events are modelled",
             "leakage is not decoded",
             "the caller-supplied circuit and detector definitions are assumed correct",
+            "mutually exclusive Pauli alternatives at one depolarizing location are represented by independent marginal DEM variables",
         ],
     }
 
@@ -472,6 +474,14 @@ def run_subsystem_circuit_monte_carlo(
     """
     if not isinstance(candidate, Mapping) or candidate.get("code_type") != "subsystem":
         raise ValueError("candidate must be a qec_x_advanced subsystem candidate")
+    proof = verify_subsystem_code(
+        candidate["gauge_generators"], n_qubits=candidate["n_qubits"],
+        max_states=2_000_000, time_limit_seconds=10,
+    )
+    if proof.get("status") != "VALID":
+        return {"status": "UNRESOLVED",
+                "reason": "subsystem candidate did not receive an exact VALID mathematical referee result",
+                "referee": proof}
     if not isinstance(noise, CircuitNoiseModel):
         raise TypeError("noise must be a CircuitNoiseModel")
     if decoder not in ("BP_OSD", "MWPM"):
@@ -586,6 +596,7 @@ def run_subsystem_circuit_monte_carlo(
             "initial state is assumed to be in the +1 code space",
             "logical equivalence is evaluated modulo the full gauge group",
             "leakage noise is not decoded in this milestone",
+            ""independent marginal event variables approximate mutually exclusive depolarizing Pauli alternatives",
             "independent location faults are assumed except explicit correlated Pauli events",
         ],
     }
