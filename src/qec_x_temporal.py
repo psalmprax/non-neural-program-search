@@ -589,6 +589,13 @@ def run_subsystem_circuit_monte_carlo(
         "seed": seed, "sampled_fault_events": total_faults,
         "detector_error_model": {"fault_variables": len(events),
                                  "detectors": len(detector_ids), "matrix_rows": matrix},
+        "circuit_resources": {
+            "total_operations": len(extraction["circuit"]),
+            "cnot_gates": sum(op["op"] == "CX" for op in extraction["circuit"]),
+            "idle_locations": sum(op["op"] == "IDLE" for op in extraction["circuit"]),
+            "reset_locations": sum(op["op"] in ("R0", "R+") for op in extraction["circuit"]),
+            "measurement_locations": sum(op["op"] in ("MZ", "MX") for op in extraction["circuit"]),
+        },
         "decoder_cache_entries": len(cache), "elapsed_seconds": time.monotonic() - start,
         "assumptions": extraction["assumptions"],
         "limits": [
@@ -621,8 +628,11 @@ def subsystem_case_manifest_digest(
     payload = {
         "schema_version": 1, "validator": TEMPORAL_VALIDATOR_VERSION,
         "case_id": str(case_id), "baseline_reference": str(baseline_reference),
-        "candidate_id": candidate["candidate_id"],
-        "baseline_candidate_id": baseline_candidate["candidate_id"],
+        "candidate": {"candidate_id": candidate["candidate_id"], "n_qubits": candidate["n_qubits"],
+                      "gauge_generators": sorted(candidate["gauge_generators"])},
+        "baseline_candidate": {"candidate_id": baseline_candidate["candidate_id"],
+                               "n_qubits": baseline_candidate["n_qubits"],
+                               "gauge_generators": sorted(baseline_candidate["gauge_generators"])},
         "rounds": rounds, "shots": shots, "noise": asdict(noise),
         "decoder": decoder, "seed": seed, "osd_order": osd_order, "osd_window": osd_window,
     }
