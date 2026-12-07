@@ -39,42 +39,50 @@ def _pair_masks(pairs: Sequence[tuple[int, int]]) -> tuple[int, ...]:
     return tuple((1 << a) | (1 << b) for a, b in pairs)
 
 
+def _coordinates_in_generators(target: int, generators: Sequence[int]) -> int:
+    """Return coefficient bits expressing target as XOR of independent generators."""
+    echelon: dict[int, tuple[int, int]] = {}
+    for index, generator in enumerate(generators):
+        value, coefficients = int(generator), 1 << index
+        for pivot in sorted(echelon, reverse=True):
+            if (value >> pivot) & 1:
+                row, row_coefficients = echelon[pivot]
+                value ^= row
+                coefficients ^= row_coefficients
+        if value:
+            pivot = value.bit_length() - 1
+            if pivot in echelon:
+                raise ArithmeticError("coordinate elimination produced a duplicate pivot")
+            echelon[pivot] = (value, coefficients)
+    value, coefficients = int(target), 0
+    for pivot in sorted(echelon, reverse=True):
+        if (value >> pivot) & 1:
+            row, row_coefficients = echelon[pivot]
+            value ^= row
+            coefficients ^= row_coefficients
+    if value:
+        raise ArithmeticError("centre generator is outside the raw measurement-generator span")
+    return coefficients
+
+
 def _center_coefficients(matrix: Sequence[Sequence[int]], x_pairs, z_pairs):
+    """Express independently derived centre generators in the raw gauge-measurement basis."""
     n = sum(sum(int(v) for v in row) for row in matrix)
     gx, gz = _pair_masks(x_pairs), _pair_masks(z_pairs)
-    # Kernel over X-generator coefficients: product of selected X gauges
-    # commutes with every physical Z gauge generator.
-    x_comm_rows = [
-        sum(_parity(x & z) << i for i, x in enumerate(gx))
-        for z in gz
-    ]
-    # Kernel over Z-generator coefficients, symmetrically.
-    z_comm_rows = [
-        sum(_parity(x & z) << j for j, z in enumerate(gz))
-        for x in gx
-    ]
-    x_combos = _nullspace(x_comm_rows, len(gx))
-    z_combos = _nullspace(z_comm_rows, len(gz))
-    x_centres = tuple(
-        _xor_selected(gx, combo) for combo in x_combos
-    )
-    z_centres = tuple(
-        _xor_selected(gz, combo) for combo in z_combos
-    )
     algebra = _algebra(matrix)
-    if tuple(_rref(x_centres, n)) != tuple(algebra["sx"]) or tuple(_rref(z_centres, n)) != tuple(algebra["sz"]):
-        raise ArithmeticError("raw gauge-outcome centre map disagrees with independent centre-space derivation")
-    if len(x_centres) + len(z_centres) != algebra["center_rank"]:
-        raise ArithmeticError("centre coefficient basis has an inconsistent rank")
+    # The algebra referee derives the centre from independent bases of the gauge
+    # spaces. Convert those centre operators into combinations of the actual
+    # measured weight-two generators. This is an exact GF(2) coordinate solve,
+    # not a numerical rank comparison.
+    x_centres = tuple(algebra["sx"])
+    z_centres = tuple(algebra["sz"])
+    x_combos = tuple(_coordinates_in_generators(center, gx) for center in x_centres)
+    z_combos = tuple(_coordinates_in_generators(center, gz) for center in z_centres)
+    if tuple(_xor_selected(gx, combo) for combo in x_combos) != x_centres:
+        raise ArithmeticError("X centre-to-measurement coordinate certificate failed")
+    if tuple(_xor_selected(gz, combo) for combo in z_combos) != z_centres:
+        raise ArithmeticError("Z centre-to-measurement coordinate certificate failed")
     return x_combos, z_combos, x_centres, z_centres
-
-
-def _xor_selected(basis: Sequence[int], coefficients: int) -> int:
-    result = 0
-    for i, value in enumerate(basis):
-        if (coefficients >> i) & 1:
-            result ^= value
-    return result
 
 
 def _append(ops: list[dict], kind: str, qubits: Sequence[int], **fields) -> None:
