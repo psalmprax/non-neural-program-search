@@ -75,3 +75,20 @@ def test_invalid_profiles_and_noise_are_rejected():
         build_product_universe([1, 0], [1, 2], 2)
     with pytest.raises(ValueError):
         exact_code_capacity_ml(((1, 1), (1, 0)), 0.7, 0.01)
+
+def test_asymmetric_noise_search_finds_32_qubit_d5_d3_candidate():
+    result = search_product_profiles(
+        k=3, d_x=5, d_z=3, max_rows=10, max_cols=7,
+        max_physical_qubits=35, p_x=1e-3, p_z=1e-4, verify_top=1,
+    )
+    candidate = result["best_candidate"]
+    assert result["status"] == "CANDIDATES_VERIFIED"
+    assert result["profile_pairs_considered"] == 7938
+    assert result["feasible_candidates"] == 427
+    assert candidate is not None
+    cert = candidate["verification"]
+    assert (cert["n_physical"], cert["k_logical"], cert["d_x"], cert["d_z"]) == (32, 3, 5, 3)
+    assert cert["gauge_qubits"] == 19
+    assert cert["gauge_rank"] == 48 and cert["center_rank"] == 10
+    assert candidate["noise"]["p_logical_total"] == pytest.approx(5.6605426002054315e-6, rel=1e-12)
+
