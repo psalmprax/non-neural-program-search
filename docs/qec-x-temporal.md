@@ -10,7 +10,7 @@ The initial data block is assumed to be in the +1 code space. The compiler does 
 
 ## Circuit-derived detector error model
 
-`build_temporal_detector_error_model` injects every permitted Pauli fault at the exact operation location in an otherwise noiseless circuit. It reruns the circuit and records each fault's space-time detector signature and final data Pauli frame. This creates a binary detector matrix with heterogeneous event priors corresponding to the declared one-qubit, two-qubit, idle, reset, measurement, and explicit correlated-Pauli channels.
+`build_temporal_detector_error_model` injects every permitted Pauli fault at the exact operation location in an otherwise noiseless circuit. It reruns the circuit and records each fault's space-time detector signature and final data Pauli frame. This creates a binary detector matrix with heterogeneous event priors corresponding to the declared one-qubit, two-qubit, idle, reset, measurement, and explicit correlated-Pauli channels. For BP+OSD, the mutually exclusive Pauli alternatives at one depolarizing location are currently represented as independent Bernoulli variables with their marginal probabilities. This is a rare-fault approximation, not the exact categorical likelihood for a depolarizing gate; event groups are retained in the ledger so a later grouped-factor decoder can replace it.
 
 This method is transparent and testable, but it can be computationally expensive as circuit size and fault locations grow. A hard event cap returns `UNRESOLVED`. Explicit correlated Pauli operations are included as event variables. Leakage is not yet a detector-model variable.
 
