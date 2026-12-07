@@ -1,0 +1,90 @@
+import pytest
+
+from qec_x_categorical import exact_categorical_ml_decoder_table
+
+
+def _dem(events, *, detectors=1, observables=None):
+    return {
+        "status": "BUILT",
+        "detector_count": detectors,
+        "observables": ["L0"] if observables is None else observables,
+        "fault_events": events,
+    }
+
+
+def _event(group, detector, observable, probability):
+    return {
+        "event_group": group,
+        "detector_signature_mask": detector,
+        "observable_mask": observable,
+        "probability": probability,
+    }
+
+
+def test_one_location_alternatives_are_exclusive_not_independent():
+    # Two alternatives from one location produce the same detector but
+    # different logical effects. The MAP decoder must fail with probability
+    # 0.1, not the independent-marginal XOR result.
+    dem = _dem([
+        _event("location-0", 1, 0, 0.2),
+        _event("location-0", 1, 1, 0.1),
+    ])
+    result = exact_categorical_ml_decoder_table(dem)
+    assert result["status"] == "BUILT"
+    assert result["location_groups"] == 1
+    assert result["logical_failure_probability"] == pytest.approx(0.1)
+    assert result["normalization"] == pytest.approx(1.0)
+
+
+def test_different_locations_are_independent_and_xor_convolved():
+    dem = _dem([
+        _event("location-0", 1, 0, 0.1),
+        _event("location-1", 1, 1, 0.2),
+    ])
+    result = exact_categorical_ml_decoder_table(dem)
+    assert result["location_groups"] == 2
+    assert result["logical_failure_probability"] == pytest.approx(0.1)
+    assert result["normalization_error"] < 1e-12
+
+
+def test_identical_outcomes_within_one_location_are_aggregated():
+    dem = _dem([
+        _event("location-0", 1, 1, 0.05),
+        _event("location-0", 1, 1, 0.05),
+    ])
+    result = exact_categorical_ml_decoder_table(dem)
+    assert result["logical_failure_probability"] == pytest.approx(0.0)
+    assert result["group_probability_sums"]["location-0"] == pytest.approx(0.1)
+
+
+def test_rejects_group_probability_sum_above_one():
+    dem = _dem([
+        _event("location-0", 1, 0, 0.7),
+        _event("location-0", 1, 1, 0.4),
+    ])
+    with pytest.raises(ValueError, match="sum to"):
+        exact_categorical_ml_decoder_table(dem)
+
+
+def test_rejects_missing_group_and_out_of_range_masks():
+    with pytest.raises(ValueError, match="event_group"):
+        exact_categorical_ml_decoder_table(_dem([{
+            "detector_signature_mask": 1, "observable_mask": 0, "probability": 0.1
+        }]))
+    with pytest.raises(ValueError, match="detector_signature_mask"):
+        exact_categorical_ml_decoder_table(_dem([
+            _event("location-0", 2, 0, 0.1)
+        ]))
+
+
+def test_unresolved_and_state_budget_abstain():
+    assert exact_categorical_ml_decoder_table({"status": "UNRESOLVED"})["status"] == "UNRESOLVED"
+    result = exact_categorical_ml_decoder_table(_dem([], detectors=3), max_states=4)
+    assert result["status"] == "UNRESOLVED"
+    assert result["required_states"] == 16
+
+
+def test_zero_fault_probability_model_normalizes():
+    result = exact_categorical_ml_decoder_table(_dem([]))
+    assert result["logical_failure_probability"] == pytest.approx(0.0)
+    assert result["normalization"] == pytest.approx(1.0)
