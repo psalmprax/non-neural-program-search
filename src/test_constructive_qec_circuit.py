@@ -55,4 +55,4 @@ def test_every_single_fault_is_accounted_and_decoder_coefficient_is_finite():
     assert report["fault_events_by_category"]["two_qubit"] == schedule["gate_counts"]["cx"] * 15
     assert report["fault_events_by_category"]["measurement"] == schedule["gate_counts"]["measurement"]
     assert math.isfinite(report["single_fault_logical_failure_coefficient"])
-    assert report["single_fault_logical_failure_coefficient"] >= 0.0
+    assert report["single_fault_logical_failure_coefficient"] == pytest.approx(0.0, abs=1e-12), report
