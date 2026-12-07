@@ -17,7 +17,8 @@ from typing import Any, Mapping
 
 import numpy as np
 
-from scientific_search import Adjudication, ScientificBudget, ScientificCandidate, StageEvidence, normalised_rmse
+from scientific_search import (Adjudication, ScientificBudget, ScientificCandidate, StageEvidence,
+                               normalised_rmse, term_support_on_splits)
 
 
 from materials_features import (
@@ -82,6 +83,12 @@ def _normalised_rmse(actual, predicted):
     return normalised_rmse(actual, predicted)
 
 
+def _predict_linear(features, model):
+    """Prediction of a fitted sparse equation given as (feature indices, centers, scales, coefficients)."""
+    indices, centers, scales, coefficients = model
+    return _design(features, indices, centers, scales) @ coefficients
+
+
 class MaterialsStructurePropertyAdapter:
     """Discover sparse property relationships from periodic structure graphs.
 
@@ -91,6 +98,15 @@ class MaterialsStructurePropertyAdapter:
     required target_unit is metadata for the measured property. All explanatory
     variables are normalized to dimensionless z-scores before fitting, so each
     fitted coefficient has the declared target unit.
+
+    Every descriptor must earn its place (added 7 December 2026). With the
+    descriptor left out and the rest refitted on the training split, the
+    predicted property must get worse by more than ``min_term_rmse_gain``, on
+    the adjudication split and on every stability split
+    (``scientific_search.term_support``). Without the rule a true
+    one-descriptor relation was validated together with every pair that adds
+    a second descriptor to it, ten of them per run (docs/check_6bbdc0d.md,
+    "Noise").
     """
 
     domain_id = "materials-structure-property-discovery"
@@ -98,7 +114,7 @@ class MaterialsStructurePropertyAdapter:
 
     def __init__(self, *, max_terms=3, max_candidates=2000,
                  max_normalized_rmse=0.05, max_coefficient_relative_drift=0.5,
-                 min_uncertainty_coverage=0.80):
+                 min_uncertainty_coverage=0.80, min_term_rmse_gain=0.05):
         if isinstance(max_terms, bool) or int(max_terms) != max_terms or max_terms < 1:
             raise ValueError("max_terms must be a positive integer")
         if isinstance(max_candidates, bool) or int(max_candidates) != max_candidates or max_candidates < 1:
@@ -107,6 +123,9 @@ class MaterialsStructurePropertyAdapter:
             raise ValueError("validation tolerances must be positive/non-negative")
         if not 0 < min_uncertainty_coverage <= 1:
             raise ValueError("min_uncertainty_coverage must be in (0, 1]")
+        if not (math.isfinite(min_term_rmse_gain) and min_term_rmse_gain >= 0):
+            raise ValueError("min_term_rmse_gain must be a finite non-negative number")
+        self.min_term_rmse_gain = float(min_term_rmse_gain)
         self.max_terms = int(max_terms)
         self.max_candidates = int(max_candidates)
         self.max_normalized_rmse = float(max_normalized_rmse)
@@ -228,13 +247,49 @@ class MaterialsStructurePropertyAdapter:
         except (KeyError, ValueError, TypeError, np.linalg.LinAlgError) as exc:
             return Adjudication("UNRESOLVED", "independent-materials-property-referee",
                                 f"independent property data or uncertainty check unavailable: {exc}")
+        method = "independent-structure-descriptor-evaluation-with-uncertainty-and-physical-bounds"
+        if not passed:
+            return Adjudication("INVALID", method,
+                                "property residual, uncertainty coverage, or physical bounds failed", details)
+        try:
+            gain = details["min_term_rmse_gain"] = self._term_gain(problem)
+            model, reduced_models = self._without_each_descriptor(problem, candidate.payload)
+            redundant, records = term_support_on_splits(
+                _predict_linear, model, reduced_models,
+                [_samples(problem, "adjudication", independent=True)], gain=gain)
+            details["term_support"] = records[0]
+        except (KeyError, ValueError, TypeError, np.linalg.LinAlgError) as exc:
+            return Adjudication("UNRESOLVED", method, f"the term-support check could not be run: {exc}", details)
+        if redundant:
+            return Adjudication("INVALID", method,
+                                "a descriptor can be removed without losing held-out accuracy: " + ", ".join(redundant),
+                                details)
         return Adjudication(
-            "VALID" if passed else "INVALID",
-            "independent-structure-descriptor-evaluation-with-uncertainty-and-physical-bounds",
-            "property residual, predictive interval coverage, and declared physical bounds pass"
-            if passed else "property residual, uncertainty coverage, or physical bounds failed",
-            details,
-        )
+            "VALID", method,
+            "property residual, predictive interval coverage, and declared physical bounds pass "
+            "and every descriptor helps", details)
+
+    def _term_gain(self, problem):
+        return float(problem.get("min_term_rmse_gain", self.min_term_rmse_gain))
+
+    def _without_each_descriptor(self, problem, payload):
+        """The candidate, and the equation refitted on the training split without each descriptor in turn.
+
+        Models are (feature indices, centers, scales, coefficients) for ``_predict_linear``. The training
+        structures are described with the referee's descriptor code, as every other held-out check is.
+        """
+        indices = np.asarray(payload["feature_indices"], dtype=int)
+        centers = np.asarray(payload["centers"], dtype=float)
+        scales = np.asarray(payload["scales"], dtype=float)
+        model = (indices, centers, scales, np.asarray(payload["coefficients"], dtype=float))
+        train_features, train_target = _samples(problem, "train", independent=True)
+        reduced_models = []
+        for position, name in enumerate(payload["features"]):
+            keep = np.arange(len(indices)) != position
+            fit = _fit_fixed(train_features, train_target, indices[keep], centers[keep], scales[keep])
+            reduced_models.append((str(name), None if fit is None else
+                                   (indices[keep], centers[keep], scales[keep], fit[0])))
+        return model, reduced_models
 
     def stability(self, problem, candidate, budget):
         splits = problem.get("stability_splits") or []
@@ -246,7 +301,7 @@ class MaterialsStructurePropertyAdapter:
         centers = np.asarray(payload["centers"], dtype=float)
         scales = np.asarray(payload["scales"], dtype=float)
         original = np.asarray(payload["coefficients"], dtype=float)
-        drifts = []
+        drifts, held_out = [], []
         for split in splits:
             try:
                 features = np.vstack([_referee_structure_features(row) for row in split["structures"]])
@@ -260,19 +315,31 @@ class MaterialsStructurePropertyAdapter:
                 fitted = fit[0]
                 drifts.append(float(np.max(np.abs(fitted - original)) /
                                     max(1.0, float(np.max(np.abs(original))))))
+                held_out.append((features, target))
             except (KeyError, ValueError, TypeError, np.linalg.LinAlgError) as exc:
                 return StageEvidence("stability", "unresolved", "fixed-support-materials-refit",
                                      f"stability split unavailable: {exc}")
         maximum = max(drifts, default=0.0)
         threshold = float(problem.get("max_coefficient_relative_drift",
                                       self.max_coefficient_relative_drift))
-        passed = maximum <= threshold
-        return StageEvidence(
-            "stability", "passed" if passed else "failed",
-            "refit fixed symbolic support on independent crystal structures",
-            "coefficients are stable" if passed else "coefficient drift exceeds tolerance",
-            {"max_relative_drift": maximum, "threshold": threshold, "split_drifts": drifts},
-        )
+        method = "refit fixed symbolic support on independent crystal structures"
+        details = {"max_relative_drift": maximum, "threshold": threshold, "split_drifts": drifts}
+        if not maximum <= threshold:
+            return StageEvidence("stability", "failed", method, "coefficient drift exceeds tolerance", details)
+        try:
+            gain = details["min_term_rmse_gain"] = self._term_gain(problem)
+            model, reduced_models = self._without_each_descriptor(problem, payload)
+            unsupported, details["term_support_by_split"] = term_support_on_splits(
+                _predict_linear, model, reduced_models, held_out, gain=gain)
+        except (KeyError, ValueError, TypeError, np.linalg.LinAlgError) as exc:
+            return StageEvidence("stability", "unresolved", method,
+                                 f"the term-support check could not be run: {exc}", details)
+        if unsupported:
+            return StageEvidence("stability", "failed", method,
+                                 "a descriptor does not help on an independent split: " + ", ".join(unsupported),
+                                 details)
+        return StageEvidence("stability", "passed", method,
+                             "coefficients are stable and every descriptor helps on every split", details)
 
     def _holdout_stage(self, problem, candidate, stage, prefix, threshold_key):
         try:

@@ -47,7 +47,8 @@ from reaction_energy import (validate_reaction_energy_evidence, validate_reactio
 from ase_calculations import evaluate_structure_with_ase  # noqa: E402
 from scientific_search import (                         # noqa: E402
     ScientificBudget, ScientificCandidate, Adjudication, StageEvidence,
-    ScientificDomainAdapter, run_scientific_search, normalised_rmse,
+    ScientificDomainAdapter, run_scientific_search, normalised_rmse, pooled_spread,
+    term_support, term_support_on_splits,
 )
 from qec_x import (                                     # noqa: E402
     QECXScientificAdapter, run_qec_discovery, verify_css_code,
@@ -72,6 +73,7 @@ from qec_x_advanced import (                             # noqa: E402
 
 __all__ = ["Config", "Situation", "Plan", "plan", "System", "SequenceModel", "plan_sequence", "synthesize", "synthesize_strings", "ScientificBudget", "ScientificCandidate", "Adjudication",
            "StageEvidence", "ScientificDomainAdapter", "run_scientific_search", "normalised_rmse",
+           "pooled_spread", "term_support", "term_support_on_splits",
            "SparsePolynomialEquationAdapter", "PolynomialDynamicsAdapter",
            "MassActionReactionNetworkAdapter", "GeneralizedLotkaVolterraAdapter",
            "MolecularReactionDiscoveryAdapter", "MaterialsStructurePropertyAdapter",

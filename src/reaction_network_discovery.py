@@ -15,7 +15,8 @@ from typing import Any, Mapping
 
 import numpy as np
 
-from scientific_search import Adjudication, ScientificBudget, ScientificCandidate, StageEvidence, normalised_rmse
+from scientific_search import (Adjudication, ScientificBudget, ScientificCandidate, StageEvidence,
+                               normalised_rmse, pooled_spread, term_support_on_splits)
 
 
 def _dataset(problem: Mapping[str, Any], prefix: str):
@@ -119,6 +120,30 @@ def _normalised_rmse(actual, predicted):
     return normalised_rmse(actual, predicted)
 
 
+def _normalised_element_imbalance(elements, derivatives):
+    """How far the observed derivatives are from conserving each element.
+
+    For each element: the root-mean-square, over the samples, of the rate of
+    change of that element's total, divided by the length of the element's row
+    (independent measurement noise of size s in every derivative then gives s)
+    and by the pooled spread of the derivatives, which is the denominator the
+    residual uses. The largest element is returned, so the number reads on the
+    same scale as the normalised residual.
+    """
+    rates = derivatives @ elements.T
+    lengths = np.linalg.norm(elements, axis=1)
+    per_element = np.sqrt(np.mean(np.square(rates), axis=0)) / np.where(lengths > 0, lengths, 1.0)
+    return float(np.max(per_element)) / pooled_spread(derivatives)
+
+
+def _reaction_text(reaction, names):
+    def side(counts):
+        parts = [("" if int(count) == 1 else f"{int(count)} ") + str(names[index])
+                 for index, count in enumerate(counts) if count]
+        return " + ".join(parts) or "nothing"
+    return f"{side(reaction['reactants'])} -> {side(reaction['products'])}"
+
+
 def _rhs(state, payload):
     return _predict_independently(np.asarray(state, dtype=float)[None, :], payload)[0]
 
@@ -154,17 +179,43 @@ class MassActionReactionNetworkAdapter:
     stability_splits=[{c, dc}, ...], and forward/replication trajectory lists.
     A trajectory is {t, c0, concentrations}. Candidate reaction topology comes
     from the explicit input library; the adapter searches combinations of it.
+
+    Two rules changed on 7 December 2026 (docs/check_6bbdc0d.md, "Noise"):
+
+    * The measured derivatives are no longer required to conserve the elements
+      to ``conservation_tolerance`` (1e-9 by default), which no measured data
+      set does. They are compared with ``max_normalized_element_imbalance``
+      instead, on the scale of the residual; left unset, the limit is the
+      residual tolerance in force. ``conservation_tolerance`` now governs only
+      what is exact by construction: the balance of each reaction, the
+      element totals along the model's own trajectories, and how far below
+      zero a concentration may be.
+    * Every reaction must earn its place. With the reaction left out and the
+      other rates refitted on the training split, the predicted derivatives
+      must get worse by more than ``min_term_rmse_gain`` for at least one
+      species, and must not get better for all species together; this is
+      required on the adjudication split and on every stability split
+      (``scientific_search.term_support``).
     """
 
     domain_id = "chemical-mass-action-network-discovery"
     uniqueness_supported = False
 
     def __init__(self, *, max_reactions=4, max_normalized_rmse=0.03,
-                 max_rate_relative_drift=0.5, conservation_tolerance=1e-9):
+                 max_rate_relative_drift=0.5, conservation_tolerance=1e-9,
+                 max_normalized_element_imbalance=None, min_term_rmse_gain=0.05):
         if isinstance(max_reactions, bool) or int(max_reactions) != max_reactions or max_reactions < 1:
             raise ValueError("max_reactions must be a positive integer")
         if max_normalized_rmse <= 0 or max_rate_relative_drift < 0 or conservation_tolerance <= 0:
             raise ValueError("validation tolerances must be positive/non-negative")
+        if max_normalized_element_imbalance is not None and not (
+                math.isfinite(max_normalized_element_imbalance) and max_normalized_element_imbalance >= 0):
+            raise ValueError("max_normalized_element_imbalance must be a finite non-negative number")
+        if not (math.isfinite(min_term_rmse_gain) and min_term_rmse_gain >= 0):
+            raise ValueError("min_term_rmse_gain must be a finite non-negative number")
+        self.max_normalized_element_imbalance = (
+            None if max_normalized_element_imbalance is None else float(max_normalized_element_imbalance))
+        self.min_term_rmse_gain = float(min_term_rmse_gain)
         self.max_reactions = int(max_reactions)
         self.max_normalized_rmse = float(max_normalized_rmse)
         self.max_rate_relative_drift = float(max_rate_relative_drift)
@@ -250,18 +301,61 @@ class MassActionReactionNetworkAdapter:
             return Adjudication("UNRESOLVED", "mass-action-and-element-balance-referee", "adjudication data or elemental composition unavailable")
         if c.shape[1] != len(candidate.payload["species_names"]):
             return Adjudication("INVALID", "species-dimension-check", "species dimension changed")
+        method = "independent-mass-action-evaluation-plus-elemental-invariant"
         predicted = _predict_independently(c, candidate.payload)
         rmse, normalised = _normalised_rmse(dc, predicted)
-        observed_imbalance = float(np.max(np.abs((np.asarray(problem["element_matrix"], dtype=float) @ dc.T))))
+        elements = np.asarray(problem["element_matrix"], dtype=float)
+        observed_imbalance = float(np.max(np.abs(elements @ dc.T)))
+        normalised_imbalance = _normalised_element_imbalance(elements, dc)
         threshold = float(problem.get("max_normalized_rmse", self.max_normalized_rmse))
         conservation_limit = float(problem.get("conservation_tolerance", self.conservation_tolerance))
-        valid = balanced and normalised <= threshold and observed_imbalance <= conservation_limit
-        return Adjudication("VALID" if valid else "INVALID", "independent-mass-action-evaluation-plus-elemental-invariant",
-                            "mass-action residual and elemental balance pass" if valid else "mass-action residual or elemental balance failed",
-                            {"rmse": rmse, "normalised_rmse": normalised, "threshold": threshold,
-                             "max_reaction_element_imbalance": imbalance,
-                             "observed_element_derivative_imbalance": observed_imbalance,
-                             "conservation_tolerance": conservation_limit})
+        imbalance_limit = problem.get("max_normalized_element_imbalance", self.max_normalized_element_imbalance)
+        imbalance_limit = threshold if imbalance_limit is None else float(imbalance_limit)
+        details = {"rmse": rmse, "normalised_rmse": normalised, "threshold": threshold,
+                   "max_reaction_element_imbalance": imbalance,
+                   "conservation_tolerance": conservation_limit,
+                   "observed_element_derivative_imbalance": observed_imbalance,
+                   "normalised_observed_element_imbalance": normalised_imbalance,
+                   "max_normalized_element_imbalance": imbalance_limit}
+        failures = []                            # each test is written so that NaN on either side fails it
+        if not balanced:
+            failures.append("a candidate reaction is not element-balanced")
+        if not normalised <= threshold:
+            failures.append("mass-action residual exceeds tolerance")
+        if not normalised_imbalance <= imbalance_limit:
+            failures.append("the observed derivatives do not conserve the elements within tolerance")
+        if failures:
+            return Adjudication("INVALID", method, "; ".join(failures), details)
+        try:
+            gain = details["min_term_rmse_gain"] = self._term_gain(problem)
+            redundant, records = term_support_on_splits(
+                _predict_independently, candidate.payload, self._without_each_reaction(problem, candidate),
+                [(c, dc)], gain=gain)
+            details["term_support"] = records[0]
+        except (KeyError, ValueError, TypeError) as exc:
+            return Adjudication("UNRESOLVED", method, f"the term-support check could not be run: {exc}", details)
+        if redundant:
+            return Adjudication("INVALID", method,
+                                "a reaction can be removed without losing held-out accuracy: " + ", ".join(redundant), details)
+        return Adjudication("VALID", method,
+                            "mass-action residual and elemental balance pass and every reaction helps", details)
+
+    def _term_gain(self, problem):
+        return float(problem.get("min_term_rmse_gain", self.min_term_rmse_gain))
+
+    def _without_each_reaction(self, problem, candidate):
+        """The network refitted on the training split without each reaction in turn: (name, model or None)."""
+        reactions = list(candidate.payload["reactions"])
+        names = candidate.payload["species_names"]
+        c_train, dc_train = _dataset(problem, "train")
+        models = []
+        for position, reaction in enumerate(reactions):
+            rest = reactions[:position] + reactions[position + 1:]
+            # With no reaction left nothing changes; that model predicts zero and needs no fit.
+            rates = _fit_nonnegative(*_reaction_design(c_train, dc_train, rest)) if rest else []
+            models.append((_reaction_text(reaction, names),
+                           None if rates is None else {"reactions": rest, "rate_constants": rates}))
+        return models
 
     def stability(self, problem, candidate, budget):
         splits = problem.get("stability_splits") or []
@@ -270,7 +364,7 @@ class MassActionReactionNetworkAdapter:
         reactions = candidate.payload["reactions"]
         original = np.asarray(candidate.payload["rate_constants"], dtype=float)
         denominator = max(1.0, float(np.max(np.abs(original))))
-        drifts = []
+        drifts, held_out = [], []
         for split in splits:
             try:
                 c, dc = np.asarray(split["c"], dtype=float), np.asarray(split["dc"], dtype=float)
@@ -283,14 +377,27 @@ class MassActionReactionNetworkAdapter:
                 if fitted is None:
                     return StageEvidence("stability", "failed", "fixed-network-rate-refit", "reaction rates are not identifiable on a stability split")
                 drifts.append(float(np.max(np.abs(fitted - original)) / denominator))
+                held_out.append((c, dc))
             except (KeyError, ValueError, TypeError):
                 return StageEvidence("stability", "unresolved", "fixed-network-rate-refit", "one or more stability splits are malformed")
         maximum = max(drifts, default=0.0)
         threshold = float(problem.get("max_rate_relative_drift", self.max_rate_relative_drift))
-        passed = maximum <= threshold
-        return StageEvidence("stability", "passed" if passed else "failed", "refit fixed reaction topology on independent concentration data",
-                             "rate constants stable" if passed else "rate-constant drift exceeds tolerance",
-                             {"max_relative_drift": maximum, "threshold": threshold, "split_drifts": drifts})
+        method = "refit fixed reaction topology on independent concentration data"
+        details = {"max_relative_drift": maximum, "threshold": threshold, "split_drifts": drifts}
+        if not maximum <= threshold:
+            return StageEvidence("stability", "failed", method, "rate-constant drift exceeds tolerance", details)
+        try:
+            gain = details["min_term_rmse_gain"] = self._term_gain(problem)
+            unsupported, details["term_support_by_split"] = term_support_on_splits(
+                _predict_independently, candidate.payload, self._without_each_reaction(problem, candidate),
+                held_out, gain=gain)
+        except (KeyError, ValueError, TypeError) as exc:
+            return StageEvidence("stability", "unresolved", method, f"the term-support check could not be run: {exc}", details)
+        if unsupported:
+            return StageEvidence("stability", "failed", method,
+                                 "a reaction does not help on an independent split: " + ", ".join(unsupported), details)
+        return StageEvidence("stability", "passed", method,
+                             "rate constants stable and every reaction helps on every split", details)
 
     def _trajectory_stage(self, problem, candidate, stage, key, threshold_key):
         trajectories = problem.get(key) or []

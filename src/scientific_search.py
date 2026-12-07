@@ -129,6 +129,16 @@ class StageEvidence:
             raise ValueError("passed evidence requires a method and evidence")
 
 
+def pooled_spread(actual):
+    """The spread that errors are measured against; see :func:`normalised_rmse`."""
+    import numpy as np
+    actual = np.asarray(actual, dtype=float)
+    centred = actual - np.mean(actual, axis=0, keepdims=True)
+    spread = float(np.sqrt(np.mean(np.square(centred))))
+    floor = 1e-6 * float(np.sqrt(np.mean(np.square(actual))))
+    return max(spread, floor, 1e-12)
+
+
 def normalised_rmse(actual, predicted):
     """Root-mean-square error divided by the spread of the observed values.
 
@@ -147,10 +157,106 @@ def normalised_rmse(actual, predicted):
     actual = np.asarray(actual, dtype=float)
     predicted = np.asarray(predicted, dtype=float)
     rmse = float(np.sqrt(np.mean(np.square(actual - predicted))))
-    centred = actual - np.mean(actual, axis=0, keepdims=True)
-    spread = float(np.sqrt(np.mean(np.square(centred))))
-    floor = 1e-6 * float(np.sqrt(np.mean(np.square(actual))))
-    return rmse, rmse / max(spread, floor, 1e-12)
+    return rmse, rmse / pooled_spread(actual)
+
+
+def term_support(actual, predicted, reduced_predictions, *, gain):
+    """Which terms of a fitted model can be left out without losing held-out accuracy.
+
+    ``predicted`` is the model's prediction of the held-out observations
+    ``actual``. ``reduced_predictions`` holds one ``(name, prediction)`` pair
+    per term: the prediction of the same model refitted on the training data
+    without that term, or ``None`` when it could not be refitted (that term is
+    then not judged).
+
+    A term helps when leaving it out
+
+    * makes at least one observed variable (one column of ``actual``) worse by
+      more than ``gain``, relative to the error with the term, and
+    * does not make the error over all variables together smaller.
+
+    The first test is per variable so that a term which matters only for a
+    variable of small spread is not lost in the pooled error. The second is
+    there because leaving a term out changes the refitted coefficients of the
+    others, and that side effect alone can make a variable the term does not
+    touch look worse, while the model as a whole predicts better without it.
+
+    A term that only fits noise changes the held-out error by a fraction of a
+    percent, so it does not help; neither does a term whose coefficient is
+    zero on exact data, where the comparison allows for round-off of 1e-9 of
+    the variable's size.
+
+    Returns ``(names of the terms that do not help, one record per judged
+    term)``. Raises ValueError when ``gain`` is not a finite non-negative
+    number, so that a mistyped setting cannot switch the rule off.
+    """
+    import numpy as np
+    if not _finite_number(gain) or gain < 0:
+        raise ValueError("min_term_rmse_gain must be a finite non-negative number")
+    actual = np.asarray(actual, dtype=float)
+    columns = actual.reshape(len(actual), -1)
+
+    def column_rmse(values):
+        values = np.asarray(values, dtype=float).reshape(columns.shape)
+        return np.sqrt(np.mean(np.square(columns - values), axis=0))
+
+    def pooled(rmse_by_column):
+        return float(np.sqrt(np.mean(np.square(rmse_by_column))))
+
+    def reported(values):
+        return float(values[0]) if len(values) == 1 else [float(value) for value in values]
+
+    with_term = column_rmse(predicted)
+    size = np.maximum(np.std(columns, axis=0), np.sqrt(np.mean(np.square(columns), axis=0)))
+    allowance = 1e-9 * np.maximum(size, 1e-300)
+    redundant, records = [], []
+    for name, reduced in reduced_predictions:
+        if reduced is None:
+            continue
+        without = column_rmse(reduced)
+        # NaN on either side compares false, so a term whose check cannot be computed does not help.
+        a_variable_is_worse = bool(np.any(without > with_term * (1.0 + gain) + allowance))
+        overall_not_better = pooled(without) > pooled(with_term)
+        helps = a_variable_is_worse and overall_not_better
+        record = {"term": name, "rmse_with": reported(with_term), "rmse_without": reported(without), "helps": helps}
+        if len(with_term) > 1:
+            record["pooled_rmse_with"], record["pooled_rmse_without"] = pooled(with_term), pooled(without)
+        records.append(record)
+        if not helps:
+            redundant.append(name)
+    return redundant, records
+
+
+def term_support_on_splits(predict, model, reduced_models, splits, *, gain):
+    """:func:`term_support` on each of several held-out splits.
+
+    ``predict(inputs, model)`` returns a fitted model's predictions. ``model``
+    is the candidate's; ``reduced_models`` holds one ``(name, model)`` pair per
+    term, the model refitted on the training data without that term, or
+    ``None`` when it could not be refitted. ``splits`` holds ``(inputs,
+    observed)`` pairs.
+
+    One held-out split of 30 samples lets a term that does nothing through in
+    about one case in a hundred, because its fitted coefficient and the noise
+    of the split can agree by chance; with three independent splits that
+    happened once in 200,000 simulated cases
+    (results/check_6bbdc0d/noise/term_rule_simulation.json). The adapters
+    therefore apply the rule to the adjudication split and again to every
+    stability split.
+
+    Returns ``(terms that do not help on at least one split, one list of
+    records per split)``. With more than one split each name says which split
+    it failed on.
+    """
+    splits = list(splits)
+    unsupported, records = [], []
+    for number, (inputs, observed) in enumerate(splits, start=1):
+        reduced = [(name, None if reduced_model is None else predict(inputs, reduced_model))
+                   for name, reduced_model in reduced_models]
+        redundant, rows = term_support(observed, predict(inputs, model), reduced, gain=gain)
+        records.append(rows)
+        unsupported.extend(name if len(splits) == 1 else f"{name} (split {number})" for name in redundant)
+    return unsupported, records
 
 
 class ScientificDomainAdapter(Protocol):

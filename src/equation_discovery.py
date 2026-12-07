@@ -17,7 +17,7 @@ from typing import Any, Mapping
 import numpy as np
 
 from scientific_search import (
-    Adjudication, ScientificBudget, ScientificCandidate, StageEvidence, normalised_rmse,
+    Adjudication, ScientificBudget, ScientificCandidate, StageEvidence, normalised_rmse, term_support_on_splits,
 )
 
 
@@ -121,8 +121,9 @@ class SparsePolynomialEquationAdapter:
     * Errors are measured against the spread of the observations, so a
       constant or irrelevant model scores about one instead of near zero.
     * A term must earn its place: refitted on the training split without it,
-      the support must do worse on the adjudication split by more than
-      ``min_term_rmse_gain``. Supports with a term that does not help are
+      the support must do worse by more than ``min_term_rmse_gain`` on the
+      adjudication split and, since the noise measurement of the same day, on
+      every stability split too. Supports with a term that does not help are
       rejected, so a true law is no longer validated alongside every superset.
     * The forward test must extrapolate: at least
       ``min_forward_extrapolation_fraction`` of the forward split must have a
@@ -255,11 +256,16 @@ class SparsePolynomialEquationAdapter:
                 "INVALID", "independent-scalar-equation-evaluation",
                 "independent adjudication residual exceeds configured tolerance", details,
             )
-        redundant = self._terms_that_do_not_help(problem, candidate, x, y, rmse, details)
-        if redundant is None:
+        try:
+            gain = details["min_term_rmse_gain"] = self._term_gain(problem)
+            redundant, records = term_support_on_splits(
+                _predict_independently, candidate.payload, self._without_each_term(problem, candidate),
+                [(x, y)], gain=gain)
+            details["term_support"] = records[0]
+        except (KeyError, ValueError, TypeError) as exc:
             return Adjudication(
                 "UNRESOLVED", "independent-scalar-equation-evaluation",
-                "training split unavailable for the term-support check", details,
+                f"the term-support check could not be run: {exc}", details,
             )
         if redundant:
             return Adjudication(
@@ -273,43 +279,29 @@ class SparsePolynomialEquationAdapter:
             details,
         )
 
-    def _terms_that_do_not_help(self, problem, candidate, x, y, rmse, details):
-        """Names of terms whose removal does not hurt on the adjudication split.
+    def _term_gain(self, problem):
+        return float(problem.get("min_term_rmse_gain", self.min_term_rmse_gain))
 
-        The support without the term is refitted on the training split and
-        scored on the adjudication split. A term is kept only if that score is
-        worse than the full support's by more than ``min_term_rmse_gain``
-        (relative), plus a tiny absolute allowance for round-off on exact data.
+    def _without_each_term(self, problem, candidate):
+        """The equation refitted on the training split without each term in turn: (name, model or None).
+
+        The rule that uses these is ``scientific_search.term_support``, shared
+        with the other adapters: a term is kept only if the model without it
+        does worse on held-out data by more than ``min_term_rmse_gain``.
+        Raises KeyError or ValueError when the training split is unusable; the
+        caller reports that as unresolved.
         """
         terms = [tuple(int(v) for v in term) for term in candidate.payload["terms"]]
-        gain = float(problem.get("min_term_rmse_gain", self.min_term_rmse_gain))
-        details["min_term_rmse_gain"] = gain
-        details["term_support"] = []
-        if not terms:
-            return []
-        try:
-            x_train, y_train = _dataset(problem, "train")
-        except (KeyError, ValueError):
-            return None
-        names = tuple(problem.get("feature_names", [f"x{i}" for i in range(x.shape[1])]))
-        allowance = 1e-9 * max(float(np.std(y)), float(np.sqrt(np.mean(np.square(y)))), 1e-300)
-        redundant = []
+        x_train, y_train = _dataset(problem, "train")
+        names = tuple(problem.get("feature_names", [f"x{i}" for i in range(x_train.shape[1])]))
+        models = []
         for position, term in enumerate(terms):
             reduced_terms = terms[:position] + terms[position + 1:]
             fitted = _fit(x_train, y_train, reduced_terms)
-            if fitted is None:
-                continue
-            reduced_payload = {"bias": float(fitted[0]), "terms": reduced_terms,
-                               "coefficients": [float(value) for value in fitted[1:]]}
-            reduced_rmse = float(np.sqrt(np.mean(np.square(
-                y - _predict_independently(x, reduced_payload)))))
-            helps = reduced_rmse > rmse * (1.0 + gain) + allowance
-            name = _term_name(term, names)
-            details["term_support"].append(
-                {"term": name, "rmse_with": rmse, "rmse_without": reduced_rmse, "helps": bool(helps)})
-            if not helps:
-                redundant.append(name)
-        return redundant
+            models.append((_term_name(term, names), None if fitted is None else {
+                "bias": float(fitted[0]), "terms": reduced_terms,
+                "coefficients": [float(value) for value in fitted[1:]]}))
+        return models
 
     def stability(self, problem, candidate, budget):
         splits = problem.get("stability_splits") or []
@@ -323,7 +315,7 @@ class SparsePolynomialEquationAdapter:
             [candidate.payload["bias"], *candidate.payload["coefficients"]], dtype=float
         )
         denominator = max(1.0, float(np.max(np.abs(original))))
-        drifts = []
+        drifts, held_out = [], []
         for split in splits:
             try:
                 x, y = np.asarray(split["x"], dtype=float), np.asarray(split["y"], dtype=float).reshape(-1)
@@ -338,6 +330,7 @@ class SparsePolynomialEquationAdapter:
                         "candidate support became rank-deficient on a stability split",
                     )
                 drifts.append(float(np.max(np.abs(fitted - original)) / denominator))
+                held_out.append((x, y))
             except (KeyError, ValueError, TypeError):
                 return StageEvidence(
                     "stability", "unresolved", "coefficient-refit-stability",
@@ -347,13 +340,24 @@ class SparsePolynomialEquationAdapter:
         threshold = float(problem.get(
             "max_coefficient_relative_drift", self.max_coefficient_relative_drift
         ))
-        return StageEvidence(
-            "stability", "passed" if maximum <= threshold else "failed",
-            "refit fixed symbolic support across independent data splits",
-            "coefficients remained stable" if maximum <= threshold else "coefficient drift exceeded threshold",
-            {"max_relative_drift": maximum, "threshold": threshold,
-             "split_count": len(drifts), "split_drifts": drifts},
-        )
+        method = "refit fixed symbolic support across independent data splits"
+        details = {"max_relative_drift": maximum, "threshold": threshold,
+                   "split_count": len(drifts), "split_drifts": drifts}
+        if not maximum <= threshold:             # NaN on either side is refused
+            return StageEvidence("stability", "failed", method, "coefficient drift exceeded threshold", details)
+        try:
+            gain = details["min_term_rmse_gain"] = self._term_gain(problem)
+            unsupported, details["term_support_by_split"] = term_support_on_splits(
+                _predict_independently, candidate.payload, self._without_each_term(problem, candidate),
+                held_out, gain=gain)
+        except (KeyError, ValueError, TypeError) as exc:
+            return StageEvidence("stability", "unresolved", method,
+                                 f"the term-support check could not be run: {exc}", details)
+        if unsupported:
+            return StageEvidence("stability", "failed", method,
+                                 "a term does not help on an independent split: " + ", ".join(unsupported), details)
+        return StageEvidence("stability", "passed", method,
+                             "coefficients remained stable and every term helps on every split", details)
 
     def _held_out_stage(self, problem, candidate, stage, prefix, threshold_key):
         try:

@@ -274,3 +274,34 @@ def test_nan_thresholds_validate_nothing():
             SparsePolynomialEquationAdapter(**{name: nan})
 
 
+
+def test_a_term_that_one_batch_of_data_supports_fails_on_the_stability_splits():
+    # The training and adjudication values carry a small x1^2 effect; the stability splits do
+    # not. The support with x1^2 passes adjudication and its coefficients drift little, so only
+    # the term check on the stability splits can stop it (added with the noise measurement of
+    # 7 December 2026: one held-out split lets a do-nothing term through about once in a
+    # hundred times when it has 30 samples).
+    law = lambda x: 2.0 + 3.0 * x[:, 0] - 1.5 * x[:, 0] * x[:, 1]
+    problem = _noisy_problem(law, 2, 5)
+    for key in ("train", "adjudication"):
+        problem[f"y_{key}"] = problem[f"y_{key}"] + 0.05 * problem[f"x_{key}"][:, 1] ** 2
+    result = run(SparsePolynomialEquationAdapter(max_degree=2, max_terms=3), problem)
+    assert result["validated_candidates"] == []
+    passed = {tuple(sorted(record["term"] for record in row["stages"][0]["details"]["term_support"])): row
+              for row in result["assessments"] if row["stages"] and row["stages"][0]["verdict"] == "VALID"}
+    assert ("x0", "x0*x1", "x1^2") in passed
+    stability = _stage(passed[("x0", "x0*x1", "x1^2")], "stability")
+    assert stability["status"] == "failed"
+    assert "x1^2 (split 1)" in stability["evidence"] and "x1^2 (split 2)" in stability["evidence"]
+    assert stability["details"]["max_relative_drift"] <= stability["details"]["threshold"]
+
+
+def test_term_gain_given_with_the_problem_must_be_a_finite_non_negative_number():
+    law = lambda x: 2.0 + 3.0 * x[:, 0] - 1.5 * x[:, 0] * x[:, 1]
+    for bad in (float("nan"), float("inf"), -1.0, "much"):
+        problem = _noisy_problem(law, 2, 5)
+        problem["min_term_rmse_gain"] = bad
+        result = run(SparsePolynomialEquationAdapter(max_degree=2, max_terms=3), problem)
+        assert result["validated_candidates"] == []
+        assert any(row["status"] == "unresolved" and "term-support check could not be run" in row["stages"][0]["evidence"]
+                   for row in result["assessments"])

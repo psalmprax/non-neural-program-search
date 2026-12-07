@@ -15,7 +15,8 @@ from typing import Any, Mapping
 
 import numpy as np
 
-from scientific_search import Adjudication, ScientificBudget, ScientificCandidate, StageEvidence, normalised_rmse
+from scientific_search import (Adjudication, ScientificBudget, ScientificCandidate, StageEvidence,
+                               normalised_rmse, term_support_on_splits)
 
 
 def _dataset(problem: Mapping[str, Any], prefix: str):
@@ -124,17 +125,31 @@ class GeneralizedLotkaVolterraAdapter:
     lists trajectories_forward / trajectories_replication. A trajectory is
     {t, n0, abundances}. Optional interaction_signs maps "i,j" to positive,
     nonnegative, negative, or nonpositive when justified by domain knowledge.
+
+    Every interaction must earn its place (added 7 December 2026). With the
+    interaction left out and the rest refitted on the training split, the
+    predicted rates of change must get worse by more than
+    ``min_term_rmse_gain`` for at least one population, and must not get
+    better for all populations together; this is required on the adjudication
+    split and on every stability split (``scientific_search.term_support``).
+    Without the rule noisy data validated the true interaction graph together
+    with the same graph plus an interaction that is not there
+    (docs/check_6bbdc0d.md, "Noise").
     """
 
     domain_id = "ecological-population-dynamics"
     uniqueness_supported = False
 
     def __init__(self, *, max_interactions=4, max_normalized_rmse=0.03,
-                 max_coefficient_relative_drift=0.5, boundary_tolerance=1e-9):
+                 max_coefficient_relative_drift=0.5, boundary_tolerance=1e-9,
+                 min_term_rmse_gain=0.05):
         if isinstance(max_interactions, bool) or int(max_interactions) != max_interactions or max_interactions < 0:
             raise ValueError("max_interactions must be a non-negative integer")
         if max_normalized_rmse <= 0 or max_coefficient_relative_drift < 0 or boundary_tolerance <= 0:
             raise ValueError("validation thresholds must be positive/non-negative")
+        if not (math.isfinite(min_term_rmse_gain) and min_term_rmse_gain >= 0):
+            raise ValueError("min_term_rmse_gain must be a finite non-negative number")
+        self.min_term_rmse_gain = float(min_term_rmse_gain)
         self.max_interactions = int(max_interactions)
         self.max_normalized_rmse = float(max_normalized_rmse)
         self.max_coefficient_relative_drift = float(max_coefficient_relative_drift)
@@ -217,12 +232,46 @@ class GeneralizedLotkaVolterraAdapter:
         rmse, normalised = _normalised_rmse(derivative, predicted)
         boundary_error = self._boundary_violation(abundance, derivative, epsilon)
         threshold = float(problem.get("max_normalized_rmse", self.max_normalized_rmse))
-        valid = normalised <= threshold and boundary_error <= epsilon and sign_failure is None
-        return Adjudication("VALID" if valid else "INVALID", "independent-per-capita-equation-plus-extinction-invariant",
-                            "derivative fit, extinction boundary, and sign constraints pass" if valid else "ecological residual or invariant failed",
-                            {"rmse": rmse, "normalised_rmse": normalised, "threshold": threshold,
-                             "max_extinction_boundary_derivative": boundary_error,
-                             "boundary_tolerance": epsilon, "sign_constraint_failure": sign_failure})
+        method = "independent-per-capita-equation-plus-extinction-invariant"
+        details = {"rmse": rmse, "normalised_rmse": normalised, "threshold": threshold,
+                   "max_extinction_boundary_derivative": boundary_error,
+                   "boundary_tolerance": epsilon, "sign_constraint_failure": sign_failure}
+        if not (normalised <= threshold and boundary_error <= epsilon and sign_failure is None):
+            return Adjudication("INVALID", method, "ecological residual or invariant failed", details)
+        try:
+            gain = details["min_term_rmse_gain"] = self._term_gain(problem)
+            redundant, records = term_support_on_splits(
+                _predict_independently, candidate.payload, self._without_each_interaction(problem, candidate, epsilon),
+                [(abundance, derivative)], gain=gain)
+            details["term_support"] = records[0]
+        except (KeyError, ValueError, TypeError) as exc:
+            return Adjudication("UNRESOLVED", method, f"the term-support check could not be run: {exc}", details)
+        if redundant:
+            return Adjudication("INVALID", method,
+                                "an interaction can be removed without losing held-out accuracy: " + ", ".join(redundant),
+                                details)
+        return Adjudication("VALID", method,
+                            "derivative fit, extinction boundary, and sign constraints pass and every interaction helps",
+                            details)
+
+    def _term_gain(self, problem):
+        return float(problem.get("min_term_rmse_gain", self.min_term_rmse_gain))
+
+    def _without_each_interaction(self, problem, candidate, epsilon):
+        """The model refitted on the training split without each interaction in turn: (name, model or None)."""
+        payload = candidate.payload
+        edges = [tuple(int(v) for v in edge) for edge in payload["interactions"]]
+        names = [str(name) for name in payload["population_names"]]
+        dimension = len(names)
+        n_train, dn_train = _dataset(problem, "train")
+        models = []
+        for position, (target, source) in enumerate(edges):
+            rest = edges[:position] + edges[position + 1:]
+            fitted = _fit_glv(n_train, dn_train, tuple(rest), epsilon)
+            models.append((f"{names[source]} on {names[target]}", None if fitted is None else {
+                "growth_rates": fitted[:dimension], "interactions": rest,
+                "interaction_coefficients": fitted[dimension:]}))
+        return models
 
     def stability(self, problem, candidate, budget):
         splits = problem.get("stability_splits") or []
@@ -231,7 +280,7 @@ class GeneralizedLotkaVolterraAdapter:
         edges = tuple(tuple(int(v) for v in edge) for edge in candidate.payload["interactions"])
         original = np.asarray([*candidate.payload["growth_rates"], *candidate.payload["interaction_coefficients"]], dtype=float)
         denominator = max(1.0, float(np.max(np.abs(original))))
-        drifts = []
+        drifts, held_out = [], []
         epsilon = float(problem.get("boundary_tolerance", self.boundary_tolerance))
         for split in splits:
             try:
@@ -242,14 +291,27 @@ class GeneralizedLotkaVolterraAdapter:
                 if fitted is None:
                     return StageEvidence("stability", "failed", "fixed-interaction-refit", "interaction support is unidentifiable or violates extinction invariance")
                 drifts.append(float(np.max(np.abs(fitted - original)) / denominator))
+                held_out.append((abundance, derivative))
             except (KeyError, ValueError, TypeError):
                 return StageEvidence("stability", "unresolved", "fixed-interaction-refit", "one or more stability splits are malformed")
         maximum = max(drifts, default=0.0)
         threshold = float(problem.get("max_coefficient_relative_drift", self.max_coefficient_relative_drift))
-        passed = maximum <= threshold
-        return StageEvidence("stability", "passed" if passed else "failed", "refit fixed ecological interaction graph on independent observations",
-                             "growth and interaction coefficients stable" if passed else "ecological coefficient drift exceeds tolerance",
-                             {"max_relative_drift": maximum, "threshold": threshold, "split_drifts": drifts})
+        method = "refit fixed ecological interaction graph on independent observations"
+        details = {"max_relative_drift": maximum, "threshold": threshold, "split_drifts": drifts}
+        if not maximum <= threshold:
+            return StageEvidence("stability", "failed", method, "ecological coefficient drift exceeds tolerance", details)
+        try:
+            gain = details["min_term_rmse_gain"] = self._term_gain(problem)
+            unsupported, details["term_support_by_split"] = term_support_on_splits(
+                _predict_independently, candidate.payload, self._without_each_interaction(problem, candidate, epsilon),
+                held_out, gain=gain)
+        except (KeyError, ValueError, TypeError) as exc:
+            return StageEvidence("stability", "unresolved", method, f"the term-support check could not be run: {exc}", details)
+        if unsupported:
+            return StageEvidence("stability", "failed", method,
+                                 "an interaction does not help on an independent split: " + ", ".join(unsupported), details)
+        return StageEvidence("stability", "passed", method,
+                             "growth and interaction coefficients stable and every interaction helps on every split", details)
 
     def _trajectory_stage(self, problem, candidate, stage, key, threshold_key):
         trajectories = problem.get(key) or []

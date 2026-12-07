@@ -1,4 +1,6 @@
 """Tests for domain-neutral scientific discovery contracts."""
+import numpy as np
+
 import scientific_search as S
 
 
@@ -260,3 +262,103 @@ def test_only_the_value_true_allows_a_unique_decision():
         assert result["decision"] == "INSUFFICIENT_EVIDENCE" and result["unique_decision_allowed"] is False, value
 
 
+
+# ---------------------------------------------------------------------------------------------
+# The rule every regression adapter shares: a term must earn its place (7 December 2026).
+
+def _alternating(count):
+    return np.where(np.arange(count) % 2 == 0, 1.0, -1.0)
+
+
+def test_pooled_spread_is_what_the_normalised_error_divides_by():
+    rng = np.random.default_rng(3)
+    actual = rng.normal(size=(50, 3)) * [1.0, 10.0, 0.1] + [100.0, 0.0, -5.0]
+    predicted = actual + rng.normal(scale=0.2, size=actual.shape)
+    rmse, normalised = S.normalised_rmse(actual, predicted)
+    assert normalised == rmse / S.pooled_spread(actual)
+    centred = actual - actual.mean(axis=0)
+    assert abs(S.pooled_spread(actual) - np.sqrt(np.mean(centred ** 2))) < 1e-12
+    assert abs(S.pooled_spread(np.full(10, 7.0)) - 7.0e-6) < 1e-15   # constant data: the floor, not zero
+
+
+def test_term_support_keeps_a_term_that_matters_and_drops_one_that_does_not():
+    actual = np.linspace(0.0, 10.0, 100)
+    error = 0.1 * _alternating(100)
+    redundant, records = S.term_support(actual, actual + error, [
+        ("matters", actual + 10 * error),          # ten times worse without it
+        ("spare", actual + 1.04 * error),          # 4% worse without it: below the 5% asked for
+        ("just enough", actual + 1.06 * error),
+        ("could not be refitted", None),           # not judged
+    ], gain=0.05)
+    assert redundant == ["spare"]
+    assert [record["term"] for record in records] == ["matters", "spare", "just enough"]
+    assert [record["helps"] for record in records] == [True, False, True]
+    assert abs(records[0]["rmse_with"] - 0.1) < 1e-12 and abs(records[0]["rmse_without"] - 1.0) < 1e-12
+    assert "pooled_rmse_with" not in records[0]    # one variable: nothing to pool
+
+
+def test_term_support_judges_each_variable_but_not_against_the_whole():
+    actual = np.column_stack([np.linspace(0.0, 1.0, 100), np.linspace(0.0, 50.0, 100)])
+    wave = _alternating(100)
+
+    def off_by(first, second):
+        return actual + np.column_stack([first * wave, second * wave])
+
+    redundant, records = S.term_support(actual, off_by(0.1, 1.0), [
+        # Twice as bad for the small variable, the large one untouched. Pooled, that is 1.5%:
+        # a pooled-only rule would drop a term that the small variable plainly needs.
+        ("needed by the small variable", off_by(0.2, 1.0)),
+        # Twice as bad for the small variable only because the other coefficients were refitted,
+        # while the model as a whole predicts better without the term.
+        ("side effect of the refit", off_by(0.2, 0.9)),
+        ("does nothing", off_by(0.1, 1.0)),
+    ], gain=0.05)
+    assert redundant == ["side effect of the refit", "does nothing"]
+    assert len(records[0]["rmse_with"]) == 2 and len(records[0]["rmse_without"]) == 2   # one per variable
+    assert abs(records[0]["pooled_rmse_with"] - np.sqrt((0.01 + 1.0) / 2)) < 1e-12
+    assert abs(records[0]["pooled_rmse_without"] - np.sqrt((0.04 + 1.0) / 2)) < 1e-12
+    assert records[1]["pooled_rmse_without"] < records[1]["pooled_rmse_with"]
+
+
+def test_term_support_on_exact_data_ignores_round_off():
+    actual = np.linspace(1.0, 2.0, 50)
+    redundant, _ = S.term_support(actual, actual, [
+        ("zero coefficient", actual + 1e-13 * _alternating(50)),
+        ("real", actual + 1e-3 * _alternating(50)),
+    ], gain=0.05)
+    assert redundant == ["zero coefficient"]
+
+
+def test_term_support_refuses_settings_and_numbers_it_cannot_use():
+    import pytest
+    actual = np.linspace(0.0, 10.0, 100)
+    error = 0.1 * _alternating(100)
+    for bad in (float("nan"), float("inf"), -0.05, None, "0.05", True):
+        with pytest.raises(ValueError, match="min_term_rmse_gain"):
+            S.term_support(actual, actual + error, [("matters", actual + 10 * error)], gain=bad)
+    # a comparison that cannot be computed does not count in the term's favour
+    redundant, records = S.term_support(actual, actual + error, [("unknown", np.full(100, np.nan))], gain=0.05)
+    assert redundant == ["unknown"] and records[0]["helps"] is False
+    redundant, _ = S.term_support(actual, np.full(100, np.nan), [("matters", actual + 10 * error)], gain=0.05)
+    assert redundant == ["matters"]
+
+
+def test_term_support_on_splits_says_which_split_a_term_failed_on():
+    def predict(x, model):
+        return model[0] + model[1] * x + model[2] * x ** 2
+
+    x_one, x_two = np.linspace(0.0, 1.0, 40), np.linspace(0.0, 1.0, 60)
+    curved = (1.0, 2.0, 0.5)
+    straight = (0.9, 2.5, 0.0)                     # what a refit without the square might give
+    flat = (2.0, 0.0, 0.0)
+    splits = [(x_one, predict(x_one, curved)),     # the square is real here
+              (x_two, predict(x_two, straight))]   # and absent here
+    reduced = [("x", flat), ("x^2", straight)]
+    unsupported, records = S.term_support_on_splits(predict, curved, reduced, splits, gain=0.05)
+    assert unsupported == ["x^2 (split 2)"]
+    assert [len(rows) for rows in records] == [2, 2]
+    assert [row["helps"] for row in records[0]] == [True, True]
+    assert [row["helps"] for row in records[1]] == [True, False]
+    # with a single split the names stay bare
+    unsupported, records = S.term_support_on_splits(predict, curved, reduced, splits[1:], gain=0.05)
+    assert unsupported == ["x^2"] and len(records) == 1

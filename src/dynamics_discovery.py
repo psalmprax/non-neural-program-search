@@ -15,7 +15,8 @@ from typing import Any, Mapping
 
 import numpy as np
 
-from scientific_search import Adjudication, ScientificBudget, ScientificCandidate, StageEvidence, normalised_rmse
+from scientific_search import (Adjudication, ScientificBudget, ScientificCandidate, StageEvidence,
+                               normalised_rmse, term_support_on_splits)
 
 
 def _dataset(problem: Mapping[str, Any], prefix: str):
@@ -100,13 +101,23 @@ class PolynomialDynamicsAdapter:
     stability_splits=[{x, dx}, ...], trajectories_forward, and
     trajectories_replication. Each trajectory is {t, x0, states}; states are
     frozen reference trajectories and are never used for coefficient fitting.
+
+    Every term must earn its place (added 7 December 2026). With the term left
+    out and the rest refitted on the training split, the predicted derivatives
+    must get worse by more than ``min_term_rmse_gain`` for at least one state,
+    and must not get better for all states together; this is required on the
+    adjudication split and on every stability split
+    (``scientific_search.term_support``). Without the rule a true vector field
+    was validated together with every candidate that adds a term to it, on
+    exact and on noisy data alike (docs/check_6bbdc0d.md, "Noise").
     """
 
     domain_id = "dynamical-systems-discovery"
     uniqueness_supported = False
 
     def __init__(self, *, max_degree=2, max_terms=4, max_basis_terms=128,
-                 max_normalized_rmse=0.03, max_coefficient_relative_drift=0.5):
+                 max_normalized_rmse=0.03, max_coefficient_relative_drift=0.5,
+                 min_term_rmse_gain=0.05):
         if isinstance(max_degree, bool) or int(max_degree) != max_degree or max_degree < 1:
             raise ValueError("max_degree must be a positive integer")
         if isinstance(max_terms, bool) or int(max_terms) != max_terms or max_terms < 0:
@@ -115,6 +126,9 @@ class PolynomialDynamicsAdapter:
             raise ValueError("max_basis_terms must be a positive integer")
         if max_normalized_rmse <= 0 or max_coefficient_relative_drift < 0:
             raise ValueError("validation thresholds must be positive/non-negative")
+        if not (math.isfinite(min_term_rmse_gain) and min_term_rmse_gain >= 0):
+            raise ValueError("min_term_rmse_gain must be a finite non-negative number")
+        self.min_term_rmse_gain = float(min_term_rmse_gain)
         self.max_degree = int(max_degree)
         self.max_terms = int(max_terms)
         self.max_basis_terms = int(max_basis_terms)
@@ -179,10 +193,38 @@ class PolynomialDynamicsAdapter:
         predicted = _predict_independently(x, candidate.payload)
         rmse, normalised = _normalised_rmse(dx, predicted)
         threshold = float(problem.get("max_normalized_rmse", self.max_normalized_rmse))
-        valid = normalised <= threshold
-        return Adjudication("VALID" if valid else "INVALID", "independent-termwise-vector-field-referee",
-                            "held-out derivative residual within tolerance" if valid else "held-out derivative residual exceeds tolerance",
-                            {"rmse": rmse, "normalised_rmse": normalised, "threshold": threshold, "samples": len(x)})
+        method = "independent-termwise-vector-field-referee"
+        details = {"rmse": rmse, "normalised_rmse": normalised, "threshold": threshold, "samples": len(x)}
+        if not normalised <= threshold:          # NaN on either side is refused
+            return Adjudication("INVALID", method, "held-out derivative residual exceeds tolerance", details)
+        try:
+            gain = details["min_term_rmse_gain"] = self._term_gain(problem)
+            redundant, records = term_support_on_splits(
+                _predict_independently, candidate.payload, self._without_each_term(problem, candidate),
+                [(x, dx)], gain=gain)
+            details["term_support"] = records[0]
+        except (KeyError, ValueError, TypeError) as exc:
+            return Adjudication("UNRESOLVED", method, f"the term-support check could not be run: {exc}", details)
+        if redundant:
+            return Adjudication("INVALID", method,
+                                "a term can be removed without losing held-out accuracy: " + ", ".join(redundant), details)
+        return Adjudication("VALID", method, "held-out derivative residual within tolerance and every term helps", details)
+
+    def _term_gain(self, problem):
+        return float(problem.get("min_term_rmse_gain", self.min_term_rmse_gain))
+
+    def _without_each_term(self, problem, candidate):
+        """The vector field refitted on the training split without each term in turn: (name, model or None)."""
+        terms = [tuple(int(v) for v in term) for term in candidate.payload["terms"]]
+        names = [str(name) for name in candidate.payload["state_names"]]
+        x_train, dx_train = _dataset(problem, "train")
+        models = []
+        for position, term in enumerate(terms):
+            rest = terms[:position] + terms[position + 1:]
+            fitted = _fit(x_train, dx_train, rest)
+            models.append(("*".join(names[v] for v in term),
+                           None if fitted is None else {"terms": rest, "coefficients": fitted}))
+        return models
 
     def stability(self, problem, candidate, budget):
         splits = problem.get("stability_splits") or []
@@ -191,7 +233,7 @@ class PolynomialDynamicsAdapter:
         terms = tuple(tuple(int(v) for v in term) for term in candidate.payload["terms"])
         original = np.asarray(candidate.payload["coefficients"], dtype=float)
         denominator = max(1.0, float(np.max(np.abs(original))))
-        drifts = []
+        drifts, held_out = [], []
         for split in splits:
             try:
                 x, dx = np.asarray(split["x"], dtype=float), np.asarray(split["dx"], dtype=float)
@@ -201,14 +243,27 @@ class PolynomialDynamicsAdapter:
                 if fitted is None:
                     return StageEvidence("stability", "failed", "fixed-support-refit", "candidate support is rank-deficient on a stability split")
                 drifts.append(float(np.max(np.abs(fitted - original)) / denominator))
+                held_out.append((x, dx))
             except (KeyError, ValueError, TypeError):
                 return StageEvidence("stability", "unresolved", "fixed-support-refit", "one or more stability splits are missing or malformed")
         maximum = max(drifts, default=0.0)
         threshold = float(problem.get("max_coefficient_relative_drift", self.max_coefficient_relative_drift))
-        passed = maximum <= threshold
-        return StageEvidence("stability", "passed" if passed else "failed", "refit fixed vector-field support on independent samples",
-                             "coefficient drift within tolerance" if passed else "coefficient drift exceeds tolerance",
-                             {"max_relative_drift": maximum, "threshold": threshold, "split_drifts": drifts})
+        method = "refit fixed vector-field support on independent samples"
+        details = {"max_relative_drift": maximum, "threshold": threshold, "split_drifts": drifts}
+        if not maximum <= threshold:
+            return StageEvidence("stability", "failed", method, "coefficient drift exceeds tolerance", details)
+        try:
+            gain = details["min_term_rmse_gain"] = self._term_gain(problem)
+            unsupported, details["term_support_by_split"] = term_support_on_splits(
+                _predict_independently, candidate.payload, self._without_each_term(problem, candidate),
+                held_out, gain=gain)
+        except (KeyError, ValueError, TypeError) as exc:
+            return StageEvidence("stability", "unresolved", method, f"the term-support check could not be run: {exc}", details)
+        if unsupported:
+            return StageEvidence("stability", "failed", method,
+                                 "a term does not help on an independent split: " + ", ".join(unsupported), details)
+        return StageEvidence("stability", "passed", method,
+                             "coefficient drift within tolerance and every term helps on every split", details)
 
     def _trajectory_stage(self, problem, candidate, stage, key, threshold_key):
         trajectories = problem.get(key) or []
