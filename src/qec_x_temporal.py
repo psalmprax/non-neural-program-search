@@ -1028,9 +1028,7 @@ def run_subsystem_circuit_monte_carlo(
             "initial state is assumed to be in the +1 code space",
             "the last round is followed by an ideal stabilizer readout",
             "leakage noise is not decoded in this milestone",
-            ("legacy ML and BP_OSD use independent marginal event variables; ML_CATEGORICAL preserves
-             mutually exclusive alternatives within each circuit location" if decoder != "ML_CATEGORICAL"
-             else "ML_CATEGORICAL preserves mutually exclusive alternatives within each circuit location"),
+            "legacy ML and BP_OSD use independent marginal event variables; ML_CATEGORICAL uses per-location categorical outcomes",
             "independent location faults are assumed except explicit correlated Pauli events",
         ],
     }
