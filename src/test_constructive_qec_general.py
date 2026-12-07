@@ -67,12 +67,12 @@ def test_zero_noise_has_zero_logical_failure():
 def test_random_two_body_search_is_seed_reproducible_and_auditable():
     kwargs = dict(
         n=9, k_target=1, trials=8, seed=20261207,
-        p_x=0.01, p_z=0.005, min_d_x=2, min_d_z=2,
+        p_x=0.01, p_z=0.005, min_d_x=2, min_d_z=2,\n        gauge_generator_counts=(4, 5, 6),
     )
     first = search_random_two_body_subsystem_codes(**kwargs)
     second = search_random_two_body_subsystem_codes(**kwargs)
     assert first == second
-    assert first["trials"] == 8
+    assert first["trials"] == 8\n    assert first["gauge_generator_counts"] == [4, 5, 6]
     if first["best_candidate"] is not None:
         candidate = first["best_candidate"]
         cert = verify_css_subsystem(candidate["gx_rows"], candidate["gz_rows"], 9)
