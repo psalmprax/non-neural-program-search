@@ -1,0 +1,467 @@
+"""Circuit-level gauge-extraction compiler and single-fault audit for BBS QEC.
+
+This independent module turns a binary inner-product BBS matrix into repeated
+weight-two gauge measurements, verifies each measurement circuit by Heisenberg
+pullback, and enumerates every single Pauli/measurement fault in a Pauli-frame
+model. It reports whether a single fault is distinguishable by the resulting
+centre-syndrome time history and final perfect syndrome.
+
+The model is deliberately explicit: no coherent noise, leakage, crosstalk,
+non-Markovian drift, or hardware calibration. It is a fault-location audit,
+not a threshold or hardware claim.
+"""
+from __future__ import annotations
+
+from collections import defaultdict
+from itertools import product
+from typing import Any, Sequence
+
+from constructive_qec import _algebra, _nullspace, _parity, _reduce
+
+
+def _raw_gauge_pairs(matrix: Sequence[Sequence[int]]) -> tuple[tuple[tuple[int, int], ...], tuple[tuple[int, int], ...]]:
+    rows, cols = len(matrix), len(matrix[0])
+    positions = {(i, j): q for q, (i, j) in enumerate(
+        ( (i, j) for i in range(rows) for j in range(cols) if int(matrix[i][j]) )
+    )}
+    x_pairs: list[tuple[int, int]] = []
+    z_pairs: list[tuple[int, int]] = []
+    for i in range(rows):
+        cells = [positions[(i, j)] for j in range(cols) if (i, j) in positions]
+        x_pairs.extend(zip(cells, cells[1:]))
+    for j in range(cols):
+        cells = [positions[(i, j)] for i in range(rows) if (i, j) in positions]
+        z_pairs.extend(zip(cells, cells[1:]))
+    return tuple(x_pairs), tuple(z_pairs)
+
+
+def _pair_masks(pairs: Sequence[tuple[int, int]]) -> tuple[int, ...]:
+    return tuple((1 << a) | (1 << b) for a, b in pairs)
+
+
+def _center_coefficients(matrix: Sequence[Sequence[int]], x_pairs, z_pairs):
+    n = sum(sum(int(v) for v in row) for row in matrix)
+    gx, gz = _pair_masks(x_pairs), _pair_masks(z_pairs)
+    # Kernel over X-generator coefficients: product of selected X gauges
+    # commutes with every physical Z gauge generator.
+    x_comm_rows = [
+        sum(_parity(x & z) << i for i, x in enumerate(gx))
+        for z in gz
+    ]
+    # Kernel over Z-generator coefficients, symmetrically.
+    z_comm_rows = [
+        sum(_parity(x & z) << j for j, z in enumerate(gz))
+        for x in gx
+    ]
+    x_combos = _nullspace(x_comm_rows, len(gx))
+    z_combos = _nullspace(z_comm_rows, len(gz))
+    x_centres = tuple(
+        _xor_selected(gx, combo) for combo in x_combos
+    )
+    z_centres = tuple(
+        _xor_selected(gz, combo) for combo in z_combos
+    )
+    algebra = _algebra(matrix)
+    if set(x_centres) != set(algebra["sx"]) or set(z_centres) != set(algebra["sz"]):
+        raise ArithmeticError("raw gauge-outcome centre map disagrees with independent centre-space derivation")
+    if len(x_centres) + len(z_centres) != algebra["center_rank"]:
+        raise ArithmeticError("centre coefficient basis has an inconsistent rank")
+    return x_combos, z_combos, x_centres, z_centres
+
+
+def _xor_selected(basis: Sequence[int], coefficients: int) -> int:
+    result = 0
+    for i, value in enumerate(basis):
+        if (coefficients >> i) & 1:
+            result ^= value
+    return result
+
+
+def _append(ops: list[dict], kind: str, qubits: Sequence[int], **fields) -> None:
+    ops.append({"kind": kind, "qubits": tuple(int(q) for q in qubits), **fields})
+
+
+def compile_gauge_schedule(
+    matrix: Sequence[Sequence[int]],
+    *,
+    rounds: int = 2,
+    x_direction: str = "ancilla_control",
+) -> dict[str, Any]:
+    """Compile repeated X/Z weight-two gauge measurements.
+
+    One ancilla is reused per gauge check index; the pool size is max(n_X,n_Z).
+    Each axis phase uses two CNOT layers. Within each layer, support endpoints
+    are disjoint because each row/column gauge graph is a path. X checks can be
+    measured with either CNOT orientation; Z checks use data-control/ancilla-
+    target with |0> preparation and Z readout.
+
+    IDLE fault locations are inserted for every data qubit not participating in
+    a CNOT layer, and during reset/readout slots. Ancilla-idle noise is omitted.
+    """
+    if isinstance(rounds, bool) or not isinstance(rounds, int) or rounds < 1:
+        raise ValueError("rounds must be a positive integer")
+    if x_direction not in ("ancilla_control", "data_control"):
+        raise ValueError("x_direction must be 'ancilla_control' or 'data_control'")
+    x_pairs, z_pairs = _raw_gauge_pairs(matrix)
+    x_combos, z_combos, x_centres, z_centres = _center_coefficients(matrix, x_pairs, z_pairs)
+    alg = _algebra(matrix)
+    n = alg["n"]
+    n_ancillas = max(len(x_pairs), len(z_pairs))
+    ops: list[dict] = []
+    measurement_records: list[dict] = []
+    slot = 0
+
+    def idle_slot(active_data: set[int], name: str) -> None:
+        nonlocal slot
+        for q in range(n):
+            if q not in active_data:
+                _append(ops, "IDLE", (q,), slot=slot, slot_name=name)
+        slot += 1
+
+    def phase(axis: str, pairs: Sequence[tuple[int, int]], round_index: int) -> None:
+        nonlocal slot
+        prep = "RESET_PLUS" if axis == "X" else "RESET_ZERO"
+        # Reset the ancilla pool used by this phase. A fresh preparation is
+        # modelled at every check location, not a noiseless re-use.
+        for gauge_index in range(len(pairs)):
+            anc = n + gauge_index
+            _append(ops, prep, (anc,), round=round_index, axis=axis, gauge_index=gauge_index, slot=slot)
+        idle_slot(set(), f"r{round_index}-{axis}-prep")
+
+        for endpoint in (0, 1):
+            active: set[int] = set()
+            cnot_ops: list[dict] = []
+            for gauge_index, (a, b) in enumerate(pairs):
+                data_q = (a, b)[endpoint]
+                anc = n + gauge_index
+                active.add(data_q)
+                if axis == "X" and x_direction == "ancilla_control":
+                    control, target = anc, data_q
+                else:
+                    # X-target orientation or standard Z-parity measurement.
+                    control, target = data_q, anc
+                cnot_ops.append({
+                    "kind": "CX", "qubits": (control, target),
+                    "round": round_index, "axis": axis, "gauge_index": gauge_index,
+                    "slot": slot, "slot_name": f"r{round_index}-{axis}-cx{endpoint}",
+                })
+            # Check that the selected endpoints are disjoint in this CNOT layer.
+            touched = [q for op in cnot_ops for q in op["qubits"]]
+            if len(touched) != len(set(touched)):
+                raise ArithmeticError(f"{axis} gauge layer {endpoint} has a qubit conflict")
+            ops.extend(cnot_ops)
+            idle_slot(active, f"r{round_index}-{axis}-cx{endpoint}")
+
+        if axis == "X":
+            for gauge_index in range(len(pairs)):
+                anc = n + gauge_index
+                _append(ops, "H", (anc,), round=round_index, axis=axis, gauge_index=gauge_index, slot=slot)
+            idle_slot(set(), f"r{round_index}-{axis}-basis-rotation")
+
+        for gauge_index in range(len(pairs)):
+            anc = n + gauge_index
+            measurement_id = len(measurement_records)
+            _append(
+                ops, "MEASURE_Z", (anc,), round=round_index, axis=axis,
+                gauge_index=gauge_index, measurement_id=measurement_id, slot=slot,
+            )
+            measurement_records.append({
+                "measurement_id": measurement_id, "round": round_index,
+                "axis": axis, "gauge_index": gauge_index, "ancilla": anc,
+            })
+        idle_slot(set(), f"r{round_index}-{axis}-readout")
+
+    for round_index in range(rounds):
+        phase("X", x_pairs, round_index)
+        phase("Z", z_pairs, round_index)
+
+    return {
+        "status": "COMPILED",
+        "matrix": [list(map(int, row)) for row in matrix],
+        "n_data": n,
+        "n_ancillas": n_ancillas,
+        "n_total_qubits": n + n_ancillas,
+        "rounds": rounds,
+        "x_direction": x_direction,
+        "x_gauge_pairs": [list(pair) for pair in x_pairs],
+        "z_gauge_pairs": [list(pair) for pair in z_pairs],
+        "x_center_combinations": list(x_combos),
+        "z_center_combinations": list(z_combos),
+        "x_center_masks": list(x_centres),
+        "z_center_masks": list(z_centres),
+        "center_bits_per_round": len(x_centres) + len(z_centres),
+        "measurement_records": measurement_records,
+        "operations": ops,
+        "gate_counts": {
+            "cx": sum(op["kind"] == "CX" for op in ops),
+            "h": sum(op["kind"] == "H" for op in ops),
+            "reset": sum(op["kind"] in ("RESET_PLUS", "RESET_ZERO") for op in ops),
+            "measurement": sum(op["kind"] == "MEASURE_Z" for op in ops),
+            "idle_data_locations": sum(op["kind"] == "IDLE" for op in ops),
+        },
+        "cnot_layers_per_round": 4,
+        "scope": "Pauli gauge measurements, ideal encoded initial state, perfect final centre readout; no ancilla-idle or non-Pauli noise",
+    }
+
+
+def _conjugate_cx(x: int, z: int, control: int, target: int) -> tuple[int, int]:
+    if (x >> control) & 1:
+        x ^= 1 << target
+    if (z >> target) & 1:
+        z ^= 1 << control
+    return x, z
+
+
+def _heisenberg_measurement(schedule: dict, measurement_id: int) -> dict[str, Any]:
+    """Pull MZ on the ancilla backwards to the reset-prepared state."""
+    ops = schedule["operations"]
+    index = next(i for i, op in enumerate(ops)
+                 if op["kind"] == "MEASURE_Z" and op["measurement_id"] == measurement_id)
+    record = schedule["measurement_records"][measurement_id]
+    anc = record["ancilla"]
+    x, z = 0, 1 << anc
+    reset_index = max(
+        i for i, op in enumerate(ops[:index])
+        if op["kind"] in ("RESET_PLUS", "RESET_ZERO") and op["qubits"] == (anc,)
+    )
+    for op in reversed(ops[reset_index + 1:index]):
+        kind, qubits = op["kind"], op["qubits"]
+        if kind == "H":
+            q = qubits[0]
+            xb, zb = (x >> q) & 1, (z >> q) & 1
+            if xb != zb:
+                x ^= 1 << q
+                z ^= 1 << q
+        elif kind == "CX":
+            x, z = _conjugate_cx(x, z, qubits[0], qubits[1])
+    data_mask_x = x & ((1 << schedule["n_data"]) - 1)
+    data_mask_z = z & ((1 << schedule["n_data"]) - 1)
+    anc_x, anc_z = (x >> anc) & 1, (z >> anc) & 1
+    expected_axis = record["axis"]
+    expected_x = _pair_masks((tuple(schedule["x_gauge_pairs"][record["gauge_index"]]),))[0] if expected_axis == "X" else 0
+    expected_z = _pair_masks((tuple(schedule["z_gauge_pairs"][record["gauge_index"]]),))[0] if expected_axis == "Z" else 0
+    expected_ancilla = "X" if expected_axis == "X" else "Z"
+    expected_ok = (
+        data_mask_x == expected_x and data_mask_z == expected_z
+        and ((anc_x == 1 and anc_z == 0) if expected_ancilla == "X" else (anc_x == 0 and anc_z == 1))
+    )
+    return {
+        "measurement_id": measurement_id,
+        "axis": expected_axis,
+        "data_x_mask": data_mask_x,
+        "data_z_mask": data_mask_z,
+        "ancilla_x": anc_x,
+        "ancilla_z": anc_z,
+        "expected_data_x_mask": expected_x,
+        "expected_data_z_mask": expected_z,
+        "expected_ancilla_stabilizer": expected_ancilla,
+        "valid": bool(expected_ok),
+    }
+
+
+def verify_gauge_schedule(schedule: dict) -> dict[str, Any]:
+    """Verify every gauge measurement and layer's qubit exclusivity."""
+    operations = schedule["operations"]
+    measurements = [
+        _heisenberg_measurement(schedule, rec["measurement_id"])
+        for rec in schedule["measurement_records"]
+    ]
+    layer_groups: dict[tuple[int, str], list[dict]] = defaultdict(list)
+    for op in operations:
+        if op["kind"] == "CX":
+            layer_groups[(op["slot"], op["slot_name"])].append(op)
+    conflicts = []
+    for layer, gates in layer_groups.items():
+        qubits = [q for op in gates for q in op["qubits"]]
+        if len(qubits) != len(set(qubits)):
+            conflicts.append({"layer": layer, "qubits": qubits})
+    return {
+        "status": "VALID" if all(m["valid"] for m in measurements) and not conflicts else "INVALID",
+        "measurements_checked": len(measurements),
+        "invalid_measurements": [m for m in measurements if not m["valid"]],
+        "layer_conflicts": conflicts,
+    }
+
+
+def _apply_pauli(x: int, z: int, qubit: int, pauli: str) -> tuple[int, int]:
+    if pauli in ("X", "Y"):
+        x ^= 1 << qubit
+    if pauli in ("Z", "Y"):
+        z ^= 1 << qubit
+    return x, z
+
+
+def _pauli_alternatives(two_qubit: bool):
+    if not two_qubit:
+        return ("X", "Y", "Z")
+    return tuple(
+        (a, b)
+        for a, b in product(("I", "X", "Y", "Z"), repeat=2)
+        if not (a == "I" and b == "I")
+    )
+
+
+def _run_fault(schedule: dict, fault: dict | None = None) -> dict[str, Any]:
+    n_data = schedule["n_data"]
+    x = z = 0
+    raw = [0] * len(schedule["measurement_records"])
+    for op_index, op in enumerate(schedule["operations"]):
+        kind = op["kind"]
+        qs = op["qubits"]
+        if kind in ("RESET_PLUS", "RESET_ZERO"):
+            q = qs[0]
+            x &= ~(1 << q)
+            z &= ~(1 << q)
+        elif kind == "H":
+            q = qs[0]
+            xb, zb = (x >> q) & 1, (z >> q) & 1
+            if xb != zb:
+                x ^= 1 << q
+                z ^= 1 << q
+        elif kind == "CX":
+            x, z = _conjugate_cx(x, z, qs[0], qs[1])
+        elif kind == "MEASURE_Z":
+            q = qs[0]
+            raw[op["measurement_id"]] = (x >> q) & 1
+            x &= ~(1 << q)
+            z &= ~(1 << q)
+        elif kind == "IDLE":
+            pass
+        else:
+            raise ValueError(f"unsupported schedule operation {kind!r}")
+
+        if fault is not None and fault["op_index"] == op_index:
+            if fault["kind"] == "MEAS_FLIP":
+                raw[op["measurement_id"]] ^= 1
+            else:
+                for q, pauli in zip(qs, fault["paulis"]):
+                    x, z = _apply_pauli(x, z, q, pauli)
+
+    x_results = [0] * schedule["rounds"]
+    z_results = [0] * schedule["rounds"]
+    for rec in schedule["measurement_records"]:
+        if rec["axis"] == "X":
+            x_results[rec["round"]] |= raw[rec["measurement_id"]] << rec["gauge_index"]
+        else:
+            z_results[rec["round"]] |= raw[rec["measurement_id"]] << rec["gauge_index"]
+
+    round_syndromes = []
+    for round_index in range(schedule["rounds"]):
+        sx = [_parity(x_results[round_index] & combo) for combo in schedule["x_center_combinations"]]
+        sz = [_parity(z_results[round_index] & combo) for combo in schedule["z_center_combinations"]]
+        round_syndromes.append(tuple(sx + sz))
+
+    final_x_data = x & ((1 << n_data) - 1)
+    final_z_data = z & ((1 << n_data) - 1)
+    final_syndrome = tuple(
+        [_parity(final_z_data & check) for check in schedule["x_center_masks"]]
+        + [_parity(final_x_data & check) for check in schedule["z_center_masks"]]
+    )
+    detectors: list[int] = []
+    previous = tuple(0 for _ in range(schedule["center_bits_per_round"]))
+    for syndrome in round_syndromes:
+        detectors.extend(a ^ b for a, b in zip(syndrome, previous))
+        previous = syndrome
+    detectors.extend(a ^ b for a, b in zip(final_syndrome, previous))
+
+    algebra = _algebra(schedule["matrix"])
+    logical_class = (
+        _reduce(final_x_data, algebra["gx_basis"]),
+        _reduce(final_z_data, algebra["gz_basis"]),
+    )
+    return {
+        "detector_signature": tuple(detectors),
+        "logical_class": logical_class,
+        "final_x_error": final_x_data,
+        "final_z_error": final_z_data,
+        "round_syndromes": round_syndromes,
+        "final_syndrome": final_syndrome,
+    }
+
+
+def enumerate_single_faults(schedule: dict) -> list[dict[str, Any]]:
+    """Enumerate all single reset, H, CNOT, idle-data and measurement faults."""
+    events = []
+    for op_index, op in enumerate(schedule["operations"]):
+        kind, qs = op["kind"], op["qubits"]
+        if kind == "CX":
+            alternatives = _pauli_alternatives(two_qubit=True)
+            weight = 1.0 / len(alternatives)
+            for pair in alternatives:
+                fault = {
+                    "op_index": op_index, "kind": "PAULI",
+                    "paulis": pair, "category": "two_qubit", "weight": weight,
+                }
+                result = _run_fault(schedule, fault)
+                events.append({**fault, **result})
+        elif kind in ("RESET_PLUS", "RESET_ZERO", "H", "IDLE"):
+            alternatives = _pauli_alternatives(two_qubit=False)
+            weight = 1.0 / 3.0
+            category = "reset" if kind.startswith("RESET") else "single_qubit" if kind == "H" else "idle"
+            for pauli in alternatives:
+                fault = {
+                    "op_index": op_index, "kind": "PAULI",
+                    "paulis": (pauli,), "category": category, "weight": weight,
+                }
+                result = _run_fault(schedule, fault)
+                events.append({**fault, **result})
+        elif kind == "MEASURE_Z":
+            fault = {
+                "op_index": op_index, "kind": "MEAS_FLIP",
+                "paulis": (), "category": "measurement", "weight": 1.0,
+            }
+            result = _run_fault(schedule, fault)
+            events.append({**fault, **result})
+    return events
+
+
+def audit_single_fault_tolerance(schedule: dict) -> dict[str, Any]:
+    """Group single faults by detector history and logical class under uniform p.
+
+    For a nonzero detector signature, the ideal decoder picks the largest
+    single-fault mass among logical classes. For the zero signature, a unit
+    no-fault prior is included in the identity class. The returned coefficient
+    is the exact O(p) MAP logical-failure coefficient in this one-fault model.
+    """
+    events = enumerate_single_faults(schedule)
+    grouped: dict[tuple[int, ...], dict[tuple[int, int], float]] = defaultdict(lambda: defaultdict(float))
+    identity = (0, 0)
+    zero_signature = tuple(0 for _ in range((schedule["rounds"] + 1) * schedule["center_bits_per_round"]))
+    grouped[zero_signature][identity] += 1.0
+    undetected = 0
+    categories: dict[str, int] = defaultdict(int)
+    for event in events:
+        signature = event["detector_signature"]
+        logical_class = event["logical_class"]
+        grouped[signature][logical_class] += event["weight"]
+        categories[event["category"]] += 1
+        if signature == zero_signature and logical_class != identity:
+            undetected += 1
+
+    coefficient = 0.0
+    ambiguous_signatures = 0
+    for classes in grouped.values():
+        masses = list(classes.values())
+        total = sum(masses)
+        maximum = max(masses) if masses else 0.0
+        coefficient += total - maximum
+        if sum(mass > 0.0 for mass in masses) > 1:
+            ambiguous_signatures += 1
+
+    return {
+        "status": "SINGLE_FAULT_AUDITED",
+        "fault_event_count": len(events),
+        "fault_events_by_category": dict(sorted(categories.items())),
+        "zero_signature_undetected_nontrivial_fault_events": undetected,
+        "ambiguous_detector_signatures": ambiguous_signatures,
+        "single_fault_logical_failure_coefficient": coefficient,
+        "detector_bits_per_round": schedule["center_bits_per_round"],
+        "detector_bits_total": (schedule["rounds"] + 1) * schedule["center_bits_per_round"],
+        "scope": "exact single-fault enumeration; uniform fault-location rate p; perfect final centre readout; no multi-fault combinations",
+    }
+
+
+__all__ = [
+    "compile_gauge_schedule", "verify_gauge_schedule",
+    "enumerate_single_faults", "audit_single_fault_tolerance",
+]
