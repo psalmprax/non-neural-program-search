@@ -586,3 +586,175 @@ def run_subsystem_circuit_monte_carlo(
             "independent location faults are assumed except explicit correlated Pauli events",
         ],
     }
+
+
+
+def subsystem_case_manifest_digest(
+    candidate: Mapping,
+    baseline_candidate: Mapping,
+    *,
+    case_id: str,
+    baseline_reference: str,
+    rounds: int,
+    shots: int,
+    noise: CircuitNoiseModel,
+    decoder: str,
+    seed: int,
+    osd_order: int = 2,
+    osd_window: int = 20,
+) -> str:
+    """Hash every candidate, baseline, circuit, noise, decoder and sampling choice."""
+    payload = {
+        "schema_version": 1, "validator": TEMPORAL_VALIDATOR_VERSION,
+        "case_id": str(case_id), "baseline_reference": str(baseline_reference),
+        "candidate_id": candidate["candidate_id"],
+        "baseline_candidate_id": baseline_candidate["candidate_id"],
+        "rounds": rounds, "shots": shots, "noise": asdict(noise),
+        "decoder": decoder, "seed": seed, "osd_order": osd_order, "osd_window": osd_window,
+    }
+    return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def run_frozen_subsystem_comparison(
+    candidate: Mapping,
+    baseline_candidate: Mapping,
+    *,
+    case_id: str,
+    baseline_reference: str,
+    rounds: int,
+    shots: int,
+    noise: CircuitNoiseModel,
+    decoder: str,
+    seed: int,
+    frozen_manifest_sha256: str,
+    osd_order: int = 2,
+    osd_window: int = 20,
+) -> dict:
+    """Compare same-n,k subsystem codes under one digest-frozen circuit case."""
+    if not case_id or not baseline_reference:
+        raise ValueError("case_id and baseline_reference must be non-empty")
+    digest = subsystem_case_manifest_digest(
+        candidate, baseline_candidate, case_id=case_id, baseline_reference=baseline_reference,
+        rounds=rounds, shots=shots, noise=noise, decoder=decoder, seed=seed,
+        osd_order=osd_order, osd_window=osd_window,
+    )
+    if not isinstance(frozen_manifest_sha256, str) or frozen_manifest_sha256 != digest:
+        return {"status": "UNRESOLVED",
+                "reason": "frozen manifest digest does not match the supplied comparison configuration",
+                "computed_manifest_sha256": digest}
+
+    candidate_proof = verify_subsystem_code(
+        candidate["gauge_generators"], n_qubits=candidate["n_qubits"],
+        max_states=2_000_000, time_limit_seconds=10,
+    )
+    baseline_proof = verify_subsystem_code(
+        baseline_candidate["gauge_generators"], n_qubits=baseline_candidate["n_qubits"],
+        max_states=2_000_000, time_limit_seconds=10,
+    )
+    if candidate_proof["status"] != "VALID" or baseline_proof["status"] != "VALID":
+        return {"status": "UNRESOLVED", "reason": "candidate or baseline subsystem referee is unresolved/invalid"}
+    candidate_code, baseline_code = candidate_proof["code"], baseline_proof["code"]
+    if (candidate_code["n"], candidate_code["k"]) != (baseline_code["n"], baseline_code["k"]):
+        return {"status": "UNRESOLVED",
+                "reason": "candidate and baseline do not match in physical and logical qubit counts",
+                "candidate_code": candidate_code, "baseline_code": baseline_code}
+
+    candidate_result = run_subsystem_circuit_monte_carlo(
+        candidate, rounds=rounds, shots=shots, noise=noise, seed=seed,
+        decoder=decoder, osd_order=osd_order, osd_window=osd_window,
+    )
+    baseline_result = run_subsystem_circuit_monte_carlo(
+        baseline_candidate, rounds=rounds, shots=shots, noise=noise, seed=seed,
+        decoder=decoder, osd_order=osd_order, osd_window=osd_window,
+    )
+    if candidate_result["status"] != "COMPLETED" or baseline_result["status"] != "COMPLETED":
+        return {"status": "UNRESOLVED", "reason": "one or both circuit Monte Carlo evaluations were unresolved",
+                "candidate": candidate_result, "baseline": baseline_result}
+    candidate_low, candidate_high = candidate_result["wilson_95_interval"]
+    baseline_low, baseline_high = baseline_result["wilson_95_interval"]
+    if candidate_high < baseline_low:
+        status = "PASSED"
+        reason = "candidate logical-failure interval is strictly below the frozen matched baseline interval"
+    elif candidate_low > baseline_high:
+        status = "FAILED"
+        reason = "candidate logical-failure interval is strictly above the frozen matched baseline interval"
+    else:
+        status = "UNRESOLVED"
+        reason = "finite-shot uncertainty intervals overlap; superiority is not established"
+    return {
+        "status": status, "case_id": case_id, "baseline_reference": baseline_reference,
+        "frozen_manifest_sha256": digest,
+        "code_parameters": {"candidate": candidate_code, "baseline": baseline_code},
+        "candidate": candidate_result, "baseline": baseline_result,
+        "interval_rule": "strict non-overlap of two-sided 95% Wilson score intervals",
+        "reason": reason,
+        "scope": "matched finite-round circuit simulation only; not an asymptotic threshold or hardware result",
+    }
+
+
+def _noise_from_case(value) -> CircuitNoiseModel:
+    if isinstance(value, CircuitNoiseModel):
+        return value
+    if not isinstance(value, Mapping):
+        raise ValueError("frozen case noise must be a CircuitNoiseModel or mapping")
+    return CircuitNoiseModel(**dict(value))
+
+
+def advanced_subsystem_forward_test(problem, candidate: ScientificCandidate) -> StageEvidence:
+    """Adapter helper for manifest-frozen, matched subsystem circuit comparisons."""
+    problem = problem if isinstance(problem, Mapping) else {}
+    cases = problem.get("frozen_circuit_cases")
+    if not isinstance(cases, list) or not cases:
+        return StageEvidence("forward_test", "unresolved", "frozen-circuit-subsystem-comparison",
+                             "no pre-registered frozen_circuit_cases were supplied")
+    record = candidate.payload["candidate"]
+    relevant = [case for case in cases if isinstance(case, Mapping)
+                and case.get("candidate_id") in (candidate.candidate_id, record["candidate_id"])]
+    if not relevant:
+        return StageEvidence("forward_test", "unresolved", "frozen-circuit-subsystem-comparison",
+                             "no frozen circuit case is bound to this subsystem candidate")
+    results = []
+    for case in relevant:
+        required = ("case_id", "baseline_reference", "baseline_candidate", "rounds", "shots",
+                    "noise", "decoder", "seed", "frozen_manifest_sha256")
+        if any(key not in case for key in required):
+            return StageEvidence("forward_test", "unresolved", "frozen-circuit-subsystem-comparison",
+                                 "frozen subsystem case lacks required comparison fields")
+        try:
+            comparison = run_frozen_subsystem_comparison(
+                record, case["baseline_candidate"], case_id=str(case["case_id"]),
+                baseline_reference=str(case["baseline_reference"]),
+                rounds=case["rounds"], shots=case["shots"], noise=_noise_from_case(case["noise"]),
+                decoder=str(case["decoder"]), seed=case["seed"],
+                frozen_manifest_sha256=case["frozen_manifest_sha256"],
+                osd_order=case.get("osd_order", 2), osd_window=case.get("osd_window", 20),
+            )
+        except (ValueError, TypeError, KeyError) as exc:
+            return StageEvidence("forward_test", "unresolved", "frozen-circuit-subsystem-comparison",
+                                 f"frozen subsystem case is invalid: {exc}")
+        results.append(comparison)
+        if comparison["status"] == "FAILED":
+            return StageEvidence("forward_test", "failed", "frozen-circuit-subsystem-comparison",
+                                 "candidate failed at least one frozen matched circuit case",
+                                 {"comparisons": results})
+        if comparison["status"] != "PASSED":
+            return StageEvidence("forward_test", "unresolved", "frozen-circuit-subsystem-comparison",
+                                 "at least one frozen circuit comparison is unresolved",
+                                 {"comparisons": results})
+    return StageEvidence("forward_test", "passed", "frozen-circuit-subsystem-comparison",
+                         "candidate outperformed matched same-n,k references on every frozen circuit case",
+                         {"comparisons": results,
+                          "scope": "finite-shot repeated-round simulation; independent replication and real-device validation still required"})
+
+
+from qec_x_advanced import QECXAdvancedScientificAdapter
+
+
+class QECXTemporalScientificAdapter(QECXAdvancedScientificAdapter):
+    """QEC-X adapter whose subsystem forward stage runs frozen repeated-round experiments."""
+    domain_id = "qec-x-temporal"
+
+    def forward_test(self, problem, candidate: ScientificCandidate, budget: ScientificBudget):
+        if candidate.payload.get("code_type") == "SUBSYSTEM":
+            return advanced_subsystem_forward_test(problem, candidate)
+        return super().forward_test(problem, candidate, budget)
