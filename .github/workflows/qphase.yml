@@ -2,6 +2,7 @@ name: Scientific search and QPhase validation
 # The experimental general CSS subsystem universe has exact algebra/ML tests and a reproducible 15-data-qubit search smoke run.
 # Re-run this lane after test corrections to the general subsystem search.
 # Regression: test source must contain real line breaks, not escaped newline text.
+# This lane now compares two-body subsystem and orthogonal CSS stabilizer proposers.
 
 on:
   push:
