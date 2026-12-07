@@ -136,13 +136,21 @@ def compile_gauge_schedule(
 
     def phase(axis: str, pairs: Sequence[tuple[int, int]], round_index: int) -> None:
         nonlocal slot
-        prep = "RESET_PLUS" if axis == "X" else "RESET_ZERO"
+        prep = "RESET_PLUS" if axis == "X" and x_direction == "ancilla_control" else "RESET_ZERO"
         # Reset the ancilla pool used by this phase. A fresh preparation is
         # modelled at every check location, not a noiseless re-use.
         for gauge_index in range(len(pairs)):
             anc = n + gauge_index
             _append(ops, prep, (anc,), round=round_index, axis=axis, gauge_index=gauge_index, slot=slot)
         idle_slot(set(), f"r{round_index}-{axis}-prep")
+
+        if axis == "X" and x_direction == "data_control":
+            # H^{⊗n} maps the desired XX checks to ZZ. The |0> ancillas,
+            # data->ancilla CNOTs and Z readout then measure original XX.
+            for q in range(n):
+                _append(ops, "H", (q,), round=round_index, axis=axis,
+                        basis_change="X_to_Z", slot=slot)
+            idle_slot(set(range(n)), f"r{round_index}-X-data-basis-in")
 
         for endpoint in (0, 1):
             active: set[int] = set()
@@ -168,7 +176,7 @@ def compile_gauge_schedule(
             ops.extend(cnot_ops)
             idle_slot(active, f"r{round_index}-{axis}-cx{endpoint}")
 
-        if axis == "X":
+        if axis == "X" and x_direction == "ancilla_control":
             for gauge_index in range(len(pairs)):
                 anc = n + gauge_index
                 _append(ops, "H", (anc,), round=round_index, axis=axis, gauge_index=gauge_index, slot=slot)
@@ -186,6 +194,12 @@ def compile_gauge_schedule(
                 "axis": axis, "gauge_index": gauge_index, "ancilla": anc,
             })
         idle_slot(set(), f"r{round_index}-{axis}-readout")
+
+        if axis == "X" and x_direction == "data_control":
+            for q in range(n):
+                _append(ops, "H", (q,), round=round_index, axis=axis,
+                        basis_change="Z_to_X", slot=slot)
+            idle_slot(set(range(n)), f"r{round_index}-X-data-basis-out")
 
     for round_index in range(rounds):
         phase("X", x_pairs, round_index)
@@ -257,17 +271,18 @@ def _heisenberg_measurement(schedule: dict, measurement_id: int) -> dict[str, An
     expected_x = _pair_masks((tuple(schedule["x_gauge_pairs"][record["gauge_index"]]),))[0] if expected_axis == "X" else 0
     expected_z = _pair_masks((tuple(schedule["z_gauge_pairs"][record["gauge_index"]]),))[0] if expected_axis == "Z" else 0
     gauge_bit = 1 << record["gauge_index"]
-    if expected_axis == "X":
-        # In data-control orientation, commuting XX checks can leave other
-        # |+>-prepared ancillas in the pulled-back observable. Those X factors
-        # are valid known +1 preparations; Z factors are not.
+    expected_ancilla = (
+        "X" if expected_axis == "X" and schedule["x_direction"] == "ancilla_control"
+        else "Z"
+    )
+    if expected_ancilla == "X":
         allowed_prepared = (1 << len(schedule["x_gauge_pairs"])) - 1
         ancilla_valid = bool(anc_x & gauge_bit) and (anc_x & ~allowed_prepared) == 0 and anc_z == 0
-        expected_ancilla = "X"
     else:
-        allowed_prepared = (1 << len(schedule["z_gauge_pairs"])) - 1
+        prepared_count = (len(schedule["x_gauge_pairs"]) if expected_axis == "X"
+                          else len(schedule["z_gauge_pairs"]))
+        allowed_prepared = (1 << prepared_count) - 1
         ancilla_valid = bool(anc_z & gauge_bit) and (anc_z & ~allowed_prepared) == 0 and anc_x == 0
-        expected_ancilla = "Z"
     expected_ok = data_mask_x == expected_x and data_mask_z == expected_z and ancilla_valid
     return {
         "measurement_id": measurement_id,
