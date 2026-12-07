@@ -1,6 +1,6 @@
 import pytest
 
-from qec_x_advanced import CircuitNoiseModel, bacon_shor_3x3
+from qec_x_advanced import CircuitNoiseModel, bacon_shor_3x3, bacon_shor_subsystem
 from qec_x_temporal import (
     QECXTemporalScientificAdapter,
     build_subsystem_extraction_circuit,
@@ -138,7 +138,7 @@ def test_frozen_subsystem_manifest_detects_configuration_change():
 
 def test_frozen_subsystem_comparison_refuses_false_size_match():
     candidate = bacon_shor_3x3()
-    other = {**candidate, "n_qubits": 8}
+    other = bacon_shor_subsystem(2, 3)
     noise = CircuitNoiseModel()
     digest = subsystem_case_manifest_digest(
         candidate, other, case_id="size-mismatch",
