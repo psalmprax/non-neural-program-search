@@ -313,10 +313,98 @@ def search_random_two_body_subsystem_codes(
         "candidate_instances_are_not_novelty_claims": True,
     }
 
+def search_random_css_stabilizer_codes(
+    *,
+    n: int,
+    k_target: int,
+    trials: int,
+    seed: int,
+    p_x: float,
+    p_z: float,
+    min_d_x: int = 2,
+    min_d_z: int = 2,
+    rank_splits: Sequence[tuple[int, int]] | None = None,
+) -> dict:
+    """Search arbitrary CSS stabilizer subspaces by orthogonal-subspace sampling."""
+    if n < 3 or n > 18 or trials < 0 or not 1 <= k_target < n:
+        raise ValueError("invalid CSS stabilizer search bounds")
+    if not 0.0 <= p_x < 0.5 or not 0.0 <= p_z < 0.5:
+        raise ValueError("noise probabilities must be in [0, 0.5)")
+    total_rank = n - k_target
+    if rank_splits is None:
+        splits = tuple(
+            (rx, total_rank - rx)
+            for rx in range(max(1, total_rank // 2 - 1), min(n - 1, total_rank // 2 + 2) + 1)
+            if 1 <= total_rank - rx <= n
+        )
+    else:
+        splits = tuple(sorted(set((int(rx), int(rz)) for rx, rz in rank_splits)))
+    if not splits or any(rx < 1 or rz < 1 or rx + rz != total_rank or rx > n for rx, rz in splits):
+        raise ValueError("rank splits must be positive and sum to n-k_target")
+
+    rng = random.Random(seed)
+    candidates = []
+    rejected = 0
+
+    def random_independent_rows(basis: Sequence[int], count: int) -> tuple[int, ...] | None:
+        selected: list[int] = []
+        attempts = 0
+        while len(selected) < count and attempts < 1000:
+            attempts += 1
+            coeff = rng.getrandbits(len(basis))
+            row = _combine(basis, coeff)
+            if row and _rank((*selected, row), n) == len(selected) + 1:
+                selected.append(row)
+        return tuple(selected) if len(selected) == count else None
+
+    for _ in range(trials):
+        rx, rz = rng.choice(splits)
+        gx = random_independent_rows(tuple(1 << bit for bit in range(n)), rx)
+        if gx is None:
+            rejected += 1
+            continue
+        orthogonal_z = _nullspace(gx, n)
+        gz = random_independent_rows(orthogonal_z, rz)
+        if gz is None:
+            rejected += 1
+            continue
+        try:
+            cert = verify_css_subsystem(gx, gz, n, compute_distances=True)
+        except (ValueError, ArithmeticError):
+            rejected += 1
+            continue
+        if cert["k"] != k_target or cert["d_x"] < min_d_x or cert["d_z"] < min_d_z:
+            rejected += 1
+            continue
+        noise = exact_code_capacity_ml(gx, gz, n, p_x, p_z)
+        candidates.append({
+            "gx_rows": list(gx),
+            "gz_rows": list(gz),
+            "rank_split": [rx, rz],
+            "verification": cert,
+            "noise": noise,
+            "novelty_status": "UNASSESSED",
+        })
+    candidates.sort(key=lambda c: (c["noise"]["p_logical_total"], c["verification"]["n"]))
+    return {
+        "status": "CANDIDATES_FOUND" if candidates else "NO_CANDIDATE_FOUND",
+        "construction": "random_orthogonal_CSS_stabilizer_subspaces",
+        "n": n,
+        "k_target": k_target,
+        "trials": trials,
+        "rank_splits": [list(split) for split in splits],
+        "candidates_examined": len(candidates),
+        "rejected": rejected,
+        "seed": seed,
+        "best_candidate": candidates[0] if candidates else None,
+        "candidate_instances_are_not_novelty_claims": True,
+    }
+
+
 
 __all__ = [
     "bacon_shor_grid",
     "verify_css_subsystem",
     "exact_code_capacity_ml",
-    "search_random_two_body_subsystem_codes",
+    "search_random_two_body_subsystem_codes",\n    "search_random_css_stabilizer_codes",
 ]
