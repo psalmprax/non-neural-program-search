@@ -16,7 +16,7 @@ from collections import defaultdict
 from itertools import product
 from typing import Any, Sequence
 
-from constructive_qec import _algebra, _nullspace, _parity, _reduce, _rref
+from constructive_qec import _algebra, _parity, _reduce
 
 
 def _raw_gauge_pairs(matrix: Sequence[Sequence[int]]) -> tuple[tuple[tuple[int, int], ...], tuple[tuple[int, int], ...]]:
@@ -75,7 +75,6 @@ def _coordinates_in_generators(target: int, generators: Sequence[int]) -> int:
 
 def _center_coefficients(matrix: Sequence[Sequence[int]], x_pairs, z_pairs):
     """Express independently derived centre generators in the raw gauge-measurement basis."""
-    n = sum(sum(int(v) for v in row) for row in matrix)
     gx, gz = _pair_masks(x_pairs), _pair_masks(z_pairs)
     algebra = _algebra(matrix)
     # The algebra referee derives the centre from independent bases of the gauge
