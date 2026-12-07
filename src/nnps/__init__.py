@@ -54,6 +54,14 @@ from qec_x import (                                     # noqa: E402
     verify_stabilizer_code, five_qubit_perfect_code,
     evaluate_css_iid_noise, evaluate_stabilizer_depolarizing_noise,
 )
+from qec_x_advanced import (                             # noqa: E402
+    QECXAdvancedScientificAdapter, CircuitNoiseModel,
+    make_subsystem_candidate, bacon_shor_subsystem, bacon_shor_3x3,
+    propose_bacon_shor_candidates, verify_subsystem_code,
+    simulate_circuit_level_noise, decode_css_bp_osd, decode_graphlike_mwpm,
+    wilson_interval, run_finite_size_sweep, analyze_finite_size_crossings,
+    estimate_hardware_resources,
+)
 
 __all__ = ["Config", "Situation", "Plan", "plan", "System", "SequenceModel", "plan_sequence", "synthesize", "synthesize_strings", "ScientificBudget", "ScientificCandidate", "Adjudication",
            "StageEvidence", "ScientificDomainAdapter", "run_scientific_search",
@@ -71,4 +79,9 @@ __all__ = ["Config", "Situation", "Plan", "plan", "System", "SequenceModel", "pl
            "build_cid_channel_from_qm_record", "simulate_cid_spectrum",
            "QECXScientificAdapter", "run_qec_discovery", "verify_css_code",
            "verify_stabilizer_code", "five_qubit_perfect_code",
-           "evaluate_css_iid_noise", "evaluate_stabilizer_depolarizing_noise"]
+           "evaluate_css_iid_noise", "evaluate_stabilizer_depolarizing_noise",
+           "QECXAdvancedScientificAdapter", "CircuitNoiseModel", "make_subsystem_candidate",
+           "bacon_shor_subsystem", "bacon_shor_3x3", "propose_bacon_shor_candidates",
+           "verify_subsystem_code", "simulate_circuit_level_noise", "decode_css_bp_osd",
+           "decode_graphlike_mwpm", "wilson_interval", "run_finite_size_sweep",
+           "analyze_finite_size_crossings", "estimate_hardware_resources"]
