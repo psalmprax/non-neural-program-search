@@ -1,0 +1,30 @@
+{
+ "pairs": 600,
+ "agree": 600,
+ "equal_pairs": 222,
+ "disagreements": [],
+ "unresolved": 0,
+ "equal_up_to_global_phase_but_called_different": 0,
+ "seconds_random_pairs": 4.6,
+ "identities": {
+  "controlled_S_two_forms": {
+   "unitary_equal": true,
+   "referee": "equivalent"
+  },
+  "XTX_vs_Tdg": {
+   "unitary_equal": false,
+   "equal_up_to_global_phase": true,
+   "referee": "not-equivalent"
+  },
+  "fifteen_gadget_identity_vs_empty": {
+   "gates": 49,
+   "unitary_equal": true,
+   "referee": "equivalent"
+  },
+  "seven_gadget_CCZ_vs_empty": {
+   "gates": 17,
+   "unitary_equal": false,
+   "referee": "not-equivalent"
+  }
+ }
+}

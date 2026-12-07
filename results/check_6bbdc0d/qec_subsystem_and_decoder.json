@@ -1,0 +1,142 @@
+{
+ "bacon_shor": [
+  {
+   "grid": [
+    2,
+    2
+   ],
+   "theirs": {
+    "n": 4,
+    "k": 1,
+    "gauge_qubits": 1,
+    "stabilizer_rank": 2,
+    "dressed_distance": 2,
+    "bare_distance": 2
+   },
+   "their_status": "VALID",
+   "mine": {
+    "n": 4,
+    "k": 1,
+    "gauge_qubits": 1,
+    "stabilizer_rank": 2,
+    "dressed_distance": 2,
+    "bare_distance": 2
+   },
+   "agree": true,
+   "my_seconds": 0.0
+  },
+  {
+   "grid": [
+    2,
+    3
+   ],
+   "theirs": {
+    "n": 6,
+    "k": 1,
+    "gauge_qubits": 2,
+    "stabilizer_rank": 3,
+    "dressed_distance": 2,
+    "bare_distance": 2
+   },
+   "their_status": "VALID",
+   "mine": {
+    "n": 6,
+    "k": 1,
+    "gauge_qubits": 2,
+    "stabilizer_rank": 3,
+    "dressed_distance": 2,
+    "bare_distance": 2
+   },
+   "agree": true,
+   "my_seconds": 0.0
+  },
+  {
+   "grid": [
+    3,
+    2
+   ],
+   "theirs": {
+    "n": 6,
+    "k": 1,
+    "gauge_qubits": 2,
+    "stabilizer_rank": 3,
+    "dressed_distance": 2,
+    "bare_distance": 2
+   },
+   "their_status": "VALID",
+   "mine": {
+    "n": 6,
+    "k": 1,
+    "gauge_qubits": 2,
+    "stabilizer_rank": 3,
+    "dressed_distance": 2,
+    "bare_distance": 2
+   },
+   "agree": true,
+   "my_seconds": 0.0
+  },
+  {
+   "grid": [
+    3,
+    3
+   ],
+   "theirs": {
+    "n": 9,
+    "k": 1,
+    "gauge_qubits": 4,
+    "stabilizer_rank": 4,
+    "dressed_distance": 3,
+    "bare_distance": 3
+   },
+   "their_status": "VALID",
+   "mine": {
+    "n": 9,
+    "k": 1,
+    "gauge_qubits": 4,
+    "stabilizer_rank": 4,
+    "dressed_distance": 3,
+    "bare_distance": 3
+   },
+   "agree": true,
+   "my_seconds": 0.0
+  }
+ ],
+ "bp_osd_steane": {
+  "code": "Steane [[7,1,3]]",
+  "weight_1": {
+   "errors": 7,
+   "corrected": 6,
+   "logical_failure": 1,
+   "no_solution": 0,
+   "bp_converged": 7,
+   "seconds": 0.0
+  },
+  "weight_2": {
+   "errors": 21,
+   "corrected": 3,
+   "logical_failure": 18,
+   "no_solution": 0,
+   "bp_converged": 21,
+   "seconds": 0.0
+  }
+ },
+ "bp_osd_toric": {
+  "code": "toric [[18,2,3]]",
+  "weight_1": {
+   "errors": 18,
+   "corrected": 18,
+   "logical_failure": 0,
+   "no_solution": 0,
+   "bp_converged": 18,
+   "seconds": 0.0
+  },
+  "weight_2": {
+   "errors": 153,
+   "corrected": 135,
+   "logical_failure": 18,
+   "no_solution": 0,
+   "bp_converged": 99,
+   "seconds": 0.3
+  }
+ }
+}

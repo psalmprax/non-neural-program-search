@@ -1,0 +1,42 @@
+[
+ {
+  "p": 0.001,
+  "shots": 600,
+  "status": "COMPLETED",
+  "failures": 70,
+  "rate": 0.11666666666666667,
+  "wilson": [
+   0.09338420967495588,
+   0.14482660587667226
+  ],
+  "decoder_cache_entries": 35,
+  "seconds": 85.2,
+  "ops": {
+   "total_operations": 212,
+   "cnot_gates": 48,
+   "idle_locations": 148,
+   "reset_locations": 8,
+   "measurement_locations": 8
+  }
+ },
+ {
+  "p": 0.0005,
+  "shots": 600,
+  "status": "COMPLETED",
+  "failures": 33,
+  "rate": 0.055,
+  "wilson": [
+   0.039427897903584606,
+   0.07623422275852282
+  ],
+  "decoder_cache_entries": 26,
+  "seconds": 60.1,
+  "ops": {
+   "total_operations": 212,
+   "cnot_gates": 48,
+   "idle_locations": 148,
+   "reset_locations": 8,
+   "measurement_locations": 8
+  }
+ }
+]

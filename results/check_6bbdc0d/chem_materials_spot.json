@@ -1,0 +1,38 @@
+{
+ "atomic_mass_table": {
+  "elements": 29,
+  "max_abs_diff_da": 5.3999999920506525e-06,
+  "worst": "Ag",
+  "proton_mass": 1.007276466621
+ },
+ "glucose_envelope": {
+  "monoisotopic_mz_module": 181.070696466621,
+  "monoisotopic_mz_expected": 181.070664570801,
+  "M+1_over_M_module": 0.06856008237061322,
+  "M+1_over_M_expected": 0.06856008237061322,
+  "complete": true
+ },
+ "rrkm": {
+  "k_module_per_s": 3696856955045.3086,
+  "k_direct_count_per_s": 4175287107642.731,
+  "ratio": 0.8854138313694234,
+  "N_ts": 16441,
+  "rho_per_eV": 952130.0
+ },
+ "silicon": {
+  "density_module": 2.3290247531435426,
+  "density_expected": 2.329,
+  "nearest_neighbor_module": 2.351691983976643,
+  "nn_expected": 2.351691983976643,
+  "coordination_module": 4.0,
+  "coordination_expected": 4
+ },
+ "rock_salt": {
+  "density_module": 2.163624965978958,
+  "density_expected": 2.165,
+  "nearest_neighbor_module": 2.82,
+  "nn_expected": 2.82,
+  "coordination_module": 6.0,
+  "coordination_expected": 6
+ }
+}

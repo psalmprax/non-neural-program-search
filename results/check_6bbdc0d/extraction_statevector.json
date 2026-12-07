@@ -1,0 +1,66 @@
+[
+ {
+  "grid": [
+   2,
+   2
+  ],
+  "probability_of_plus_one": {
+   "r0.c0": 1.0,
+   "r0.c1": 1.0
+  },
+  "checks": [
+   "XXXX",
+   "ZZZZ"
+  ]
+ },
+ {
+  "grid": [
+   2,
+   3
+  ],
+  "probability_of_plus_one": {
+   "r0.c0": 0.5,
+   "r0.c1": 0.5,
+   "r0.c2": 0.5
+  },
+  "checks": [
+   "XIXXIX",
+   "IXXIXX",
+   "ZZZZZZ"
+  ]
+ },
+ {
+  "grid": [
+   3,
+   2
+  ],
+  "probability_of_plus_one": {
+   "r0.c0": 0.5,
+   "r0.c1": 0.5,
+   "r0.c2": 1.0
+  },
+  "checks": [
+   "XXXXXX",
+   "ZZIIZZ",
+   "IIZZZZ"
+  ]
+ },
+ {
+  "grid": [
+   3,
+   3
+  ],
+  "probability_of_plus_one": {
+   "r0.c0": 0.5,
+   "r0.c1": 0.5,
+   "r0.c2": 0.5,
+   "r0.c3": 0.5
+  },
+  "checks": [
+   "XIXXIXXIX",
+   "IXXIXXIXX",
+   "ZZZIIIZZZ",
+   "IIIZZZZZZ"
+  ]
+ }
+]

@@ -1,0 +1,77 @@
+{
+  "all_formally_verified": true,
+  "benchmark": "qphase-nnps-vs-exact-bfs-depth-2",
+  "results": [
+    {
+      "case": "single_cx",
+      "exact_bfs_baseline": {
+        "bound": 2,
+        "explored": 5,
+        "found": true,
+        "minimum_depth": 1
+      },
+      "optimal_within_bfs_bound": true,
+      "search": {
+        "counterexamples": 0,
+        "engine_cpu_seconds": 4.600000000000437e-05,
+        "examples": 12,
+        "executed": 4,
+        "lines": 1,
+        "rounds": 1,
+        "values": 5
+      },
+      "status": "proved",
+      "synthesized_gate_count": 1,
+      "target_gate_count": 1,
+      "verified": true,
+      "wall_seconds": 0.04394267500015303
+    },
+    {
+      "case": "two_gate_cx_t",
+      "exact_bfs_baseline": {
+        "bound": 2,
+        "explored": 75,
+        "found": true,
+        "minimum_depth": 2
+      },
+      "optimal_within_bfs_bound": true,
+      "search": {
+        "counterexamples": 0,
+        "engine_cpu_seconds": 1.8999999999991246e-05,
+        "examples": 12,
+        "executed": 185,
+        "lines": 2,
+        "rounds": 1,
+        "values": 16
+      },
+      "status": "proved",
+      "synthesized_gate_count": 2,
+      "target_gate_count": 2,
+      "verified": true,
+      "wall_seconds": 0.00831075300015982
+    },
+    {
+      "case": "cancelled_pair",
+      "exact_bfs_baseline": {
+        "bound": 2,
+        "explored": 1,
+        "found": true,
+        "minimum_depth": 0
+      },
+      "optimal_within_bfs_bound": true,
+      "search": {
+        "counterexamples": 0,
+        "engine_cpu_seconds": 0.0,
+        "examples": 0,
+        "rounds": 0
+      },
+      "status": "proved",
+      "synthesized_gate_count": 0,
+      "target_gate_count": 2,
+      "verified": true,
+      "wall_seconds": 0.0011087039999893022
+    }
+  ],
+  "schema_version": 1,
+  "scope": "three-qubit CNOT-dihedral vocabulary; exact BFS bound is two gates"
+}

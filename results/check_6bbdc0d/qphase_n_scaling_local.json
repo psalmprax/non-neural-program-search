@@ -1,0 +1,218 @@
+{
+  "benchmark": "qphase_n_width_support_scaling",
+  "interpretation": "Sparse-support rows probe register-width overhead with fixed gate support. Wide-support rows probe vocabulary/state-budget growth and are intentionally depth-limited. Unresolved outcomes are measurements, not correctness failures. Qiskit/tket availability is reported only; no comparative claim is made.",
+  "max_states": 5000,
+  "optional_comparators": {
+    "pytket_available": false,
+    "qiskit_available": false
+  },
+  "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "results": [
+    {
+      "candidate_gate_count": 2,
+      "case": "sparse-support",
+      "num_qubits": 8,
+      "proved": true,
+      "search": {
+        "candidate_depth": 2,
+        "counterexamples": 0,
+        "elapsed_seconds": 0.0436682889999247,
+        "examples": 6,
+        "rounds": 1,
+        "states": 18
+      },
+      "status": "proved",
+      "target_gate_count": 2,
+      "target_support": 2,
+      "wall_seconds": 0.043698
+    },
+    {
+      "candidate_gate_count": 0,
+      "case": "wide-support-budget-stress",
+      "num_qubits": 8,
+      "proved": false,
+      "search": {
+        "counterexamples": 0,
+        "depth_reached": 2,
+        "elapsed_seconds": 0.004543158999695152,
+        "examples": 6,
+        "max_depth": 2,
+        "max_states_per_round": 1500,
+        "rounds": 1,
+        "states": 162
+      },
+      "status": "no-candidate-within-depth",
+      "target_gate_count": 8,
+      "target_support": 8,
+      "wall_seconds": 0.004575
+    },
+    {
+      "candidate_gate_count": 2,
+      "case": "sparse-support",
+      "num_qubits": 16,
+      "proved": true,
+      "search": {
+        "candidate_depth": 2,
+        "counterexamples": 0,
+        "elapsed_seconds": 0.008748996000122133,
+        "examples": 6,
+        "rounds": 1,
+        "states": 18
+      },
+      "status": "proved",
+      "target_gate_count": 2,
+      "target_support": 2,
+      "wall_seconds": 0.008771
+    },
+    {
+      "candidate_gate_count": 0,
+      "case": "wide-support-budget-stress",
+      "num_qubits": 16,
+      "proved": false,
+      "search": {
+        "counterexamples": 0,
+        "depth_reached": 2,
+        "elapsed_seconds": 0.011880058999850007,
+        "examples": 6,
+        "max_depth": 2,
+        "max_states_per_round": 1500,
+        "rounds": 1,
+        "states": 578
+      },
+      "status": "no-candidate-within-depth",
+      "target_gate_count": 16,
+      "target_support": 16,
+      "wall_seconds": 0.011916
+    },
+    {
+      "candidate_gate_count": 2,
+      "case": "sparse-support",
+      "num_qubits": 32,
+      "proved": true,
+      "search": {
+        "candidate_depth": 2,
+        "counterexamples": 0,
+        "elapsed_seconds": 0.0063038780003807915,
+        "examples": 6,
+        "rounds": 1,
+        "states": 18
+      },
+      "status": "proved",
+      "target_gate_count": 2,
+      "target_support": 2,
+      "wall_seconds": 0.00633
+    },
+    {
+      "candidate_gate_count": 0,
+      "case": "wide-support-budget-stress",
+      "num_qubits": 32,
+      "proved": false,
+      "search": {
+        "counterexamples": 0,
+        "depth_reached": 0,
+        "elapsed_seconds": 0.018297987999631005,
+        "examples": 6,
+        "max_depth": 2,
+        "max_states_per_round": 1500,
+        "rounds": 1,
+        "states": 750
+      },
+      "status": "unresolved-search-budget",
+      "target_gate_count": 32,
+      "target_support": 32,
+      "wall_seconds": 0.01838
+    },
+    {
+      "candidate_gate_count": 2,
+      "case": "sparse-support",
+      "num_qubits": 64,
+      "proved": true,
+      "search": {
+        "candidate_depth": 2,
+        "counterexamples": 0,
+        "elapsed_seconds": 0.007389929000055417,
+        "examples": 6,
+        "rounds": 1,
+        "states": 18
+      },
+      "status": "proved",
+      "target_gate_count": 2,
+      "target_support": 2,
+      "wall_seconds": 0.007409
+    },
+    {
+      "candidate_gate_count": 0,
+      "case": "wide-support-budget-stress",
+      "num_qubits": 64,
+      "proved": false,
+      "search": {
+        "counterexamples": 0,
+        "depth_reached": 0,
+        "elapsed_seconds": 0.027437414999894827,
+        "examples": 6,
+        "max_depth": 2,
+        "max_states_per_round": 1500,
+        "rounds": 1,
+        "states": 750
+      },
+      "status": "unresolved-search-budget",
+      "target_gate_count": 64,
+      "target_support": 64,
+      "wall_seconds": 0.027634
+    },
+    {
+      "candidate_gate_count": 2,
+      "case": "sparse-support",
+      "num_qubits": 128,
+      "proved": true,
+      "search": {
+        "candidate_depth": 2,
+        "counterexamples": 0,
+        "elapsed_seconds": 0.007605979999880219,
+        "examples": 6,
+        "rounds": 1,
+        "states": 18
+      },
+      "status": "proved",
+      "target_gate_count": 2,
+      "target_support": 2,
+      "wall_seconds": 0.007625
+    },
+    {
+      "candidate_gate_count": 0,
+      "case": "wide-support-budget-stress",
+      "num_qubits": 128,
+      "proved": false,
+      "search": {
+        "counterexamples": 0,
+        "depth_reached": 0,
+        "elapsed_seconds": 0.0403767070001777,
+        "examples": 6,
+        "max_depth": 2,
+        "max_states_per_round": 1500,
+        "rounds": 1,
+        "states": 750
+      },
+      "status": "unresolved-search-budget",
+      "target_gate_count": 128,
+      "target_support": 128,
+      "wall_seconds": 0.041038
+    }
+  ],
+  "schema_version": 1,
+  "seed": 20261206,
+  "summary": {
+    "cases": 10,
+    "proved": 5,
+    "unresolved": 5
+  },
+  "time_limit_per_case_seconds": 0.4,
+  "widths": [
+    8,
+    16,
+    32,
+    64,
+    128
+  ]
+}

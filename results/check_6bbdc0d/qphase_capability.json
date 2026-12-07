@@ -1,0 +1,1057 @@
+{
+ "rows": [
+  {
+   "L": 2,
+   "optimal_if_le_5": 2,
+   "peephole": 2,
+   "xe": {
+    "status": "proved",
+    "gates": 2,
+    "s": 0.05,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 2,
+    "s": 0.02,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 2,
+    "s": 0.03,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 2,
+   "optimal_if_le_5": 2,
+   "peephole": 2,
+   "xe": {
+    "status": "proved",
+    "gates": 2,
+    "s": 0.0,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 2,
+    "s": 0.02,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 2,
+    "s": 0.03,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 2,
+   "optimal_if_le_5": 2,
+   "peephole": 2,
+   "xe": {
+    "status": "proved",
+    "gates": 2,
+    "s": 0.01,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 2,
+    "s": 0.01,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 2,
+    "s": 0.01,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 2,
+   "optimal_if_le_5": 0,
+   "peephole": 0,
+   "xe": {
+    "status": "proved",
+    "gates": 0,
+    "s": 0.0,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 0,
+    "s": 0.0,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 0,
+    "s": 0.01,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 2,
+   "optimal_if_le_5": 2,
+   "peephole": 2,
+   "xe": {
+    "status": "proved",
+    "gates": 2,
+    "s": 0.01,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 2,
+    "s": 0.02,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 2,
+    "s": 0.02,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 2,
+   "optimal_if_le_5": 2,
+   "peephole": 2,
+   "xe": {
+    "status": "proved",
+    "gates": 2,
+    "s": 0.0,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 2,
+    "s": 0.01,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 2,
+    "s": 0.02,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 4,
+   "optimal_if_le_5": 2,
+   "peephole": 2,
+   "xe": {
+    "status": "proved",
+    "gates": 2,
+    "s": 0.01,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 2,
+    "s": 0.02,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 2,
+    "s": 0.03,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 4,
+   "optimal_if_le_5": 2,
+   "peephole": 2,
+   "xe": {
+    "status": "proved",
+    "gates": 2,
+    "s": 0.01,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 2,
+    "s": 0.08,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 2,
+    "s": 0.11,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 4,
+   "optimal_if_le_5": 4,
+   "peephole": 4,
+   "xe": {
+    "status": "proved",
+    "gates": 4,
+    "s": 0.01,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 4,
+    "s": 0.08,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 4,
+    "s": 0.1,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 4,
+   "optimal_if_le_5": 3,
+   "peephole": 4,
+   "xe": {
+    "status": "proved",
+    "gates": 3,
+    "s": 0.01,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 3,
+    "s": 0.09,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 3,
+    "s": 0.11,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 4,
+   "optimal_if_le_5": 4,
+   "peephole": 4,
+   "xe": {
+    "status": "proved",
+    "gates": 4,
+    "s": 0.01,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 4,
+    "s": 0.09,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 4,
+    "s": 0.1,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 4,
+   "optimal_if_le_5": 4,
+   "peephole": 4,
+   "xe": {
+    "status": "proved",
+    "gates": 4,
+    "s": 0.01,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 4,
+    "s": 0.09,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 4,
+    "s": 0.1,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 6,
+   "optimal_if_le_5": 4,
+   "peephole": 6,
+   "xe": {
+    "status": "proved",
+    "gates": 4,
+    "s": 0.01,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 4,
+    "s": 0.09,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 4,
+    "s": 0.11,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 6,
+   "optimal_if_le_5": 2,
+   "peephole": 2,
+   "xe": {
+    "status": "proved",
+    "gates": 2,
+    "s": 0.01,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 2,
+    "s": 0.09,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 2,
+    "s": 0.11,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 6,
+   "optimal_if_le_5": null,
+   "peephole": 6,
+   "xe": {
+    "status": "proved",
+    "gates": 6,
+    "s": 0.06,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 6,
+    "s": 0.08,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 6,
+    "s": 0.11,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 6,
+   "optimal_if_le_5": 4,
+   "peephole": 4,
+   "xe": {
+    "status": "proved",
+    "gates": 4,
+    "s": 0.01,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 4,
+    "s": 0.08,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 4,
+    "s": 0.11,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 6,
+   "optimal_if_le_5": 4,
+   "peephole": 4,
+   "xe": {
+    "status": "proved",
+    "gates": 4,
+    "s": 0.02,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 4,
+    "s": 0.09,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 4,
+    "s": 0.12,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 6,
+   "optimal_if_le_5": 2,
+   "peephole": 2,
+   "xe": {
+    "status": "proved",
+    "gates": 2,
+    "s": 0.01,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 2,
+    "s": 0.09,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 2,
+    "s": 0.12,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 8,
+   "optimal_if_le_5": null,
+   "peephole": 6,
+   "xe": {
+    "status": "proved",
+    "gates": 6,
+    "s": 0.06,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 6,
+    "s": 0.08,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 6,
+    "s": 0.11,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 8,
+   "optimal_if_le_5": null,
+   "peephole": 6,
+   "xe": {
+    "status": "proved",
+    "gates": 6,
+    "s": 0.06,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 6,
+    "s": 0.09,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 6,
+    "s": 0.1,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 8,
+   "optimal_if_le_5": null,
+   "peephole": 6,
+   "xe": {
+    "status": "proved",
+    "gates": 6,
+    "s": 0.07,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 6,
+    "s": 0.1,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 6,
+    "s": 0.13,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 8,
+   "optimal_if_le_5": null,
+   "peephole": 6,
+   "xe": {
+    "status": "proved",
+    "gates": 6,
+    "s": 0.05,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 6,
+    "s": 0.09,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 6,
+    "s": 0.1,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 8,
+   "optimal_if_le_5": 4,
+   "peephole": 4,
+   "xe": {
+    "status": "proved",
+    "gates": 4,
+    "s": 0.01,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 4,
+    "s": 0.08,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 4,
+    "s": 0.1,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 8,
+   "optimal_if_le_5": null,
+   "peephole": 8,
+   "xe": {
+    "status": "no-program-within-line-limit",
+    "gates": null,
+    "s": 0.07,
+    "numpy_equal": null
+   },
+   "bfs": {
+    "status": "no-candidate-within-depth",
+    "gates": null,
+    "s": 0.08,
+    "numpy_equal": null
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 8,
+    "s": 0.11,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 12,
+   "optimal_if_le_5": null,
+   "peephole": 6,
+   "xe": {
+    "status": "proved",
+    "gates": 6,
+    "s": 0.06,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 6,
+    "s": 0.09,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 6,
+    "s": 0.14,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 12,
+   "optimal_if_le_5": null,
+   "peephole": 6,
+   "xe": {
+    "status": "proved",
+    "gates": 6,
+    "s": 0.06,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 6,
+    "s": 0.09,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 6,
+    "s": 0.14,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 12,
+   "optimal_if_le_5": null,
+   "peephole": 10,
+   "xe": {
+    "status": "no-program-within-line-limit",
+    "gates": null,
+    "s": 0.06,
+    "numpy_equal": null
+   },
+   "bfs": {
+    "status": "no-candidate-within-depth",
+    "gates": null,
+    "s": 0.07,
+    "numpy_equal": null
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 12,
+    "s": 0.12,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 12,
+   "optimal_if_le_5": 4,
+   "peephole": 6,
+   "xe": {
+    "status": "proved",
+    "gates": 4,
+    "s": 0.01,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 4,
+    "s": 0.07,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 4,
+    "s": 0.13,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 12,
+   "optimal_if_le_5": null,
+   "peephole": 8,
+   "xe": {
+    "status": "proved",
+    "gates": 6,
+    "s": 0.05,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 6,
+    "s": 0.08,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 6,
+    "s": 0.13,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 12,
+   "optimal_if_le_5": null,
+   "peephole": 12,
+   "xe": {
+    "status": "no-program-within-line-limit",
+    "gates": null,
+    "s": 0.06,
+    "numpy_equal": null
+   },
+   "bfs": {
+    "status": "no-candidate-within-depth",
+    "gates": null,
+    "s": 0.08,
+    "numpy_equal": null
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 12,
+    "s": 0.11,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 20,
+   "optimal_if_le_5": null,
+   "peephole": 16,
+   "xe": {
+    "status": "no-program-within-line-limit",
+    "gates": null,
+    "s": 0.06,
+    "numpy_equal": null
+   },
+   "bfs": {
+    "status": "no-candidate-within-depth",
+    "gates": null,
+    "s": 0.07,
+    "numpy_equal": null
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 16,
+    "s": 0.18,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 20,
+   "optimal_if_le_5": null,
+   "peephole": 12,
+   "xe": {
+    "status": "no-program-within-line-limit",
+    "gates": null,
+    "s": 0.07,
+    "numpy_equal": null
+   },
+   "bfs": {
+    "status": "no-candidate-within-depth",
+    "gates": null,
+    "s": 0.08,
+    "numpy_equal": null
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 12,
+    "s": 0.15,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 20,
+   "optimal_if_le_5": 3,
+   "peephole": 12,
+   "xe": {
+    "status": "proved",
+    "gates": 3,
+    "s": 0.01,
+    "numpy_equal": true
+   },
+   "bfs": {
+    "status": "proved",
+    "gates": 3,
+    "s": 0.07,
+    "numpy_equal": true
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 3,
+    "s": 0.14,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 20,
+   "optimal_if_le_5": null,
+   "peephole": 18,
+   "xe": {
+    "status": "no-program-within-line-limit",
+    "gates": null,
+    "s": 0.06,
+    "numpy_equal": null
+   },
+   "bfs": {
+    "status": "no-candidate-within-depth",
+    "gates": null,
+    "s": 0.07,
+    "numpy_equal": null
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 18,
+    "s": 0.15,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 20,
+   "optimal_if_le_5": null,
+   "peephole": 20,
+   "xe": {
+    "status": "no-program-within-line-limit",
+    "gates": null,
+    "s": 0.08,
+    "numpy_equal": null
+   },
+   "bfs": {
+    "status": "no-candidate-within-depth",
+    "gates": null,
+    "s": 0.09,
+    "numpy_equal": null
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 18,
+    "s": 0.19,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 20,
+   "optimal_if_le_5": null,
+   "peephole": 18,
+   "xe": {
+    "status": "no-program-within-line-limit",
+    "gates": null,
+    "s": 0.08,
+    "numpy_equal": null
+   },
+   "bfs": {
+    "status": "no-candidate-within-depth",
+    "gates": null,
+    "s": 0.09,
+    "numpy_equal": null
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 14,
+    "s": 0.2,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 40,
+   "optimal_if_le_5": null,
+   "peephole": 32,
+   "xe": {
+    "status": "no-program-within-line-limit",
+    "gates": null,
+    "s": 0.1,
+    "numpy_equal": null
+   },
+   "bfs": {
+    "status": "no-candidate-within-depth",
+    "gates": null,
+    "s": 0.09,
+    "numpy_equal": null
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 32,
+    "s": 0.25,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 40,
+   "optimal_if_le_5": null,
+   "peephole": 30,
+   "xe": {
+    "status": "no-program-within-line-limit",
+    "gates": null,
+    "s": 0.08,
+    "numpy_equal": null
+   },
+   "bfs": {
+    "status": "no-candidate-within-depth",
+    "gates": null,
+    "s": 0.1,
+    "numpy_equal": null
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 34,
+    "s": 0.26,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 40,
+   "optimal_if_le_5": null,
+   "peephole": 38,
+   "xe": {
+    "status": "no-program-within-line-limit",
+    "gates": null,
+    "s": 0.09,
+    "numpy_equal": null
+   },
+   "bfs": {
+    "status": "no-candidate-within-depth",
+    "gates": null,
+    "s": 0.1,
+    "numpy_equal": null
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 32,
+    "s": 0.27,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 40,
+   "optimal_if_le_5": null,
+   "peephole": 38,
+   "xe": {
+    "status": "no-program-within-line-limit",
+    "gates": null,
+    "s": 0.08,
+    "numpy_equal": null
+   },
+   "bfs": {
+    "status": "no-candidate-within-depth",
+    "gates": null,
+    "s": 0.09,
+    "numpy_equal": null
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 38,
+    "s": 0.33,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 40,
+   "optimal_if_le_5": null,
+   "peephole": 28,
+   "xe": {
+    "status": "no-program-within-line-limit",
+    "gates": null,
+    "s": 0.08,
+    "numpy_equal": null
+   },
+   "bfs": {
+    "status": "no-candidate-within-depth",
+    "gates": null,
+    "s": 0.09,
+    "numpy_equal": null
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 26,
+    "s": 0.28,
+    "numpy_equal": true,
+    "winner": null
+   }
+  },
+  {
+   "L": 40,
+   "optimal_if_le_5": null,
+   "peephole": 26,
+   "xe": {
+    "status": "no-program-within-line-limit",
+    "gates": null,
+    "s": 0.08,
+    "numpy_equal": null
+   },
+   "bfs": {
+    "status": "no-candidate-within-depth",
+    "gates": null,
+    "s": 0.1,
+    "numpy_equal": null
+   },
+   "ens": {
+    "status": "proved",
+    "gates": 26,
+    "s": 0.25,
+    "numpy_equal": true,
+    "winner": null
+   }
+  }
+ ],
+ "wide": {
+  "n61": {
+   "status": "proved",
+   "gates_in": 8,
+   "gates_out": 4,
+   "seconds": 6.39,
+   "optimality": {
+    "status": "best-known-not-proven-optimal",
+    "optimality_proven": false,
+    "objective": "balanced",
+    "scope": {
+     "gate_set": [
+      "x",
+      "cx",
+      "t",
+      "tdg"
+     ],
+     "max_qubits": 61,
+     "max_gates": null,
+     "max_depth": 6,
+     "max_states_per_round": 100000,
+     "resource_budget": {
+      "max_qubits": 61,
+      "max_gates": null,
+      "max_two_qubit_gates": null,
+      "max_depth": null,
+      "max_t_depth": null,
+      "max_ancilla_qubits": null,
+      "coupling_map": null,
+      "max_routing_swaps": null,
+      "max_routed_two_qubit_gates": null
+     },
+     "proposers": [
+      "algebraic-rewrite",
+      "stochastic-local-mutation",
+      "bidirectional-bfs-cegis"
+     ]
+    },
+    "reason": "candidate generation is bounded and not an exhaustive enumeration of all allowed circuits"
+   }
+  },
+  "n62_status": "resource-budget-exceeded"
+ },
+ "bfs_depth": 5,
+ "distinct_unitaries": 42048
+}

@@ -1,0 +1,146 @@
+{
+ "rounds": 2,
+ "p": 0.001,
+ "stats": {
+  "n": 1196,
+  "undetected": 208,
+  "fail_module": 658,
+  "fail_ideal": 180,
+  "w_fail_module": 0.11293333333333448,
+  "w_fail_ideal": 0.018666666666666613,
+  "w_all": 0.21199999999999736,
+  "undetected_fail_module": 192,
+  "undetected_fail_ideal": 6
+ },
+ "by_type": {
+  "reset_pauli": {
+   "n": 24,
+   "fail_module": 4,
+   "fail_ideal": 0
+  },
+  "idle_depolarizing": {
+   "n": 444,
+   "fail_module": 255,
+   "fail_ideal": 25
+  },
+  "two_qubit_depolarizing": {
+   "n": 720,
+   "fail_module": 399,
+   "fail_ideal": 155
+  },
+  "measurement_flip": {
+   "n": 8,
+   "fail_module": 0,
+   "fail_ideal": 0
+  }
+ },
+ "examples": [
+  {
+   "location": 10,
+   "op": {
+    "op": "IDLE",
+    "qubits": [
+     6
+    ]
+   },
+   "type": "idle_depolarizing",
+   "pauli": "Y",
+   "data_pauli": "IIIIIIYII",
+   "detectors_fired": 3,
+   "residual_after_decode": "YIIIIXYXX"
+  },
+  {
+   "location": 11,
+   "op": {
+    "op": "IDLE",
+    "qubits": [
+     7
+    ]
+   },
+   "type": "idle_depolarizing",
+   "pauli": "Y",
+   "data_pauli": "IIIIIIIYI",
+   "detectors_fired": 3,
+   "residual_after_decode": "XIIIYIIYI"
+  },
+  {
+   "location": 12,
+   "op": {
+    "op": "IDLE",
+    "qubits": [
+     8
+    ]
+   },
+   "type": "idle_depolarizing",
+   "pauli": "Y",
+   "data_pauli": "IIIIIIIIY",
+   "detectors_fired": 4,
+   "residual_after_decode": "ZZXIXIZZX"
+  },
+  {
+   "location": 13,
+   "op": {
+    "op": "CX",
+    "qubits": [
+     9,
+     0
+    ]
+   },
+   "type": "two_qubit_depolarizing",
+   "pauli": "YI",
+   "data_pauli": "IIXXIXXIX",
+   "detectors_fired": 5,
+   "residual_after_decode": "IIXZIXYII"
+  },
+  {
+   "location": 13,
+   "op": {
+    "op": "CX",
+    "qubits": [
+     9,
+     0
+    ]
+   },
+   "type": "two_qubit_depolarizing",
+   "pauli": "YZ",
+   "data_pauli": "ZIXXIXXIX",
+   "detectors_fired": 4,
+   "residual_after_decode": "IZIXZXYZY"
+  },
+  {
+   "location": 19,
+   "op": {
+    "op": "IDLE",
+    "qubits": [
+     6
+    ]
+   },
+   "type": "idle_depolarizing",
+   "pauli": "Y",
+   "data_pauli": "IIIIIIYII",
+   "detectors_fired": 3,
+   "residual_after_decode": "YIIIIXYXX"
+  }
+ ],
+ "schedule": {
+  "check_weights": [
+   6,
+   6,
+   6,
+   6
+  ],
+  "cx_layers_per_round": [
+   8,
+   8
+  ],
+  "ancilla_qubits": [
+   9,
+   10,
+   11,
+   12
+  ]
+ },
+ "ops": 212,
+ "first_order_rate_module": 0.11293333333333448,
+ "first_order_rate_ideal": 0.018666666666666613
+}

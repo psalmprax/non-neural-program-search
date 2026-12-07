@@ -1,0 +1,541 @@
+{
+ "laws": [
+  {
+   "law": "F = m a",
+   "in_family": true,
+   "wide_forward": false,
+   "decisions": [
+    "MULTI_HYPOTHESIS"
+   ],
+   "validated_counts": [
+    37,
+    37,
+    37,
+    37,
+    37
+   ],
+   "true_among_validated": 5,
+   "smallest_is_true": 5,
+   "seeds_with_any_validated": 5,
+   "example": "y = -0.001888355117 + (1.000675251)*m*a"
+  },
+  {
+   "law": "E = m v^2 / 2",
+   "in_family": true,
+   "wide_forward": false,
+   "decisions": [
+    "MULTI_HYPOTHESIS"
+   ],
+   "validated_counts": [
+    37,
+    37,
+    37,
+    37,
+    37
+   ],
+   "true_among_validated": 5,
+   "smallest_is_true": 5,
+   "seeds_with_any_validated": 5,
+   "example": "y = -0.0004134381771 + (0.5001942921)*m*v^2"
+  },
+  {
+   "law": "s = v t + a t^2 / 2",
+   "in_family": true,
+   "wide_forward": false,
+   "decisions": [
+    "MULTI_HYPOTHESIS"
+   ],
+   "validated_counts": [
+    33,
+    34,
+    27,
+    28,
+    36
+   ],
+   "true_among_validated": 5,
+   "smallest_is_true": 5,
+   "seeds_with_any_validated": 5,
+   "example": "y = 0.009375267755 + (0.9981683828)*v*t + (0.4995071148)*t^2*a"
+  },
+  {
+   "law": "P = I^2 R",
+   "in_family": true,
+   "wide_forward": false,
+   "decisions": [
+    "MULTI_HYPOTHESIS"
+   ],
+   "validated_counts": [
+    37,
+    37,
+    37,
+    37,
+    37
+   ],
+   "true_among_validated": 5,
+   "smallest_is_true": 5,
+   "seeds_with_any_validated": 5,
+   "example": "y = -0.00317320929 + (1.000674969)*I^2*R"
+  },
+  {
+   "law": "U = m g h",
+   "in_family": true,
+   "wide_forward": false,
+   "decisions": [
+    "MULTI_HYPOTHESIS"
+   ],
+   "validated_counts": [
+    172,
+    172,
+    172,
+    172,
+    172
+   ],
+   "true_among_validated": 5,
+   "smallest_is_true": 5,
+   "seeds_with_any_validated": 5,
+   "example": "y = 0.006566991645 + (0.9989054695)*m*g*h"
+  },
+  {
+   "law": "y = 3 + 2 x1 - x2^2 / 2",
+   "in_family": true,
+   "wide_forward": false,
+   "decisions": [
+    "MULTI_HYPOTHESIS"
+   ],
+   "validated_counts": [
+    14,
+    19,
+    17,
+    19,
+    13
+   ],
+   "true_among_validated": 5,
+   "smallest_is_true": 5,
+   "seeds_with_any_validated": 5,
+   "example": "y = 2.996383471 + (2.001904891)*x1 + (-0.4998550258)*x2^2"
+  },
+  {
+   "law": "T = 2 pi sqrt(L / g)",
+   "in_family": false,
+   "wide_forward": false,
+   "decisions": [
+    "INSUFFICIENT_EVIDENCE",
+    "MULTI_HYPOTHESIS"
+   ],
+   "validated_counts": [
+    1,
+    4,
+    3,
+    1,
+    3
+   ],
+   "true_among_validated": 0,
+   "smallest_is_true": 0,
+   "seeds_with_any_validated": 5,
+   "example": "y = 3.11973334 + (4.604243257)*L + (-2.198363355)*L*g + (0.336517971)*L*g^2"
+  },
+  {
+   "law": "F = q1 q2 / r^2",
+   "in_family": false,
+   "wide_forward": false,
+   "decisions": [
+    "INSUFFICIENT_EVIDENCE"
+   ],
+   "validated_counts": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "true_among_validated": 0,
+   "smallest_is_true": 0,
+   "seeds_with_any_validated": 0,
+   "example": null
+  },
+  {
+   "law": "N = N0 exp(-k t)",
+   "in_family": false,
+   "wide_forward": false,
+   "decisions": [
+    "INSUFFICIENT_EVIDENCE"
+   ],
+   "validated_counts": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "true_among_validated": 0,
+   "smallest_is_true": 0,
+   "seeds_with_any_validated": 0,
+   "example": null
+  },
+  {
+   "law": "y = sin(x)",
+   "in_family": false,
+   "wide_forward": false,
+   "decisions": [
+    "MULTI_HYPOTHESIS"
+   ],
+   "validated_counts": [
+    3,
+    3,
+    3,
+    2,
+    3
+   ],
+   "true_among_validated": 0,
+   "smallest_is_true": 0,
+   "seeds_with_any_validated": 5,
+   "example": "y = -0.01573100676 + (1.297192175)*x + (-0.4183424995)*x^2"
+  },
+  {
+   "law": "I = V / R",
+   "in_family": false,
+   "wide_forward": false,
+   "decisions": [
+    "INSUFFICIENT_EVIDENCE"
+   ],
+   "validated_counts": [
+    1,
+    1,
+    1,
+    1,
+    0
+   ],
+   "true_among_validated": 0,
+   "smallest_is_true": 0,
+   "seeds_with_any_validated": 4,
+   "example": "y = -0.005818639673 + (1.737035716)*V + (-0.9380502526)*V*R + (0.1596876158)*V*R^2"
+  },
+  {
+   "law": "E = m / sqrt(1 - v^2)",
+   "in_family": false,
+   "wide_forward": false,
+   "decisions": [
+    "MULTI_HYPOTHESIS"
+   ],
+   "validated_counts": [
+    13,
+    13,
+    12,
+    12,
+    13
+   ],
+   "true_among_validated": 0,
+   "smallest_is_true": 0,
+   "seeds_with_any_validated": 5,
+   "example": "y = 0.00904767706 + (0.9461922295)*m + (0.05600471868)*m*v^2"
+  },
+  {
+   "law": "F = m a",
+   "in_family": true,
+   "wide_forward": true,
+   "decisions": [
+    "MULTI_HYPOTHESIS"
+   ],
+   "validated_counts": [
+    37,
+    37,
+    37,
+    37,
+    37
+   ],
+   "true_among_validated": 5,
+   "smallest_is_true": 5,
+   "seeds_with_any_validated": 5,
+   "example": "y = -0.001888355117 + (1.000675251)*m*a"
+  },
+  {
+   "law": "E = m v^2 / 2",
+   "in_family": true,
+   "wide_forward": true,
+   "decisions": [
+    "MULTI_HYPOTHESIS"
+   ],
+   "validated_counts": [
+    37,
+    37,
+    37,
+    37,
+    37
+   ],
+   "true_among_validated": 5,
+   "smallest_is_true": 5,
+   "seeds_with_any_validated": 5,
+   "example": "y = -0.0004134381771 + (0.5001942921)*m*v^2"
+  },
+  {
+   "law": "s = v t + a t^2 / 2",
+   "in_family": true,
+   "wide_forward": true,
+   "decisions": [
+    "MULTI_HYPOTHESIS"
+   ],
+   "validated_counts": [
+    18,
+    18,
+    18,
+    18,
+    18
+   ],
+   "true_among_validated": 5,
+   "smallest_is_true": 5,
+   "seeds_with_any_validated": 5,
+   "example": "y = 0.009375267755 + (0.9981683828)*v*t + (0.4995071148)*t^2*a"
+  },
+  {
+   "law": "P = I^2 R",
+   "in_family": true,
+   "wide_forward": true,
+   "decisions": [
+    "MULTI_HYPOTHESIS"
+   ],
+   "validated_counts": [
+    37,
+    37,
+    37,
+    37,
+    37
+   ],
+   "true_among_validated": 5,
+   "smallest_is_true": 5,
+   "seeds_with_any_validated": 5,
+   "example": "y = -0.00317320929 + (1.000674969)*I^2*R"
+  },
+  {
+   "law": "U = m g h",
+   "in_family": true,
+   "wide_forward": true,
+   "decisions": [
+    "MULTI_HYPOTHESIS"
+   ],
+   "validated_counts": [
+    172,
+    172,
+    172,
+    172,
+    172
+   ],
+   "true_among_validated": 5,
+   "smallest_is_true": 5,
+   "seeds_with_any_validated": 5,
+   "example": "y = 0.006566991645 + (0.9989054695)*m*g*h"
+  },
+  {
+   "law": "y = 3 + 2 x1 - x2^2 / 2",
+   "in_family": true,
+   "wide_forward": true,
+   "decisions": [
+    "MULTI_HYPOTHESIS"
+   ],
+   "validated_counts": [
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "true_among_validated": 5,
+   "smallest_is_true": 5,
+   "seeds_with_any_validated": 5,
+   "example": "y = 2.996383471 + (2.001904891)*x1 + (-0.4998550258)*x2^2"
+  },
+  {
+   "law": "T = 2 pi sqrt(L / g)",
+   "in_family": false,
+   "wide_forward": true,
+   "decisions": [
+    "INSUFFICIENT_EVIDENCE"
+   ],
+   "validated_counts": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "true_among_validated": 0,
+   "smallest_is_true": 0,
+   "seeds_with_any_validated": 0,
+   "example": null
+  },
+  {
+   "law": "F = q1 q2 / r^2",
+   "in_family": false,
+   "wide_forward": true,
+   "decisions": [
+    "INSUFFICIENT_EVIDENCE"
+   ],
+   "validated_counts": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "true_among_validated": 0,
+   "smallest_is_true": 0,
+   "seeds_with_any_validated": 0,
+   "example": null
+  },
+  {
+   "law": "N = N0 exp(-k t)",
+   "in_family": false,
+   "wide_forward": true,
+   "decisions": [
+    "INSUFFICIENT_EVIDENCE"
+   ],
+   "validated_counts": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "true_among_validated": 0,
+   "smallest_is_true": 0,
+   "seeds_with_any_validated": 0,
+   "example": null
+  },
+  {
+   "law": "y = sin(x)",
+   "in_family": false,
+   "wide_forward": true,
+   "decisions": [
+    "INSUFFICIENT_EVIDENCE"
+   ],
+   "validated_counts": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "true_among_validated": 0,
+   "smallest_is_true": 0,
+   "seeds_with_any_validated": 0,
+   "example": null
+  },
+  {
+   "law": "I = V / R",
+   "in_family": false,
+   "wide_forward": true,
+   "decisions": [
+    "INSUFFICIENT_EVIDENCE"
+   ],
+   "validated_counts": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "true_among_validated": 0,
+   "smallest_is_true": 0,
+   "seeds_with_any_validated": 0,
+   "example": null
+  },
+  {
+   "law": "E = m / sqrt(1 - v^2)",
+   "in_family": false,
+   "wide_forward": true,
+   "decisions": [
+    "INSUFFICIENT_EVIDENCE"
+   ],
+   "validated_counts": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "true_among_validated": 0,
+   "smallest_is_true": 0,
+   "seeds_with_any_validated": 0,
+   "example": null
+  }
+ ],
+ "nulls": [
+  {
+   "null": "zero-mean noise",
+   "runs": [
+    {
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "validated": 0,
+     "proposed": 16,
+     "example": null
+    },
+    {
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "validated": 0,
+     "proposed": 16,
+     "example": null
+    },
+    {
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "validated": 0,
+     "proposed": 16,
+     "example": null
+    },
+    {
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "validated": 0,
+     "proposed": 16,
+     "example": null
+    },
+    {
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "validated": 0,
+     "proposed": 16,
+     "example": null
+    }
+   ]
+  },
+  {
+   "null": "noise around 100",
+   "runs": [
+    {
+     "decision": "MULTI_HYPOTHESIS",
+     "validated": 16,
+     "proposed": 16,
+     "example": "y = 100.0516252 + (0.03705545554)*x0*x1 + (-0.03817364018)*x1^2"
+    },
+    {
+     "decision": "MULTI_HYPOTHESIS",
+     "validated": 16,
+     "proposed": 16,
+     "example": "y = 99.89528834 + (0.03641270355)*x0*x1 + (-0.02069895774)*x1^2"
+    },
+    {
+     "decision": "MULTI_HYPOTHESIS",
+     "validated": 16,
+     "proposed": 16,
+     "example": "y = 99.91581123 + (-0.0283833272)*x0*x1 + (0.03306955212)*x1^2"
+    },
+    {
+     "decision": "MULTI_HYPOTHESIS",
+     "validated": 16,
+     "proposed": 16,
+     "example": "y = 99.87129399 + (0.1050530802)*x0*x1 + (-0.06691370061)*x1^2"
+    },
+    {
+     "decision": "MULTI_HYPOTHESIS",
+     "validated": 16,
+     "proposed": 16,
+     "example": "y = 100.06666 + (-0.0007715162659)*x0*x1 + (-0.02409411259)*x1^2"
+    }
+   ]
+  }
+ ],
+ "holes": {
+  "nan_time_limit_accepted": true,
+  "nan_usage_violations": [],
+  "inf_usage_violations": [
+   "gates=inf exceeds limit 5",
+   "memory_bytes=inf exceeds limit 10"
+  ]
+ }
+}

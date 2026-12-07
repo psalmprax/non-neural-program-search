@@ -1,0 +1,50 @@
+[
+ {
+  "code": "Steane",
+  "error_weight": 1,
+  "as_committed": {
+   "corrected": 6,
+   "failed": 1
+  },
+  "ranked_by_channel_prior": {
+   "corrected": 7,
+   "failed": 0
+  }
+ },
+ {
+  "code": "Steane",
+  "error_weight": 2,
+  "as_committed": {
+   "corrected": 3,
+   "failed": 18
+  },
+  "ranked_by_channel_prior": {
+   "corrected": 0,
+   "failed": 21
+  }
+ },
+ {
+  "code": "toric 18",
+  "error_weight": 1,
+  "as_committed": {
+   "corrected": 18,
+   "failed": 0
+  },
+  "ranked_by_channel_prior": {
+   "corrected": 18,
+   "failed": 0
+  }
+ },
+ {
+  "code": "toric 18",
+  "error_weight": 2,
+  "as_committed": {
+   "corrected": 135,
+   "failed": 18
+  },
+  "ranked_by_channel_prior": {
+   "corrected": 135,
+   "failed": 18
+  }
+ }
+]

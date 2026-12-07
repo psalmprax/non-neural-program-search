@@ -1,0 +1,251 @@
+[
+ {
+  "grid": [
+   2,
+   2
+  ],
+  "measurements": 4,
+  "not_measuring_the_declared_check": 0,
+  "cx_layers_per_round": [
+   4,
+   4
+  ],
+  "examples": []
+ },
+ {
+  "grid": [
+   2,
+   3
+  ],
+  "measurements": 6,
+  "not_measuring_the_declared_check": 6,
+  "cx_layers_per_round": [
+   6,
+   6
+  ],
+  "examples": [
+   {
+    "measurement": "r0.c0",
+    "check": "XIXXIX",
+    "pulled_back_data": "XIXXIX",
+    "problems": [
+     {
+      "at": 2,
+      "reset": "R0",
+      "qubit": 8,
+      "operator_on_it": "X"
+     }
+    ]
+   },
+   {
+    "measurement": "r0.c1",
+    "check": "IXXIXX",
+    "pulled_back_data": "IXXIXX",
+    "problems": [
+     {
+      "at": 2,
+      "reset": "R0",
+      "qubit": 8,
+      "operator_on_it": "X"
+     }
+    ]
+   },
+   {
+    "measurement": "r0.c2",
+    "check": "ZZZZZZ",
+    "pulled_back_data": "ZZZZZZ",
+    "problems": [
+     {
+      "at": 1,
+      "reset": "R+",
+      "qubit": 7,
+      "operator_on_it": "Z"
+     },
+     {
+      "at": 0,
+      "reset": "R+",
+      "qubit": 6,
+      "operator_on_it": "Z"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "grid": [
+   3,
+   3
+  ],
+  "measurements": 8,
+  "not_measuring_the_declared_check": 8,
+  "cx_layers_per_round": [
+   8,
+   8
+  ],
+  "examples": [
+   {
+    "measurement": "r0.c0",
+    "check": "XIXXIXXIX",
+    "pulled_back_data": "XIXXIXXIX",
+    "problems": [
+     {
+      "at": 3,
+      "reset": "R0",
+      "qubit": 12,
+      "operator_on_it": "X"
+     }
+    ]
+   },
+   {
+    "measurement": "r0.c1",
+    "check": "IXXIXXIXX",
+    "pulled_back_data": "IXXIXXIXX",
+    "problems": [
+     {
+      "at": 2,
+      "reset": "R0",
+      "qubit": 11,
+      "operator_on_it": "X"
+     }
+    ]
+   },
+   {
+    "measurement": "r0.c2",
+    "check": "ZZZIIIZZZ",
+    "pulled_back_data": "ZZZIIIZZZ",
+    "problems": [
+     {
+      "at": 1,
+      "reset": "R+",
+      "qubit": 10,
+      "operator_on_it": "Z"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "grid": [
+   3,
+   4
+  ],
+  "measurements": 10,
+  "not_measuring_the_declared_check": 10,
+  "cx_layers_per_round": [
+   9,
+   9
+  ],
+  "examples": [
+   {
+    "measurement": "r0.c0",
+    "check": "XIIXXIIXXIIX",
+    "pulled_back_data": "XIIXXIIXXIIX",
+    "problems": [
+     {
+      "at": 4,
+      "reset": "R0",
+      "qubit": 16,
+      "operator_on_it": "X"
+     },
+     {
+      "at": 3,
+      "reset": "R0",
+      "qubit": 15,
+      "operator_on_it": "X"
+     }
+    ]
+   },
+   {
+    "measurement": "r0.c1",
+    "check": "IXIXIXIXIXIX",
+    "pulled_back_data": "IXIXIXIXIXIX",
+    "problems": [
+     {
+      "at": 3,
+      "reset": "R0",
+      "qubit": 15,
+      "operator_on_it": "X"
+     }
+    ]
+   },
+   {
+    "measurement": "r0.c2",
+    "check": "IIXXIIXXIIXX",
+    "pulled_back_data": "IIXXIIXXIIXX",
+    "problems": [
+     {
+      "at": 3,
+      "reset": "R0",
+      "qubit": 15,
+      "operator_on_it": "X"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "grid": [
+   4,
+   4
+  ],
+  "measurements": 12,
+  "not_measuring_the_declared_check": 10,
+  "cx_layers_per_round": [
+   11,
+   11
+  ],
+  "examples": [
+   {
+    "measurement": "r0.c0",
+    "check": "XIIXXIIXXIIXXIIX",
+    "pulled_back_data": "XIIXXIIXXIIXXIIX",
+    "problems": [
+     {
+      "at": 4,
+      "reset": "R0",
+      "qubit": 20,
+      "operator_on_it": "X"
+     },
+     {
+      "at": 3,
+      "reset": "R0",
+      "qubit": 19,
+      "operator_on_it": "X"
+     }
+    ]
+   },
+   {
+    "measurement": "r0.c2",
+    "check": "IIXXIIXXIIXXIIXX",
+    "pulled_back_data": "IIXXIIXXIIXXIIXX",
+    "problems": [
+     {
+      "at": 5,
+      "reset": "R0",
+      "qubit": 21,
+      "operator_on_it": "X"
+     },
+     {
+      "at": 4,
+      "reset": "R0",
+      "qubit": 20,
+      "operator_on_it": "X"
+     }
+    ]
+   },
+   {
+    "measurement": "r0.c3",
+    "check": "ZZZZIIIIIIIIZZZZ",
+    "pulled_back_data": "ZZZZIIIIIIIIZZZZ",
+    "problems": [
+     {
+      "at": 0,
+      "reset": "R+",
+      "qubit": 16,
+      "operator_on_it": "Z"
+     }
+    ]
+   }
+  ]
+ }
+]
