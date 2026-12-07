@@ -116,3 +116,27 @@ def test_real_temporal_dem_has_valid_categorical_mass_and_exact_table():
     assert result["location_groups"] > 0
     assert result["normalization_error"] < 1e-10
     assert all(total <= 1.0 + 1e-10 for total in result["group_probability_sums"].values())
+
+
+
+def test_temporal_monte_carlo_accepts_categorical_exact_decoder():
+    from qec_x_advanced import CircuitNoiseModel, bacon_shor_subsystem
+    from qec_x_temporal import run_subsystem_circuit_monte_carlo
+
+    result = run_subsystem_circuit_monte_carlo(
+        bacon_shor_subsystem(2, 2),
+        rounds=2,
+        shots=5,
+        noise=CircuitNoiseModel(
+            two_qubit_depolarizing=1e-3,
+            measurement_flip=1e-3,
+            reset_error=1e-3,
+            idle_depolarizing=1e-3,
+        ),
+        seed=20261207,
+        decoder="ML_CATEGORICAL",
+    )
+    assert result["status"] == "COMPLETED"
+    assert result["decoder"] == "ML_CATEGORICAL"
+    assert result["categorical_exact_table"]["fault_model"].startswith("independent locations")
+    assert result["categorical_exact_table"]["normalization_error"] < 1e-10
