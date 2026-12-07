@@ -1,4 +1,5 @@
 name: Scientific search and QPhase validation
+# Circuit-level QEC audit includes explicit ancilla-idle fault locations.
 
 on:
   push:
