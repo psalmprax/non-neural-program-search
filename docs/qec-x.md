@@ -174,3 +174,8 @@ The replication stage is deliberately UNRESOLVED: QEC-X does not yet have a sepa
 ## Automated regression coverage
 
 The QEC-X regression suite is included in the repository's scientific validation workflow. It covers CSS and general-stabilizer algebra, exact reference-code parameters, phase-consistency rejection, decoder budget abstention, idealized noise evaluation, and the shared NNPS discovery-runner integration. Passing these software tests does not establish a novel code or real-device performance.
+
+
+## Advanced research extension
+
+The optional advanced layer adds subsystem/gauge-code verification, sampled circuit-level Pauli-frame fault models, BP+OSD and graphlike MWPM reference decoders, finite-size statistical utilities, and hardware-resource screening. It also documents their strict limitations and non-promotion policy. See [QEC-X advanced research primitives](qec-x-advanced.md).
