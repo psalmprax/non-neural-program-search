@@ -17,7 +17,7 @@ from typing import Any, Mapping
 
 import numpy as np
 
-from scientific_search import Adjudication, ScientificBudget, ScientificCandidate, StageEvidence
+from scientific_search import Adjudication, ScientificBudget, ScientificCandidate, StageEvidence, normalised_rmse
 
 
 from materials_features import (
@@ -78,9 +78,8 @@ def _predict(features, payload):
 
 
 def _normalised_rmse(actual, predicted):
-    rmse = float(np.sqrt(np.mean(np.square(actual - predicted))))
-    scale = max(float(np.std(actual)), float(np.mean(np.abs(actual))), 1e-12)
-    return rmse, rmse / scale
+    # Error relative to the spread of the observations, not to their magnitude.
+    return normalised_rmse(actual, predicted)
 
 
 class MaterialsStructurePropertyAdapter:

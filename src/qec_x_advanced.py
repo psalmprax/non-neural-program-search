@@ -31,6 +31,7 @@ from scientific_search import Adjudication, ScientificBudget, ScientificCandidat
 
 
 ADVANCED_VALIDATOR_VERSION = "qec-x-advanced-subsystem-referee-0.1.0"
+_CSS_CANDIDATE_RANKING = "fewest flips (the iid channel prior); ties by belief-propagation posterior"
 _BOUNDARY = "__qecx_boundary__"
 _PAULI_SYMBOLS = ("I", "X", "Y", "Z")
 
@@ -589,8 +590,17 @@ def decode_css_bp_osd(
 
     ``checks`` is the parity-check matrix as integer bitmasks.  This routine
     decodes X- or Z-component syndromes under an iid binary symmetric channel;
-    invoke it separately for the two CSS components.  OSD searches a bounded
-    window of least-reliable non-basis bits and reports its search scope.
+    invoke it separately for the two CSS components.
+
+    Three sources of candidates are compared: the belief-propagation hard
+    decision when it reproduces the syndrome, every correction of at most two
+    flips (exact search), and ordered-statistics solutions built from the bits
+    belief propagation rates most likely flipped, with a bounded search over
+    the next-likeliest bits.  The candidate with the fewest flips wins, which
+    is the likeliest error under the stated channel; beliefs only break ties.
+    The result is therefore a minimum-weight correction whenever one of weight
+    two or less exists.  Above that it is a heuristic, not a maximum-likelihood
+    decoder, and it does not account for degeneracy.
     """
     n = _validate_n(n_qubits)
     matrix = [int(row) for row in checks]
@@ -653,11 +663,16 @@ def decode_css_bp_osd(
             bp_candidate = hard
             break
 
-    # Construct a reliability-ordered information set from independent H columns.
+    # Ordered-statistics step. The information set is built from the bits that
+    # belief propagation thinks are MOST LIKELY FLIPPED (smallest log-likelihood
+    # ratio first), as in ordered-statistics decoding; the remaining bits are
+    # set to zero except for a bounded search over the likeliest of them.
+    target_mask = sum(bit << i for i, bit in enumerate(target))
     column_vectors = [sum(((row >> v) & 1) << c for c, row in enumerate(matrix)) for v in range(n)]
+    by_flip_likelihood = sorted(range(n), key=lambda v: (posterior[v], v))
     basis_variables = []
     basis_vectors = []
-    for variable in sorted(range(n), key=lambda v: (-abs(posterior[v]), v)):
+    for variable in by_flip_likelihood:
         candidate_rank = len(_rref(basis_vectors + [column_vectors[variable]], len(matrix))[0])
         if candidate_rank > len(basis_vectors):
             basis_variables.append(variable)
@@ -666,25 +681,62 @@ def decode_css_bp_osd(
     if rank == 0:
         if any(target):
             return {"status": "NO_SOLUTION", "reason": "syndrome is outside the column space of H"}
-        return {"status": "DECODED", "method": "BP+OSD", "correction": 0, "iterations": iterations}
+        return {"status": "DECODED",
+                "method": "sum-product belief propagation with bounded reliability-ordered OSD",
+                "correction_mask": 0, "correction_qubits": [], "correction_weight": 0,
+                "iterations": iterations, "bp_converged": bp_candidate is not None,
+                "osd_patterns_tested": 0, "exact_low_weight_candidates": 1,
+                "osd_order": osd_order, "osd_window": [], "posterior_cost": 0.0,
+                "candidate_ranking": _CSS_CANDIDATE_RANKING,
+                "model": "iid binary symmetric channel; one CSS Pauli component at a time"}
 
-    nonbasis = [v for v in range(n) if v not in set(basis_variables)]
-    nonbasis.sort(key=lambda v: (abs(posterior[v]), v))
+    basis_set = set(basis_variables)
+    nonbasis = [v for v in by_flip_likelihood if v not in basis_set]
     window = nonbasis[:min(len(nonbasis), osd_window)]
     patterns_tested = 0
-    best = None
-    best_cost = float("inf")
 
-    def score(candidate: int) -> float:
+    def soft_score(candidate: int) -> float:
         total = 0.0
         for v, llr in enumerate(posterior):
             signed = llr if ((candidate >> v) & 1) == 0 else -llr
             total += math.log1p(math.exp(max(-60.0, min(60.0, -signed))))
         return total
 
+    # Candidates are ranked by the channel itself: under an iid bit-flip channel
+    # with p < 1/2 the likeliest error with a given syndrome has the fewest
+    # flips. Belief-propagation beliefs only break ties. Ranking by the beliefs
+    # alone would make the belief-propagation answer unbeatable by construction.
+    best = None
+    best_key = None
+
+    def consider(candidate: int) -> None:
+        nonlocal best, best_key
+        key = (candidate.bit_count(), soft_score(candidate), candidate)
+        if best_key is None or key < best_key:
+            best, best_key = candidate, key
+
     if bp_candidate is not None:
-        best, best_cost = bp_candidate, score(bp_candidate)
-    target_mask = sum(bit << i for i, bit in enumerate(target))
+        consider(bp_candidate)
+
+    # Exact search for every correction of at most two flips. This makes the
+    # result a minimum-weight correction whenever one of weight <= 2 exists,
+    # whatever belief propagation did.
+    low_weight = 0
+    if target_mask == 0:
+        consider(0)
+        low_weight += 1
+    first_with_column = {}
+    for v, column in enumerate(column_vectors):
+        first_with_column.setdefault(column, v)
+    if target_mask in first_with_column and target_mask != 0:
+        consider(1 << first_with_column[target_mask])
+        low_weight += 1
+    for v, column in enumerate(column_vectors):
+        partner = first_with_column.get(column ^ target_mask)
+        if partner is not None and partner != v:
+            consider((1 << v) | (1 << partner))
+            low_weight += 1
+
     check_rows_for_basis = [sum(((row >> v) & 1) << j for j, v in enumerate(basis_variables)) for row in matrix]
     for order in range(min(osd_order, len(window)) + 1):
         for subset in combinations(window, order):
@@ -704,9 +756,7 @@ def decode_css_bp_osd(
                     candidate |= 1 << basis_variables[j]
             if _syndrome_from_error(candidate, matrix) != target_mask:
                 continue
-            candidate_cost = score(candidate)
-            if candidate_cost < best_cost:
-                best, best_cost = candidate, candidate_cost
+            consider(candidate)
 
     if best is None:
         return {"status": "NO_SOLUTION", "reason": "syndrome is inconsistent with the supplied parity-check matrix"}
@@ -715,12 +765,15 @@ def decode_css_bp_osd(
         "method": "sum-product belief propagation with bounded reliability-ordered OSD",
         "correction_mask": best,
         "correction_qubits": [v for v in range(n) if (best >> v) & 1],
+        "correction_weight": best.bit_count(),
         "iterations": iterations,
         "bp_converged": bp_candidate is not None,
         "osd_patterns_tested": patterns_tested,
+        "exact_low_weight_candidates": low_weight,
         "osd_order": osd_order,
         "osd_window": window,
-        "posterior_cost": best_cost,
+        "posterior_cost": best_key[1],
+        "candidate_ranking": _CSS_CANDIDATE_RANKING,
         "model": "iid binary symmetric channel; one CSS Pauli component at a time",
     }
 

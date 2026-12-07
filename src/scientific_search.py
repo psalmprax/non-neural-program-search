@@ -98,6 +98,30 @@ class StageEvidence:
             raise ValueError("passed evidence requires a method and evidence")
 
 
+def normalised_rmse(actual, predicted):
+    """Root-mean-square error divided by the spread of the observed values.
+
+    The spread is the pooled standard deviation of every observed variable
+    about its own mean (for a matrix each column is centred separately). A
+    model that explains none of the variation therefore scores about one,
+    wherever the observations sit. Dividing by the mean magnitude instead, as
+    the adapters did before 7 December 2026, makes any model look exact when
+    the observations are far from zero (docs/check_6bbdc0d.md, section 7).
+    A floor of one millionth of the root-mean-square magnitude avoids dividing
+    by zero for observations that are exactly constant.
+
+    Returns ``(rmse, rmse / spread)``.
+    """
+    import numpy as np
+    actual = np.asarray(actual, dtype=float)
+    predicted = np.asarray(predicted, dtype=float)
+    rmse = float(np.sqrt(np.mean(np.square(actual - predicted))))
+    centred = actual - np.mean(actual, axis=0, keepdims=True)
+    spread = float(np.sqrt(np.mean(np.square(centred))))
+    floor = 1e-6 * float(np.sqrt(np.mean(np.square(actual))))
+    return rmse, rmse / max(spread, floor, 1e-12)
+
+
 class ScientificDomainAdapter(Protocol):
     """Domain contract. The adapter owns the scientific semantics and data splits."""
 

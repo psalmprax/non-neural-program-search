@@ -47,7 +47,7 @@ from reaction_energy import (validate_reaction_energy_evidence, validate_reactio
 from ase_calculations import evaluate_structure_with_ase  # noqa: E402
 from scientific_search import (                         # noqa: E402
     ScientificBudget, ScientificCandidate, Adjudication, StageEvidence,
-    ScientificDomainAdapter, run_scientific_search,
+    ScientificDomainAdapter, run_scientific_search, normalised_rmse,
 )
 from qec_x import (                                     # noqa: E402
     QECXScientificAdapter, run_qec_discovery, verify_css_code,
@@ -59,6 +59,7 @@ from qec_x_temporal import (                             # noqa: E402
     build_subsystem_extraction_circuit, build_temporal_detector_error_model,
     decode_temporal_detector_bp_osd, run_subsystem_circuit_monte_carlo,
     subsystem_case_manifest_digest, run_frozen_subsystem_comparison,
+    verify_extraction_circuit, subsystem_bare_logical_operators, exact_ml_decoder_table,
 )
 from qec_x_advanced import (                             # noqa: E402
     QECXAdvancedScientificAdapter, CircuitNoiseModel,
@@ -70,7 +71,7 @@ from qec_x_advanced import (                             # noqa: E402
 )
 
 __all__ = ["Config", "Situation", "Plan", "plan", "System", "SequenceModel", "plan_sequence", "synthesize", "synthesize_strings", "ScientificBudget", "ScientificCandidate", "Adjudication",
-           "StageEvidence", "ScientificDomainAdapter", "run_scientific_search",
+           "StageEvidence", "ScientificDomainAdapter", "run_scientific_search", "normalised_rmse",
            "SparsePolynomialEquationAdapter", "PolynomialDynamicsAdapter",
            "MassActionReactionNetworkAdapter", "GeneralizedLotkaVolterraAdapter",
            "MolecularReactionDiscoveryAdapter", "MaterialsStructurePropertyAdapter",
@@ -94,4 +95,5 @@ __all__ = ["Config", "Situation", "Plan", "plan", "System", "SequenceModel", "pl
            "QECXTemporalScientificAdapter", "subsystem_center_generators",
            "build_subsystem_extraction_circuit", "build_temporal_detector_error_model",
            "decode_temporal_detector_bp_osd", "run_subsystem_circuit_monte_carlo",
-           "subsystem_case_manifest_digest", "run_frozen_subsystem_comparison"]
+           "subsystem_case_manifest_digest", "run_frozen_subsystem_comparison",
+           "verify_extraction_circuit", "subsystem_bare_logical_operators", "exact_ml_decoder_table"]

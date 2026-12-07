@@ -1,4 +1,23 @@
-"""Repeated-round subsystem extraction and circuit-derived detector decoding."""
+"""Repeated-round subsystem extraction and circuit-derived detector decoding.
+
+Version 0.2.0 (7 December 2026) repairs four faults of 0.1.0, recorded in
+docs/check_6bbdc0d.md:
+
+* 0.1.0 mixed X-type and Z-type checks in the same layers. For every bounded
+  Bacon-Shor size except 2x2 the resulting circuit did not measure its checks:
+  noiseless outcomes were random. Checks are now extracted in two blocks (all
+  X-type, then all Z-type) and every circuit is verified by pulling each
+  measured operator back through it; an invalid circuit raises.
+* Each check now visits its data qubits in an order that keeps the error left
+  by one helper-qubit fault as light as possible modulo the gauge group.
+* Scoring uses an ideal final stabilizer readout and the commutation of the
+  remaining data error with the bare logical operators. 0.1.0 counted every
+  error that was not exactly a gauge operator, including errors a next round
+  would have corrected.
+* The decoder works on a merged detector model, ranks by the fault priors,
+  and searches every explanation of at most two faults exactly. An exact
+  maximum-likelihood table decoder is available for small models.
+"""
 from __future__ import annotations
 
 from dataclasses import asdict
@@ -6,18 +25,18 @@ from itertools import combinations
 import hashlib
 import json
 import math
-import random
 import time
 from typing import Mapping, Sequence
 
-from qec_x import _parse_pauli_string, _rref, _stabilizer_vector
+from qec_x import _parse_pauli_string, _rref, _stabilizer_vector, _symplectic_product
 from qec_x_advanced import (
-    CircuitNoiseModel, _phase_aware_center, decode_graphlike_mwpm,
+    CircuitNoiseModel, _nullspace, _operator_string, _phase_aware_center, decode_graphlike_mwpm,
     simulate_circuit_level_noise, verify_subsystem_code, wilson_interval,
 )
 from scientific_search import ScientificBudget, ScientificCandidate, StageEvidence
 
-TEMPORAL_VALIDATOR_VERSION = "qec-x-temporal-detector-loop-0.1.0"
+TEMPORAL_VALIDATOR_VERSION = "qec-x-temporal-detector-loop-0.2.0"
+_MAX_HOOK_GROUP_RANK = 16
 
 
 def subsystem_center_generators(gauge_generators: Sequence[str], *, n_qubits: int) -> list[str]:
@@ -39,11 +58,50 @@ def subsystem_center_generators(gauge_generators: Sequence[str], *, n_qubits: in
     return centre
 
 
+def subsystem_bare_logical_operators(gauge_generators: Sequence[str], *, n_qubits: int) -> list[str]:
+    """Representatives of the bare logical operators: C(G) modulo the centre.
+
+    Every returned Pauli commutes with all gauge generators and is not a centre
+    element; there are 2k of them for k logical qubits. A Pauli that commutes
+    with the centre is a gauge operator (acts trivially on the logical qubits)
+    exactly when it commutes with all of these. Their commutation bits are the
+    logical observables used for scoring.
+    """
+    parsed = [_parse_pauli_string(str(row).upper(), n_qubits) for row in gauge_generators]
+    constraint_rows = [gz | (gx << n_qubits) for gx, gz in parsed]
+    centraliser = _nullspace(constraint_rows, 2 * n_qubits)
+    basis, error = _phase_aware_center(parsed, n_qubits)
+    if error:
+        raise ValueError(error)
+    chosen = [_stabilizer_vector((op[0], op[1]), n_qubits) for op in basis.values()]
+    logicals = []
+    for vector in centraliser:
+        reduced, pivots = _rref(chosen, 2 * n_qubits)
+        remainder = vector
+        for row, pivot in zip(reduced, pivots):
+            if (remainder >> pivot) & 1:
+                remainder ^= row
+        if remainder:
+            chosen.append(vector)
+            mask = (1 << n_qubits) - 1
+            logicals.append(_operator_string(vector & mask, vector >> n_qubits, n_qubits))
+    return logicals
+
+
+def _observable_mask(pauli_string: str, logical_masks: Sequence[tuple[int, int]]) -> int:
+    x_mask, z_mask = _frame_masks(pauli_string)
+    value = 0
+    for index, logical in enumerate(logical_masks):
+        if _symplectic_product((x_mask, z_mask), logical):
+            value |= 1 << index
+    return value
+
+
 def _support(pauli: str) -> list[int]:
     return [q for q, symbol in enumerate(pauli) if symbol != "I"]
 
 
-def _append_layer(circuit: list[dict], gates: Sequence[dict], total_qubits: int) -> None:
+def _append_layer(circuit: list[dict], gates: Sequence[dict], idle_qubits: Sequence[int]) -> None:
     occupied = set()
     for gate in gates:
         qubits = tuple(gate["qubits"])
@@ -51,9 +109,134 @@ def _append_layer(circuit: list[dict], gates: Sequence[dict], total_qubits: int)
             raise ValueError("extraction schedule has overlapping gates in one layer")
         occupied.update(qubits)
     circuit.extend(dict(gate) for gate in gates)
-    for qubit in range(total_qubits):
+    for qubit in sorted(idle_qubits):
         if qubit not in occupied:
             circuit.append({"op": "IDLE", "qubits": [qubit]})
+
+
+def _pure_axis_gauge_elements(parsed: Sequence[tuple[int, int]], axis: str) -> list[int] | None:
+    """All gauge-group elements that are products of `axis` Paulis only, as data-qubit masks.
+
+    Returns None when the subgroup has more than 2**16 elements; the caller
+    then keeps the natural qubit order and reports that it is not hook-aware.
+    """
+    basis: list[tuple[int, int]] = []     # (other-axis part, own-axis part), reduced on the first
+    pure: list[int] = []
+    for x_mask, z_mask in parsed:
+        other, own = (z_mask, x_mask) if axis == "X" else (x_mask, z_mask)
+        for basis_other, basis_own in basis:
+            pivot = basis_other & -basis_other
+            if other & pivot:
+                other ^= basis_other
+                own ^= basis_own
+        if other:
+            basis.append((other, own))
+        elif own:
+            pure.append(own)
+    independent: list[int] = []
+    for mask in pure:
+        for row in independent:
+            pivot = row & -row
+            if mask & pivot:
+                mask ^= row
+        if mask:
+            independent.append(mask)
+    if len(independent) > _MAX_HOOK_GROUP_RANK:
+        return None
+    elements = [0]
+    for row in independent:
+        elements += [value ^ row for value in elements]
+    return elements
+
+
+def _reduced_weight(mask: int, group_elements: Sequence[int]) -> int:
+    return min((mask ^ element).bit_count() for element in group_elements)
+
+
+def _hook_aware_order(support: Sequence[int], group_elements: Sequence[int] | None):
+    """Order a check's data qubits so every partial product stays light modulo the gauge group.
+
+    A fault on the helper qubit after k of its CNOT gates leaves the check's
+    own Pauli on the qubits still to come. That error equals the product over
+    the first k qubits up to the check itself, so only its weight modulo the
+    same-axis gauge operators matters. The order is chosen greedily; the
+    largest such weight over all k is returned with it.
+    """
+    if group_elements is None:
+        return list(support), None
+    order, prefix, remaining = [], 0, list(support)
+    worst = 0
+    while remaining:
+        best = min(remaining, key=lambda q: (_reduced_weight(prefix | (1 << q), group_elements), q))
+        order.append(best)
+        remaining.remove(best)
+        prefix |= 1 << best
+        if remaining:
+            worst = max(worst, _reduced_weight(prefix, group_elements))
+    return order, worst
+
+
+def verify_extraction_circuit(extraction: Mapping) -> dict:
+    """Check that every measurement of an extraction circuit measures its declared check.
+
+    Each measured single-qubit operator is pulled back through the circuit
+    (Heisenberg picture). A valid extraction leaves exactly the declared check
+    on the data qubits; whatever it leaves on a helper qubit must be absorbed
+    by that helper's reset (Z for |0>, X for |+>). Any other operator on a
+    reset means the outcome is random even without noise. A Pauli-frame
+    simulation cannot see this, because it assumes noiseless outcomes are fixed.
+    """
+    circuit = extraction["circuit"]
+    n_total, n_data = extraction["n_total_qubits"], extraction["n_data_qubits"]
+    checks, measurements = extraction["stabilizer_generators"], extraction["measurements"]
+    violations, checked = [], 0
+    for index, operation in enumerate(circuit):
+        if operation["op"] not in ("MZ", "MX"):
+            continue
+        checked += 1
+        qubit = operation["qubits"][0]
+        x_bits, z_bits = [0] * n_total, [0] * n_total
+        (z_bits if operation["op"] == "MZ" else x_bits)[qubit] = 1
+        problem = None
+        for earlier in range(index - 1, -1, -1):
+            gate = circuit[earlier]
+            name = gate["op"]
+            if name == "CX":
+                control, target = gate["qubits"]
+                x_bits[target] ^= x_bits[control]
+                z_bits[control] ^= z_bits[target]
+            elif name == "H":
+                q = gate["qubits"][0]
+                x_bits[q], z_bits[q] = z_bits[q], x_bits[q]
+            elif name == "S":
+                q = gate["qubits"][0]
+                z_bits[q] ^= x_bits[q]
+            elif name in ("R0", "R+"):
+                q = gate["qubits"][0]
+                found = (x_bits[q], z_bits[q])
+                if found == (0, 0):
+                    continue
+                if found != ((0, 1) if name == "R0" else (1, 0)):
+                    problem = {"at_operation": earlier, "reset": name, "qubit": q}
+                    break
+                x_bits[q] = z_bits[q] = 0
+            elif name in ("MZ", "MX"):
+                q = gate["qubits"][0]
+                if x_bits[q] or z_bits[q]:
+                    problem = {"at_operation": earlier, "measurement": name, "qubit": q}
+                    break
+        measurement_id = str(operation.get("measurement_id", index))
+        declared = checks[measurements[measurement_id]["check"]]
+        pulled = _operator_string(sum(bit << q for q, bit in enumerate(x_bits[:n_data])),
+                                  sum(bit << q for q, bit in enumerate(z_bits[:n_data])), n_data)
+        if problem is None and (any(x_bits[n_data:]) or any(z_bits[n_data:])):
+            problem = {"left_on_helper_qubits": True}
+        if problem is None and pulled != declared:
+            problem = {"pulled_back_data_operator": pulled}
+        if problem is not None:
+            violations.append({"measurement_id": measurement_id, "declared_check": declared, **problem})
+    return {"status": "VALID" if not violations else "INVALID", "method": "operator pull-back",
+            "measurements_checked": checked, "violations": violations}
 
 
 def build_subsystem_extraction_circuit(
@@ -61,9 +244,17 @@ def build_subsystem_extraction_circuit(
 ) -> dict:
     """Compile repeated direct extraction of CSS subsystem stabilizer-centre checks.
 
-    X checks use |+>, ancilla-to-data CNOTs and X-basis measurement; Z checks
-    use |0>, data-to-ancilla CNOTs and Z-basis measurement. CNOT gates are
-    greedily edge-coloured; idle, reset, and measurement locations are explicit.
+    One round is: reset the X-check helpers in |+>; all CNOT gates of the
+    X-type checks (helper controls); measure those helpers in X and reset the
+    Z-check helpers in |0>; all CNOT gates of the Z-type checks (data
+    controls); measure those helpers in Z. X-type and Z-type checks are never
+    mixed in one block, which is what makes the circuit measure commuting
+    checks correctly. Inside a block, gates are layered greedily; a check
+    waits when its next data qubit is busy, so its qubit order is kept.
+
+    Detectors compare consecutive measurements of a check. The final detector
+    of each check compares its last measurement with an ideal readout of the
+    check on the final data error (see ``final_detectors``).
     """
     if isinstance(n_data_qubits, bool) or not isinstance(n_data_qubits, int) or n_data_qubits < 1:
         raise ValueError("n_data_qubits must be a positive integer")
@@ -79,72 +270,116 @@ def build_subsystem_extraction_circuit(
     checks = subsystem_center_generators(generators, n_qubits=n_data_qubits)
     if not checks:
         raise ValueError("supplied gauge group has no nontrivial centre")
+    axes = []
     for index, check in enumerate(checks):
-        axes = set(check) - {"I"}
-        if not axes or len(axes) != 1 or not axes.issubset({"X", "Z"}):
+        found = set(check) - {"I"}
+        if not found or len(found) != 1 or not found.issubset({"X", "Z"}):
             raise ValueError(f"centre generator {index} is not X-only or Z-only; mixed-Pauli extraction is not implemented")
+        axes.append(next(iter(found)))
+
+    parsed_gauge = [_parse_pauli_string(row, n_data_qubits) for row in generators]
+    axis_groups = {axis: _pure_axis_gauge_elements(parsed_gauge, axis) for axis in ("X", "Z")}
+    orders, hook_weights = [], []
+    for check, axis in zip(checks, axes):
+        order, worst = _hook_aware_order(_support(check), axis_groups[axis])
+        orders.append(order)
+        hook_weights.append(worst)
 
     n_checks = len(checks)
     n_total = n_data_qubits + n_checks
+    data_qubits = list(range(n_data_qubits))
     ancillas = [n_data_qubits + i for i in range(n_checks)]
+    by_axis = {axis: [i for i in range(n_checks) if axes[i] == axis] for axis in ("X", "Z")}
     circuit, detectors, measurements = [], {}, {}
-    layers_per_round = []
-    for round_index in range(rounds):
-        resets = []
-        for check_index, check in enumerate(checks):
-            axis = next(symbol for symbol in check if symbol != "I")
-            resets.append({"op": "R+" if axis == "X" else "R0", "qubits": [ancillas[check_index]]})
-        _append_layer(circuit, resets, n_total)
+    layers_per_round, layer_total = [], 0
 
-        remaining = [(check_index, data_qubit)
-                     for check_index, check in enumerate(checks)
-                     for data_qubit in _support(check)]
-        layer_count = 0
-        while remaining:
-            occupied, layer, deferred = set(), [], []
-            for check_index, data_qubit in remaining:
-                ancilla = ancillas[check_index]
-                if ancilla in occupied or data_qubit in occupied:
-                    deferred.append((check_index, data_qubit))
-                    continue
-                axis = next(symbol for symbol in checks[check_index] if symbol != "I")
-                pair = [ancilla, data_qubit] if axis == "X" else [data_qubit, ancilla]
+    def block_layers(axis: str) -> list[list[dict]]:
+        queues = {i: list(orders[i]) for i in by_axis[axis]}
+        layers = []
+        while any(queues.values()):
+            busy, layer = set(), []
+            for i in by_axis[axis]:
+                if not queues[i] or queues[i][0] in busy:
+                    continue                      # wait: the check keeps its qubit order
+                data_qubit = queues[i].pop(0)
+                busy.add(data_qubit)
+                pair = [ancillas[i], data_qubit] if axis == "X" else [data_qubit, ancillas[i]]
                 layer.append({"op": "CX", "qubits": pair})
-                occupied.update(pair)
             if not layer:
                 raise RuntimeError("could not construct a conflict-free extraction layer")
-            _append_layer(circuit, layer, n_total)
-            remaining = deferred
-            layer_count += 1
-        layers_per_round.append(layer_count)
+            layers.append(layer)
+        return layers
 
-        measure_ops = []
-        for check_index, check in enumerate(checks):
-            axis = next(symbol for symbol in check if symbol != "I")
-            measurement_id = f"r{round_index}.c{check_index}"
-            measure_ops.append({"op": "MX" if axis == "X" else "MZ",
-                                "qubits": [ancillas[check_index]],
-                                "measurement_id": measurement_id})
-            measurements[measurement_id] = {"round": round_index, "check": check_index, "axis": axis}
-            detector_id = f"d.r{round_index}.c{check_index}"
-            detectors[detector_id] = ([measurement_id] if round_index == 0 else
-                                      [f"r{round_index - 1}.c{check_index}", measurement_id])
-        _append_layer(circuit, measure_ops, n_total)
+    def measure(axis: str, round_index: int) -> list[dict]:
+        operations = []
+        for i in by_axis[axis]:
+            measurement_id = f"r{round_index}.c{i}"
+            operations.append({"op": "MX" if axis == "X" else "MZ", "qubits": [ancillas[i]],
+                               "measurement_id": measurement_id})
+            measurements[measurement_id] = {"round": round_index, "check": i, "axis": axis}
+            detectors[f"d.r{round_index}.c{i}"] = (
+                [measurement_id] if round_index == 0 else [f"r{round_index - 1}.c{i}", measurement_id])
+        return operations
 
-    return {
-        "schema_version": 1, "rounds": rounds, "n_data_qubits": n_data_qubits,
+    x_helpers = [ancillas[i] for i in by_axis["X"]]
+    z_helpers = [ancillas[i] for i in by_axis["Z"]]
+    for round_index in range(rounds):
+        layers_here = 0
+        if by_axis["X"]:
+            _append_layer(circuit, [{"op": "R+", "qubits": [a]} for a in x_helpers], data_qubits)
+            layers_here += 1
+            for layer in block_layers("X"):
+                _append_layer(circuit, layer, data_qubits + x_helpers)
+                layers_here += 1
+        middle = measure("X", round_index) + [{"op": "R0", "qubits": [a]} for a in z_helpers]
+        if middle:
+            _append_layer(circuit, middle, data_qubits)
+            layers_here += 1
+        if by_axis["Z"]:
+            for layer in block_layers("Z"):
+                _append_layer(circuit, layer, data_qubits + z_helpers)
+                layers_here += 1
+            _append_layer(circuit, measure("Z", round_index), data_qubits)
+            layers_here += 1
+        layers_per_round.append(layers_here)
+        layer_total += layers_here
+
+    detector_ids = [f"d.r{r}.c{i}" for r in range(rounds) for i in range(n_checks)]
+    final_detectors = {f"d.final.c{i}": {"last_measurement": f"r{rounds - 1}.c{i}", "check": i}
+                       for i in range(n_checks)}
+    logicals = subsystem_bare_logical_operators(generators, n_qubits=n_data_qubits)
+    extraction = {
+        "schema_version": 2, "validator": TEMPORAL_VALIDATOR_VERSION,
+        "rounds": rounds, "n_data_qubits": n_data_qubits,
         "n_ancilla_qubits": n_checks, "n_total_qubits": n_total,
         "stabilizer_generators": checks, "circuit": circuit,
-        "measurements": measurements, "detectors": detectors,
+        "measurements": measurements, "detectors": {key: detectors[key] for key in detector_ids},
+        "final_detectors": final_detectors,
+        "detector_ids": detector_ids + list(final_detectors),
+        "logical_operators": logicals,
         "schedule": {"check_weights": [len(_support(row)) for row in checks],
-                     "cx_layers_per_round": layers_per_round, "ancilla_qubits": ancillas},
+                     "check_axes": axes, "check_qubit_order": orders,
+                     "hook_weight_modulo_gauge": hook_weights,
+                     "blocks": [axis for axis in ("X", "Z") if by_axis[axis]],
+                     "layers_per_round": layers_per_round, "layers_total": layer_total,
+                     "cx_layers_per_round": [count - (1 if by_axis["X"] else 0) - (1 if by_axis["Z"] else 0)
+                                             - (1 if (by_axis["X"] or by_axis["Z"]) else 0)
+                                             for count in layers_per_round],
+                     "ancilla_qubits": ancillas},
         "assumptions": [
             "initial data block is in the +1 eigenspace of every extracted stabilizer",
             "each centre generator is X-only or Z-only",
             "one dedicated ancilla is used per independent stabilizer generator",
             "reset, measurement and idle operations are explicit circuit locations",
+            "X-type and Z-type checks are extracted in separate blocks",
+            "the final detector of each check uses an ideal (noiseless) stabilizer readout of the final data error",
         ],
     }
+    extraction["validity"] = verify_extraction_circuit(extraction)
+    if extraction["validity"]["status"] != "VALID":
+        raise RuntimeError("extraction schedule does not measure the declared checks: "
+                           f"{extraction['validity']['violations'][:2]}")
+    return extraction
 
 
 def _fault_key(location: int, fault_type: str, pauli: str | None) -> tuple:
@@ -210,10 +445,63 @@ def _circuit_with_single_fault(circuit: Sequence[Mapping], event: Mapping) -> li
     return augmented
 
 
+def _frame_masks(pauli_string: str) -> tuple[int, int]:
+    x_mask = z_mask = 0
+    for qubit, symbol in enumerate(pauli_string):
+        if symbol in ("X", "Y"):
+            x_mask |= 1 << qubit
+        if symbol in ("Z", "Y"):
+            z_mask |= 1 << qubit
+    return x_mask, z_mask
+
+
+def _is_gauge_equivalent(pauli_string: str, gauge_generators: Sequence[str]) -> bool:
+    n = len(pauli_string)
+    x_mask, z_mask = _frame_masks(pauli_string)
+    residual = _stabilizer_vector((x_mask, z_mask), n)
+    gauge_vectors = []
+    for generator in gauge_generators:
+        gx, gz = _parse_pauli_string(generator, n)
+        gauge_vectors.append(_stabilizer_vector((gx, gz), n))
+    reduced, pivots = _rref(gauge_vectors, 2 * n)
+    for row, pivot in zip(reduced, pivots):
+        if (residual >> pivot) & 1:
+            residual ^= row
+    return residual == 0
+
+
+def _all_detector_bits(extraction: Mapping, sampled: Mapping) -> list[int]:
+    """Circuit detectors followed by the final detectors, in ``detector_ids`` order.
+
+    The final detector of a check is its last measured value XOR the value an
+    ideal readout of that check would give on the final data error, which is
+    whether the data error anticommutes with the check.
+    """
+    n = extraction["n_data_qubits"]
+    bits = [sampled["detector_events"][key] for key in extraction["detectors"]]
+    frame = _frame_masks(sampled["final_pauli_frame"][:n])
+    for final in extraction["final_detectors"].values():
+        check = _parse_pauli_string(extraction["stabilizer_generators"][final["check"]], n)
+        ideal = _symplectic_product(frame, check)
+        bits.append(sampled["measurements"][final["last_measurement"]] ^ ideal)
+    return bits
+
+
 def build_temporal_detector_error_model(
     extraction: Mapping, *, noise: CircuitNoiseModel, max_fault_events: int = 20_000
 ) -> dict:
-    """Fault-inject every Pauli location and calculate its space-time detector column."""
+    """Fault-inject every Pauli location and record its detectors and logical effect.
+
+    Each fault event gets a space-time detector signature (circuit detectors
+    and final detectors), the data error it leaves, and the logical
+    observables that error flips. Events with the same signature and the same
+    observables are indistinguishable to any decoder and are merged into one
+    variable; events that fire no detector and flip no observable are dropped
+    from the merged model. ``single_fault_audit`` reports the single faults no
+    decoder can get right: those that flip an observable with no detector
+    firing, and those that share a signature with a likelier fault that has a
+    different logical effect.
+    """
     if not isinstance(noise, CircuitNoiseModel):
         raise TypeError("noise must be a CircuitNoiseModel")
     if noise.leakage_rate or noise.leakage_spread_probability:
@@ -223,6 +511,9 @@ def build_temporal_detector_error_model(
     circuit, detectors = extraction.get("circuit"), extraction.get("detectors")
     if not isinstance(circuit, list) or not isinstance(detectors, Mapping):
         raise ValueError("extraction must contain a circuit list and detector mapping")
+    for key in ("final_detectors", "detector_ids", "logical_operators", "stabilizer_generators"):
+        if key not in extraction:
+            raise ValueError(f"extraction lacks {key!r}; rebuild it with build_subsystem_extraction_circuit")
     events = _enumerate_fault_events(circuit, noise)
     if len(events) > max_fault_events:
         return {"status": "UNRESOLVED",
@@ -230,41 +521,88 @@ def build_temporal_detector_error_model(
                 "fault_event_count": len(events), "fault_events": [], "detector_matrix": []}
 
     n_total, n_data = extraction["n_total_qubits"], extraction["n_data_qubits"]
+    logical_masks = [_parse_pauli_string(row, n_data) for row in extraction["logical_operators"]]
     ideal_circuit = [({**operation, "probability": 0.0}
                       if operation.get("op") == "CORRELATED_PAULI" else dict(operation))
                      for operation in circuit]
     ideal = simulate_circuit_level_noise(ideal_circuit, n_qubits=n_total,
                                          noise=CircuitNoiseModel(), seed=0, detectors=detectors)
-    detector_ids = list(detectors)
-    ideal_bits = [ideal["detector_events"][key] for key in detector_ids]
+    detector_ids = list(extraction["detector_ids"])
+    ideal_bits = _all_detector_bits(extraction, ideal)
     matrix = [0] * len(detector_ids)
     for event in events:
         augmented = _circuit_with_single_fault(circuit, event)
         injected = simulate_circuit_level_noise(
             augmented, n_qubits=n_total, noise=CircuitNoiseModel(), seed=0, detectors=detectors
         )
-        signature = [injected["detector_events"][key] ^ ideal_bits[i]
-                     for i, key in enumerate(detector_ids)]
+        signature = [bit ^ ideal_bits[i] for i, bit in enumerate(_all_detector_bits(extraction, injected))]
         event["detector_signature"] = signature
         event["detector_signature_mask"] = sum(bit << i for i, bit in enumerate(signature))
         event["data_pauli"] = injected["final_pauli_frame"][:n_data]
+        event["observable_mask"] = _observable_mask(event["data_pauli"], logical_masks)
         for detector_index, bit in enumerate(signature):
             if bit:
                 matrix[detector_index] |= 1 << event["event_index"]
+
+    merged_index: dict[tuple[int, int], int] = {}
+    merged: list[dict] = []
+    for event in events:
+        key = (event["detector_signature_mask"], event["observable_mask"])
+        if key == (0, 0):
+            continue
+        if key not in merged_index:
+            merged_index[key] = len(merged)
+            merged.append({"variable_index": len(merged), "detector_signature_mask": key[0],
+                           "observable_mask": key[1], "probability": 0.0, "member_events": []})
+        variable = merged[merged_index[key]]
+        p_old, p_new = variable["probability"], event["probability"]
+        variable["probability"] = p_old * (1 - p_new) + p_new * (1 - p_old)
+        variable["member_events"].append(event["event_index"])
+    merged_matrix = [0] * len(detector_ids)
+    for variable in merged:
+        for detector_index in range(len(detector_ids)):
+            if (variable["detector_signature_mask"] >> detector_index) & 1:
+                merged_matrix[detector_index] |= 1 << variable["variable_index"]
+
+    by_signature: dict[int, list[dict]] = {}
+    for variable in merged:
+        by_signature.setdefault(variable["detector_signature_mask"], []).append(variable)
+    undetected_events, undetected_mass, ambiguous_events, ambiguous_mass = 0, 0.0, 0, 0.0
+    for signature_mask, variables in by_signature.items():
+        if signature_mask == 0:
+            undetected_events += sum(len(v["member_events"]) for v in variables)
+            undetected_mass += sum(v["probability"] for v in variables)
+            continue
+        keep = max(variables, key=lambda v: (v["probability"], -v["variable_index"]))
+        for variable in variables:
+            if variable is not keep:
+                ambiguous_events += len(variable["member_events"])
+                ambiguous_mass += variable["probability"]
     return {
         "status": "BUILT", "validator": TEMPORAL_VALIDATOR_VERSION,
         "detector_ids": detector_ids, "detector_count": len(detector_ids),
         "fault_event_count": len(events), "fault_events": events,
         "detector_matrix": matrix, "detector_matrix_encoding": "integer bitmask rows over fault variables",
+        "merged_faults": merged, "merged_fault_count": len(merged),
+        "merged_detector_matrix": merged_matrix,
+        "merged_fault_probabilities": [variable["probability"] for variable in merged],
+        "observables": list(extraction["logical_operators"]),
+        "single_fault_audit": {
+            "undetected_logical_single_faults": undetected_events,
+            "undetected_logical_probability": undetected_mass,
+            "ambiguous_single_faults": ambiguous_events,
+            "ambiguous_probability": ambiguous_mass,
+            "first_order_failure_floor": undetected_mass + ambiguous_mass,
+            "meaning": "single faults that no decoder can get right; zero means the circuit tolerates any one fault of this noise model",
+        },
         "ideal_detector_signature": ideal_bits, "noise_model": asdict(noise),
         "limitations": [
             "independent Pauli faults and explicit correlated Pauli events are modelled",
             "leakage is not decoded",
-            "the caller-supplied circuit and detector definitions are assumed correct",
+            "the final detectors assume an ideal stabilizer readout after the last round",
             "mutually exclusive Pauli alternatives at one depolarizing location are represented by independent marginal DEM variables",
         ],
     }
-
 
 
 def _solve_gf2(rows: Sequence[int], rhs: Sequence[int], n_variables: int) -> list[int] | None:
@@ -300,7 +638,16 @@ def decode_temporal_detector_bp_osd(
     osd_order: int = 2,
     osd_window: int = 20,
 ) -> dict:
-    """Decode a time-resolved detector record with heterogeneous BP+OSD priors."""
+    """Decode a time-resolved detector record with heterogeneous BP+OSD priors.
+
+    Candidates come from three sources: the belief-propagation hard decision
+    when it reproduces the detector record, every explanation by at most two
+    fault variables (exact search), and ordered-statistics solutions built
+    from the variables belief propagation rates most likely to have fired.
+    The candidate with the largest prior probability wins. The result is
+    therefore the likeliest explanation whenever one of at most two variables
+    exists; beyond that it is a heuristic.
+    """
     rows, m = [int(row) for row in detector_matrix], len(fault_probabilities)
     if len(rows) != len(syndrome):
         raise ValueError("one syndrome bit is required per detector row")
@@ -370,29 +717,58 @@ def decode_temporal_detector_bp_osd(
             break
 
     def score(candidate):
-        total = 0.0
-        for variable, probability in enumerate(fault_probabilities):
-            probability = min(1 - eps, max(eps, probability))
-            total -= math.log(probability if (candidate >> variable) & 1 else 1 - probability)
-        return total
+        # Cost relative to "no fault": the sum of log((1-p)/p) over the chosen variables.
+        return sum(priors[variable] for variable in range(m) if (candidate >> variable) & 1)
 
     columns = [sum(((row >> variable) & 1) << check for check, row in enumerate(rows))
                for variable in range(m)]
+    best, best_key = None, None
+
+    def consider(candidate):
+        nonlocal best, best_key
+        key = (score(candidate), candidate.bit_count(), candidate)
+        if best_key is None or key < best_key:
+            best, best_key = candidate, key
+
+    if bp_candidate is not None:
+        consider(bp_candidate)
+
+    # Exact search over every explanation by at most two variables.
+    low_weight = 0
+    if target_mask == 0:
+        consider(0)
+        low_weight += 1
+    likeliest_with_column: dict[int, int] = {}
+    for variable, column in enumerate(columns):
+        current = likeliest_with_column.get(column)
+        if current is None or priors[variable] < priors[current]:
+            likeliest_with_column[column] = variable
+    if target_mask and target_mask in likeliest_with_column:
+        consider(1 << likeliest_with_column[target_mask])
+        low_weight += 1
+    for variable, column in enumerate(columns):
+        partner = likeliest_with_column.get(column ^ target_mask)
+        if partner is not None and partner != variable:
+            consider((1 << variable) | (1 << partner))
+            low_weight += 1
+
+    # Ordered statistics: solve on the variables most likely to have fired.
+    by_fault_likelihood = sorted(range(m), key=lambda v: (posterior[v], v))
     basis_variables, basis_columns = [], []
-    for variable in sorted(range(m), key=lambda v: (-abs(posterior[v]), v)):
+    for variable in by_fault_likelihood:
+        if len(basis_variables) == len(rows):
+            break
         if len(_rref(basis_columns + [columns[variable]], len(rows))[0]) > len(basis_columns):
             basis_variables.append(variable)
             basis_columns.append(columns[variable])
     rank = len(basis_variables)
-    nonbasis = sorted((v for v in range(m) if v not in set(basis_variables)),
-                      key=lambda v: (abs(posterior[v]), v))
+    basis_set = set(basis_variables)
+    nonbasis = [v for v in by_fault_likelihood if v not in basis_set]
     window = nonbasis[:min(len(nonbasis), osd_window)]
     check_rows_for_basis = [
         sum(((row >> variable) & 1) << index for index, variable in enumerate(basis_variables))
         for row in rows
     ]
-    best = bp_candidate
-    best_cost = score(bp_candidate) if bp_candidate is not None else float("inf")
     patterns_tested = 0
     for order in range(min(osd_order, len(window)) + 1):
         for subset in combinations(window, order):
@@ -412,46 +788,62 @@ def decode_temporal_detector_bp_osd(
                     candidate |= 1 << basis_variables[index]
             if syndrome_mask(candidate) != target_mask:
                 continue
-            candidate_cost = score(candidate)
-            if candidate_cost < best_cost:
-                best, best_cost = candidate, candidate_cost
+            consider(candidate)
     if best is None:
         return {"status": "NO_SOLUTION", "reason": "BP+OSD could not satisfy the detector record",
                 "iterations": iterations, "osd_patterns_tested": patterns_tested}
     return {
         "status": "DECODED",
-        "method": "heterogeneous sum-product BP with bounded reliability-ordered OSD",
+        "method": "heterogeneous sum-product BP with exact two-fault search and bounded reliability-ordered OSD",
         "correction_event_indices": [v for v in range(m) if (best >> v) & 1],
         "correction_mask": best, "iterations": iterations,
         "bp_converged": bp_candidate is not None, "osd_patterns_tested": patterns_tested,
-        "osd_window": window, "negative_log_likelihood": best_cost,
+        "exact_low_weight_candidates": low_weight,
+        "osd_window": window, "negative_log_likelihood": best_key[0],
+        "candidate_ranking": "prior probability of the fault set under independent fault variables",
         "model": "independent circuit-location fault variables with circuit-derived detector signatures",
     }
 
 
-def _frame_masks(pauli_string: str) -> tuple[int, int]:
-    x_mask = z_mask = 0
-    for qubit, symbol in enumerate(pauli_string):
-        if symbol in ("X", "Y"):
-            x_mask |= 1 << qubit
-        if symbol in ("Z", "Y"):
-            z_mask |= 1 << qubit
-    return x_mask, z_mask
+def exact_ml_decoder_table(dem: Mapping, *, max_states: int = 1 << 22) -> dict:
+    """Exact maximum-likelihood decoding table for a small merged detector model.
 
-
-def _is_gauge_equivalent(pauli_string: str, gauge_generators: Sequence[str]) -> bool:
-    n = len(pauli_string)
-    x_mask, z_mask = _frame_masks(pauli_string)
-    residual = _stabilizer_vector((x_mask, z_mask), n)
-    gauge_vectors = []
-    for generator in gauge_generators:
-        gx, gz = _parse_pauli_string(generator, n)
-        gauge_vectors.append(_stabilizer_vector((gx, gz), n))
-    reduced, pivots = _rref(gauge_vectors, 2 * n)
-    for row, pivot in zip(reduced, pivots):
-        if (residual >> pivot) & 1:
-            residual ^= row
-    return residual == 0
+    The joint distribution of (detector record, logical observables) under
+    independent fault variables is built by one XOR-convolution per variable.
+    For each detector record the table holds the likeliest observable value,
+    and ``logical_failure_probability`` is the exact failure probability of
+    that decoder under the detector model. It is exact for the model, which
+    itself treats exclusive Pauli alternatives at one location as independent
+    (an error of second order in the fault rate per location). The state count
+    2**(detectors + observables) is capped; larger models return UNRESOLVED.
+    """
+    if dem.get("status") != "BUILT":
+        return {"status": "UNRESOLVED", "reason": "detector error model is not built"}
+    n_detectors, n_observables = dem["detector_count"], len(dem["observables"])
+    states = 1 << (n_detectors + n_observables)
+    if isinstance(max_states, bool) or not isinstance(max_states, int) or max_states < 1:
+        raise ValueError("max_states must be a positive integer")
+    if states > max_states:
+        return {"status": "UNRESOLVED", "required_states": states,
+                "reason": "exact table needs more states than max_states"}
+    import numpy as np
+    distribution = np.zeros(states, dtype=np.float64)
+    distribution[0] = 1.0
+    indices = np.arange(states)
+    for variable in dem["merged_faults"]:
+        shift = variable["detector_signature_mask"] | (variable["observable_mask"] << n_detectors)
+        p = variable["probability"]
+        distribution = (1.0 - p) * distribution + p * distribution[indices ^ shift]
+    table = distribution.reshape(1 << n_observables, 1 << n_detectors)
+    best = table.argmax(axis=0)
+    success = float(table.max(axis=0).sum())
+    return {
+        "status": "BUILT", "method": "exact maximum likelihood over the merged detector model",
+        "detectors": n_detectors, "observables": n_observables, "states": states,
+        "observable_for_detector_record": best,
+        "logical_failure_probability": max(0.0, 1.0 - success),
+        "probability_of_no_detection": float(table[:, 0].sum()),
+    }
 
 
 def run_subsystem_circuit_monte_carlo(
@@ -468,9 +860,15 @@ def run_subsystem_circuit_monte_carlo(
 ) -> dict:
     """Extract noisy subsystem syndromes over multiple rounds, decode, and score logical failures.
 
-    Success means the residual data Pauli belongs to the full gauge group and
-    therefore acts trivially on the protected logical subsystem. Leakage is
+    After the last noisy round the stabilizers are read out ideally, the
+    decoder predicts which logical observables the faults flipped, and a shot
+    fails when that prediction is wrong. Equivalently: the data error left
+    after correction commutes with every stabilizer, and the shot fails when
+    it is a dressed logical operator instead of a gauge operator. Leakage is
     explicitly unresolved until a leakage-aware detector decoder is available.
+
+    ``decoder`` is "BP_OSD", "MWPM" (graphlike models only) or "ML" (exact
+    table, small models only).
     """
     if not isinstance(candidate, Mapping) or candidate.get("code_type") != "subsystem":
         raise ValueError("candidate must be a qec_x_advanced subsystem candidate")
@@ -484,8 +882,8 @@ def run_subsystem_circuit_monte_carlo(
                 "referee": proof}
     if not isinstance(noise, CircuitNoiseModel):
         raise TypeError("noise must be a CircuitNoiseModel")
-    if decoder not in ("BP_OSD", "MWPM"):
-        raise ValueError("decoder must be BP_OSD or MWPM")
+    if decoder not in ("BP_OSD", "MWPM", "ML"):
+        raise ValueError("decoder must be BP_OSD, MWPM or ML")
     if noise.leakage_rate or noise.leakage_spread_probability:
         return {"status": "UNRESOLVED", "reason": "temporal detector decoder does not yet decode leakage flags"}
     if isinstance(shots, bool) or not isinstance(shots, int) or shots < 1:
@@ -500,15 +898,17 @@ def run_subsystem_circuit_monte_carlo(
     if dem["status"] != "BUILT":
         return {"status": "UNRESOLVED", "reason": dem.get("reason", "detector error model unavailable"),
                 "detector_error_model": dem}
-    events = dem["fault_events"]
-    probabilities, matrix = [event["probability"] for event in events], dem["detector_matrix"]
+    events, merged = dem["fault_events"], dem["merged_faults"]
+    probabilities, matrix = dem["merged_fault_probabilities"], dem["merged_detector_matrix"]
     detector_ids = dem["detector_ids"]
-    graph_edges = None
+    logical_masks = [_parse_pauli_string(row, n) for row in extraction["logical_operators"]]
+    graph_edges, ml_table = None, None
     if decoder == "MWPM":
         graph_edges = []
-        for event in events:
-            signature = [index for index, bit in enumerate(event["detector_signature"]) if bit]
-            probability = event["probability"]
+        for variable in merged:
+            signature = [index for index in range(len(detector_ids))
+                         if (variable["detector_signature_mask"] >> index) & 1]
+            probability = variable["probability"]
             if len(signature) > 2:
                 return {"status": "UNRESOLVED",
                         "reason": "circuit-derived detector model contains hyperedges; MWPM supports graphlike faults only"}
@@ -522,9 +922,15 @@ def run_subsystem_circuit_monte_carlo(
                 continue
             graph_edges.append({"u": u, "v": v,
                                 "weight": math.log((1 - probability) / probability),
-                                "qubit_id": event["event_index"]})
+                                "qubit_id": variable["variable_index"]})
+    elif decoder == "ML":
+        ml_table = exact_ml_decoder_table(dem)
+        if ml_table["status"] != "BUILT":
+            return {"status": "UNRESOLVED", "reason": ml_table.get("reason", "exact table unavailable"),
+                    "exact_table": {key: value for key, value in ml_table.items()
+                                    if key != "observable_for_detector_record"}}
 
-    cache, failures, total_faults = {}, 0, 0
+    cache, failures, total_faults, no_solution = {}, 0, 0, 0
     start = time.monotonic()
     event_by_key = {event["fault_key"]: event for event in events}
     for shot_index in range(shots):
@@ -533,22 +939,6 @@ def run_subsystem_circuit_monte_carlo(
             extraction["circuit"], n_qubits=extraction["n_total_qubits"],
             noise=noise, seed=shot_seed, detectors=extraction["detectors"],
         )
-        detector_bits = [sampled["detector_events"][detector_id] for detector_id in detector_ids]
-        syndrome_mask = sum(bit << index for index, bit in enumerate(detector_bits))
-        if decoder == "BP_OSD":
-            if syndrome_mask not in cache:
-                cache[syndrome_mask] = decode_temporal_detector_bp_osd(
-                    matrix, detector_bits, probabilities, osd_order=osd_order, osd_window=osd_window
-                )
-            decoded = cache[syndrome_mask]
-            correction_indices = decoded.get("correction_event_indices", [])
-        else:
-            decoded = decode_graphlike_mwpm(detector_bits, graph_edges,
-                                             detector_count=len(detector_ids))
-            correction_indices = decoded.get("correction_qubits", []) if decoded.get("status") == "DECODED" else []
-
-        data_frame = sampled["final_pauli_frame"][:n]
-        x_mask, z_mask = _frame_masks(data_frame)
         unmapped = []
         for fault in sampled["faults"]:
             key = _fault_key(fault["location"], fault["type"], fault.get("pauli"))
@@ -560,54 +950,83 @@ def run_subsystem_circuit_monte_carlo(
             return {"status": "UNRESOLVED",
                     "reason": "sampled physical fault did not map to the precomputed detector model",
                     "unmapped_faults": unmapped[:10]}
-        if decoded.get("status") != "DECODED":
-            failures += 1
-            continue
-        for event_index in correction_indices:
-            if isinstance(event_index, bool) or not isinstance(event_index, int) or not 0 <= event_index < len(events):
-                return {"status": "UNRESOLVED", "reason": "decoder returned a correction outside the detector error model"}
-            ex, ez = _frame_masks(events[event_index]["data_pauli"])
-            x_mask ^= ex
-            z_mask ^= ez
-        residual = "".join(
-            "Y" if (x_mask >> q) & 1 and (z_mask >> q) & 1
-            else "X" if (x_mask >> q) & 1
-            else "Z" if (z_mask >> q) & 1 else "I"
-            for q in range(n)
-        )
-        if not _is_gauge_equivalent(residual, candidate["gauge_generators"]):
+        detector_bits = _all_detector_bits(extraction, sampled)
+        syndrome_mask = sum(bit << index for index, bit in enumerate(detector_bits))
+        actual = _observable_mask(sampled["final_pauli_frame"][:n], logical_masks)
+        if decoder == "ML":
+            predicted = int(ml_table["observable_for_detector_record"][syndrome_mask])
+        else:
+            if decoder == "BP_OSD":
+                if syndrome_mask not in cache:
+                    cache[syndrome_mask] = decode_temporal_detector_bp_osd(
+                        matrix, detector_bits, probabilities, osd_order=osd_order, osd_window=osd_window
+                    )
+                decoded = cache[syndrome_mask]
+                correction = decoded.get("correction_event_indices", [])
+            else:
+                decoded = decode_graphlike_mwpm(detector_bits, graph_edges,
+                                                 detector_count=len(detector_ids))
+                correction = decoded.get("correction_qubits", []) if decoded.get("status") == "DECODED" else []
+            if decoded.get("status") != "DECODED":
+                failures += 1
+                no_solution += 1
+                continue
+            predicted = 0
+            for variable_index in correction:
+                if (isinstance(variable_index, bool) or not isinstance(variable_index, int)
+                        or not 0 <= variable_index < len(merged)):
+                    return {"status": "UNRESOLVED",
+                            "reason": "decoder returned a correction outside the detector error model"}
+                predicted ^= merged[variable_index]["observable_mask"]
+        if predicted != actual:
             failures += 1
 
     lower, upper = wilson_interval(failures, shots)
-    return {
+    layers = extraction["schedule"]["layers_total"]
+    result = {
         "status": "COMPLETED", "validator": TEMPORAL_VALIDATOR_VERSION,
         "code": {"n": n, "rounds": rounds,
                  "stabilizer_generators": len(extraction["stabilizer_generators"]),
                  "ancillas": extraction["n_ancilla_qubits"]},
         "decoder": decoder, "shots": shots, "logical_failures": failures,
         "logical_failure_rate": failures / shots, "wilson_95_interval": [lower, upper],
+        "decoder_no_solution": no_solution,
         "seed": seed, "sampled_fault_events": total_faults,
-        "detector_error_model": {"fault_variables": len(events),
-                                 "detectors": len(detector_ids), "matrix_rows": matrix},
+        "scoring": "ideal final stabilizer readout; a shot fails when the decoder mispredicts a bare-logical observable",
+        "logical_operators": list(extraction["logical_operators"]),
+        "detector_error_model": {"fault_variables": len(events), "merged_fault_variables": len(merged),
+                                 "detectors": len(detector_ids), "matrix_rows": matrix,
+                                 "single_fault_audit": dem["single_fault_audit"]},
+        "unencoded_idle_reference": {
+            "layers": layers,
+            "failure_probability": 1.0 - (1.0 - noise.idle_depolarizing) ** layers,
+            "meaning": "one bare qubit idling for the same number of layers at the same idle fault rate",
+        },
         "circuit_resources": {
             "total_operations": len(extraction["circuit"]),
+            "layers": layers,
             "cnot_gates": sum(op["op"] == "CX" for op in extraction["circuit"]),
             "idle_locations": sum(op["op"] == "IDLE" for op in extraction["circuit"]),
             "reset_locations": sum(op["op"] in ("R0", "R+") for op in extraction["circuit"]),
             "measurement_locations": sum(op["op"] in ("MZ", "MX") for op in extraction["circuit"]),
         },
+        "schedule": {key: extraction["schedule"][key]
+                     for key in ("check_qubit_order", "hook_weight_modulo_gauge", "blocks", "layers_per_round")},
         "decoder_cache_entries": len(cache), "elapsed_seconds": time.monotonic() - start,
         "assumptions": extraction["assumptions"],
         "limits": [
             "finite number of shots and rounds; rate is not an asymptotic threshold",
             "initial state is assumed to be in the +1 code space",
-            "logical equivalence is evaluated modulo the full gauge group",
+            "the last round is followed by an ideal stabilizer readout",
             "leakage noise is not decoded in this milestone",
             "independent marginal event variables approximate mutually exclusive depolarizing Pauli alternatives",
             "independent location faults are assumed except explicit correlated Pauli events",
         ],
     }
-
+    if ml_table is not None:
+        result["exact_table"] = {key: value for key, value in ml_table.items()
+                                 if key != "observable_for_detector_record"}
+    return result
 
 
 def subsystem_case_manifest_digest(

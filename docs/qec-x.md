@@ -183,4 +183,4 @@ The optional advanced layer adds subsystem/gauge-code verification, sampled circ
 
 ## Temporal subsystem circuit extension
 
-The advanced temporal layer now includes repeated-round extraction circuits, circuit-derived space-time detector matrices, BP+OSD decoding, gauge-equivalence logical scoring, and a frozen same-n,k reference comparison. See [QEC-X temporal subsystem circuit loop](qec-x-temporal.md). Its leakage decoder and independent replication gates remain unresolved.
+The temporal layer includes repeated-round extraction circuits that are verified to measure their checks, circuit-derived detector models with logical observables, BP+OSD and exact-table decoding, scoring after an ideal final readout, a bare-qubit reference in every result, and a frozen same-n,k reference comparison. See [QEC-X temporal subsystem circuit loop](qec-x-temporal.md). Its first version did not measure its checks and was replaced on 7 December 2026 ([check_6bbdc0d.md](check_6bbdc0d.md)). Its leakage decoder and independent replication gates remain unresolved.

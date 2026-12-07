@@ -1,60 +1,159 @@
 # QEC-X temporal subsystem circuit loop
 
-This layer closes the first executable subsystem circuit experiment for CSS subsystem codes. It derives stabilizer-centre checks from the gauge group, compiles repeated extraction rounds, derives a fault-to-detector error model by deterministic single-fault injection, decodes time-resolved detector records, and scores the residual data Pauli modulo the gauge group.
+This layer runs a repeated-round stabilizer-measurement experiment for CSS subsystem codes: it derives the
+stabilizer checks from the gauge group, compiles extraction rounds, derives a fault-to-detector model by
+injecting every fault, decodes, and scores logical failures.
+
+**Version 0.2.0 (7 December 2026) replaces 0.1.0, which did not work.** The check in
+[check_6bbdc0d.md](check_6bbdc0d.md) found four faults in 0.1.0:
+
+1. For every bounded Bacon-Shor size except 2x2 the circuit did not measure its checks. X-type and Z-type checks
+   shared layers, and a noiseless round on a code state returned +1 with probability 0.5 for each check of the
+   3x3 code. The Pauli-frame simulator cannot see this.
+2. The score had no final round and counted every leftover error as a logical failure.
+3. The decoder lost single faults that a lookup table decodes correctly.
+4. One helper-qubit fault could put a logical operator on the data.
+
+Numbers produced with 0.1.0 describe none of the codes it was run on. Manifest digests include the validator
+version, so digests frozen under 0.1.0 no longer match.
 
 ## Circuit generation
 
-`build_subsystem_extraction_circuit` currently supports X-only and Z-only centre generators. It allocates one ancilla per independent centre generator, prepares X-check ancillas in `|+`, Z-check ancillas in `|0>`, applies orientation-appropriate CNOTs, and measures in the matching basis. The CNOT schedule is greedily edge-coloured so no qubit participates in two CNOTs in one layer. It inserts explicit reset, measurement, and idle locations and builds temporal detectors from the first measurement and subsequent round-to-round measurement parities.
+`build_subsystem_extraction_circuit` supports X-only and Z-only centre generators and gives each one helper
+qubit. One round is:
 
-The initial data block is assumed to be in the +1 code space. The compiler does not yet prepare encoded states or model a complete initialization circuit. Mixed-Pauli (Y-containing) checks and general non-CSS gauge extraction are rejected rather than approximated.
+1. reset the X-check helpers in `|+>`;
+2. all CNOT gates of the X-type checks (helper is the control);
+3. measure those helpers in X and reset the Z-check helpers in `|0>`;
+4. all CNOT gates of the Z-type checks (data qubit is the control);
+5. measure those helpers in Z.
 
-## Circuit-derived detector error model
+- **Blocks.** X-type and Z-type checks are never mixed inside a block. Commuting checks of one type can share
+  layers freely; mixing the two types is what broke 0.1.0.
+- **Validity check.** `verify_extraction_circuit` pulls every measured operator back through the circuit. A valid
+  circuit leaves exactly the declared check on the data, and what remains on a helper is absorbed by its reset.
+  The builder runs this check and raises if it fails. The test suite also confirms it with an exact state-vector
+  run of one noiseless round.
+- **Qubit order inside a check.** A fault on a helper after k of its gates leaves the check's Pauli on the
+  qubits still to come. The builder orders each check's qubits greedily so that this leftover is as light as
+  possible modulo the gauge group, and reports the worst case as `hook_weight_modulo_gauge`. For Bacon-Shor it
+  is 1 for every check: a Z-type check on two rows visits its qubits column by column, so the qubits still to
+  come pair up into gauge operators. A check keeps its order; when its next data qubit is busy it waits.
+- Idle locations are explicit for data qubits and for helpers between their reset and their measurement.
 
-`build_temporal_detector_error_model` injects every permitted Pauli fault at the exact operation location in an otherwise noiseless circuit. It reruns the circuit and records each fault's space-time detector signature and final data Pauli frame. This creates a binary detector matrix with heterogeneous event priors corresponding to the declared one-qubit, two-qubit, idle, reset, measurement, and explicit correlated-Pauli channels. For BP+OSD, the mutually exclusive Pauli alternatives at one depolarizing location are currently represented as independent Bernoulli variables with their marginal probabilities. This is a rare-fault approximation, not the exact categorical likelihood for a depolarizing gate; event groups are retained in the ledger so a later grouped-factor decoder can replace it.
+The initial data block is assumed to be in the +1 code space. Mixed-Pauli checks and general non-CSS gauge
+extraction are rejected.
 
-This method is transparent and testable, but it can be computationally expensive as circuit size and fault locations grow. A hard event cap returns `UNRESOLVED`. Explicit correlated Pauli operations are included as event variables. Leakage is not yet a detector-model variable.
+## Detectors, final readout and logical observables
 
-## Decoder and logical-failure scoring
+- Each check has one detector per round (its first measurement, then round-to-round parities) and one **final
+  detector**: its last measurement compared with an ideal readout of the check on the final data error. This
+  stands for a noiseless last round. It is an idealisation, and it is stated in every result.
+- `subsystem_bare_logical_operators` returns representatives of the bare logical operators (the Paulis that
+  commute with the whole gauge group, modulo the centre). Whether a data error anticommutes with each of them is
+  a **logical observable**. An error that commutes with every stabilizer is a gauge operator exactly when all
+  observables are zero.
 
-`decode_temporal_detector_bp_osd` runs sum-product belief propagation with heterogeneous fault priors and bounded reliability-ordered statistics post-processing on the circuit-derived detector matrix. The Monte Carlo runner can also request graphlike MWPM, but MWPM returns `UNRESOLVED` for hyperedge detector events or unsupported priors.
+## Detector error model
 
-`run_subsystem_circuit_monte_carlo` performs repeated noisy rounds, decodes detector records, applies the decoded fault-frame contributions to the final data Pauli, and declares success only when the residual belongs to the full gauge group. The result includes shot count, logical failures, a Wilson 95% interval, seed, detector-model size, and limitations.
+`build_temporal_detector_error_model` injects every permitted Pauli fault at its circuit location and records
+its detector signature, the data error it leaves and the observables it flips.
 
-The leakage flag sampler remains available in the prior layer, but this temporal decoder refuses to score cases with nonzero leakage rate or leakage spread. Such cases return `UNRESOLVED`; they are not silently treated as correctable Pauli faults.
+- Faults with the same signature and the same observables are indistinguishable to any decoder. They are merged
+  into one variable (`merged_faults`); faults with no signature and no observable are dropped from the merged
+  model. The unmerged ledger stays in `fault_events`.
+- `single_fault_audit` counts the single faults no decoder can get right: faults that flip an observable while
+  firing no detector, and faults that share a signature with a likelier fault of different logical effect. Their
+  total probability is the first-order failure floor. Zero means the circuit tolerates any one fault of the
+  noise model.
+- Mutually exclusive Pauli alternatives at one location are independent variables in the model. That is a
+  second-order approximation of the sampler.
+- A hard event cap returns `UNRESOLVED`. Leakage is not a model variable.
+
+## Decoders and scoring
+
+`run_subsystem_circuit_monte_carlo` samples noisy rounds, reads the final detectors, asks the decoder which
+observables were flipped and counts a failure when the answer is wrong. Decoders:
+
+- `"BP_OSD"`: `decode_temporal_detector_bp_osd` on the merged model. It compares the belief-propagation answer,
+  every explanation by at most two variables (exact search) and ordered-statistics solutions built from the
+  variables most likely to have fired. The explanation with the largest prior probability wins.
+- `"ML"`: `exact_ml_decoder_table`. The joint distribution of detector record and observables is built exactly
+  by one XOR-convolution per variable, and each record is decoded to its likeliest observable value. The table
+  also gives the exact failure probability of that decoder under the model, with no sampling. The state count
+  is capped (4,194,304 by default); larger models return `UNRESOLVED`.
+- `"MWPM"`: graphlike models only; hyperedges return `UNRESOLVED`.
+
+Every result carries `unencoded_idle_reference`: the failure probability of one bare qubit idling for the same
+number of layers at the same idle fault rate. A logical failure rate above it means the code is not helping.
+
+Cases with nonzero leakage rate return `UNRESOLVED`.
+
+## Measured on the 3x3 Bacon-Shor code
+
+Fault rate p for two-qubit gates, measurement, reset and idling. Exact table decoder; `results/check_6bbdc0d/after/temporal.json`.
+
+| p | two rounds: encoded | bare qubit, 34 layers | three rounds: encoded | bare qubit, 51 layers |
+|---|---|---|---|---|
+| 0.2% | 4.42% | 6.58% | 7.06% | 9.71% |
+| 0.1% | 1.25% | 3.34% | 2.05% | 4.97% |
+| 0.05% | 0.333% | 1.69% | 0.550% | 2.52% |
+| 0.025% | 0.0858% | 0.847% | 0.143% | 1.27% |
+| 0.0125% | 0.0218% | 0.424% | 0.0363% | 0.636% |
+
+- Halving the fault rate divides the failure probability by 3.4 to 3.9, approaching the factor 4 of a
+  distance-3 scheme.
+- No single fault is undetected or ambiguous: 0 of 1,550 (two rounds) and 0 of 2,325 (three rounds).
+- Other measured values (break-even fault rate, Monte Carlo against the exact table, BP+OSD against the exact
+  table) are in [check_6bbdc0d.md](check_6bbdc0d.md), section "After the check".
+
+These are simulated numbers for one small code under an independent Pauli fault model with an ideal final
+readout. They are not a threshold and not a hardware result.
 
 ## Frozen matched-baseline gate
 
-`run_frozen_subsystem_comparison` requires candidate and baseline subsystem codes with identical physical and logical qubit counts, a named baseline reference, a case ID, fixed circuit/noise/decoder settings, shots and seed, plus the SHA-256 digest from `subsystem_case_manifest_digest`. The comparison is marked `PASSED` only when the candidate's Wilson upper bound is strictly below the baseline's Wilson lower bound. It is `FAILED` for the reverse strict separation and otherwise `UNRESOLVED`.
+`run_frozen_subsystem_comparison` requires candidate and baseline subsystem codes with identical physical and
+logical qubit counts, a named baseline reference, a case ID, fixed circuit/noise/decoder settings, shots and
+seed, plus the SHA-256 digest from `subsystem_case_manifest_digest`. The comparison is `PASSED` only when the
+candidate's Wilson upper bound is strictly below the baseline's Wilson lower bound, `FAILED` for the reverse
+strict separation and otherwise `UNRESOLVED`.
 
-The digest makes the tested configuration auditable; it is not itself an external immutable checkpoint. To call a case pre-registered, preserve the manifest and digest in an independently controlled immutable record before looking at outcomes. The comparison is finite-shot simulated evidence, not a threshold estimate or hardware result.
+The digest makes the tested configuration auditable; it is not itself an external immutable checkpoint. To call
+a case pre-registered, preserve the manifest and digest in an independently controlled immutable record before
+looking at outcomes.
 
 ```python
 from qec_x_advanced import bacon_shor_3x3, CircuitNoiseModel
-from qec_x_temporal import (
-    build_subsystem_extraction_circuit,
-    run_subsystem_circuit_monte_carlo,
-)
+from qec_x_temporal import run_subsystem_circuit_monte_carlo
 
-code = bacon_shor_3x3()
-extraction = build_subsystem_extraction_circuit(
-    code["gauge_generators"], n_data_qubits=9, rounds=3
-)
 result = run_subsystem_circuit_monte_carlo(
-    code, rounds=3, shots=100,
+    bacon_shor_3x3(), rounds=2, shots=20000,
     noise=CircuitNoiseModel(
-        two_qubit_depolarizing=0.001,
-        measurement_flip=0.001,
-        reset_error=0.0005,
-        idle_depolarizing=0.0002,
+        two_qubit_depolarizing=0.001, measurement_flip=0.001,
+        reset_error=0.001, idle_depolarizing=0.001,
     ),
-    seed=20261207,
-    decoder="BP_OSD",
+    seed=20261207, decoder="ML",
 )
 print(result["logical_failure_rate"], result["wilson_95_interval"])
+print(result["exact_table"]["logical_failure_probability"])
+print(result["unencoded_idle_reference"]["failure_probability"])
+print(result["detector_error_model"]["single_fault_audit"])
 ```
 
 ## Current boundary
 
-Implemented: centre-derived CSS stabilizer extraction for subsystem candidates; repeated rounds; explicit idle/reset/measurement/gate fault locations; circuit-derived temporal detector signatures; heterogeneous BP+OSD; graphlike-only MWPM dispatch; gauge-equivalence logical scoring; seeded finite-shot failure rates and Wilson intervals; frozen same-n,k reference comparison with configuration digest.
+Implemented: centre-derived CSS stabilizer extraction in verified X and Z blocks; hook-aware qubit order;
+repeated rounds; explicit idle/reset/measurement/gate fault locations; circuit-derived detector signatures and
+logical observables; a merged detector model with a single-fault audit; BP+OSD with exact two-fault search; an
+exact table decoder for small models; graphlike-only MWPM dispatch; ideal final readout; seeded finite-shot
+failure rates with Wilson intervals and a bare-qubit reference; frozen same-n,k comparison with configuration
+digest.
 
-Still outstanding: encoded-state preparation and logical-initialization circuits; mixed-Pauli and general non-CSS subsystem extraction; hook-aware extraction schedule optimization and detector validation against an independent simulator; leakage-aware detector events and recovery; realistic crosstalk and correlated device noise; decoder tuning and benchmarking at larger distances; external immutable pre-registration; multiple statistically powered distance/noise sweeps; independent implementation/replication; novelty review; and quantum-hardware experiments. The current repeated-round Bacon–Shor simulation is a software research primitive, not evidence that a new QEC code has been discovered or that any physical threshold has been reached.
+Still outstanding: encoded-state preparation and logical-initialization circuits; a noisy final readout in
+place of the ideal one; mixed-Pauli and general non-CSS subsystem extraction; measuring the two-qubit gauge
+operators instead of the stabilizers; validation against an independent circuit simulator; leakage-aware
+detector events and recovery; realistic crosstalk and correlated device noise; decoder benchmarking at larger
+distances, where the exact table is out of reach; external immutable pre-registration; statistically powered
+distance and noise sweeps; independent implementation and replication; novelty review; and quantum-hardware
+experiments. The repeated-round Bacon-Shor simulation is a software research primitive, not evidence that a new
+code has been discovered or that any physical threshold has been reached.

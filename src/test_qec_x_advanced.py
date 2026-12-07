@@ -114,6 +114,66 @@ def test_bp_osd_detects_inconsistent_syndrome():
     assert result["status"] == "NO_SOLUTION"
 
 
+def _row_space(rows):
+    space = {0}
+    for row in rows:
+        space |= {value ^ row for value in space}
+    return space
+
+
+def _distance_three_css_codes():
+    from qec_x import propose_css_candidates, steane_7_1_3
+    toric = next(c for c in propose_css_candidates(18) if c["n_qubits"] == 18)
+    return [("steane", steane_7_1_3()), ("toric-18", toric)]
+
+
+def test_bp_osd_corrects_every_single_qubit_error_on_distance_three_codes():
+    # Regression: an X error on qubit 6 of the Steane code used to be answered
+    # with the weight-4 pattern {2, 4, 5, 6}, a logical error, because
+    # candidates were ranked by belief-propagation beliefs alone.
+    for _name, code in _distance_three_css_codes():
+        n = code["n_qubits"]
+        for checks, stabilizers in ((code["hz"], code["hx"]), (code["hx"], code["hz"])):
+            trivial = _row_space(stabilizers)
+            for qubit in range(n):
+                error = 1 << qubit
+                syndrome = [((error & row).bit_count() & 1) for row in checks]
+                result = decode_css_bp_osd(checks, syndrome, n_qubits=n, p=0.01)
+                assert result["status"] == "DECODED"
+                assert result["correction_weight"] == 1
+                assert (error ^ result["correction_mask"]) in trivial
+
+
+def test_bp_osd_steane_qubit_six_regression():
+    from qec_x import steane_7_1_3
+    code = steane_7_1_3()
+    result = decode_css_bp_osd(code["hz"], [1, 1, 1], n_qubits=7, p=0.01)
+    assert result["correction_qubits"] == [6]
+    assert result["candidate_ranking"].startswith("fewest flips")
+
+
+def test_bp_osd_never_returns_more_flips_than_a_two_qubit_error_needs():
+    from itertools import combinations
+    for _name, code in _distance_three_css_codes():
+        n, checks = code["n_qubits"], code["hz"]
+        for pair in combinations(range(n), 2):
+            error = (1 << pair[0]) | (1 << pair[1])
+            syndrome = [((error & row).bit_count() & 1) for row in checks]
+            result = decode_css_bp_osd(checks, syndrome, n_qubits=n, p=0.01)
+            assert result["status"] == "DECODED"
+            assert result["correction_weight"] <= 2
+            mask = result["correction_mask"]
+            assert [((mask & row).bit_count() & 1) for row in checks] == syndrome
+
+
+def test_bp_osd_zero_syndrome_returns_no_correction():
+    from qec_x import steane_7_1_3
+    code = steane_7_1_3()
+    result = decode_css_bp_osd(code["hz"], [0, 0, 0], n_qubits=7, p=0.01)
+    assert result["status"] == "DECODED"
+    assert result["correction_mask"] == 0 and result["correction_weight"] == 0
+
+
 def test_graphlike_mwpm_finds_least_weight_detector_chain():
     pytest.importorskip("networkx")
     result = decode_graphlike_mwpm(

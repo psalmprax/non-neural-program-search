@@ -3,13 +3,18 @@ import pytest
 from qec_x_advanced import CircuitNoiseModel, bacon_shor_3x3, bacon_shor_subsystem
 from qec_x_temporal import (
     QECXTemporalScientificAdapter,
+    _all_detector_bits,
+    _is_gauge_equivalent,
     build_subsystem_extraction_circuit,
     build_temporal_detector_error_model,
     decode_temporal_detector_bp_osd,
+    exact_ml_decoder_table,
     run_frozen_subsystem_comparison,
     run_subsystem_circuit_monte_carlo,
+    subsystem_bare_logical_operators,
     subsystem_case_manifest_digest,
     subsystem_center_generators,
+    verify_extraction_circuit,
 )
 from scientific_search import ScientificBudget, ScientificCandidate
 
@@ -59,10 +64,14 @@ def test_temporal_dem_fault_injection_builds_spacetime_signatures():
         extraction, noise=CircuitNoiseModel(measurement_flip=0.01)
     )
     assert dem["status"] == "BUILT"
-    assert dem["detector_count"] == 8
+    # 2 rounds x 4 checks, plus one final detector per check (ideal readout).
+    assert dem["detector_count"] == 12
     assert dem["fault_event_count"] == 8
-    assert all(len(event["detector_signature"]) == 8 for event in dem["fault_events"])
-    assert any(sum(event["detector_signature"]) == 2 for event in dem["fault_events"])
+    assert all(len(event["detector_signature"]) == 12 for event in dem["fault_events"])
+    # A measurement flip fires exactly two detectors of its check: its own
+    # round and the next one, or the final detector for the last round.
+    assert all(sum(event["detector_signature"]) == 2 for event in dem["fault_events"])
+    assert all(event["observable_mask"] == 0 for event in dem["fault_events"])
 
 
 def test_temporal_dem_abstains_when_leakage_requires_a_decoder_not_yet_supported():
@@ -195,3 +204,226 @@ def test_temporal_loop_maps_and_decodes_deterministic_measurement_faults():
     assert result["status"] == "COMPLETED"
     assert result["sampled_fault_events"] == 16
     assert result["logical_failures"] == 0
+
+
+# ---------------------------------------------------------------------------
+# Version 0.2.0: tests for the faults recorded in docs/check_6bbdc0d.md.
+# ---------------------------------------------------------------------------
+
+_FULL_NOISE = dict(two_qubit_depolarizing=1e-3, measurement_flip=1e-3,
+                   reset_error=1e-3, idle_depolarizing=1e-3)
+
+
+def _extraction(rows, columns, rounds=2):
+    candidate = bacon_shor_subsystem(rows, columns)
+    return candidate, build_subsystem_extraction_circuit(
+        candidate["gauge_generators"], n_data_qubits=candidate["n_qubits"], rounds=rounds
+    )
+
+
+@pytest.mark.parametrize("shape", [(2, 2), (2, 3), (3, 2), (3, 3), (3, 4)])
+def test_every_measurement_pulls_back_to_its_declared_check(shape):
+    _candidate, extraction = _extraction(*shape)
+    assert extraction["validity"]["status"] == "VALID"
+    report = verify_extraction_circuit(extraction)
+    assert report["status"] == "VALID" and report["violations"] == []
+    assert report["measurements_checked"] == 2 * len(extraction["stabilizer_generators"])
+
+
+def test_operator_check_rejects_a_z_check_gate_moved_in_front_of_an_x_check_gate():
+    # This is the fault of version 0.1.0: X-type and Z-type checks mixed in one
+    # block, so that a helper qubit's outcome depends on another helper's state.
+    _candidate, extraction = _extraction(3, 3)
+    n = extraction["n_data_qubits"]
+    circuit = [dict(op) for op in extraction["circuit"]]
+    first_cx = next(i for i, op in enumerate(circuit) if op["op"] == "CX")
+    first_z_cx = next(i for i, op in enumerate(circuit) if op["op"] == "CX" and op["qubits"][1] >= n)
+    assert circuit[first_cx]["qubits"][0] >= n           # an X-check gate: helper is the control
+    circuit.insert(first_cx, circuit.pop(first_z_cx))
+    report = verify_extraction_circuit({**extraction, "circuit": circuit})
+    assert report["status"] == "INVALID"
+    assert any("reset" in violation for violation in report["violations"])
+
+
+@pytest.mark.parametrize("shape", [(2, 3), (3, 3)])
+def test_one_noiseless_round_reads_plus_one_on_a_state_in_the_code_space(shape):
+    # Independent of the Pauli-frame simulator: an exact state-vector run.
+    # Version 0.1.0 gave probability 0.5 for every check of these two codes.
+    np = pytest.importorskip("numpy")
+    _candidate, extraction = _extraction(*shape)
+    n, total = extraction["n_data_qubits"], extraction["n_total_qubits"]
+    dim = 1 << total
+    index = np.arange(dim)
+
+    def apply_pauli(state, pauli):
+        out = state.copy()
+        for qubit, symbol in enumerate(pauli):
+            bit = (index >> qubit) & 1
+            if symbol == "X":
+                out = out[index ^ (1 << qubit)]
+            elif symbol == "Z":
+                out = out * (1 - 2 * bit)
+        return out
+
+    def hadamard(state, qubit):
+        bit = (index >> qubit) & 1
+        return (state[index & ~(1 << qubit)] + (1 - 2 * bit) * state[index | (1 << qubit)]) / np.sqrt(2)
+
+    rng = np.random.default_rng(3)
+    state = np.zeros(dim, dtype=complex)
+    state[: 1 << n] = rng.normal(size=1 << n) + 1j * rng.normal(size=1 << n)
+    for check in extraction["stabilizer_generators"]:
+        state = (state + apply_pauli(state, check)) / 2
+    state /= np.linalg.norm(state)
+
+    seen = {}
+    for operation in extraction["circuit"]:
+        name, qubits = operation["op"], operation["qubits"]
+        if name == "CX":
+            control, target = qubits
+            flip = ((index >> control) & 1) == 1
+            new = state.copy()
+            new[flip] = state[index[flip] ^ (1 << target)]
+            state = new
+        elif name == "R+":                       # helpers start in |0>, so |+> is one Hadamard
+            state = hadamard(state, qubits[0])
+        elif name in ("MZ", "MX"):
+            if not operation["measurement_id"].startswith("r0."):
+                break
+            view = hadamard(state, qubits[0]) if name == "MX" else state
+            seen[operation["measurement_id"]] = float(
+                np.sum(np.abs(view[((index >> qubits[0]) & 1) == 0]) ** 2))
+    assert len(seen) == len(extraction["stabilizer_generators"])
+    assert all(abs(probability - 1.0) < 1e-9 for probability in seen.values())
+
+
+def test_each_check_keeps_a_hook_aware_qubit_order():
+    _candidate, extraction = _extraction(3, 3)
+    schedule = extraction["schedule"]
+    assert schedule["blocks"] == ["X", "Z"]
+    assert schedule["hook_weight_modulo_gauge"] == [1, 1, 1, 1]
+    n = extraction["n_data_qubits"]
+    visited = {}
+    for operation in extraction["circuit"]:
+        if operation["op"] == "CX":
+            helper, data = max(operation["qubits"]), min(operation["qubits"])
+            visited.setdefault(helper - n, []).append(data)
+    for check, order in enumerate(schedule["check_qubit_order"]):
+        assert visited[check] == order * extraction["rounds"]
+    # Z-type checks on two rows visit their qubits column by column, so the
+    # qubits still to come always pair up into gauge operators.
+    assert schedule["check_qubit_order"][2] == [0, 6, 1, 7, 2, 8]
+
+
+def test_bare_logical_operators_commute_with_the_gauge_group_and_are_not_stabilizers():
+    candidate = bacon_shor_3x3()
+    logicals = subsystem_bare_logical_operators(candidate["gauge_generators"], n_qubits=9)
+    assert len(logicals) == 2                     # one logical qubit
+    for logical in logicals:
+        for generator in candidate["gauge_generators"]:
+            anticommute = sum(a != "I" and b != "I" and a != b for a, b in zip(logical, generator)) % 2
+            assert anticommute == 0
+        assert not _is_gauge_equivalent(logical, candidate["gauge_generators"])
+    anticommute = sum(a != "I" and b != "I" and a != b for a, b in zip(*logicals)) % 2
+    assert anticommute == 1
+
+
+def test_no_single_fault_is_beyond_any_decoder():
+    # Version 0.1.0: 78 of 1,196 single faults ended in a logical error that no
+    # decoder could prevent, six of them without firing any detector.
+    candidate, extraction = _extraction(3, 3)
+    dem = build_temporal_detector_error_model(extraction, noise=CircuitNoiseModel(**_FULL_NOISE))
+    audit = dem["single_fault_audit"]
+    assert dem["fault_event_count"] > 1000
+    assert audit["undetected_logical_single_faults"] == 0
+    assert audit["ambiguous_single_faults"] == 0
+    assert audit["first_order_failure_floor"] == 0.0
+
+
+def test_exact_table_failure_falls_quadratically_and_beats_a_bare_qubit():
+    candidate, extraction = _extraction(3, 3)
+    rates = []
+    for scale in (1.0, 0.5):
+        noise = CircuitNoiseModel(**{key: value * scale for key, value in _FULL_NOISE.items()})
+        dem = build_temporal_detector_error_model(extraction, noise=noise)
+        table = exact_ml_decoder_table(dem)
+        assert table["status"] == "BUILT"
+        rates.append(table["logical_failure_probability"])
+    layers = extraction["schedule"]["layers_total"]
+    assert 3.0 < rates[0] / rates[1] < 5.0            # halving the noise quarters the failures
+    assert rates[0] < 1 - (1 - 1e-3) ** layers        # below one bare qubit idling as long
+    assert rates[1] < 1 - (1 - 5e-4) ** layers
+
+
+def test_exact_table_abstains_when_the_model_is_too_large():
+    candidate, extraction = _extraction(3, 3)
+    dem = build_temporal_detector_error_model(extraction, noise=CircuitNoiseModel(measurement_flip=1e-3))
+    assert exact_ml_decoder_table(dem, max_states=1 << 8)["status"] == "UNRESOLVED"
+
+
+def test_bp_osd_decodes_every_single_fault_like_the_exact_table():
+    candidate, extraction = _extraction(3, 3)
+    dem = build_temporal_detector_error_model(extraction, noise=CircuitNoiseModel(**_FULL_NOISE))
+    table = exact_ml_decoder_table(dem)["observable_for_detector_record"]
+    merged, count = dem["merged_faults"], dem["detector_count"]
+    checked = 0
+    for variable in merged[::3]:                       # every third variable keeps the test short
+        signature = variable["detector_signature_mask"]
+        if signature == 0:
+            continue
+        bits = [(signature >> i) & 1 for i in range(count)]
+        decoded = decode_temporal_detector_bp_osd(
+            dem["merged_detector_matrix"], bits, dem["merged_fault_probabilities"])
+        assert decoded["status"] == "DECODED"
+        predicted = 0
+        for index in decoded["correction_event_indices"]:
+            predicted ^= merged[index]["observable_mask"]
+        assert predicted == variable["observable_mask"] == int(table[signature])
+        checked += 1
+    assert checked >= 30
+
+
+def test_a_data_error_after_the_last_round_is_caught_by_the_final_detectors_and_corrected():
+    # Version 0.1.0 had no final readout and counted such an error as a logical failure.
+    from qec_x_advanced import simulate_circuit_level_noise
+    candidate, extraction = _extraction(3, 3)
+    dem = build_temporal_detector_error_model(extraction, noise=CircuitNoiseModel(idle_depolarizing=1e-3))
+    late = extraction["circuit"] + [
+        {"op": "CORRELATED_PAULI", "qubits": [4], "pauli": "X", "probability": 1.0}]
+    sampled = simulate_circuit_level_noise(late, n_qubits=extraction["n_total_qubits"],
+                                           detectors=extraction["detectors"])
+    bits = _all_detector_bits(extraction, sampled)
+    n_circuit = len(extraction["detectors"])
+    assert not any(bits[:n_circuit]) and any(bits[n_circuit:])
+    decoded = decode_temporal_detector_bp_osd(
+        dem["merged_detector_matrix"], bits, dem["merged_fault_probabilities"])
+    assert decoded["status"] == "DECODED"
+    predicted = 0
+    for index in decoded["correction_event_indices"]:
+        predicted ^= dem["merged_faults"][index]["observable_mask"]
+    assert predicted == 0                              # a single X is not a logical operator
+    assert not _is_gauge_equivalent(sampled["final_pauli_frame"][:9], candidate["gauge_generators"])
+
+
+@pytest.mark.parametrize("decoder", ["BP_OSD", "ML"])
+def test_noiseless_run_has_no_failures_and_reports_the_bare_qubit_reference(decoder):
+    result = run_subsystem_circuit_monte_carlo(
+        bacon_shor_3x3(), rounds=2, shots=5, noise=CircuitNoiseModel(), seed=1, decoder=decoder)
+    assert result["status"] == "COMPLETED"
+    assert result["logical_failures"] == 0
+    assert result["unencoded_idle_reference"]["failure_probability"] == 0.0
+    assert result["detector_error_model"]["single_fault_audit"]["first_order_failure_floor"] == 0.0
+    assert "ideal final stabilizer readout" in result["scoring"]
+
+
+def test_monte_carlo_with_the_exact_table_agrees_with_the_exact_failure_probability():
+    result = run_subsystem_circuit_monte_carlo(
+        bacon_shor_3x3(), rounds=2, shots=3000, noise=CircuitNoiseModel(**_FULL_NOISE),
+        seed=20261207, decoder="ML")
+    assert result["status"] == "COMPLETED"
+    exact = result["exact_table"]["logical_failure_probability"]
+    low, high = result["wilson_95_interval"]
+    # The sampler draws exclusive Pauli alternatives; the table assumes independent
+    # ones. They agree to first order, so allow a margin on top of the interval.
+    assert low - 0.004 <= exact <= high + 0.004
+    assert result["logical_failure_rate"] < result["unencoded_idle_reference"]["failure_probability"]

@@ -150,3 +150,36 @@ def test_adapter_search_summary_is_returned_and_can_block_uniqueness():
     assert result["decision"] == "INSUFFICIENT_EVIDENCE"
     assert result["adapter_search_summary"]["evaluated_subsets"] == 3
     assert result["unique_decision_allowed"] is False
+
+
+def test_normalised_rmse_is_relative_to_spread_not_to_magnitude():
+    import numpy as np
+    rng = np.random.default_rng(0)
+    y = 100.0 + rng.normal(0.0, 1.0, size=2000)
+    # Predicting the mean explains nothing. The old measure, which divided by
+    # max(std, mean(|y|)), gave about 0.01 here and let such models pass a 0.03 gate.
+    rmse, normalised = S.normalised_rmse(y, np.full_like(y, y.mean()))
+    assert 0.95 < normalised < 1.05
+    assert abs(rmse - y.std()) < 1e-9
+    # Each column is centred on its own mean.
+    matrix = np.column_stack([5.0 + rng.normal(0, 1, 500), -300.0 + rng.normal(0, 1, 500)])
+    _rmse, normalised = S.normalised_rmse(matrix, np.tile(matrix.mean(axis=0), (500, 1)))
+    assert 0.9 < normalised < 1.1
+    # Exactly constant observations: an exact prediction scores zero and
+    # round-off does not blow up.
+    constant = np.full(50, 7.0)
+    assert S.normalised_rmse(constant, constant)[1] == 0.0
+    assert S.normalised_rmse(constant, constant + 1e-10)[1] < 1e-3
+
+
+def test_every_numeric_adapter_uses_the_shared_error_measure():
+    import numpy as np
+    import dynamics_discovery, equation_discovery, materials_discovery
+    import population_dynamics, reaction_network_discovery
+    rng = np.random.default_rng(1)
+    y = 250.0 + rng.normal(0.0, 2.0, size=400)
+    for module in (equation_discovery, dynamics_discovery, population_dynamics,
+                   reaction_network_discovery, materials_discovery):
+        _rmse, normalised = module._normalised_rmse(y, np.full_like(y, y.mean()))
+        assert 0.9 < normalised < 1.1, module.__name__
+

@@ -73,10 +73,18 @@ The first concrete science adapter is implemented in src/equation_discovery.py. 
 The adapter requires distinct data roles:
 
 - training: coefficient fitting and candidate generation only;
-- adjudication: independent scalar equation evaluation against a configured normalised-residual threshold;
+- adjudication: independent scalar equation evaluation against a configured normalised-residual threshold, and a check that every term helps;
 - stability: refit the fixed symbolic support on separate stability splits and measure coefficient drift;
-- frozen forward: evaluate the untouched candidate on later/unseen observations without refitting;
+- frozen forward: evaluate the untouched candidate, without refitting, on observations that leave the training range;
 - replication: evaluate that same candidate on a separate replication dataset.
+
+Three rules were added on 7 December 2026, after a check with noisy data ([check_6bbdc0d.md](check_6bbdc0d.md), section 7) found that the adapter validated equations that explain nothing:
+
+- **Error relative to spread.** The normalised error is the root-mean-square error divided by the pooled standard deviation of the observations about their own mean (`scientific_search.normalised_rmse`). A model that explains none of the variation scores about one. Before, the error was divided by `max(std(y), mean(|y|))`, and for observations far from zero any model passed: pure noise around 100 validated all 16 candidates. The dynamics, reaction-network, population and materials adapters carried the same function and now use the shared one.
+- **Every term must help.** The support without a term is refitted on the training split and scored on the adjudication split; the term stays only if that score is worse by more than `min_term_rmse_gain` (5% by default). A support with a term that does not help is rejected. Before, a true law was validated together with every superset that added near-zero terms (8 to 172 validated candidates per run in the check).
+- **The forward test must extrapolate.** At least `min_forward_extrapolation_fraction` of the forward split (20% by default) must have a variable outside the range seen in training, and the error on that part must pass on its own; otherwise the forward stage is `unresolved`. Inside the training range a polynomial can match a square root, a sine or a ratio closely, and in the check such polynomials passed every gate in 19 of 30 runs when no split left that range. Setting the fraction to zero switches the rule off; the evidence record then shows that the forward split did not extrapolate.
+
+On the twelve noisy textbook relations of the check, with forward and replication data from a range 50% wider than training: each of the six polynomial laws is validated alone in 30 of 30 runs, and no polynomial is validated for the six non-polynomial relations in 30 runs. With every split from the training range nothing is validated. On null data nothing is validated. These are synthetic data with 1% noise; they say nothing about performance on measurements.
 
 Missing adjudication, stability, forward, or replication evidence remains unresolved. A failed stage blocks promotion. Candidate resource records include basis size, term count, and an estimated working-memory footprint. The adapter exposes last_search_summary with basis truncation, candidate-space size, evaluated subsets, and whether the configured subset space was exhausted. The search tracks whether it exhausted its bounded subset space, but callers must not promote it as unique unless the shared framework receives a justified complete-search declaration.
 

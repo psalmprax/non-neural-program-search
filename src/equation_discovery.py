@@ -17,7 +17,7 @@ from typing import Any, Mapping
 import numpy as np
 
 from scientific_search import (
-    Adjudication, ScientificBudget, ScientificCandidate, StageEvidence,
+    Adjudication, ScientificBudget, ScientificCandidate, StageEvidence, normalised_rmse,
 )
 
 
@@ -87,9 +87,8 @@ def _predict_independently(x, payload):
 
 
 def _normalised_rmse(actual, predicted):
-    rmse = float(np.sqrt(np.mean(np.square(actual - predicted))))
-    scale = max(float(np.std(actual)), float(np.mean(np.abs(actual))), 1e-12)
-    return rmse, rmse / scale
+    # Error relative to the spread of the observations, not to their magnitude.
+    return normalised_rmse(actual, predicted)
 
 
 def _equation_text(payload, feature_names):
@@ -112,6 +111,25 @@ class SparsePolynomialEquationAdapter:
       max_normalized_rmse, forward_max_normalized_rmse,
       replication_max_normalized_rmse (optional thresholds)
       max_coefficient_relative_drift (optional stability threshold)
+      min_term_rmse_gain (optional; how much every term must help)
+      min_forward_extrapolation_fraction (optional; share of the forward
+      split that must lie outside the training range)
+
+    Three rules were added on 7 December 2026 after the adapter was found to
+    validate equations that explain nothing (docs/check_6bbdc0d.md, section 7):
+
+    * Errors are measured against the spread of the observations, so a
+      constant or irrelevant model scores about one instead of near zero.
+    * A term must earn its place: refitted on the training split without it,
+      the support must do worse on the adjudication split by more than
+      ``min_term_rmse_gain``. Supports with a term that does not help are
+      rejected, so a true law is no longer validated alongside every superset.
+    * The forward test must extrapolate: at least
+      ``min_forward_extrapolation_fraction`` of the forward split must have a
+      variable outside the range seen in training, and the error on that part
+      must pass on its own. Otherwise the stage is unresolved, because
+      agreement inside the training range cannot tell a polynomial from the
+      law it approximates there.
     """
 
     domain_id = "quantitative-equation-discovery"
@@ -120,7 +138,9 @@ class SparsePolynomialEquationAdapter:
 
     def __init__(self, *, max_degree=2, max_terms=3, max_basis_terms=128,
                  max_normalized_rmse=0.03,
-                 max_coefficient_relative_drift=0.50):
+                 max_coefficient_relative_drift=0.50,
+                 min_term_rmse_gain=0.05,
+                 min_forward_extrapolation_fraction=0.20):
         if isinstance(max_degree, bool) or int(max_degree) != max_degree or max_degree < 1:
             raise ValueError("max_degree must be a positive integer")
         if isinstance(max_terms, bool) or int(max_terms) != max_terms or max_terms < 0:
@@ -130,6 +150,13 @@ class SparsePolynomialEquationAdapter:
             raise ValueError("max_basis_terms must be a positive integer")
         if max_normalized_rmse <= 0 or max_coefficient_relative_drift < 0:
             raise ValueError("validation thresholds must be non-negative and RMSE tolerance positive")
+        if not (math.isfinite(min_term_rmse_gain) and min_term_rmse_gain >= 0):
+            raise ValueError("min_term_rmse_gain must be a finite non-negative number")
+        if not (math.isfinite(min_forward_extrapolation_fraction)
+                and 0 <= min_forward_extrapolation_fraction <= 1):
+            raise ValueError("min_forward_extrapolation_fraction must lie in [0, 1]")
+        self.min_term_rmse_gain = float(min_term_rmse_gain)
+        self.min_forward_extrapolation_fraction = float(min_forward_extrapolation_fraction)
         self.max_degree = int(max_degree)
         self.max_terms = int(max_terms)
         self.max_basis_terms = int(max_basis_terms)
@@ -218,17 +245,70 @@ class SparsePolynomialEquationAdapter:
         predicted = _predict_independently(x, candidate.payload)
         rmse, normalised = _normalised_rmse(y, predicted)
         threshold = float(problem.get("max_normalized_rmse", self.max_normalized_rmse))
-        valid = normalised <= threshold
+        details = {
+            "rmse": rmse, "normalised_rmse": normalised,
+            "threshold": threshold, "sample_count": len(y),
+        }
+        if normalised > threshold:
+            return Adjudication(
+                "INVALID", "independent-scalar-equation-evaluation",
+                "independent adjudication residual exceeds configured tolerance", details,
+            )
+        redundant = self._terms_that_do_not_help(problem, candidate, x, y, rmse, details)
+        if redundant is None:
+            return Adjudication(
+                "UNRESOLVED", "independent-scalar-equation-evaluation",
+                "training split unavailable for the term-support check", details,
+            )
+        if redundant:
+            return Adjudication(
+                "INVALID", "independent-scalar-equation-evaluation",
+                "a term can be removed without losing held-out accuracy: " + ", ".join(redundant),
+                details,
+            )
         return Adjudication(
-            "VALID" if valid else "INVALID",
-            "independent-scalar-equation-evaluation",
-            "independent adjudication residual within configured tolerance"
-            if valid else "independent adjudication residual exceeds configured tolerance",
-            {
-                "rmse": rmse, "normalised_rmse": normalised,
-                "threshold": threshold, "sample_count": len(y),
-            },
+            "VALID", "independent-scalar-equation-evaluation",
+            "independent adjudication residual within configured tolerance and every term helps",
+            details,
         )
+
+    def _terms_that_do_not_help(self, problem, candidate, x, y, rmse, details):
+        """Names of terms whose removal does not hurt on the adjudication split.
+
+        The support without the term is refitted on the training split and
+        scored on the adjudication split. A term is kept only if that score is
+        worse than the full support's by more than ``min_term_rmse_gain``
+        (relative), plus a tiny absolute allowance for round-off on exact data.
+        """
+        terms = [tuple(int(v) for v in term) for term in candidate.payload["terms"]]
+        gain = float(problem.get("min_term_rmse_gain", self.min_term_rmse_gain))
+        details["min_term_rmse_gain"] = gain
+        details["term_support"] = []
+        if not terms:
+            return []
+        try:
+            x_train, y_train = _dataset(problem, "train")
+        except (KeyError, ValueError):
+            return None
+        names = tuple(problem.get("feature_names", [f"x{i}" for i in range(x.shape[1])]))
+        allowance = 1e-9 * max(float(np.std(y)), float(np.sqrt(np.mean(np.square(y)))), 1e-300)
+        redundant = []
+        for position, term in enumerate(terms):
+            reduced_terms = terms[:position] + terms[position + 1:]
+            fitted = _fit(x_train, y_train, reduced_terms)
+            if fitted is None:
+                continue
+            reduced_payload = {"bias": float(fitted[0]), "terms": reduced_terms,
+                               "coefficients": [float(value) for value in fitted[1:]]}
+            reduced_rmse = float(np.sqrt(np.mean(np.square(
+                y - _predict_independently(x, reduced_payload)))))
+            helps = reduced_rmse > rmse * (1.0 + gain) + allowance
+            name = _term_name(term, names)
+            details["term_support"].append(
+                {"term": name, "rmse_with": rmse, "rmse_without": reduced_rmse, "helps": bool(helps)})
+            if not helps:
+                redundant.append(name)
+        return redundant
 
     def stability(self, problem, candidate, budget):
         splits = problem.get("stability_splits") or []
@@ -285,14 +365,41 @@ class SparsePolynomialEquationAdapter:
         predicted = _predict_independently(x, candidate.payload)
         rmse, normalised = _normalised_rmse(y, predicted)
         threshold = float(problem.get(threshold_key, self.max_normalized_rmse))
-        return StageEvidence(
-            stage, "passed" if normalised <= threshold else "failed",
-            "frozen-equation-evaluation",
-            f"{prefix} residual within configured tolerance"
-            if normalised <= threshold else f"{prefix} residual exceeds configured tolerance",
-            {"rmse": rmse, "normalised_rmse": normalised,
-             "threshold": threshold, "sample_count": len(y)},
-        )
+        details = {"rmse": rmse, "normalised_rmse": normalised,
+                   "threshold": threshold, "sample_count": len(y)}
+        if normalised > threshold:
+            return StageEvidence(stage, "failed", "frozen-equation-evaluation",
+                                 f"{prefix} residual exceeds configured tolerance", details)
+        if stage == "forward_test":
+            required = float(problem.get("min_forward_extrapolation_fraction",
+                                         self.min_forward_extrapolation_fraction))
+            details["min_forward_extrapolation_fraction"] = required
+            try:
+                x_train, _ = _dataset(problem, "train")
+                if x_train.shape[1] != x.shape[1]:
+                    raise ValueError("feature dimensions differ")
+            except (KeyError, ValueError):
+                return StageEvidence(stage, "unresolved", "frozen-equation-evaluation",
+                                     "training split unavailable for the extrapolation check", details)
+            outside = np.any((x < x_train.min(axis=0)) | (x > x_train.max(axis=0)), axis=1)
+            fraction = float(np.mean(outside))
+            details["extrapolation_fraction"] = fraction
+            if fraction < required:
+                return StageEvidence(
+                    stage, "unresolved", "frozen-equation-evaluation",
+                    "forward split stays inside the training range; agreement there "
+                    "cannot separate an equation from the law it approximates", details)
+            if outside.any():
+                outside_rmse, outside_normalised = _normalised_rmse(y[outside], predicted[outside])
+                details["extrapolation_rmse"] = outside_rmse
+                details["extrapolation_normalised_rmse"] = outside_normalised
+                if outside_normalised > threshold:
+                    return StageEvidence(
+                        stage, "failed", "frozen-equation-evaluation",
+                        "forward residual outside the training range exceeds configured tolerance",
+                        details)
+        return StageEvidence(stage, "passed", "frozen-equation-evaluation",
+                             f"{prefix} residual within configured tolerance", details)
 
     def forward_test(self, problem, candidate, budget):
         return self._held_out_stage(
