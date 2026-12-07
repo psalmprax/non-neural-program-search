@@ -112,8 +112,9 @@ def compile_gauge_schedule(
     control |+> measurement or an H-conjugated data-control |0> measurement;
     Z checks use data-control/ancilla-target with |0> preparation and Z readout.
 
-    IDLE fault locations are inserted for every data qubit not participating in
-    a CNOT layer, and during reset/readout slots. Ancilla-idle noise is omitted.
+    IDLE fault locations are inserted for every inactive data and ancilla
+    qubit in each schedule slot, including preparation, CNOT, basis-rotation
+    and readout slots. This makes ancilla waiting time part of the fault model.
     """
     if isinstance(rounds, bool) or not isinstance(rounds, int) or rounds < 1:
         raise ValueError("rounds must be a positive integer")
