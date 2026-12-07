@@ -1,5 +1,6 @@
 name: Scientific search and QPhase validation
 # Circuit-level QEC audit includes explicit ancilla-idle fault locations.
+# Regression requires zero first-order logical-failure coefficient with ancilla-idle faults included.
 
 on:
   push:
