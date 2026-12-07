@@ -120,6 +120,8 @@ static Bucket *find_bucket(Model *m, uint64_t key, int create, uint32_t sid) {
     return v;
 }
 
+void cm_free(void *h);      /* declared before its use in cm_new: compilers from GCC 14 on refuse an undeclared call */
+
 void *cm_new(int nbits, int n_models, const int *kind, const int *arg, const int *local, const int *hbits, const int *limit,
              int limit_g, int limit_l, double lr, int mm1, int mm2, int mm_gbits, int use_apm, int n_feat, int node_mix) {
     init_tables();

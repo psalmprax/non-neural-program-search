@@ -28,7 +28,7 @@ class Cell(ctypes.Structure):
 def _lib():
     so, src = os.path.join(HERE, "liboe.so"), os.path.join(HERE, "oe.c")
     if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(src):
-        subprocess.check_call(["gcc", "-O2", "-shared", "-fPIC", "-o", so, src])
+        subprocess.check_call(["gcc", "-O2", "-shared", "-fPIC", "-std=gnu11", "-o", so, src])
     lib = ctypes.CDLL(so)
     P = ctypes.POINTER
     lib.oe_apply.argtypes = [ctypes.c_int, P(Cell), P(Cell), P(Cell)]

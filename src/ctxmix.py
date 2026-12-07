@@ -24,7 +24,7 @@ def _lib():
     src = os.path.join(_HERE, "ctxmix.c")
     if not os.path.exists(_SO) or os.path.getmtime(_SO) < os.path.getmtime(src):
         tmp = f"{_SO}.{os.getpid()}.tmp"                       # build aside and rename: a running process keeps its copy
-        subprocess.run(["gcc", "-O3", "-march=native", "-shared", "-fPIC", "-o", tmp, src, "-lm"], check=True)
+        subprocess.run(["gcc", "-O3", "-march=native", "-shared", "-fPIC", "-std=gnu11", "-o", tmp, src, "-lm"], check=True)
         os.replace(tmp, _SO)
     lib = ctypes.CDLL(_SO)
     P = np.ctypeslib.ndpointer

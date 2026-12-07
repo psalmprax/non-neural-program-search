@@ -338,10 +338,14 @@ def test_model_code_filter_refuses_known_escapes():
     # behind the filter: the modules handed to the code hold the listed names only
     leak = "import calendar\ndef transform(row):\n    return 'x' if calendar.sys.modules['os'].getcwd() else 'n'"
     assert H.eval_python_restricted(leak, [["a"]], ["x"], [["b"]], _skip_filter=True) == (False, None)
-    # and the limits of the operating system hold even for code that walks frames to os: no file, no socket
-    assert H.eval_python_restricted(walk % "os.getcwd()", [["a"]], ["x"], [["b"]], _skip_filter=True)[0]       # not a boundary
-    assert not H.eval_python_restricted(walk % "os.close(os.open('/etc/hostname', 0))", [["a"]], ["x"], [["b"]], _skip_filter=True)[0]
-    assert not H.eval_python_restricted(walk % "glb['__builtins__'].__import__('socket').socket()", [["a"]], ["x"], [["b"]], _skip_filter=True)[0]
+    # and the limits of the operating system hold even for code that walks frames to os: no file, no socket.
+    # The walk imports os through the runner's own builtins. (Taking it from sys.modules works on Python 3.13
+    # only: started with -I -S, Python 3.12 has not imported os. CI runs 3.12 and caught that on 7 December.)
+    walk_os = walk.replace("os = glb['sys'].modules['os']", "os = glb['__builtins__'].__import__('os')")
+    assert walk_os != walk and not H._is_safe_python(walk_os % "os.getcwd()")
+    assert H.eval_python_restricted(walk_os % "os.getcwd()", [["a"]], ["x"], [["b"]], _skip_filter=True)[0]    # not a boundary
+    assert not H.eval_python_restricted(walk_os % "os.close(os.open('/etc/hostname', 0))", [["a"]], ["x"], [["b"]], _skip_filter=True)[0]
+    assert not H.eval_python_restricted(walk_os % "glb['__builtins__'].__import__('socket').socket()", [["a"]], ["x"], [["b"]], _skip_filter=True)[0]
 
 
 def test_api_keys_go_only_to_their_own_hosts(monkeypatch):

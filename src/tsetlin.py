@@ -17,7 +17,7 @@ _SO = os.path.join(_HERE, "libtsetlin.so")       # not tsetlin.so: Python would 
 def _lib():
     src = os.path.join(_HERE, "tsetlin.c")
     if not os.path.exists(_SO) or os.path.getmtime(_SO) < os.path.getmtime(src):
-        subprocess.run(["gcc", "-O3", "-march=native", "-shared", "-fPIC", "-o", _SO, src, "-lm"], check=True)
+        subprocess.run(["gcc", "-O3", "-march=native", "-shared", "-fPIC", "-std=gnu11", "-o", _SO, src, "-lm"], check=True)
     lib = ctypes.CDLL(_SO)
     P = np.ctypeslib.ndpointer
     lib.tm_seed.argtypes = [ctypes.c_uint64]

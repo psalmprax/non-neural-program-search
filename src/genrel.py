@@ -415,7 +415,7 @@ def _rk():
         src, so = os.path.join(here, "relkern.c"), os.path.join(here, "librelkern.so")
         if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(src):
             tmp = f"{so}.{os.getpid()}.tmp"
-            subprocess.run(["gcc", "-O3", "-shared", "-fPIC", "-o", tmp, src], check=True)
+            subprocess.run(["gcc", "-O3", "-shared", "-fPIC", "-std=gnu11", "-o", tmp, src], check=True)
             os.replace(tmp, so)
         _RK = ctypes.CDLL(so)
         _RK.rk_reduce.restype = None

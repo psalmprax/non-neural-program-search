@@ -22,7 +22,7 @@ NFT = 50
 def _lib():
     so, src = os.path.join(HERE, "liboeg.so"), os.path.join(HERE, "oeg.c")
     if not os.path.exists(so) or max(os.path.getmtime(src), os.path.getmtime(os.path.join(HERE, "oe.c"))) > os.path.getmtime(so):
-        subprocess.check_call(["gcc", "-O2", "-shared", "-fPIC", "-o", so, src, "-lm"], cwd=HERE)
+        subprocess.check_call(["gcc", "-O2", "-shared", "-fPIC", "-std=gnu11", "-o", so, src, "-lm"], cwd=HERE)
     lib = ctypes.CDLL(so)
     P = ctypes.POINTER
     I, D, LL = ctypes.c_int, ctypes.c_double, ctypes.c_longlong

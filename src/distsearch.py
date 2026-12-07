@@ -180,7 +180,7 @@ def _lib():
         src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "treeval.c")
         if not os.path.exists(_SO) or os.path.getmtime(_SO) < os.path.getmtime(src):
             tmp = f"{_SO}.{os.getpid()}.tmp"
-            subprocess.run(["gcc", "-O3", "-shared", "-fPIC", "-o", tmp, src], check=True)
+            subprocess.run(["gcc", "-O3", "-shared", "-fPIC", "-std=gnu11", "-o", tmp, src], check=True)
             os.replace(tmp, _SO)
         _LIB = ctypes.CDLL(_SO)
         _LIB.trees_raw.restype = ctypes.c_double
