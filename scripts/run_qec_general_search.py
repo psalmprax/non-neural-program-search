@@ -10,7 +10,10 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from constructive_qec_general import (\n    search_random_two_body_subsystem_codes,\n    search_random_css_stabilizer_codes,\n)
+from constructive_qec_general import (
+    search_random_two_body_subsystem_codes,
+    search_random_css_stabilizer_codes,
+)
 
 
 def main() -> None:
