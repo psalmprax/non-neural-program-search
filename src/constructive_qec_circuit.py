@@ -16,7 +16,7 @@ from collections import defaultdict
 from itertools import product
 from typing import Any, Sequence
 
-from constructive_qec import _algebra, _nullspace, _parity, _reduce
+from constructive_qec import _algebra, _nullspace, _parity, _reduce, _rref
 
 
 def _raw_gauge_pairs(matrix: Sequence[Sequence[int]]) -> tuple[tuple[tuple[int, int], ...], tuple[tuple[int, int], ...]]:
@@ -62,7 +62,7 @@ def _center_coefficients(matrix: Sequence[Sequence[int]], x_pairs, z_pairs):
         _xor_selected(gz, combo) for combo in z_combos
     )
     algebra = _algebra(matrix)
-    if set(x_centres) != set(algebra["sx"]) or set(z_centres) != set(algebra["sz"]):
+    if tuple(_rref(x_centres, n)) != tuple(algebra["sx"]) or tuple(_rref(z_centres, n)) != tuple(algebra["sz"]):
         raise ArithmeticError("raw gauge-outcome centre map disagrees with independent centre-space derivation")
     if len(x_centres) + len(z_centres) != algebra["center_rank"]:
         raise ArithmeticError("centre coefficient basis has an inconsistent rank")
@@ -236,22 +236,30 @@ def _heisenberg_measurement(schedule: dict, measurement_id: int) -> dict[str, An
             x, z = _conjugate_cx(x, z, qubits[0], qubits[1])
     data_mask_x = x & ((1 << schedule["n_data"]) - 1)
     data_mask_z = z & ((1 << schedule["n_data"]) - 1)
-    anc_x, anc_z = (x >> anc) & 1, (z >> anc) & 1
+    anc_x, anc_z = (x >> schedule["n_data"]) & ((1 << schedule["n_ancillas"]) - 1), (z >> schedule["n_data"]) & ((1 << schedule["n_ancillas"]) - 1)
     expected_axis = record["axis"]
     expected_x = _pair_masks((tuple(schedule["x_gauge_pairs"][record["gauge_index"]]),))[0] if expected_axis == "X" else 0
     expected_z = _pair_masks((tuple(schedule["z_gauge_pairs"][record["gauge_index"]]),))[0] if expected_axis == "Z" else 0
-    expected_ancilla = "X" if expected_axis == "X" else "Z"
-    expected_ok = (
-        data_mask_x == expected_x and data_mask_z == expected_z
-        and ((anc_x == 1 and anc_z == 0) if expected_ancilla == "X" else (anc_x == 0 and anc_z == 1))
-    )
+    gauge_bit = 1 << record["gauge_index"]
+    if expected_axis == "X":
+        # In data-control orientation, commuting XX checks can leave other
+        # |+>-prepared ancillas in the pulled-back observable. Those X factors
+        # are valid known +1 preparations; Z factors are not.
+        allowed_prepared = (1 << len(schedule["x_gauge_pairs"])) - 1
+        ancilla_valid = bool(anc_x & gauge_bit) and (anc_x & ~allowed_prepared) == 0 and anc_z == 0
+        expected_ancilla = "X"
+    else:
+        allowed_prepared = (1 << len(schedule["z_gauge_pairs"])) - 1
+        ancilla_valid = bool(anc_z & gauge_bit) and (anc_z & ~allowed_prepared) == 0 and anc_x == 0
+        expected_ancilla = "Z"
+    expected_ok = data_mask_x == expected_x and data_mask_z == expected_z and ancilla_valid
     return {
         "measurement_id": measurement_id,
         "axis": expected_axis,
         "data_x_mask": data_mask_x,
         "data_z_mask": data_mask_z,
-        "ancilla_x": anc_x,
-        "ancilla_z": anc_z,
+        "ancilla_x_mask": anc_x,
+        "ancilla_z_mask": anc_z,
         "expected_data_x_mask": expected_x,
         "expected_data_z_mask": expected_z,
         "expected_ancilla_stabilizer": expected_ancilla,
