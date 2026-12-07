@@ -73,7 +73,8 @@ def test_random_two_body_search_is_seed_reproducible_and_auditable():
     first = search_random_two_body_subsystem_codes(**kwargs)
     second = search_random_two_body_subsystem_codes(**kwargs)
     assert first == second
-    assert first["trials"] == 8\n    assert first["gauge_generator_counts"] == [4, 5, 6]
+    assert first["trials"] == 8
+    assert first["gauge_generator_counts"] == [4, 5, 6]
     if first["best_candidate"] is not None:
         candidate = first["best_candidate"]
         cert = verify_css_subsystem(candidate["gx_rows"], candidate["gz_rows"], 9)
