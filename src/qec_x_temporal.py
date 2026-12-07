@@ -596,7 +596,7 @@ def run_subsystem_circuit_monte_carlo(
             "initial state is assumed to be in the +1 code space",
             "logical equivalence is evaluated modulo the full gauge group",
             "leakage noise is not decoded in this milestone",
-            ""independent marginal event variables approximate mutually exclusive depolarizing Pauli alternatives",
+            "independent marginal event variables approximate mutually exclusive depolarizing Pauli alternatives",
             "independent location faults are assumed except explicit correlated Pauli events",
         ],
     }
