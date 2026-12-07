@@ -56,3 +56,18 @@ def test_every_single_fault_is_accounted_and_decoder_coefficient_is_finite():
     assert report["fault_events_by_category"]["measurement"] == schedule["gate_counts"]["measurement"]
     assert math.isfinite(report["single_fault_logical_failure_coefficient"])
     assert report["single_fault_logical_failure_coefficient"] == pytest.approx(0.0, abs=1e-12), report
+
+def test_ancilla_budget_trades_hardware_qubits_for_gauge_extraction_depth():
+    schedule = compile_gauge_schedule(B1, rounds=2, ancilla_budget=4)
+    assert (schedule["n_data"], schedule["n_ancillas"], schedule["n_total_qubits"]) == (32, 4, 36)
+    assert schedule["cnot_layers_per_round"] == 26
+    assert schedule["gate_counts"]["cx"] == 192
+    assert schedule["gate_counts"]["measurement"] == 96
+    assert verify_gauge_schedule(schedule)["status"] == "VALID"
+
+
+def test_ancilla_budget_is_validated():
+    with pytest.raises(ValueError):
+        compile_gauge_schedule(B1, ancilla_budget=0)
+    with pytest.raises(ValueError):
+        compile_gauge_schedule(B1, ancilla_budget=27)
