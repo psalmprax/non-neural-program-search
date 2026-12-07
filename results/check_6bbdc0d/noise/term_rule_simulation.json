@@ -1,0 +1,56 @@
+[
+ {
+  "training_samples": 30,
+  "held_out_samples_per_split": 15,
+  "do_nothing_term": "normal",
+  "share_passing_one_split": 0.055215,
+  "share_passing_three_splits": 0.00072,
+  "trials": 200000,
+  "trials_also_checked_against_term_support": 6000
+ },
+ {
+  "training_samples": 60,
+  "held_out_samples_per_split": 30,
+  "do_nothing_term": "normal",
+  "share_passing_one_split": 0.010695,
+  "share_passing_three_splits": 5e-06,
+  "trials": 200000,
+  "trials_also_checked_against_term_support": 6000
+ },
+ {
+  "training_samples": 60,
+  "held_out_samples_per_split": 30,
+  "do_nothing_term": "heavy-tailed (Student t, 3 d.f.)",
+  "share_passing_one_split": 0.009925,
+  "share_passing_three_splits": 0.0,
+  "trials": 200000,
+  "trials_also_checked_against_term_support": 6000
+ },
+ {
+  "training_samples": 100,
+  "held_out_samples_per_split": 50,
+  "do_nothing_term": "normal",
+  "share_passing_one_split": 0.001345,
+  "share_passing_three_splits": 0.0,
+  "trials": 200000,
+  "trials_also_checked_against_term_support": 6000
+ },
+ {
+  "training_samples": 200,
+  "held_out_samples_per_split": 100,
+  "do_nothing_term": "normal",
+  "share_passing_one_split": 1.5e-05,
+  "share_passing_three_splits": 0.0,
+  "trials": 200000,
+  "trials_also_checked_against_term_support": 6000
+ },
+ {
+  "training_samples": 200,
+  "held_out_samples_per_split": 100,
+  "do_nothing_term": "heavy-tailed (Student t, 3 d.f.)",
+  "share_passing_one_split": 1.5e-05,
+  "share_passing_three_splits": 0.0,
+  "trials": 200000,
+  "trials_also_checked_against_term_support": 6000
+ }
+]

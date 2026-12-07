@@ -1,0 +1,1030 @@
+{
+ "materials": [
+  {
+   "scenario": "planted, exact",
+   "runs": 5,
+   "runs_ending_in_an_error": 0,
+   "candidates_ending_in_an_adapter_error": 0,
+   "proposed_per_run": [
+    66,
+    66,
+    66,
+    66,
+    66
+   ],
+   "validated_per_run": [
+    13,
+    13,
+    13,
+    13,
+    13
+   ],
+   "runs_with_anything_validated": 5,
+   "decisions": {
+    "MULTI_HYPOTHESIS": 5
+   },
+   "turned_away_by_the_term_rule_at_adjudication": 0,
+   "turned_away_by_the_term_rule_at_stability": 0,
+   "seconds": 91.5,
+   "per_seed": [
+    {
+     "seed": 0,
+     "decision": "MULTI_HYPOTHESIS",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 13,
+     "planted": 1,
+     "planted_plus_extra_terms": 10,
+     "other": 2,
+     "validated_supports": [
+      "density_g_cm3 , mean_atomic_number",
+      "mean_atomic_mass , mean_atomic_number",
+      "mean_atomic_mass , mean_valence_electrons",
+      "mean_atomic_mass , std_atomic_number",
+      "mean_atomic_number",
+      "mean_atomic_number , mean_coordination",
+      "mean_atomic_number , mean_covalent_radius",
+      "mean_atomic_number , mean_electronegativity",
+      "mean_atomic_number , mean_nearest_neighbor",
+      "mean_atomic_number , mean_valence_electrons",
+      "mean_atomic_number , std_atomic_number",
+      "mean_atomic_number , std_electronegativity",
+      "mean_atomic_number , volume_per_atom"
+     ],
+     "stopped_at": {
+      "rejected@adjudication": 53
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 1,
+     "decision": "MULTI_HYPOTHESIS",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 13,
+     "planted": 1,
+     "planted_plus_extra_terms": 10,
+     "other": 2,
+     "validated_supports": [
+      "density_g_cm3 , mean_atomic_number",
+      "mean_atomic_mass , mean_atomic_number",
+      "mean_atomic_mass , mean_valence_electrons",
+      "mean_atomic_mass , std_atomic_number",
+      "mean_atomic_number",
+      "mean_atomic_number , mean_coordination",
+      "mean_atomic_number , mean_covalent_radius",
+      "mean_atomic_number , mean_electronegativity",
+      "mean_atomic_number , mean_nearest_neighbor",
+      "mean_atomic_number , mean_valence_electrons",
+      "mean_atomic_number , std_atomic_number",
+      "mean_atomic_number , std_electronegativity",
+      "mean_atomic_number , volume_per_atom"
+     ],
+     "stopped_at": {
+      "rejected@adjudication": 53
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 2,
+     "decision": "MULTI_HYPOTHESIS",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 13,
+     "planted": 1,
+     "planted_plus_extra_terms": 10,
+     "other": 2,
+     "validated_supports": [
+      "density_g_cm3 , mean_atomic_number",
+      "mean_atomic_mass , mean_atomic_number",
+      "mean_atomic_mass , mean_valence_electrons",
+      "mean_atomic_mass , std_atomic_number",
+      "mean_atomic_number",
+      "mean_atomic_number , mean_coordination",
+      "mean_atomic_number , mean_covalent_radius",
+      "mean_atomic_number , mean_electronegativity",
+      "mean_atomic_number , mean_nearest_neighbor",
+      "mean_atomic_number , mean_valence_electrons",
+      "mean_atomic_number , std_atomic_number",
+      "mean_atomic_number , std_electronegativity",
+      "mean_atomic_number , volume_per_atom"
+     ],
+     "stopped_at": {
+      "rejected@adjudication": 53
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 3,
+     "decision": "MULTI_HYPOTHESIS",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 13,
+     "planted": 1,
+     "planted_plus_extra_terms": 10,
+     "other": 2,
+     "validated_supports": [
+      "density_g_cm3 , mean_atomic_number",
+      "mean_atomic_mass , mean_atomic_number",
+      "mean_atomic_mass , mean_valence_electrons",
+      "mean_atomic_mass , std_atomic_number",
+      "mean_atomic_number",
+      "mean_atomic_number , mean_coordination",
+      "mean_atomic_number , mean_covalent_radius",
+      "mean_atomic_number , mean_electronegativity",
+      "mean_atomic_number , mean_nearest_neighbor",
+      "mean_atomic_number , mean_valence_electrons",
+      "mean_atomic_number , std_atomic_number",
+      "mean_atomic_number , std_electronegativity",
+      "mean_atomic_number , volume_per_atom"
+     ],
+     "stopped_at": {
+      "rejected@adjudication": 53
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 4,
+     "decision": "MULTI_HYPOTHESIS",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 13,
+     "planted": 1,
+     "planted_plus_extra_terms": 10,
+     "other": 2,
+     "validated_supports": [
+      "density_g_cm3 , mean_atomic_number",
+      "mean_atomic_mass , mean_atomic_number",
+      "mean_atomic_mass , mean_valence_electrons",
+      "mean_atomic_mass , std_atomic_number",
+      "mean_atomic_number",
+      "mean_atomic_number , mean_coordination",
+      "mean_atomic_number , mean_covalent_radius",
+      "mean_atomic_number , mean_electronegativity",
+      "mean_atomic_number , mean_nearest_neighbor",
+      "mean_atomic_number , mean_valence_electrons",
+      "mean_atomic_number , std_atomic_number",
+      "mean_atomic_number , std_electronegativity",
+      "mean_atomic_number , volume_per_atom"
+     ],
+     "stopped_at": {
+      "rejected@adjudication": 53
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    }
+   ],
+   "runs_with_planted_validated": 5,
+   "runs_with_only_planted_validated": 0,
+   "validated_planted_plus_extra_terms": 50,
+   "validated_other": 10
+  },
+  {
+   "scenario": "planted, noise 1%",
+   "runs": 5,
+   "runs_ending_in_an_error": 0,
+   "candidates_ending_in_an_adapter_error": 0,
+   "proposed_per_run": [
+    66,
+    66,
+    66,
+    66,
+    66
+   ],
+   "validated_per_run": [
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "runs_with_anything_validated": 5,
+   "decisions": {
+    "MULTI_HYPOTHESIS": 5
+   },
+   "turned_away_by_the_term_rule_at_adjudication": 0,
+   "turned_away_by_the_term_rule_at_stability": 0,
+   "seconds": 96.9,
+   "per_seed": [
+    {
+     "seed": 0,
+     "decision": "MULTI_HYPOTHESIS",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 12,
+     "planted": 1,
+     "planted_plus_extra_terms": 10,
+     "other": 1,
+     "validated_supports": [
+      "density_g_cm3 , mean_atomic_number",
+      "mean_atomic_mass , mean_atomic_number",
+      "mean_atomic_mass , mean_valence_electrons",
+      "mean_atomic_number",
+      "mean_atomic_number , mean_coordination",
+      "mean_atomic_number , mean_covalent_radius",
+      "mean_atomic_number , mean_electronegativity",
+      "mean_atomic_number , mean_nearest_neighbor",
+      "mean_atomic_number , mean_valence_electrons",
+      "mean_atomic_number , std_atomic_number",
+      "mean_atomic_number , std_electronegativity",
+      "mean_atomic_number , volume_per_atom"
+     ],
+     "stopped_at": {
+      "rejected@adjudication": 52,
+      "rejected-validation@forward_test": 2
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 1,
+     "decision": "MULTI_HYPOTHESIS",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 12,
+     "planted": 1,
+     "planted_plus_extra_terms": 10,
+     "other": 1,
+     "validated_supports": [
+      "density_g_cm3 , mean_atomic_number",
+      "mean_atomic_mass , mean_atomic_number",
+      "mean_atomic_mass , mean_valence_electrons",
+      "mean_atomic_number",
+      "mean_atomic_number , mean_coordination",
+      "mean_atomic_number , mean_covalent_radius",
+      "mean_atomic_number , mean_electronegativity",
+      "mean_atomic_number , mean_nearest_neighbor",
+      "mean_atomic_number , mean_valence_electrons",
+      "mean_atomic_number , std_atomic_number",
+      "mean_atomic_number , std_electronegativity",
+      "mean_atomic_number , volume_per_atom"
+     ],
+     "stopped_at": {
+      "rejected@adjudication": 53,
+      "rejected-validation@forward_test": 1
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 2,
+     "decision": "MULTI_HYPOTHESIS",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 12,
+     "planted": 1,
+     "planted_plus_extra_terms": 10,
+     "other": 1,
+     "validated_supports": [
+      "density_g_cm3 , mean_atomic_number",
+      "mean_atomic_mass , mean_atomic_number",
+      "mean_atomic_mass , mean_valence_electrons",
+      "mean_atomic_number",
+      "mean_atomic_number , mean_coordination",
+      "mean_atomic_number , mean_covalent_radius",
+      "mean_atomic_number , mean_electronegativity",
+      "mean_atomic_number , mean_nearest_neighbor",
+      "mean_atomic_number , mean_valence_electrons",
+      "mean_atomic_number , std_atomic_number",
+      "mean_atomic_number , std_electronegativity",
+      "mean_atomic_number , volume_per_atom"
+     ],
+     "stopped_at": {
+      "rejected@adjudication": 53,
+      "rejected-validation@replication": 1
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 3,
+     "decision": "MULTI_HYPOTHESIS",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 12,
+     "planted": 1,
+     "planted_plus_extra_terms": 10,
+     "other": 1,
+     "validated_supports": [
+      "density_g_cm3 , mean_atomic_number",
+      "mean_atomic_mass , mean_atomic_number",
+      "mean_atomic_mass , mean_valence_electrons",
+      "mean_atomic_number",
+      "mean_atomic_number , mean_coordination",
+      "mean_atomic_number , mean_covalent_radius",
+      "mean_atomic_number , mean_electronegativity",
+      "mean_atomic_number , mean_nearest_neighbor",
+      "mean_atomic_number , mean_valence_electrons",
+      "mean_atomic_number , std_atomic_number",
+      "mean_atomic_number , std_electronegativity",
+      "mean_atomic_number , volume_per_atom"
+     ],
+     "stopped_at": {
+      "rejected@adjudication": 53,
+      "rejected-validation@replication": 1
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 4,
+     "decision": "MULTI_HYPOTHESIS",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 12,
+     "planted": 1,
+     "planted_plus_extra_terms": 10,
+     "other": 1,
+     "validated_supports": [
+      "density_g_cm3 , mean_atomic_number",
+      "mean_atomic_mass , mean_atomic_number",
+      "mean_atomic_mass , mean_valence_electrons",
+      "mean_atomic_number",
+      "mean_atomic_number , mean_coordination",
+      "mean_atomic_number , mean_covalent_radius",
+      "mean_atomic_number , mean_electronegativity",
+      "mean_atomic_number , mean_nearest_neighbor",
+      "mean_atomic_number , mean_valence_electrons",
+      "mean_atomic_number , std_atomic_number",
+      "mean_atomic_number , std_electronegativity",
+      "mean_atomic_number , volume_per_atom"
+     ],
+     "stopped_at": {
+      "rejected@adjudication": 52,
+      "rejected-validation@replication": 1,
+      "rejected-validation@forward_test": 1
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    }
+   ],
+   "runs_with_planted_validated": 5,
+   "runs_with_only_planted_validated": 0,
+   "validated_planted_plus_extra_terms": 50,
+   "validated_other": 5
+  },
+  {
+   "scenario": "planted, noise 3%",
+   "runs": 5,
+   "runs_ending_in_an_error": 0,
+   "candidates_ending_in_an_adapter_error": 0,
+   "proposed_per_run": [
+    66,
+    66,
+    66,
+    66,
+    66
+   ],
+   "validated_per_run": [
+    11,
+    11,
+    11,
+    11,
+    11
+   ],
+   "runs_with_anything_validated": 5,
+   "decisions": {
+    "MULTI_HYPOTHESIS": 5
+   },
+   "turned_away_by_the_term_rule_at_adjudication": 0,
+   "turned_away_by_the_term_rule_at_stability": 0,
+   "seconds": 90.6,
+   "per_seed": [
+    {
+     "seed": 0,
+     "decision": "MULTI_HYPOTHESIS",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 11,
+     "planted": 1,
+     "planted_plus_extra_terms": 10,
+     "other": 0,
+     "validated_supports": [
+      "density_g_cm3 , mean_atomic_number",
+      "mean_atomic_mass , mean_atomic_number",
+      "mean_atomic_number",
+      "mean_atomic_number , mean_coordination",
+      "mean_atomic_number , mean_covalent_radius",
+      "mean_atomic_number , mean_electronegativity",
+      "mean_atomic_number , mean_nearest_neighbor",
+      "mean_atomic_number , mean_valence_electrons",
+      "mean_atomic_number , std_atomic_number",
+      "mean_atomic_number , std_electronegativity",
+      "mean_atomic_number , volume_per_atom"
+     ],
+     "stopped_at": {
+      "rejected@adjudication": 54,
+      "rejected-validation@forward_test": 1
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 1,
+     "decision": "MULTI_HYPOTHESIS",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 11,
+     "planted": 1,
+     "planted_plus_extra_terms": 10,
+     "other": 0,
+     "validated_supports": [
+      "density_g_cm3 , mean_atomic_number",
+      "mean_atomic_mass , mean_atomic_number",
+      "mean_atomic_number",
+      "mean_atomic_number , mean_coordination",
+      "mean_atomic_number , mean_covalent_radius",
+      "mean_atomic_number , mean_electronegativity",
+      "mean_atomic_number , mean_nearest_neighbor",
+      "mean_atomic_number , mean_valence_electrons",
+      "mean_atomic_number , std_atomic_number",
+      "mean_atomic_number , std_electronegativity",
+      "mean_atomic_number , volume_per_atom"
+     ],
+     "stopped_at": {
+      "rejected@adjudication": 55
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 2,
+     "decision": "MULTI_HYPOTHESIS",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 11,
+     "planted": 1,
+     "planted_plus_extra_terms": 10,
+     "other": 0,
+     "validated_supports": [
+      "density_g_cm3 , mean_atomic_number",
+      "mean_atomic_mass , mean_atomic_number",
+      "mean_atomic_number",
+      "mean_atomic_number , mean_coordination",
+      "mean_atomic_number , mean_covalent_radius",
+      "mean_atomic_number , mean_electronegativity",
+      "mean_atomic_number , mean_nearest_neighbor",
+      "mean_atomic_number , mean_valence_electrons",
+      "mean_atomic_number , std_atomic_number",
+      "mean_atomic_number , std_electronegativity",
+      "mean_atomic_number , volume_per_atom"
+     ],
+     "stopped_at": {
+      "rejected@adjudication": 55
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 3,
+     "decision": "MULTI_HYPOTHESIS",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 11,
+     "planted": 1,
+     "planted_plus_extra_terms": 10,
+     "other": 0,
+     "validated_supports": [
+      "density_g_cm3 , mean_atomic_number",
+      "mean_atomic_mass , mean_atomic_number",
+      "mean_atomic_number",
+      "mean_atomic_number , mean_coordination",
+      "mean_atomic_number , mean_covalent_radius",
+      "mean_atomic_number , mean_electronegativity",
+      "mean_atomic_number , mean_nearest_neighbor",
+      "mean_atomic_number , mean_valence_electrons",
+      "mean_atomic_number , std_atomic_number",
+      "mean_atomic_number , std_electronegativity",
+      "mean_atomic_number , volume_per_atom"
+     ],
+     "stopped_at": {
+      "rejected@adjudication": 54,
+      "rejected-validation@replication": 1
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 4,
+     "decision": "MULTI_HYPOTHESIS",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 11,
+     "planted": 1,
+     "planted_plus_extra_terms": 10,
+     "other": 0,
+     "validated_supports": [
+      "density_g_cm3 , mean_atomic_number",
+      "mean_atomic_mass , mean_atomic_number",
+      "mean_atomic_number",
+      "mean_atomic_number , mean_coordination",
+      "mean_atomic_number , mean_covalent_radius",
+      "mean_atomic_number , mean_electronegativity",
+      "mean_atomic_number , mean_nearest_neighbor",
+      "mean_atomic_number , mean_valence_electrons",
+      "mean_atomic_number , std_atomic_number",
+      "mean_atomic_number , std_electronegativity",
+      "mean_atomic_number , volume_per_atom"
+     ],
+     "stopped_at": {
+      "rejected@adjudication": 53,
+      "rejected-validation@forward_test": 2
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    }
+   ],
+   "runs_with_planted_validated": 5,
+   "runs_with_only_planted_validated": 0,
+   "validated_planted_plus_extra_terms": 50,
+   "validated_other": 0
+  },
+  {
+   "scenario": "planted, noise 5%",
+   "runs": 5,
+   "runs_ending_in_an_error": 0,
+   "candidates_ending_in_an_adapter_error": 0,
+   "proposed_per_run": [
+    66,
+    66,
+    66,
+    66,
+    66
+   ],
+   "validated_per_run": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "runs_with_anything_validated": 0,
+   "decisions": {
+    "INSUFFICIENT_EVIDENCE": 5
+   },
+   "turned_away_by_the_term_rule_at_adjudication": 0,
+   "turned_away_by_the_term_rule_at_stability": 0,
+   "seconds": 74.6,
+   "per_seed": [
+    {
+     "seed": 0,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": 0,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 55,
+      "rejected-validation@forward_test": 11
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 1,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": 0,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 66
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 2,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": 0,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 56,
+      "rejected-validation@forward_test": 10
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 3,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": 0,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 56,
+      "rejected-validation@forward_test": 10
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 4,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": 0,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 55,
+      "rejected-validation@forward_test": 11
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    }
+   ],
+   "runs_with_planted_validated": 0,
+   "runs_with_only_planted_validated": 0,
+   "validated_planted_plus_extra_terms": 0,
+   "validated_other": 0
+  },
+  {
+   "scenario": "planted, noise 10%",
+   "runs": 5,
+   "runs_ending_in_an_error": 0,
+   "candidates_ending_in_an_adapter_error": 0,
+   "proposed_per_run": [
+    66,
+    66,
+    66,
+    66,
+    66
+   ],
+   "validated_per_run": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "runs_with_anything_validated": 0,
+   "decisions": {
+    "INSUFFICIENT_EVIDENCE": 5
+   },
+   "turned_away_by_the_term_rule_at_adjudication": 0,
+   "turned_away_by_the_term_rule_at_stability": 0,
+   "seconds": 53.0,
+   "per_seed": [
+    {
+     "seed": 0,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": 0,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 66
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 1,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": 0,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 66
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 2,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": 0,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 66
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 3,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": 0,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 66
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 4,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": 0,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 66
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    }
+   ],
+   "runs_with_planted_validated": 0,
+   "runs_with_only_planted_validated": 0,
+   "validated_planted_plus_extra_terms": 0,
+   "validated_other": 0
+  },
+  {
+   "scenario": "null",
+   "runs": 5,
+   "runs_ending_in_an_error": 0,
+   "candidates_ending_in_an_adapter_error": 0,
+   "proposed_per_run": [
+    66,
+    66,
+    66,
+    66,
+    66
+   ],
+   "validated_per_run": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "runs_with_anything_validated": 0,
+   "decisions": {
+    "INSUFFICIENT_EVIDENCE": 5
+   },
+   "turned_away_by_the_term_rule_at_adjudication": 0,
+   "turned_away_by_the_term_rule_at_stability": 0,
+   "seconds": 52.0,
+   "per_seed": [
+    {
+     "seed": 0,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": null,
+     "planted_plus_extra_terms": null,
+     "other": null,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 66
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 1,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": null,
+     "planted_plus_extra_terms": null,
+     "other": null,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 66
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 2,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": null,
+     "planted_plus_extra_terms": null,
+     "other": null,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 66
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 3,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": null,
+     "planted_plus_extra_terms": null,
+     "other": null,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 66
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 4,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": null,
+     "planted_plus_extra_terms": null,
+     "other": null,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 66
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    }
+   ]
+  },
+  {
+   "scenario": "other: property curved in the descriptor, noise 1%",
+   "runs": 5,
+   "runs_ending_in_an_error": 0,
+   "candidates_ending_in_an_adapter_error": 0,
+   "proposed_per_run": [
+    66,
+    66,
+    66,
+    66,
+    66
+   ],
+   "validated_per_run": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "runs_with_anything_validated": 0,
+   "decisions": {
+    "INSUFFICIENT_EVIDENCE": 5
+   },
+   "turned_away_by_the_term_rule_at_adjudication": 0,
+   "turned_away_by_the_term_rule_at_stability": 0,
+   "seconds": 53.6,
+   "per_seed": [
+    {
+     "seed": 0,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": null,
+     "planted_plus_extra_terms": null,
+     "other": null,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 66
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 1,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": null,
+     "planted_plus_extra_terms": null,
+     "other": null,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 66
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 2,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": null,
+     "planted_plus_extra_terms": null,
+     "other": null,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 66
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 3,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": null,
+     "planted_plus_extra_terms": null,
+     "other": null,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 66
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 4,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 66,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": null,
+     "planted_plus_extra_terms": null,
+     "other": null,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 66
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    }
+   ]
+  }
+ ]
+}

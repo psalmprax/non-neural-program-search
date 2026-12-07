@@ -31,3 +31,16 @@ Run again on the repaired code (outputs in `results/check_6bbdc0d/after/`): `qec
 `temporal_single_faults.py` and `css_decoder_cause.py` describe the code as found and are not meant to be run on
 the repaired code.
 
+
+Written for the second round (outputs in `results/check_6bbdc0d/noise/`):
+
+| script | what it measures |
+|---|---|
+| `noise_adapters.py SRC OUT [--seeds N] [--adapter NAME] [--scenario TEXT]` | the dynamics, reaction-network, population and materials adapters on a planted model with 0% to 10% noise, on a target that depends on nothing, and on data from outside the family; counts what is validated and what the term rule turns away |
+| `noise_summary.py RESULT_DIR [OUT]` | one line per scenario and state of the code from those outputs |
+| `term_rule_simulation.py SRC OUT` | how often a term that does nothing passes the 5% rule on one held-out split and on three, by sample size |
+
+`noise_adapters.py` imports whatever `SRC` holds, so the same script measured three states of the code. The
+output files are named after the state: `as_found_*` is commit `6bbdc0d`, `before_*` is `e994cf5`, `after_*` is
+`2184445`; each state was exported with `git archive <commit> src` into its own directory. `equation_laws.py`
+was run once more on `2184445`; its output there is `noise/equation_laws.json`.
