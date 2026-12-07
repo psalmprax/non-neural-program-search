@@ -99,7 +99,7 @@ def test_real_temporal_dem_has_valid_categorical_mass_and_exact_table():
 
     candidate = bacon_shor_subsystem(2, 2)
     extraction = build_subsystem_extraction_circuit(
-        candidate["gauge_generators"], n_data_qubits=4, rounds=1
+        candidate["gauge_generators"], n_data_qubits=4, rounds=2
     )
     dem = build_temporal_detector_error_model(
         extraction,
