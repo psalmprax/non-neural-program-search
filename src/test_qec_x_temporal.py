@@ -167,3 +167,31 @@ def test_temporal_adapter_keeps_forward_gate_unresolved_without_frozen_case():
     )
     assert evidence.stage == "forward_test"
     assert evidence.status == "unresolved"
+
+
+
+def test_temporal_dem_expands_two_qubit_depolarizing_faults_at_every_cnot():
+    candidate = bacon_shor_3x3()
+    extraction = build_subsystem_extraction_circuit(
+        candidate["gauge_generators"], n_data_qubits=9, rounds=2
+    )
+    dem = build_temporal_detector_error_model(
+        extraction, noise=CircuitNoiseModel(two_qubit_depolarizing=0.001)
+    )
+    cnot_count = sum(operation["op"] == "CX" for operation in extraction["circuit"])
+    assert dem["status"] == "BUILT"
+    assert dem["fault_event_count"] == cnot_count * 15
+    assert all(event["event_group"].startswith("location-") for event in dem["fault_events"])
+    assert any(event["data_pauli"] != "I" * 9 for event in dem["fault_events"])
+
+
+def test_temporal_loop_maps_and_decodes_deterministic_measurement_faults():
+    candidate = bacon_shor_3x3()
+    result = run_subsystem_circuit_monte_carlo(
+        candidate, rounds=2, shots=2,
+        noise=CircuitNoiseModel(measurement_flip=1.0),
+        seed=17, decoder="BP_OSD", osd_order=1, osd_window=8,
+    )
+    assert result["status"] == "COMPLETED"
+    assert result["sampled_fault_events"] == 16
+    assert result["logical_failures"] == 0
