@@ -88,3 +88,31 @@ def test_zero_fault_probability_model_normalizes():
     result = exact_categorical_ml_decoder_table(_dem([]))
     assert result["logical_failure_probability"] == pytest.approx(0.0)
     assert result["normalization"] == pytest.approx(1.0)
+
+
+def test_real_temporal_dem_has_valid_categorical_mass_and_exact_table():
+    from qec_x_advanced import CircuitNoiseModel, bacon_shor_subsystem
+    from qec_x_temporal import (
+        build_subsystem_extraction_circuit,
+        build_temporal_detector_error_model,
+    )
+
+    candidate = bacon_shor_subsystem(2, 2)
+    extraction = build_subsystem_extraction_circuit(
+        candidate["gauge_generators"], n_data_qubits=4, rounds=1
+    )
+    dem = build_temporal_detector_error_model(
+        extraction,
+        noise=CircuitNoiseModel(
+            two_qubit_depolarizing=1e-3,
+            measurement_flip=1e-3,
+            reset_error=1e-3,
+            idle_depolarizing=1e-3,
+        ),
+    )
+    assert dem["status"] == "BUILT"
+    result = exact_categorical_ml_decoder_table(dem, max_states=1 << 16)
+    assert result["status"] == "BUILT"
+    assert result["location_groups"] > 0
+    assert result["normalization_error"] < 1e-10
+    assert all(total <= 1.0 + 1e-10 for total in result["group_probability_sums"].values())
