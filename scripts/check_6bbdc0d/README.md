@@ -17,3 +17,17 @@ Each takes the path of `src/` first and an output file second; outputs are in `r
 | `qphase_capability.py SRC OUT DEPTH` | three synthesizers on random targets, against the true minimum and a small canceller |
 | `equation_laws.py SRC OUT` | the equation adapter on twelve noisy textbook relations and two null problems |
 | `chem_materials_spot.py SRC OUT` | masses, an isotope envelope, an RRKM rate and two crystal structures against textbook values |
+
+Run again on the repaired code (outputs in `results/check_6bbdc0d/after/`): `qec_core.py`,
+`qec_subsystem_and_decoder.py`, `extraction_validity.py`, `extraction_statevector.py`, `temporal_floor.py`,
+`temporal_monte_carlo.py`, `equation_laws.py`, and three scripts written for the repaired code:
+
+| script | what it measures |
+|---|---|
+| `after_temporal.py SRC OUT` | the repaired loop: single-fault audit, exact failure probability over a grid of fault rates, break-even rate, Monte Carlo with both decoders on the same shots, BP+OSD against the exact table on every single and double fault |
+| `after_css_decoder.py SRC OUT` | the repaired CSS decoder on every error of weight 1 and 2 of every proposed CSS code |
+| `after_scoring_crosscheck.py SRC OUT` | the loop's scoring by logical observables against gauge-group membership of the full residual, shot by shot |
+
+`temporal_single_faults.py` and `css_decoder_cause.py` describe the code as found and are not meant to be run on
+the repaired code.
+

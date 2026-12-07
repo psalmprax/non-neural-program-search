@@ -1,0 +1,13 @@
+# GitHub Actions, 7 December 2026 (UTC)
+47744296929  Core engine tests                         f44c290  failure   3 failed, 71 passed, 4 skipped (GCC 15.2.0, Python 3.12.16); second step not run
+47744296972  Scientific search and QPhase validation   f44c290  success
+47745804214  Core engine tests                         ddbc08e  success   74 passed, 4 skipped in 116.78 s; 30 passed in 55.97 s
+
+# Local, repaired tree (Python 3.13.18, GCC 13.3.0)
+CI test list of "Scientific search and QPhase validation": 323 passed (244 at 6bbdc0d + 30 from the repairs + 49 from commit 25b4d64)
+Core test files in a clean clone, clean environment, no data caches: 76 passed, 2 skipped in 106 s; 30 passed in 42 s
+
+# Local emulation of the runner before pushing ddbc08e
+Python 3.12.3, a compiler shim giving GCC 13.3 the defaults of GCC 15 (C23 unless a standard is named; the
+diagnostics GCC 14 made errors), clean clone, no data caches, no WebAssembly tools on PATH:
+74 passed, 4 skipped; 30 passed. The shim reproduced both compile failures of run 47744296929 before the fix.

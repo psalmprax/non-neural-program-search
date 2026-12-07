@@ -269,6 +269,19 @@ exceptions (BankSim F1 0.816 against 0.725 for study 17's rules; a tree of the s
 superoptimizer, which after a repair proves all eight of its results and on five of them goes further than
 clang -O2 does on the same programs.
 
+**After the cross-science and QEC-X commits (7 December, unregistered).** In a day, 169 commits added a
+quantum-circuit search (QPhase), a "scientific search" runner with nine adapters and a quantum error-correction
+module (QEC-X), 15,571 lines in all, without a registration. They were checked as found
+([check_6bbdc0d.md](check_6bbdc0d.md)) and repaired. The algebra held: every proposed code's parameters match a
+brute-force count and the circuit referee agrees with exact matrices. Three things did not. The repeated-round
+error-correction circuit did not measure its checks, which its own simulator cannot see, and it reported 11.7%
+failures at a 0.1% fault rate where a bare qubit has 2.0%; rebuilt, it tolerates every single fault and fails
+1.25% of the time against 3.34% for a bare qubit. A decoder ranked candidates by its own beliefs and turned a
+single error on the Steane code into a logical error. The equation adapter divided its error by the mean of the
+data and validated every candidate on pure noise. All 96 adapter tests used exact planted answers, and CI ran
+none of the 108 older tests; it now does, and its first run found two C files that newer compilers refuse.
+No adapter has seen real data, and none of the three areas has been compared with an existing tool.
+
 ## What the project supports, and what it does not
 
 - **Supported at toy scale:** a search-based learner with no neural network can match a neural one

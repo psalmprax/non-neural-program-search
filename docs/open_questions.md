@@ -439,3 +439,25 @@ this project yet shows the approach works there.
   | proved peephole rewrites | search plus Z3 | 8 of 8 chosen programs, 5 beyond clang -O2 | programs nobody chose; other compilers and superoptimizers |
   | a small model choosing among fits | - | ceiling 51.7% on PROSE | (not a route to the model's 76.1%) |
 
+## 13. Left open by the check of the cross-science and QEC-X commits (7 December)
+
+- **Is any of the three new areas worth a registered study?** None has one. Each would need a question fixed in
+  advance, data that were not used to build the code, and an established tool on the same inputs: a circuit
+  optimizer for QPhase, a symbolic-regression system for the equation adapter, a stabilizer simulator and a
+  matching or BP+OSD decoder for QEC-X.
+- **The repeated-round loop beyond one code.** After the repair the 3x3 Bacon-Shor code fails 1.25% of the time
+  at a 0.1% fault rate, against 3.34% for a bare qubit, and breaks even at 0.35%. Open: a noisy final readout and
+  a preparation circuit in place of the two idealisations; measuring the two-qubit gauge operators, which is how
+  this code is normally run; a second distance, without which nothing can be said about scaling; agreement with
+  an independent simulator. The exact table stops at about 20 detectors; beyond that only BP+OSD is left, and it
+  was compared with the table on this one model.
+- **Do the adapters survive noise and real data?** The equation adapter does on twelve synthetic relations with
+  1% noise. The dynamics, kinetics, population and materials adapters got the corrected error measure and were
+  not run on noisy data; the chemistry adapters were not run on a measured spectrum. Each adapter's "independent
+  referee" shares its tables with the proposer.
+- **What the search adds over fitting.** The equation adapter is best-subset polynomial regression with held-out
+  gates. It returns the true law for the six polynomial relations and nothing for the six others. Open: whether
+  the engine of studies 28 to 31 can propose the non-polynomial forms that a fixed basis cannot.
+- **Small items left as found.** The runner accepts a time limit of NaN and lets a resource usage of NaN pass
+  its limits. The QPhase referee counts a global phase as a difference.
+

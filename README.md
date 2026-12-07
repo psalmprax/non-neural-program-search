@@ -337,6 +337,17 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
   reach F1 0.816 on BankSim against 0.725 for study 17's rules (a tree of the same size 0.832), and after a
   repair all eight superoptimizer results carry Z3 proofs, five of them beyond what clang -O2 does to the same
   programs. Details: [docs/check_28761d7.md](docs/check_28761d7.md).
+- **After the cross-science and QEC-X commits (169 unregistered commits, checked and repaired; exploratory,
+  7 December).** A quantum-circuit search (QPhase), a "scientific search" runner with nine adapters, and a
+  quantum error-correction module (QEC-X) were added in a day. Checked: the base maths holds (all proposed code
+  parameters match a brute-force count; the circuit referee agrees with exact matrices on 600 of 600 pairs).
+  What did not hold: the repeated-round error-correction circuit did not measure its checks (a noiseless round
+  returned coin flips) and reported 11.7% failures where a bare qubit has 2.0%; a decoder turned a single error
+  into a logical error; the equation adapter validated every candidate on pure noise; every adapter test used
+  exact planted answers; CI ran none of the older tests. After the repair the loop tolerates every single fault
+  and fails 1.25% of the time at a 0.1% fault rate against 3.34% for a bare qubit, the adapter validates a
+  noisy true law alone and nothing on noise, and CI runs the older tests. Nothing in these areas is a
+  registered result or has seen real data. Details: [docs/check_6bbdc0d.md](docs/check_6bbdc0d.md).
 - Nothing here is a new principle (see [prior work](docs/prior_work.md)), and nothing here says
   anything about superintelligence. It is a controlled toy-scale measurement. At this scale a plain
   enumerator written in C beats the learned search of studies 20-24 on CPU time (study 25), and a
@@ -357,6 +368,74 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
 | `docs/` | Project log, architecture, prior work, open questions. |
 
 The full write-up of each study follows, newest first.
+
+# After the cross-science and QEC-X commits: 169 commits, checked and repaired (exploratory, 7 December)
+
+Between 6 and 7 December, 169 commits added 65 files and 15,571 lines: a quantum-circuit search over X, CNOT, T
+and T-dagger with Z3 proofs (QPhase); a shared "scientific search" runner with nine adapters and
+chemistry/materials helpers; and a quantum error-correction module in three layers (QEC-X). No engine file was
+touched, and none of this is a registered study. The record of the check as found, with scripts and outputs, is
+[docs/check_6bbdc0d.md](docs/check_6bbdc0d.md); its last part has the repair. Everything below is exploratory.
+
+## What the check found
+
+| part | as found |
+|---|---|
+| code parameters and exact decoders (QEC-X) | hold: 14 codes and four Bacon-Shor sizes match a brute-force count; exact failure rates match to 14 digits |
+| circuit proofs (QPhase) | hold: the Z3 referee equals exact matrix multiplication on 600 of 600 circuit pairs |
+| circuit search (QPhase) | finds the minimum up to about 7 gates; at 40 gates it returns a tidied copy of its input |
+| repeated-round error-correction loop | the 3x3 circuit did not measure its checks: each noiseless outcome was a coin flip |
+| its "logical failure rate" | 11.7% at a 0.1% fault rate; a bare qubit idling as long fails 2.0% |
+| BP+OSD decoder | 1 of the 7 single-qubit errors on the Steane code became a logical error |
+| equation adapter | pure noise around 100 validated all 16 candidates; wrong forms passed in 19 of 30 runs when no data extrapolated |
+| adapter tests | all 96 use exact planted answers; no noise, no real data |
+| CI | green, on the new tests only; none of the 108 older tests ran |
+
+## What was changed
+
+1. **The repeated-round loop** (`src/qec_x_temporal.py`, version 0.2.0). X-type and Z-type checks are extracted in
+   separate blocks and every circuit is verified by pulling each measured operator back through it; each check
+   visits its qubits in an order that keeps a helper-qubit fault light; scoring uses an ideal final readout and
+   the bare logical operators; the detector model is merged and audited for single faults no decoder can fix;
+   BP+OSD ranks by the fault priors and searches two-fault explanations exactly; small models get an exact
+   maximum-likelihood table; every result carries a bare-qubit reference.
+2. **The CSS decoder** (`decode_css_bp_osd`). Candidates are ranked by the channel, not by the decoder's own
+   beliefs; corrections of at most two flips are searched exactly.
+3. **The equation adapter** (`src/equation_discovery.py`). Error is measured against the spread of the
+   observations (also in the four sibling adapters); a term must help or the support is rejected; the forward
+   test must leave the training range or stays unresolved.
+4. **CI.** A second workflow runs the 14 older test files. Its first run on GitHub found three failures that do
+   not occur on the machine the studies ran on: two C files that newer compilers refuse, and one test that
+   depended on the Python version. All three are fixed; the engines' object code is unchanged.
+
+## After the changes
+
+| | as found | after |
+|---|---|---|
+| noiseless round, probability each check of the 3x3 code reads +1 | 0.5 | 1.0 |
+| single faults no decoder can fix (two rounds) | 78 of 1,196 | 0 of 1,550 |
+| the same 600-shot run at a 0.1% fault rate | 70 failures, 11.7% | 10 failures, 1.7% |
+| exact failure probability at 0.1% and 0.05% (two rounds) | - | 1.25% and 0.333% (bare qubit 3.34% and 1.69%) |
+| single-qubit errors corrected on the Steane code | 6 of 7 | 7 of 7 |
+| pure noise around 100, candidates validated | 16 of 16 | 0 |
+| noisy polynomial law, candidates validated | 8 to 172, the true one among them | the true one alone, 30 of 30 runs |
+| older tests in CI | 0 | 108 (104 run and 4 skip on GitHub's runner) |
+
+- Halving the fault rate divides the loop's failure probability by 3.4 to 3.9, as a distance-3 scheme should.
+  The encoded qubit beats a bare one below a fault rate of 0.35%.
+- BP+OSD and the exact table fail on 263 and 264 of the same 20,000 shots.
+
+## What this shows and what it does not
+
+- The algebra underneath the new areas is right, and the write-ups say plainly what is not validated.
+- The failures were all of one kind: code whose tests could not have caught them. The loop's simulator cannot see
+  an invalid circuit; the decoder was never run on every single error; the adapters were never given noise.
+- The repaired loop is one small code under an independent Pauli fault model with an ideal final readout. It is
+  not a threshold, not compared with an established simulator or decoder, and not a hardware result.
+- No adapter has been run on real data, and none of the three areas has been compared with an existing tool.
+  The title "cross-science discovery" describes an intention; the evidence in this repository is still the
+  thirty-one program-search studies below.
+- Left as found: the search runner accepts a time limit of NaN; the QPhase search is unchanged.
 
 # After study 31: one large commit, checked and repaired (exploratory, 5 December)
 
@@ -3543,7 +3622,7 @@ In `results/`: `results*.json` (raw per-task results including every program fou
 
 QEC-X is a separate quantum error-correction adapter. It proposes bounded Steane and hypergraph-product CSS families plus a non-CSS five-qubit stabilizer reference; independently checks CSS or phase-aware general symplectic commutation, logical dimension and exact small-code distance under explicit budgets; and includes exact maximum-likelihood decoding for idealized iid data-error models with perfect syndrome measurements. It is exposed through nnps.QECXScientificAdapter and the shared System.scientific_search lifecycle.
 
-The advanced extension adds a bounded Bacon–Shor subsystem family and exact small-instance bare/dressed-distance referee, a sampled Clifford Pauli-frame circuit-noise model, CSS BP+OSD and graphlike MWPM baselines, finite-size Monte Carlo tools, and abstract hardware estimates. The temporal extension now compiles repeated CSS subsystem-centre extraction rounds, derives a circuit-specific space-time detector model by fault injection, decodes detector records with heterogeneous BP+OSD, scores residual data errors modulo the gauge group, and supports digest-frozen same-n,k simulated comparisons. Leakage is explicitly unresolved in that temporal decoder, and categorical depolarizing alternatives are approximated as marginal independent DEM variables. Broad qLDPC discovery, mixed-Pauli extraction, independent simulator/decoder validation, calibrated device noise, independent replication and novelty review remain outstanding. See [docs/qec-x.md](docs/qec-x.md), [docs/qec-x-advanced.md](docs/qec-x-advanced.md), and [docs/qec-x-temporal.md](docs/qec-x-temporal.md).
+The advanced extension adds a bounded Bacon–Shor subsystem family and exact small-instance bare/dressed-distance referee, a sampled Clifford Pauli-frame circuit-noise model, CSS BP+OSD and graphlike MWPM baselines, finite-size Monte Carlo tools, and abstract hardware estimates. The temporal extension compiles repeated CSS subsystem-centre extraction rounds in separate X and Z blocks, verifies that each circuit measures its checks, derives a circuit-specific space-time detector model with logical observables by fault injection, decodes with BP+OSD or an exact table, scores failures after an ideal final readout, and supports digest-frozen same-n,k simulated comparisons. Its first version did not measure its checks and was replaced on 7 December 2026 ([docs/check_6bbdc0d.md](docs/check_6bbdc0d.md)). Leakage is explicitly unresolved in that temporal decoder, and categorical depolarizing alternatives are approximated as marginal independent DEM variables. Broad qLDPC discovery, mixed-Pauli extraction, independent simulator/decoder validation, calibrated device noise, independent replication and novelty review remain outstanding. See [docs/qec-x.md](docs/qec-x.md), [docs/qec-x-advanced.md](docs/qec-x-advanced.md), and [docs/qec-x-temporal.md](docs/qec-x-temporal.md).
 
 ## Experimental reversible quantum gate search
 

@@ -1,0 +1,242 @@
+[
+ {
+  "code": "Self-orthogonal [7,4,3] Hamming parity-check construction",
+  "parameters": "[[7,1,3]]",
+  "errors": "X errors",
+  "weight_1": {
+   "corrected": 7,
+   "logical_error": 0,
+   "correction_heavier_than_error": 0
+  },
+  "weight_2": {
+   "corrected": 0,
+   "logical_error": 21,
+   "correction_heavier_than_error": 0
+  }
+ },
+ {
+  "code": "Self-orthogonal [7,4,3] Hamming parity-check construction",
+  "parameters": "[[7,1,3]]",
+  "errors": "Z errors",
+  "weight_1": {
+   "corrected": 7,
+   "logical_error": 0,
+   "correction_heavier_than_error": 0
+  },
+  "weight_2": {
+   "corrected": 0,
+   "logical_error": 21,
+   "correction_heavier_than_error": 0
+  }
+ },
+ {
+  "code": "Hypergraph product of one-row repetition checks (2,2)",
+  "parameters": "[[5,1,2]]",
+  "errors": "X errors",
+  "weight_1": {
+   "corrected": 3,
+   "logical_error": 2,
+   "correction_heavier_than_error": 0
+  },
+  "weight_2": {
+   "corrected": 4,
+   "logical_error": 6,
+   "correction_heavier_than_error": 0
+  }
+ },
+ {
+  "code": "Hypergraph product of one-row repetition checks (2,2)",
+  "parameters": "[[5,1,2]]",
+  "errors": "Z errors",
+  "weight_1": {
+   "corrected": 3,
+   "logical_error": 2,
+   "correction_heavier_than_error": 0
+  },
+  "weight_2": {
+   "corrected": 4,
+   "logical_error": 6,
+   "correction_heavier_than_error": 0
+  }
+ },
+ {
+  "code": "Hypergraph product of one-row repetition checks (2,3)",
+  "parameters": "[[7,2,2]]",
+  "errors": "X errors",
+  "weight_1": {
+   "corrected": 3,
+   "logical_error": 4,
+   "correction_heavier_than_error": 0
+  },
+  "weight_2": {
+   "corrected": 5,
+   "logical_error": 16,
+   "correction_heavier_than_error": 0
+  }
+ },
+ {
+  "code": "Hypergraph product of one-row repetition checks (2,3)",
+  "parameters": "[[7,2,2]]",
+  "errors": "Z errors",
+  "weight_1": {
+   "corrected": 4,
+   "logical_error": 3,
+   "correction_heavier_than_error": 0
+  },
+  "weight_2": {
+   "corrected": 6,
+   "logical_error": 15,
+   "correction_heavier_than_error": 0
+  }
+ },
+ {
+  "code": "Hypergraph product of one-row repetition checks (3,2)",
+  "parameters": "[[7,2,2]]",
+  "errors": "X errors",
+  "weight_1": {
+   "corrected": 4,
+   "logical_error": 3,
+   "correction_heavier_than_error": 0
+  },
+  "weight_2": {
+   "corrected": 6,
+   "logical_error": 15,
+   "correction_heavier_than_error": 0
+  }
+ },
+ {
+  "code": "Hypergraph product of one-row repetition checks (3,2)",
+  "parameters": "[[7,2,2]]",
+  "errors": "Z errors",
+  "weight_1": {
+   "corrected": 3,
+   "logical_error": 4,
+   "correction_heavier_than_error": 0
+  },
+  "weight_2": {
+   "corrected": 5,
+   "logical_error": 16,
+   "correction_heavier_than_error": 0
+  }
+ },
+ {
+  "code": "Hypergraph product of one-row repetition checks (3,3)",
+  "parameters": "[[10,4,2]]",
+  "errors": "X errors",
+  "weight_1": {
+   "corrected": 4,
+   "logical_error": 6,
+   "correction_heavier_than_error": 0
+  },
+  "weight_2": {
+   "corrected": 6,
+   "logical_error": 39,
+   "correction_heavier_than_error": 0
+  }
+ },
+ {
+  "code": "Hypergraph product of one-row repetition checks (3,3)",
+  "parameters": "[[10,4,2]]",
+  "errors": "Z errors",
+  "weight_1": {
+   "corrected": 4,
+   "logical_error": 6,
+   "correction_heavier_than_error": 0
+  },
+  "weight_2": {
+   "corrected": 4,
+   "logical_error": 41,
+   "correction_heavier_than_error": 0
+  }
+ },
+ {
+  "code": "Hypergraph product of cycle incidence matrices (3,3)",
+  "parameters": "[[18,2,3]]",
+  "errors": "X errors",
+  "weight_1": {
+   "corrected": 18,
+   "logical_error": 0,
+   "correction_heavier_than_error": 0
+  },
+  "weight_2": {
+   "corrected": 135,
+   "logical_error": 18,
+   "correction_heavier_than_error": 0
+  }
+ },
+ {
+  "code": "Hypergraph product of cycle incidence matrices (3,3)",
+  "parameters": "[[18,2,3]]",
+  "errors": "Z errors",
+  "weight_1": {
+   "corrected": 18,
+   "logical_error": 0,
+   "correction_heavier_than_error": 0
+  },
+  "weight_2": {
+   "corrected": 135,
+   "logical_error": 18,
+   "correction_heavier_than_error": 0
+  }
+ },
+ {
+  "code": "Hypergraph product of cycle incidence matrices (3,4)",
+  "parameters": "[[24,2,3]]",
+  "errors": "X errors",
+  "weight_1": {
+   "corrected": 24,
+   "logical_error": 0,
+   "correction_heavier_than_error": 0
+  },
+  "weight_2": {
+   "corrected": 255,
+   "logical_error": 21,
+   "correction_heavier_than_error": 0
+  }
+ },
+ {
+  "code": "Hypergraph product of cycle incidence matrices (3,4)",
+  "parameters": "[[24,2,3]]",
+  "errors": "Z errors",
+  "weight_1": {
+   "corrected": 24,
+   "logical_error": 0,
+   "correction_heavier_than_error": 0
+  },
+  "weight_2": {
+   "corrected": 255,
+   "logical_error": 21,
+   "correction_heavier_than_error": 0
+  }
+ },
+ {
+  "code": "Hypergraph product of cycle incidence matrices (4,3)",
+  "parameters": "[[24,2,3]]",
+  "errors": "X errors",
+  "weight_1": {
+   "corrected": 24,
+   "logical_error": 0,
+   "correction_heavier_than_error": 0
+  },
+  "weight_2": {
+   "corrected": 255,
+   "logical_error": 21,
+   "correction_heavier_than_error": 0
+  }
+ },
+ {
+  "code": "Hypergraph product of cycle incidence matrices (4,3)",
+  "parameters": "[[24,2,3]]",
+  "errors": "Z errors",
+  "weight_1": {
+   "corrected": 24,
+   "logical_error": 0,
+   "correction_heavier_than_error": 0
+  },
+  "weight_2": {
+   "corrected": 255,
+   "logical_error": 21,
+   "correction_heavier_than_error": 0
+  }
+ }
+]

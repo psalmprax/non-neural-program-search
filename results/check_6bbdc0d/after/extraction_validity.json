@@ -1,0 +1,67 @@
+[
+ {
+  "grid": [
+   2,
+   2
+  ],
+  "measurements": 4,
+  "not_measuring_the_declared_check": 0,
+  "cx_layers_per_round": [
+   8,
+   8
+  ],
+  "examples": []
+ },
+ {
+  "grid": [
+   2,
+   3
+  ],
+  "measurements": 6,
+  "not_measuring_the_declared_check": 0,
+  "cx_layers_per_round": [
+   11,
+   11
+  ],
+  "examples": []
+ },
+ {
+  "grid": [
+   3,
+   3
+  ],
+  "measurements": 8,
+  "not_measuring_the_declared_check": 0,
+  "cx_layers_per_round": [
+   14,
+   14
+  ],
+  "examples": []
+ },
+ {
+  "grid": [
+   3,
+   4
+  ],
+  "measurements": 10,
+  "not_measuring_the_declared_check": 0,
+  "cx_layers_per_round": [
+   17,
+   17
+  ],
+  "examples": []
+ },
+ {
+  "grid": [
+   4,
+   4
+  ],
+  "measurements": 12,
+  "not_measuring_the_declared_check": 0,
+  "cx_layers_per_round": [
+   20,
+   20
+  ],
+  "examples": []
+ }
+]

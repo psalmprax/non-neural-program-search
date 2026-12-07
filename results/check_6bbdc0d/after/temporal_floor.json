@@ -1,0 +1,38 @@
+[
+ {
+  "rounds": 2,
+  "p": 0.001,
+  "single_faults": 1550,
+  "distinct_signatures": 112,
+  "layers": 32,
+  "bare_qubit_any_pauli": 0.031508924240473246,
+  "best_table_decoder": {
+   "module_scoring": {
+    "single_faults_failing": 0,
+    "first_order_failure_at_p": 0.0
+   },
+   "ideal_final_round": {
+    "single_faults_failing": 0,
+    "first_order_failure_at_p": 0.0
+   }
+  }
+ },
+ {
+  "rounds": 3,
+  "p": 0.001,
+  "single_faults": 2325,
+  "distinct_signatures": 160,
+  "layers": 48,
+  "bare_qubit_any_pauli": 0.046889103120105746,
+  "best_table_decoder": {
+   "module_scoring": {
+    "single_faults_failing": 0,
+    "first_order_failure_at_p": 0.0
+   },
+   "ideal_final_round": {
+    "single_faults_failing": 0,
+    "first_order_failure_at_p": 0.0
+   }
+  }
+ }
+]

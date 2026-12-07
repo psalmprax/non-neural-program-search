@@ -1,0 +1,20 @@
+[
+ {
+  "p": 0.002,
+  "shots": 3000,
+  "shots_with_two_or_more_faults": 367,
+  "failures_by_observables": 126,
+  "failures_by_gauge_membership": 126,
+  "shots_where_the_two_rules_agree": 3000,
+  "residuals_not_commuting_with_a_stabilizer": 0
+ },
+ {
+  "p": 0.005,
+  "shots": 3000,
+  "shots_with_two_or_more_faults": 1445,
+  "failures_by_observables": 607,
+  "failures_by_gauge_membership": 607,
+  "shots_where_the_two_rules_agree": 3000,
+  "residuals_not_commuting_with_a_stabilizer": 0
+ }
+]

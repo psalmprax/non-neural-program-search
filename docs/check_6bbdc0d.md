@@ -4,7 +4,8 @@ Between 6 December 02:04 and 7 December 01:26 (Berlin time), 169 commits went to
 15,571 added lines. They add three new areas next to the program-search engines: a quantum-circuit search
 (QPhase), a shared "scientific search" runner with nine adapters and chemistry/materials helpers, and a
 quantum error-correction module (QEC-X) in three layers. None of it is a registered study. This page is the
-check of that work **as it was found** at commit `6bbdc0d`.
+check of that work **as it was found** at commit `6bbdc0d`; what was changed afterwards is in the last part,
+"After the check".
 
 Everything here is exploratory. No number below is a registered result.
 
@@ -202,3 +203,133 @@ density 2.3290 g/cm3 (2.329), nearest neighbour 2.3517 A, coordination 4; rock s
 The reaction-pathway search, the CID calibration and the ASE transition-state workflow beyond their own tests;
 the dynamics, kinetics, population and materials adapters with noisy data; the matching decoder, the finite-size
 utilities and the hardware estimates of the advanced QEC layer.
+
+# After the check (7 December 2026)
+
+The owner asked for sections 4, 5 and the equation adapter of section 7 to be repaired and for the older tests
+to run in CI. Commits `5abdc4f` (repairs), `f44c290` (CI) and `ddbc08e` (what the first CI run found). The
+scripts were run again on the repaired code; outputs are in `results/check_6bbdc0d/after/`. Everything here
+is still exploratory.
+
+## The repeated-round loop (`qec_x_temporal.py`, version 0.2.0)
+
+Changed:
+
+- **Blocks.** A round extracts all X-type checks, then all Z-type checks. `verify_extraction_circuit` pulls
+  every measured operator back through the circuit, and the builder raises when a measurement is not its
+  declared check.
+- **Qubit order.** Each check visits its qubits so that the error left by one helper-qubit fault is as light as
+  possible modulo the gauge group. For Bacon-Shor that weight is 1 for every check.
+- **Scoring.** After the last noisy round the stabilizers are read out ideally (one final detector per check).
+  A shot fails when the decoder mispredicts whether the faults flipped a bare logical operator.
+- **Detector model.** Faults with the same detectors and the same logical effect are merged (1,550 faults
+  become 111 variables for two rounds). A single-fault audit lists the faults no decoder can get right.
+- **Decoders.** BP+OSD ranks by the fault priors, takes its solving set from the variables most likely to have
+  fired, and searches every explanation by at most two variables exactly. An exact maximum-likelihood table is
+  built for small models; it also gives the failure probability without sampling.
+- Every result carries the failure probability of one bare qubit idling for the same number of layers.
+
+Measured on the 3x3 code (fault rate p on two-qubit gates, measurement, reset and idling):
+
+| | as found | after |
+|---|---|---|
+| noiseless round on a code state, probability each check reads +1 | 0.5 for all four | 1.0 for all four |
+| measurements that are not their declared check (2x3, 3x3, 3x4, 4x4) | 6 of 6, 8 of 8, 10 of 10, 10 of 12 | 0 at every size |
+| single faults no decoder can fix, two rounds | 78 of 1,196 | 0 of 1,550 |
+| the same 600-shot run, p = 0.1% | 70 failures, 11.7% | 10 failures, 1.7% (0.9% to 3.0%) |
+| the same 600-shot run, p = 0.05% | 33 failures, 5.5% | 2 failures, 0.3% |
+| time of that run | 85 s | 2.4 s |
+
+- **Exact table decoder, two rounds.** 1.25% at p = 0.1% and 0.333% at 0.05%, against 3.34% and 1.69% for a bare
+  qubit idling for the same 34 layers. Halving p divides the failure probability by 3.4 to 3.9 over the grid
+  from 0.2% to 0.0125%. The encoded and the bare qubit fail equally often at p = 0.35% (two rounds) and 0.32%
+  (three rounds); below that the code helps. The repaired circuit has 34 layers for two rounds where the
+  invalid one had 20, so the bare-qubit figure rose from 2.0%.
+- **Monte Carlo against the exact figure.** 20,000 shots, two rounds, the module's sampler. p = 0.1%: table
+  decoder 264 failures, 1.32% (1.17% to 1.49%), exact 1.25%; BP+OSD on the same shots 263. p = 0.05%: 72
+  failures, 0.36% (0.29% to 0.45%), exact 0.333%; BP+OSD 74.
+- **BP+OSD against the table.** All 111 single variables are decoded alike. Of the 6,105 pairs of variables the
+  two agree on 5,979; weighted by probability BP+OSD gets 71.98% of double faults right and the table 72.05%.
+- **Independent checks.** The state-vector run and the operator pull-back are separate scripts written for the
+  check, not the module's own verifier. The single-fault count was also redone with the check's own
+  gauge-membership test: 0 of 1,550 and 0 of 2,325.
+- **The scoring rule.** On 6,000 sampled shots at fault rates of 0.2% and 0.5% (1,812 of them with two or more
+  faults) the shots were also scored the long way: the decoded faults' data errors multiplied onto the final
+  data error, failure when the product is not a gauge operator. The two rules agree on every shot, and every
+  product commutes with every stabilizer (`after/scoring_crosscheck.json`).
+
+Not changed, and still limits: the final readout is ideal; the data start in the code space without a
+preparation circuit; the checks are the six-qubit stabilizers, not the two-qubit gauge operators the code is
+usually run with; nothing was compared with an independent circuit simulator; one code at one size.
+
+## The BP+OSD decoder for CSS codes (`decode_css_bp_osd`)
+
+Candidates are ranked by the channel (fewest flips, beliefs only as tie-break), the solving set comes from the
+bits most likely flipped, and every correction of at most two flips is searched exactly.
+
+| code | weight 1, as found | weight 1, after | weight 2, after |
+|---|---|---|---|
+| Steane [[7,1,3]] | 6 corrected, 1 logical error | 7 corrected | 0 corrected, 21 logical errors |
+| toric [[18,2,3]] | 18 corrected | 18 corrected | 135 corrected, 18 logical errors |
+
+Every weight-2 error on the Steane code is beyond a distance-3 code, so 21 failures is the right answer there;
+the 3 "corrected" in the as-found table were side effects of the wrong single-error answer. On all four
+proposed distance-3 codes ([[7,1,3]], [[18,2,3]] and the two [[24,2,3]]) and both error types every single
+error is corrected, and on all eight proposed codes no correction is heavier than the error of weight 1 or 2
+that caused it (`after/css_decoder_all_codes.json`).
+
+## The equation adapter (`equation_discovery.py`) and the shared error measure
+
+- **Error relative to spread** (`scientific_search.normalised_rmse`), used by the equation, dynamics,
+  reaction-network, population and materials adapters: root-mean-square error divided by the pooled standard
+  deviation of the observations about their own mean.
+- **Every term must help** (equation adapter): a support with a term whose removal does not worsen the
+  adjudication error by more than 5% is rejected.
+- **The forward test must extrapolate** (equation adapter): at least 20% of the forward split must lie
+  outside the training range, and the error there must pass; otherwise the stage is unresolved.
+
+The same twelve relations, 1% noise, five seeds:
+
+| | as found | after |
+|---|---|---|
+| pure noise around 100 | 16 of 16 candidates validated, 5 of 5 runs | none, 5 of 5 runs |
+| six polynomial laws, forward data 50% wider | true form validated with 8 to 172 candidates | true form validated alone, 30 of 30 runs |
+| six non-polynomial laws, forward data 50% wider | none validated | none validated |
+| every split from the training range | wrong form validated in 19 of 30 runs | nothing validated: the forward test is unresolved |
+
+The second rule also removes validation when the data are good but never leave the training range. That is
+intended; `min_forward_extrapolation_fraction = 0` switches the rule off and the evidence record says so.
+
+Not changed: the dynamics, kinetics, population and materials adapters got the new error measure only. They
+were not run on noisy data, and they have no term-support or extrapolation rule.
+
+## CI
+
+- **New workflow "Core engine tests"** (`.github/workflows/core.yml`): on every push or pull request to `stage`
+  that touches `src/`, `pyproject.toml` or the workflow. It runs the 14 older test files (108 tests).
+- **Its first run failed 3 tests** on GitHub's runner (GCC 15.2, Python 3.12) that pass on the machine the
+  studies ran on (GCC 13.3, Python 3.13):
+  - `oeg.c` did not compile: `oe.c` defines its own `fdiv`, and C23, the default of GCC 15, declares another in
+    `math.h`. The six older wrappers now pass `-std=gnu11`, as `xe.py` and `sx.py` already did. The object code of
+    `treeval.c`, `relkern.c`, `oe.c`, `tsetlin.c` and `oeg.c` is identical with and without the flag.
+  - `ctxmix.c` did not compile: a call before the declaration, refused from GCC 14 on. A prototype was added; one
+    instruction changes, on the path taken when an allocation fails.
+  - A test of the restricted runner assumed `os` is already imported in a bare interpreter. That is true of
+    Python 3.13 and not of 3.12. The test now imports it through the runner's builtins.
+- `test_nnps.py::test_synthesize` needed a trained scorer file that is not in the repository; it now skips that
+  part when the file is absent. `pandas`, which `banksim.py` and `offline_tabular.py` import, was in no extra
+  of `pyproject.toml`; it is now in `studies` and in a new `core-tests` extra.
+- **State.** "Core engine tests" on `ddbc08e`: 74 passed and 4 skipped (study-30 files and WebAssembly tools
+  that the runner does not have), then 30 passed; run 47745804214. "Scientific search and QPhase validation" on
+  `f44c290`: passed; run 47744296972. Its test list has 323 tests here: the 244 of the check, 30 added by the
+  repairs and 49 added by commit `25b4d64`, which another session pushed in between.
+
+## Left as found
+
+- The scientific-search runner still accepts a time limit of NaN and lets a resource usage of NaN pass
+  (section 7).
+- The QPhase search is unchanged (section 6); its strict operation reader came with `25b4d64`, not from this
+  check.
+- The adapter tests other than the six added for the equation adapter still use exact planted answers. No
+  adapter has been run on real data.
+- None of the new areas has been compared with an existing tool, and none is a registered study.
