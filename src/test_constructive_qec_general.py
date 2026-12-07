@@ -8,6 +8,7 @@ from constructive_qec_general import (
     bacon_shor_grid,
     exact_code_capacity_ml,
     search_random_two_body_subsystem_codes,
+    search_random_css_stabilizer_codes,
     verify_css_subsystem,
 )
 
@@ -87,3 +88,22 @@ def test_invalid_gauge_rows_are_rejected():
         verify_css_subsystem((0,), (1,), 3)
     with pytest.raises(ValueError):
         verify_css_subsystem((1 << 4,), (1,), 3)
+
+
+def test_random_orthogonal_css_stabilizer_search_is_seed_reproducible():
+    kwargs = dict(
+        n=9, k_target=1, trials=8, seed=20261208,
+        p_x=0.01, p_z=0.005, min_d_x=2, min_d_z=2,
+        rank_splits=((4, 4),),
+    )
+    first = search_random_css_stabilizer_codes(**kwargs)
+    second = search_random_css_stabilizer_codes(**kwargs)
+    assert first == second
+    assert first["trials"] == 8
+    assert first["rank_splits"] == [[4, 4]]
+    if first["best_candidate"] is not None:
+        candidate = first["best_candidate"]
+        cert = verify_css_subsystem(candidate["gx_rows"], candidate["gz_rows"], 9)
+        assert cert["k"] == 1
+        assert cert["gauge_qubits"] == 0
+        assert cert["d_x"] >= 2 and cert["d_z"] >= 2
