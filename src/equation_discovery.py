@@ -148,8 +148,9 @@ class SparsePolynomialEquationAdapter:
         if (isinstance(max_basis_terms, bool) or int(max_basis_terms) != max_basis_terms
                 or max_basis_terms < 1):
             raise ValueError("max_basis_terms must be a positive integer")
-        if max_normalized_rmse <= 0 or max_coefficient_relative_drift < 0:
-            raise ValueError("validation thresholds must be non-negative and RMSE tolerance positive")
+        if not (math.isfinite(max_normalized_rmse) and max_normalized_rmse > 0
+                and math.isfinite(max_coefficient_relative_drift) and max_coefficient_relative_drift >= 0):
+            raise ValueError("validation thresholds must be finite and non-negative, and the RMSE tolerance positive")
         if not (math.isfinite(min_term_rmse_gain) and min_term_rmse_gain >= 0):
             raise ValueError("min_term_rmse_gain must be a finite non-negative number")
         if not (math.isfinite(min_forward_extrapolation_fraction)
@@ -249,7 +250,7 @@ class SparsePolynomialEquationAdapter:
             "rmse": rmse, "normalised_rmse": normalised,
             "threshold": threshold, "sample_count": len(y),
         }
-        if normalised > threshold:
+        if not normalised <= threshold:          # written this way so that NaN on either side is refused
             return Adjudication(
                 "INVALID", "independent-scalar-equation-evaluation",
                 "independent adjudication residual exceeds configured tolerance", details,
@@ -367,7 +368,7 @@ class SparsePolynomialEquationAdapter:
         threshold = float(problem.get(threshold_key, self.max_normalized_rmse))
         details = {"rmse": rmse, "normalised_rmse": normalised,
                    "threshold": threshold, "sample_count": len(y)}
-        if normalised > threshold:
+        if not normalised <= threshold:          # NaN on either side is refused
             return StageEvidence(stage, "failed", "frozen-equation-evaluation",
                                  f"{prefix} residual exceeds configured tolerance", details)
         if stage == "forward_test":
@@ -384,7 +385,7 @@ class SparsePolynomialEquationAdapter:
             outside = np.any((x < x_train.min(axis=0)) | (x > x_train.max(axis=0)), axis=1)
             fraction = float(np.mean(outside))
             details["extrapolation_fraction"] = fraction
-            if fraction < required:
+            if not fraction >= required:
                 return StageEvidence(
                     stage, "unresolved", "frozen-equation-evaluation",
                     "forward split stays inside the training range; agreement there "
@@ -393,7 +394,7 @@ class SparsePolynomialEquationAdapter:
                 outside_rmse, outside_normalised = _normalised_rmse(y[outside], predicted[outside])
                 details["extrapolation_rmse"] = outside_rmse
                 details["extrapolation_normalised_rmse"] = outside_normalised
-                if outside_normalised > threshold:
+                if not outside_normalised <= threshold:
                     return StageEvidence(
                         stage, "failed", "frozen-equation-evaluation",
                         "forward residual outside the training range exceeds configured tolerance",

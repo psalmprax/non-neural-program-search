@@ -257,3 +257,20 @@ def test_new_equation_thresholds_are_validated():
     with pytest.raises(ValueError):
         SparsePolynomialEquationAdapter(min_term_rmse_gain=float("nan"))
 
+
+def test_nan_thresholds_validate_nothing():
+    # "error > NaN" is false, so a NaN threshold would let every candidate through
+    # if the gates were written that way round.
+    import pytest
+    nan = float("nan")
+    for key in ("max_normalized_rmse", "forward_max_normalized_rmse", "replication_max_normalized_rmse",
+                "max_coefficient_relative_drift", "min_forward_extrapolation_fraction", "min_term_rmse_gain"):
+        problem = _noisy_problem(lambda x: x[:, 0] * x[:, 1], 2, 3)
+        problem[key] = nan
+        result = run(SparsePolynomialEquationAdapter(max_degree=2, max_terms=2), problem)
+        assert result["validated_candidates"] == [], key
+    for name in ("max_normalized_rmse", "max_coefficient_relative_drift"):
+        with pytest.raises(ValueError):
+            SparsePolynomialEquationAdapter(**{name: nan})
+
+

@@ -183,3 +183,80 @@ def test_every_numeric_adapter_uses_the_shared_error_measure():
         _rmse, normalised = module._normalised_rmse(y, np.full_like(y, y.mean()))
         assert 0.9 < normalised < 1.1, module.__name__
 
+
+# ---------------------------------------------------------------------------
+# Added 7 December 2026: values that are not finite numbers must not pass a
+# gate. A comparison with NaN is always false, so "usage > limit" and
+# "now >= deadline" silently let NaN through (docs/check_6bbdc0d.md, section 7).
+# ---------------------------------------------------------------------------
+
+def test_budget_refuses_limits_that_are_not_finite_numbers():
+    import pytest
+    nan, inf = float("nan"), float("inf")
+    for bad in (nan, inf, -inf, 0, -1.0, True, "60", None):
+        with pytest.raises((ValueError, TypeError)):
+            S.ScientificBudget(time_limit_seconds=bad)
+    for bad in (nan, inf, 2.5, 0, True, "10"):
+        with pytest.raises((ValueError, TypeError)):
+            S.ScientificBudget(max_candidates=bad)
+    for bad in (nan, inf, 0, -5, True, "1024"):
+        with pytest.raises((ValueError, TypeError)):
+            S.ScientificBudget(max_memory_bytes=bad)
+    for bad in ({"gates": nan}, {"gates": inf}, {"gates": -1}, {"gates": True}, {"gates": "5"}, {"": 5}, {7: 5}, [("gates", 5)]):
+        with pytest.raises((ValueError, TypeError)):
+            S.ScientificBudget(resource_limits=bad)
+    # Ordinary budgets still work, with numpy numbers too.
+    import numpy as np
+    budget = S.ScientificBudget(time_limit_seconds=np.float64(2.0), max_candidates=np.int64(5),
+                                max_memory_bytes=np.int64(1024), resource_limits={"gates": np.float32(5)})
+    assert budget.violations({"memory_bytes": np.int64(512), "gates": np.int32(5)}) == []
+
+
+def test_reported_usage_that_is_not_a_finite_number_is_a_violation():
+    budget = S.ScientificBudget(max_memory_bytes=10, resource_limits={"gates": 5})
+    fine = {"memory_bytes": 10, "gates": 5}
+    assert budget.violations(fine) == []
+    for bad in (float("nan"), float("inf"), -1, None, "3", True, [3]):
+        for name in ("memory_bytes", "gates"):
+            failures = budget.violations({**fine, name: bad})
+            assert len(failures) == 1 and name in failures[0], (name, bad)
+    assert len(budget.violations({})) == 2                          # both missing
+    assert budget.violations(None) == ["reported resource_usage is not a mapping"]
+    assert S.ScientificBudget().violations({"anything": float("nan")}) == []   # no limit, nothing to check
+    huge = budget.violations({**fine, "gates": "x" * 10_000})
+    assert len(huge[0]) < 200                                        # the message does not echo a long value
+
+
+def test_candidate_reporting_nan_usage_is_rejected_not_promoted():
+    result = S.run_scientific_search(
+        DemoAdapter([candidate("nan-memory", {"memory_bytes": float("nan"), "solver_calls": 1}),
+                     candidate("nan-calls", {"memory_bytes": 512, "solver_calls": float("nan")}),
+                     candidate("fits", {"memory_bytes": 512, "solver_calls": 1})]),
+        {"target": "y"},
+        budget=S.ScientificBudget(max_memory_bytes=1024, resource_limits={"solver_calls": 100}),
+        proposal_space_complete=True,
+    )
+    assert result["validated_candidate_ids"] == ["fits"]
+    assert [row["status"] for row in result["assessments"][:2]] == ["rejected-resource-budget"] * 2
+
+
+def test_only_the_value_true_allows_a_unique_decision():
+    nan = float("nan")
+
+    def decide(**attributes):
+        adapter = DemoAdapter([candidate("a")])
+        for name, value in attributes.items():
+            setattr(adapter, name, value)
+        return S.run_scientific_search(adapter, {"target": "y"}, proposal_space_complete=True)
+
+    assert decide()["decision"] == "UNIQUE_SUPPORT"
+    assert decide(uniqueness_supported=True, last_search_summary={"complete": True})["decision"] == "UNIQUE_SUPPORT"
+    assert decide(last_search_summary={"evaluated": 3})["decision"] == "UNIQUE_SUPPORT"     # says nothing about completeness
+    for value in (False, None, 0, 1, nan, "False", "yes"):
+        result = decide(uniqueness_supported=value)
+        assert result["decision"] == "INSUFFICIENT_EVIDENCE" and result["unique_decision_allowed"] is False, value
+    for value in (False, None, 0, 1, nan, "False", "yes"):
+        result = decide(last_search_summary={"complete": value})
+        assert result["decision"] == "INSUFFICIENT_EVIDENCE" and result["unique_decision_allowed"] is False, value
+
+

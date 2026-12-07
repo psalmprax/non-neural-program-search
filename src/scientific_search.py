@@ -8,6 +8,8 @@ forward-test, and replication methods. Promotion is abstention-first.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
+import math
+import numbers
 import time
 from typing import Any, Iterable, Mapping, Protocol
 
@@ -17,9 +19,26 @@ ADJUDICATION_VERDICTS = frozenset({"VALID", "INVALID", "UNRESOLVED"})
 STAGE_STATUSES = frozenset({"passed", "failed", "unresolved"})
 
 
+def _finite_number(value) -> bool:
+    """A real number that is neither NaN nor infinite. Booleans do not count."""
+    return (isinstance(value, numbers.Real) and not isinstance(value, bool)
+            and math.isfinite(value))
+
+
+def _short(value) -> str:
+    text = repr(value)
+    return text if len(text) <= 40 else text[:37] + "..."
+
+
 @dataclass(frozen=True)
 class ScientificBudget:
-    """Generic compute and resource limits; domain limits use named quantities."""
+    """Generic compute and resource limits; domain limits use named quantities.
+
+    Every limit must be a finite number. A comparison with NaN is always
+    false, so a limit of NaN would never be exceeded and a time limit of NaN
+    would never expire; before 7 December 2026 both were accepted
+    (docs/check_6bbdc0d.md, section 7). To have no limit, leave it out.
+    """
 
     time_limit_seconds: float = 60.0
     max_candidates: int = 10_000
@@ -27,30 +46,42 @@ class ScientificBudget:
     resource_limits: Mapping[str, float] = field(default_factory=dict)
 
     def __post_init__(self):
-        if self.time_limit_seconds <= 0:
-            raise ValueError("time_limit_seconds must be positive")
-        if self.max_candidates < 1:
-            raise ValueError("max_candidates must be at least one")
-        if self.max_memory_bytes is not None and self.max_memory_bytes < 1:
-            raise ValueError("max_memory_bytes must be positive")
+        if not _finite_number(self.time_limit_seconds) or self.time_limit_seconds <= 0:
+            raise ValueError("time_limit_seconds must be a finite positive number")
+        if (isinstance(self.max_candidates, bool) or not isinstance(self.max_candidates, numbers.Integral)
+                or self.max_candidates < 1):
+            raise ValueError("max_candidates must be a whole number of at least one")
+        if self.max_memory_bytes is not None and (
+                not _finite_number(self.max_memory_bytes) or self.max_memory_bytes < 1):
+            raise ValueError("max_memory_bytes must be a finite positive number")
+        if not isinstance(self.resource_limits, Mapping):
+            raise ValueError("resource_limits must be a mapping of names to limits")
         for key, value in self.resource_limits.items():
-            if not key or value < 0:
-                raise ValueError("resource limits need non-empty names and non-negative values")
+            if not isinstance(key, str) or not key or not _finite_number(value) or value < 0:
+                raise ValueError("resource limits need non-empty names and finite non-negative values")
 
     def violations(self, usage: Mapping[str, float]) -> list[str]:
+        """Reasons a candidate's reported resource usage does not fit the budget.
+
+        A reported value that is missing, not a number, NaN, infinite or
+        negative is a violation: it says nothing the limit can be checked
+        against.
+        """
+        limits = dict(self.resource_limits)
+        if self.max_memory_bytes is not None:
+            limits["memory_bytes"] = min(self.max_memory_bytes, limits.get("memory_bytes", math.inf))
+        if not limits:
+            return []
+        if not isinstance(usage, Mapping):
+            return ["reported resource_usage is not a mapping"]
         failures = []
-        for name, limit in self.resource_limits.items():
+        for name, limit in limits.items():
             if name not in usage:
                 failures.append(f"{name} missing from reported resource_usage")
+            elif not _finite_number(usage[name]) or usage[name] < 0:
+                failures.append(f"{name}={_short(usage[name])} is not a finite non-negative number")
             elif usage[name] > limit:
                 failures.append(f"{name}={usage[name]} exceeds limit {limit}")
-        if self.max_memory_bytes is not None:
-            if "memory_bytes" not in usage:
-                failures.append("memory_bytes missing from reported resource_usage")
-            elif usage["memory_bytes"] > self.max_memory_bytes:
-                failures.append(
-                    f"memory_bytes={usage['memory_bytes']} exceeds limit {self.max_memory_bytes}"
-                )
         return failures
 
 
@@ -276,13 +307,17 @@ def run_scientific_search(adapter: ScientificDomainAdapter, problem: Any, *,
     adapter_summary = getattr(adapter, "last_search_summary", None)
     if not isinstance(adapter_summary, Mapping):
         adapter_summary = None
-    adapter_supports_unique = bool(getattr(adapter, "uniqueness_supported", True))
-    adapter_search_complete = (
-        None if adapter_summary is None else adapter_summary.get("complete")
-    )
+    # Only the value True counts. Before 7 December 2026 uniqueness_supported
+    # was read by its truth value, so NaN or the text "no" allowed the unique
+    # decision, and "complete" withheld it only when it was exactly False, so
+    # None, 0 or NaN allowed it.
+    adapter_supports_unique = getattr(adapter, "uniqueness_supported", True) is True
+    summary_reports_completeness = adapter_summary is not None and "complete" in adapter_summary
+    adapter_search_complete = adapter_summary["complete"] if summary_reports_completeness else None
     complete_enough_for_uniqueness = (
         proposal_space_complete and adapter_supports_unique
-        and adapter_search_complete is not False and not budget_exhausted
+        and (not summary_reports_completeness or adapter_search_complete is True)
+        and not budget_exhausted
     )
 
     if len(promoted) > 1:
