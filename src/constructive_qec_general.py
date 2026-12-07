@@ -260,18 +260,25 @@ def search_random_two_body_subsystem_codes(
     p_z: float,
     min_d_x: int = 2,
     min_d_z: int = 2,
+    gauge_generator_counts: Sequence[int] | None = None,
 ) -> dict:
-    """Search arbitrary two-body CSS gauge sets, not restricted to BBS matrices."""
+    """Search arbitrary two-body CSS gauge sets over several generator counts."""
     if n < 3 or n > 18 or trials < 0 or k_target < 1:
         raise ValueError("invalid random subsystem search bounds")
     if not 0.0 <= p_x < 0.5 or not 0.0 <= p_z < 0.5:
         raise ValueError("noise probabilities must be in [0, 0.5)")
     rng = random.Random(seed)
     edges = [((1 << a) | (1 << b)) for a, b in combinations(range(n), 2)]
-    edge_count = min(max(2, n - 3), len(edges))
+    if gauge_generator_counts is None:
+        counts = (min(max(2, n - 3), len(edges)),)
+    else:
+        counts = tuple(sorted(set(int(value) for value in gauge_generator_counts)))
+        if not counts or any(value < 2 or value > len(edges) for value in counts):
+            raise ValueError("gauge generator counts must be between 2 and n choose 2")
     candidates = []
     rejected = 0
     for _ in range(trials):
+        edge_count = rng.choice(counts)
         gx = tuple(rng.sample(edges, edge_count))
         gz = tuple(rng.sample(edges, edge_count))
         try:
@@ -286,6 +293,7 @@ def search_random_two_body_subsystem_codes(
         candidates.append({
             "gx_rows": list(gx),
             "gz_rows": list(gz),
+            "gauge_generators_per_axis": edge_count,
             "verification": cert,
             "noise": noise,
             "novelty_status": "UNASSESSED",
@@ -297,6 +305,7 @@ def search_random_two_body_subsystem_codes(
         "n": n,
         "k_target": k_target,
         "trials": trials,
+        "gauge_generator_counts": list(counts),
         "candidates_examined": len(candidates),
         "rejected": rejected,
         "seed": seed,
