@@ -61,6 +61,7 @@ def test_every_single_fault_is_accounted_and_decoder_coefficient_is_finite():
     assert report["fault_events_by_category"]["measurement"] == schedule["gate_counts"]["measurement"]
     assert math.isfinite(report["single_fault_logical_failure_coefficient"])
     assert report["single_fault_logical_failure_coefficient"] >= 0.0
+    assert report["single_fault_logical_failure_coefficient"] == pytest.approx(0.0, abs=1e-12), report
     idle_locations = schedule["gate_counts"]["idle_data_locations"] + schedule["gate_counts"]["idle_ancilla_locations"]
     assert report["fault_events_by_category"]["idle"] == 3 * idle_locations
     assert "data and ancilla idles" in report["scope"]
