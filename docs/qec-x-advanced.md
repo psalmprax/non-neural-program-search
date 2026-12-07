@@ -63,3 +63,8 @@ Subsystem circuit-level forward validation intentionally returns `UNRESOLVED` be
 Implemented in this milestone: exact small-instance subsystem algebra and distances; sampled Clifford Pauli-frame gate/measurement/reset/idle/correlated Pauli faults; a clearly labelled leakage-erasure approximation; small-instance CSS BP+OSD and graphlike MWPM baselines; finite-size Monte Carlo confidence intervals and crossing posteriors; abstract check/ancilla/connectivity resource estimates; regression tests and CI integration.
 
 Still outstanding: broad non-CSS/qLDPC/subsystem synthesis; realistic repeated-round detector extraction and code-aware logical-failure scoring; dedicated subsystem decoders; calibrated, device-derived correlated and leakage dynamics; large-scale decoder benchmarks; threshold studies across substantial distance/noise grids; target-device-specific placement, scheduling and native-gate costs; independent implementation/replication; literature novelty and equivalence review; and physical-device experiments. Passing unit tests validates software behavior only. It does not prove a new code, a fault-tolerance threshold, hardware advantage or real-device performance.
+
+
+## Temporal repeated-round circuit loop
+
+The new [QEC-X temporal subsystem circuit loop](qec-x-temporal.md) compiles repeated CSS centre checks, constructs a fault-injected detector error model, decodes space-time syndrome events with heterogeneous BP+OSD, and evaluates logical failure modulo the gauge group. Its limitations include no mixed-Pauli subsystem extraction, no leakage decoding, no independent simulator cross-check, and an independent-marginal approximation for mutually-exclusive depolarizing alternatives.
