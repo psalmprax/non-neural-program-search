@@ -109,7 +109,7 @@ class PolynomialDynamicsAdapter:
     adjudication split and on every stability split
     (``scientific_search.term_support``). Without the rule a true vector field
     was validated together with every candidate that adds a term to it, on
-    exact and on noisy data alike (docs/check_6bbdc0d.md, "Noise").
+    exact and on noisy data alike (docs/check_6bbdc0d.md, second round).
     """
 
     domain_id = "dynamical-systems-discovery"

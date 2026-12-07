@@ -180,7 +180,7 @@ class MassActionReactionNetworkAdapter:
     A trajectory is {t, c0, concentrations}. Candidate reaction topology comes
     from the explicit input library; the adapter searches combinations of it.
 
-    Two rules changed on 7 December 2026 (docs/check_6bbdc0d.md, "Noise"):
+    Two rules changed on 7 December 2026 (docs/check_6bbdc0d.md, second round):
 
     * The measured derivatives are no longer required to conserve the elements
       to ``conservation_tolerance`` (1e-9 by default), which no measured data

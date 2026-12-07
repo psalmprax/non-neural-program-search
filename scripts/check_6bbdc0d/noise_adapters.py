@@ -1,6 +1,7 @@
 """The dynamics, reaction-network, population and materials adapters away from exact data.
 
 Usage: noise_adapters.py SRC OUT.json [--seeds N] [--adapter NAME ...] [--scenario TEXT ...]
+                         [--rule-on-adjudication-only]
 
 Every test these four adapters shipped with uses exact data. This script runs each adapter,
 with its default thresholds, on N seeds (five unless told otherwise) of:
@@ -21,6 +22,10 @@ before that rule existed gives zero for both.
 
 SRC is the source directory to import, so the same script measures any commit. --scenario keeps
 the scenarios whose name contains the text.
+
+--rule-on-adjudication-only is an ablation for code that has the term rule: it switches the rule
+off on the stability splits (every scenario here has two of them) and leaves it on the
+adjudication split, to show what one held-out split lets through. The output then says so.
 """
 import sys, json, time, collections, argparse
 import numpy as np
@@ -29,6 +34,7 @@ parser.add_argument("src"); parser.add_argument("out")
 parser.add_argument("--seeds", type=int, default=5)
 parser.add_argument("--adapter", action="append", default=[])
 parser.add_argument("--scenario", action="append", default=[])
+parser.add_argument("--rule-on-adjudication-only", action="store_true")
 ARGS = parser.parse_args()
 SRC, OUT, ONLY = ARGS.src, ARGS.out, set(ARGS.adapter)
 sys.path.insert(0, SRC)
@@ -37,6 +43,16 @@ from dynamics_discovery import PolynomialDynamicsAdapter
 from reaction_network_discovery import MassActionReactionNetworkAdapter
 from population_dynamics import GeneralizedLotkaVolterraAdapter
 from materials_discovery import MaterialsStructurePropertyAdapter, _structure_features, _FEATURES
+
+if ARGS.rule_on_adjudication_only:
+    import dynamics_discovery, reaction_network_discovery, population_dynamics, materials_discovery
+    for module in (dynamics_discovery, reaction_network_discovery, population_dynamics, materials_discovery):
+        def adjudication_only(predict, model, reduced_models, splits, *, gain, _rule=module.term_support_on_splits):
+            splits = list(splits)
+            if len(splits) == 1:                     # the adjudication split: the rule as it is
+                return _rule(predict, model, reduced_models, splits, gain=gain)
+            return [], [[] for _ in splits]          # the stability splits: every term counted as helping
+        module.term_support_on_splits = adjudication_only
 
 SEEDS = range(ARGS.seeds)
 BUDGET = S.ScientificBudget(time_limit_seconds=300, max_candidates=5000)
@@ -351,4 +367,6 @@ for name, (make_adapter, make_problem, support_of, planted, extra) in CASES.item
                                          if not has_planted or not frozenset(s.split(" , ")) >= planted)
             print("   validated supports:", dict(listed), flush=True)
     out[name] = rows
+if ARGS.rule_on_adjudication_only:
+    out["ablation"] = "term rule switched off on the stability splits, left on the adjudication split"
 json.dump(out, open(OUT, "w"), indent=1)

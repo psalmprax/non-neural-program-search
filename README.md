@@ -346,8 +346,13 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
   into a logical error; the equation adapter validated every candidate on pure noise; every adapter test used
   exact planted answers; CI ran none of the older tests. After the repair the loop tolerates every single fault
   and fails 1.25% of the time at a 0.1% fault rate against 3.34% for a bare qubit, the adapter validates a
-  noisy true law alone and nothing on noise, and CI runs the older tests. Nothing in these areas is a
-  registered result or has seen real data. Details: [docs/check_6bbdc0d.md](docs/check_6bbdc0d.md).
+  noisy true law alone and nothing on noise, and CI runs the older tests. A second round the same day ran the
+  four other fitting adapters on noisy data for the first time. None validated anything on a target that
+  depends on nothing, but each validated a planted model together with candidates that add a term to it, and
+  the reaction-network adapter validated nothing once its data had any noise. After the change the planted
+  model is the only one validated in 100 of 100 runs at 1% noise for three of the four; for materials one
+  stand-in remains beside it. Nothing in these areas is a registered result or has seen real data. Details:
+  [docs/check_6bbdc0d.md](docs/check_6bbdc0d.md).
 - Nothing here is a new principle (see [prior work](docs/prior_work.md)), and nothing here says
   anything about superintelligence. It is a controlled toy-scale measurement. At this scale a plain
   enumerator written in C beats the learned search of studies 20-24 on CPU time (study 25), and a
@@ -375,7 +380,8 @@ Between 6 and 7 December, 169 commits added 65 files and 15,571 lines: a quantum
 and T-dagger with Z3 proofs (QPhase); a shared "scientific search" runner with nine adapters and
 chemistry/materials helpers; and a quantum error-correction module in three layers (QEC-X). No engine file was
 touched, and none of this is a registered study. The record of the check as found, with scripts and outputs, is
-[docs/check_6bbdc0d.md](docs/check_6bbdc0d.md); its last part has the repair. Everything below is exploratory.
+[docs/check_6bbdc0d.md](docs/check_6bbdc0d.md); its last two parts have the repairs. Everything below is
+exploratory.
 
 ## What the check found
 
@@ -407,6 +413,13 @@ touched, and none of this is a registered study. The record of the check as foun
 4. **CI.** A second workflow runs the 14 older test files. Its first run on GitHub found three failures that do
    not occur on the machine the studies ran on: two C files that newer compilers refuse, and one test that
    depended on the Python version. All three are fixed; the engines' object code is unchanged.
+5. **Numbers that are not numbers** (second round). The runner refuses limits that are not finite numbers,
+   counts a reported usage of NaN as a violation, and gives the unique decision only on the value `True`. The
+   equation adapter's gates, which the first round had left open to NaN, refuse it again.
+6. **The four other fitting adapters on noisy data** (second round): dynamics, reaction network, population,
+   materials. Every term must now help on the adjudication split and on every stability split, in all five
+   fitting adapters. The reaction-network adapter no longer demands that measured derivatives conserve the
+   elements to 1e-9; that check has its own limit on the scale of the residual.
 
 ## After the changes
 
@@ -420,22 +433,34 @@ touched, and none of this is a registered study. The record of the check as foun
 | pure noise around 100, candidates validated | 16 of 16 | 0 |
 | noisy polynomial law, candidates validated | 8 to 172, the true one among them | the true one alone, 30 of 30 runs |
 | older tests in CI | 0 | 108 (104 run and 4 skip on GitHub's runner) |
+| target that depends on nothing, or data from outside the family: runs with anything validated (four adapters) | 0 of 450 | 0 of 470 |
+| planted model the only one validated, 1% noise: dynamics, population, reaction network | 0, 0 and 0 of 100 | 100, 100 and 100 of 100 |
+| reaction network with 1% noise and default tolerances | nothing validated in 100 runs | the planted network, 100 of 100 |
+| materials, 1% noise, candidates validated per run | 21 | 2 or 3: the planted relation and one or two stand-ins |
 
 - Halving the fault rate divides the loop's failure probability by 3.4 to 3.9, as a distance-3 scheme should.
   The encoded qubit beats a bare one below a fault rate of 0.35%.
 - BP+OSD and the exact table fail on 263 and 264 of the same 20,000 shots.
+- The adapters' tolerance is a fixed share of the spread of the data (3%, and 5% for materials). With noise
+  at or above it they validate little or nothing: the planted model in 0, 1 and 2 of 5 runs at 3% noise, and
+  in none at 5% and 10%.
+- One held-out split of 30 samples lets a term that does nothing through about once in a hundred cases, which
+  is why the rule now runs on three splits.
 
 ## What this shows and what it does not
 
 - The algebra underneath the new areas is right, and the write-ups say plainly what is not validated.
 - The failures were all of one kind: code whose tests could not have caught them. The loop's simulator cannot see
   an invalid circuit; the decoder was never run on every single error; the adapters were never given noise.
+  The second round found the same again in the four adapters the first had not run, and one fault that the
+  first round's own rewrite had introduced.
 - The repaired loop is one small code under an independent Pauli fault model with an ideal final readout. It is
   not a threshold, not compared with an established simulator or decoder, and not a hardware result.
 - No adapter has been run on real data, and none of the three areas has been compared with an existing tool.
   The title "cross-science discovery" describes an intention; the evidence in this repository is still the
   thirty-one program-search studies below.
-- Left as found: the search runner accepts a time limit of NaN; the QPhase search is unchanged.
+- Left as found: the QPhase search is unchanged; the molecular, spectral, mechanism and pathway adapters are
+  still tested on exact inputs only.
 
 # After study 31: one large commit, checked and repaired (exploratory, 5 December)
 

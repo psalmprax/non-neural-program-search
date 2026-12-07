@@ -3,7 +3,8 @@
 Usage: noise_summary.py RESULT_DIR [OUT.json]
 
 Reads RESULT_DIR/<state>[_<N>_seeds]_<adapter>.json, where the state is as_found (commit 6bbdc0d),
-before (commit e994cf5) or after, and prints for each scenario: runs, runs with anything validated,
+before (commit e994cf5), after, or after_rule_on_adjudication_only (the ablation of noise_adapters.py),
+and prints for each scenario: runs, runs with anything validated,
 runs in which the planted support is validated, runs in which it is the only one validated, validated
 supports that add terms to the planted one, other validated supports, and how many candidates the
 term rule turned away at adjudication and at the stability splits.

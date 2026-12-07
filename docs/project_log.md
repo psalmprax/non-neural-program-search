@@ -280,6 +280,16 @@ failures at a 0.1% fault rate where a bare qubit has 2.0%; rebuilt, it tolerates
 single error on the Steane code into a logical error. The equation adapter divided its error by the mean of the
 data and validated every candidate on pure noise. All 96 adapter tests used exact planted answers, and CI ran
 none of the 108 older tests; it now does, and its first run found two C files that newer compilers refuse.
+A second round the same day gave the four other fitting adapters their first noisy data. None validated
+anything on a target that depends on nothing or on data from outside its family, in 1,370 runs over three
+states of the code. But a planted model never came alone: every
+candidate that adds a term to it was validated too, and the reaction-network adapter validated nothing once
+its data had any noise, because it asked measured derivatives to conserve the elements to 1e-9. Now every term
+must help on the adjudication split and on every stability split, and that data check has its own limit; at
+1% noise the planted vector field, reaction network and interaction graph are each the only candidate
+validated in 100 of 100 runs. One split would not have been enough: with 30 held-out samples a term that does
+nothing passes it about once in a hundred times. The same round closed the runner's NaN cases, one of which
+the first round's own rewrite had added.
 No adapter has seen real data, and none of the three areas has been compared with an existing tool.
 
 ## What the project supports, and what it does not

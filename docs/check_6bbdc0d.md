@@ -4,8 +4,8 @@ Between 6 December 02:04 and 7 December 01:26 (Berlin time), 169 commits went to
 15,571 added lines. They add three new areas next to the program-search engines: a quantum-circuit search
 (QPhase), a shared "scientific search" runner with nine adapters and chemistry/materials helpers, and a
 quantum error-correction module (QEC-X) in three layers. None of it is a registered study. This page is the
-check of that work **as it was found** at commit `6bbdc0d`; what was changed afterwards is in the last part,
-"After the check".
+check of that work **as it was found** at commit `6bbdc0d`; what was changed afterwards is in the two parts
+that follow it, "After the check" and "Second round".
 
 Everything here is exploratory. No number below is a registered result.
 
@@ -300,8 +300,9 @@ The same twelve relations, 1% noise, five seeds:
 The second rule also removes validation when the data are good but never leave the training range. That is
 intended; `min_forward_extrapolation_fraction = 0` switches the rule off and the evidence record says so.
 
-Not changed: the dynamics, kinetics, population and materials adapters got the new error measure only. They
-were not run on noisy data, and they have no term-support or extrapolation rule.
+Not changed in this round: the dynamics, kinetics, population and materials adapters got the new error measure
+only. They were not run on noisy data, and they had no term-support or extrapolation rule. The second round,
+below, ran them on noise and gave them the term rule.
 
 ## CI
 
@@ -324,12 +325,179 @@ were not run on noisy data, and they have no term-support or extrapolation rule.
   `f44c290`: passed; run 47744296972. Its test list has 323 tests here: the 244 of the check, 30 added by the
   repairs and 49 added by commit `25b4d64`, which another session pushed in between.
 
-## Left as found
+# Second round, the same day: numbers that are not numbers, and noise
 
-- The scientific-search runner still accepts a time limit of NaN and lets a resource usage of NaN pass
-  (section 7).
+The owner asked for the two NaN cases of section 7 to be closed and for the four fitting adapters without a
+noise test to get one. Commits `c11703c` (non-finite numbers), `2184445` (the adapters) and `90cf401` (script
+and outputs, in `results/check_6bbdc0d/noise/`; `summary.json` there has one line per scenario). Everything
+here is exploratory: synthetic data, one planted model per adapter.
+
+## Numbers that are not numbers
+
+Every comparison with NaN is false, so a gate written as "reject when the value is above the limit" lets NaN
+through.
+
+- **Budget.** `ScientificBudget` refuses any limit that is not a finite number. A time limit of NaN used to be
+  accepted and never expired.
+- **Reported usage.** A limited resource that a candidate reports as missing, NaN, infinite, negative or not a
+  number is a violation. A usage of NaN used to pass every limit.
+- **The unique decision** needs the value `True` from the adapter. `uniqueness_supported` used to be read by its
+  truth value, so NaN or the text "no" allowed the decision, and the search summary's `complete` withheld it
+  only when it was exactly `False`.
+- **Equation adapter.** The gates rewritten in `5abdc4f` compared with `>` and `<`, which a NaN error or
+  threshold passes. That fault came in with the first round: the four sibling adapters had the safe form all
+  along. The gates are back in that form, and the constructor refuses thresholds that are not finite.
+
+Five tests, all of which fail on `e994cf5`.
+
+## The dynamics, reaction-network, population and materials adapters on noisy data
+
+### What was run
+
+`noise_adapters.py`, the same script on three states of the code: `6bbdc0d` (as found), `e994cf5` (after the
+first round, which gave these adapters the new error measure and nothing else) and `2184445` (now). Default
+thresholds throughout: a normalised error of at most 3%, and 5% for materials.
+
+| adapter | planted model | candidates |
+|---|---|---|
+| dynamics | a predator-prey vector field with three terms | every support of up to four terms of degree at most two: 31 |
+| reaction network | A -> B -> C | up to three of five balanced reactions |
+| population | two competing populations, three interactions | any of the four possible interactions: 16 |
+| materials | a property linear in the mean atomic number | one or two of the eleven descriptors that vary in the data: 66 |
+
+- **Noise** is Gaussian with a standard deviation given as a share of the spread of each measured quantity, in
+  every split: derivatives, trajectories, properties.
+- **Null** is a target that does not depend on the inputs.
+- **Other** is data from outside the adapter's family, with 1% noise: predation that saturates, a
+  Michaelis-Menten step, a true reaction missing from the library, a population that declines when rare, a
+  property curved in its descriptor.
+- Five seeds for every scenario. 100 seeds for exact data, 1% noise and null on the three fast adapters. 20
+  seeds for 1% noise and null on materials, on the final code only.
+
+### As found
+
+- **Null and other data: sound.** Nothing was validated in any of 1,370 such runs, on any of the three states
+  of the code.
+- **A planted model never came alone.** Every candidate that adds a term to it was validated with it:
+
+  | | exact data | 1% noise |
+  |---|---|---|
+  | dynamics, 100 runs | 2 extra per run | 2 extra per run |
+  | population, 100 runs | none | 1 extra per run |
+  | reaction network, 100 runs | 1 or 2 extra per run | nothing validated at all (next point) |
+  | materials, 5 runs | 10 extra per run | 10 extra per run |
+
+  The runner reports this as several hypotheses, which is honest. But each extra one contains a term the data
+  do not support. The equation adapter had the same fault before the first round.
+- **Reaction network: any noise, nothing validated.** 0 of 100 runs at 1% noise. The adapter required the
+  measured derivatives to conserve the elements to within `conservation_tolerance`, 1e-9 by default. Raising
+  that tolerance to 0.05 gave the planted network in 100 of 100 runs, alone in 7. But the same number decides
+  whether a reaction of the library balances: raised to 1 or more, it admits reactions that do not.
+- **Materials at `6bbdc0d`:** 21 candidates validated per run at every noise level up to 10%. That was the old
+  error measure (section 7); the first round had already brought it to 13, 12 and 11 per run at 0%, 1% and 3%
+  noise and none above.
+
+### What was changed
+
+- **Every term must help**, in all five fitting adapters (`scientific_search.term_support`). The candidate is
+  refitted on the training split without the term, and both versions are scored on held-out data. The term
+  stays when the version without it is worse by more than `min_term_rmse_gain` (5%) for at least one observed
+  variable, and not better over all variables together.
+  - The first test is per variable so that a term which matters only for a variable of small spread is not
+    lost in the pooled error.
+  - The second test was added during this work. Reactions share rate constants across species, so a refit
+    without one reaction shifts the other rates. In the test with a reaction that only one batch of data
+    supports, that made a species the reaction does not touch look about three times worse without it, while
+    the two species it does touch, and the network as a whole, were predicted better without it.
+- **On every held-out split, not on one.** The rule runs on the adjudication split and again on every
+  stability split. One small split is not enough: with 60 training and 30 held-out samples, a term that does
+  nothing passes one split in 1.07% of 200,000 simulated cases and three splits in 1 of them
+  (`term_rule_simulation.py`). The materials problem has splits of that size. With the rule switched off on
+  the stability splits (`noise_adapters.py --rule-on-adjudication-only`), three pairs that add a descriptor
+  to the planted one are validated in one of the five runs at 1% noise, and three in one of the five at 3%.
+  With the rule on every split those candidates pass adjudication and stop at the stability splits, and none
+  is validated. For the other three adapters, whose held-out splits have 100 or 120 samples, switching it
+  off changes nothing.
+- **Reaction network: the data check is its own setting.** `max_normalized_element_imbalance` limits how far
+  the measured derivatives are from conserving each element, on the scale of the residual; left unset, it
+  equals the residual tolerance in force. `conservation_tolerance` keeps to what is exact by construction: the
+  balance of each reaction, the element totals along the model's own trajectories, and how far below zero a
+  concentration may be.
+- **Settings.** `min_term_rmse_gain` must be a finite non-negative number, in the constructor and when given
+  with the problem; otherwise the candidate is left unresolved.
+
+### After
+
+100 runs each unless stated; "alone" means the planted model is the only candidate validated.
+
+| | as found | first round | now |
+|---|---|---|---|
+| null or other data, runs with anything validated | 0 of 450 | 0 of 450 | 0 of 470 |
+| dynamics, 1% noise | planted with 2 extra, every run | the same | planted alone, 100 of 100 |
+| population, 1% noise | planted with 1 extra, every run | the same | planted alone, 100 of 100 |
+| reaction network, exact data | planted with 1 or 2 extra, every run | the same | planted alone, 100 of 100 |
+| reaction network, 1% noise, default tolerances | nothing validated | nothing validated | planted alone, 100 of 100 |
+| materials, 1% noise, candidates validated per run (5 runs) | 21 | 12 | 2 |
+| validated candidates that add a term to the planted model, all runs | 1,186 in 1,020 runs | 1,071 in 1,020 runs | 0 in 1,040 runs |
+
+Noise at or above the tolerance, five runs each, runs in which the planted model is validated:
+
+| noise | adapter | as found | first round | now |
+|---|---|---|---|---|
+| 3%, equal to the tolerance | dynamics / population / reaction network | 5 / 3 / 0 | 0 / 1 / 0 | 0 / 1 / 2 |
+| 5% and 10% | dynamics, population, reaction network | 0 | 0 | 0 |
+| 5% and 10% | materials (tolerance 5%) | 5 of 5, with 20 other candidates | 0 | 0 |
+
+- The equation adapter's twelve-relation results are unchanged by the second round: all 24 rows are identical
+  (`noise/equation_laws.json`).
+- The measurement on the final code was repeated from an export of commit `2184445` itself; all eight output
+  files are identical apart from run times.
+
+### Limits that remain
+
+- **The tolerance is a fixed share of the spread, not an estimate of the noise.** With noise at the
+  tolerance the planted model is validated in 0, 1 and 2 of 5 runs, and above it in none. That is the safe
+  direction, but a user with noisier data has to raise the tolerance knowingly, and a higher tolerance also
+  admits worse models.
+- **Materials: a stand-in is validated beside the planted relation.** The pair (mean atomic mass, mean
+  valence electrons) matches the property within the 5% tolerance and passes every gate: in 5 of 5 runs on
+  exact data and 20 of 20 at 1% noise. A second pair (mean atomic mass, standard deviation of the atomic
+  number) passes in 5 of 5 on exact data and 3 of 20 at 1% noise. Both descriptors of each pair help. The
+  data cannot tell these from the planted relation at that tolerance, so the result is several hypotheses.
+  At 3% noise only the planted relation is validated, in 5 of 5 runs.
+- **Errors are pooled over the observed variables.** A variable whose spread is much smaller than the others'
+  hardly counts in the residual gate. Unchanged.
+- **Population: samples of an absent population.** Where a population is at zero, its measured rate of change
+  must be zero to within `boundary_tolerance`, 1e-9 by default. With noisy rates the adapter then proposes
+  nothing, in 100 of 100 runs; with the tolerance at 0.05 the planted graph is validated alone in 100 of 100.
+  Left as designed, with a test that states it.
+- **Negative concentrations and abundances are refused.** Measured values that noise takes below zero have to
+  be clipped first; the script does that.
+- **One validated candidate is still reported as `INSUFFICIENT_EVIDENCE`.** These adapters set
+  `uniqueness_supported = False`, because a bounded family of models cannot show that nothing else fits. The
+  decision is then the same as when nothing is validated; the list of validated candidates tells the two
+  apart.
+- **Four adapters were not part of this:** molecular, spectral, mechanism and pathway. Their tests still use
+  exact inputs.
+- One planted model per adapter, 5 to 100 seeds, and Gaussian noise that is independent from sample to sample.
+  Measured data have correlated noise, drift and outliers.
+
+## Tests and CI
+
+- **37 new tests:** 5 for non-finite numbers, 6 for the shared rule and 26 for the five adapters (noisy data,
+  exact data, a null target, noise above the tolerance, a term that only one batch of data supports, and the
+  settings). On `e994cf5`, 29 of the 37 fail. The other eight already held: nothing validated on a null target
+  and nothing validated above the tolerance, for each of the four adapters.
+- The test list of the "Scientific search and QPhase validation" workflow now has 360 tests: the 323 of the
+  first round and these 37.
+- **State.** On `90cf401`: "Scientific search and QPhase validation" passed with 360 tests, run 47767812886;
+  "Core engine tests" passed with 74 passed and 4 skipped, then 30 passed, run 47767812704
+  (`noise/ci_and_tests.txt`).
+
+# Left as found, after both rounds
+
 - The QPhase search is unchanged (section 6); its strict operation reader came with `25b4d64`, not from this
   check.
-- The adapter tests other than the six added for the equation adapter still use exact planted answers. No
-  adapter has been run on real data.
+- The molecular, spectral, mechanism and pathway adapters are still tested on exact inputs only. No adapter
+  has been run on real data.
 - None of the new areas has been compared with an existing tool, and none is a registered study.

@@ -452,12 +452,28 @@ this project yet shows the approach works there.
   an independent simulator. The exact table stops at about 20 detectors; beyond that only BP+OSD is left, and it
   was compared with the table on this one model.
 - **Do the adapters survive noise and real data?** The equation adapter does on twelve synthetic relations with
-  1% noise. The dynamics, kinetics, population and materials adapters got the corrected error measure and were
-  not run on noisy data; the chemistry adapters were not run on a measured spectrum. Each adapter's "independent
-  referee" shares its tables with the proposer.
+  1% noise. The dynamics, reaction-network, population and materials adapters now do on one planted model each
+  (second round of the check): with 1% noise the planted model is validated, alone for three of them, and
+  nothing is validated on a target that depends on nothing or on data from outside the family. Open:
+  - **Noise the tolerance does not know about.** The tolerance is a fixed share of the spread (3%, and 5% for
+    materials). At that much noise the planted model is validated in 0, 1 and 2 of 5 runs, above it in none. A
+    gate that estimates the noise from the data, for instance from replicate measurements, would not need the
+    user to guess it.
+  - **Noise that is not independent.** Every run used Gaussian noise drawn afresh for each sample. Measured
+    data have drift, outliers and errors shared between the splits, and held-out splits that share an error
+    are not independent tests of a term.
+  - **Stand-ins.** In the materials runs a pair of other descriptors matches the planted relation within the
+    tolerance and is validated beside it. Whether descriptors that are this close can be told apart with more
+    data, or should be reported as one group, is not settled.
+  - **Variables of very different size.** Errors are pooled over the observed variables, so one with a small
+    spread hardly counts in the residual gate.
+  - The molecular, spectral, mechanism and pathway adapters were not run on noisy or measured input. Each
+    adapter's "independent referee" shares its tables with the proposer.
 - **What the search adds over fitting.** The equation adapter is best-subset polynomial regression with held-out
   gates. It returns the true law for the six polynomial relations and nothing for the six others. Open: whether
   the engine of studies 28 to 31 can propose the non-polynomial forms that a fixed basis cannot.
-- **Small items left as found.** The runner accepts a time limit of NaN and lets a resource usage of NaN pass
-  its limits. The QPhase referee counts a global phase as a difference.
+- **Small items left as found.** The QPhase referee counts a global phase as a difference. For an adapter
+  that cannot claim uniqueness, the runner reports one validated candidate under the same decision,
+  `INSUFFICIENT_EVIDENCE`, as no validated candidate. (The runner's two NaN cases were closed in the second
+  round.)
 

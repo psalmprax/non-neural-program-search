@@ -134,7 +134,7 @@ class GeneralizedLotkaVolterraAdapter:
     split and on every stability split (``scientific_search.term_support``).
     Without the rule noisy data validated the true interaction graph together
     with the same graph plus an interaction that is not there
-    (docs/check_6bbdc0d.md, "Noise").
+    (docs/check_6bbdc0d.md, second round).
     """
 
     domain_id = "ecological-population-dynamics"

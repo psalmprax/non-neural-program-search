@@ -52,6 +52,7 @@ A candidate can be **formally equivalent** without being **optimal**. The multi-
 
 - No proposer may certify its own result.
 - Unknown, timeout, missing evidence, and exceeded budgets remain unresolved; they are never converted into success.
+- A number that is not a number never passes a gate. Limits and thresholds must be finite; a reported resource use of NaN, infinity or a negative value is a violation; the unique decision needs the value `True` from the adapter. Before 7 December 2026 a time limit of NaN never expired and a usage of NaN passed every limit ([check_6bbdc0d.md](check_6bbdc0d.md), second round).
 - Keep discovery, model selection, forward testing, and replication data separated.
 - Preserve uncertainty, units, provenance, and assumptions as first-class data.
 - Optimise multiple resource dimensions explicitly; do not silently trade scientific validity for speed or compactness.
@@ -74,14 +75,14 @@ The adapter requires distinct data roles:
 
 - training: coefficient fitting and candidate generation only;
 - adjudication: independent scalar equation evaluation against a configured normalised-residual threshold, and a check that every term helps;
-- stability: refit the fixed symbolic support on separate stability splits and measure coefficient drift;
+- stability: refit the fixed symbolic support on separate stability splits and measure coefficient drift, and check on each of those splits that every term helps;
 - frozen forward: evaluate the untouched candidate, without refitting, on observations that leave the training range;
 - replication: evaluate that same candidate on a separate replication dataset.
 
 Three rules were added on 7 December 2026, after a check with noisy data ([check_6bbdc0d.md](check_6bbdc0d.md), section 7) found that the adapter validated equations that explain nothing:
 
 - **Error relative to spread.** The normalised error is the root-mean-square error divided by the pooled standard deviation of the observations about their own mean (`scientific_search.normalised_rmse`). A model that explains none of the variation scores about one. Before, the error was divided by `max(std(y), mean(|y|))`, and for observations far from zero any model passed: pure noise around 100 validated all 16 candidates. The dynamics, reaction-network, population and materials adapters carried the same function and now use the shared one.
-- **Every term must help.** The support without a term is refitted on the training split and scored on the adjudication split; the term stays only if that score is worse by more than `min_term_rmse_gain` (5% by default). A support with a term that does not help is rejected. Before, a true law was validated together with every superset that added near-zero terms (8 to 172 validated candidates per run in the check).
+- **Every term must help.** The support without a term is refitted on the training split and scored on held-out data; the term stays only if that score is worse by more than `min_term_rmse_gain` (5% by default). A support with a term that does not help is rejected. Before, a true law was validated together with every superset that added near-zero terms (8 to 172 validated candidates per run in the check). Since the second round of the check the rule is `scientific_search.term_support`, shared by all five fitting adapters, and it runs on the adjudication split and again on every stability split: one held-out split of 30 samples lets a term that does nothing through about once in a hundred cases, three independent splits once in 200,000 simulated cases.
 - **The forward test must extrapolate.** At least `min_forward_extrapolation_fraction` of the forward split (20% by default) must have a variable outside the range seen in training, and the error on that part must pass on its own; otherwise the forward stage is `unresolved`. Inside the training range a polynomial can match a square root, a sine or a ratio closely, and in the check such polynomials passed every gate in 19 of 30 runs when no split left that range. Setting the fraction to zero switches the rule off; the evidence record then shows that the forward split did not extrapolate.
 
 On the twelve noisy textbook relations of the check, with forward and replication data from a range 50% wider than training: each of the six polynomial laws is validated alone in 30 of 30 runs, and no polynomial is validated for the six non-polynomial relations in 30 runs. With every split from the training range nothing is validated. On null data nothing is validated. These are synthetic data with 1% noise; they say nothing about performance on measurements.
@@ -114,6 +115,15 @@ The test suite uses known synthetic relationships and corrupted/missing holdouts
 
 The following three adapters extend the original scalar response-equation baseline. They implement different scientific model families and use validation logic that is not delegated to the proposer. Their tests are synthetic and controlled; this verifies software behavior on known systems, not scientific discovery performance on field data.
 
+### The four fitting adapters on noisy data (7 December 2026)
+
+Until the second round of the check ([check_6bbdc0d.md](check_6bbdc0d.md)) the dynamics, reaction-network, population and materials adapters had only been tested on exact data. Run with noise, none validated anything on a target that depends on nothing or on data from outside its family. But a planted model was always validated together with every candidate that adds a term to it, and the reaction-network adapter validated nothing once its data had any noise. What changed, for all four:
+
+- **Every term must help**, as in the equation adapter above. With the term left out and the rest refitted on the training split, the held-out prediction must get worse by more than `min_term_rmse_gain` for at least one observed variable, and must not get better over all variables together. The rule runs on the adjudication split and on every stability split.
+- **What the tolerance means.** `max_normalized_rmse` is a share of the spread of the data: 3% by default, 5% for materials. Noise at or above it leaves little or nothing validated (the planted model in 0, 1 and 2 of 5 runs at 3% noise for dynamics, population and reaction networks; none at 5% and 10%). The adapters do not estimate the noise; a user with noisier data has to raise the tolerance knowingly.
+
+With 1% noise and the default tolerances, over 100 seeds each, the planted vector field, reaction network and interaction graph are each the only candidate validated in 100 of 100 runs. These are synthetic data with independent Gaussian noise and one planted model per adapter.
+
 ### Dynamical systems and system identification
 
 `src/dynamics_discovery.py` implements `PolynomialDynamicsAdapter` for autonomous first-order vector fields:
@@ -124,11 +134,13 @@ dx/dt = f(x)
 
 The proposer enumerates bounded sparse polynomial supports and fits all state derivatives jointly. The referee independently evaluates each symbolic monomial term against held-out derivative observations. Stability refits the fixed support on separate samples. Frozen forward and replication gates numerically integrate the candidate with RK4 from unseen initial conditions and compare complete trajectories without refitting. Missing trajectory sets remain unresolved; non-finite integration or excessive rollout error fails validation.
 
-This model family is useful as a starting point for mechanics, system identification, control, and some biological or environmental dynamics. It is limited to autonomous polynomial vector fields with derivative observations; it does not yet infer latent variables, delays, stochastic differential equations, discontinuities, forcing functions, or conserved quantities.
+This model family is useful as a starting point for mechanics, system identification, control, and some biological or environmental dynamics. It is limited to autonomous polynomial vector fields with derivative observations; it does not yet infer latent variables, delays, stochastic differential equations, discontinuities, forcing functions, or conserved quantities. Errors are pooled over the state variables, so a state whose derivative varies much less than the others' hardly counts in the residual gate.
 
 ### Chemical reaction-network kinetics
 
 `src/reaction_network_discovery.py` implements `MassActionReactionNetworkAdapter`. It searches combinations from an explicitly supplied reaction-channel library and estimates non-negative elementary mass-action rate constants. Each candidate reaction is checked against the supplied elemental composition matrix before search; the independent referee recomputes mass-action rates directly and checks both held-out derivatives and observed elemental balance. Stability refits rate constants on independent concentration data. Frozen forward and replication gates integrate concentration trajectories with RK4 and check non-negative concentrations and elemental conservation.
+
+Two tolerances are kept apart since 7 December 2026. `conservation_tolerance` (1e-9 by default) governs what is exact by construction: the balance of each reaction, the element totals along the model's own trajectories, and how far below zero a concentration may be. `max_normalized_element_imbalance` governs the measured derivatives: for each element, the root-mean-square rate of change of its total, divided by the length of the element's row and by the spread of the derivatives, must stay within the limit; left unset, the limit is the residual tolerance in force. Before, the measured derivatives had to conserve the elements to within `conservation_tolerance`, which no measured data set does, and raising that tolerance also loosened the balance required of the reactions. Measured concentrations below zero are refused, so values that noise takes below zero have to be clipped first.
 
 This is a chemistry/biochemistry-specific model, not an unrestricted reaction-discovery engine. The reaction topology must be supplied as a candidate library, and atom counts must be supplied for each species. The current implementation does not parse molecular structures or spectra, discover candidate chemistry from first principles, model charge unless encoded as an additional conserved row, handle reversible thermodynamics automatically, or include enzyme saturation and activity corrections.
 
@@ -141,6 +153,8 @@ dN_i/dt = N_i (r_i + sum_j A_ij N_j)
 ```
 
 It searches bounded interaction supports and fits per-capita growth/interactions. Its separate ecological referee checks held-out derivatives, the extinction boundary condition (zero population cannot spontaneously acquire a non-zero derivative under this model), and optional interaction-sign priors supplied by the researcher. Stability refits the same interaction graph. Forward and replication gates integrate the frozen model and reject negative abundance trajectories or excessive trajectory error.
+
+Where a population is absent, its measured rate of change must be zero to within `boundary_tolerance` (1e-9 by default). With noisy rates and such samples in the data the adapter proposes nothing until the caller raises that tolerance to the size of the noise; this is left as designed and stated by a test.
 
 This is a structured baseline for population/community dynamics, not a general model of ecosystems. It assumes generalized Lotka–Volterra structure and does not infer migration, age structure, spatial effects, environmental forcing, disease compartments, or stochastic ecological processes.
 
@@ -163,6 +177,8 @@ This is genuine graph-derived single-step reaction-hypothesis generation from mo
 `src/materials_discovery.py` implements `MaterialsStructurePropertyAdapter`. It accepts periodic structures as species, fractional coordinates and a 3x3 lattice, computes reproducible composition/geometry descriptors (including atomic-number/electronegativity statistics, covalent-radius statistics, mass density, volume per atom, nearest-neighbour distances and coordination), and enumerates bounded sparse equations for a measured material property.
 
 The target property must declare its unit. Descriptors retain their units in the candidate record; the model fits dimensionless standardized descriptor variables, so each fitted coefficient has the declared target-property unit. The candidate carries a coefficient covariance estimate and residual scale; independent validation checks predictive-interval coverage as well as normalized error. Optional physical bounds on the target are enforced on adjudication, frozen-forward and replication sets. Stability refits the fixed descriptor support rather than allowing a new model to replace the candidate.
+
+Descriptors that are close to each other can stand in for one another. In the noise runs of the check a property planted on the mean atomic number is also matched, within the 5% tolerance, by the pair of mean atomic mass and mean valence electrons, and that pair is validated beside the planted relation on exact data and at 1% noise. The result is then several hypotheses, which is what the data support at that tolerance.
 
 This is structure-derived property-relationship discovery, not merely fitting a supplied feature matrix. It can propose interpretable structure/property hypotheses from crystal structures and measured labels. It does not yet read raw CIF/POSCAR files, perform electronic-structure calculations, infer oxidation states or magnetic order, model defects/surfaces/phonons/finite-temperature effects, or establish causal mechanisms. Its elemental descriptor table is deliberately finite and its nearest-neighbour geometry uses a basic minimum-image approximation; real materials use requires comparison with validated domain baselines, unit conversion/provenance controls, uncertainty calibration, and independent measured datasets.
 

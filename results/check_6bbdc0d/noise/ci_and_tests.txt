@@ -1,0 +1,20 @@
+# GitHub Actions, 7 December 2026 (UTC), second round
+47767812886  Scientific search and QPhase validation   90cf401  success   360 passed in 52.72 s
+47767812704  Core engine tests                         90cf401  success   74 passed, 4 skipped in 88.25 s; 30 passed in 40.22 s (GCC 15.2.0)
+
+# Local (Python 3.13.18)
+CI test list of "Scientific search and QPhase validation":
+  e994cf5                         323 passed
+  c11703c (non-finite numbers)    328 passed
+  2184445 (the adapters)          360 passed
+
+# The 37 new tests on earlier code
+on e994cf5: 29 failed, 8 passed
+on c11703c: 24 of the 32 that came with 2184445 failed, 8 passed
+The 8 that pass on earlier code: for each of dynamics, reaction network, population and materials, "nothing
+validated on a target that depends on nothing" and "nothing validated when the noise is above the tolerance".
+
+# The measurement on the final code, repeated
+All eight after_*.json files were produced again from an export of commit 2184445 (git archive), with the
+script as it stands after --rule-on-adjudication-only was added. Each is identical to the stored file apart from
+the "seconds" fields.

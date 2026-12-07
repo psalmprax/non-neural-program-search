@@ -106,7 +106,7 @@ class MaterialsStructurePropertyAdapter:
     (``scientific_search.term_support``). Without the rule a true
     one-descriptor relation was validated together with every pair that adds
     a second descriptor to it, ten of them per run (docs/check_6bbdc0d.md,
-    "Noise").
+    second round).
     """
 
     domain_id = "materials-structure-property-discovery"

@@ -63,6 +63,27 @@
   "validated_supports": {}
  },
  {
+  "state": "after_rule_on_adjudication_only",
+  "adapter": "dynamics",
+  "scenario": "null",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 0,
+  "runs_with_planted_validated": null,
+  "runs_with_only_planted_validated": null,
+  "validated_planted_plus_extra_terms": null,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   0,
+   0
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 0,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {}
+ },
+ {
   "state": "as_found_100_seeds",
   "adapter": "dynamics",
   "scenario": "null",
@@ -189,6 +210,27 @@
   "validated_supports": {}
  },
  {
+  "state": "after_rule_on_adjudication_only",
+  "adapter": "dynamics",
+  "scenario": "other: saturating predation, noise 1%",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 0,
+  "runs_with_planted_validated": null,
+  "runs_with_only_planted_validated": null,
+  "validated_planted_plus_extra_terms": null,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   0,
+   0
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 0,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {}
+ },
+ {
   "state": "as_found",
   "adapter": "dynamics",
   "scenario": "planted, exact",
@@ -240,6 +282,29 @@
  },
  {
   "state": "after",
+  "adapter": "dynamics",
+  "scenario": "planted, exact",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 5,
+  "runs_with_planted_validated": 5,
+  "runs_with_only_planted_validated": 5,
+  "validated_planted_plus_extra_terms": 0,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   1,
+   1
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 10,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {
+   "x0 , x0*x1 , x1": 5
+  }
+ },
+ {
+  "state": "after_rule_on_adjudication_only",
   "adapter": "dynamics",
   "scenario": "planted, exact",
   "runs": 5,
@@ -408,6 +473,29 @@
   }
  },
  {
+  "state": "after_rule_on_adjudication_only",
+  "adapter": "dynamics",
+  "scenario": "planted, noise 1%",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 5,
+  "runs_with_planted_validated": 5,
+  "runs_with_only_planted_validated": 5,
+  "validated_planted_plus_extra_terms": 0,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   1,
+   1
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 10,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {
+   "x0 , x0*x1 , x1": 5
+  }
+ },
+ {
   "state": "as_found_100_seeds",
   "adapter": "dynamics",
   "scenario": "planted, noise 1%",
@@ -524,6 +612,27 @@
  },
  {
   "state": "after",
+  "adapter": "dynamics",
+  "scenario": "planted, noise 10%",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 0,
+  "runs_with_planted_validated": 0,
+  "runs_with_only_planted_validated": 0,
+  "validated_planted_plus_extra_terms": 0,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   0,
+   0
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 0,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {}
+ },
+ {
+  "state": "after_rule_on_adjudication_only",
   "adapter": "dynamics",
   "scenario": "planted, noise 10%",
   "runs": 5,
@@ -611,6 +720,27 @@
   "validated_supports": {}
  },
  {
+  "state": "after_rule_on_adjudication_only",
+  "adapter": "dynamics",
+  "scenario": "planted, noise 3%",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 0,
+  "runs_with_planted_validated": 0,
+  "runs_with_only_planted_validated": 0,
+  "validated_planted_plus_extra_terms": 0,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   0,
+   0
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 3,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {}
+ },
+ {
   "state": "as_found",
   "adapter": "dynamics",
   "scenario": "planted, noise 5%",
@@ -674,6 +804,27 @@
   "validated_supports": {}
  },
  {
+  "state": "after_rule_on_adjudication_only",
+  "adapter": "dynamics",
+  "scenario": "planted, noise 5%",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 0,
+  "runs_with_planted_validated": 0,
+  "runs_with_only_planted_validated": 0,
+  "validated_planted_plus_extra_terms": 0,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   0,
+   0
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 0,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {}
+ },
+ {
   "state": "as_found",
   "adapter": "reaction_network",
   "scenario": "null",
@@ -717,6 +868,27 @@
  },
  {
   "state": "after",
+  "adapter": "reaction_network",
+  "scenario": "null",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 0,
+  "runs_with_planted_validated": null,
+  "runs_with_only_planted_validated": null,
+  "validated_planted_plus_extra_terms": null,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   0,
+   0
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 0,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {}
+ },
+ {
+  "state": "after_rule_on_adjudication_only",
   "adapter": "reaction_network",
   "scenario": "null",
   "runs": 5,
@@ -863,6 +1035,27 @@
   "validated_supports": {}
  },
  {
+  "state": "after_rule_on_adjudication_only",
+  "adapter": "reaction_network",
+  "scenario": "null, conservation tolerance 2.0",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 0,
+  "runs_with_planted_validated": null,
+  "runs_with_only_planted_validated": null,
+  "validated_planted_plus_extra_terms": null,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   0,
+   0
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 0,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {}
+ },
+ {
   "state": "as_found_100_seeds",
   "adapter": "reaction_network",
   "scenario": "null, conservation tolerance 2.0",
@@ -989,6 +1182,27 @@
   "validated_supports": {}
  },
  {
+  "state": "after_rule_on_adjudication_only",
+  "adapter": "reaction_network",
+  "scenario": "other: Michaelis-Menten first step, noise 1%, conservation tolerance 0.05",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 0,
+  "runs_with_planted_validated": null,
+  "runs_with_only_planted_validated": null,
+  "validated_planted_plus_extra_terms": null,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   0,
+   0
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 0,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {}
+ },
+ {
   "state": "as_found",
   "adapter": "reaction_network",
   "scenario": "other: true second step missing from the library, noise 1%, conservation tolerance 0.05",
@@ -1032,6 +1246,27 @@
  },
  {
   "state": "after",
+  "adapter": "reaction_network",
+  "scenario": "other: true second step missing from the library, noise 1%, conservation tolerance 0.05",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 0,
+  "runs_with_planted_validated": null,
+  "runs_with_only_planted_validated": null,
+  "validated_planted_plus_extra_terms": null,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   0,
+   0
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 0,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {}
+ },
+ {
+  "state": "after_rule_on_adjudication_only",
   "adapter": "reaction_network",
   "scenario": "other: true second step missing from the library, noise 1%, conservation tolerance 0.05",
   "runs": 5,
@@ -1103,6 +1338,29 @@
  },
  {
   "state": "after",
+  "adapter": "reaction_network",
+  "scenario": "planted, exact",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 5,
+  "runs_with_planted_validated": 5,
+  "runs_with_only_planted_validated": 5,
+  "validated_planted_plus_extra_terms": 0,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   1,
+   1
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 7,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {
+   "A->B , B->C": 5
+  }
+ },
+ {
+  "state": "after_rule_on_adjudication_only",
   "adapter": "reaction_network",
   "scenario": "planted, exact",
   "runs": 5,
@@ -1263,6 +1521,29 @@
   }
  },
  {
+  "state": "after_rule_on_adjudication_only",
+  "adapter": "reaction_network",
+  "scenario": "planted, noise 1%",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 5,
+  "runs_with_planted_validated": 5,
+  "runs_with_only_planted_validated": 5,
+  "validated_planted_plus_extra_terms": 0,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   1,
+   1
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 6,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {
+   "A->B , B->C": 5
+  }
+ },
+ {
   "state": "as_found_100_seeds",
   "adapter": "reaction_network",
   "scenario": "planted, noise 1%",
@@ -1381,6 +1662,29 @@
  },
  {
   "state": "after",
+  "adapter": "reaction_network",
+  "scenario": "planted, noise 1%, conservation tolerance 0.05",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 5,
+  "runs_with_planted_validated": 5,
+  "runs_with_only_planted_validated": 5,
+  "validated_planted_plus_extra_terms": 0,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   1,
+   1
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 6,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {
+   "A->B , B->C": 5
+  }
+ },
+ {
+  "state": "after_rule_on_adjudication_only",
   "adapter": "reaction_network",
   "scenario": "planted, noise 1%, conservation tolerance 0.05",
   "runs": 5,
@@ -1541,6 +1845,27 @@
   "validated_supports": {}
  },
  {
+  "state": "after_rule_on_adjudication_only",
+  "adapter": "reaction_network",
+  "scenario": "planted, noise 10%",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 0,
+  "runs_with_planted_validated": 0,
+  "runs_with_only_planted_validated": 0,
+  "validated_planted_plus_extra_terms": 0,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   0,
+   0
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 0,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {}
+ },
+ {
   "state": "as_found",
   "adapter": "reaction_network",
   "scenario": "planted, noise 3%",
@@ -1584,6 +1909,29 @@
  },
  {
   "state": "after",
+  "adapter": "reaction_network",
+  "scenario": "planted, noise 3%",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 2,
+  "runs_with_planted_validated": 2,
+  "runs_with_only_planted_validated": 2,
+  "validated_planted_plus_extra_terms": 0,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   0,
+   1
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 3,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {
+   "A->B , B->C": 2
+  }
+ },
+ {
+  "state": "after_rule_on_adjudication_only",
   "adapter": "reaction_network",
   "scenario": "planted, noise 3%",
   "runs": 5,
@@ -1681,6 +2029,29 @@
   }
  },
  {
+  "state": "after_rule_on_adjudication_only",
+  "adapter": "reaction_network",
+  "scenario": "planted, noise 3%, conservation tolerance 0.2",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 2,
+  "runs_with_planted_validated": 2,
+  "runs_with_only_planted_validated": 2,
+  "validated_planted_plus_extra_terms": 0,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   0,
+   1
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 3,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {
+   "A->B , B->C": 2
+  }
+ },
+ {
   "state": "as_found",
   "adapter": "reaction_network",
   "scenario": "planted, noise 5%",
@@ -1744,6 +2115,27 @@
   "validated_supports": {}
  },
  {
+  "state": "after_rule_on_adjudication_only",
+  "adapter": "reaction_network",
+  "scenario": "planted, noise 5%",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 0,
+  "runs_with_planted_validated": 0,
+  "runs_with_only_planted_validated": 0,
+  "validated_planted_plus_extra_terms": 0,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   0,
+   0
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 0,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {}
+ },
+ {
   "state": "as_found",
   "adapter": "population",
   "scenario": "null",
@@ -1787,6 +2179,27 @@
  },
  {
   "state": "after",
+  "adapter": "population",
+  "scenario": "null",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 0,
+  "runs_with_planted_validated": null,
+  "runs_with_only_planted_validated": null,
+  "validated_planted_plus_extra_terms": null,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   0,
+   0
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 0,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {}
+ },
+ {
+  "state": "after_rule_on_adjudication_only",
   "adapter": "population",
   "scenario": "null",
   "runs": 5,
@@ -1933,6 +2346,27 @@
   "validated_supports": {}
  },
  {
+  "state": "after_rule_on_adjudication_only",
+  "adapter": "population",
+  "scenario": "other: Allee effect, noise 1%",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 0,
+  "runs_with_planted_validated": null,
+  "runs_with_only_planted_validated": null,
+  "validated_planted_plus_extra_terms": null,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   0,
+   0
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 0,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {}
+ },
+ {
   "state": "as_found",
   "adapter": "population",
   "scenario": "planted, exact",
@@ -1980,6 +2414,29 @@
  },
  {
   "state": "after",
+  "adapter": "population",
+  "scenario": "planted, exact",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 5,
+  "runs_with_planted_validated": 5,
+  "runs_with_only_planted_validated": 5,
+  "validated_planted_plus_extra_terms": 0,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   1,
+   1
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 0,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {
+   "0on0 , 1on0 , 1on1": 5
+  }
+ },
+ {
+  "state": "after_rule_on_adjudication_only",
   "adapter": "population",
   "scenario": "planted, exact",
   "runs": 5,
@@ -2142,6 +2599,29 @@
   }
  },
  {
+  "state": "after_rule_on_adjudication_only",
+  "adapter": "population",
+  "scenario": "planted, noise 1%",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 5,
+  "runs_with_planted_validated": 5,
+  "runs_with_only_planted_validated": 5,
+  "validated_planted_plus_extra_terms": 0,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   1,
+   1
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 5,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {
+   "0on0 , 1on0 , 1on1": 5
+  }
+ },
+ {
   "state": "as_found_100_seeds",
   "adapter": "population",
   "scenario": "planted, noise 1%",
@@ -2256,6 +2736,27 @@
  },
  {
   "state": "after",
+  "adapter": "population",
+  "scenario": "planted, noise 1%, 20 samples with the first population absent",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 5,
+  "runs_with_anything_validated": 0,
+  "runs_with_planted_validated": 0,
+  "runs_with_only_planted_validated": 0,
+  "validated_planted_plus_extra_terms": 0,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   0,
+   0
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 0,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {}
+ },
+ {
+  "state": "after_rule_on_adjudication_only",
   "adapter": "population",
   "scenario": "planted, noise 1%, 20 samples with the first population absent",
   "runs": 5,
@@ -2410,6 +2911,29 @@
   }
  },
  {
+  "state": "after_rule_on_adjudication_only",
+  "adapter": "population",
+  "scenario": "planted, noise 1%, 20 samples with the first population absent, boundary tolerance 0.05",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 5,
+  "runs_with_planted_validated": 5,
+  "runs_with_only_planted_validated": 5,
+  "validated_planted_plus_extra_terms": 0,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   1,
+   1
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 5,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {
+   "0on0 , 1on0 , 1on1": 5
+  }
+ },
+ {
   "state": "as_found_100_seeds",
   "adapter": "population",
   "scenario": "planted, noise 1%, 20 samples with the first population absent, boundary tolerance 0.05",
@@ -2524,6 +3048,27 @@
  },
  {
   "state": "after",
+  "adapter": "population",
+  "scenario": "planted, noise 10%",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 0,
+  "runs_with_planted_validated": 0,
+  "runs_with_only_planted_validated": 0,
+  "validated_planted_plus_extra_terms": 0,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   0,
+   0
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 0,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {}
+ },
+ {
+  "state": "after_rule_on_adjudication_only",
   "adapter": "population",
   "scenario": "planted, noise 10%",
   "runs": 5,
@@ -2615,6 +3160,29 @@
   }
  },
  {
+  "state": "after_rule_on_adjudication_only",
+  "adapter": "population",
+  "scenario": "planted, noise 3%",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 1,
+  "runs_with_planted_validated": 1,
+  "runs_with_only_planted_validated": 1,
+  "validated_planted_plus_extra_terms": 0,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   0,
+   1
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 1,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {
+   "0on0 , 1on0 , 1on1": 1
+  }
+ },
+ {
   "state": "as_found",
   "adapter": "population",
   "scenario": "planted, noise 5%",
@@ -2678,6 +3246,27 @@
   "validated_supports": {}
  },
  {
+  "state": "after_rule_on_adjudication_only",
+  "adapter": "population",
+  "scenario": "planted, noise 5%",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 0,
+  "runs_with_planted_validated": 0,
+  "runs_with_only_planted_validated": 0,
+  "validated_planted_plus_extra_terms": 0,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   0,
+   0
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 0,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {}
+ },
+ {
   "state": "as_found",
   "adapter": "materials",
   "scenario": "null",
@@ -2721,6 +3310,27 @@
  },
  {
   "state": "after",
+  "adapter": "materials",
+  "scenario": "null",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 0,
+  "runs_with_planted_validated": null,
+  "runs_with_only_planted_validated": null,
+  "validated_planted_plus_extra_terms": null,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   0,
+   0
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 0,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {}
+ },
+ {
+  "state": "after_rule_on_adjudication_only",
   "adapter": "materials",
   "scenario": "null",
   "runs": 5,
@@ -2825,6 +3435,27 @@
   "validated_supports": {}
  },
  {
+  "state": "after_rule_on_adjudication_only",
+  "adapter": "materials",
+  "scenario": "other: property curved in the descriptor, noise 1%",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 0,
+  "runs_with_planted_validated": null,
+  "runs_with_only_planted_validated": null,
+  "validated_planted_plus_extra_terms": null,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   0,
+   0
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 0,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {}
+ },
+ {
   "state": "as_found",
   "adapter": "materials",
   "scenario": "planted, exact",
@@ -2904,6 +3535,31 @@
  },
  {
   "state": "after",
+  "adapter": "materials",
+  "scenario": "planted, exact",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 5,
+  "runs_with_planted_validated": 5,
+  "runs_with_only_planted_validated": 0,
+  "validated_planted_plus_extra_terms": 0,
+  "validated_other": 10,
+  "validated_per_run_min_max": [
+   3,
+   3
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 50,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {
+   "mean_atomic_mass , mean_valence_electrons": 5,
+   "mean_atomic_mass , std_atomic_number": 5,
+   "mean_atomic_number": 5
+  }
+ },
+ {
+  "state": "after_rule_on_adjudication_only",
   "adapter": "materials",
   "scenario": "planted, exact",
   "runs": 5,
@@ -3029,6 +3685,33 @@
   }
  },
  {
+  "state": "after_rule_on_adjudication_only",
+  "adapter": "materials",
+  "scenario": "planted, noise 1%",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 5,
+  "runs_with_planted_validated": 5,
+  "runs_with_only_planted_validated": 0,
+  "validated_planted_plus_extra_terms": 3,
+  "validated_other": 5,
+  "validated_per_run_min_max": [
+   2,
+   5
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 48,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {
+   "mean_atomic_mass , mean_valence_electrons": 5,
+   "mean_atomic_number": 5,
+   "density_g_cm3 , mean_atomic_number": 1,
+   "mean_atomic_number , mean_coordination": 1,
+   "mean_atomic_number , volume_per_atom": 1
+  }
+ },
+ {
   "state": "after_20_seeds",
   "adapter": "materials",
   "scenario": "planted, noise 1%",
@@ -3119,6 +3802,27 @@
  },
  {
   "state": "after",
+  "adapter": "materials",
+  "scenario": "planted, noise 10%",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 0,
+  "runs_with_planted_validated": 0,
+  "runs_with_only_planted_validated": 0,
+  "validated_planted_plus_extra_terms": 0,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   0,
+   0
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 0,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {}
+ },
+ {
+  "state": "after_rule_on_adjudication_only",
   "adapter": "materials",
   "scenario": "planted, noise 10%",
   "runs": 5,
@@ -3238,6 +3942,32 @@
   }
  },
  {
+  "state": "after_rule_on_adjudication_only",
+  "adapter": "materials",
+  "scenario": "planted, noise 3%",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 5,
+  "runs_with_planted_validated": 5,
+  "runs_with_only_planted_validated": 4,
+  "validated_planted_plus_extra_terms": 3,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   1,
+   4
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 47,
+  "turned_away_by_the_term_rule_at_stability": 0,
+  "validated_supports": {
+   "mean_atomic_number": 5,
+   "density_g_cm3 , mean_atomic_number": 1,
+   "mean_atomic_number , mean_coordination": 1,
+   "mean_atomic_number , volume_per_atom": 1
+  }
+ },
+ {
   "state": "as_found",
   "adapter": "materials",
   "scenario": "planted, noise 5%",
@@ -3320,6 +4050,27 @@
   ],
   "turned_away_by_the_term_rule_at_adjudication": 35,
   "turned_away_by_the_term_rule_at_stability": 3,
+  "validated_supports": {}
+ },
+ {
+  "state": "after_rule_on_adjudication_only",
+  "adapter": "materials",
+  "scenario": "planted, noise 5%",
+  "runs": 5,
+  "runs_ending_in_an_error": 0,
+  "candidates_ending_in_an_adapter_error": 0,
+  "runs_with_nothing_proposed": 0,
+  "runs_with_anything_validated": 0,
+  "runs_with_planted_validated": 0,
+  "runs_with_only_planted_validated": 0,
+  "validated_planted_plus_extra_terms": 0,
+  "validated_other": 0,
+  "validated_per_run_min_max": [
+   0,
+   0
+  ],
+  "turned_away_by_the_term_rule_at_adjudication": 35,
+  "turned_away_by_the_term_rule_at_stability": 0,
   "validated_supports": {}
  }
 ]

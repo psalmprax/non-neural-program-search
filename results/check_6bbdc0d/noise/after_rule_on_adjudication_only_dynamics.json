@@ -1,0 +1,845 @@
+{
+ "dynamics": [
+  {
+   "scenario": "planted, exact",
+   "runs": 5,
+   "runs_ending_in_an_error": 0,
+   "candidates_ending_in_an_adapter_error": 0,
+   "proposed_per_run": [
+    31,
+    31,
+    31,
+    31,
+    31
+   ],
+   "validated_per_run": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "runs_with_anything_validated": 5,
+   "decisions": {
+    "INSUFFICIENT_EVIDENCE": 5
+   },
+   "turned_away_by_the_term_rule_at_adjudication": 10,
+   "turned_away_by_the_term_rule_at_stability": 0,
+   "seconds": 0.8,
+   "per_seed": [
+    {
+     "seed": 0,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 1,
+     "planted": 1,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [
+      "x0 , x0*x1 , x1"
+     ],
+     "stopped_at": {
+      "rejected@adjudication": 30
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 2,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 1,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 1,
+     "planted": 1,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [
+      "x0 , x0*x1 , x1"
+     ],
+     "stopped_at": {
+      "rejected@adjudication": 30
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 2,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 2,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 1,
+     "planted": 1,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [
+      "x0 , x0*x1 , x1"
+     ],
+     "stopped_at": {
+      "rejected@adjudication": 30
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 2,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 3,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 1,
+     "planted": 1,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [
+      "x0 , x0*x1 , x1"
+     ],
+     "stopped_at": {
+      "rejected@adjudication": 30
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 2,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 4,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 1,
+     "planted": 1,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [
+      "x0 , x0*x1 , x1"
+     ],
+     "stopped_at": {
+      "rejected@adjudication": 30
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 2,
+     "turned_away_by_the_term_rule_at_stability": 0
+    }
+   ],
+   "runs_with_planted_validated": 5,
+   "runs_with_only_planted_validated": 5,
+   "validated_planted_plus_extra_terms": 0,
+   "validated_other": 0
+  },
+  {
+   "scenario": "planted, noise 1%",
+   "runs": 5,
+   "runs_ending_in_an_error": 0,
+   "candidates_ending_in_an_adapter_error": 0,
+   "proposed_per_run": [
+    31,
+    31,
+    31,
+    31,
+    31
+   ],
+   "validated_per_run": [
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "runs_with_anything_validated": 5,
+   "decisions": {
+    "INSUFFICIENT_EVIDENCE": 5
+   },
+   "turned_away_by_the_term_rule_at_adjudication": 10,
+   "turned_away_by_the_term_rule_at_stability": 0,
+   "seconds": 0.9,
+   "per_seed": [
+    {
+     "seed": 0,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 1,
+     "planted": 1,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [
+      "x0 , x0*x1 , x1"
+     ],
+     "stopped_at": {
+      "rejected@adjudication": 30
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 2,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 1,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 1,
+     "planted": 1,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [
+      "x0 , x0*x1 , x1"
+     ],
+     "stopped_at": {
+      "rejected@adjudication": 30
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 2,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 2,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 1,
+     "planted": 1,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [
+      "x0 , x0*x1 , x1"
+     ],
+     "stopped_at": {
+      "rejected@adjudication": 30
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 2,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 3,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 1,
+     "planted": 1,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [
+      "x0 , x0*x1 , x1"
+     ],
+     "stopped_at": {
+      "rejected@adjudication": 30
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 2,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 4,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 1,
+     "planted": 1,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [
+      "x0 , x0*x1 , x1"
+     ],
+     "stopped_at": {
+      "rejected@adjudication": 30
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 2,
+     "turned_away_by_the_term_rule_at_stability": 0
+    }
+   ],
+   "runs_with_planted_validated": 5,
+   "runs_with_only_planted_validated": 5,
+   "validated_planted_plus_extra_terms": 0,
+   "validated_other": 0
+  },
+  {
+   "scenario": "planted, noise 3%",
+   "runs": 5,
+   "runs_ending_in_an_error": 0,
+   "candidates_ending_in_an_adapter_error": 0,
+   "proposed_per_run": [
+    31,
+    31,
+    31,
+    31,
+    31
+   ],
+   "validated_per_run": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "runs_with_anything_validated": 0,
+   "decisions": {
+    "INSUFFICIENT_EVIDENCE": 5
+   },
+   "turned_away_by_the_term_rule_at_adjudication": 3,
+   "turned_away_by_the_term_rule_at_stability": 0,
+   "seconds": 0.7,
+   "per_seed": [
+    {
+     "seed": 0,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": 0,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 30,
+      "rejected-validation@forward_test": 1
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 1,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 1,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": 0,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 31
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 2,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": 0,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 31
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 3,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": 0,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 30,
+      "rejected-validation@forward_test": 1
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 2,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 4,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": 0,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 31
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    }
+   ],
+   "runs_with_planted_validated": 0,
+   "runs_with_only_planted_validated": 0,
+   "validated_planted_plus_extra_terms": 0,
+   "validated_other": 0
+  },
+  {
+   "scenario": "planted, noise 5%",
+   "runs": 5,
+   "runs_ending_in_an_error": 0,
+   "candidates_ending_in_an_adapter_error": 0,
+   "proposed_per_run": [
+    31,
+    31,
+    31,
+    31,
+    31
+   ],
+   "validated_per_run": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "runs_with_anything_validated": 0,
+   "decisions": {
+    "INSUFFICIENT_EVIDENCE": 5
+   },
+   "turned_away_by_the_term_rule_at_adjudication": 0,
+   "turned_away_by_the_term_rule_at_stability": 0,
+   "seconds": 0.7,
+   "per_seed": [
+    {
+     "seed": 0,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": 0,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 31
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 1,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": 0,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 31
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 2,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": 0,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 31
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 3,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": 0,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 31
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 4,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": 0,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 31
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    }
+   ],
+   "runs_with_planted_validated": 0,
+   "runs_with_only_planted_validated": 0,
+   "validated_planted_plus_extra_terms": 0,
+   "validated_other": 0
+  },
+  {
+   "scenario": "planted, noise 10%",
+   "runs": 5,
+   "runs_ending_in_an_error": 0,
+   "candidates_ending_in_an_adapter_error": 0,
+   "proposed_per_run": [
+    31,
+    31,
+    31,
+    31,
+    31
+   ],
+   "validated_per_run": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "runs_with_anything_validated": 0,
+   "decisions": {
+    "INSUFFICIENT_EVIDENCE": 5
+   },
+   "turned_away_by_the_term_rule_at_adjudication": 0,
+   "turned_away_by_the_term_rule_at_stability": 0,
+   "seconds": 0.7,
+   "per_seed": [
+    {
+     "seed": 0,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": 0,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 31
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 1,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": 0,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 31
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 2,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": 0,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 31
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 3,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": 0,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 31
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 4,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": 0,
+     "planted_plus_extra_terms": 0,
+     "other": 0,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 31
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    }
+   ],
+   "runs_with_planted_validated": 0,
+   "runs_with_only_planted_validated": 0,
+   "validated_planted_plus_extra_terms": 0,
+   "validated_other": 0
+  },
+  {
+   "scenario": "null",
+   "runs": 5,
+   "runs_ending_in_an_error": 0,
+   "candidates_ending_in_an_adapter_error": 0,
+   "proposed_per_run": [
+    31,
+    31,
+    31,
+    31,
+    31
+   ],
+   "validated_per_run": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "runs_with_anything_validated": 0,
+   "decisions": {
+    "INSUFFICIENT_EVIDENCE": 5
+   },
+   "turned_away_by_the_term_rule_at_adjudication": 0,
+   "turned_away_by_the_term_rule_at_stability": 0,
+   "seconds": 0.0,
+   "per_seed": [
+    {
+     "seed": 0,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": null,
+     "planted_plus_extra_terms": null,
+     "other": null,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 31
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 1,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": null,
+     "planted_plus_extra_terms": null,
+     "other": null,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 31
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 2,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": null,
+     "planted_plus_extra_terms": null,
+     "other": null,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 31
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 3,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": null,
+     "planted_plus_extra_terms": null,
+     "other": null,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 31
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 4,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": null,
+     "planted_plus_extra_terms": null,
+     "other": null,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 31
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    }
+   ]
+  },
+  {
+   "scenario": "other: saturating predation, noise 1%",
+   "runs": 5,
+   "runs_ending_in_an_error": 0,
+   "candidates_ending_in_an_adapter_error": 0,
+   "proposed_per_run": [
+    31,
+    31,
+    31,
+    31,
+    31
+   ],
+   "validated_per_run": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "runs_with_anything_validated": 0,
+   "decisions": {
+    "INSUFFICIENT_EVIDENCE": 5
+   },
+   "turned_away_by_the_term_rule_at_adjudication": 0,
+   "turned_away_by_the_term_rule_at_stability": 0,
+   "seconds": 0.8,
+   "per_seed": [
+    {
+     "seed": 0,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": null,
+     "planted_plus_extra_terms": null,
+     "other": null,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 31
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 1,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": null,
+     "planted_plus_extra_terms": null,
+     "other": null,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 31
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 2,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": null,
+     "planted_plus_extra_terms": null,
+     "other": null,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 31
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 3,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": null,
+     "planted_plus_extra_terms": null,
+     "other": null,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 31
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    },
+    {
+     "seed": 4,
+     "decision": "INSUFFICIENT_EVIDENCE",
+     "proposed": 31,
+     "error": null,
+     "adapter_errors": 0,
+     "validated": 0,
+     "planted": null,
+     "planted_plus_extra_terms": null,
+     "other": null,
+     "validated_supports": [],
+     "stopped_at": {
+      "rejected@adjudication": 31
+     },
+     "turned_away_by_the_term_rule_at_adjudication": 0,
+     "turned_away_by_the_term_rule_at_stability": 0
+    }
+   ]
+  }
+ ],
+ "ablation": "term rule switched off on the stability splits, left on the adjudication split"
+}
