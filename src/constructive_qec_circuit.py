@@ -134,11 +134,23 @@ def compile_gauge_schedule(
     measurement_records: list[dict] = []
     slot = 0
 
-    def idle_slot(active_data: set[int], name: str) -> None:
+    def idle_slot(
+        active_data: set[int],
+        name: str,
+        active_ancillas: set[int] | None = None,
+    ) -> None:
+        """Insert explicit idle locations for every inactive data and ancilla qubit."""
         nonlocal slot
+        active_ancillas = active_ancillas or set()
         for q in range(n):
             if q not in active_data:
-                _append(ops, "IDLE", (q,), slot=slot, slot_name=name)
+                _append(ops, "IDLE", (q,), slot=slot, slot_name=name, qubit_role="data")
+        for ancilla_index in range(n_ancillas):
+            if ancilla_index not in active_ancillas:
+                _append(
+                    ops, "IDLE", (n + ancilla_index,), slot=slot,
+                    slot_name=name, qubit_role="ancilla",
+                )
         slot += 1
 
     def phase(axis: str, pairs: Sequence[tuple[int, int]], round_index: int) -> None:
@@ -153,7 +165,7 @@ def compile_gauge_schedule(
             for q in range(n):
                 _append(ops, "H", (q,), round=round_index, axis=axis,
                         basis_change="X_to_Z", slot=slot)
-            idle_slot(set(range(n)), f"r{round_index}-X-data-basis-in")
+            idle_slot(set(range(n)), f"r{round_index}-X-data-basis-in", active_ancillas=set())
 
         for batch_index, gauge_indices in enumerate(batches):
             # A bounded ancilla pool is reused across batches. All checks in
@@ -165,7 +177,7 @@ def compile_gauge_schedule(
                 prep = "RESET_PLUS" if axis == "X" and x_direction == "ancilla_control" else "RESET_ZERO"
                 _append(ops, prep, (anc,), round=round_index, axis=axis,
                         gauge_index=gauge_index, batch_index=batch_index, slot=slot)
-            idle_slot(set(), f"r{round_index}-{axis}-b{batch_index}-prep")
+            idle_slot(set(), f"r{round_index}-{axis}-b{batch_index}-prep", active_ancillas={gauge_index % batch_size for gauge_index in gauge_indices})
 
             for endpoint in (0, 1):
                 active: set[int] = set()
@@ -194,14 +206,14 @@ def compile_gauge_schedule(
                 if len(touched) != len(set(touched)):
                     raise ArithmeticError(f"{axis} gauge batch {batch_index} layer {endpoint} has a qubit conflict")
                 ops.extend(cnot_ops)
-                idle_slot(active, f"r{round_index}-{axis}-b{batch_index}-cx{endpoint}")
+                idle_slot(active, f"r{round_index}-{axis}-b{batch_index}-cx{endpoint}", active_ancillas={q - n for op in cnot_ops for q in op["qubits"] if q >= n})
 
             if axis == "X" and x_direction == "ancilla_control":
                 for gauge_index in gauge_indices:
                     anc = n + (gauge_index % batch_size)
                     _append(ops, "H", (anc,), round=round_index, axis=axis,
                             gauge_index=gauge_index, batch_index=batch_index, slot=slot)
-                idle_slot(set(), f"r{round_index}-{axis}-b{batch_index}-basis-rotation")
+                idle_slot(set(), f"r{round_index}-{axis}-b{batch_index}-basis-rotation", active_ancillas={gauge_index % batch_size for gauge_index in gauge_indices})
 
             for gauge_index in gauge_indices:
                 anc = n + (gauge_index % batch_size)
@@ -216,13 +228,13 @@ def compile_gauge_schedule(
                     "axis": axis, "gauge_index": gauge_index, "ancilla": anc,
                     "batch_index": batch_index,
                 })
-            idle_slot(set(), f"r{round_index}-{axis}-b{batch_index}-readout")
+            idle_slot(set(), f"r{round_index}-{axis}-b{batch_index}-readout", active_ancillas={gauge_index % batch_size for gauge_index in gauge_indices})
 
         if axis == "X" and x_direction == "data_control":
             for q in range(n):
                 _append(ops, "H", (q,), round=round_index, axis=axis,
                         basis_change="Z_to_X", slot=slot)
-            idle_slot(set(range(n)), f"r{round_index}-X-data-basis-out")
+            idle_slot(set(range(n)), f"r{round_index}-X-data-basis-out", active_ancillas=set())
 
     for round_index in range(rounds):
         phase("X", x_pairs, round_index)
@@ -251,13 +263,15 @@ def compile_gauge_schedule(
             "h": sum(op["kind"] == "H" for op in ops),
             "reset": sum(op["kind"] in ("RESET_PLUS", "RESET_ZERO") for op in ops),
             "measurement": sum(op["kind"] == "MEASURE_Z" for op in ops),
-            "idle_data_locations": sum(op["kind"] == "IDLE" for op in ops),
+            "idle_data_locations": sum(op["kind"] == "IDLE" and op["qubits"][0] < n for op in ops),
+            "idle_ancilla_locations": sum(op["kind"] == "IDLE" and op["qubits"][0] >= n for op in ops),
+            "idle_locations": sum(op["kind"] == "IDLE" for op in ops),
         },
         "cnot_layers_per_round": 2 * (
             (len(x_pairs) + n_ancillas - 1) // n_ancillas
             + (len(z_pairs) + n_ancillas - 1) // n_ancillas
         ),
-        "scope": "Pauli gauge measurements, ideal encoded initial state, perfect final centre readout; no ancilla-idle or non-Pauli noise",
+        "scope": "Pauli gauge measurements, ideal encoded initial state and perfect final centre readout; explicit data/ancilla idle locations, no non-Pauli noise",
     }
 
 
@@ -449,7 +463,7 @@ def _run_fault(schedule: dict, fault: dict | None = None) -> dict[str, Any]:
 
 
 def enumerate_single_faults(schedule: dict) -> list[dict[str, Any]]:
-    """Enumerate all single reset, H, CNOT, idle-data and measurement faults."""
+    """Enumerate all single reset, H, CNOT, data/ancilla-idle and measurement faults."""
     events = []
     for op_index, op in enumerate(schedule["operations"]):
         kind, qs = op["kind"], op["qubits"]
@@ -536,7 +550,7 @@ def audit_single_fault_tolerance(schedule: dict) -> dict[str, Any]:
         "single_fault_logical_failure_coefficient": coefficient,
         "detector_bits_per_round": schedule["center_bits_per_round"],
         "detector_bits_total": (schedule["rounds"] + 1) * schedule["center_bits_per_round"],
-        "scope": "exact single-fault enumeration; uniform fault-location rate p; perfect final centre readout; no multi-fault combinations",
+        "scope": "exact single-fault enumeration including data and ancilla idles; uniform fault-location rate p; perfect final centre readout; no multi-fault combinations",
     }
 
 
