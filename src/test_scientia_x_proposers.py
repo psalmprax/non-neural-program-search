@@ -24,7 +24,7 @@ def make_problem(problem_id="sum"):
     )
     targets = tuple(row["x"] + row["y"] for row in rows)
     return DiscoveryProblem(
-        problem_id, ("x", "y"), rows, targets,
+        problem_id, ("x", "y"), rows, targets, target_name="response",
         metadata={"fixture": {"kind": "linear", "split": "training"}},
     )
 
