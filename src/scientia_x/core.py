@@ -400,6 +400,7 @@ class HypothesisArchive:
     REGISTRATION_EVENT = "scientia_x.hypotheses_registered"
     SELECTION_EVENT = "scientia_x.experiment_selected"
     OBSERVATION_EVENT = "scientia_x.observation_recorded"
+    PLAN_EVENT = "scientia_x.adaptive_policy_planned"
 
     def __init__(self, hypotheses: Iterable[Hypothesis], *,
                  ledger: EvidenceLedger | None = None) -> None:
@@ -515,6 +516,241 @@ class HypothesisArchive:
             "information_per_cost": selected.information_per_cost,
         }, expected_latest=(self.OBSERVATION_EVENT, self._latest_observation_hash))
         return selected
+
+
+    @_archive_synchronized
+    def plan_adaptive_experiments(
+        self,
+        experiments: Iterable[Experiment],
+        *,
+        total_budget: float,
+        max_search_nodes: int = 20_000,
+        max_depth: int | None = None,
+        entropy_tolerance_bits: float = 1e-12,
+    ) -> dict[str, Any]:
+        """Find an exact outcome-adaptive experiment policy under a hard cost budget.
+
+        Dynamic programming minimizes expected terminal posterior entropy. Each
+        experiment can be used at most once on each path. The planner accounts
+        for outcome-dependent follow-up choices, unlike one-step EIG-per-cost
+        ranking. Stopping is always allowed.
+
+        The finite search is explicitly bounded. If max_search_nodes is
+        exceeded, this method returns UNRESOLVED_SEARCH_BUDGET with no partial
+        policy. The chosen policy is hash-committed to the evidence ledger;
+        only its digest and inputs are stored, while the returned value contains
+        the full outcome tree.
+        """
+        if not _finite_real(total_budget) or float(total_budget) < 0.0:
+            raise ValueError("total_budget must be a finite non-negative number")
+        if (isinstance(max_search_nodes, bool) or not isinstance(max_search_nodes, int)
+                or max_search_nodes < 1):
+            raise ValueError("max_search_nodes must be a positive integer")
+        if (max_depth is not None
+                and (isinstance(max_depth, bool) or not isinstance(max_depth, int)
+                     or max_depth < 0)):
+            raise ValueError("max_depth must be a non-negative integer or None")
+        if (not _finite_real(entropy_tolerance_bits)
+                or float(entropy_tolerance_bits) < 0.0):
+            raise ValueError("entropy_tolerance_bits must be finite and non-negative")
+
+        bank = tuple(sorted(tuple(experiments), key=lambda item: getattr(item, "experiment_id", "")))
+        seen: set[str] = set()
+        for experiment in bank:
+            self._validated_experiment(experiment)
+            if experiment.experiment_id in seen:
+                raise ValueError(f"duplicate experiment_id {experiment.experiment_id!r}")
+            seen.add(experiment.experiment_id)
+
+        budget = float(total_budget)
+        tolerance = float(entropy_tolerance_bits)
+        depth_limit = len(bank) if max_depth is None else min(max_depth, len(bank))
+        hypothesis_ids = tuple(sorted(self._posterior))
+        initial_posterior = tuple(float(self._posterior[hid]) for hid in hypothesis_ids)
+        full_mask = (1 << len(bank)) - 1
+        cache: dict[tuple[tuple[float, ...], int], tuple[float, float, dict[str, Any] | None]] = {}
+        states_evaluated = 0
+
+        class _SearchLimitExceeded(Exception):
+            pass
+
+        def visit(
+            posterior: tuple[float, ...],
+            available_mask: int,
+        ) -> tuple[float, float, dict[str, Any] | None]:
+            nonlocal states_evaluated
+            key = (posterior, available_mask)
+            cached = cache.get(key)
+            if cached is not None:
+                return cached
+
+            states_evaluated += 1
+            if states_evaluated > max_search_nodes:
+                raise _SearchLimitExceeded
+
+            current_entropy = _entropy_bits(posterior)
+            selected_depth = len(bank) - available_mask.bit_count()
+            if available_mask == 0 or selected_depth >= depth_limit:
+                result = (current_entropy, 0.0, None)
+                cache[key] = result
+                return result
+
+            spent_cost = math.fsum(
+                bank[index].cost
+                for index in range(len(bank))
+                if not (available_mask & (1 << index))
+            )
+            remaining_budget = max(0.0, budget - spent_cost)
+            best_entropy = current_entropy
+            best_expected_cost = 0.0
+            best_experiment_id: str | None = None
+            best_policy: dict[str, Any] | None = None
+
+            for index, experiment in enumerate(bank):
+                bit = 1 << index
+                if not (available_mask & bit):
+                    continue
+                if experiment.cost > remaining_budget + 1e-12:
+                    continue
+
+                next_mask = available_mask & ~bit
+                expected_entropy_terms: list[float] = []
+                expected_cost_terms: list[float] = []
+                branches: dict[str, Any] = {}
+
+                for outcome in experiment.outcomes:
+                    outcome_probability = math.fsum(
+                        posterior[position]
+                        * experiment.likelihoods[hypothesis_id][outcome]
+                        for position, hypothesis_id in enumerate(hypothesis_ids)
+                    )
+                    if outcome_probability <= 0.0:
+                        branches[outcome] = {
+                            "probability": 0.0,
+                            "posterior_after": None,
+                            "next": None,
+                        }
+                        continue
+
+                    posterior_after = tuple(
+                        posterior[position]
+                        * experiment.likelihoods[hypothesis_id][outcome]
+                        / outcome_probability
+                        for position, hypothesis_id in enumerate(hypothesis_ids)
+                    )
+                    child_entropy, child_cost, child_policy = visit(
+                        posterior_after, next_mask
+                    )
+                    expected_entropy_terms.append(outcome_probability * child_entropy)
+                    expected_cost_terms.append(outcome_probability * child_cost)
+                    branches[outcome] = {
+                        "probability": outcome_probability,
+                        "posterior_after": {
+                            hid: posterior_after[position]
+                            for position, hid in enumerate(hypothesis_ids)
+                        },
+                        "next": child_policy,
+                    }
+
+                candidate_entropy = math.fsum(expected_entropy_terms)
+                candidate_cost = experiment.cost + math.fsum(expected_cost_terms)
+                if candidate_entropy >= current_entropy - tolerance:
+                    continue
+
+                better = best_experiment_id is None
+                if best_experiment_id is not None:
+                    if candidate_entropy < best_entropy - tolerance:
+                        better = True
+                    elif abs(candidate_entropy - best_entropy) <= tolerance:
+                        if candidate_cost < best_expected_cost - 1e-12:
+                            better = True
+                        elif (abs(candidate_cost - best_expected_cost) <= 1e-12
+                              and experiment.experiment_id < best_experiment_id):
+                            better = True
+
+                if better:
+                    best_entropy = candidate_entropy
+                    best_expected_cost = candidate_cost
+                    best_experiment_id = experiment.experiment_id
+                    best_policy = {
+                        "experiment_id": experiment.experiment_id,
+                        "experiment_cost": experiment.cost,
+                        "posterior_before": {
+                            hid: posterior[position]
+                            for position, hid in enumerate(hypothesis_ids)
+                        },
+                        "remaining_budget_before": remaining_budget,
+                        "expected_terminal_entropy_bits": candidate_entropy,
+                        "expected_additional_cost": candidate_cost,
+                        "expected_information_gain_bits": max(
+                            0.0, current_entropy - candidate_entropy
+                        ),
+                        "branches": branches,
+                    }
+
+            result = (best_entropy, best_expected_cost, best_policy)
+            cache[key] = result
+            return result
+
+        status: str
+        expected_terminal_entropy: float | None
+        expected_cost: float | None
+        policy: dict[str, Any] | None
+        try:
+            expected_terminal_entropy, expected_cost, policy = visit(
+                initial_posterior, full_mask
+            )
+            status = "PLANNED" if policy is not None else "NO_INFORMATIVE_PLAN"
+        except _SearchLimitExceeded:
+            status = "UNRESOLVED_SEARCH_BUDGET"
+            expected_terminal_entropy = None
+            expected_cost = None
+            policy = None
+
+        prior_entropy = _entropy_bits(initial_posterior)
+        expected_information_gain = (
+            None if expected_terminal_entropy is None
+            else max(0.0, prior_entropy - expected_terminal_entropy)
+        )
+        policy_sha256 = (
+            hashlib.sha256(_canonical_json(policy).encode("utf-8")).hexdigest()
+            if policy is not None else None
+        )
+        first_experiment_id = policy["experiment_id"] if policy is not None else None
+        result = {
+            "status": status,
+            "planner": "exact_adaptive_expected_entropy_dp_v1",
+            "posterior_before": {
+                hid: self._posterior[hid] for hid in hypothesis_ids
+            },
+            "total_budget": budget,
+            "max_depth": depth_limit,
+            "max_search_nodes": max_search_nodes,
+            "states_evaluated": states_evaluated,
+            "expected_terminal_entropy_bits": expected_terminal_entropy,
+            "expected_information_gain_bits": expected_information_gain,
+            "expected_cost": expected_cost,
+            "first_experiment_id": first_experiment_id,
+            "policy_sha256": policy_sha256,
+            "policy": policy,
+        }
+        self.ledger.append(self.PLAN_EVENT, {
+            "schema_version": SCHEMA_VERSION,
+            "planner": result["planner"],
+            "status": status,
+            "posterior_before": dict(result["posterior_before"]),
+            "experiment_bank": [experiment.to_dict() for experiment in bank],
+            "total_budget": budget,
+            "max_depth": depth_limit,
+            "max_search_nodes": max_search_nodes,
+            "states_evaluated": states_evaluated,
+            "expected_terminal_entropy_bits": expected_terminal_entropy,
+            "expected_information_gain_bits": expected_information_gain,
+            "expected_cost": expected_cost,
+            "first_experiment_id": first_experiment_id,
+            "policy_sha256": policy_sha256,
+        }, expected_latest=(self.OBSERVATION_EVENT, self._latest_observation_hash))
+        return result
 
     def _posterior_after(self, experiment: Experiment, outcome: str) -> tuple[dict[str, float], float]:
         if outcome not in experiment.outcomes:

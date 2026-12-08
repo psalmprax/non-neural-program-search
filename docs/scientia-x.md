@@ -65,12 +65,32 @@ The next increment is preregistered in [`docs/prereg_scientia_x_001.md`](prereg_
 
 The mean-residual policy is deliberately described as a conditional-mean proxy, not a fully general residual-based design method. The equal-mean condition tests one specific weakness of mean-only criteria; it cannot establish a general advantage for EIG.
 
+## Adaptive multi-step experiment planning
+
+The archive now includes `plan_adaptive_experiments`, an exact bounded dynamic
+program over experiment choices and possible categorical outcomes. It
+minimizes expected terminal posterior entropy subject to a pathwise scalar
+cost budget, permits early stopping, never repeats an experiment on a path,
+and returns a conditional policy tree. Deterministic tie-breaking uses
+expected cost and experiment identifier. If the search-node cap is exceeded,
+the planner returns `UNRESOLVED_SEARCH_BUDGET` without exposing a partial
+policy. The plan inputs, outcome, expected metrics and policy digest are
+recorded in the append-only evidence ledger; plan events do not change the
+posterior and are ignored during posterior replay.
+
+The deterministic counterexample benchmark is preregistered in
+[`docs/prereg_scientia_x_002.md`](prereg_scientia_x_002.md). It contrasts
+exact lookahead with receding one-step EIG-per-cost on a four-hypothesis
+fixture where the best follow-up depends on the first observation. It is a
+software-contract example, not a general claim that exact lookahead is better
+for large or real scientific problems. Exponential state growth remains a
+hard practical limit, and the planner must abstain at its configured cap.
+
 ## Next measured increments
 
 1. Implement continuous/noisy observation models and likelihood-parameter uncertainty; compare calibration and robust experiment selection.
 2. Add hypothesis lineage and independently checkable equivalence/transform certificates without merging hypotheses solely because a proposer claims equivalence.
-3. Compare adaptive multi-step experiment policies against random, fixed and greedy alternatives on held-out task families.
-4. Add domain adapters and fixed-budget discovery benchmarks with real or independently generated scientific data.
-5. Add external validation interfaces, reproducible run packages, and an APEDP-X evidence bridge without internal coupling.
+3. Add domain proposers and fixed-budget discovery benchmarks with real or independently generated scientific data.
+4. Add external validation interfaces, reproducible run packages, and an APEDP-X evidence bridge without internal coupling.
 
 Each increment must be ablated and benchmarked. Features that fail their preregistered acceptance criteria should be revised or removed.
