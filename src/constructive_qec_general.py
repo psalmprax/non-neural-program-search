@@ -147,8 +147,8 @@ def verify_css_subsystem(
     limit = (1 << n) - 1
     gx = tuple(int(row) for row in gx_rows)
     gz = tuple(int(row) for row in gz_rows)
-    if not gx or not gz or any(row <= 0 or row & ~limit for row in (*gx, *gz)):
-        raise ValueError("both gauge-generator sets must contain nonzero in-range masks")
+    if (not gx and not gz) or any(row <= 0 or row & ~limit for row in (*gx, *gz)):
+        raise ValueError("at least one gauge-generator set must contain a nonzero in-range mask")
     gx_basis, gx_pivots = _span_basis(gx, n)
     gz_basis, gz_pivots = _span_basis(gz, n)
     sx, sx_pivots, sz, sz_pivots = _centre_bases(gx, gz, n)
@@ -402,10 +402,213 @@ def search_random_css_stabilizer_codes(
 
 
 
+def _puncture_rowspace(rows: Sequence[int], n: int, qubit: int) -> tuple[int, ...]:
+    """Shorten a binary row space at one coordinate, then delete that coordinate.
+
+    Only row combinations whose entry at the punctured coordinate is zero are
+    retained. This preserves commutation after the coordinate is removed.
+    """
+    if not rows:
+        return ()
+    column = sum(((int(row) >> qubit) & 1) << index for index, row in enumerate(rows))
+    coefficient_basis = _nullspace((column,), len(rows))
+    shortened = []
+    low_mask = (1 << qubit) - 1
+    for coefficients in coefficient_basis:
+        value = _combine(rows, coefficients)
+        if (value >> qubit) & 1:
+            raise ArithmeticError("puncture coefficient certificate leaves a nonzero deleted coordinate")
+        compressed = (value & low_mask) | ((value >> (qubit + 1)) << qubit)
+        if compressed:
+            shortened.append(compressed)
+    return _rref(shortened, n - 1)[0]
+
+
+def puncture_css_subsystem(
+    gx_rows: Sequence[int],
+    gz_rows: Sequence[int],
+    n: int,
+    qubit: int,
+) -> dict:
+    """Puncture one data qubit from a CSS subsystem code.
+
+    For each CSS generator space, this computes the subspace with zero support
+    on the removed coordinate, deletes that coordinate, and independently
+    verifies the resulting subsystem parameters and exact pure-axis distances.
+    The returned row bases are canonical RREF bases.
+    """
+    if isinstance(n, bool) or not isinstance(n, int) or not 2 <= n <= 18:
+        raise ValueError("puncturing requires 2 <= n <= 18")
+    if isinstance(qubit, bool) or not isinstance(qubit, int) or not 0 <= qubit < n:
+        raise ValueError("punctured qubit must be an integer in [0, n)")
+    source = verify_css_subsystem(gx_rows, gz_rows, n, compute_distances=False)
+    gx_basis, _ = _span_basis(gx_rows, n)
+    gz_basis, _ = _span_basis(gz_rows, n)
+    child_gx = _puncture_rowspace(gx_basis, n, qubit)
+    child_gz = _puncture_rowspace(gz_basis, n, qubit)
+    child = verify_css_subsystem(child_gx, child_gz, n - 1, compute_distances=True)
+    return {
+        "status": "PUNCTURED_AND_VERIFIED",
+        "operation": "CSS_ROWSPACE_PUNCTURE",
+        "source": {"n": n, "k": source["k"]},
+        "punctured_qubit": qubit,
+        "n": n - 1,
+        "k_delta": child["k"] - source["k"],
+        "gx_rows": list(child_gx),
+        "gz_rows": list(child_gz),
+        "verification": child,
+    }
+
+
+def search_css_puncture_calculus(
+    gx_rows: Sequence[int],
+    gz_rows: Sequence[int],
+    n: int,
+    *,
+    target_n: int,
+    k_target: int,
+    min_d_x: int,
+    min_d_z: int,
+    p_x: float,
+    p_z: float,
+    max_nodes: int = 1000,
+) -> dict:
+    """Explore repeated CSS punctures with exact algebra/distance adjudication.
+
+    This is a bounded construction-calculus proposer. It does not imply
+    novelty: output candidates may be equivalent to known codes. States are
+    deduplicated by their canonical generator row spaces (not by qubit
+    permutation), and every accepted leaf is re-verified from its matrices.
+    """
+    if isinstance(target_n, bool) or not isinstance(target_n, int) or not 1 <= target_n < n:
+        raise ValueError("target_n must be a positive integer smaller than source n")
+    if isinstance(k_target, bool) or not isinstance(k_target, int) or k_target < 1:
+        raise ValueError("k_target must be a positive integer")
+    if min_d_x < 1 or min_d_z < 1:
+        raise ValueError("minimum distances must be positive")
+    if not 0.0 <= p_x < 0.5 or not 0.0 <= p_z < 0.5:
+        raise ValueError("noise probabilities must be in [0, 0.5)")
+    if isinstance(max_nodes, bool) or not isinstance(max_nodes, int) or max_nodes < 1:
+        raise ValueError("max_nodes must be a positive integer")
+
+    source = verify_css_subsystem(gx_rows, gz_rows, n, compute_distances=False)
+    root_x, _ = _span_basis(gx_rows, n)
+    root_z, _ = _span_basis(gz_rows, n)
+    queue = [(n, root_x, root_z, ())]
+    visited = {(n, root_x, root_z)}
+    candidates = []
+    evaluated = 0
+    truncated = False
+
+    cursor = 0
+    while cursor < len(queue):
+        current_n, current_x, current_z, path = queue[cursor]
+        cursor += 1
+        if current_n <= target_n:
+            continue
+        for qubit in range(current_n):
+            child_x = _puncture_rowspace(current_x, current_n, qubit)
+            child_z = _puncture_rowspace(current_z, current_n, qubit)
+            child_n = current_n - 1
+            state = (child_n, child_x, child_z)
+            if state in visited:
+                continue
+            if len(visited) >= max_nodes:
+                truncated = True
+                break
+            visited.add(state)
+            child_path = path + (qubit,)
+            if child_n == target_n:
+                evaluated += 1
+                try:
+                    cert = verify_css_subsystem(child_x, child_z, child_n, compute_distances=True)
+                except (ValueError, ArithmeticError):
+                    continue
+                if (cert["k"] != k_target or cert["d_x"] < min_d_x
+                        or cert["d_z"] < min_d_z):
+                    continue
+                noise = exact_code_capacity_ml(child_x, child_z, child_n, p_x, p_z)
+                candidates.append({
+                    "gx_rows": list(child_x),
+                    "gz_rows": list(child_z),
+                    "punctured_qubits": list(child_path),
+                    "verification": cert,
+                    "noise": noise,
+                    "novelty_status": "UNASSESSED",
+                    "construction": "recursive_CSS_rowspace_puncturing",
+                })
+            else:
+                queue.append((child_n, child_x, child_z, child_path))
+        if truncated:
+            break
+
+    candidates.sort(key=lambda item: (
+        item["noise"]["p_logical_total"],
+        -item["verification"]["d_x"],
+        -item["verification"]["d_z"],
+        item["punctured_qubits"],
+    ))
+    return {
+        "status": (
+            "CANDIDATES_FOUND" if candidates
+            else "SEARCH_LIMIT_REACHED" if truncated
+            else "NO_CANDIDATE_FOUND"
+        ),
+        "construction": "recursive_CSS_rowspace_puncturing",
+        "source": {"n": n, "k": source["k"]},
+        "target": {
+            "n": target_n, "k": k_target,
+            "minimum_d_x": min_d_x, "minimum_d_z": min_d_z,
+        },
+        "states_visited": len(visited),
+        "target_states_evaluated": evaluated,
+        "max_nodes": max_nodes,
+        "search_truncated": truncated,
+        "candidates_examined": len(candidates),
+        "best_candidate": candidates[0] if candidates else None,
+        "candidates": candidates,
+        "candidate_instances_are_not_novelty_claims": True,
+    }
+
+
+def rotated_toric_4x4_reference() -> tuple[tuple[int, ...], tuple[int, ...], int]:
+    """Return the published 16-data-qubit, 2-logical, distance-4 CSS control."""
+    x_supports = (
+        (0, 3, 12, 15), (1, 2, 13, 14), (0, 1, 4, 5), (2, 3, 6, 7),
+        (4, 7, 8, 11), (5, 6, 9, 10), (8, 9, 12, 13), (10, 11, 14, 15),
+    )
+    z_supports = (
+        (0, 1, 12, 13), (2, 3, 14, 15), (0, 3, 4, 7), (1, 2, 5, 6),
+        (4, 5, 8, 9), (6, 7, 10, 11), (8, 11, 12, 15), (9, 10, 13, 14),
+    )
+    gx = tuple(sum(1 << qubit for qubit in support) for support in x_supports)
+    gz = tuple(sum(1 << qubit for qubit in support) for support in z_supports)
+    return gx, gz, 16
+
+
+def lcs_15_3_3_reference() -> tuple[tuple[int, ...], tuple[int, ...], int]:
+    """Return the public LCS [[15,3,3]] parity-check reference fixture."""
+    x_supports = (
+        (0, 3, 11, 14), (1, 2, 12, 13), (0, 1, 4, 5),
+        (2, 3, 6, 7), (4, 7, 8, 10), (8, 9, 11, 12),
+    )
+    z_supports = (
+        (0, 1, 11, 12), (2, 3, 13, 14), (0, 3, 4, 7),
+        (1, 2, 5, 6), (4, 5, 8, 9), (8, 10, 11, 14),
+    )
+    gx = tuple(sum(1 << qubit for qubit in support) for support in x_supports)
+    gz = tuple(sum(1 << qubit for qubit in support) for support in z_supports)
+    return gx, gz, 15
+
+
 __all__ = [
     "bacon_shor_grid",
     "verify_css_subsystem",
     "exact_code_capacity_ml",
     "search_random_two_body_subsystem_codes",
     "search_random_css_stabilizer_codes",
+    "puncture_css_subsystem",
+    "search_css_puncture_calculus",
+    "rotated_toric_4x4_reference",
+    "lcs_15_3_3_reference",
 ]

@@ -107,3 +107,72 @@ def test_random_orthogonal_css_stabilizer_search_is_seed_reproducible():
         assert cert["k"] == 1
         assert cert["gauge_qubits"] == 0
         assert cert["d_x"] >= 2 and cert["d_z"] >= 2
+
+
+def test_css_puncture_preserves_commutation_and_derives_15_3_3_candidate():
+    from constructive_qec_general import (
+        puncture_css_subsystem,
+        rotated_toric_4x4_reference,
+    )
+
+    gx, gz, n = rotated_toric_4x4_reference()
+    parent = verify_css_subsystem(gx, gz, n)
+    assert (parent["n"], parent["k"], parent["d_x"], parent["d_z"]) == (16, 2, 4, 4)
+
+    child = puncture_css_subsystem(gx, gz, n, qubit=0)
+    cert = child["verification"]
+    assert child["status"] == "PUNCTURED_AND_VERIFIED"
+    assert child["operation"] == "CSS_ROWSPACE_PUNCTURE"
+    assert child["punctured_qubit"] == 0
+    assert (child["n"], cert["k"], cert["d_x"], cert["d_z"]) == (15, 3, 3, 3)
+    assert len(child["gx_rows"]) == 6
+    assert len(child["gz_rows"]) == 6
+
+
+def test_puncture_calculus_finds_and_exactly_scores_target_code():
+    from constructive_qec_general import (
+        rotated_toric_4x4_reference,
+        search_css_puncture_calculus,
+    )
+
+    gx, gz, n = rotated_toric_4x4_reference()
+    result = search_css_puncture_calculus(
+        gx, gz, n,
+        target_n=15,
+        k_target=3,
+        min_d_x=3,
+        min_d_z=3,
+        p_x=1e-3,
+        p_z=1e-4,
+        max_nodes=64,
+    )
+    assert result["status"] == "CANDIDATES_FOUND"
+    assert result["target_states_evaluated"] > 0
+    assert result["candidates_examined"] > 0
+    best = result["best_candidate"]
+    assert best["verification"]["k"] == 3
+    assert (best["verification"]["d_x"], best["verification"]["d_z"]) == (3, 3)
+    assert best["noise"]["decoder"] == "exact_maximum_likelihood_over_gauge_cosets"
+    assert best["novelty_status"] == "UNASSESSED"
+
+
+def test_public_lcs_15_3_3_reference_is_exactly_verified_by_gf2_enumeration():
+    from constructive_qec_general import lcs_15_3_3_reference
+
+    gx, gz, n = lcs_15_3_3_reference()
+    cert = verify_css_subsystem(gx, gz, n)
+    assert (cert["n"], cert["k"], cert["gauge_qubits"]) == (15, 3, 0)
+    assert (cert["d_x"], cert["d_z"], cert["distance"]) == (3, 3, 3)
+
+
+def test_puncture_rejects_bad_coordinate_and_accepts_one_empty_axis():
+    from constructive_qec_general import puncture_css_subsystem
+
+    with pytest.raises(ValueError):
+        puncture_css_subsystem((0b11,), (0b11,), 2, qubit=2)
+
+    # A CSS code with only Z checks is valid; puncturing a qubit that all checks
+    # avoid must still produce a mathematically well-defined child.
+    result = puncture_css_subsystem((), (0b011,), 3, qubit=2)
+    assert result["n"] == 2
+    assert result["verification"]["k"] == 1

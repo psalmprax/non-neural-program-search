@@ -46,3 +46,37 @@ The standard 3×3 Bacon–Shor subsystem code is included as a known control. Th
 - Candidate novelty requires canonical equivalence analysis and literature review.
 - A better code-capacity score is not a better fault-tolerant QEC architecture.
 - Promotion requires a valid repeated-round gauge-extraction circuit, circuit-level fault model, decoder, finite-size scaling and comparison at matched physical and spacetime resources.
+
+
+## Added control: CSS puncture calculus
+
+The first 64-trial random proposer smoke run returned no candidate in either
+random search. That is a valid negative result for those bounded random
+proposers; it does not show that the target parameters are impossible.
+
+A new deterministic construction-calculus proposer now starts from a known
+[[16,2,4]] rotated-toric CSS reference and enumerates coordinate punctures.
+For a punctured coordinate, it first computes, independently for H_X and H_Z,
+the subspace of check-row combinations whose entry at that coordinate is
+zero. It then deletes that coordinate and reduces the resulting rows to a
+canonical GF(2) basis. Every child is rechecked for commutation, subsystem
+parameters and exact pure-axis dressed distances. Accepted leaves are scored
+with the existing exact code-capacity ML evaluator.
+
+This is a meaningful positive control: a puncture of the published
+[[16,2,4]] reference produces a verified [[15,3,3]] CSS code. The
+QEC Challenge record for the [[15,3,3]] LCS code also documents a
+puncture-based construction from the [[16,2,4]] parent. The generated
+child from this implementation is a valid construction-calculus output; it
+is not asserted to be the exact same matrix, layout, or circuit as the
+published LCS instance, and equivalence is not yet tested.
+
+References:
+- https://qecchallenge.com/codes/16-2-4.html
+- https://qecchallenge.com/codes/15-3-3.html
+- https://qecchallenge.com/codes/15-3-3.json
+
+The parent is established prior art and the child construction is also
+documented publicly. The result validates that our independent general-CSS
+algebra and puncture transformation can reproduce the stated parameter
+transition; it is not a new-code discovery or a novelty claim.
