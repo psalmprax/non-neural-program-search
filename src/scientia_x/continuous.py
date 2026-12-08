@@ -1154,11 +1154,11 @@ class ContinuousInferenceArchive:
             raise LedgerIntegrityError("continuous observation evidence value does not replay")
 
         recorded_state = payload.get("state_after")
+        restored_experiments = dict(self._experiments)
         if recorded_state is not None:
             if not isinstance(recorded_state, Mapping):
                 raise LedgerIntegrityError("continuous observation state snapshot is malformed")
             recorded_posterior = recorded_state.get("posterior")
-            recorded_experiment = recorded_state.get("experiment")
             if not isinstance(recorded_posterior, Mapping):
                 raise LedgerIntegrityError("continuous observation posterior snapshot is malformed")
             try:
@@ -1166,25 +1166,51 @@ class ContinuousInferenceArchive:
                     str(key): _finite(value, "recorded posterior probability")
                     for key, value in recorded_posterior.items()
                 }
-                restored_experiment = ContinuousExperiment.from_dict(recorded_experiment)
+                # New events persist the entire archive experiment map. Accept the
+                # former single-experiment snapshot for backwards compatibility.
+                recorded_experiments = recorded_state.get("experiments")
+                if recorded_experiments is None:
+                    recorded_experiment = ContinuousExperiment.from_dict(
+                        recorded_state.get("experiment")
+                    )
+                    restored_experiments[experiment_id] = recorded_experiment
+                else:
+                    if not isinstance(recorded_experiments, Mapping):
+                        raise LedgerIntegrityError("continuous observation experiment snapshot is malformed")
+                    restored_experiments = {}
+                    for recorded_id, item in recorded_experiments.items():
+                        restored = ContinuousExperiment.from_dict(item)
+                        if restored.experiment_id != recorded_id or recorded_id in restored_experiments:
+                            raise LedgerIntegrityError("continuous observation experiment snapshot has inconsistent IDs")
+                        restored_experiments[str(recorded_id)] = restored
             except (ContinuousInferenceError, KeyError, TypeError, ValueError) as exc:
                 raise LedgerIntegrityError("continuous observation state snapshot is invalid") from exc
             if (
                 set(restored_posterior) != set(proposed_posterior)
-                or restored_experiment.experiment_id != experiment_id
-                or set(restored_experiment.likelihood_beliefs) != set(updated_experiment.likelihood_beliefs)
+                or set(restored_experiments) != set(self._experiments)
+                or experiment_id not in restored_experiments
             ):
                 raise LedgerIntegrityError("continuous observation state snapshot has inconsistent identities")
             if (
                 not _numerically_equivalent(proposed_posterior, restored_posterior)
-                or not _numerically_equivalent(updated_experiment.to_dict(), restored_experiment.to_dict())
+                or not _numerically_equivalent(
+                    {
+                        key: value.to_dict()
+                        for key, value in {
+                            **self._experiments,
+                            experiment_id: updated_experiment,
+                        }.items()
+                    },
+                    {key: value.to_dict() for key, value in restored_experiments.items()},
+                )
             ):
                 raise LedgerIntegrityError("continuous observation state does not numerically replay")
             proposed_posterior = restored_posterior
-            updated_experiment = restored_experiment
+            updated_experiment = restored_experiments[experiment_id]
 
         expected_digest = payload.get("state_digest_after")
         self._posterior = proposed_posterior
+        self._experiments = restored_experiments
         self._experiments[experiment_id] = updated_experiment
         actual_digest = self._state_digest()
         if expected_digest != actual_digest:
@@ -1414,9 +1440,16 @@ class ContinuousInferenceArchive:
         previous_posterior = dict(self._posterior)
         previous_experiments = self._experiments
         self._posterior = posterior_after
-        self._experiments = dict(previous_experiments)
-        self._experiments[experiment_id] = experiment_after
+        experiments_after = dict(previous_experiments)
+        experiments_after[experiment_id] = experiment_after
+        self._experiments = experiments_after
         state_digest_after = self._state_digest()
+        state_after_payload = {
+            "posterior": posterior_after,
+            "experiments": {
+                key: value.to_dict() for key, value in sorted(experiments_after.items())
+            },
+        }
         self._posterior = previous_posterior
         self._experiments = previous_experiments
         payload = {
@@ -1427,10 +1460,7 @@ class ContinuousInferenceArchive:
             "log_evidence": log_evidence,
             "posterior_before_digest": _digest(self._posterior),
             "state_digest_after": state_digest_after,
-            "state_after": {
-                "posterior": posterior_after,
-                "experiment": experiment_after.to_dict(),
-            },
+            "state_after": state_after_payload,
         }
         event_id = "scientia-x:continuous-observation:" + hashlib.sha256(
             observation_id.encode("utf-8")
