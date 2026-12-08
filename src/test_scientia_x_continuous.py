@@ -390,8 +390,14 @@ def test_persistent_archive_replays_across_small_likelihood_roundoff(tmp_path, m
     ledger = EvidenceLedger(path)
     archive = ContinuousInferenceArchive(prior, initial_experiments, ledger=ledger)
     archive.observe("wide", 0.15, observation_id="portable-replay-001")
+    # Replay must also survive a later event on a different experiment; the
+    # aggregate state digest covers the complete archive, not just one experiment.
+    archive.observe("limited", 1.2, observation_id="portable-replay-002")
     expected_digest = archive.state_digest
     expected_posterior = dict(archive.posterior)
+    expected_experiments = {
+        key: value.to_dict() for key, value in archive.experiments.items()
+    }
     ledger.close()
 
     original_likelihood = continuous_module._measurement_log_likelihood
@@ -416,6 +422,9 @@ def test_persistent_archive_replays_across_small_likelihood_roundoff(tmp_path, m
     restored = ContinuousInferenceArchive(prior, reopened_experiments, ledger=reopened)
     assert restored.state_digest == expected_digest
     assert dict(restored.posterior) == pytest.approx(expected_posterior, rel=1e-12, abs=1e-14)
+    assert {
+        key: value.to_dict() for key, value in restored.experiments.items()
+    } == expected_experiments
     reopened.close()
 
 
