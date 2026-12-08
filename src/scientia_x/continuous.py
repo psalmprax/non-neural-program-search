@@ -1025,16 +1025,6 @@ class ContinuousInferenceArchive:
         }
 
     def _state_digest(self) -> str:
-        payload = {
-            "posterior": self._posterior,
-            "experiments": [
-                self._experiments[key].to_dict() for key in sorted(self._experiments)
-            ],
-        }
-        return _portable_digest(payload)
-
-    def _legacy_state_digest(self) -> str:
-        """Return the exact pre-portable digest for backwards-compatible replay."""
         import json
 
         payload = {
@@ -1072,8 +1062,39 @@ class ContinuousInferenceArchive:
             registration = registrations[0]
             if registration.event_id != "scientia-x:continuous-inference:v2":
                 raise LedgerIntegrityError("continuous registration event ID is invalid")
-            if _canonical(expected) != _canonical(_plain(registration.payload)):
+            recorded_registration = _plain(registration.payload)
+            if not _numerically_equivalent(expected, recorded_registration):
                 raise LedgerConflictError("ledger belongs to a different continuous-inference model")
+            if _canonical(expected) != _canonical(recorded_registration):
+                recorded_prior = recorded_registration.get("initial_posterior")
+                recorded_experiments = recorded_registration.get("experiments")
+                if not isinstance(recorded_prior, Mapping) or not isinstance(recorded_experiments, list):
+                    raise LedgerIntegrityError("continuous registration snapshot is malformed")
+                restored_prior = {
+                    str(key): _finite(value, "registered prior probability")
+                    for key, value in recorded_prior.items()
+                }
+                if set(restored_prior) != set(self._initial):
+                    raise LedgerIntegrityError("registered prior hypotheses do not match")
+                if any(value <= 0.0 for value in restored_prior.values()) or not math.isclose(
+                    sum(restored_prior.values()), 1.0, rel_tol=1e-12, abs_tol=1e-14
+                ):
+                    raise LedgerIntegrityError("registered prior is not a valid probability distribution")
+                restored_experiments: dict[str, ContinuousExperiment] = {}
+                try:
+                    for item in recorded_experiments:
+                        restored = ContinuousExperiment.from_dict(item)
+                        if restored.experiment_id in restored_experiments:
+                            raise LedgerIntegrityError("duplicate experiment in registration snapshot")
+                        restored_experiments[restored.experiment_id] = restored
+                except (ContinuousInferenceError, KeyError, TypeError, ValueError) as exc:
+                    raise LedgerIntegrityError("continuous registration snapshot is invalid") from exc
+                if set(restored_experiments) != set(self._initial_experiments):
+                    raise LedgerIntegrityError("registered experiments do not match")
+                self._initial = restored_prior
+                self._initial_experiments = dict(sorted(restored_experiments.items()))
+                self._posterior = dict(restored_prior)
+                self._experiments = dict(self._initial_experiments)
             registration_sequence = registration.sequence
         for event in events:
             if event.event_type in state_event_types and event.sequence < registration_sequence:
@@ -1107,11 +1128,7 @@ class ContinuousInferenceArchive:
         payload = _plain(event.payload)
         if payload.get("schema_version") != CONTINUOUS_SCHEMA_VERSION:
             raise LedgerIntegrityError("unsupported continuous-observation schema")
-        expected_prior_digest = payload.get("posterior_before_digest")
-        if (
-            expected_prior_digest != _portable_digest(self._posterior)
-            and expected_prior_digest != _digest(self._posterior)
-        ):
+        if payload.get("posterior_before_digest") != _digest(self._posterior):
             raise LedgerIntegrityError("continuous posterior prior-state digest does not replay")
         observation_id = payload.get("observation_id")
         if not isinstance(observation_id, str) or not observation_id.strip():
@@ -1128,17 +1145,52 @@ class ContinuousInferenceArchive:
         proposed_posterior, updated_experiment, log_evidence = self._proposed_update(
             experiment_id, measurement
         )
+        recorded_log_evidence = payload.get("log_evidence")
+        if (
+            isinstance(recorded_log_evidence, bool)
+            or not isinstance(recorded_log_evidence, (int, float))
+            or not math.isclose(float(recorded_log_evidence), log_evidence, rel_tol=1e-10, abs_tol=1e-12)
+        ):
+            raise LedgerIntegrityError("continuous observation evidence value does not replay")
+
+        recorded_state = payload.get("state_after")
+        if recorded_state is not None:
+            if not isinstance(recorded_state, Mapping):
+                raise LedgerIntegrityError("continuous observation state snapshot is malformed")
+            recorded_posterior = recorded_state.get("posterior")
+            recorded_experiment = recorded_state.get("experiment")
+            if not isinstance(recorded_posterior, Mapping):
+                raise LedgerIntegrityError("continuous observation posterior snapshot is malformed")
+            try:
+                restored_posterior = {
+                    str(key): _finite(value, "recorded posterior probability")
+                    for key, value in recorded_posterior.items()
+                }
+                restored_experiment = ContinuousExperiment.from_dict(recorded_experiment)
+            except (ContinuousInferenceError, KeyError, TypeError, ValueError) as exc:
+                raise LedgerIntegrityError("continuous observation state snapshot is invalid") from exc
+            if (
+                set(restored_posterior) != set(proposed_posterior)
+                or restored_experiment.experiment_id != experiment_id
+                or set(restored_experiment.likelihood_beliefs) != set(updated_experiment.likelihood_beliefs)
+            ):
+                raise LedgerIntegrityError("continuous observation state snapshot has inconsistent identities")
+            if (
+                not _numerically_equivalent(proposed_posterior, restored_posterior)
+                or not _numerically_equivalent(updated_experiment.to_dict(), restored_experiment.to_dict())
+            ):
+                raise LedgerIntegrityError("continuous observation state does not numerically replay")
+            proposed_posterior = restored_posterior
+            updated_experiment = restored_experiment
+
         expected_digest = payload.get("state_digest_after")
         self._posterior = proposed_posterior
         self._experiments[experiment_id] = updated_experiment
         actual_digest = self._state_digest()
         if expected_digest != actual_digest:
-            if expected_digest != self._legacy_state_digest():
-                raise LedgerIntegrityError(
-                    f"continuous posterior replay mismatch at event {event.sequence}"
-                )
-            # Preserve the recorded digest in snapshots for legacy exact records.
-            actual_digest = expected_digest
+            raise LedgerIntegrityError(
+                f"continuous posterior replay mismatch at event {event.sequence}"
+            )
         observation_digest = _digest({
             "experiment_id": experiment_id,
             "measurement": measurement.to_dict(),
@@ -1157,14 +1209,6 @@ class ContinuousInferenceArchive:
             actual_digest,
             event.event_hash,
         )
-        recorded_log_evidence = payload.get("log_evidence")
-        if (
-            isinstance(recorded_log_evidence, bool)
-            or not isinstance(recorded_log_evidence, (int, float))
-            or not math.isclose(float(recorded_log_evidence), log_evidence, rel_tol=1e-10, abs_tol=1e-12)
-        ):
-            raise LedgerIntegrityError("continuous observation evidence value does not replay")
-
     def _replay_rejuvenation(self, event: Any) -> None:
         payload = _plain(event.payload)
         if payload.get("schema_version") != CONTINUOUS_SCHEMA_VERSION:
@@ -1197,11 +1241,31 @@ class ContinuousInferenceArchive:
         if event.event_id != expected_event_id:
             raise LedgerIntegrityError("continuous rejuvenation event ID does not match configuration")
         expected_before_digest = clean_configuration.get("state_digest_before")
-        if (
-            expected_before_digest != self._state_digest()
-            and expected_before_digest != self._legacy_state_digest()
-        ):
+        if expected_before_digest != self._state_digest():
             raise LedgerIntegrityError("continuous rejuvenation prior-state digest does not replay")
+
+        recorded_experiment = payload.get("experiment_after")
+        if recorded_experiment is not None:
+            try:
+                restored_experiment = ContinuousExperiment.from_dict(recorded_experiment)
+            except (ContinuousInferenceError, KeyError, TypeError, ValueError) as exc:
+                raise LedgerIntegrityError("continuous rejuvenation state snapshot is invalid") from exc
+            if (
+                restored_experiment.experiment_id != experiment_id
+                or set(restored_experiment.likelihood_beliefs) != set(self._experiments[experiment_id].likelihood_beliefs)
+            ):
+                raise LedgerIntegrityError("continuous rejuvenation state snapshot has inconsistent identities")
+            diagnostics = payload.get("diagnostics")
+            if not isinstance(diagnostics, Mapping) or set(diagnostics) != set(restored_experiment.likelihood_beliefs):
+                raise LedgerIntegrityError("continuous rejuvenation diagnostics are malformed")
+            if any(not isinstance(item, Mapping) for item in diagnostics.values()):
+                raise LedgerIntegrityError("continuous rejuvenation diagnostics are malformed")
+            self._experiments[experiment_id] = restored_experiment
+            if payload.get("state_digest_after") != self._state_digest():
+                raise LedgerIntegrityError(
+                    f"continuous rejuvenation state mismatch at ledger event {event.sequence}"
+                )
+            return
 
         current = self._experiments[experiment_id]
         updated_beliefs: dict[str, CorrelatedGaussianParameterBelief] = {}
@@ -1303,6 +1367,7 @@ class ContinuousInferenceArchive:
             "configuration": configuration,
             "diagnostics": diagnostics_payload,
             "state_digest_after": state_digest_after,
+            "experiment_after": updated_experiment.to_dict(),
         }
         event = self.ledger.append(
             CONTINUOUS_REJUVENATION_EVENT,
@@ -1360,8 +1425,12 @@ class ContinuousInferenceArchive:
             "experiment_id": experiment_id,
             "measurement": measurement.to_dict(),
             "log_evidence": log_evidence,
-            "posterior_before_digest": _portable_digest(self._posterior),
+            "posterior_before_digest": _digest(self._posterior),
             "state_digest_after": state_digest_after,
+            "state_after": {
+                "posterior": posterior_after,
+                "experiment": experiment_after.to_dict(),
+            },
         }
         event_id = "scientia-x:continuous-observation:" + hashlib.sha256(
             observation_id.encode("utf-8")
@@ -1408,31 +1477,6 @@ def _canonical(value: Any) -> str:
 
 def _digest(value: Any) -> str:
     return hashlib.sha256(_canonical(value).encode("utf-8")).hexdigest()
-
-
-_STATE_FINGERPRINT_SIGNIFICANT_DIGITS = 14
-
-
-def _fingerprint_value(value: Any) -> Any:
-    """Normalise floats for portable replay fingerprints, not ledger integrity hashes."""
-    if isinstance(value, bool) or value is None or isinstance(value, (str, int)):
-        return value
-    if isinstance(value, float):
-        if not math.isfinite(value):
-            raise ContinuousInferenceError("cannot fingerprint a non-finite continuous state")
-        return "0" if value == 0.0 else format(value, f".{_STATE_FINGERPRINT_SIGNIFICANT_DIGITS}g")
-    if isinstance(value, Mapping):
-        return {str(key): _fingerprint_value(item) for key, item in value.items()}
-    if isinstance(value, (tuple, list)):
-        return [_fingerprint_value(item) for item in value]
-    return value
-
-
-def _portable_digest(value: Any) -> str:
-    """Hash a numerically stable view while the append-only ledger hash stays exact."""
-    return hashlib.sha256(
-        _canonical(_fingerprint_value(value)).encode("utf-8")
-    ).hexdigest()
 
 
 def _numerically_equivalent(left: Any, right: Any) -> bool:

@@ -362,15 +362,15 @@ def test_registered_particle_rejuvenation_benchmark_passes():
 
 
 
-def test_continuous_state_fingerprint_is_portable_under_roundoff():
-    from scientia_x.continuous import _numerically_equivalent, _portable_digest
+def test_continuous_replay_comparison_tolerates_subprecision_roundoff():
+    from scientia_x.continuous import _numerically_equivalent
 
     recorded = {"posterior": [0.1234567890123456, 0.8765432109876544]}
     replayed = {"posterior": [0.1234567890123457, 0.8765432109876543]}
     changed = {"posterior": [0.1234567891123456, 0.8765432108876544]}
 
-    assert _portable_digest(recorded) == _portable_digest(replayed)
-    assert _portable_digest(recorded) != _portable_digest(changed)
+    assert _numerically_equivalent(recorded, replayed)
+    assert not _numerically_equivalent(recorded, changed)
     assert _numerically_equivalent(
         {"acceptance_rate": 0.250000000000001, "moves": 12},
         {"acceptance_rate": 0.25, "moves": 12},
@@ -405,8 +405,45 @@ def test_persistent_archive_replays_across_small_likelihood_roundoff(tmp_path, m
     monkeypatch.setattr(
         continuous_module, "_measurement_log_likelihood", alternate_libm_roundoff
     )
+    from dataclasses import replace
+
+    # A second runtime may reconstruct a model input with harmless last-bit drift.
+    reopened_experiments = tuple(
+        replace(experiment, cost=experiment.cost + 1e-15)
+        for experiment in initial_experiments
+    )
     reopened = EvidenceLedger(path)
-    restored = ContinuousInferenceArchive(prior, initial_experiments, ledger=reopened)
+    restored = ContinuousInferenceArchive(prior, reopened_experiments, ledger=reopened)
     assert restored.state_digest == expected_digest
     assert dict(restored.posterior) == pytest.approx(expected_posterior, rel=1e-12, abs=1e-14)
+    reopened.close()
+
+
+
+def test_rejuvenation_replay_restores_recorded_state_without_recomputing(tmp_path, monkeypatch):
+    import scientia_x.continuous as continuous_module
+
+    path = tmp_path / "continuous-rejuvenation-snapshot.sqlite3"
+    prior = {"H_LOW": 0.5, "H_HIGH": 0.5}
+    experiments = make_experiments(128)
+    ledger = EvidenceLedger(path)
+    archive = ContinuousInferenceArchive(prior, experiments, ledger=ledger)
+    archive.observe("wide", 0.15, observation_id="rejuvenation-snapshot-observation")
+    archive.rejuvenate_experiment("wide", seed=20261208, moves_per_particle=1)
+    expected_digest = archive.state_digest
+    expected_experiment = archive.experiments["wide"].to_dict()
+    ledger.close()
+
+    def unexpected_recompute(*args, **kwargs):
+        raise AssertionError("replay must restore the hash-chained rejuvenation output snapshot")
+
+    monkeypatch.setattr(
+        continuous_module.CorrelatedGaussianParameterBelief,
+        "rejuvenate",
+        unexpected_recompute,
+    )
+    reopened = EvidenceLedger(path)
+    restored = ContinuousInferenceArchive(prior, experiments, ledger=reopened)
+    assert restored.state_digest == expected_digest
+    assert restored.experiments["wide"].to_dict() == expected_experiment
     reopened.close()
