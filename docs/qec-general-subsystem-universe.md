@@ -80,3 +80,26 @@ The parent is established prior art and the child construction is also
 documented publicly. The result validates that our independent general-CSS
 algebra and puncture transformation can reproduce the stated parameter
 transition; it is not a new-code discovery or a novelty claim.
+
+
+## Common temporal circuit evaluation
+
+A shared adapter now converts any verified CSS X/Z generator row spaces into
+canonical +1 Pauli gauge generators. It then obtains a second, independent
+symplectic verification from the QEC-X referee, compiles repeated X and Z
+stabilizer-extraction blocks, checks the measured operators by Heisenberg
+pullback, and sends the candidate through the temporal circuit-level Pauli
+simulator.
+
+The smoke benchmark applies the same two-round evaluator and noise model to:
+- a 3x3 Bacon-Shor subsystem reference; and
+- a 15-qubit, 3-logical-qubit CSS candidate obtained by puncturing the
+  published 16-qubit rotated-toric reference.
+
+The examples have different physical and logical qubit counts, so the output
+is a pipeline validation and diagnostic, not a performance ranking. The
+simulator uses an ideal final stabilizer readout, does not decode leakage, and
+uses BP+OSD over the merged independent-event detector model. This does not
+replace the categorical per-location model or establish circuit-level
+fault-tolerance thresholds. The report retains the single-fault audit,
+resource counts, Wilson intervals and all stated assumptions.
