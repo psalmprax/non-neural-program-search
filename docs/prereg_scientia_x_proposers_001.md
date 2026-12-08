@@ -5,9 +5,9 @@
 
 ## Question
 
-Under the same training observations and the same number of unique program evaluations, how do three independent non-neural proposer strategies compare on held-out symbolic equation recovery?
+Under the same training observations and the same static interpreter-work budget, how do three independent non-neural proposer strategies compare on held-out symbolic equation recovery?
 
-The comparison is an initial software and search-strategy benchmark. It is not a claim of scientific novelty, general scientific discovery, or superiority on real-world data.
+The comparison is an initial software and search-strategy benchmark. Static work counts AST nodes visited across training rows; it excludes proposer-side generation, mutation/crossover, duplicate detection, population management and sorting overhead. It is not measured CPU time, and it is not a claim of scientific novelty, general scientific discovery, or superiority on real-world data.
 
 ## Proposers
 

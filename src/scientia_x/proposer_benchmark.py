@@ -224,7 +224,8 @@ def run_proposer_benchmark(
         EvolutionaryProgramProposer(max_nodes=MAX_NODES, population_size=16),
     )
     task_results: list[dict[str, Any]] = []
-    budgets_respected = True
+    evaluation_caps_respected = True
+    work_budgets_respected = True
     for target_index, (target_name, target_program) in enumerate(TARGETS):
         for replicate in range(replicates):
             problem, test_rows, test_y = _build_task(
@@ -239,10 +240,11 @@ def run_proposer_benchmark(
                     work_budget=work_budget,
                     seed=batch_seed,
                 )
-                budgets_respected = (
-                    budgets_respected
-                    and batch.evaluations <= evaluation_budget
-                    and batch.work_used <= work_budget
+                evaluation_caps_respected = (
+                    evaluation_caps_respected and batch.evaluations <= evaluation_budget
+                )
+                work_budgets_respected = (
+                    work_budgets_respected and batch.work_used <= work_budget
                 )
                 task_results.append(_evaluate_batch(
                     batch, target_name, target_program, test_rows, test_y, problem.train_y
@@ -308,12 +310,14 @@ def run_proposer_benchmark(
         "summaries": summaries,
         "task_results": task_results,
         "acceptance": {
-            "all_proposers_respect_evaluation_cap": budgets_respected,
-            "all_proposers_respect_static_work_budget": budgets_respected,
+            "all_proposers_respect_evaluation_cap": evaluation_caps_respected,
+            "all_proposers_respect_static_work_budget": work_budgets_respected,
             "matched_static_work_budget_tasks": matched_work_task_count,
             "total_tasks": len(grouped),
             "acceptance_passed": (
-                budgets_respected and matched_work_task_count == len(grouped)
+                evaluation_caps_respected
+                and work_budgets_respected
+                and matched_work_task_count == len(grouped)
             ),
         },
         "interpretation": (

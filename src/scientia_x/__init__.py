@@ -87,3 +87,21 @@ __all__.extend([
     "PROPOSER_BENCHMARK_PROTOCOL_ID",
     "run_proposer_benchmark",
 ])
+
+from .verification import (
+    PolynomialCheck,
+    PolynomialVerificationError,
+    VerificationReceipt,
+    load_equivalence_verification_receipts,
+    verify_and_record_equivalence_claim,
+    verify_polynomial_equivalence,
+)
+
+__all__.extend([
+    "PolynomialCheck",
+    "PolynomialVerificationError",
+    "VerificationReceipt",
+    "load_equivalence_verification_receipts",
+    "verify_and_record_equivalence_claim",
+    "verify_polynomial_equivalence",
+])

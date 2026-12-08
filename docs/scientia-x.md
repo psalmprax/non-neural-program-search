@@ -181,10 +181,39 @@ experiments. There is also no claim that any proposer is superior: strategies
 are compared under matched static AST-work budgets, and complementary candidate
 coverage is retained as a separate outcome.
 
+
+## Exact polynomial-equivalence verification
+
+The first independent domain verifier is
+`scientia_x.verification.verify_polynomial_equivalence`. It normalises
+expressions into sparse multivariate polynomials with exact rational
+coefficients. The supported grammar is variables, integer constants,
+addition, subtraction, multiplication, and division by a non-zero constant.
+The checker can therefore verify identities such as
+`x*x - y*y == (x+y)*(x-y)` without floating-point tolerances.
+
+The checker returns one of three outcomes:
+
+- `VERIFIED_EQUIVALENT`: the exact normal forms are identical.
+- `NOT_EQUIVALENT`: the exact polynomial normal forms differ.
+- `UNRESOLVED`: an expression is outside the supported grammar, including
+  division by a variable expression.
+
+`verify_and_record_equivalence_claim` reads the AST representations bound to
+the stored hypothesis provenance, checks that their canonical expression
+digests match, then appends a separately hash-chained verification receipt.
+`load_equivalence_verification_receipts` replays and validates those receipts.
+The original proposer-created equivalence claim remains `UNVERIFIED`; the
+receipt does not merge hypotheses, change their posterior, or adjudicate a
+scientific discovery. The checker proves polynomial identity only over its
+stated unconstrained rational-polynomial domain. It does not account for
+physical units, domain constraints, singularities beyond constant division,
+or equivalence of arbitrary scientific mechanisms.
+
 ## Next measured increments
 
 1. Implement continuous and censored observation models, correlated likelihood-parameter uncertainty, and automatic persistence/replay of uncertain-likelihood state.
-2. Add independent domain verifiers for transformation and equivalence certificates. The current lineage layer records derivations and unverified claims but deliberately does not prove semantic equivalence.
+2. Extend exact verification to typed/unit-aware and domain-constrained expressions, rational functions, and non-polynomial scientific models. The current checker covers only unconstrained rational polynomials.
 3. Extend the initial symbolic proposers with domain-specific grammars, typed/unit-aware representations, and independently generated or real scientific benchmarks. The current arithmetic pilot is only the first vertical slice.
 4. Add external validation interfaces, reproducible run packages, and a one-way APEDP-X evidence bridge without internal coupling.
 5. Add controlled compute-allocation and self-improvement studies, including matched-budget ablations against fixed allocation.

@@ -132,6 +132,7 @@ class ExpressionCandidate:
     candidate_id: str
     expression: str
     program: Expression
+    variables: tuple[str, ...]
     expression_digest: str
     proposer_id: str
     problem_id: str
@@ -151,6 +152,7 @@ class ExpressionCandidate:
             "candidate_id": self.candidate_id,
             "expression": self.expression,
             "representation": _plain_json(self.program),
+            "variables": list(self.variables),
             "expression_digest": self.expression_digest,
             "training_mse": self.training_mse,
             "complexity": self.complexity,
@@ -171,6 +173,7 @@ class ExpressionCandidate:
             "expression": self.expression,
             "expression_digest": self.expression_digest,
             "proposer_id": self.proposer_id,
+            "variables": list(self.variables),
             "problem_id": self.problem_id,
             "training_mse": self.training_mse,
             "complexity": self.complexity,
@@ -322,6 +325,7 @@ def _candidate(
         candidate_id=candidate_id,
         expression=text,
         program=expression,
+        variables=problem.variable_names,
         expression_digest=digest,
         proposer_id=proposer_id,
         problem_id=problem.problem_id,
