@@ -264,6 +264,10 @@ before the selected proposer is run. Each decision records its task context,
 policy, seed, decision index, available and reserved work, selection mode,
 posterior parameters, and Thompson sample. The memory layer verifies the
 decision digest, event identity, and contiguous per-run/per-context sequence.
+Every decision also carries a digest of the complete allocator configuration:
+ordered proposer IDs, task context, chunk size, exploration floor, Beta prior,
+seed, and policy ID. Replay refuses a changed configuration rather than
+silently resuming with different allocation semantics.
 
 After a restart, construct a fresh allocator with the original proposer set,
 task context, seed, and policy configuration. First call `learn_from_memory`

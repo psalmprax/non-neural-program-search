@@ -294,6 +294,16 @@ def test_allocation_decisions_persist_and_restore_the_exact_next_thompson_choice
     next_original = original.next_chunk(100)
     next_restored = restored.next_chunk(100)
     assert next_restored == next_original
+
+    incompatible = AdaptiveComputeAllocator(
+        PROPOSERS,
+        context_id="linear-addition-v1",
+        seed=913,
+        min_exploration_chunks_per_proposer=2,
+    )
+    incompatible.learn_from_memory(memory, protocol_id="external-check-v1")
+    with pytest.raises(AllocationError, match="configuration"):
+        incompatible.restore_allocation_history(memory, run_id=run_id)
     ledger.close()
 
 
@@ -331,6 +341,11 @@ def test_allocation_decision_memory_rejects_non_contiguous_indices_and_malformed
     malformed["selection_mode"] = []
     with pytest.raises(ProposalMemoryError, match="selection mode"):
         memory.record_allocation_decision("run-validation", malformed)
+
+    malformed_digest = decision.to_dict()
+    malformed_digest["configuration_digest"] = "not-a-digest"
+    with pytest.raises(ProposalMemoryError, match="configuration_digest"):
+        memory.record_allocation_decision("run-validation", malformed_digest)
 
     skipped = decision.to_dict()
     skipped["decision_index"] = 2

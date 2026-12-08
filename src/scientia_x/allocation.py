@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import hashlib
+import json
 import math
 import random
 from typing import Any, Iterable, Sequence
@@ -40,6 +41,7 @@ class AllocationDecision:
     decision_index: int
     proposer_id: str
     context_id: str
+    configuration_digest: str
     seed: int
     available_work_units: int
     work_units: int
@@ -56,6 +58,7 @@ class AllocationDecision:
             "decision_index": self.decision_index,
             "proposer_id": self.proposer_id,
             "context_id": self.context_id,
+            "configuration_digest": self.configuration_digest,
             "seed": self.seed,
             "available_work_units": self.available_work_units,
             "work_units": self.work_units,
@@ -133,6 +136,22 @@ class AdaptiveComputeAllocator:
         self.prior_alpha = float(prior_alpha)
         self.prior_beta = float(prior_beta)
         self.seed = seed
+        configuration = {
+            "policy_id": ALLOCATION_POLICY_ID,
+            "proposer_ids": list(arms),
+            "context_id": self.context_id,
+            "chunk_work_units": self.chunk_work_units,
+            "min_exploration_chunks_per_proposer": self.min_exploration_chunks_per_proposer,
+            "prior_alpha": self.prior_alpha,
+            "prior_beta": self.prior_beta,
+            "seed": self.seed,
+        }
+        self.configuration_digest = hashlib.sha256(
+            json.dumps(
+                configuration, sort_keys=True, separators=(",", ":"),
+                ensure_ascii=False, allow_nan=False,
+            ).encode("utf-8")
+        ).hexdigest()
         self._successes = {arm: 0 for arm in arms}
         self._failures = {arm: 0 for arm in arms}
         self._inconclusive = {arm: 0 for arm in arms}
@@ -211,6 +230,7 @@ class AdaptiveComputeAllocator:
             decision_index=next_decision_index,
             proposer_id=proposer_id,
             context_id=self.context_id,
+            configuration_digest=self.configuration_digest,
             seed=self.seed,
             available_work_units=available_work_units,
             work_units=work_units,
@@ -258,6 +278,10 @@ class AdaptiveComputeAllocator:
                 raise AllocationError("allocation history uses a different policy")
             if record.seed != self.seed:
                 raise AllocationError("allocation history seed does not match this allocator")
+            if record.configuration_digest != self.configuration_digest:
+                raise AllocationError(
+                    "allocation history configuration does not match this allocator"
+                )
             if record.proposer_id not in self._allocated_chunks:
                 raise AllocationError("allocation history references an unknown proposer")
             self._allocated_chunks[record.proposer_id] += 1

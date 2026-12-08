@@ -97,6 +97,7 @@ class CandidateValidation:
 class AllocationDecisionRecord:
     run_id: str
     context_id: str
+    configuration_digest: str
     decision_index: int
     policy_id: str
     proposer_id: str
@@ -165,6 +166,9 @@ def _validate_allocation_decision_record(value: Any) -> dict[str, Any]:
     decision = _plain(value)
     context_id = _nonempty(decision.get("context_id"), "context_id")
     policy_id = _nonempty(decision.get("policy_id"), "policy_id")
+    configuration_digest = decision.get("configuration_digest")
+    if not isinstance(configuration_digest, str) or not re.fullmatch(r"[0-9a-f]{64}", configuration_digest):
+        raise ProposalMemoryError("configuration_digest must be a lowercase SHA-256 digest")
     proposer_id = _nonempty(decision.get("proposer_id"), "proposer_id")
     decision_index = decision.get("decision_index")
     seed = decision.get("seed")
@@ -203,6 +207,7 @@ def _validate_allocation_decision_record(value: Any) -> dict[str, Any]:
     return {
         "decision_index": decision_index,
         "context_id": context_id,
+        "configuration_digest": configuration_digest,
         "policy_id": policy_id,
         "proposer_id": proposer_id,
         "seed": seed,
@@ -527,6 +532,7 @@ class ProposalMemory:
             results.append(AllocationDecisionRecord(
                 run_id=event_run_id,
                 context_id=decision["context_id"],
+                configuration_digest=decision["configuration_digest"],
                 decision_index=decision["decision_index"],
                 policy_id=decision["policy_id"],
                 proposer_id=decision["proposer_id"],
