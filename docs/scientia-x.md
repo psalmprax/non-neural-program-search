@@ -293,6 +293,18 @@ evidence of an advantage on real scientific discovery tasks. The registered
 static-work unit excludes proposer-side generation and other search-control
 overhead, so actual runtime efficiency remains a separate measurement target.
 
+## Adaptive compute-allocation results
+
+The refreshed simulation report is
+[`docs/results_scientia_x_allocation_001.md`](results_scientia_x_allocation_001.md).
+On the configuration-bound, deterministic-per-decision implementation
+validated at commit `8fdd959`, adaptive-minus-equal simulated discovery gains
+were +0.455 in the near-equal environment, +7.660 in the random-dominant
+environment, and +8.185 in the symbolic-dominant environment. All three paired
+95% bootstrap intervals were above zero. These results validate allocation
+policy mechanics in the registered Bernoulli simulator only; they do not
+establish gains on actual proposer executions or real scientific tasks.
+
 ## Next measured increments
 
 1. Implement continuous and censored observation models, correlated likelihood-parameter uncertainty, and automatic persistence/replay of uncertain-likelihood state.
