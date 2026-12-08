@@ -2,6 +2,7 @@
 import json
 import math
 import sqlite3
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
@@ -219,3 +220,46 @@ def test_nested_likelihoods_and_metadata_are_immutable_to_callers():
         item.likelihoods["H_A"]["yes"] = 0.1
     with pytest.raises(TypeError):
         item.metadata["nested"]["label"] = "after"
+
+
+def test_multiple_observations_replay_the_full_posterior_trajectory(tmp_path):
+    path = tmp_path / "multi-observation.sqlite3"
+    ledger = EvidenceLedger(path)
+    archive = HypothesisArchive(hypotheses(), ledger=ledger)
+    first = experiment("first", pa=0.9, pb=0.2)
+    second = experiment("second", pa=0.8, pb=0.3)
+    archive.observe(first, "positive", observation_id="obs-a")
+    archive.observe(second, "negative", observation_id="obs-b")
+    expected = dict(archive.posterior)
+    ledger.close()
+
+    reopened = EvidenceLedger(path)
+    restored = HypothesisArchive(hypotheses(), ledger=reopened)
+    assert dict(restored.posterior) == pytest.approx(expected)
+    assert [event.event_type for event in reopened.events].count(
+        HypothesisArchive.OBSERVATION_EVENT
+    ) == 2
+    reopened.close()
+
+
+def test_concurrent_writers_preserve_a_contiguous_hash_chain(tmp_path):
+    path = tmp_path / "concurrent.sqlite3"
+    ledgers = [EvidenceLedger(path) for _ in range(8)]
+    try:
+        def write(index):
+            ledger = ledgers[index % len(ledgers)]
+            return ledger.append("fixture.concurrent", {"index": index},
+                                 event_id=f"concurrent-{index}").sequence
+
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            sequences = list(pool.map(write, range(40)))
+        assert sorted(sequences) == list(range(1, 41))
+        events = ledgers[0].events
+        assert len(events) == 40
+        assert events[0].previous_hash == "0" * 64
+        assert all(left.event_hash == right.previous_hash
+                   for left, right in zip(events, events[1:]))
+        assert ledgers[0].verify() is True
+    finally:
+        for ledger in ledgers:
+            ledger.close()
