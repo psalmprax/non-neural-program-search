@@ -15,6 +15,7 @@ from scientia_x import (
     IntervalCensoredMeasurement,
     score_continuous_experiments,
     run_continuous_censored_benchmark,
+    run_particle_rejuvenation_benchmark,
 )
 
 
@@ -232,3 +233,129 @@ def test_registered_continuous_censored_benchmark_passes():
     report = run_continuous_censored_benchmark()
     assert report["protocol_id"] == "SCIENTIA-X-CONT-001"
     assert report["acceptance_passed"] is True
+
+
+def _degenerated_belief(particle_count=512):
+    low, _ = make_beliefs(particle_count)
+    belief = low
+    for value in (0.25, 0.35, 0.30, 0.45, 0.40, 0.20):
+        belief = belief.condition(ExactContinuousMeasurement(value))
+    belief = belief.condition(IntervalCensoredMeasurement(-math.inf, 0.5))
+    return belief
+
+
+def test_rejuvenation_is_reproducible_and_preserves_the_full_posterior_target():
+    initial = _degenerated_belief()
+    assert len(initial.conditioning_history) == 7
+    assert initial.effective_sample_size < initial.particle_count
+
+    first = initial.rejuvenate(
+        seed=9123, moves_per_particle=8, proposal_scale=0.12
+    )
+    second = initial.rejuvenate(
+        seed=9123, moves_per_particle=8, proposal_scale=0.12
+    )
+    assert first == second
+    assert first.belief.particles == second.belief.particles
+    assert first.belief.weights == second.belief.weights
+    assert first.belief.prior_mean_vector == initial.prior_mean_vector
+    assert first.belief.prior_covariance == initial.prior_covariance
+    assert first.belief.conditioning_history == initial.conditioning_history
+
+    diagnostics = first.diagnostics
+    assert diagnostics.attempted_moves == initial.particle_count * 8
+    assert 0.0 <= diagnostics.acceptance_rate <= 1.0
+    assert diagnostics.accepted_moves > 0
+    assert diagnostics.effective_sample_size_before == pytest.approx(
+        initial.effective_sample_size
+    )
+    assert diagnostics.effective_sample_size_after == pytest.approx(
+        initial.particle_count
+    )
+    assert diagnostics.unique_particles_after >= 1
+    assert all(-20.0 <= item[1] <= 20.0 for item in first.belief.particles)
+    assert math.isfinite(first.belief.parameter_correlation)
+
+
+def test_rejuvenation_state_serialization_retains_prior_and_censor_history():
+    initial = _degenerated_belief(256)
+    result = initial.rejuvenate(
+        seed=101, moves_per_particle=4, proposal_scale=0.15
+    )
+    encoded = result.belief.to_dict()
+    assert json.dumps(encoded, allow_nan=False)
+    restored = CorrelatedGaussianParameterBelief.from_dict(encoded)
+    assert restored == result.belief
+    assert restored.conditioning_history == initial.conditioning_history
+    assert restored.prior_mean_vector == initial.prior_mean_vector
+    assert restored.prior_covariance == initial.prior_covariance
+
+
+def test_rejuvenation_requires_a_registered_correlated_prior():
+    with pytest.raises(ContinuousInferenceError, match="prior metadata"):
+        CorrelatedGaussianParameterBelief(
+            ((0.0, 0.0), (1.0, 0.1)),
+            (0.5, 0.5),
+        ).rejuvenate(seed=1)
+
+
+def test_archive_rejuvenation_is_chronological_persistent_and_replayable(tmp_path):
+    path = tmp_path / "continuous-rejuvenation.sqlite3"
+    prior = {"H_LOW": 0.5, "H_HIGH": 0.5}
+    initial_experiments = make_experiments(256)
+    ledger = EvidenceLedger(path)
+    archive = ContinuousInferenceArchive(prior, initial_experiments, ledger=ledger)
+    archive.observe("wide", 0.15, observation_id="before-rejuvenation")
+    prior_state_digest = archive.state_digest
+    diagnostics = archive.rejuvenate_experiment(
+        "wide",
+        seed=2026,
+        moves_per_particle=5,
+        proposal_scale=0.15,
+    )
+    assert set(diagnostics) == {"H_LOW", "H_HIGH"}
+    assert archive.state_digest != prior_state_digest
+    assert ledger.events[-1].event_type == "scientia_x.continuous_particle_rejuvenated"
+    assert all(item.accepted_moves > 0 for item in diagnostics.values())
+    final_state_digest = archive.state_digest
+    final_posterior = dict(archive.posterior)
+    final_experiment = archive.experiments["wide"]
+    ledger.close()
+
+    reopened = EvidenceLedger(path)
+    restored = ContinuousInferenceArchive(prior, initial_experiments, ledger=reopened)
+    assert restored.state_digest == final_state_digest
+    assert dict(restored.posterior) == pytest.approx(final_posterior)
+    assert restored.experiments["wide"] == final_experiment
+    assert restored.experiments["wide"].likelihood_beliefs["H_LOW"].effective_sample_size == pytest.approx(256.0)
+    reopened.close()
+
+
+def test_continuous_archive_detects_unrelated_event_interleaving_between_read_and_write(tmp_path):
+    from scientia_x import LedgerConflictError
+
+    path = tmp_path / "continuous-interleaved-event.sqlite3"
+    prior = {"H_LOW": 0.5, "H_HIGH": 0.5}
+    experiments = make_experiments(128)
+    model_ledger = EvidenceLedger(path)
+    archive = ContinuousInferenceArchive(prior, experiments, ledger=model_ledger)
+    external_ledger = EvidenceLedger(path)
+    external_ledger.append(
+        "scientia_x.external_proposal_archived",
+        {"proposal_batch": "interleaved"},
+        event_id="interleaved-between-read-and-write",
+    )
+    before = dict(archive.posterior)
+    with pytest.raises(LedgerConflictError, match="stale"):
+        archive.observe("wide", 0.2, observation_id="stale-after-external-event")
+    assert dict(archive.posterior) == pytest.approx(before)
+    model_ledger.close()
+    external_ledger.close()
+
+
+def test_registered_particle_rejuvenation_benchmark_passes():
+    report = run_particle_rejuvenation_benchmark()
+    assert report["protocol_id"] == "SCIENTIA-X-CONT-002"
+    assert report["acceptance_passed"] is True
+    assert report["diagnostics"]["attempted_moves"] == 512 * 8
+    assert report["diagnostics"]["accepted_moves"] > 0

@@ -431,6 +431,47 @@ particles, finite EIG scoring, and replay; it is not evidence of discovery
 superiority in a real scientific domain.
 
 
+
+## Particle degeneracy diagnostics and exact-target rejuvenation
+
+The continuous parameter-particle model now retains the original bivariate
+Gaussian prior parameters and its complete exact/censored conditioning
+history. It exposes a deterministic resample–move operation: systematic
+resampling is followed by symmetric Gaussian random-walk Metropolis moves.
+The acceptance ratio evaluates the original prior density multiplied by
+every recorded exact-density or interval-mass likelihood contribution.
+Proposals outside the supported log-standard-deviation interval are rejected.
+This is target-based rejuvenation, not arbitrary Gaussian jitter.
+
+`ContinuousInferenceArchive.rejuvenate_experiment` applies the seeded
+operation to every hypothesis-conditional likelihood for one experiment and
+appends a separately namespaced rejuvenation event. The event binds its
+configuration, per-hypothesis acceptance/ESS/diversity diagnostics, prior
+state digest and post-move state digest. Ledger replay reruns the same moves
+and verifies diagnostics and the final digest.
+
+Continuous writes use a ledger-wide optimistic concurrency check, not only
+the most recent continuous-observation event. An unrelated proposal,
+validation or other namespaced event appended after an archive was opened
+therefore makes that archive stale and forces a reopen before another write.
+
+The particle-state serialization identifier is now
+`gaussian-correlated-parameter-particles-v2`, because v2 stores the
+initial prior parameters and complete conditioning history needed to define
+the rejuvenation target. Older v1 continuous-inference registration ledgers
+are rejected rather than silently interpreted as if they carried this
+missing information; an explicit migration or reconstruction from the
+original model specification is required.
+
+The current implementation still uses a finite-particle approximation.
+Uniform weights after resampling imply ESS equal to particle count by
+construction; that does not prove posterior accuracy. The resampling and
+Metropolis acceptance rates, unique-particle count and model parameters must
+be monitored. Rejuvenation accuracy still requires comparison with independent
+high-accuracy reference posteriors and calibration tests. Protocol
+[`SCIENTIA-X-CONT-002`](prereg_scientia_x_continuous_002.md) tests the software
+contract only; no scientific-performance superiority is claimed.
+
 ## SCIENTIA-X-CONT-001 benchmark result
 
 The first continuous/censored CI benchmark passed all six software acceptance
@@ -454,7 +495,7 @@ claim.
 
 ## Next measured increments
 
-1. Add particle rejuvenation and degeneracy diagnostics beyond effective sample size; compare particle, quadrature and conjugate models on independently generated continuous/censored calibration tasks.
+1. Compare the new resample–move method against no-rejuvenation importance reweighting, quadrature and applicable conjugate models on independently generated continuous/censored calibration tasks; measure posterior approximation error, calibration, ESS, diversity, acceptance rate and compute cost.
 2. Extend exact verification to typed/unit-aware and domain-constrained expressions, rational functions, and non-polynomial scientific models. The current checker covers only unconstrained rational polynomials.
 3. Extend the initial symbolic proposers with domain-specific grammars, typed/unit-aware representations, and independently generated or real scientific benchmarks. The current arithmetic pilot is only the first vertical slice.
 4. Add external validation interfaces, reproducible run packages, and a one-way APEDP-X evidence bridge without internal coupling.

@@ -32,7 +32,8 @@ from .core import (
 CONTINUOUS_SCHEMA_VERSION = 1
 CONTINUOUS_REGISTRATION_EVENT = "scientia_x.continuous_inference_registered"
 CONTINUOUS_OBSERVATION_EVENT = "scientia_x.continuous_observation_recorded"
-CONTINUOUS_MODEL_ID = "gaussian-correlated-parameter-particles-v1"
+CONTINUOUS_REJUVENATION_EVENT = "scientia_x.continuous_particle_rejuvenated"
+CONTINUOUS_MODEL_ID = "gaussian-correlated-parameter-particles-v2"
 _LOG_SIGMA_MIN = -20.0
 _LOG_SIGMA_MAX = 20.0
 _LOG_TWO_PI = math.log(2.0 * math.pi)
@@ -237,6 +238,9 @@ class CorrelatedGaussianParameterBelief:
 
     particles: tuple[tuple[float, float], ...]
     weights: tuple[float, ...]
+    prior_mean_vector: tuple[float, float] | None = None
+    prior_covariance: tuple[tuple[float, float], tuple[float, float]] | None = None
+    conditioning_history: tuple[ContinuousMeasurement, ...] = ()
 
     def __post_init__(self) -> None:
         particles = tuple(tuple(item) for item in self.particles)
@@ -262,6 +266,36 @@ class CorrelatedGaussianParameterBelief:
         if not math.isfinite(total) or total <= 0.0:
             raise ContinuousInferenceError("particle weights must have positive total mass")
         normalised = tuple(value / total for value in clean_weights)
+        prior_mean = self.prior_mean_vector
+        prior_covariance = self.prior_covariance
+        if (prior_mean is None) != (prior_covariance is None):
+            raise ContinuousInferenceError(
+                "prior_mean_vector and prior_covariance must be supplied together"
+            )
+        if prior_mean is not None and prior_covariance is not None:
+            if len(prior_mean) != 2 or len(prior_covariance) != 2 or any(
+                len(row) != 2 for row in prior_covariance
+            ):
+                raise ContinuousInferenceError("prior metadata must describe a bivariate Gaussian")
+            clean_prior_mean = (
+                _finite(prior_mean[0], "prior_mean_vector[0]"),
+                _finite(prior_mean[1], "prior_mean_vector[1]"),
+            )
+            a = _positive(prior_covariance[0][0], "prior_covariance[0][0]")
+            b = _finite(prior_covariance[0][1], "prior_covariance[0][1]")
+            b_reverse = _finite(prior_covariance[1][0], "prior_covariance[1][0]")
+            d = _positive(prior_covariance[1][1], "prior_covariance[1][1]")
+            if abs(b - b_reverse) > 1e-12 * max(1.0, abs(b), abs(b_reverse)):
+                raise ContinuousInferenceError("prior covariance must be symmetric")
+            if d - b * b / a <= 0.0:
+                raise ContinuousInferenceError("prior covariance must be positive definite")
+            object.__setattr__(self, "prior_mean_vector", clean_prior_mean)
+            object.__setattr__(self, "prior_covariance", ((a, b), (b, d)))
+        history = tuple(self.conditioning_history)
+        if any(not isinstance(item, (ExactContinuousMeasurement, IntervalCensoredMeasurement))
+               for item in history):
+            raise ContinuousInferenceError("conditioning_history contains an invalid measurement")
+        object.__setattr__(self, "conditioning_history", history)
         object.__setattr__(self, "particles", tuple(cleaned_particles))
         object.__setattr__(self, "weights", normalised)
 
@@ -312,7 +346,13 @@ class CorrelatedGaussianParameterBelief:
                 continue
             particles.append((mean, log_sigma))
         uniform = 1.0 / particle_count
-        return cls(tuple(particles), (uniform,) * particle_count)
+        return cls(
+            tuple(particles),
+            (uniform,) * particle_count,
+            (mu0, log_sigma0),
+            ((a, b), (b, c)),
+            (),
+        )
 
     @property
     def particle_count(self) -> int:
@@ -359,7 +399,7 @@ class CorrelatedGaussianParameterBelief:
         cumulative = 0.0
         for particle, weight in zip(self.particles, self.weights):
             cumulative += weight
-            if threshold <= cumulative:
+            if threshold < cumulative:
                 return particle
         return self.particles[-1]
 
@@ -398,13 +438,164 @@ class CorrelatedGaussianParameterBelief:
             0.0 if value == -math.inf else math.exp(value - normalizer)
             for value in logs
         )
-        return CorrelatedGaussianParameterBelief(self.particles, weights)
+        return CorrelatedGaussianParameterBelief(
+            self.particles,
+            weights,
+            self.prior_mean_vector,
+            self.prior_covariance,
+            self.conditioning_history + (measurement,),
+        )
+
+    def rejuvenate(
+        self,
+        *,
+        seed: int,
+        moves_per_particle: int = 6,
+        proposal_scale: float = 0.20,
+    ) -> "ParticleRejuvenationResult":
+        """Resample and run MH moves targeting prior times every stored likelihood.
+
+        The target is the original correlated bivariate-normal prior, truncated
+        to the configured safe log-sigma interval, multiplied by all exact and
+        interval-censored likelihood terms in conditioning_history. A symmetric
+        Gaussian random-walk proposal therefore preserves that target; this is
+        not arbitrary jitter. Rejuvenation is approximate because it starts
+        from the current finite particle approximation.
+        """
+        if self.prior_mean_vector is None or self.prior_covariance is None:
+            raise ContinuousInferenceError(
+                "rejuvenation requires prior metadata from from_correlated_normal"
+            )
+        if isinstance(seed, bool) or not isinstance(seed, int):
+            raise ContinuousInferenceError("seed must be an integer")
+        if (
+            isinstance(moves_per_particle, bool)
+            or not isinstance(moves_per_particle, int)
+            or moves_per_particle < 1
+        ):
+            raise ContinuousInferenceError("moves_per_particle must be a positive integer")
+        scale = _positive(proposal_scale, "proposal_scale")
+        if scale > 5.0:
+            raise ContinuousInferenceError("proposal_scale must be <= 5")
+
+        mu0, log_sigma0 = self.prior_mean_vector
+        (a, b), (_, d) = self.prior_covariance
+        determinant = a * d - b * b
+        if not math.isfinite(determinant) or determinant <= 0.0:
+            raise ContinuousInferenceError("stored prior covariance is not positive definite")
+        l00 = math.sqrt(a)
+        l10 = b / l00
+        l11 = math.sqrt(d - l10 * l10)
+        if not math.isfinite(l11) or l11 <= 0.0:
+            raise ContinuousInferenceError("stored prior covariance is not positive definite")
+
+        def log_target(particle: tuple[float, float]) -> float:
+            delta_mean = particle[0] - mu0
+            delta_log_sigma = particle[1] - log_sigma0
+            quadratic = (
+                d * delta_mean * delta_mean
+                - 2.0 * b * delta_mean * delta_log_sigma
+                + a * delta_log_sigma * delta_log_sigma
+            ) / determinant
+            if not math.isfinite(quadratic):
+                return -math.inf
+            log_prior_kernel = -0.5 * quadratic
+            likelihood_terms = [
+                _measurement_log_likelihood(item, *particle)
+                for item in self.conditioning_history
+            ]
+            if any(value == -math.inf for value in likelihood_terms):
+                return -math.inf
+            return log_prior_kernel + math.fsum(likelihood_terms)
+
+        # Systematic resampling has O(N) cost and avoids multinomial resampling
+        # variance. The while condition skips zero-weight particles even when
+        # the initial random offset is exactly zero.
+        rng = random.Random(seed)
+        count = self.particle_count
+        offset = rng.random() / count
+        resampled: list[tuple[float, float]] = []
+        particle_index = 0
+        cumulative = self.weights[0]
+        for index in range(count):
+            threshold = offset + index / count
+            while threshold >= cumulative and particle_index < count - 1:
+                particle_index += 1
+                cumulative += self.weights[particle_index]
+            resampled.append(self.particles[particle_index])
+
+        proposal_l00 = scale * l00
+        proposal_l10 = scale * l10
+        proposal_l11 = scale * l11
+        attempted = 0
+        accepted = 0
+        moved: list[tuple[float, float]] = []
+        for starting_particle in resampled:
+            current = starting_particle
+            current_target = log_target(current)
+            if not math.isfinite(current_target):
+                raise ContinuousInferenceError(
+                    "resampling selected a particle outside the stored posterior support"
+                )
+            for _ in range(moves_per_particle):
+                attempted += 1
+                z1 = rng.gauss(0.0, 1.0)
+                z2 = rng.gauss(0.0, 1.0)
+                proposal = (
+                    current[0] + proposal_l00 * z1,
+                    current[1] + proposal_l10 * z1 + proposal_l11 * z2,
+                )
+                if not _LOG_SIGMA_MIN <= proposal[1] <= _LOG_SIGMA_MAX:
+                    continue
+                proposed_target = log_target(proposal)
+                if not math.isfinite(proposed_target):
+                    continue
+                log_acceptance = proposed_target - current_target
+                if (
+                    log_acceptance >= 0.0
+                    or math.log(max(rng.random(), 1e-300)) < log_acceptance
+                ):
+                    current = proposal
+                    current_target = proposed_target
+                    accepted += 1
+            moved.append(current)
+
+        uniform_weight = 1.0 / count
+        rejuvenated = CorrelatedGaussianParameterBelief(
+            tuple(moved),
+            (uniform_weight,) * count,
+            self.prior_mean_vector,
+            self.prior_covariance,
+            self.conditioning_history,
+        )
+        diagnostics = ParticleRejuvenationDiagnostics(
+            particle_count=count,
+            moves_per_particle=moves_per_particle,
+            attempted_moves=attempted,
+            accepted_moves=accepted,
+            acceptance_rate=accepted / attempted,
+            effective_sample_size_before=self.effective_sample_size,
+            effective_sample_size_after=rejuvenated.effective_sample_size,
+            unique_particles_before=len(set(self.particles)),
+            unique_particles_after=len(set(rejuvenated.particles)),
+        )
+        return ParticleRejuvenationResult(rejuvenated, diagnostics)
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "model_id": CONTINUOUS_MODEL_ID,
             "particles": [[mean, log_sigma] for mean, log_sigma in self.particles],
             "weights": list(self.weights),
+            "prior_mean_vector": (
+                None if self.prior_mean_vector is None else list(self.prior_mean_vector)
+            ),
+            "prior_covariance": (
+                None if self.prior_covariance is None
+                else [list(row) for row in self.prior_covariance]
+            ),
+            "conditioning_history": [
+                measurement.to_dict() for measurement in self.conditioning_history
+            ],
             "effective_sample_size": self.effective_sample_size,
             "mean_vector": list(self.mean_vector),
             "covariance": [list(row) for row in self.covariance],
@@ -414,10 +605,54 @@ class CorrelatedGaussianParameterBelief:
     def from_dict(cls, value: Mapping[str, Any]) -> "CorrelatedGaussianParameterBelief":
         if not isinstance(value, Mapping) or value.get("model_id") != CONTINUOUS_MODEL_ID:
             raise ContinuousInferenceError("unsupported continuous likelihood model")
-        return cls(tuple(tuple(item) for item in value["particles"]), tuple(value["weights"]))
+        history_raw = value.get("conditioning_history", ())
+        if not isinstance(history_raw, (tuple, list)):
+            raise ContinuousInferenceError("conditioning_history must be a sequence")
+        return cls(
+            tuple(tuple(item) for item in value["particles"]),
+            tuple(value["weights"]),
+            None if value.get("prior_mean_vector") is None
+            else tuple(value["prior_mean_vector"]),
+            None if value.get("prior_covariance") is None
+            else tuple(tuple(row) for row in value["prior_covariance"]),
+            tuple(_measurement_from_dict(item) for item in history_raw),
+        )
 
 
 @dataclass(frozen=True)
+
+@dataclass(frozen=True)
+class ParticleRejuvenationDiagnostics:
+    particle_count: int
+    moves_per_particle: int
+    attempted_moves: int
+    accepted_moves: int
+    acceptance_rate: float
+    effective_sample_size_before: float
+    effective_sample_size_after: float
+    unique_particles_before: int
+    unique_particles_after: int
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "particle_count": self.particle_count,
+            "moves_per_particle": self.moves_per_particle,
+            "attempted_moves": self.attempted_moves,
+            "accepted_moves": self.accepted_moves,
+            "acceptance_rate": self.acceptance_rate,
+            "effective_sample_size_before": self.effective_sample_size_before,
+            "effective_sample_size_after": self.effective_sample_size_after,
+            "unique_particles_before": self.unique_particles_before,
+            "unique_particles_after": self.unique_particles_after,
+        }
+
+
+@dataclass(frozen=True)
+class ParticleRejuvenationResult:
+    belief: CorrelatedGaussianParameterBelief
+    diagnostics: ParticleRejuvenationDiagnostics
+
+
 class ContinuousExperiment:
     experiment_id: str
     description: str
@@ -560,6 +795,21 @@ def _stable_seed(seed: int, experiment_id: str) -> int:
         f"{seed}{chr(0)}{experiment_id}".encode("utf-8")
     ).digest()
     return int.from_bytes(digest[:8], "big")
+
+
+def _continuous_rejuvenation_seed(
+    seed: int,
+    experiment_id: str,
+    hypothesis_id: str,
+) -> int:
+    digest = hashlib.sha256(
+        f"{seed}{chr(0)}{experiment_id}{chr(0)}{hypothesis_id}".encode("utf-8")
+    ).digest()
+    return int.from_bytes(digest[:8], "big")
+
+
+def _continuous_rejuvenation_event_id(configuration: Mapping[str, Any]) -> str:
+    return "scientia-x:continuous-rejuvenation:" + _digest(configuration)
 
 
 def _posterior_after_measurement(
@@ -742,7 +992,7 @@ class ContinuousInferenceArchive:
         }
         self._posterior = dict(self._initial)
         self._experiments = dict(self._initial_experiments)
-        self._latest_observation_hash: str | None = None
+        self._latest_ledger_hash: str | None = None
         self._observations: dict[str, tuple[str, Any]] = {}
         self._snapshots: dict[str, ContinuousPosteriorSnapshot] = {}
         self._lock = threading.RLock()
@@ -791,34 +1041,43 @@ class ContinuousInferenceArchive:
     def _restore_or_register(self) -> None:
         events = self.ledger.events
         registrations = [item for item in events if item.event_type == self.REGISTRATION_EVENT]
-        observation_events = [item for item in events if item.event_type == self.OBSERVATION_EVENT]
+        state_event_types = {self.OBSERVATION_EVENT, CONTINUOUS_REJUVENATION_EVENT}
+        state_events = [item for item in events if item.event_type in state_event_types]
         expected = self._registration_payload()
         if not registrations:
-            if observation_events:
+            if state_events:
                 raise LedgerIntegrityError(
-                    "continuous observations exist without a registration event"
+                    "continuous state events exist without a registration event"
                 )
             event = self.ledger.append(
                 self.REGISTRATION_EVENT,
                 expected,
-                event_id="scientia-x:continuous-inference:v1",
+                event_id="scientia-x:continuous-inference:v2",
             )
+            events = self.ledger.events
             registration_sequence = event.sequence
         else:
             if len(registrations) != 1:
                 raise LedgerConflictError("multiple continuous-inference registration events")
             registration = registrations[0]
-            if registration.event_id != "scientia-x:continuous-inference:v1":
+            if registration.event_id != "scientia-x:continuous-inference:v2":
                 raise LedgerIntegrityError("continuous registration event ID is invalid")
             if _canonical(expected) != _canonical(_plain(registration.payload)):
                 raise LedgerConflictError("ledger belongs to a different continuous-inference model")
             registration_sequence = registration.sequence
         for event in events:
-            if event.event_type == self.OBSERVATION_EVENT and event.sequence < registration_sequence:
-                raise LedgerIntegrityError("continuous observation predates model registration")
-            if event.event_type != self.OBSERVATION_EVENT or event.sequence <= registration_sequence:
+            if event.event_type in state_event_types and event.sequence < registration_sequence:
+                raise LedgerIntegrityError("continuous state event predates model registration")
+            if event.sequence <= registration_sequence:
                 continue
-            self._replay_observation(event)
+            if event.event_type == self.OBSERVATION_EVENT:
+                self._replay_observation(event)
+            elif event.event_type == CONTINUOUS_REJUVENATION_EVENT:
+                self._replay_rejuvenation(event)
+        latest_events = self.ledger.events
+        self._latest_ledger_hash = (
+            None if not latest_events else latest_events[-1].event_hash
+        )
 
     def _proposed_update(
         self,
@@ -872,7 +1131,6 @@ class ContinuousInferenceArchive:
                 raise LedgerIntegrityError("continuous observation ID was reused")
             raise LedgerIntegrityError("duplicate continuous observation event in ledger")
         self._observations[observation_id] = (observation_digest, event)
-        self._latest_observation_hash = event.event_hash
         self._snapshots[observation_id] = ContinuousPosteriorSnapshot(
             observation_id,
             experiment_id,
@@ -889,6 +1147,149 @@ class ContinuousInferenceArchive:
             or not math.isclose(float(recorded_log_evidence), log_evidence, rel_tol=1e-10, abs_tol=1e-12)
         ):
             raise LedgerIntegrityError("continuous observation evidence value does not replay")
+
+    def _replay_rejuvenation(self, event: Any) -> None:
+        payload = _plain(event.payload)
+        if payload.get("schema_version") != CONTINUOUS_SCHEMA_VERSION:
+            raise LedgerIntegrityError("unsupported continuous-rejuvenation schema")
+        configuration = payload.get("configuration")
+        if not isinstance(configuration, Mapping):
+            raise LedgerIntegrityError("continuous rejuvenation lacks its configuration")
+        clean_configuration = _plain(configuration)
+        experiment_id = clean_configuration.get("experiment_id")
+        seed = clean_configuration.get("seed")
+        moves_per_particle = clean_configuration.get("moves_per_particle")
+        proposal_scale = clean_configuration.get("proposal_scale")
+        if not isinstance(experiment_id, str) or experiment_id not in self._experiments:
+            raise LedgerIntegrityError("continuous rejuvenation references an unknown experiment")
+        if isinstance(seed, bool) or not isinstance(seed, int):
+            raise LedgerIntegrityError("continuous rejuvenation seed is invalid")
+        if (
+            isinstance(moves_per_particle, bool)
+            or not isinstance(moves_per_particle, int)
+            or moves_per_particle < 1
+        ):
+            raise LedgerIntegrityError("continuous rejuvenation move count is invalid")
+        try:
+            proposal_scale = _positive(proposal_scale, "proposal_scale")
+        except ContinuousInferenceError as exc:
+            raise LedgerIntegrityError(f"continuous rejuvenation scale is invalid: {exc}") from exc
+        if proposal_scale > 5.0:
+            raise LedgerIntegrityError("continuous rejuvenation scale is outside the safe range")
+        expected_event_id = _continuous_rejuvenation_event_id(clean_configuration)
+        if event.event_id != expected_event_id:
+            raise LedgerIntegrityError("continuous rejuvenation event ID does not match configuration")
+        if clean_configuration.get("state_digest_before") != self._state_digest():
+            raise LedgerIntegrityError("continuous rejuvenation prior-state digest does not replay")
+
+        current = self._experiments[experiment_id]
+        updated_beliefs: dict[str, CorrelatedGaussianParameterBelief] = {}
+        diagnostics: dict[str, dict[str, Any]] = {}
+        try:
+            for hypothesis_id, belief in current.likelihood_beliefs.items():
+                result = belief.rejuvenate(
+                    seed=_continuous_rejuvenation_seed(seed, experiment_id, hypothesis_id),
+                    moves_per_particle=moves_per_particle,
+                    proposal_scale=proposal_scale,
+                )
+                updated_beliefs[hypothesis_id] = result.belief
+                diagnostics[hypothesis_id] = result.diagnostics.to_dict()
+        except ContinuousInferenceError as exc:
+            raise LedgerIntegrityError(f"continuous rejuvenation replay failed: {exc}") from exc
+        if _canonical(diagnostics) != _canonical(payload.get("diagnostics")):
+            raise LedgerIntegrityError("continuous rejuvenation diagnostics do not replay")
+
+        updated_experiment = ContinuousExperiment(
+            current.experiment_id,
+            current.description,
+            current.cost,
+            updated_beliefs,
+            current.lower_reporting_limit,
+            current.upper_reporting_limit,
+        )
+        self._experiments[experiment_id] = updated_experiment
+        actual_digest = self._state_digest()
+        if payload.get("state_digest_after") != actual_digest:
+            raise LedgerIntegrityError(
+                f"continuous rejuvenation state mismatch at ledger event {event.sequence}"
+            )
+
+    @_archive_synchronized
+    def rejuvenate_experiment(
+        self,
+        experiment_id: str,
+        *,
+        seed: int,
+        moves_per_particle: int = 6,
+        proposal_scale: float = 0.20,
+    ) -> Mapping[str, ParticleRejuvenationDiagnostics]:
+        """Resample-move every hypothesis likelihood for one experiment and persist it."""
+        if not isinstance(experiment_id, str) or experiment_id not in self._experiments:
+            raise ContinuousInferenceError(f"unknown experiment {experiment_id!r}")
+        if isinstance(seed, bool) or not isinstance(seed, int):
+            raise ContinuousInferenceError("seed must be an integer")
+        if (
+            isinstance(moves_per_particle, bool)
+            or not isinstance(moves_per_particle, int)
+            or moves_per_particle < 1
+        ):
+            raise ContinuousInferenceError("moves_per_particle must be a positive integer")
+        scale = _positive(proposal_scale, "proposal_scale")
+        if scale > 5.0:
+            raise ContinuousInferenceError("proposal_scale must be <= 5")
+
+        state_digest_before = self._state_digest()
+        current = self._experiments[experiment_id]
+        updated_beliefs: dict[str, CorrelatedGaussianParameterBelief] = {}
+        diagnostics: dict[str, ParticleRejuvenationDiagnostics] = {}
+        for hypothesis_id, belief in current.likelihood_beliefs.items():
+            result = belief.rejuvenate(
+                seed=_continuous_rejuvenation_seed(seed, experiment_id, hypothesis_id),
+                moves_per_particle=moves_per_particle,
+                proposal_scale=scale,
+            )
+            updated_beliefs[hypothesis_id] = result.belief
+            diagnostics[hypothesis_id] = result.diagnostics
+
+        updated_experiment = ContinuousExperiment(
+            current.experiment_id,
+            current.description,
+            current.cost,
+            updated_beliefs,
+            current.lower_reporting_limit,
+            current.upper_reporting_limit,
+        )
+        previous_experiments = self._experiments
+        self._experiments = dict(previous_experiments)
+        self._experiments[experiment_id] = updated_experiment
+        state_digest_after = self._state_digest()
+        self._experiments = previous_experiments
+
+        configuration = {
+            "experiment_id": experiment_id,
+            "seed": seed,
+            "moves_per_particle": moves_per_particle,
+            "proposal_scale": scale,
+            "state_digest_before": state_digest_before,
+        }
+        diagnostics_payload = {
+            key: value.to_dict() for key, value in sorted(diagnostics.items())
+        }
+        payload = {
+            "schema_version": CONTINUOUS_SCHEMA_VERSION,
+            "configuration": configuration,
+            "diagnostics": diagnostics_payload,
+            "state_digest_after": state_digest_after,
+        }
+        event = self.ledger.append(
+            CONTINUOUS_REJUVENATION_EVENT,
+            payload,
+            event_id=_continuous_rejuvenation_event_id(configuration),
+            expected_latest=("*", self._latest_ledger_hash),
+        )
+        self._experiments[experiment_id] = updated_experiment
+        self._latest_ledger_hash = event.event_hash
+        return MappingProxyType(dict(diagnostics))
 
     @_archive_synchronized
     def observe(
@@ -946,12 +1347,12 @@ class ContinuousInferenceArchive:
             self.OBSERVATION_EVENT,
             payload,
             event_id=event_id,
-            expected_latest=(self.OBSERVATION_EVENT, self._latest_observation_hash),
+            expected_latest=("*", self._latest_ledger_hash),
         )
         self._posterior = posterior_after
         self._experiments[experiment_id] = experiment_after
         self._observations[observation_id] = (observation_digest, event)
-        self._latest_observation_hash = event.event_hash
+        self._latest_ledger_hash = event.event_hash
         snapshot = ContinuousPosteriorSnapshot(
             observation_id,
             experiment_id,
@@ -1110,4 +1511,120 @@ def run_continuous_censored_benchmark() -> dict[str, Any]:
         "final_state": final_state,
         "acceptance": acceptance,
         "acceptance_passed": all(acceptance.values()),
+    }
+
+
+def run_particle_rejuvenation_benchmark() -> dict[str, Any]:
+    """Exercise exact-target resample-move on a fixed mixed-observation sequence."""
+    initial = CorrelatedGaussianParameterBelief.from_correlated_normal(
+        (-0.8, math.log(0.65)),
+        ((0.09, 0.028), (0.028, 0.12)),
+        particle_count=512,
+        seed=20261209,
+    )
+    conditioned = initial
+    exact_values = (0.25, 0.35, 0.30, 0.45, 0.40, 0.20)
+    for value in exact_values:
+        conditioned = conditioned.condition(ExactContinuousMeasurement(value))
+    conditioned = conditioned.condition(
+        IntervalCensoredMeasurement(-math.inf, 0.5)
+    )
+    first = conditioned.rejuvenate(
+        seed=9123, moves_per_particle=8, proposal_scale=0.12
+    )
+    repeated = conditioned.rejuvenate(
+        seed=9123, moves_per_particle=8, proposal_scale=0.12
+    )
+    serialized = first.belief.to_dict()
+    round_trip = CorrelatedGaussianParameterBelief.from_dict(serialized)
+    diagnostics = first.diagnostics
+    acceptance = {
+        "conditioning_history_retained": (
+            first.belief.conditioning_history == conditioned.conditioning_history
+        ),
+        "original_prior_retained": (
+            first.belief.prior_mean_vector == conditioned.prior_mean_vector
+            and first.belief.prior_covariance == conditioned.prior_covariance
+        ),
+        "deterministic_seed_reproduces_particles": (
+            first.belief.particles == repeated.belief.particles
+            and first.belief.weights == repeated.belief.weights
+        ),
+        "rejuvenation_moves_are_exercised": (
+            diagnostics.attempted_moves == conditioned.particle_count * 8
+            and diagnostics.accepted_moves > 0
+        ),
+        "importance_weight_degeneracy_is_removed_by_resampling": (
+            diagnostics.effective_sample_size_after
+            >= conditioned.particle_count * (1.0 - 1e-10)
+        ),
+        "posterior_particle_diversity_is_nontrivial": (
+            diagnostics.unique_particles_after >= 2
+        ),
+        "posterior_state_roundtrips": round_trip == first.belief,
+        "parameter_moments_remain_finite": all(
+            math.isfinite(value)
+            for value in (
+                *first.belief.mean_vector,
+                *first.belief.covariance[0],
+                *first.belief.covariance[1],
+                first.belief.parameter_correlation,
+            )
+        ),
+    }
+    return {
+        "schema_version": 1,
+        "protocol_id": "SCIENTIA-X-CONT-002",
+        "question": (
+            "Can SCIENTIA-X rejuvenate a weighted, correlated parameter-particle "
+            "posterior by systematic resampling and symmetric Metropolis moves "
+            "whose target is the original prior multiplied by the entire exact/"
+            "censored observation history?"
+        ),
+        "scope": (
+            "Synthetic scalar-Gaussian particle software benchmark. It checks "
+            "target-history preservation, reproducibility, resampling, finite "
+            "moments and persistence-ready serialization. It does not establish "
+            "calibration or lower posterior error on real scientific data."
+        ),
+        "parameters": {
+            "seed": 9123,
+            "initial_particle_seed": 20261209,
+            "particle_count": conditioned.particle_count,
+            "exact_observations": list(exact_values),
+            "interval_observation": {
+                "kind": "left_censored",
+                "upper": 0.5,
+            },
+            "moves_per_particle": 8,
+            "proposal_scale": 0.12,
+            "proposal_covariance": "proposal_scale_squared_times_initial_prior_covariance",
+            "target": "initial_bivariate_normal_prior_times_all_conditioning_likelihoods",
+            "log_sigma_support": [_LOG_SIGMA_MIN, _LOG_SIGMA_MAX],
+        },
+        "before": {
+            "effective_sample_size": conditioned.effective_sample_size,
+            "unique_particles": len(set(conditioned.particles)),
+            "mean_vector": list(conditioned.mean_vector),
+            "parameter_correlation": conditioned.parameter_correlation,
+        },
+        "after": {
+            "effective_sample_size": diagnostics.effective_sample_size_after,
+            "unique_particles": diagnostics.unique_particles_after,
+            "mean_vector": list(first.belief.mean_vector),
+            "parameter_correlation": first.belief.parameter_correlation,
+            "accepted_moves": diagnostics.accepted_moves,
+            "attempted_moves": diagnostics.attempted_moves,
+            "acceptance_rate": diagnostics.acceptance_rate,
+        },
+        "diagnostics": diagnostics.to_dict(),
+        "acceptance": acceptance,
+        "acceptance_passed": all(acceptance.values()),
+        "interpretation": (
+            "Acceptance demonstrates that the deterministic resample-move path "
+            "preserves and reuses the recorded target density. Uniform post-"
+            "resampling weights alone do not prove posterior accuracy. The "
+            "acceptance rate, unique-particle count and ESS must be monitored; "
+            "accuracy requires separate reference-posterior calibration studies."
+        ),
     }

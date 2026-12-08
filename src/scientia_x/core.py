@@ -350,10 +350,16 @@ class EvidenceLedger:
                 self.verify()
                 if expected_latest is not None:
                     expected_type, expected_hash = expected_latest
-                    latest = self._connection.execute(
-                        "SELECT event_hash FROM scientia_events WHERE event_type=? "
-                        "ORDER BY sequence DESC LIMIT 1", (expected_type,)
-                    ).fetchone()
+                    if expected_type == "*":
+                        latest = self._connection.execute(
+                            "SELECT event_hash FROM scientia_events "
+                            "ORDER BY sequence DESC LIMIT 1"
+                        ).fetchone()
+                    else:
+                        latest = self._connection.execute(
+                            "SELECT event_hash FROM scientia_events WHERE event_type=? "
+                            "ORDER BY sequence DESC LIMIT 1", (expected_type,)
+                        ).fetchone()
                     if (None if latest is None else latest[0]) != expected_hash:
                         raise LedgerConflictError("archive is stale; reopen it before writing")
                 existing = self._connection.execute(

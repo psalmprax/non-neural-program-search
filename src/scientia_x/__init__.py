@@ -179,6 +179,7 @@ __all__.extend([
 from .continuous import (
     CONTINUOUS_MODEL_ID,
     CONTINUOUS_SCHEMA_VERSION,
+    CONTINUOUS_REJUVENATION_EVENT,
     ContinuousExperiment,
     ContinuousExperimentScore,
     ContinuousInferenceArchive,
@@ -189,13 +190,17 @@ from .continuous import (
     DuplicateContinuousObservationError,
     ExactContinuousMeasurement,
     IntervalCensoredMeasurement,
+    ParticleRejuvenationDiagnostics,
+    ParticleRejuvenationResult,
     run_continuous_censored_benchmark,
+    run_particle_rejuvenation_benchmark,
     score_continuous_experiments,
 )
 
 __all__.extend([
     "CONTINUOUS_MODEL_ID",
     "CONTINUOUS_SCHEMA_VERSION",
+    "CONTINUOUS_REJUVENATION_EVENT",
     "ContinuousExperiment",
     "ContinuousExperimentScore",
     "ContinuousInferenceArchive",
@@ -206,6 +211,9 @@ __all__.extend([
     "DuplicateContinuousObservationError",
     "ExactContinuousMeasurement",
     "IntervalCensoredMeasurement",
+    "ParticleRejuvenationDiagnostics",
+    "ParticleRejuvenationResult",
     "run_continuous_censored_benchmark",
+    "run_particle_rejuvenation_benchmark",
     "score_continuous_experiments",
 ])

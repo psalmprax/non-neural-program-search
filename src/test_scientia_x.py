@@ -444,3 +444,25 @@ def test_lineage_replays_immutable_event_payload_containers(tmp_path):
     assert len(restored.equivalence_claims) == 1
     assert restored.equivalence_claims[0].status == "UNVERIFIED"
     reopened.close()
+
+
+def test_wildcard_ledger_expectation_rejects_interleaved_event_types():
+    ledger = EvidenceLedger()
+    try:
+        first = ledger.append("scientia_x.model_observation", {"n": 1})
+        ledger.append("scientia_x.external_proposal", {"candidate": "x"})
+        with pytest.raises(LedgerConflictError, match="stale"):
+            ledger.append(
+                "scientia_x.model_observation",
+                {"n": 2},
+                expected_latest=("*", first.event_hash),
+            )
+        latest_hash = ledger.events[-1].event_hash
+        accepted = ledger.append(
+            "scientia_x.model_observation",
+            {"n": 2},
+            expected_latest=("*", latest_hash),
+        )
+        assert accepted.sequence == 3
+    finally:
+        ledger.close()
