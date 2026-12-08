@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pytest
+
 from constructive_qec_general import (
     puncture_css_subsystem,
     rotated_toric_4x4_reference,
