@@ -1,6 +1,6 @@
 # Preregistered experiment: SCIENTIA-X-CONT-001
 
-**Protocol ID:** \`SCIENTIA-X-CONT-001\`  
+**Protocol ID:** `SCIENTIA-X-CONT-001`  
 **Status:** protocol fixed before the confirmatory CI run.
 
 ## Question
@@ -32,12 +32,12 @@ The reported Monte Carlo standard error and the \(EIG - 1.645 \times SE\) lower 
 
 ## Frozen parameters
 
-- Seed: \`20261208\`
-- Particle count per hypothesis likelihood: \`256\`
-- Predictive experiment-scoring draws: \`1,024\`
-- Hypothesis prior: \`P(H_LOW)=P(H_HIGH)=0.5\`
-- Parameterisation: \`(Gaussian mean, log standard deviation)\`
-- Censoring limits: \`[-0.4, 0.4]\`
+- Seed: `20261208`
+- Particle count per hypothesis likelihood: `256`
+- Predictive experiment-scoring draws: `1,024`
+- Hypothesis prior: `P(H_LOW)=P(H_HIGH)=0.5`
+- Parameterisation: `(Gaussian mean, log standard deviation)`
+- Censoring limits: `[-0.4, 0.4]`
 - Particle update: importance reweighting without rejuvenation
 - Ledger model: a registration event followed by hash-chained observation events
 
@@ -58,10 +58,10 @@ This acceptance gate is a software correctness test. It does not establish scien
 
 ## Reproduction
 
-\`\`\`bash
+```bash
 python scripts/run_scientia_x_continuous_benchmark.py \\
   --output results/scientia_x_continuous_001.json
-\`\`\`
+```
 
-Implementation: \`src/scientia_x/continuous.py\`. Tests:
-\`src/test_scientia_x_continuous.py\`.
+Implementation: `src/scientia_x/continuous.py`. Tests:
+`src/test_scientia_x_continuous.py`.

@@ -430,6 +430,28 @@ The benchmark validates exact/censored updating, correlated parameter
 particles, finite EIG scoring, and replay; it is not evidence of discovery
 superiority in a real scientific domain.
 
+
+## SCIENTIA-X-CONT-001 benchmark result
+
+The first continuous/censored CI benchmark passed all six software acceptance
+checks. Under the frozen two-hypothesis scalar-Gaussian fixture, the
+detection-limited instrument scored 0.48935 bits EIG at cost 0.7 (0.69907
+bits/cost), while the uncensored instrument scored 0.49771 bits at cost 1.0
+(0.49771 bits/cost). The lower Monte Carlo-adjusted EIG-per-cost values were
+0.68397 and 0.48374 respectively. The detection-limited design therefore
+ranked higher per cost in this fixture; this is not a general claim about
+censoring or real instruments.
+
+The sequential demonstration processed one exact and one right-censored
+observation. The resulting synthetic posterior was 0.94888 for
+`H_HIGH` and 0.05112 for `H_LOW`. Particle ESS was retained in the report.
+The benchmark and its limitations are recorded in
+[`docs/results_scientia_x_continuous_001.md`](results_scientia_x_continuous_001.md).
+The full Core and QPhase CI workflows both passed on commit
+`a389da390729d92e098dffa836b52c959747cd90`. This remains a
+software/algorithm demonstration, not a real-domain calibration or discovery
+claim.
+
 ## Next measured increments
 
 1. Add particle rejuvenation and degeneracy diagnostics beyond effective sample size; compare particle, quadrature and conjugate models on independently generated continuous/censored calibration tasks.
