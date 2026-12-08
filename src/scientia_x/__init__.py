@@ -105,3 +105,19 @@ __all__.extend([
     "verify_and_record_equivalence_claim",
     "verify_polynomial_equivalence",
 ])
+
+from .memory import (
+    ArchivedProposalBatch,
+    CandidateOccurrence,
+    CandidateValidation,
+    ProposalMemory,
+    ProposalMemoryError,
+)
+
+__all__.extend([
+    "ArchivedProposalBatch",
+    "CandidateOccurrence",
+    "CandidateValidation",
+    "ProposalMemory",
+    "ProposalMemoryError",
+])

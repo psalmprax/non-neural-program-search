@@ -210,6 +210,31 @@ stated unconstrained rational-polynomial domain. It does not account for
 physical units, domain constraints, singularities beyond constant division,
 or equivalence of arbitrary scientific mechanisms.
 
+
+## Persistent proposal and validation memory
+
+`scientia_x.memory.ProposalMemory` is separate from the Bayesian
+`HypothesisArchive`. It appends complete versioned proposal batches to the
+same hash-chained evidence ledger, including batches with no valid candidates
+or searches that stopped at a resource cap. It retains each candidate's
+problem-scoped identity, canonical expression and AST representation,
+expression digest, variable universe, training-only score, proposer, seed,
+evaluation index, and batch provenance.
+
+Repeated observations of the same candidate from different proposers are
+deduplicated in the candidate catalogue while all proposer occurrences remain
+available as separate lineage records. A conflicting expression or
+representation under the same problem-scoped candidate ID fails closed.
+
+Independent validation results are recorded as separate events with an
+evaluator ID, preregistered protocol ID, replicate ID, dataset digest, outcome,
+and metric values. Raw holdout observations are not stored by this layer.
+Validation receipts do not modify proposal batches, candidate expressions,
+the active hypothesis set, or its posterior. Replay is chronological, so a
+validation receipt cannot refer to a candidate first archived later. This
+provides a persistent search-history substrate; automatic feedback policies
+and cross-task meta-learning remain separate, not yet validated capabilities.
+
 ## Next measured increments
 
 1. Implement continuous and censored observation models, correlated likelihood-parameter uncertainty, and automatic persistence/replay of uncertain-likelihood state.

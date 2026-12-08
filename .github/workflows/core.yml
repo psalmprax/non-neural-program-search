@@ -49,7 +49,7 @@ jobs:
         run: python -m compileall -q src/scientia_x scripts/run_scientia_x_benchmark.py scripts/run_scientia_x_adaptive_benchmark.py scripts/run_scientia_x_uncertainty_benchmark.py scripts/run_scientia_x_proposer_benchmark.py
       - name: Engines, string pipeline, context mixer, superoptimizers, package
         working-directory: src
-        run: python -m pytest test_xe.py test_sx.py test_strings.py test_cmx.py test_superopt.py test_hybrid_all.py test_nnps.py test_scientia_x.py test_scientia_x_benchmark.py test_scientia_x_adaptive.py test_scientia_x_uncertainty.py test_scientia_x_proposers.py test_scientia_x_verification.py -q -rs
+        run: python -m pytest test_xe.py test_sx.py test_strings.py test_cmx.py test_superopt.py test_hybrid_all.py test_nnps.py test_scientia_x.py test_scientia_x_benchmark.py test_scientia_x_adaptive.py test_scientia_x_uncertainty.py test_scientia_x_proposers.py test_scientia_x_verification.py test_scientia_x_memory.py -q -rs
 
       - name: Exact categorical QEC fault model
         working-directory: src

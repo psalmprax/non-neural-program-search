@@ -172,6 +172,7 @@ class ExpressionCandidate:
             "candidate_id": self.candidate_id,
             "expression": self.expression,
             "expression_digest": self.expression_digest,
+            "representation": _plain_json(self.program),
             "proposer_id": self.proposer_id,
             "variables": list(self.variables),
             "problem_id": self.problem_id,
@@ -217,6 +218,22 @@ class ProposalBatch:
             raise ProposerContractError("candidate belongs to a different problem")
         if any(candidate.proposer_id != self.proposer_id for candidate in self.candidates):
             raise ProposerContractError("candidate belongs to a different proposer")
+
+    def to_dict(self) -> dict[str, Any]:
+        """Return the complete immutable proposal batch for scientific memory."""
+        return {
+            "api_version": self.api_version,
+            "problem_id": self.problem_id,
+            "proposer_id": self.proposer_id,
+            "seed": self.seed,
+            "evaluation_budget": self.evaluation_budget,
+            "evaluations": self.evaluations,
+            "work_budget": self.work_budget,
+            "work_used": self.work_used,
+            "work_unit_model": self.work_unit_model,
+            "stop_reason": self.stop_reason,
+            "candidates": [candidate.to_dict() for candidate in self.candidates],
+        }
 
     @property
     def hypotheses(self) -> tuple[Hypothesis, ...]:

@@ -439,14 +439,44 @@ class HypothesisArchive:
     def _restore_or_register(self) -> None:
         events = self.ledger.events
         expected = self._registration_payload()
-        if not events:
-            self.ledger.append(self.REGISTRATION_EVENT, expected,
-                               event_id="scientia-x:hypotheses:v1")
-            return
-        first = events[0]
-        if first.event_type != self.REGISTRATION_EVENT or _canonical_json(_thaw(first.payload)) != _canonical_json(expected):
+        registration_events = [
+            event for event in events if event.event_type == self.REGISTRATION_EVENT
+        ]
+        archive_event_types = {
+            self.OBSERVATION_EVENT,
+            self.SELECTION_EVENT,
+            self.PLAN_EVENT,
+        }
+        if not registration_events:
+            if any(event.event_type in archive_event_types for event in events):
+                raise LedgerIntegrityError(
+                    "hypothesis-specific evidence exists without a registration event"
+                )
+            self.ledger.append(
+                self.REGISTRATION_EVENT,
+                expected,
+                event_id="scientia-x:hypotheses:v1",
+            )
+            events = self.ledger.events
+            registration_events = [
+                event for event in events if event.event_type == self.REGISTRATION_EVENT
+            ]
+        if len(registration_events) != 1:
+            raise LedgerConflictError("ledger contains multiple hypothesis registration events")
+        registration = registration_events[0]
+        if _canonical_json(_thaw(registration.payload)) != _canonical_json(expected):
             raise LedgerConflictError("ledger belongs to a different hypothesis set")
-        for event in events[1:]:
+        if any(
+            event.event_type in archive_event_types
+            and event.sequence < registration.sequence
+            for event in events
+        ):
+            raise LedgerIntegrityError(
+                "hypothesis-specific evidence predates its registration event"
+            )
+        for event in events:
+            if event.sequence <= registration.sequence:
+                continue
             if event.event_type == self.OBSERVATION_EVENT:
                 self._replay_observation(_thaw(event.payload))
                 self._latest_observation_hash = event.event_hash
