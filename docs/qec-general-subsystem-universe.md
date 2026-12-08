@@ -117,8 +117,9 @@ fault-tolerance thresholds. The report retains the single-fault audit,
 resource counts, Wilson intervals and all stated assumptions.
 
 
-The common circuit benchmark includes both the unflagged baseline and an
-experimental staggered-flag extraction of the punctured CSS descendant. This
+The common circuit benchmark also includes an experimental staggered-flag
+extraction of a smaller 2x2 Bacon-Shor control to keep its audit within the
+default event budget. This
 case uses the same independent algebra referee, operator-pullback verifier,
 circuit-noise model and single-fault audit. Its extra flag qubits and extra
 locations are included in resource accounting; logical failure estimates
@@ -139,7 +140,7 @@ sizes.
   failure floor was 0.2866%; 3 of 64 shots failed. This is a material
   negative result for the present unflagged circuit, not a code-distance
   contradiction.
-- The staggered-flag version passed algebraic referee and operator-pullback
+- In an earlier run, the staggered-flag 15-qubit version passed algebraic referee and operator-pullback
   circuit validation, but its 85,948 fault alternatives exceeded the
   configured 50,000-event audit cap. It returned `UNRESOLVED`. No
   single-fault verdict or logical-failure estimate is claimed for that case.
@@ -173,4 +174,3 @@ syndrome-extraction round and suppresses ideal final-check detectors. It is
 not direct data-qubit logical-basis readout; any faults left undetected at the
 finite circuit boundary remain part of the measured single-fault ambiguity
 audit.
-

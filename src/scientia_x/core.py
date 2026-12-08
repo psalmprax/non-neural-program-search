@@ -336,7 +336,8 @@ class EvidenceLedger:
             return True
 
     def append(self, event_type: str, payload: Mapping[str, Any], *,
-               event_id: str | None = None) -> LedgerEvent:
+               event_id: str | None = None,
+               expected_latest: tuple[str, str | None] | None = None) -> LedgerEvent:
         event_type = _nonempty(event_type, "event_type")
         if not isinstance(payload, Mapping):
             raise ValueError("event payload must be a mapping")
@@ -347,6 +348,14 @@ class EvidenceLedger:
             self._connection.execute("BEGIN IMMEDIATE")
             try:
                 self.verify()
+                if expected_latest is not None:
+                    expected_type, expected_hash = expected_latest
+                    latest = self._connection.execute(
+                        "SELECT event_hash FROM scientia_events WHERE event_type=? "
+                        "ORDER BY sequence DESC LIMIT 1", (expected_type,)
+                    ).fetchone()
+                    if (None if latest is None else latest[0]) != expected_hash:
+                        raise LedgerConflictError("archive is stale; reopen it before writing")
                 existing = self._connection.execute(
                     "SELECT sequence,event_id,event_type,payload_json,previous_hash,event_hash,recorded_at "
                     "FROM scientia_events WHERE event_id=?", (event_id,)
@@ -406,6 +415,7 @@ class HypothesisArchive:
         total = sum(item.prior for item in self.hypotheses)
         self._initial = {item.hypothesis_id: item.prior / total for item in self.hypotheses}
         self._posterior = dict(self._initial)
+        self._latest_observation_hash: str | None = None
         self.ledger = ledger or EvidenceLedger()
         self._lock = threading.RLock()
         self._restore_or_register()
@@ -438,6 +448,7 @@ class HypothesisArchive:
         for event in events[1:]:
             if event.event_type == self.OBSERVATION_EVENT:
                 self._replay_observation(_thaw(event.payload))
+                self._latest_observation_hash = event.event_hash
 
     def _validated_experiment(self, experiment: Experiment) -> None:
         if not isinstance(experiment, Experiment):
@@ -487,8 +498,11 @@ class HypothesisArchive:
                 or float(min_information_gain_bits) < 0.0):
             raise ValueError("min_information_gain_bits must be finite and non-negative")
         eligible = [item for item in experiments if max_cost is None or item.cost <= float(max_cost)]
-        ranked = self.score_experiments(eligible)
-        if not ranked or ranked[0].expected_information_gain_bits <= float(min_information_gain_bits):
+        ranked = [
+            score for score in self.score_experiments(eligible)
+            if score.expected_information_gain_bits > float(min_information_gain_bits)
+        ]
+        if not ranked:
             return None
         selected = ranked[0]
         experiment = next(item for item in eligible if item.experiment_id == selected.experiment_id)
@@ -499,7 +513,7 @@ class HypothesisArchive:
             "expected_posterior_entropy_bits": selected.expected_posterior_entropy_bits,
             "cost": selected.cost,
             "information_per_cost": selected.information_per_cost,
-        })
+        }, expected_latest=(self.OBSERVATION_EVENT, self._latest_observation_hash))
         return selected
 
     def _posterior_after(self, experiment: Experiment, outcome: str) -> tuple[dict[str, float], float]:
@@ -536,8 +550,12 @@ class HypothesisArchive:
             "outcome_probability": evidence_probability,
             "posterior_after": posterior,
         }
-        self.ledger.append(self.OBSERVATION_EVENT, payload, event_id=event_id)
+        event = self.ledger.append(
+            self.OBSERVATION_EVENT, payload, event_id=event_id,
+            expected_latest=(self.OBSERVATION_EVENT, self._latest_observation_hash),
+        )
         self._posterior = posterior
+        self._latest_observation_hash = event.event_hash
         return PosteriorSnapshot(observation_id, experiment.experiment_id, outcome,
                                  evidence_probability, MappingProxyType(dict(posterior)))
 

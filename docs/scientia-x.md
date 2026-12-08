@@ -14,6 +14,7 @@ This first implementation is deliberately narrow: it provides a durable competin
 - **Observation update**: Bayes' rule is applied only after an actual outcome is supplied. Outcomes impossible under every current hypothesis are rejected without changing the posterior. Observation identifiers prevent accidental double counting.
 - **Evidence ledger**: SQLite transaction ordering, immutable-row triggers, canonical JSON payloads, and a SHA-256 hash chain. It detects ordinary data alteration and chain breaks; it is not protection against a privileged owner replacing the database or removing triggers.
 - **Recovery**: a new archive instance replays registration and observation events and checks the recorded posterior against a fresh calculation.
+- **Concurrent archives**: writes based on a stale posterior raise `LedgerConflictError` without appending; reopen the archive to replay the latest observations before retrying.
 
 The posterior is conditional on the hypotheses and likelihood model supplied by the caller. A high posterior is not a proof, a discovery verdict, or permission to stop considering omitted hypotheses. A domain-specific independent referee remains necessary.
 

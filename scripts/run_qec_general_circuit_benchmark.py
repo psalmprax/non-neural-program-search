@@ -57,9 +57,10 @@ def main() -> None:
         "punctured_rotated_toric_15_3_3_noisy_terminal_stabilizer_round",
         child["gx_rows"], child["gz_rows"], child["n"], "none", "noisy_stabilizer_round",
     ))
+    flag_x, flag_z, flag_n = bacon_shor_grid(2, 2)
     cases.append((
-        "punctured_rotated_toric_15_3_3_staggered_flags",
-        child["gx_rows"], child["gz_rows"], child["n"], "staggered", "ideal_stabilizer",
+        "bacon_shor_2x2_staggered_flags",
+        flag_x, flag_z, flag_n, "staggered", "ideal_stabilizer",
     ))
 
     reports = {}

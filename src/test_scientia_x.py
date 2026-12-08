@@ -77,6 +77,16 @@ def test_experiment_selection_uses_information_per_cost_and_budget():
     assert archive.ledger.events[-1].event_type == archive.SELECTION_EVENT
 
 
+def test_experiment_selection_filters_minimum_gain_before_ranking():
+    archive = HypothesisArchive(hypotheses())
+    cheap = experiment("cheap", pa=0.65, pb=0.35, cost=0.2)
+    expensive = experiment("expensive", pa=0.99, pb=0.01, cost=20.0)
+    chosen = archive.select_next_experiment([cheap, expensive], min_information_gain_bits=0.1)
+    assert chosen.experiment_id == "expensive"
+    assert archive.select_next_experiment([cheap, expensive], max_cost=1.0,
+                                          min_information_gain_bits=0.1) is None
+
+
 def test_ties_are_resolved_by_experiment_id_not_input_order():
     archive = HypothesisArchive(hypotheses())
     a = experiment("a", pa=0.8, pb=0.2)
@@ -260,6 +270,39 @@ def test_concurrent_writers_preserve_a_contiguous_hash_chain(tmp_path):
         assert all(left.event_hash == right.previous_hash
                    for left, right in zip(events, events[1:]))
         assert ledgers[0].verify() is True
+    finally:
+        for ledger in ledgers:
+            ledger.close()
+
+
+def test_stale_archives_cannot_append_observations_or_selections(tmp_path):
+    path = tmp_path / "archives.sqlite3"
+    ledgers = [EvidenceLedger(path), EvidenceLedger(path)]
+    try:
+        archives = [HypothesisArchive(hypotheses(), ledger=ledger) for ledger in ledgers]
+        probe = experiment(pa=0.9, pb=0.1)
+
+        def observe(index):
+            try:
+                archives[index].observe(probe, "positive", observation_id=f"obs-{index}")
+                return True
+            except LedgerConflictError:
+                return False
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(observe, range(2)))
+        assert sorted(results) == [False, True]
+        stale = archives[results.index(False)]
+        assert dict(stale.posterior) == pytest.approx({"H_A": 0.5, "H_B": 0.5})
+        with pytest.raises(LedgerConflictError, match="stale"):
+            stale.select_next_experiment([probe])
+
+        restored = HypothesisArchive(hypotheses(), ledger=ledgers[0])
+        assert restored.posterior["H_A"] == pytest.approx(0.9)
+        restored.select_next_experiment([probe])
+        restored.observe(probe, "positive", observation_id="retry")
+        replayed = HypothesisArchive(hypotheses(), ledger=ledgers[1])
+        assert replayed.posterior["H_A"] == pytest.approx(81 / 82)
     finally:
         for ledger in ledgers:
             ledger.close()

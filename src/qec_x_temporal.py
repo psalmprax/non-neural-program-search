@@ -1014,7 +1014,6 @@ def decode_temporal_detector_bp_osd(
     max_iterations: int = 40,
     osd_order: int = 2,
     osd_window: int = 20,
-    flag_mode: str = "none",
 ) -> dict:
     """Decode a time-resolved detector record with heterogeneous BP+OSD priors.
 
