@@ -306,3 +306,95 @@ def test_stale_archives_cannot_append_observations_or_selections(tmp_path):
     finally:
         for ledger in ledgers:
             ledger.close()
+
+
+def test_hypothesis_lineage_records_transformations_and_replays(tmp_path):
+    from scientia_x import HypothesisLineage
+
+    path = tmp_path / "lineage.sqlite3"
+    ledger = EvidenceLedger(path)
+    archive = HypothesisArchive(hypotheses(), ledger=ledger)
+    lineage = HypothesisLineage(archive)
+    record = lineage.record_transformation(
+        ["H_A"], "H_B", "canonicalize-and-substitute",
+        {"expression": "x + x"}, {"expression": "2*x"},
+        metadata={"domain": "synthetic", "step": 1},
+        transformation_id="transform-1",
+    )
+    assert record.input_digest != record.output_digest
+    assert record.event_hash
+    assert lineage.ancestors("H_B") == ("H_A",)
+    assert lineage.descendants("H_A") == ("H_B",)
+    ledger.close()
+
+    reopened = EvidenceLedger(path)
+    restored = HypothesisArchive(hypotheses(), ledger=reopened)
+    restored_lineage = HypothesisLineage(restored)
+    assert restored_lineage.transformations == lineage.transformations
+    assert restored_lineage.ancestors("H_B") == ("H_A",)
+    reopened.close()
+
+
+def test_hypothesis_lineage_rejects_cycles_and_unknown_hypotheses():
+    from scientia_x import HypothesisLineage, LineageError
+
+    archive = HypothesisArchive(hypotheses())
+    lineage = HypothesisLineage(archive)
+    lineage.record_transformation(
+        ["H_A"], "H_B", "derive", {"x": 1}, {"x": 2},
+        transformation_id="edge-a-b",
+    )
+    before = len(archive.ledger.events)
+    with pytest.raises(LineageError, match="cycle"):
+        lineage.record_transformation(
+            ["H_B"], "H_A", "reverse-derive", {"x": 2}, {"x": 1},
+            transformation_id="edge-b-a",
+        )
+    with pytest.raises(LineageError, match="unknown"):
+        lineage.record_transformation(
+            ["H_MISSING"], "H_A", "derive", {}, {},
+            transformation_id="unknown-source",
+        )
+    assert len(archive.ledger.events) == before
+
+
+def test_equivalence_claim_is_never_promoted_or_merged_by_a_proposer():
+    from scientia_x import HypothesisLineage
+
+    archive = HypothesisArchive(hypotheses())
+    lineage = HypothesisLineage(archive)
+    claim = lineage.record_equivalence_claim(
+        "H_A", "H_B", "polynomial-normal-form",
+        {"checker": "pending-independent-checker", "proof": ["x+x", "2*x"]},
+        claim_id="claim-a-b",
+    )
+    assert claim.status == "UNVERIFIED"
+    assert set(archive.posterior) == {"H_A", "H_B"}
+    assert len(lineage.equivalence_claims) == 1
+    assert lineage.equivalence_claims[0].certificate_digest == claim.certificate_digest
+
+
+def test_lineage_instances_reject_stale_transformation_writes(tmp_path):
+    from scientia_x import HypothesisLineage
+
+    path = tmp_path / "lineage-stale.sqlite3"
+    ledgers = [EvidenceLedger(path), EvidenceLedger(path)]
+    try:
+        archives = [HypothesisArchive(hypotheses(), ledger=ledger) for ledger in ledgers]
+        lineages = [HypothesisLineage(archive) for archive in archives]
+        lineages[0].record_transformation(
+            ["H_A"], "H_B", "derive", {"v": 1}, {"v": 2},
+            transformation_id="first",
+        )
+        with pytest.raises(LedgerConflictError, match="stale"):
+            lineages[1].record_transformation(
+                ["H_A"], "H_B", "derive", {"v": 1}, {"v": 3},
+                transformation_id="stale",
+            )
+        refreshed = HypothesisLineage(
+            HypothesisArchive(hypotheses(), ledger=ledgers[1])
+        )
+        assert len(refreshed.transformations) == 1
+    finally:
+        for ledger in ledgers:
+            ledger.close()

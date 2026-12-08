@@ -112,6 +112,30 @@ a strongly calibrated model whose posterior predictive mean is informative.
 The lower-quantile selector must prefer the calibrated model, without treating
 the result as evidence of real-world calibration.
 
+## Hypothesis lineage and transformation provenance
+
+The lineage increment adds an append-only derivation DAG over registered hypotheses.
+Each transformation record retains its source and target hypothesis IDs, operator
+label, input and output representations, canonical SHA-256 digests, and metadata.
+The graph rejects unknown hypotheses, duplicate sources, self-edges, and any edge
+that would introduce a directed cycle. Transformation writes use an expected-latest
+ledger hash so a stale lineage instance fails closed rather than validating against
+an obsolete graph.
+
+Equivalence is deliberately separate from derivation. A proposer may record an
+equivalence claim together with a machine-readable certificate and its digest, but
+the claim is always stored as UNVERIFIED. It does not merge hypotheses, alter
+posterior probabilities, or authorize scientific promotion. A future domain
+adapter must independently check the certificate using an appropriate exact or
+numerically bounded verifier and record its result through a separately governed
+verification interface.
+
+The lineage graph and certificates are provenance infrastructure, not proof that
+the recorded transformation is semantics-preserving. The current representation
+digest confirms byte-for-byte canonical JSON identity only; it does not establish
+mathematical equivalence. Tests cover replay, graph acyclicity, stale concurrent
+writers, and the non-promotion rule for equivalence claims.
+
 ## Next measured increments
 
 1. Implement continuous/noisy observation models and likelihood-parameter uncertainty; compare calibration and robust experiment selection.

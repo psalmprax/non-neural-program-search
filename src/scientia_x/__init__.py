@@ -35,3 +35,17 @@ from .uncertainty import (
     UncertainCategoricalExperiment,
     score_uncertain_experiments,
 )
+
+from .lineage import (
+    EquivalenceClaim,
+    HypothesisLineage,
+    LineageError,
+    TransformationRecord,
+)
+
+__all__.extend([
+    "EquivalenceClaim",
+    "HypothesisLineage",
+    "LineageError",
+    "TransformationRecord",
+])
