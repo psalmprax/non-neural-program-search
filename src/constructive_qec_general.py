@@ -601,6 +601,148 @@ def lcs_15_3_3_reference() -> tuple[tuple[int, ...], tuple[int, ...], int]:
     return gx, gz, 15
 
 
+def compare_css_subsystem_codes_under_qubit_permutation(
+    source_gx_rows: Sequence[int],
+    source_gz_rows: Sequence[int],
+    target_gx_rows: Sequence[int],
+    target_gz_rows: Sequence[int],
+    n: int,
+    *,
+    max_codewords: int = 2048,
+) -> dict:
+    """Compare complete CSS gauge row spaces under an axis-preserving qubit permutation.
+
+    The test is basis-independent: it constructs the incidence graph of every
+    nonzero word in each X and Z generator row space, with separate node
+    colours for X words, Z words and physical qubits. An exact coloured graph
+    isomorphism is equivalent to an axis-preserving permutation of physical
+    qubits mapping both complete row spaces. The returned permutation is
+    independently checked by mapping canonical GF(2) bases.
+
+    This is only a coordinate-permutation equivalence test. It does not cover
+    local Clifford transformations, X/Z axis swaps, code deformation or more
+    general subsystem equivalences, and a negative result is not a novelty
+    certificate.
+    """
+    if isinstance(max_codewords, bool) or not isinstance(max_codewords, int) or max_codewords < 1:
+        raise ValueError("max_codewords must be a positive integer")
+
+    source = verify_css_subsystem(
+        source_gx_rows, source_gz_rows, n, compute_distances=False
+    )
+    target = verify_css_subsystem(
+        target_gx_rows, target_gz_rows, n, compute_distances=False
+    )
+    source_x, _ = _span_basis(source_gx_rows, n)
+    source_z, _ = _span_basis(source_gz_rows, n)
+    target_x, _ = _span_basis(target_gx_rows, n)
+    target_z, _ = _span_basis(target_gz_rows, n)
+
+    necessary_keys = (
+        "n", "k", "gauge_qubits", "rank_gx", "rank_gz",
+        "rank_center_x", "rank_center_z",
+    )
+    if any(source[key] != target[key] for key in necessary_keys):
+        return {
+            "status": "NOT_EQUIVALENT",
+            "method": "exact axis-preserving physical-qubit permutation",
+            "reason": "subsystem dimensions or X/Z row-space ranks differ",
+            "source_parameters": {key: source[key] for key in necessary_keys},
+            "target_parameters": {key: target[key] for key in necessary_keys},
+            "equivalence_scope": "X and Z gauge row spaces under physical-qubit permutation; no local Clifford or axis swap",
+            "not_a_novelty_certificate": True,
+        }
+
+    required_codewords = (1 << len(source_x)) - 1 + (1 << len(source_z)) - 1
+    if required_codewords > max_codewords:
+        return {
+            "status": "UNRESOLVED",
+            "method": "exact axis-preserving physical-qubit permutation",
+            "reason": "complete row-space incidence graph exceeds max_codewords",
+            "required_codewords": required_codewords,
+            "max_codewords": max_codewords,
+            "not_a_novelty_certificate": True,
+        }
+
+    try:
+        import networkx as nx
+    except ImportError:
+        return {
+            "status": "UNRESOLVED",
+            "method": "exact axis-preserving physical-qubit permutation",
+            "reason": "NetworkX is unavailable; install the qec optional dependency",
+            "required_codewords": required_codewords,
+            "not_a_novelty_certificate": True,
+        }
+
+    def incidence_graph(x_basis: Sequence[int], z_basis: Sequence[int]):
+        graph = nx.Graph()
+        for qubit in range(n):
+            graph.add_node(("qubit", qubit), kind="qubit")
+
+        for axis, basis in (("x", x_basis), ("z", z_basis)):
+            for coefficients in range(1, 1 << len(basis)):
+                word = _combine(basis, coefficients)
+                node = (axis, coefficients)
+                graph.add_node(node, kind=f"{axis}_word")
+                for qubit in range(n):
+                    if (word >> qubit) & 1:
+                        graph.add_edge(node, ("qubit", qubit))
+        return graph
+
+    source_graph = incidence_graph(source_x, source_z)
+    target_graph = incidence_graph(target_x, target_z)
+    matcher = nx.algorithms.isomorphism.GraphMatcher(
+        source_graph,
+        target_graph,
+        node_match=lambda left, right: left.get("kind") == right.get("kind"),
+    )
+    mapping = next(matcher.isomorphisms_iter(), None)
+    if mapping is None:
+        return {
+            "status": "NOT_EQUIVALENT",
+            "method": "exact coloured incidence-graph isomorphism",
+            "reason": "no axis-preserving physical-qubit permutation maps both complete row spaces",
+            "source_parameters": {key: source[key] for key in necessary_keys},
+            "target_parameters": {key: target[key] for key in necessary_keys},
+            "incidence_graph_nodes": source_graph.number_of_nodes(),
+            "incidence_graph_edges": source_graph.number_of_edges(),
+            "equivalence_scope": "X and Z gauge row spaces under physical-qubit permutation; no local Clifford or axis swap",
+            "not_a_novelty_certificate": True,
+        }
+
+    permutation = tuple(int(mapping[("qubit", qubit)][1]) for qubit in range(n))
+    if sorted(permutation) != list(range(n)):
+        raise ArithmeticError("graph isomorphism did not induce a physical-qubit permutation")
+
+    def permute_word(word: int) -> int:
+        return sum(
+            1 << permutation[qubit]
+            for qubit in range(n)
+            if (int(word) >> qubit) & 1
+        )
+
+    mapped_x = _rref(tuple(permute_word(row) for row in source_x), n)[0]
+    mapped_z = _rref(tuple(permute_word(row) for row in source_z), n)[0]
+    if mapped_x != target_x or mapped_z != target_z:
+        raise ArithmeticError(
+            "incidence-graph isomorphism failed independent GF(2) row-space verification"
+        )
+
+    return {
+        "status": "EQUIVALENT",
+        "method": "exact coloured incidence-graph isomorphism plus independent GF(2) row-space check",
+        "source_to_target_qubit_permutation": list(permutation),
+        "source_parameters": {key: source[key] for key in necessary_keys},
+        "target_parameters": {key: target[key] for key in necessary_keys},
+        "required_codewords": required_codewords,
+        "incidence_graph_nodes": source_graph.number_of_nodes(),
+        "incidence_graph_edges": source_graph.number_of_edges(),
+        "equivalence_scope": "X and Z gauge row spaces under physical-qubit permutation; no local Clifford or axis swap",
+        "not_a_novelty_certificate": True,
+    }
+
+
 __all__ = [
     "bacon_shor_grid",
     "verify_css_subsystem",
@@ -611,4 +753,5 @@ __all__ = [
     "search_css_puncture_calculus",
     "rotated_toric_4x4_reference",
     "lcs_15_3_3_reference",
+    "compare_css_subsystem_codes_under_qubit_permutation",
 ]

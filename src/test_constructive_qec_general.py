@@ -10,6 +10,7 @@ from constructive_qec_general import (
     search_random_two_body_subsystem_codes,
     search_random_css_stabilizer_codes,
     verify_css_subsystem,
+    compare_css_subsystem_codes_under_qubit_permutation,
 )
 
 
@@ -176,3 +177,64 @@ def test_puncture_rejects_bad_coordinate_and_accepts_one_empty_axis():
     result = puncture_css_subsystem((), (0b011,), 3, qubit=2)
     assert result["n"] == 2
     assert result["verification"]["k"] == 1
+
+def _permute_mask(mask, permutation):
+    return sum(
+        1 << permutation[qubit]
+        for qubit in range(len(permutation))
+        if (int(mask) >> qubit) & 1
+    )
+
+
+def test_code_equivalence_is_independent_of_generator_basis_and_physical_order():
+    gx, gz, n = rotated_toric_4x4_reference()
+    source = verify_css_subsystem(gx, gz, n, compute_distances=False)
+    # Apply invertible row operations, then a nontrivial physical-qubit permutation.
+    x_basis = list(source["gauge_x_basis"])
+    z_basis = list(source["gauge_z_basis"])
+    x_basis[0] ^= x_basis[1]
+    z_basis[0] ^= z_basis[1]
+    permutation = tuple((5 * qubit + 3) % n for qubit in range(n))
+    target_x = tuple(_permute_mask(row, permutation) for row in x_basis)
+    target_z = tuple(_permute_mask(row, permutation) for row in z_basis)
+
+    result = compare_css_subsystem_codes_under_qubit_permutation(
+        gx, gz, target_x, target_z, n
+    )
+    assert result["status"] == "EQUIVALENT"
+    assert sorted(result["source_to_target_qubit_permutation"]) == list(range(n))
+    assert "independent GF(2) row-space check" in result["method"]
+    assert result["not_a_novelty_certificate"] is True
+
+
+def test_code_equivalence_rejects_different_subsystem_parameters():
+    source_x, source_z, n = bacon_shor_grid(3, 3)
+    target_x, target_z = (0b000000111,), (0b000111000,)
+    result = compare_css_subsystem_codes_under_qubit_permutation(
+        source_x, source_z, target_x, target_z, n
+    )
+    assert result["status"] == "NOT_EQUIVALENT"
+    assert "dimensions or X/Z row-space ranks differ" in result["reason"]
+
+
+def test_code_equivalence_abstains_when_incidence_graph_exceeds_budget():
+    gx, gz, n = bacon_shor_grid(3, 3)
+    result = compare_css_subsystem_codes_under_qubit_permutation(
+        gx, gz, gx, gz, n, max_codewords=8
+    )
+    assert result["status"] == "UNRESOLVED"
+    assert result["required_codewords"] > result["max_codewords"]
+
+
+def test_punctured_candidate_is_compared_to_the_public_lcs_reference():
+    parent_x, parent_z, parent_n = rotated_toric_4x4_reference()
+    punctured = puncture_css_subsystem(parent_x, parent_z, parent_n, qubit=0)
+    public_x, public_z, public_n = lcs_15_3_3_reference()
+    assert punctured["n"] == public_n == 15
+    result = compare_css_subsystem_codes_under_qubit_permutation(
+        punctured["gx_rows"], punctured["gz_rows"],
+        public_x, public_z, public_n,
+    )
+    assert result["status"] in ("EQUIVALENT", "NOT_EQUIVALENT")
+    assert result["not_a_novelty_certificate"] is True
+

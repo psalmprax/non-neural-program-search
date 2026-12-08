@@ -111,3 +111,20 @@ case uses the same independent algebra referee, operator-pullback verifier,
 circuit-noise model and single-fault audit. Its extra flag qubits and extra
 locations are included in resource accounting; logical failure estimates
 must not be compared without matching resources and shot counts.
+
+## Exact code-equivalence check
+
+The search runner now compares its best puncture-calculus candidate with the
+public LCS [[15,3,3]] reference. The comparison enumerates every nonzero word
+in each complete X and Z gauge row space and builds a coloured incidence
+graph over those words and physical-qubit coordinates. An exact graph
+isomorphism provides a candidate coordinate permutation; the permutation is
+then checked independently by mapping canonical GF(2) row-space bases.
+
+This comparison is basis-independent and exact for axis-preserving physical
+qubit permutations. It does not test local Clifford equivalence, X/Z swaps,
+code deformation or all subsystem equivalence transformations. A negative
+result means only that this specific equivalence relation did not find a map;
+it does not establish novelty. Oversized row spaces return UNRESOLVED rather
+than silently weakening the comparison.
+
