@@ -8,12 +8,12 @@ from scientia_x.benchmark import (
     DEFAULT_COST_BUDGET,
     PROTOCOL_ID,
     STRATEGIES,
+    _pick_experiment,
     experiment_bank,
     predictive_mean_variance,
     run_benchmark,
-    _pick_experiment,
 )
-from scientia_x import Hypothesis, HypothesisArchive
+from scientia_x import Experiment, Hypothesis, HypothesisArchive
 
 
 def test_equal_mean_shape_experiment_has_information_but_zero_mean_residual_signal():
@@ -92,7 +92,7 @@ def test_eig_benchmark_policy_abstains_when_no_information_is_available():
         Hypothesis("H1", "H1", 1.0),
     ]
     archive = HypothesisArchive(hypotheses)
-    no_signal = __import__("scientia_x").Experiment(
+    no_signal = Experiment(
         "no-signal", "Same distribution under every hypothesis", 1.0,
         {"H0": {"yes": 0.5, "no": 0.5},
          "H1": {"yes": 0.5, "no": 0.5}},
