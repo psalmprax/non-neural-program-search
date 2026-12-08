@@ -984,3 +984,130 @@ def _canonical(value: Any) -> str:
 
 def _digest(value: Any) -> str:
     return hashlib.sha256(_canonical(value).encode("utf-8")).hexdigest()
+
+
+def run_continuous_censored_benchmark() -> dict[str, Any]:
+    """Run a deterministic continuous/censoring, correlation and replay fixture."""
+    from dataclasses import asdict
+
+    prior = {"H_LOW": 0.5, "H_HIGH": 0.5}
+    low = CorrelatedGaussianParameterBelief.from_correlated_normal(
+        (-0.8, math.log(0.65)),
+        ((0.09, 0.028), (0.028, 0.12)),
+        particle_count=256,
+        seed=20261209,
+    )
+    high = CorrelatedGaussianParameterBelief.from_correlated_normal(
+        (0.8, math.log(0.65)),
+        ((0.09, -0.024), (-0.024, 0.12)),
+        particle_count=256,
+        seed=20261210,
+    )
+    wide = ContinuousExperiment(
+        "wide-range",
+        "Continuous instrument without reporting censoring",
+        1.0,
+        {"H_LOW": low, "H_HIGH": high},
+    )
+    censored = ContinuousExperiment(
+        "detection-limited",
+        "Instrument reporting exact values only inside [-0.4, 0.4]",
+        0.7,
+        {"H_LOW": low, "H_HIGH": high},
+        lower_reporting_limit=-0.4,
+        upper_reporting_limit=0.4,
+    )
+    scores = score_continuous_experiments(
+        prior, [wide, censored], draws=1024, seed=20261208
+    )
+    score_rows = [asdict(item) for item in scores]
+
+    ledger = EvidenceLedger()
+    archive = ContinuousInferenceArchive(prior, [wide, censored], ledger=ledger)
+    exact_snapshot = archive.observe(
+        "wide-range", 0.15, observation_id="continuous-exact-001"
+    )
+    censored_snapshot = archive.observe(
+        "detection-limited", 1.2, observation_id="continuous-right-censored-001"
+    )
+    acceptance = {
+        "joint_parameter_correlations_nonzero": (
+            abs(low.parameter_correlation) > 0.05
+            and abs(high.parameter_correlation) > 0.05
+        ),
+        "continuous_score_values_finite": all(
+            math.isfinite(item.expected_information_gain_bits)
+            and math.isfinite(item.monte_carlo_standard_error_bits)
+            for item in scores
+        ),
+        "censored_reports_exercised": any(
+            item.simulated_censored_reports > 0 for item in scores
+        ),
+        "exact_observation_updated_state": (
+            exact_snapshot.measurement == ExactContinuousMeasurement(0.15)
+            and exact_snapshot.event_hash != ""
+        ),
+        "right_censored_observation_updated_state": (
+            isinstance(censored_snapshot.measurement, IntervalCensoredMeasurement)
+            and censored_snapshot.measurement.lower == 0.4
+            and censored_snapshot.measurement.upper == math.inf
+        ),
+        "posterior_remains_normalised": abs(math.fsum(archive.posterior.values()) - 1.0) < 1e-10,
+    }
+    final_state = {
+        "posterior": dict(archive.posterior),
+        "state_digest": archive.state_digest,
+        "parameter_effective_sample_sizes": {
+            experiment_id: {
+                hypothesis_id: belief.effective_sample_size
+                for hypothesis_id, belief in experiment.likelihood_beliefs.items()
+            }
+            for experiment_id, experiment in archive.experiments.items()
+        },
+        "observations": [
+            {
+                "observation_id": exact_snapshot.observation_id,
+                "kind": "exact",
+                "log_evidence": exact_snapshot.log_evidence,
+            },
+            {
+                "observation_id": censored_snapshot.observation_id,
+                "kind": "right_censored",
+                "log_evidence": censored_snapshot.log_evidence,
+            },
+        ],
+    }
+    ledger.close()
+    return {
+        "schema_version": 1,
+        "protocol_id": "SCIENTIA-X-CONT-001",
+        "question": (
+            "Can SCIENTIA-X update continuous Gaussian likelihood parameters "
+            "with correlated uncertainty under exact and interval-censored "
+            "measurements, score continuous experiments, and preserve the "
+            "joint state through an append-only evidence ledger?"
+        ),
+        "scope": (
+            "Synthetic two-hypothesis scalar Gaussian fixture. It validates "
+            "the continuous/censored software path and deterministic replay. "
+            "It does not establish real-domain calibration or superiority "
+            "over other continuous likelihood families."
+        ),
+        "parameters": {
+            "seed": 20261208,
+            "particle_count_per_hypothesis_likelihood": 256,
+            "predictive_scoring_draws": 1024,
+            "initial_hypothesis_prior": prior,
+            "parameterisation": ["gaussian_mean", "log_standard_deviation"],
+            "censoring_limits": [-0.4, 0.4],
+            "particle_update": "importance_reweight_without_rejuvenation",
+        },
+        "initial_parameter_correlations": {
+            "H_LOW": low.parameter_correlation,
+            "H_HIGH": high.parameter_correlation,
+        },
+        "experiment_scores": score_rows,
+        "final_state": final_state,
+        "acceptance": acceptance,
+        "acceptance_passed": all(acceptance.values()),
+    }
