@@ -46,10 +46,10 @@ jobs:
           gcc --version | head -1
           python -c "import numpy, lightgbm, z3; print('numpy', numpy.__version__, 'lightgbm', lightgbm.__version__, 'z3', z3.get_version_string())"
       - name: Compile SCIENTIA-X modules and benchmark runner
-        run: python -m compileall -q src/scientia_x scripts/run_scientia_x_benchmark.py scripts/run_scientia_x_adaptive_benchmark.py scripts/run_scientia_x_uncertainty_benchmark.py scripts/run_scientia_x_proposer_benchmark.py scripts/run_scientia_x_allocation_benchmark.py
+        run: python -m compileall -q src/scientia_x scripts/run_scientia_x_benchmark.py scripts/run_scientia_x_adaptive_benchmark.py scripts/run_scientia_x_uncertainty_benchmark.py scripts/run_scientia_x_proposer_benchmark.py scripts/run_scientia_x_allocation_benchmark.py scripts/run_scientia_x_real_allocation_benchmark.py
       - name: Engines, string pipeline, context mixer, superoptimizers, package
         working-directory: src
-        run: python -m pytest test_xe.py test_sx.py test_strings.py test_cmx.py test_superopt.py test_hybrid_all.py test_nnps.py test_scientia_x.py test_scientia_x_benchmark.py test_scientia_x_adaptive.py test_scientia_x_uncertainty.py test_scientia_x_proposers.py test_scientia_x_verification.py test_scientia_x_memory.py test_scientia_x_allocation.py -q -rs
+        run: python -m pytest test_xe.py test_sx.py test_strings.py test_cmx.py test_superopt.py test_hybrid_all.py test_nnps.py test_scientia_x.py test_scientia_x_benchmark.py test_scientia_x_adaptive.py test_scientia_x_uncertainty.py test_scientia_x_proposers.py test_scientia_x_verification.py test_scientia_x_memory.py test_scientia_x_allocation.py test_scientia_x_real_allocation.py -q -rs
 
       - name: Exact categorical QEC fault model
         working-directory: src
@@ -91,6 +91,14 @@ jobs:
         with:
           name: scientia-x-allocation-benchmark-001
           path: scientia-x-allocation-benchmark-001.json
+
+      - name: Run preregistered SCIENTIA-X-ALLOC-REAL-001 actual-proposer allocation benchmark
+        run: python scripts/run_scientia_x_real_allocation_benchmark.py --seed 20261208 --replicates-per-family 24 --chunk-work-units 500 --evaluation-budget 1000 --min-exploration-chunks 2 --bootstrap-samples 2000 --output scientia-x-real-allocation-benchmark-001.json
+      - name: Upload SCIENTIA-X actual-proposer allocation benchmark report
+        uses: actions/upload-artifact@v4
+        with:
+          name: scientia-x-real-allocation-benchmark-001
+          path: scientia-x-real-allocation-benchmark-001.json
       - name: Earlier study code
         working-directory: src
         run: python -m pytest test_distsearch.py test_engine3.py test_oe.py test_oeg.py test_run24.py test_side.py test_study23.py -q -rs

@@ -305,12 +305,43 @@ environment, and +8.185 in the symbolic-dominant environment. All three paired
 policy mechanics in the registered Bernoulli simulator only; they do not
 establish gains on actual proposer executions or real scientific tasks.
 
+
+## Actual-proposer adaptive allocation benchmark
+
+The next registered experiment is
+[`docs/prereg_scientia_x_real_allocation_001.md`](prereg_scientia_x_real_allocation_001.md).
+Unlike the Bernoulli policy simulator above, it invokes the actual symbolic,
+random-program, and evolutionary proposers on the same six synthetic equation
+families and identical task splits for both policies.
+
+Each task gives the proposer ten training observations and reserves 24
+independently generated forward-test observations for the evaluator. The
+proposer returns candidates ranked using training error only; the evaluator
+scores the top-ranked candidate on the hidden forward set and appends a
+protocol/evaluator/dataset-bound validation receipt. The adaptive allocator
+has a distinct context per equation family, enforces an exploration floor,
+and learns before the next task. The fixed baseline allocates round-robin to
+the three proposers over the same tasks.
+
+Every proposer call receives a 500-unit static AST-work cap and a separate
+1,000-evaluation safety cap. The report distinguishes reserved work from
+actual work consumed; unused reserved work is not silently reallocated.
+Exact polynomial equivalence of the selected candidate is a diagnostic only
+and does not change validation or selection. No oracle arm is used because
+actual proposer success probabilities are unknown before the experiment.
+
+This is still a synthetic symbolic-regression experiment, not evidence of
+general scientific discovery. The results must be reported with per-family
+outcomes, paired uncertainty intervals, actual work consumption, and
+inconclusive-search rates. Adaptive allocation should be retained only if it
+reliably improves held-out proposer outcomes over fixed equal allocation.
+
 ## Next measured increments
 
 1. Implement continuous and censored observation models, correlated likelihood-parameter uncertainty, and automatic persistence/replay of uncertain-likelihood state.
 2. Extend exact verification to typed/unit-aware and domain-constrained expressions, rational functions, and non-polynomial scientific models. The current checker covers only unconstrained rational polynomials.
 3. Extend the initial symbolic proposers with domain-specific grammars, typed/unit-aware representations, and independently generated or real scientific benchmarks. The current arithmetic pilot is only the first vertical slice.
 4. Add external validation interfaces, reproducible run packages, and a one-way APEDP-X evidence bridge without internal coupling.
-5. Integrate the adaptive allocator into real proposer runs, persist/replay allocation decisions, and compare it with fixed allocation using independently generated scientific tasks. Extend the initial stationary policy with non-stationary performance models only after those studies justify them.
+5. Run and analyse SCIENTIA-X-ALLOC-REAL-001. If adaptive allocation improves the actual proposers, test it on independently generated domain-specific scientific tasks; otherwise retain fixed allocation or revise the reward model. Add proposer checkpoint/resume support before claiming uninterrupted evolutionary search across allocation tranches.
 
 Each increment must be ablated and benchmarked. Features that fail their preregistered acceptance criteria should be revised or removed.

@@ -147,3 +147,13 @@ __all__.extend([
     "ALLOCATION_BENCHMARK_PROTOCOL_ID",
     "run_compute_allocation_benchmark",
 ])
+
+from .real_allocation_benchmark import (
+    REAL_ALLOCATION_BENCHMARK_PROTOCOL_ID,
+    run_real_proposer_allocation_benchmark,
+)
+
+__all__.extend([
+    "REAL_ALLOCATION_BENCHMARK_PROTOCOL_ID",
+    "run_real_proposer_allocation_benchmark",
+])
