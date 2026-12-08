@@ -136,11 +136,53 @@ digest confirms byte-for-byte canonical JSON identity only; it does not establis
 mathematical equivalence. Tests cover replay, graph acyclicity, stale concurrent
 writers, and the non-promotion rule for equivalence claims.
 
+
+## Independent proposer API and initial search strategies
+
+The first proposer increment adds a versioned, domain-neutral interface. A
+`DiscoveryProblem` contains only immutable training observations, input
+variables, and provenance metadata; there is no held-out-data field. Each
+`DiscoveryProposer` returns a `ProposalBatch` with the API version, problem
+and proposer identifiers, seed, hard evaluation budget, actual number of unique
+program evaluations, stop reason, and candidate provenance.
+
+Three independent non-neural strategies now implement that contract:
+
+- **Size-ordered symbolic enumeration** generates canonical expression trees
+  by increasing node count.
+- **Random program sampling** supplies an unguided search control.
+- **Evolutionary program search** uses a bounded population, tournament
+  selection, subtree mutation, and subtree crossover.
+
+The initial shared grammar is intentionally bounded to variables, integer
+constants, and binary arithmetic. Candidates retain their immutable tuple
+representation, canonical expression text, SHA-256 digest, training-only
+mean-squared error, complexity, proposer identity, seed, and evaluation
+index. A candidate can be converted into a `Hypothesis` for the shared
+archive, but doing so does not set a posterior, establish equivalence, or
+promote the candidate as scientifically valid.
+
+The first head-to-head study is preregistered in
+[`docs/prereg_scientia_x_proposers_001.md`](prereg_scientia_x_proposers_001.md).
+All proposers receive identical training data and a cap of 160 unique program
+evaluations on each of six synthetic equation families and three replicates.
+The benchmark ranks the selected candidate using training error only; the
+holdout data is used only for forward evaluation. It records both top-ranked
+forward accuracy and whether the exact generating expression was emitted.
+The latter is an evaluator-only coverage diagnostic, not a selection signal.
+
+This is an initial implementation, not a general discovery result. The grammar
+does not yet include units, dimensional constraints, domain-specific operators,
+symbolic identities, interval semantics, noisy likelihood models, or generated
+experiments. There is also no claim that any proposer is superior: strategies
+are compared under matched candidate-evaluation budgets, and complementary
+candidate coverage is retained as a separate outcome.
+
 ## Next measured increments
 
 1. Implement continuous and censored observation models, correlated likelihood-parameter uncertainty, and automatic persistence/replay of uncertain-likelihood state.
 2. Add independent domain verifiers for transformation and equivalence certificates. The current lineage layer records derivations and unverified claims but deliberately does not prove semantic equivalence.
-3. Add independent domain proposers and fixed-budget discovery benchmarks using real or independently generated scientific data.
+3. Extend the initial symbolic proposers with domain-specific grammars, typed/unit-aware representations, and independently generated or real scientific benchmarks. The current arithmetic pilot is only the first vertical slice.
 4. Add external validation interfaces, reproducible run packages, and a one-way APEDP-X evidence bridge without internal coupling.
 5. Add controlled compute-allocation and self-improvement studies, including matched-budget ablations against fixed allocation.
 

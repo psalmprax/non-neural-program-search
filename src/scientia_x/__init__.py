@@ -49,3 +49,39 @@ __all__.extend([
     "LineageError",
     "TransformationRecord",
 ])
+
+from .proposers import (
+    DiscoveryProblem,
+    DiscoveryProposer,
+    EvolutionaryProgramProposer,
+    ExhaustiveExpressionProposer,
+    ExpressionCandidate,
+    PROPOSER_API_VERSION,
+    ProposalBatch,
+    ProposerContractError,
+    RandomProgramProposer,
+    evaluate_expression,
+    expression_complexity,
+    expression_text,
+)
+from .proposer_benchmark import (
+    PROTOCOL_ID as PROPOSER_BENCHMARK_PROTOCOL_ID,
+    run_proposer_benchmark,
+)
+
+__all__.extend([
+    "DiscoveryProblem",
+    "DiscoveryProposer",
+    "EvolutionaryProgramProposer",
+    "ExhaustiveExpressionProposer",
+    "ExpressionCandidate",
+    "PROPOSER_API_VERSION",
+    "ProposalBatch",
+    "ProposerContractError",
+    "RandomProgramProposer",
+    "evaluate_expression",
+    "expression_complexity",
+    "expression_text",
+    "PROPOSER_BENCHMARK_PROTOCOL_ID",
+    "run_proposer_benchmark",
+])

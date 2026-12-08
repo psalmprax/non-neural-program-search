@@ -418,13 +418,8 @@ class ExhaustiveExpressionProposer:
     ) -> None:
         if isinstance(max_nodes, bool) or not isinstance(max_nodes, int) or max_nodes < 1 or max_nodes > 5 or max_nodes % 2 == 0:
             raise ProposerContractError("max_nodes must be an odd integer between 1 and 5")
-        constants = tuple(constants)
-        if not constants or any(isinstance(value, bool) or not isinstance(value, int) for value in constants):
-            raise ProposerContractError("constants must be a non-empty sequence of integers")
-        if len(set(constants)) != len(constants):
-            raise ProposerContractError("constants must be integers")
         self.max_nodes = max_nodes
-        self.constants = tuple(constants)
+        self.constants = _validate_constants(constants)
         self.operators = _validate_operators(operators)
 
     def propose(self, problem: DiscoveryProblem, *, budget: int, seed: int) -> ProposalBatch:
@@ -620,15 +615,13 @@ class EvolutionaryProgramProposer:
         constants: Sequence[int] = DEFAULT_CONSTANTS,
         operators: Sequence[str] = DEFAULT_OPERATORS,
     ) -> None:
-        if isinstance(max_nodes, bool) or max_nodes < 1 or max_nodes > 15 or max_nodes % 2 == 0:
+        if isinstance(max_nodes, bool) or not isinstance(max_nodes, int) or max_nodes < 1 or max_nodes > 15 or max_nodes % 2 == 0:
             raise ProposerContractError("max_nodes must be an odd integer between 1 and 15")
         if isinstance(population_size, bool) or not isinstance(population_size, int) or population_size < 2:
             raise ProposerContractError("population_size must be an integer of at least two")
         self.max_nodes = max_nodes
         self.population_size = population_size
-        self.constants = tuple(constants)
-        if not self.constants or any(isinstance(value, bool) or not isinstance(value, int) for value in self.constants):
-            raise ProposerContractError("constants must be a non-empty sequence of integers")
+        self.constants = _validate_constants(constants)
         self.operators = _validate_operators(operators)
 
     def propose(self, problem: DiscoveryProblem, *, budget: int, seed: int) -> ProposalBatch:

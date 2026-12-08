@@ -8,7 +8,7 @@ The long-term mission is scientific discovery across mathematics, physics, chemi
 biology, earth science, engineering, and other fields—not quantum computing alone. Domain-specific
 scientific claims require their own data, independent validation, forward tests, and replication.
 
-**SCIENTIA-X (new independent package):** competing hypotheses, Bayesian updates, expected-information-gain experiment selection, and a hash-chained evidence ledger. The first strategy comparison is preregistered in [docs/prereg_scientia_x_001.md](docs/prereg_scientia_x_001.md); it is a synthetic software benchmark, not a real-world discovery claim.
+**SCIENTIA-X (independent package):** competing hypotheses, Bayesian updates, expected-information-gain experiment selection, a hash-chained evidence ledger, and independent non-neural symbolic/random/evolutionary proposers. Its proposer strategy comparison is preregistered in [docs/prereg_scientia_x_proposers_001.md](docs/prereg_scientia_x_proposers_001.md); it is a matched-budget synthetic benchmark, not a real-world discovery claim.
 
 The thirty-one pre-registered studies below remain the empirical research record; they are not
 evidence that every intended scientific domain is already implemented or validated. Every study
