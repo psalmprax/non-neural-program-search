@@ -128,3 +128,50 @@ def test_single_fault_audit_examples_are_bounded_and_report_truncation():
     assert audit["ambiguous_signature_groups"] == 1
     assert audit["ambiguous_single_faults"] == 4
     assert audit["ambiguous_examples_truncated"] is False
+
+
+
+def test_staggered_flag_extraction_is_operator_verified_and_noiseless_flags_are_zero():
+    from qec_x_advanced import CircuitNoiseModel, simulate_circuit_level_noise
+    from qec_x_temporal import build_subsystem_extraction_circuit
+
+    gx, gz, n = rotated_toric_4x4_reference()
+    child = puncture_css_subsystem(gx, gz, n, qubit=0)
+    generators, _ = css_masks_to_gauge_generators(
+        child["gx_rows"], child["gz_rows"], child["n"]
+    )
+    extraction = build_subsystem_extraction_circuit(
+        generators, n_data_qubits=15, rounds=2, flag_mode="staggered"
+    )
+    assert extraction["validity"]["status"] == "VALID"
+    assert extraction["schedule"]["flag_mode"] == "staggered"
+    assert extraction["n_flag_ancilla_qubits"] == max(
+        extraction["schedule"]["check_weights"]
+    ) + 1
+
+    zero_noise = CircuitNoiseModel(
+        one_qubit_depolarizing=0.0,
+        two_qubit_depolarizing=0.0,
+        idle_depolarizing=0.0,
+        measurement_flip=0.0,
+        reset_error=0.0,
+    )
+    sample = simulate_circuit_level_noise(
+        extraction["circuit"],
+        n_qubits=extraction["n_total_qubits"],
+        noise=zero_noise,
+        seed=20261208,
+        detectors=extraction["detectors"],
+    )
+    flag_ids = [
+        measurement_id
+        for measurement_id, metadata in extraction["measurements"].items()
+        if metadata["kind"] == "flag"
+    ]
+    assert flag_ids
+    assert all(sample["measurements"][measurement_id] == 0 for measurement_id in flag_ids)
+    assert all(
+        sample["detector_events"][detector_id] == 0
+        for detector_id in extraction["detectors"]
+        if detector_id.startswith("d.flag.")
+    )

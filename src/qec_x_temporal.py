@@ -277,7 +277,11 @@ def verify_extraction_circuit(extraction: Mapping) -> dict:
                     problem = {"at_operation": earlier, "measurement": name, "qubit": q}
                     break
         measurement_id = str(operation.get("measurement_id", index))
-        declared = checks[measurements[measurement_id]["check"]]
+        metadata = measurements[measurement_id]
+        if metadata.get("kind", "check") == "flag":
+            declared = "I" * n_data
+        else:
+            declared = checks[metadata["check"]]
         pulled = _operator_string(sum(bit << q for q, bit in enumerate(x_bits[:n_data])),
                                   sum(bit << q for q, bit in enumerate(z_bits[:n_data])), n_data)
         if problem is None and (any(x_bits[n_data:]) or any(z_bits[n_data:])):
@@ -291,7 +295,8 @@ def verify_extraction_circuit(extraction: Mapping) -> dict:
 
 
 def build_subsystem_extraction_circuit(
-    gauge_generators: Sequence[str], *, n_data_qubits: int, rounds: int = 3
+    gauge_generators: Sequence[str], *, n_data_qubits: int, rounds: int = 3,
+    flag_mode: str = "none",
 ) -> dict:
     """Compile repeated direct extraction of CSS subsystem stabilizer-centre checks.
 
@@ -311,6 +316,8 @@ def build_subsystem_extraction_circuit(
         raise ValueError("n_data_qubits must be a positive integer")
     if isinstance(rounds, bool) or not isinstance(rounds, int) or rounds < 2:
         raise ValueError("rounds must be an integer >= 2 for temporal detectors")
+    if flag_mode not in ("none", "staggered"):
+        raise ValueError("flag_mode must be none or staggered")
     generators = [str(row).upper() for row in gauge_generators]
     if not generators:
         raise ValueError("at least one gauge generator is required")
@@ -340,6 +347,169 @@ def build_subsystem_extraction_circuit(
     n_total = n_data_qubits + n_checks
     data_qubits = list(range(n_data_qubits))
     ancillas = [n_data_qubits + i for i in range(n_checks)]
+    if flag_mode == "staggered":
+        # Overlapping flags: F_j and F_(j+1) bracket data CNOT j. F_(j+1)
+        # is turned on just before the data CNOT; F_j is turned off and
+        # measured just after it. The bank is reused between checks.
+        #
+        # This is an experimental candidate gadget, not the full
+        # Chao-Reichardt t-FT protocol (initial flag rounds and its proven
+        # correction procedure are not implemented here).
+        max_check_weight = max(len(order) for order in orders)
+        flag_count = max_check_weight + 1
+        flag_ancillas = list(range(n_data_qubits + n_checks,
+                                   n_data_qubits + n_checks + flag_count))
+        n_total = n_data_qubits + n_checks + flag_count
+        circuit, detectors, measurements = [], {}, {}
+        layers_per_round, cx_slots_per_round = [], []
+        layer_total = 0
+
+        def append_slot(op: str, qubits: Sequence[int], **fields) -> None:
+            nonlocal layer_total
+            ordered_qubits = tuple(int(qubit) for qubit in qubits)
+            active = set(ordered_qubits)
+            circuit.append({"op": op, "qubits": list(ordered_qubits), **fields})
+            for inactive in range(n_total):
+                if inactive not in active:
+                    circuit.append({
+                        "op": "IDLE", "qubits": [inactive],
+                        "slot": layer_total,
+                        "slot_name": "flagged-" + op.lower() + "-idle",
+                    })
+            layer_total += 1
+
+        for round_index in range(rounds):
+            round_start = layer_total
+            cnot_count = 0
+            for axis in ("X", "Z"):
+                for check_index in by_axis[axis]:
+                    syndrome_ancilla = ancillas[check_index]
+                    check_flags = flag_ancillas[:len(orders[check_index]) + 1]
+                    flag_reset = "R0" if axis == "X" else "R+"
+                    flag_measurement = "MZ" if axis == "X" else "MX"
+
+                    append_slot("R+" if axis == "X" else "R0",
+                                (syndrome_ancilla,),
+                                round=round_index, check=check_index, role="syndrome")
+                    for flag_index, flag_ancilla in enumerate(check_flags):
+                        append_slot(flag_reset, (flag_ancilla,),
+                                    round=round_index, check=check_index,
+                                    flag_index=flag_index, role="flag_reset")
+
+                    first_flag = check_flags[0]
+                    append_slot("CX",
+                                (syndrome_ancilla, first_flag) if axis == "X" else (first_flag, syndrome_ancilla),
+                                round=round_index, check=check_index, flag_index=0, role="flag_on")
+                    cnot_count += 1
+
+                    for gate_index, data_qubit in enumerate(orders[check_index]):
+                        current_flag = check_flags[gate_index]
+                        next_flag = check_flags[gate_index + 1]
+                        append_slot("CX",
+                                    (syndrome_ancilla, next_flag) if axis == "X" else (next_flag, syndrome_ancilla),
+                                    round=round_index, check=check_index,
+                                    flag_index=gate_index + 1, role="flag_on")
+                        append_slot("CX",
+                                    (syndrome_ancilla, data_qubit) if axis == "X" else (data_qubit, syndrome_ancilla),
+                                    round=round_index, check=check_index,
+                                    gate_index=gate_index, data_qubit=data_qubit, role="data")
+                        append_slot("CX",
+                                    (syndrome_ancilla, current_flag) if axis == "X" else (current_flag, syndrome_ancilla),
+                                    round=round_index, check=check_index,
+                                    flag_index=gate_index, role="flag_off")
+                        cnot_count += 3
+
+                        flag_id = f"f.r{round_index}.c{check_index}.g{gate_index}"
+                        append_slot(flag_measurement, (current_flag,),
+                                    measurement_id=flag_id, round=round_index,
+                                    check=check_index, gate_index=gate_index,
+                                    data_qubit=data_qubit, role="flag_readout")
+                        measurements[flag_id] = {
+                            "kind": "flag", "round": round_index, "check": check_index,
+                            "axis": axis, "data_qubit": data_qubit, "expected": 0,
+                        }
+                        detectors[f"d.flag.r{round_index}.c{check_index}.g{gate_index}"] = [flag_id]
+
+                    final_index = len(orders[check_index])
+                    final_flag = check_flags[final_index]
+                    append_slot("CX",
+                                (syndrome_ancilla, final_flag) if axis == "X" else (final_flag, syndrome_ancilla),
+                                round=round_index, check=check_index,
+                                flag_index=final_index, role="flag_off")
+                    cnot_count += 1
+                    final_id = f"f.r{round_index}.c{check_index}.g{final_index}"
+                    append_slot(flag_measurement, (final_flag,),
+                                measurement_id=final_id, round=round_index,
+                                check=check_index, gate_index=final_index,
+                                role="flag_readout")
+                    measurements[final_id] = {
+                        "kind": "flag", "round": round_index, "check": check_index,
+                        "axis": axis, "data_qubit": None, "expected": 0,
+                    }
+                    detectors[f"d.flag.r{round_index}.c{check_index}.g{final_index}"] = [final_id]
+
+                    syndrome_id = f"r{round_index}.c{check_index}"
+                    append_slot("MX" if axis == "X" else "MZ",
+                                (syndrome_ancilla,), measurement_id=syndrome_id,
+                                round=round_index, check=check_index, role="syndrome_readout")
+                    measurements[syndrome_id] = {
+                        "kind": "check", "round": round_index,
+                        "check": check_index, "axis": axis,
+                    }
+                    detectors[f"d.r{round_index}.c{check_index}"] = (
+                        [syndrome_id] if round_index == 0
+                        else [f"r{round_index - 1}.c{check_index}", syndrome_id]
+                    )
+            layers_per_round.append(layer_total - round_start)
+            cx_slots_per_round.append(cnot_count)
+
+        detector_ids = list(detectors)
+        final_detectors = {
+            f"d.final.c{i}": {"last_measurement": f"r{rounds - 1}.c{i}", "check": i}
+            for i in range(n_checks)
+        }
+        logicals = subsystem_bare_logical_operators(generators, n_qubits=n_data_qubits)
+        extraction = {
+            "schema_version": 3, "validator": TEMPORAL_VALIDATOR_VERSION,
+            "rounds": rounds, "n_data_qubits": n_data_qubits,
+            "n_ancilla_qubits": n_checks + flag_count,
+            "n_syndrome_ancilla_qubits": n_checks,
+            "n_flag_ancilla_qubits": flag_count,
+            "n_total_qubits": n_total,
+            "stabilizer_generators": checks, "circuit": circuit,
+            "measurements": measurements, "detectors": detectors,
+            "final_detectors": final_detectors,
+            "detector_ids": detector_ids + list(final_detectors),
+            "logical_operators": logicals,
+            "schedule": {
+                "flag_mode": "staggered",
+                "check_weights": [len(_support(row)) for row in checks],
+                "check_axes": axes, "check_qubit_order": orders,
+                "hook_weight_modulo_gauge": hook_weights,
+                "blocks": ["X", "Z"], "layers_per_round": layers_per_round,
+                "layers_total": layer_total,
+                "cx_slots_per_round": cx_slots_per_round,
+                "ancillas": ancillas, "flag_ancillas": flag_ancillas,
+                "flag_measurements_per_round": sum(len(order) + 1 for order in orders),
+            },
+            "assumptions": [
+                "initial data block is in the +1 eigenspace of every extracted stabilizer",
+                "each centre generator is X-only or Z-only",
+                "one syndrome ancilla is used per independent stabilizer generator",
+                "a flag bank has one more ancilla than the maximum stabilizer weight",
+                "each data CNOT is bracketed by an overlapping pair of flag couplings",
+                "flags are measured only after their coupling pairs are closed",
+                "the last stabilizer readout is ideal; leakage and non-Pauli noise are not modelled",
+                "this is not the full Chao-Reichardt t-fault-tolerant protocol and has no general t-FT proof",
+            ],
+        }
+        extraction["validity"] = verify_extraction_circuit(extraction)
+        if extraction["validity"]["status"] != "VALID":
+            raise RuntimeError(
+                "staggered flagged extraction schedule is invalid: "
+                f"{extraction['validity']['violations'][:2]}"
+            )
+        return extraction
     by_axis = {axis: [i for i in range(n_checks) if axes[i] == axis] for axis in ("X", "Z")}
     circuit, detectors, measurements = [], {}, {}
     layers_per_round, layer_total = [], 0
@@ -416,7 +586,7 @@ def build_subsystem_extraction_circuit(
                      "cx_layers_per_round": [count - (1 if by_axis["X"] else 0) - (1 if by_axis["Z"] else 0)
                                              - (1 if (by_axis["X"] or by_axis["Z"]) else 0)
                                              for count in layers_per_round],
-                     "ancilla_qubits": ancillas},
+                     "ancilla_qubits": ancillas, "flag_mode": "none"},
         "assumptions": [
             "initial data block is in the +1 eigenspace of every extracted stabilizer",
             "each centre generator is X-only or Z-only",
@@ -809,6 +979,7 @@ def decode_temporal_detector_bp_osd(
     max_iterations: int = 40,
     osd_order: int = 2,
     osd_window: int = 20,
+    flag_mode: str = "none",
 ) -> dict:
     """Decode a time-resolved detector record with heterogeneous BP+OSD priors.
 
@@ -1064,7 +1235,8 @@ def run_subsystem_circuit_monte_carlo(
 
     n = candidate["n_qubits"]
     extraction = build_subsystem_extraction_circuit(
-        candidate["gauge_generators"], n_data_qubits=n, rounds=rounds
+        candidate["gauge_generators"], n_data_qubits=n, rounds=rounds,
+        flag_mode=flag_mode,
     )
     dem = build_temporal_detector_error_model(extraction, noise=noise,
                                                max_fault_events=max_fault_events)
@@ -1190,8 +1362,8 @@ def run_subsystem_circuit_monte_carlo(
             "reset_locations": sum(op["op"] in ("R0", "R+") for op in extraction["circuit"]),
             "measurement_locations": sum(op["op"] in ("MZ", "MX") for op in extraction["circuit"]),
         },
-        "schedule": {key: extraction["schedule"][key]
-                     for key in ("check_qubit_order", "hook_weight_modulo_gauge", "blocks", "layers_per_round")},
+        "schedule": dict(extraction["schedule"]),
+        "flag_mode": extraction["schedule"].get("flag_mode", "none"),
         "decoder_cache_entries": len(cache), "elapsed_seconds": time.monotonic() - start,
         "assumptions": extraction["assumptions"],
         "limits": [

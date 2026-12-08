@@ -42,18 +42,22 @@ def main() -> None:
     cases = []
     # Established BBS subsystem control.
     bbs_x, bbs_z, bbs_n = bacon_shor_grid(3, 3)
-    cases.append(("bacon_shor_3x3_reference", bbs_x, bbs_z, bbs_n))
+    cases.append(("bacon_shor_3x3_reference", bbs_x, bbs_z, bbs_n, "none"))
 
     # General CSS descendant of the published 4x4 rotated-toric reference.
     parent_x, parent_z, parent_n = rotated_toric_4x4_reference()
     child = puncture_css_subsystem(parent_x, parent_z, parent_n, qubit=0)
     cases.append((
         "punctured_rotated_toric_15_3_3",
-        child["gx_rows"], child["gz_rows"], child["n"],
+        child["gx_rows"], child["gz_rows"], child["n"], "none",
+    ))
+    cases.append((
+        "punctured_rotated_toric_15_3_3_staggered_flags",
+        child["gx_rows"], child["gz_rows"], child["n"], "staggered",
     ))
 
     reports = {}
-    for index, (case_id, gx, gz, n) in enumerate(cases):
+    for index, (case_id, gx, gz, n, flag_mode) in enumerate(cases):
         reports[case_id] = evaluate_css_candidate_circuit(
             gx, gz, n,
             noise=noise,
@@ -62,6 +66,7 @@ def main() -> None:
             seed=args.seed + index * 100_003,
             decoder=args.decoder,
             max_fault_events=args.max_fault_events,
+            flag_mode=flag_mode,
         )
 
     report = {
@@ -80,6 +85,7 @@ def main() -> None:
             "The examples have different n and k; their logical failure rates must not be ranked against one another.",
             "The final stabilizer readout is ideal and leakage is not modelled.",
             "Finite-shot output is a pipeline and model diagnostic, not a threshold or hardware claim.",
+            "The staggered flag case is a candidate gadget, not the full Chao-Reichardt general t-FT construction; it must pass its own injected single-fault audit."
         ],
     }
     args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -88,6 +94,8 @@ def main() -> None:
         "cases": {
             key: {
                 "status": value.get("status"),
+                "single_fault_status": value.get("single_fault_status"),
+                "first_order_failure_floor": value.get("single_fault_audit", {}).get("first_order_failure_floor"),
                 "logical_failure_rate": value.get("simulation", {}).get("logical_failure_rate"),
                 "wilson_95_interval": value.get("simulation", {}).get("wilson_95_interval"),
             }

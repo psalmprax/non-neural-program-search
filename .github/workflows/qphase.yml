@@ -210,7 +210,7 @@ jobs:
           path: qec-general-search.json
           if-no-files-found: warn
       - name: Run common BBS/CSS temporal circuit smoke evaluation
-        run: python scripts/run_qec_general_circuit_benchmark.py --rounds 2 --shots 64 --seed 20261208 --output qec-general-circuit.json
+        run: python scripts/run_qec_general_circuit_benchmark.py --rounds 2 --shots 64 --seed 20261208 --max-fault-events 50000 --output qec-general-circuit.json
       - name: Upload common QEC circuit report
         if: always()
         uses: actions/upload-artifact@v4

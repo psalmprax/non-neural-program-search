@@ -103,3 +103,11 @@ uses BP+OSD over the merged independent-event detector model. This does not
 replace the categorical per-location model or establish circuit-level
 fault-tolerance thresholds. The report retains the single-fault audit,
 resource counts, Wilson intervals and all stated assumptions.
+
+
+The common circuit benchmark includes both the unflagged baseline and an
+experimental staggered-flag extraction of the punctured CSS descendant. This
+case uses the same independent algebra referee, operator-pullback verifier,
+circuit-noise model and single-fault audit. Its extra flag qubits and extra
+locations are included in resource accounting; logical failure estimates
+must not be compared without matching resources and shot counts.

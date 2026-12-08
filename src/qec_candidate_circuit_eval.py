@@ -57,6 +57,7 @@ def evaluate_css_candidate_circuit(
     max_states: int = 2_000_000,
     verification_time_limit: float = 10.0,
     max_fault_events: int = 20_000,
+    flag_mode: str = "none",
 ) -> dict:
     """Independently verify and circuit-simulate a CSS subsystem candidate.
 
@@ -116,7 +117,7 @@ def evaluate_css_candidate_circuit(
         }
 
     extraction = build_subsystem_extraction_circuit(
-        generators, n_data_qubits=n, rounds=rounds
+        generators, n_data_qubits=n, rounds=rounds, flag_mode=flag_mode
     )
     if extraction.get("validity", {}).get("status") != "VALID":
         return {
@@ -135,6 +136,7 @@ def evaluate_css_candidate_circuit(
         seed=seed,
         decoder=decoder,
         max_fault_events=max_fault_events,
+        flag_mode=flag_mode,
     )
     if simulation.get("status") != "COMPLETED":
         return {
@@ -146,8 +148,18 @@ def evaluate_css_candidate_circuit(
             "simulation": simulation,
         }
 
+    single_fault_audit = simulation["detector_error_model"]["single_fault_audit"]
+    single_fault_tolerant = (
+        single_fault_audit["undetected_logical_single_faults"] == 0
+        and single_fault_audit["ambiguous_single_faults"] == 0
+        and single_fault_audit["first_order_failure_floor"] <= 1e-15
+    )
     return {
         "status": "CIRCUIT_EVALUATED",
+        "single_fault_status": (
+            "SINGLE_FAULT_TOLERANT_UNDER_TESTED_MODEL"
+            if single_fault_tolerant else "NOT_SINGLE_FAULT_TOLERANT"
+        ),
         "candidate_id": candidate["candidate_id"],
         "code": {
             "n": algebra["n"],
@@ -162,12 +174,14 @@ def evaluate_css_candidate_circuit(
         "independent_referee": referee,
         "extraction_validity": extraction["validity"],
         "simulation": simulation,
+        "single_fault_audit": single_fault_audit,
         "interpretation_boundary": [
             "The independent QEC-X symplectic referee must agree with the GF(2) certificate.",
             "The extraction compiler verifies the stabilizer measurements by operator pullback.",
             "The finite-shot simulator uses a Pauli circuit-noise model and an ideal final stabilizer readout.",
             "This result is not an asymptotic threshold, hardware result, novelty certificate, or automatic superiority verdict.",
             "The BP_OSD decoder uses the merged independent-event approximation; mutually exclusive per-location categorical alternatives are not treated exactly in this mode.",
+            "SINGLE_FAULT_TOLERANT_UNDER_TESTED_MODEL is only a finite model-specific single-fault audit result, not a general distance-t proof.",
         ],
     }
 

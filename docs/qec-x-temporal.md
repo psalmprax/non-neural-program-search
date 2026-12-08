@@ -191,3 +191,33 @@ independent-marginal probability used by the legacy merged DEM, not a
 per-location categorical probability. Do not interpret it as exact for
 mutually exclusive alternatives from one depolarizing location. The original
 fault-event probabilities are reported separately for provenance.
+
+
+## Experimental staggered per-CNOT flag extraction
+
+The extraction builder accepts flag_mode="staggered" for an experimental CSS
+stabilizer-extraction circuit with overlapping flag intervals. For data CNOT
+j, the next flag is coupled to the syndrome ancilla just before the data CNOT;
+the preceding flag is uncoupled and measured just after it. A reusable bank
+contains one more flag ancilla than the maximum check weight, in addition to
+the syndrome ancillas.
+
+The no-fault circuit is checked by the existing Heisenberg operator-pullback
+validator, including every flag measurement. The test suite also runs the
+circuit at zero physical noise and requires every flag result to be trivial.
+The detector model then injects faults at every flag CNOT, data CNOT, reset,
+measurement and idle location, and the same single-fault audit reports
+undetected or ambiguous alternatives.
+
+This variant is **not** claimed to implement the full Chao-Reichardt
+t-fault-tolerant protocol. Their general construction includes initial flag
+rounds and a specific correction algorithm; those requirements are not
+implemented here. This variant is an independently auditable candidate
+gadget, and it earns the status
+SINGLE_FAULT_TOLERANT_UNDER_TESTED_MODEL only when the finite injected
+single-fault audit finds no undetected or ambiguous logical faults. That
+status is not a general distance-t proof, threshold or hardware guarantee.
+
+Design reference: Chao and Reichardt, Flag Fault-Tolerant Error Correction
+for any Stabilizer Code, PRX Quantum 1, 010302 (2020),
+https://doi.org/10.1103/PRXQuantum.1.010302.
