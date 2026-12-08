@@ -45,6 +45,8 @@ jobs:
         run: |
           gcc --version | head -1
           python -c "import numpy, lightgbm, z3; print('numpy', numpy.__version__, 'lightgbm', lightgbm.__version__, 'z3', z3.get_version_string())"
+      - name: Compile SCIENTIA-X modules and benchmark runner
+        run: python -m compileall -q src/scientia_x scripts/run_scientia_x_benchmark.py
       - name: Engines, string pipeline, context mixer, superoptimizers, package
         working-directory: src
         run: python -m pytest test_xe.py test_sx.py test_strings.py test_cmx.py test_superopt.py test_hybrid_all.py test_nnps.py test_scientia_x.py test_scientia_x_benchmark.py -q -rs
