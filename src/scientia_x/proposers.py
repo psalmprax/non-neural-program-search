@@ -1,0 +1,674 @@
+"""Independent, bounded non-neural scientific discovery proposers.
+
+The proposer contract is deliberately separate from adjudication. Proposers
+receive only a problem's training observations and return candidate programs
+with exact evaluation accounting and provenance. They cannot update posterior
+beliefs, write evidence, or certify their own discoveries.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from functools import lru_cache
+import hashlib
+import itertools
+import math
+import random
+from types import MappingProxyType
+from typing import Any, Mapping, Protocol, Sequence, runtime_checkable
+
+from .core import Hypothesis
+
+PROPOSER_API_VERSION = "scientia-x-proposer-v1"
+DEFAULT_CONSTANTS = (-1, 0, 1)
+DEFAULT_OPERATORS = ("add", "sub", "mul", "div")
+_COMMUTATIVE = frozenset(("add", "mul"))
+_SYMBOLS = {"add": "+", "sub": "-", "mul": "*", "div": "/"}
+
+
+class ProposerContractError(ValueError):
+    """Invalid problem, resource budget, or proposer output."""
+
+
+def _finite_real(value: Any) -> bool:
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and math.isfinite(float(value))
+    )
+
+
+def _plain_json(value: Any) -> Any:
+    if isinstance(value, Mapping):
+        return {str(key): _plain_json(item) for key, item in value.items()}
+    if isinstance(value, (tuple, list)):
+        return [_plain_json(item) for item in value]
+    return value
+
+
+def _freeze_json(value: Any) -> Any:
+    if isinstance(value, dict):
+        return MappingProxyType({key: _freeze_json(item) for key, item in value.items()})
+    if isinstance(value, list):
+        return tuple(_freeze_json(item) for item in value)
+    return value
+
+
+def _canonical_json(value: Any) -> str:
+    try:
+        import json
+        return json.dumps(
+            _plain_json(value), sort_keys=True, separators=(",", ":"),
+            ensure_ascii=False, allow_nan=False,
+        )
+    except (TypeError, ValueError) as exc:
+        raise ProposerContractError(f"value is not finite JSON data: {exc}") from exc
+
+
+def _nonempty(value: Any, label: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise ProposerContractError(f"{label} must be a non-empty string")
+    return value.strip()
+
+
+Expression = tuple[Any, ...]
+
+
+@dataclass(frozen=True)
+class DiscoveryProblem:
+    """A supervised scientific problem; no held-out observations are accepted."""
+
+    problem_id: str
+    variable_names: tuple[str, ...]
+    train_x: tuple[Mapping[str, float], ...]
+    train_y: tuple[float, ...]
+    target_name: str = "y"
+    metadata: Mapping[str, Any] | None = None
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "problem_id", _nonempty(self.problem_id, "problem_id"))
+        object.__setattr__(self, "target_name", _nonempty(self.target_name, "target_name"))
+        variables = tuple(_nonempty(name, "variable name") for name in self.variable_names)
+        if not variables or len(set(variables)) != len(variables):
+            raise ProposerContractError("variable_names must be non-empty and unique")
+        if self.target_name in variables:
+            raise ProposerContractError("target_name cannot also be an input variable")
+        object.__setattr__(self, "variable_names", variables)
+
+        rows = tuple(self.train_x)
+        targets = tuple(self.train_y)
+        if not rows or len(rows) != len(targets):
+            raise ProposerContractError("training inputs and targets must have equal non-zero length")
+        frozen_rows: list[Mapping[str, float]] = []
+        expected = set(variables)
+        for index, row in enumerate(rows):
+            if not isinstance(row, Mapping) or set(row) != expected:
+                raise ProposerContractError(
+                    f"training row {index} must contain exactly {sorted(expected)}"
+                )
+            clean: dict[str, float] = {}
+            for name in variables:
+                value = row[name]
+                if not _finite_real(value):
+                    raise ProposerContractError(f"training input {name!r} must be finite")
+                clean[name] = float(value)
+            frozen_rows.append(MappingProxyType(clean))
+        clean_targets: list[float] = []
+        for index, value in enumerate(targets):
+            if not _finite_real(value):
+                raise ProposerContractError(f"training target {index} must be finite")
+            clean_targets.append(float(value))
+        object.__setattr__(self, "train_x", tuple(frozen_rows))
+        object.__setattr__(self, "train_y", tuple(clean_targets))
+        metadata = _plain_json(dict(self.metadata or {}))
+        _canonical_json(metadata)
+        object.__setattr__(self, "metadata", _freeze_json(metadata))
+
+
+@dataclass(frozen=True)
+class ExpressionCandidate:
+    """One evaluated symbolic program and its training-only score."""
+
+    candidate_id: str
+    expression: str
+    expression_digest: str
+    proposer_id: str
+    problem_id: str
+    training_mse: float
+    complexity: int
+    evaluation_index: int
+    seed: int
+    metadata: Mapping[str, Any]
+
+    def to_hypothesis(self, *, prior: float = 1.0) -> Hypothesis:
+        """Convert a proposal into a rival hypothesis; the prior remains caller-chosen."""
+        provenance = {
+            "source": "scientia_x.proposer",
+            "proposer_api_version": PROPOSER_API_VERSION,
+            "proposer_id": self.proposer_id,
+            "problem_id": self.problem_id,
+            "candidate_id": self.candidate_id,
+            "expression": self.expression,
+            "expression_digest": self.expression_digest,
+            "training_mse": self.training_mse,
+            "complexity": self.complexity,
+            "evaluation_index": self.evaluation_index,
+            "seed": self.seed,
+            "proposal_metadata": _plain_json(self.metadata),
+        }
+        return Hypothesis(
+            self.candidate_id,
+            f"{self.problem_id}: {self.expression}",
+            prior,
+            provenance,
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "candidate_id": self.candidate_id,
+            "expression": self.expression,
+            "expression_digest": self.expression_digest,
+            "proposer_id": self.proposer_id,
+            "problem_id": self.problem_id,
+            "training_mse": self.training_mse,
+            "complexity": self.complexity,
+            "evaluation_index": self.evaluation_index,
+            "seed": self.seed,
+            "metadata": _plain_json(self.metadata),
+        }
+
+
+@dataclass(frozen=True)
+class ProposalBatch:
+    api_version: str
+    problem_id: str
+    proposer_id: str
+    seed: int
+    evaluation_budget: int
+    evaluations: int
+    stop_reason: str
+    candidates: tuple[ExpressionCandidate, ...]
+
+    def __post_init__(self) -> None:
+        if self.api_version != PROPOSER_API_VERSION:
+            raise ProposerContractError("unsupported proposer API version")
+        if self.evaluation_budget < 1 or not 0 <= self.evaluations <= self.evaluation_budget:
+            raise ProposerContractError("proposal batch violates its evaluation budget")
+        if any(candidate.problem_id != self.problem_id for candidate in self.candidates):
+            raise ProposerContractError("candidate belongs to a different problem")
+        if any(candidate.proposer_id != self.proposer_id for candidate in self.candidates):
+            raise ProposerContractError("candidate belongs to a different proposer")
+
+    @property
+    def hypotheses(self) -> tuple[Hypothesis, ...]:
+        """Return the candidate hypotheses with explicit equal, unnormalised priors."""
+        return tuple(candidate.to_hypothesis() for candidate in self.candidates)
+
+
+@runtime_checkable
+class DiscoveryProposer(Protocol):
+    proposer_id: str
+
+    def propose(
+        self, problem: DiscoveryProblem, *, budget: int, seed: int
+    ) -> ProposalBatch:
+        """Generate programs using no more than budget unique evaluations."""
+
+
+def _leaf_nodes(problem: DiscoveryProblem, constants: Sequence[int]) -> tuple[Expression, ...]:
+    leaves = [("var", name) for name in problem.variable_names]
+    leaves.extend(("const", int(value)) for value in constants)
+    return tuple(leaves)
+
+
+def expression_text(expression: Expression) -> str:
+    kind = expression[0]
+    if kind == "var":
+        return str(expression[1])
+    if kind == "const":
+        return str(expression[1])
+    left = expression_text(expression[1])
+    right = expression_text(expression[2])
+    return f"({left} {_SYMBOLS[kind]} {right})"
+
+
+def expression_complexity(expression: Expression) -> int:
+    if expression[0] in ("var", "const"):
+        return 1
+    return 1 + expression_complexity(expression[1]) + expression_complexity(expression[2])
+
+
+def expression_depth(expression: Expression) -> int:
+    if expression[0] in ("var", "const"):
+        return 0
+    return 1 + max(expression_depth(expression[1]), expression_depth(expression[2]))
+
+
+def evaluate_expression(expression: Expression, row: Mapping[str, float]) -> float:
+    """Evaluate one expression; undefined or non-finite arithmetic fails closed."""
+    kind = expression[0]
+    if kind == "var":
+        return float(row[expression[1]])
+    if kind == "const":
+        return float(expression[1])
+    left = evaluate_expression(expression[1], row)
+    right = evaluate_expression(expression[2], row)
+    if kind == "add":
+        result = left + right
+    elif kind == "sub":
+        result = left - right
+    elif kind == "mul":
+        result = left * right
+    elif kind == "div":
+        if right == 0.0:
+            raise ArithmeticError("division by zero")
+        result = left / right
+    else:
+        raise ProposerContractError(f"unsupported expression operator {kind!r}")
+    if not math.isfinite(result):
+        raise ArithmeticError("non-finite expression result")
+    return result
+
+
+def _training_mse(problem: DiscoveryProblem, expression: Expression) -> float | None:
+    errors: list[float] = []
+    try:
+        for row, expected in zip(problem.train_x, problem.train_y):
+            predicted = evaluate_expression(expression, row)
+            error = predicted - expected
+            errors.append(error * error)
+    except (ArithmeticError, KeyError, OverflowError, ValueError):
+        return None
+    mse = math.fsum(errors) / len(errors)
+    return mse if math.isfinite(mse) else None
+
+
+def _candidate(
+    problem: DiscoveryProblem,
+    proposer_id: str,
+    expression: Expression,
+    *,
+    evaluation_index: int,
+    seed: int,
+    metadata: Mapping[str, Any] | None = None,
+) -> ExpressionCandidate | None:
+    score = _training_mse(problem, expression)
+    if score is None:
+        return None
+    text = expression_text(expression)
+    digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    candidate_id = f"expr-{digest[:20]}"
+    return ExpressionCandidate(
+        candidate_id=candidate_id,
+        expression=text,
+        expression_digest=digest,
+        proposer_id=proposer_id,
+        problem_id=problem.problem_id,
+        training_mse=score,
+        complexity=expression_complexity(expression),
+        evaluation_index=evaluation_index,
+        seed=seed,
+        metadata=_freeze_json(_plain_json(dict(metadata or {}))),
+    )
+
+
+def _ordered_candidates(
+    candidates: Sequence[ExpressionCandidate],
+) -> tuple[ExpressionCandidate, ...]:
+    return tuple(sorted(candidates, key=lambda item: (
+        item.training_mse, item.complexity, item.expression
+    )))
+
+
+def _batch(
+    problem: DiscoveryProblem,
+    proposer_id: str,
+    seed: int,
+    budget: int,
+    evaluations: int,
+    candidates: Sequence[ExpressionCandidate],
+    *,
+    search_space_exhausted: bool = False,
+) -> ProposalBatch:
+    return ProposalBatch(
+        PROPOSER_API_VERSION,
+        problem.problem_id,
+        proposer_id,
+        seed,
+        budget,
+        evaluations,
+        "search_space_exhausted" if search_space_exhausted else "evaluation_budget_exhausted",
+        _ordered_candidates(candidates),
+    )
+
+
+def _validated_budget(budget: int, seed: int) -> tuple[int, int]:
+    if isinstance(budget, bool) or not isinstance(budget, int) or budget < 1:
+        raise ProposerContractError("budget must be a positive integer")
+    if isinstance(seed, bool) or not isinstance(seed, int):
+        raise ProposerContractError("seed must be an integer")
+    return budget, seed
+
+
+def _validate_operators(operators: Sequence[str]) -> tuple[str, ...]:
+    values = tuple(operators)
+    if not values or len(set(values)) != len(values) or any(
+        item not in _SYMBOLS for item in values
+    ):
+        raise ProposerContractError("operators must be unique supported binary operators")
+    return values
+
+
+def _exact_size_expressions(
+    problem: DiscoveryProblem,
+    constants: tuple[int, ...],
+    operators: tuple[str, ...],
+    max_nodes: int,
+) -> tuple[tuple[Expression, ...], ...]:
+    """Build a bounded, canonical grammar ordered by expression node count."""
+    leaves = _leaf_nodes(problem, constants)
+
+    @lru_cache(maxsize=None)
+    def exact(size: int) -> tuple[Expression, ...]:
+        if size == 1:
+            return leaves
+        if size < 1 or size % 2 == 0 or size > max_nodes:
+            return ()
+        unique: dict[str, Expression] = {}
+        for left_size in range(1, size - 1, 2):
+            right_size = size - 1 - left_size
+            if right_size < 1:
+                continue
+            left_items = exact(left_size)
+            right_items = exact(right_size)
+            for operator in operators:
+                for left in left_items:
+                    for right in right_items:
+                        if operator in _COMMUTATIVE and expression_text(left) > expression_text(right):
+                            continue
+                        expression = (operator, left, right)
+                        unique[expression_text(expression)] = expression
+        return tuple(unique[key] for key in sorted(unique))
+
+    return tuple(exact(size) for size in range(1, max_nodes + 1, 2))
+
+
+class ExhaustiveExpressionProposer:
+    """Deterministic symbolic enumerator ordered by exact AST node count."""
+
+    proposer_id = "symbolic-exhaustive-v1"
+
+    def __init__(
+        self,
+        *,
+        max_nodes: int = 5,
+        constants: Sequence[int] = DEFAULT_CONSTANTS,
+        operators: Sequence[str] = DEFAULT_OPERATORS,
+    ) -> None:
+        if isinstance(max_nodes, bool) or max_nodes < 1 or max_nodes > 5 or max_nodes % 2 == 0:
+            raise ProposerContractError("max_nodes must be an odd integer between 1 and 5")
+        if not constants or len(set(constants)) != len(tuple(constants)):
+            raise ProposerContractError("constants must be a non-empty unique sequence")
+        if any(isinstance(value, bool) or not isinstance(value, int) for value in constants):
+            raise ProposerContractError("constants must be integers")
+        self.max_nodes = max_nodes
+        self.constants = tuple(constants)
+        self.operators = _validate_operators(operators)
+
+    def propose(self, problem: DiscoveryProblem, *, budget: int, seed: int) -> ProposalBatch:
+        budget, seed = _validated_budget(budget, seed)
+        spaces = _exact_size_expressions(problem, self.constants, self.operators, self.max_nodes)
+        seen: set[str] = set()
+        candidates: list[ExpressionCandidate] = []
+        evaluations = 0
+        exhausted = True
+        for expressions in spaces:
+            for expression in expressions:
+                key = expression_text(expression)
+                if key in seen:
+                    continue
+                seen.add(key)
+                evaluations += 1
+                item = _candidate(
+                    problem, self.proposer_id, expression,
+                    evaluation_index=evaluations, seed=seed,
+                    metadata={"search": "size-ordered-exhaustive", "max_nodes": self.max_nodes},
+                )
+                if item is not None:
+                    candidates.append(item)
+                if evaluations >= budget:
+                    exhausted = False
+                    break
+            if evaluations >= budget:
+                break
+        return _batch(
+            problem, self.proposer_id, seed, budget, evaluations, candidates,
+            search_space_exhausted=exhausted,
+        )
+
+
+def _random_leaf(rng: random.Random, leaves: Sequence[Expression]) -> Expression:
+    return rng.choice(tuple(leaves))
+
+
+def _random_tree(
+    rng: random.Random,
+    leaves: Sequence[Expression],
+    operators: Sequence[str],
+    *,
+    max_depth: int,
+) -> Expression:
+    if max_depth <= 0 or rng.random() < 0.38:
+        return _random_leaf(rng, leaves)
+    return (
+        rng.choice(tuple(operators)),
+        _random_tree(rng, leaves, operators, max_depth=max_depth - 1),
+        _random_tree(rng, leaves, operators, max_depth=max_depth - 1),
+    )
+
+
+def _tree_paths(expression: Expression, path: tuple[int, ...] = ()) -> tuple[tuple[int, ...], ...]:
+    if expression[0] in ("var", "const"):
+        return (path,)
+    return (
+        (path,)
+        + _tree_paths(expression[1], path + (1,))
+        + _tree_paths(expression[2], path + (2,))
+    )
+
+
+def _subtree(expression: Expression, path: tuple[int, ...]) -> Expression:
+    current = expression
+    for part in path:
+        current = current[part]
+    return current
+
+
+def _replace_subtree(
+    expression: Expression, path: tuple[int, ...], replacement: Expression
+) -> Expression:
+    if not path:
+        return replacement
+    branch = path[0]
+    if branch == 1:
+        return (expression[0], _replace_subtree(expression[1], path[1:], replacement), expression[2])
+    if branch == 2:
+        return (expression[0], expression[1], _replace_subtree(expression[2], path[1:], replacement))
+    raise ProposerContractError("invalid expression path")
+
+
+def _random_bounded_tree(
+    rng: random.Random,
+    leaves: Sequence[Expression],
+    operators: Sequence[str],
+    *,
+    max_nodes: int,
+) -> Expression:
+    max_depth = max(0, (max_nodes - 1) // 2)
+    for _ in range(20):
+        candidate = _random_tree(rng, leaves, operators, max_depth=max_depth)
+        if expression_complexity(candidate) <= max_nodes:
+            return candidate
+    return _random_leaf(rng, leaves)
+
+
+def _mutate_tree(
+    parent: Expression,
+    rng: random.Random,
+    leaves: Sequence[Expression],
+    operators: Sequence[str],
+    *,
+    max_nodes: int,
+) -> Expression:
+    path = rng.choice(_tree_paths(parent))
+    remaining_depth = max(0, (max_nodes - 1) // 2 - len(path))
+    replacement = _random_tree(rng, leaves, operators, max_depth=remaining_depth)
+    child = _replace_subtree(parent, path, replacement)
+    if expression_complexity(child) > max_nodes:
+        return _random_bounded_tree(rng, leaves, operators, max_nodes=max_nodes)
+    return child
+
+
+def _crossover_tree(
+    first: Expression,
+    second: Expression,
+    rng: random.Random,
+    leaves: Sequence[Expression],
+    operators: Sequence[str],
+    *,
+    max_nodes: int,
+) -> Expression:
+    first_path = rng.choice(_tree_paths(first))
+    second_path = rng.choice(_tree_paths(second))
+    child = _replace_subtree(first, first_path, _subtree(second, second_path))
+    if expression_complexity(child) > max_nodes:
+        return _mutate_tree(first, rng, leaves, operators, max_nodes=max_nodes)
+    return child
+
+
+class RandomProgramProposer:
+    """Seeded program sampler; a control for guided and exhaustive search."""
+
+    proposer_id = "program-random-v1"
+
+    def __init__(
+        self,
+        *,
+        max_nodes: int = 5,
+        constants: Sequence[int] = DEFAULT_CONSTANTS,
+        operators: Sequence[str] = DEFAULT_OPERATORS,
+    ) -> None:
+        if isinstance(max_nodes, bool) or max_nodes < 1 or max_nodes > 15 or max_nodes % 2 == 0:
+            raise ProposerContractError("max_nodes must be an odd integer between 1 and 15")
+        self.max_nodes = max_nodes
+        self.constants = tuple(constants)
+        if not self.constants or any(isinstance(value, bool) or not isinstance(value, int) for value in self.constants):
+            raise ProposerContractError("constants must be a non-empty sequence of integers")
+        self.operators = _validate_operators(operators)
+
+    def propose(self, problem: DiscoveryProblem, *, budget: int, seed: int) -> ProposalBatch:
+        budget, seed = _validated_budget(budget, seed)
+        rng = random.Random(seed)
+        leaves = _leaf_nodes(problem, self.constants)
+        seen: set[str] = set()
+        candidates: list[ExpressionCandidate] = []
+        evaluations = 0
+        attempts = 0
+        while evaluations < budget and attempts < budget * 40:
+            attempts += 1
+            expression = _random_bounded_tree(
+                rng, leaves, self.operators, max_nodes=self.max_nodes
+            )
+            key = expression_text(expression)
+            if key in seen:
+                continue
+            seen.add(key)
+            evaluations += 1
+            item = _candidate(
+                problem, self.proposer_id, expression,
+                evaluation_index=evaluations, seed=seed,
+                metadata={"search": "seeded-random-program-sampling", "max_nodes": self.max_nodes},
+            )
+            if item is not None:
+                candidates.append(item)
+        return _batch(
+            problem, self.proposer_id, seed, budget, evaluations, candidates,
+            search_space_exhausted=evaluations < budget,
+        )
+
+
+class EvolutionaryProgramProposer:
+    """Population-based program search using tournament selection and tree variation."""
+
+    proposer_id = "program-evolutionary-v1"
+
+    def __init__(
+        self,
+        *,
+        max_nodes: int = 5,
+        population_size: int = 16,
+        constants: Sequence[int] = DEFAULT_CONSTANTS,
+        operators: Sequence[str] = DEFAULT_OPERATORS,
+    ) -> None:
+        if isinstance(max_nodes, bool) or max_nodes < 1 or max_nodes > 15 or max_nodes % 2 == 0:
+            raise ProposerContractError("max_nodes must be an odd integer between 1 and 15")
+        if isinstance(population_size, bool) or population_size < 2:
+            raise ProposerContractError("population_size must be an integer of at least two")
+        self.max_nodes = max_nodes
+        self.population_size = population_size
+        self.constants = tuple(constants)
+        if not self.constants or any(isinstance(value, bool) or not isinstance(value, int) for value in self.constants):
+            raise ProposerContractError("constants must be a non-empty sequence of integers")
+        self.operators = _validate_operators(operators)
+
+    def propose(self, problem: DiscoveryProblem, *, budget: int, seed: int) -> ProposalBatch:
+        budget, seed = _validated_budget(budget, seed)
+        rng = random.Random(seed)
+        leaves = _leaf_nodes(problem, self.constants)
+        seen: set[str] = set()
+        candidates: list[ExpressionCandidate] = []
+        population: list[tuple[float, Expression]] = []
+        evaluations = 0
+        attempts = 0
+        while evaluations < budget and attempts < budget * 60:
+            attempts += 1
+            if len(population) < 3 or rng.random() < 0.20:
+                expression = _random_bounded_tree(
+                    rng, leaves, self.operators, max_nodes=self.max_nodes
+                )
+            else:
+                tournament_size = min(4, len(population))
+                first = min(rng.sample(population, tournament_size), key=lambda item: item[0])[1]
+                if rng.random() < 0.30:
+                    second = min(rng.sample(population, tournament_size), key=lambda item: item[0])[1]
+                    expression = _crossover_tree(
+                        first, second, rng, leaves, self.operators, max_nodes=self.max_nodes
+                    )
+                else:
+                    expression = _mutate_tree(
+                        first, rng, leaves, self.operators, max_nodes=self.max_nodes
+                    )
+            key = expression_text(expression)
+            if key in seen:
+                continue
+            seen.add(key)
+            evaluations += 1
+            item = _candidate(
+                problem, self.proposer_id, expression,
+                evaluation_index=evaluations, seed=seed,
+                metadata={
+                    "search": "tournament-mutation-crossover",
+                    "max_nodes": self.max_nodes,
+                    "population_size": self.population_size,
+                },
+            )
+            if item is None:
+                continue
+            candidates.append(item)
+            population.append((item.training_mse, expression))
+            population.sort(key=lambda pair: (pair[0], expression_text(pair[1])))
+            if len(population) > self.population_size:
+                population = population[:self.population_size]
+        return _batch(
+            problem, self.proposer_id, seed, budget, evaluations, candidates,
+            search_space_exhausted=evaluations < budget,
+        )
