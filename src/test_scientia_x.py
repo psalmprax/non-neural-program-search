@@ -418,3 +418,29 @@ def test_lineage_records_deeply_freeze_nested_provenance():
     )
     with pytest.raises(TypeError):
         claim.certificate["proof"][0] = "changed"
+
+
+def test_lineage_replays_immutable_event_payload_containers(tmp_path):
+    from scientia_x import HypothesisLineage
+
+    path = tmp_path / "lineage-frozen-payload.sqlite3"
+    ledger = EvidenceLedger(path)
+    archive = HypothesisArchive(hypotheses(), ledger=ledger)
+    lineage = HypothesisLineage(archive)
+    lineage.record_transformation(
+        ["H_A"], "H_B", "rewrite", {"nested": [1, 2]}, {"nested": [2, 1]},
+        metadata={"nested": {"source": "fixture"}}, transformation_id="frozen-event",
+    )
+    lineage.record_equivalence_claim(
+        "H_A", "H_B", "independent-check-pending",
+        {"steps": [{"kind": "identity", "verified": False}]},
+        claim_id="frozen-certificate",
+    )
+    ledger.close()
+
+    reopened = EvidenceLedger(path)
+    restored = HypothesisLineage(HypothesisArchive(hypotheses(), ledger=reopened))
+    assert len(restored.transformations) == 1
+    assert len(restored.equivalence_claims) == 1
+    assert restored.equivalence_claims[0].status == "UNVERIFIED"
+    reopened.close()

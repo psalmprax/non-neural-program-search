@@ -52,10 +52,19 @@ class EquivalenceClaim:
     event_hash: str
 
 
+def _plain_json(value: Any) -> Any:
+    """Convert immutable ledger containers to canonical JSON-native values."""
+    if isinstance(value, Mapping):
+        return {str(key): _plain_json(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_plain_json(item) for item in value]
+    return value
+
+
 def _canonical(value: Any) -> str:
     try:
         return json.dumps(
-            value, sort_keys=True, separators=(",", ":"),
+            _plain_json(value), sort_keys=True, separators=(",", ":"),
             ensure_ascii=False, allow_nan=False,
         )
     except (TypeError, ValueError) as exc:
@@ -141,7 +150,7 @@ class HypothesisLineage:
                 raise ValueError("unsupported lineage schema version")
             transformation_id = _nonempty(payload["transformation_id"], "transformation_id")
             sources_raw = payload["source_hypothesis_ids"]
-            if not isinstance(sources_raw, list) or not sources_raw:
+            if not isinstance(sources_raw, (list, tuple)) or not sources_raw:
                 raise ValueError("at least one source hypothesis is required")
             sources = tuple(self._require_hypothesis(item) for item in sources_raw)
             if len(set(sources)) != len(sources):
