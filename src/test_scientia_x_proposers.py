@@ -150,3 +150,22 @@ def test_proposer_constructors_reject_invalid_grammars_and_budgets():
         EvolutionaryProgramProposer(operators=("pow",))
     with pytest.raises(ProposerContractError):
         ExhaustiveExpressionProposer().propose(make_problem(), budget=0, seed=0)
+
+
+def test_candidate_identity_is_stable_within_a_problem_and_scoped_across_problems():
+    first = make_problem("sum-a")
+    second = make_problem("sum-b")
+    proposer = ExhaustiveExpressionProposer(
+        max_nodes=3, constants=(0,), operators=("add",)
+    )
+    candidate_a = next(
+        item for item in proposer.propose(first, budget=20, seed=4).candidates
+        if item.expression == "(x + y)"
+    )
+    candidate_b = next(
+        item for item in proposer.propose(second, budget=20, seed=4).candidates
+        if item.expression == "(x + y)"
+    )
+    assert candidate_a.expression_digest == candidate_b.expression_digest
+    assert candidate_a.candidate_id != candidate_b.candidate_id
+    assert candidate_a.to_hypothesis().statement != candidate_b.to_hypothesis().statement
