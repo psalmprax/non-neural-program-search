@@ -164,8 +164,11 @@ promote the candidate as scientifically valid.
 
 The first head-to-head study is preregistered in
 [`docs/prereg_scientia_x_proposers_001.md`](prereg_scientia_x_proposers_001.md).
-All proposers receive identical training data and a cap of 160 unique program
-evaluations on each of six synthetic equation families and three replicates.
+All proposers receive identical training data and a 4,000-unit static
+interpreter-work cap on each of six synthetic equation families and three
+replicates, with a separate 1,000-candidate safety ceiling. One work unit
+charges one AST node for one training row. This is a deterministic static
+work proxy, not a measurement of CPU cycles, wall-clock time, or energy.
 The benchmark ranks the selected candidate using training error only; the
 holdout data is used only for forward evaluation. It records both top-ranked
 forward accuracy and whether the exact generating expression was emitted.
@@ -175,8 +178,8 @@ This is an initial implementation, not a general discovery result. The grammar
 does not yet include units, dimensional constraints, domain-specific operators,
 symbolic identities, interval semantics, noisy likelihood models, or generated
 experiments. There is also no claim that any proposer is superior: strategies
-are compared under matched candidate-evaluation budgets, and complementary
-candidate coverage is retained as a separate outcome.
+are compared under matched static AST-work budgets, and complementary candidate
+coverage is retained as a separate outcome.
 
 ## Next measured increments
 

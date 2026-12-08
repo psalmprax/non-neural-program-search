@@ -2,7 +2,7 @@
 
 The proposer contract is deliberately separate from adjudication. Proposers
 receive only a problem's training observations and return candidate programs
-with exact evaluation accounting and provenance. They cannot update posterior
+with candidate-count and deterministic static-work accounting plus provenance. They cannot update posterior
 beliefs, write evidence, or certify their own discoveries.
 """
 from __future__ import annotations
@@ -21,6 +21,7 @@ from .core import Hypothesis
 PROPOSER_API_VERSION = "scientia-x-proposer-v1"
 DEFAULT_CONSTANTS = (-1, 0, 1)
 DEFAULT_OPERATORS = ("add", "sub", "mul", "div")
+WORK_UNIT_MODEL = "static_ast_nodes_times_training_rows_v1"
 _COMMUTATIVE = frozenset(("add", "mul"))
 _SYMBOLS = {"add": "+", "sub": "-", "mul": "*", "div": "/"}
 
@@ -187,6 +188,9 @@ class ProposalBatch:
     seed: int
     evaluation_budget: int
     evaluations: int
+    work_budget: int | None
+    work_used: int
+    work_unit_model: str
     stop_reason: str
     candidates: tuple[ExpressionCandidate, ...]
 
@@ -195,6 +199,17 @@ class ProposalBatch:
             raise ProposerContractError("unsupported proposer API version")
         if self.evaluation_budget < 1 or not 0 <= self.evaluations <= self.evaluation_budget:
             raise ProposerContractError("proposal batch violates its evaluation budget")
+        if isinstance(self.work_used, bool) or not isinstance(self.work_used, int) or self.work_used < 0:
+            raise ProposerContractError("work_used must be a non-negative integer")
+        if self.work_budget is not None and (
+            isinstance(self.work_budget, bool)
+            or not isinstance(self.work_budget, int)
+            or self.work_budget < 1
+            or self.work_used > self.work_budget
+        ):
+            raise ProposerContractError("proposal batch violates its static work budget")
+        if self.work_unit_model != WORK_UNIT_MODEL:
+            raise ProposerContractError("unsupported proposer work-unit model")
         if any(candidate.problem_id != self.problem_id for candidate in self.candidates):
             raise ProposerContractError("candidate belongs to a different problem")
         if any(candidate.proposer_id != self.proposer_id for candidate in self.candidates):
@@ -211,9 +226,10 @@ class DiscoveryProposer(Protocol):
     proposer_id: str
 
     def propose(
-        self, problem: DiscoveryProblem, *, budget: int, seed: int
+        self, problem: DiscoveryProblem, *, budget: int, seed: int,
+        work_budget: int | None = None,
     ) -> ProposalBatch:
-        """Generate programs using no more than budget unique evaluations."""
+        """Generate programs within candidate-count and optional static-work budgets."""
 
 
 def _leaf_nodes(problem: DiscoveryProblem, constants: Sequence[int]) -> tuple[Expression, ...]:
@@ -333,8 +349,22 @@ def _batch(
     evaluations: int,
     candidates: Sequence[ExpressionCandidate],
     *,
+    work_budget: int | None,
+    work_used: int,
+    work_budget_exhausted: bool = False,
     search_space_exhausted: bool = False,
+    attempt_limit_reached: bool = False,
 ) -> ProposalBatch:
+    if work_budget_exhausted:
+        stop_reason = "work_budget_exhausted"
+    elif evaluations >= budget:
+        stop_reason = "evaluation_budget_exhausted"
+    elif search_space_exhausted:
+        stop_reason = "search_space_exhausted"
+    elif attempt_limit_reached:
+        stop_reason = "search_attempt_limit_reached"
+    else:
+        stop_reason = "search_stopped"
     return ProposalBatch(
         PROPOSER_API_VERSION,
         problem.problem_id,
@@ -342,17 +372,34 @@ def _batch(
         seed,
         budget,
         evaluations,
-        "search_space_exhausted" if search_space_exhausted else "evaluation_budget_exhausted",
+        work_budget,
+        work_used,
+        WORK_UNIT_MODEL,
+        stop_reason,
         _ordered_candidates(candidates),
     )
 
 
-def _validated_budget(budget: int, seed: int) -> tuple[int, int]:
+def _validated_budget(
+    budget: int, seed: int, work_budget: int | None
+) -> tuple[int, int, int | None]:
     if isinstance(budget, bool) or not isinstance(budget, int) or budget < 1:
         raise ProposerContractError("budget must be a positive integer")
     if isinstance(seed, bool) or not isinstance(seed, int):
         raise ProposerContractError("seed must be an integer")
-    return budget, seed
+    if work_budget is not None and (
+        isinstance(work_budget, bool)
+        or not isinstance(work_budget, int)
+        or work_budget < 1
+    ):
+        raise ProposerContractError("work_budget must be a positive integer when supplied")
+    return budget, seed, work_budget
+
+
+def _candidate_work_units(expression: Expression, problem: DiscoveryProblem) -> int:
+    # Each AST node is charged once per training row, even when runtime
+    # arithmetic would short-circuit. This is a deterministic static work proxy.
+    return expression_complexity(expression) * len(problem.train_x)
 
 
 def _validate_constants(constants: Sequence[int]) -> tuple[int, ...]:
@@ -425,20 +472,30 @@ class ExhaustiveExpressionProposer:
         self.constants = _validate_constants(constants)
         self.operators = _validate_operators(operators)
 
-    def propose(self, problem: DiscoveryProblem, *, budget: int, seed: int) -> ProposalBatch:
-        budget, seed = _validated_budget(budget, seed)
+    def propose(
+        self, problem: DiscoveryProblem, *, budget: int, seed: int,
+        work_budget: int | None = None,
+    ) -> ProposalBatch:
+        budget, seed, work_budget = _validated_budget(budget, seed, work_budget)
         spaces = _exact_size_expressions(problem, self.constants, self.operators, self.max_nodes)
         seen: set[str] = set()
         candidates: list[ExpressionCandidate] = []
         evaluations = 0
+        work_used = 0
+        work_budget_exhausted = False
         exhausted = True
         for expressions in spaces:
             for expression in expressions:
                 key = expression_text(expression)
                 if key in seen:
                     continue
+                cost = _candidate_work_units(expression, problem)
+                if work_budget is not None and work_used + cost > work_budget:
+                    work_budget_exhausted = True
+                    break
                 seen.add(key)
                 evaluations += 1
+                work_used += cost
                 item = _candidate(
                     problem, self.proposer_id, expression,
                     evaluation_index=evaluations, seed=seed,
@@ -449,10 +506,13 @@ class ExhaustiveExpressionProposer:
                 if evaluations >= budget:
                     exhausted = False
                     break
-            if evaluations >= budget:
+            if evaluations >= budget or work_budget_exhausted:
                 break
         return _batch(
             problem, self.proposer_id, seed, budget, evaluations, candidates,
+            work_budget=work_budget,
+            work_used=work_used,
+            work_budget_exhausted=work_budget_exhausted,
             search_space_exhausted=exhausted,
         )
 
@@ -574,14 +634,19 @@ class RandomProgramProposer:
         self.constants = _validate_constants(constants)
         self.operators = _validate_operators(operators)
 
-    def propose(self, problem: DiscoveryProblem, *, budget: int, seed: int) -> ProposalBatch:
-        budget, seed = _validated_budget(budget, seed)
+    def propose(
+        self, problem: DiscoveryProblem, *, budget: int, seed: int,
+        work_budget: int | None = None,
+    ) -> ProposalBatch:
+        budget, seed, work_budget = _validated_budget(budget, seed, work_budget)
         rng = random.Random(seed)
         leaves = _leaf_nodes(problem, self.constants)
         seen: set[str] = set()
         candidates: list[ExpressionCandidate] = []
         evaluations = 0
+        work_used = 0
         attempts = 0
+        work_budget_exhausted = False
         while evaluations < budget and attempts < budget * 40:
             attempts += 1
             expression = _random_bounded_tree(
@@ -590,8 +655,13 @@ class RandomProgramProposer:
             key = expression_text(expression)
             if key in seen:
                 continue
+            cost = _candidate_work_units(expression, problem)
+            if work_budget is not None and work_used + cost > work_budget:
+                work_budget_exhausted = True
+                break
             seen.add(key)
             evaluations += 1
+            work_used += cost
             item = _candidate(
                 problem, self.proposer_id, expression,
                 evaluation_index=evaluations, seed=seed,
@@ -601,7 +671,10 @@ class RandomProgramProposer:
                 candidates.append(item)
         return _batch(
             problem, self.proposer_id, seed, budget, evaluations, candidates,
-            search_space_exhausted=evaluations < budget,
+            work_budget=work_budget,
+            work_used=work_used,
+            work_budget_exhausted=work_budget_exhausted,
+            attempt_limit_reached=evaluations < budget and not work_budget_exhausted,
         )
 
 
@@ -627,15 +700,20 @@ class EvolutionaryProgramProposer:
         self.constants = _validate_constants(constants)
         self.operators = _validate_operators(operators)
 
-    def propose(self, problem: DiscoveryProblem, *, budget: int, seed: int) -> ProposalBatch:
-        budget, seed = _validated_budget(budget, seed)
+    def propose(
+        self, problem: DiscoveryProblem, *, budget: int, seed: int,
+        work_budget: int | None = None,
+    ) -> ProposalBatch:
+        budget, seed, work_budget = _validated_budget(budget, seed, work_budget)
         rng = random.Random(seed)
         leaves = _leaf_nodes(problem, self.constants)
         seen: set[str] = set()
         candidates: list[ExpressionCandidate] = []
         population: list[tuple[float, Expression]] = []
         evaluations = 0
+        work_used = 0
         attempts = 0
+        work_budget_exhausted = False
         while evaluations < budget and attempts < budget * 60:
             attempts += 1
             if len(population) < 3 or rng.random() < 0.20:
@@ -657,8 +735,13 @@ class EvolutionaryProgramProposer:
             key = expression_text(expression)
             if key in seen:
                 continue
+            cost = _candidate_work_units(expression, problem)
+            if work_budget is not None and work_used + cost > work_budget:
+                work_budget_exhausted = True
+                break
             seen.add(key)
             evaluations += 1
+            work_used += cost
             item = _candidate(
                 problem, self.proposer_id, expression,
                 evaluation_index=evaluations, seed=seed,
@@ -677,5 +760,8 @@ class EvolutionaryProgramProposer:
                 population = population[:self.population_size]
         return _batch(
             problem, self.proposer_id, seed, budget, evaluations, candidates,
-            search_space_exhausted=evaluations < budget,
+            work_budget=work_budget,
+            work_used=work_used,
+            work_budget_exhausted=work_budget_exhausted,
+            search_space_exhausted=evaluations < budget and not work_budget_exhausted,
         )

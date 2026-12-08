@@ -32,15 +32,18 @@ Each family is instantiated with three deterministic data replicates. Each task 
 
 ## Resource contract
 
-- Fixed seed: \`20261208\`
-- Replicates per target family: \`3\`
-- Unique expression evaluations per proposer per task: \`160\`
-- Every distinct canonical expression evaluated consumes one unit, including a candidate that produces undefined arithmetic.
-- Duplicate expression strings do not consume another evaluation.
-- No proposer may exceed the cap.
-- The primary comparison is paired by task: all three proposers receive identical training data and are evaluated against the same hidden forward-test set.
+- Fixed seed: `20261208`
+- Replicates per target family: `3`
+- Static interpreter-work budget per proposer per task: `4,000` work units.
+- Candidate-evaluation safety cap per proposer per task: `1,000` unique expressions.
+- One work unit charges one AST node for one training row.
+- Each distinct expression consumes `expression_node_count × 10 training rows` work units, including expressions that cause undefined arithmetic.
+- Duplicate expression strings consume neither another evaluation nor additional work.
+- The maximum single-candidate charge is `5 × 10 = 50` work units.
+- No proposer may exceed either cap.
+- All three proposers receive identical training data and the same hidden forward-test set.
 
-A task is counted as having matched evaluations only when all three proposers consume exactly the same number of evaluations. Benchmark acceptance requires every task to be matched and every proposer to respect the cap. This is a resource-accounting criterion, not a performance pass mark.
+A task is counted as work-budget matched only when all three proposers stop at the work limit with less than 50 units remaining. The candidate-count limit is only a safety ceiling. This is a deterministic static interpreter-work proxy, not measured CPU cycles, wall-clock time, energy, or hardware cost.
 
 ## Selection and metrics
 
@@ -72,7 +75,7 @@ From the repository root:
 
 \`\`\`bash
 python scripts/run_scientia_x_proposer_benchmark.py \\
-  --seed 20261208 --replicates 3 --budget 160 \\
+  --seed 20261208 --replicates 3 --evaluation-budget 1000 --work-budget 4000 \\
   --output results/scientia_x_proposer_benchmark_001.json
 \`\`\`
 

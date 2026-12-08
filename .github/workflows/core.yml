@@ -77,7 +77,7 @@ jobs:
           path: scientia-x-benchmark-003.json
 
       - name: Run preregistered SCIENTIA-X-PROP-001 matched-budget proposer benchmark
-        run: python scripts/run_scientia_x_proposer_benchmark.py --seed 20261208 --replicates 3 --budget 160 --output scientia-x-proposer-benchmark-001.json
+        run: python scripts/run_scientia_x_proposer_benchmark.py --seed 20261208 --replicates 3 --evaluation-budget 1000 --work-budget 4000 --output scientia-x-proposer-benchmark-001.json
       - name: Upload SCIENTIA-X proposer benchmark report
         uses: actions/upload-artifact@v4
         with:

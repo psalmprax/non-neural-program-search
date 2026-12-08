@@ -61,6 +61,8 @@ def test_exhaustive_symbolic_proposer_finds_a_simple_equation_within_budget():
     assert batch.stop_reason == "search_space_exhausted"
     assert any(candidate.expression == "(x + y)" for candidate in batch.candidates)
     assert batch.api_version == "scientia-x-proposer-v1"
+    assert batch.work_unit_model == "static_ast_nodes_times_training_rows_v1"
+    assert batch.work_used > 0
 
 
 @pytest.mark.parametrize(
@@ -76,7 +78,10 @@ def test_stochastic_proposers_are_seed_reproducible_and_budget_bounded(factory):
     first = proposer.propose(problem, budget=48, seed=12345)
     second = proposer.propose(problem, budget=48, seed=12345)
     assert first.evaluations <= 48
-    assert first.stop_reason in {"evaluation_budget_exhausted", "search_space_exhausted"}
+    assert first.stop_reason in {
+        "evaluation_budget_exhausted", "search_space_exhausted",
+        "search_attempt_limit_reached", "work_budget_exhausted",
+    }
     assert [item.to_dict() for item in first.candidates] == [
         item.to_dict() for item in second.candidates
     ]
@@ -100,17 +105,25 @@ def test_expression_evaluation_rejects_undefined_division():
         evaluate_expression(("div", ("var", "x"), ("var", "y")), {"x": 2.0, "y": 0.0})
 
 
-def test_matched_budget_benchmark_is_reproducible_and_does_not_promote_a_winner():
-    first = run_proposer_benchmark(seed=99, replicates=1, evaluation_budget=32)
-    second = run_proposer_benchmark(seed=99, replicates=1, evaluation_budget=32)
+def test_matched_work_benchmark_is_reproducible_and_does_not_promote_a_winner():
+    first = run_proposer_benchmark(
+        seed=99, replicates=1, evaluation_budget=1000, work_budget=800
+    )
+    second = run_proposer_benchmark(
+        seed=99, replicates=1, evaluation_budget=1000, work_budget=800
+    )
     assert first == second
     assert first["protocol_id"] == "SCIENTIA-X-PROP-BENCH-001"
     assert first["acceptance"]["acceptance_passed"]
-    assert first["acceptance"]["matched_evaluation_count_tasks"] == 6
+    assert first["acceptance"]["matched_static_work_budget_tasks"] == 6
     assert len(first["task_results"]) == 6 * 3
     assert all(
-        row["evaluations"] == 32
-        and row["evaluation_budget"] == 32
+        row["evaluations"] <= 1000
+        and row["evaluation_budget"] == 1000
+        and row["work_budget"] == 800
+        and row["work_used"] <= 800
+        and row["work_remaining"] < 50
+        and row["stop_reason"] == "work_budget_exhausted"
         for row in first["task_results"]
     )
     assert all("winner" not in summary for summary in first["summaries"])
@@ -135,6 +148,7 @@ def test_all_proposers_obey_protocol_and_return_valid_candidates():
         assert batch.problem_id == problem.problem_id
         assert batch.proposer_id == proposer.proposer_id
         assert 0 <= batch.evaluations <= batch.evaluation_budget
+        assert batch.work_used > 0
         assert all(candidate.complexity <= 5 for candidate in batch.candidates)
         assert all(math.isfinite(candidate.training_mse) for candidate in batch.candidates)
         assert all(candidate.expression == expression_text(candidate.program)
@@ -169,3 +183,13 @@ def test_candidate_identity_is_stable_within_a_problem_and_scoped_across_problem
     assert candidate_a.expression_digest == candidate_b.expression_digest
     assert candidate_a.candidate_id != candidate_b.candidate_id
     assert candidate_a.to_hypothesis().statement != candidate_b.to_hypothesis().statement
+
+
+def test_proposer_stops_before_exceeding_static_work_budget():
+    batch = ExhaustiveExpressionProposer(
+        max_nodes=3, constants=(0,), operators=("add",)
+    ).propose(make_problem(), budget=100, seed=5, work_budget=10)
+    assert batch.work_budget == 10
+    assert batch.work_used == 8
+    assert batch.evaluations == 2
+    assert batch.stop_reason == "work_budget_exhausted"

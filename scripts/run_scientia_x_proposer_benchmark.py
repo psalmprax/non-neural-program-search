@@ -9,6 +9,7 @@ from pathlib import Path
 from scientia_x.proposer_benchmark import (
     DEFAULT_EVALUATION_BUDGET,
     DEFAULT_REPLICATES,
+    DEFAULT_WORK_BUDGET,
     DEFAULT_SEED,
     run_proposer_benchmark,
 )
@@ -18,13 +19,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     parser.add_argument("--replicates", type=int, default=DEFAULT_REPLICATES)
-    parser.add_argument("--budget", type=int, default=DEFAULT_EVALUATION_BUDGET)
+    parser.add_argument("--evaluation-budget", type=int, default=DEFAULT_EVALUATION_BUDGET)
+    parser.add_argument("--work-budget", type=int, default=DEFAULT_WORK_BUDGET)
     parser.add_argument("--output", type=Path, default=Path("scientia-x-proposer-benchmark-001.json"))
     args = parser.parse_args()
     report = run_proposer_benchmark(
         seed=args.seed,
         replicates=args.replicates,
-        evaluation_budget=args.budget,
+        evaluation_budget=args.evaluation_budget,
+        work_budget=args.work_budget,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
