@@ -23,8 +23,8 @@ def _event(group, detector, observable, probability):
 
 def test_one_location_alternatives_are_exclusive_not_independent():
     # Two alternatives from one location produce the same detector but
-    # different logical effects. The MAP decoder must fail with probability
-    # 0.1, not the independent-marginal XOR result.
+    # different logical effects. The no-detection probability is 0.7,
+    # unlike the independent-marginal XOR result of 0.74.
     dem = _dem([
         _event("location-0", 1, 0, 0.2),
         _event("location-0", 1, 1, 0.1),
@@ -33,6 +33,7 @@ def test_one_location_alternatives_are_exclusive_not_independent():
     assert result["status"] == "BUILT"
     assert result["location_groups"] == 1
     assert result["logical_failure_probability"] == pytest.approx(0.1)
+    assert result["probability_of_no_detection"] == pytest.approx(0.7)
     assert result["normalization"] == pytest.approx(1.0)
 
 
@@ -44,6 +45,7 @@ def test_different_locations_are_independent_and_xor_convolved():
     result = exact_categorical_ml_decoder_table(dem)
     assert result["location_groups"] == 2
     assert result["logical_failure_probability"] == pytest.approx(0.1)
+    assert result["probability_of_no_detection"] == pytest.approx(0.74)
     assert result["normalization_error"] < 1e-12
 
 
