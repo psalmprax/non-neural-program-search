@@ -9,10 +9,11 @@ from .proposer_benchmark import TARGETS, _build_task
 from .proposers import EvolutionaryProgramProposer, EvolutionarySearchCheckpoint
 
 PROTOCOL_ID = "SCIENTIA-X-EVO-RESUME-001"
+EVOLUTIONARY_CHECKPOINT_BENCHMARK_PROTOCOL_ID = PROTOCOL_ID
 DEFAULT_SEED = 20261208
 DEFAULT_REPLICATES = 3
 EVALUATION_CHUNKS = (100, 150, 150, 200)
-WORK_CHUNKS = (1, 2999, 7000, 14000)
+WORK_CHUNKS = (1, 10000, 9950, 10000)
 TOTAL_EVALUATION_BUDGET = sum(EVALUATION_CHUNKS)
 TOTAL_WORK_BUDGET = sum(WORK_CHUNKS)
 
@@ -56,18 +57,26 @@ def run_evolutionary_checkpoint_benchmark(
             checkpoint = None
             resumed_candidates = []
             tranche_rows: list[dict[str, Any]] = []
-            for tranche_index, (evaluation_budget, work_budget) in enumerate(
+            remaining_total_work = TOTAL_WORK_BUDGET
+            carried_work = 0
+            for tranche_index, (evaluation_budget, base_work_budget) in enumerate(
                 zip(EVALUATION_CHUNKS, WORK_CHUNKS),
                 start=1,
             ):
+                effective_work_budget = min(
+                    base_work_budget + carried_work,
+                    remaining_total_work,
+                )
                 step = proposer.propose_resumable(
                     problem,
                     budget=evaluation_budget,
                     seed=run_seed,
-                    work_budget=work_budget,
+                    work_budget=effective_work_budget,
                     checkpoint=checkpoint,
                 )
                 resumed_candidates.extend(step.batch.candidates)
+                remaining_total_work -= step.batch.work_used
+                carried_work = effective_work_budget - step.batch.work_used
                 # Force a real JSON process-boundary round trip after every tranche.
                 checkpoint = EvolutionarySearchCheckpoint.from_dict(
                     json.loads(json.dumps(step.checkpoint.to_dict(), sort_keys=True))
@@ -76,8 +85,10 @@ def run_evolutionary_checkpoint_benchmark(
                     "tranche": tranche_index,
                     "evaluation_budget": evaluation_budget,
                     "evaluations": step.batch.evaluations,
-                    "work_budget": work_budget,
+                    "base_work_budget": base_work_budget,
+                    "effective_work_budget": effective_work_budget,
                     "work_used": step.batch.work_used,
+                    "work_carried_forward": carried_work,
                     "pending_expression": checkpoint.pending_expression is not None,
                     "checkpoint_digest": checkpoint.checkpoint_digest,
                 })
@@ -172,9 +183,10 @@ def run_evolutionary_checkpoint_benchmark(
             "replicates_per_equation_family": replicates,
             "equation_families": [family for family, _ in TARGETS],
             "evaluation_budgets_per_tranche": list(EVALUATION_CHUNKS),
-            "work_budgets_per_tranche": list(WORK_CHUNKS),
+            "base_work_budgets_per_tranche": list(WORK_CHUNKS),
             "total_evaluation_budget": TOTAL_EVALUATION_BUDGET,
             "total_static_work_budget": TOTAL_WORK_BUDGET,
+            "unused_tranche_work_is_carried_forward": True,
             "work_unit_model": "static_ast_nodes_times_training_rows_v1",
             "checkpoint_schema_version": 1,
             "rng_algorithm": "python-random-mt19937-v3",

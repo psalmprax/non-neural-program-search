@@ -17,26 +17,27 @@ The same evolutionary proposer configuration is used throughout: maximum AST siz
 
 ## Resource contract
 
-- Fixed top-level seed: \`20261208\`
-- Replicates per equation family: \`3\`
-- Equation families: \`6\`
-- Total paired tasks: \`18\`
-- Aggregate unique-expression evaluation budget: \`600\`
-- Aggregate static-work budget: \`24,000\` units
-- Evaluation tranche budgets: \`100, 150, 150, 200\`
-- Static-work tranche budgets: \`1, 2,999, 7,000, 14,000\`
-- Maximum AST size: \`5\` nodes
-- Training rows: \`10\`
+- Fixed top-level seed: `20261208`
+- Replicates per equation family: `3`
+- Equation families: `6`
+- Total paired tasks: `18`
+- Aggregate unique-expression evaluation budget: `600`
+- Aggregate static-work budget: `25,951` units
+- Evaluation tranche budgets: `1, 200, 199, 200`
+- Base static-work tranche budgets: `1, 10,000, 9,950, 10,000`
+- Maximum AST size: `5` nodes
+- Training rows: `10`
+- Unused static work is carried forward to the next tranche; the effective cap is never allowed to exceed the remaining 25,951-unit aggregate budget.
 
-One static-work unit charges one AST node for one training row. Every distinct expression evaluated consumes \`AST node count × 10\` units, including expressions with undefined arithmetic. Duplicate expressions do not consume another evaluation. The first tranche's one-unit budget is an intentional boundary stress test: no expression can fit, so the first generated candidate must be preserved as pending and evaluated first after resumption.
+One static-work unit charges one AST node for one training row. Every distinct expression evaluated consumes `AST node count × 10` units, including expressions with undefined arithmetic. Duplicate expressions do not consume another evaluation. The first tranche's one-unit budget is an intentional boundary stress test: no expression can fit, so the first generated candidate must be preserved as pending and evaluated first after resumption.
 
-The tranche evaluation budgets sum to the uninterrupted evaluation budget. Tranche work budgets sum to the uninterrupted static-work budget. The cumulative random-attempt allowance is additive across tranches, so the split and uninterrupted executions receive the same total allowance.
+The evaluation tranche budgets sum to the uninterrupted evaluation budget. Base work budgets sum to the uninterrupted static-work budget. Unused work from earlier tranches increases the next tranche's available cap, while the remaining aggregate budget is always the hard upper bound. The cumulative random-attempt allowance is additive across tranches, so the split and uninterrupted executions receive the same total allowance.
 
 ## Compared executions
 
 **Uninterrupted:** one \`propose_resumable\` call with evaluation budget \`600\` and work budget \`24,000\`.
 
-**Resumed:** four calls with the tranche budgets above. After each call, the checkpoint is serialized to canonical JSON and reconstructed through \`EvolutionarySearchCheckpoint.from_dict\` before the next tranche.
+**Resumed:** four calls with the tranche budgets above, carrying unused static work forward within the aggregate cap. After each call, the checkpoint is serialized to canonical JSON and reconstructed through \`EvolutionarySearchCheckpoint.from_dict\` before the next tranche.
 
 The checkpoint contains the problem and proposer configuration digests, seed and RNG algorithm/state, evaluated-expression set, current fitness-ranked population, pending expression, and cumulative evaluation, work and attempt accounting.
 

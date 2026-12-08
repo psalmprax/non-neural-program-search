@@ -861,6 +861,11 @@ class EvolutionarySearchCheckpoint:
             raise ProposerContractError("checkpoint attempt count is smaller than its evaluation count")
         if checkpoint.total_attempt_allowance < checkpoint.total_attempts:
             raise ProposerContractError("checkpoint exceeded its cumulative attempt allowance")
+        try:
+            rng = random.Random()
+            rng.setstate(checkpoint.rng_state)
+        except (TypeError, ValueError) as exc:
+            raise ProposerContractError("checkpoint RNG state is invalid") from exc
         return checkpoint
 
 
