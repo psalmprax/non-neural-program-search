@@ -840,6 +840,7 @@ class EvolutionarySearchCheckpoint:
             problem_digest=value["problem_digest"],
             configuration_digest=value["configuration_digest"],
             seed=value["seed"],
+            rng_algorithm=value["rng_algorithm"],
             rng_state=rng_state,
             seen_expressions=seen,
             population=tuple(population),
