@@ -620,8 +620,6 @@ class CorrelatedGaussianParameterBelief:
 
 
 @dataclass(frozen=True)
-
-@dataclass(frozen=True)
 class ParticleRejuvenationDiagnostics:
     particle_count: int
     moves_per_particle: int
@@ -653,6 +651,7 @@ class ParticleRejuvenationResult:
     diagnostics: ParticleRejuvenationDiagnostics
 
 
+@dataclass(frozen=True)
 class ContinuousExperiment:
     experiment_id: str
     description: str
