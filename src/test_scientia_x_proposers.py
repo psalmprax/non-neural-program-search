@@ -193,3 +193,19 @@ def test_proposer_stops_before_exceeding_static_work_budget():
     assert batch.work_used == 8
     assert batch.evaluations == 2
     assert batch.stop_reason == "work_budget_exhausted"
+
+
+def test_candidate_identity_uses_a_nul_delimited_problem_expression_tuple():
+    import hashlib
+
+    problem = make_problem("identity-boundary")
+    candidate = next(
+        item for item in ExhaustiveExpressionProposer(
+            max_nodes=3, constants=(0,), operators=("add",)
+        ).propose(problem, budget=30, seed=2).candidates
+        if item.expression == "(x + y)"
+    )
+    expected = "hyp-" + hashlib.sha256(
+        (problem.problem_id + chr(0) + candidate.expression).encode("utf-8")
+    ).hexdigest()[:20]
+    assert candidate.candidate_id == expected

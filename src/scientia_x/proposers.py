@@ -318,7 +318,7 @@ def _candidate(
     text = expression_text(expression)
     digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
     identity_digest = hashlib.sha256(
-        (problem.problem_id + "\\0" + text).encode("utf-8")
+        (problem.problem_id + chr(0) + text).encode("utf-8")
     ).hexdigest()
     candidate_id = f"hyp-{identity_digest[:20]}"
     return ExpressionCandidate(
