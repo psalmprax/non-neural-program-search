@@ -30,7 +30,7 @@ Six equation families are fixed in the implementation:
 
 Each family has 24 deterministic replicates. Each task contains ten training observations and 24 independently generated forward-test observations. Only the ten training pairs are placed in `DiscoveryProblem` and passed to a proposer. The generating expression, family label and forward-test observations remain with the evaluator.
 
-Adaptive and fixed-equal policies receive the same task instances and task order. Each task is evaluated independently; the same task ID pairs the policies for analysis.
+Adaptive and fixed-equal policies receive the same task instances and task order. Each task is evaluated independently; the same task ID pairs the policies for analysis. Each allocation tranche launches a fresh proposer call. No proposer population/checkpoint is resumed across tasks in this experiment; continuity of evolutionary search across allocation tranches is an explicit limitation and requires a separate checkpoint/resume implementation and benchmark.
 
 ## Allocation policies
 

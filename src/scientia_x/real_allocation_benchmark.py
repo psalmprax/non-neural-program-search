@@ -241,6 +241,7 @@ def _run_policy(
                 seed=proposer_seed,
                 work_budget=reserved_work,
             )
+            holdout_dataset_digest = _dataset_digest(holdout_x, holdout_y)
             memory.archive_batch(batch)
             evaluation = _evaluate_selected(
                 batch, family, target_program, holdout_x, holdout_y
@@ -258,7 +259,7 @@ def _run_policy(
                     problem_id=problem.problem_id,
                     protocol_id=PROTOCOL_ID,
                     evaluator_id=EVALUATOR_ID,
-                    dataset_digest=_dataset_digest(holdout_x, holdout_y),
+                    dataset_digest=holdout_dataset_digest,
                     replicate_id=f"{family}-replicate-{replicate}",
                     outcome=outcome,
                     metrics={
@@ -289,6 +290,7 @@ def _run_policy(
             results.append({
                 "policy": policy,
                 "task_id": problem.problem_id,
+                "holdout_dataset_digest": holdout_dataset_digest,
                 "target_family": family,
                 "replicate": replicate,
                 "context_id": context_id,

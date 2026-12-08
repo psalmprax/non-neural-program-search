@@ -73,6 +73,11 @@ def test_actual_proposer_allocation_benchmark_is_reproducible_and_budget_matched
     assert {row["task_id"] for row in adaptive} == {
         row["task_id"] for row in fixed
     }
+    assert {
+        row["task_id"]: row["holdout_dataset_digest"] for row in adaptive
+    } == {
+        row["task_id"]: row["holdout_dataset_digest"] for row in fixed
+    }
     assert all(
         row["selected_equivalence_status"] in {
             "VERIFIED_EQUIVALENT", "NOT_EQUIVALENT", "UNRESOLVED"

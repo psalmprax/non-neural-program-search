@@ -321,7 +321,10 @@ scores the top-ranked candidate on the hidden forward set and appends a
 protocol/evaluator/dataset-bound validation receipt. The adaptive allocator
 has a distinct context per equation family, enforces an exploration floor,
 and learns before the next task. The fixed baseline allocates round-robin to
-the three proposers over the same tasks.
+the three proposers over the same tasks. Each task launches a fresh proposer
+call; this experiment does not checkpoint or resume an evolutionary population
+across tranches. It tests allocation across independent task replicates within
+a task family, not uninterrupted search on one evolving problem.
 
 Every proposer call receives a 500-unit static AST-work cap and a separate
 1,000-evaluation safety cap. The report distinguishes reserved work from
