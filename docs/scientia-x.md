@@ -308,6 +308,24 @@ establish gains on actual proposer executions or real scientific tasks.
 
 ## Actual-proposer adaptive allocation benchmark
 
+The first real-proposer benchmark is complete and reported in
+[`docs/results_scientia_x_real_allocation_001.md`](results_scientia_x_real_allocation_001.md).
+Both policies completed all 144 paired tasks and reserved the same 72,000
+static-work units. Adaptive Thompson produced 11 forward-test passes versus
+8 for fixed equal allocation (7.64% vs 5.56%), but the paired 95% bootstrap
+interval for the +2.08 percentage-point difference was -2.78 to +6.94 points.
+The interval includes zero, so this run does not establish a performance win.
+Both policies had low success, and no proposer batch was empty.
+
+The result also confirms that the implementation can direct real proposer calls
+and update a task-family-scoped allocator from independent forward-test
+receipts. The experiment launches a fresh proposer call for each task; it does
+not resume an evolutionary population across tranches. The next steps are
+additional prospectively frozen replicates, evolutionary checkpoint/resume,
+larger/domain-specific grammars, and measurement of CPU time and proposer-side
+search overhead. Until repeatable improvement is established, fixed equal
+allocation remains the appropriate default.
+
 The next registered experiment is
 [`docs/prereg_scientia_x_real_allocation_001.md`](prereg_scientia_x_real_allocation_001.md).
 Unlike the Bernoulli policy simulator above, it invokes the actual symbolic,
