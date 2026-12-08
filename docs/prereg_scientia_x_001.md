@@ -62,6 +62,9 @@ Secondary:
 - False-confidence rate: top-ranked hypothesis is wrong while its posterior is at least 0.90.
 - Multiclass Brier score and log loss.
 - Mean cost spent and mean number of experiments selected.
+- Wilson 95% interval for top-1 accuracy.
+- Approximate normal 95% intervals for mean posterior-on-truth, mean entropy, Brier score, log loss and cost.
+- Paired per-trial EIG-minus-baseline differences for posterior-on-truth, entropy, top-1 correctness, false confidence, Brier score, log loss and cost. The paired comparisons use the same generating hypothesis per trial and independently seeded observation streams per policy.
 
 The common budget is enforced inside each trial. Every policy must satisfy spent cost \(\leq 1.10\). Missing affordable tests terminate that trial rather than exceeding budget.
 
