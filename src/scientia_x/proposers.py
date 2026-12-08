@@ -130,6 +130,7 @@ class ExpressionCandidate:
 
     candidate_id: str
     expression: str
+    program: Expression
     expression_digest: str
     proposer_id: str
     problem_id: str
@@ -148,6 +149,7 @@ class ExpressionCandidate:
             "problem_id": self.problem_id,
             "candidate_id": self.candidate_id,
             "expression": self.expression,
+            "representation": _plain_json(self.program),
             "expression_digest": self.expression_digest,
             "training_mse": self.training_mse,
             "complexity": self.complexity,
@@ -300,6 +302,7 @@ def _candidate(
     return ExpressionCandidate(
         candidate_id=candidate_id,
         expression=text,
+        program=expression,
         expression_digest=digest,
         proposer_id=proposer_id,
         problem_id=problem.problem_id,
@@ -404,11 +407,12 @@ class ExhaustiveExpressionProposer:
         constants: Sequence[int] = DEFAULT_CONSTANTS,
         operators: Sequence[str] = DEFAULT_OPERATORS,
     ) -> None:
-        if isinstance(max_nodes, bool) or max_nodes < 1 or max_nodes > 5 or max_nodes % 2 == 0:
+        if isinstance(max_nodes, bool) or not isinstance(max_nodes, int) or max_nodes < 1 or max_nodes > 5 or max_nodes % 2 == 0:
             raise ProposerContractError("max_nodes must be an odd integer between 1 and 5")
-        if not constants or len(set(constants)) != len(tuple(constants)):
-            raise ProposerContractError("constants must be a non-empty unique sequence")
-        if any(isinstance(value, bool) or not isinstance(value, int) for value in constants):
+        constants = tuple(constants)
+        if not constants or any(isinstance(value, bool) or not isinstance(value, int) for value in constants):
+            raise ProposerContractError("constants must be a non-empty sequence of integers")
+        if len(set(constants)) != len(constants):
             raise ProposerContractError("constants must be integers")
         self.max_nodes = max_nodes
         self.constants = tuple(constants)
@@ -557,7 +561,7 @@ class RandomProgramProposer:
         constants: Sequence[int] = DEFAULT_CONSTANTS,
         operators: Sequence[str] = DEFAULT_OPERATORS,
     ) -> None:
-        if isinstance(max_nodes, bool) or max_nodes < 1 or max_nodes > 15 or max_nodes % 2 == 0:
+        if isinstance(max_nodes, bool) or not isinstance(max_nodes, int) or max_nodes < 1 or max_nodes > 15 or max_nodes % 2 == 0:
             raise ProposerContractError("max_nodes must be an odd integer between 1 and 15")
         self.max_nodes = max_nodes
         self.constants = tuple(constants)
@@ -611,7 +615,7 @@ class EvolutionaryProgramProposer:
     ) -> None:
         if isinstance(max_nodes, bool) or max_nodes < 1 or max_nodes > 15 or max_nodes % 2 == 0:
             raise ProposerContractError("max_nodes must be an odd integer between 1 and 15")
-        if isinstance(population_size, bool) or population_size < 2:
+        if isinstance(population_size, bool) or not isinstance(population_size, int) or population_size < 2:
             raise ProposerContractError("population_size must be an integer of at least two")
         self.max_nodes = max_nodes
         self.population_size = population_size
