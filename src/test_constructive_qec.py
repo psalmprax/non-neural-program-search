@@ -92,3 +92,28 @@ def test_asymmetric_noise_search_finds_32_qubit_d5_d3_candidate():
     assert cert["gauge_rank"] == 48 and cert["center_rank"] == 10
     assert candidate["noise"]["p_logical_total"] == pytest.approx(5.6605426002054315e-6, rel=1e-12)
 
+
+
+
+def test_bounded_28_qubit_d4_d3_search_reproduces_exact_failure():
+    result = search_product_profiles(
+        k=3,
+        d_x=4,
+        d_z=3,
+        max_rows=10,
+        max_cols=7,
+        max_physical_qubits=28,
+        p_x=1e-3,
+        p_z=1e-4,
+        verify_top=1,
+    )
+    candidate = result["best_candidate"]
+    assert result["status"] == "CANDIDATES_VERIFIED"
+    assert candidate is not None
+    assert candidate["n_physical"] == 28
+    assert candidate["verification"]["k_logical"] == 3
+    assert candidate["verification"]["d_x"] >= 4
+    assert candidate["verification"]["d_z"] >= 3
+    assert candidate["noise"]["p_logical_total"] == pytest.approx(
+        5.7525925573e-5, rel=1e-9, abs=1e-14
+    )

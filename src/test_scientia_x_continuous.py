@@ -359,3 +359,54 @@ def test_registered_particle_rejuvenation_benchmark_passes():
     assert report["acceptance_passed"] is True
     assert report["diagnostics"]["attempted_moves"] == 512 * 8
     assert report["diagnostics"]["accepted_moves"] > 0
+
+
+
+def test_continuous_state_fingerprint_is_portable_under_roundoff():
+    from scientia_x.continuous import _numerically_equivalent, _portable_digest
+
+    recorded = {"posterior": [0.1234567890123456, 0.8765432109876544]}
+    replayed = {"posterior": [0.1234567890123457, 0.8765432109876543]}
+    changed = {"posterior": [0.1234567891123456, 0.8765432108876544]}
+
+    assert _portable_digest(recorded) == _portable_digest(replayed)
+    assert _portable_digest(recorded) != _portable_digest(changed)
+    assert _numerically_equivalent(
+        {"acceptance_rate": 0.250000000000001, "moves": 12},
+        {"acceptance_rate": 0.25, "moves": 12},
+    )
+    assert not _numerically_equivalent(
+        {"acceptance_rate": 0.2501, "moves": 12},
+        {"acceptance_rate": 0.25, "moves": 12},
+    )
+
+
+def test_persistent_archive_replays_across_small_likelihood_roundoff(tmp_path, monkeypatch):
+    import scientia_x.continuous as continuous_module
+
+    path = tmp_path / "continuous-portable-replay.sqlite3"
+    prior = {"H_LOW": 0.5, "H_HIGH": 0.5}
+    initial_experiments = make_experiments(128)
+    ledger = EvidenceLedger(path)
+    archive = ContinuousInferenceArchive(prior, initial_experiments, ledger=ledger)
+    archive.observe("wide", 0.15, observation_id="portable-replay-001")
+    expected_digest = archive.state_digest
+    expected_posterior = dict(archive.posterior)
+    ledger.close()
+
+    original_likelihood = continuous_module._measurement_log_likelihood
+
+    def alternate_libm_roundoff(measurement, mean, log_sigma):
+        value = original_likelihood(measurement, mean, log_sigma)
+        if math.isfinite(value):
+            return value + (mean - log_sigma) * 1e-15
+        return value
+
+    monkeypatch.setattr(
+        continuous_module, "_measurement_log_likelihood", alternate_libm_roundoff
+    )
+    reopened = EvidenceLedger(path)
+    restored = ContinuousInferenceArchive(prior, initial_experiments, ledger=reopened)
+    assert restored.state_digest == expected_digest
+    assert dict(restored.posterior) == pytest.approx(expected_posterior, rel=1e-12, abs=1e-14)
+    reopened.close()

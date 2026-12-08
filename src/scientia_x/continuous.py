@@ -1025,7 +1025,18 @@ class ContinuousInferenceArchive:
         }
 
     def _state_digest(self) -> str:
+        payload = {
+            "posterior": self._posterior,
+            "experiments": [
+                self._experiments[key].to_dict() for key in sorted(self._experiments)
+            ],
+        }
+        return _portable_digest(payload)
+
+    def _legacy_state_digest(self) -> str:
+        """Return the exact pre-portable digest for backwards-compatible replay."""
         import json
+
         payload = {
             "posterior": self._posterior,
             "experiments": [
@@ -1096,7 +1107,11 @@ class ContinuousInferenceArchive:
         payload = _plain(event.payload)
         if payload.get("schema_version") != CONTINUOUS_SCHEMA_VERSION:
             raise LedgerIntegrityError("unsupported continuous-observation schema")
-        if payload.get("posterior_before_digest") != _digest(self._posterior):
+        expected_prior_digest = payload.get("posterior_before_digest")
+        if (
+            expected_prior_digest != _portable_digest(self._posterior)
+            and expected_prior_digest != _digest(self._posterior)
+        ):
             raise LedgerIntegrityError("continuous posterior prior-state digest does not replay")
         observation_id = payload.get("observation_id")
         if not isinstance(observation_id, str) or not observation_id.strip():
@@ -1118,9 +1133,12 @@ class ContinuousInferenceArchive:
         self._experiments[experiment_id] = updated_experiment
         actual_digest = self._state_digest()
         if expected_digest != actual_digest:
-            raise LedgerIntegrityError(
-                f"continuous posterior replay mismatch at event {event.sequence}"
-            )
+            if expected_digest != self._legacy_state_digest():
+                raise LedgerIntegrityError(
+                    f"continuous posterior replay mismatch at event {event.sequence}"
+                )
+            # Preserve the recorded digest in snapshots for legacy exact records.
+            actual_digest = expected_digest
         observation_digest = _digest({
             "experiment_id": experiment_id,
             "measurement": measurement.to_dict(),
@@ -1178,7 +1196,11 @@ class ContinuousInferenceArchive:
         expected_event_id = _continuous_rejuvenation_event_id(clean_configuration)
         if event.event_id != expected_event_id:
             raise LedgerIntegrityError("continuous rejuvenation event ID does not match configuration")
-        if clean_configuration.get("state_digest_before") != self._state_digest():
+        expected_before_digest = clean_configuration.get("state_digest_before")
+        if (
+            expected_before_digest != self._state_digest()
+            and expected_before_digest != self._legacy_state_digest()
+        ):
             raise LedgerIntegrityError("continuous rejuvenation prior-state digest does not replay")
 
         current = self._experiments[experiment_id]
@@ -1195,7 +1217,7 @@ class ContinuousInferenceArchive:
                 diagnostics[hypothesis_id] = result.diagnostics.to_dict()
         except ContinuousInferenceError as exc:
             raise LedgerIntegrityError(f"continuous rejuvenation replay failed: {exc}") from exc
-        if _canonical(diagnostics) != _canonical(payload.get("diagnostics")):
+        if not _numerically_equivalent(diagnostics, payload.get("diagnostics")):
             raise LedgerIntegrityError("continuous rejuvenation diagnostics do not replay")
 
         updated_experiment = ContinuousExperiment(
@@ -1208,10 +1230,12 @@ class ContinuousInferenceArchive:
         )
         self._experiments[experiment_id] = updated_experiment
         actual_digest = self._state_digest()
-        if payload.get("state_digest_after") != actual_digest:
-            raise LedgerIntegrityError(
-                f"continuous rejuvenation state mismatch at ledger event {event.sequence}"
-            )
+        expected_after_digest = payload.get("state_digest_after")
+        if expected_after_digest != actual_digest:
+            if expected_after_digest != self._legacy_state_digest():
+                raise LedgerIntegrityError(
+                    f"continuous rejuvenation state mismatch at ledger event {event.sequence}"
+                )
 
     @_archive_synchronized
     def rejuvenate_experiment(
@@ -1336,7 +1360,7 @@ class ContinuousInferenceArchive:
             "experiment_id": experiment_id,
             "measurement": measurement.to_dict(),
             "log_evidence": log_evidence,
-            "posterior_before_digest": _digest(self._posterior),
+            "posterior_before_digest": _portable_digest(self._posterior),
             "state_digest_after": state_digest_after,
         }
         event_id = "scientia-x:continuous-observation:" + hashlib.sha256(
@@ -1384,6 +1408,52 @@ def _canonical(value: Any) -> str:
 
 def _digest(value: Any) -> str:
     return hashlib.sha256(_canonical(value).encode("utf-8")).hexdigest()
+
+
+_STATE_FINGERPRINT_SIGNIFICANT_DIGITS = 14
+
+
+def _fingerprint_value(value: Any) -> Any:
+    """Normalise floats for portable replay fingerprints, not ledger integrity hashes."""
+    if isinstance(value, bool) or value is None or isinstance(value, (str, int)):
+        return value
+    if isinstance(value, float):
+        if not math.isfinite(value):
+            raise ContinuousInferenceError("cannot fingerprint a non-finite continuous state")
+        return "0" if value == 0.0 else format(value, f".{_STATE_FINGERPRINT_SIGNIFICANT_DIGITS}g")
+    if isinstance(value, Mapping):
+        return {str(key): _fingerprint_value(item) for key, item in value.items()}
+    if isinstance(value, (tuple, list)):
+        return [_fingerprint_value(item) for item in value]
+    return value
+
+
+def _portable_digest(value: Any) -> str:
+    """Hash a numerically stable view while the append-only ledger hash stays exact."""
+    return hashlib.sha256(
+        _canonical(_fingerprint_value(value)).encode("utf-8")
+    ).hexdigest()
+
+
+def _numerically_equivalent(left: Any, right: Any) -> bool:
+    """Compare replay diagnostics exactly except for harmless floating-point drift."""
+    if isinstance(left, bool) or isinstance(right, bool):
+        return type(left) is type(right) and left == right
+    if isinstance(left, int) and isinstance(right, int):
+        return left == right
+    if isinstance(left, (int, float)) and isinstance(right, (int, float)):
+        return math.isclose(float(left), float(right), rel_tol=1e-12, abs_tol=1e-14)
+    if isinstance(left, Mapping) and isinstance(right, Mapping):
+        return (
+            set(left) == set(right)
+            and all(_numerically_equivalent(left[key], right[key]) for key in left)
+        )
+    if isinstance(left, (tuple, list)) and isinstance(right, (tuple, list)):
+        return (
+            len(left) == len(right)
+            and all(_numerically_equivalent(a, b) for a, b in zip(left, right))
+        )
+    return left == right
 
 
 def run_continuous_censored_benchmark() -> dict[str, Any]:
