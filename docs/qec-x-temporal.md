@@ -174,3 +174,20 @@ distances, where the exact table is out of reach; external immutable pre-registr
 distance and noise sweeps; independent implementation and replication; novelty review; and quantum-hardware
 experiments. The repeated-round Bacon-Shor simulation is a software research primitive, not evidence that a new
 code has been discovered or that any physical threshold has been reached.
+
+
+## Auditable single-fault ambiguity provenance
+
+The temporal detector model now includes bounded ambiguous_examples and
+undetected_examples inside single_fault_audit. Each example links competing
+logical explanations to detector IDs and original physical fault records:
+circuit location, event group, fault type, qubits, Pauli, placement and
+single-fault probability. The full unmerged fault ledger remains available
+in the detector model; compact examples are capped and carry explicit
+truncation flags.
+
+The merged probability shown for a logical explanation is the effective
+independent-marginal probability used by the legacy merged DEM, not a
+per-location categorical probability. Do not interpret it as exact for
+mutually exclusive alternatives from one depolarizing location. The original
+fault-event probabilities are reported separately for provenance.

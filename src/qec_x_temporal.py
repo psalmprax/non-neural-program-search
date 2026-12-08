@@ -538,6 +538,147 @@ def _all_detector_bits(extraction: Mapping, sampled: Mapping) -> list[int]:
     return bits
 
 
+def _fault_event_audit_descriptor(event: Mapping) -> dict:
+    """Return bounded, reviewable physical provenance for one fault alternative."""
+    return {
+        "fault_event_index": int(event["event_index"]),
+        "location": int(event["location"]),
+        "event_group": str(event["event_group"]),
+        "fault_type": str(event["fault_type"]),
+        "qubits": [int(qubit) for qubit in event["qubits"]],
+        "pauli": event.get("pauli"),
+        "probability": float(event["probability"]),
+        "placement": str(event["placement"]),
+        "data_pauli": event.get("data_pauli"),
+    }
+
+
+def _single_fault_audit(
+    events: Sequence[Mapping],
+    merged: Sequence[Mapping],
+    detector_ids: Sequence[str],
+    *,
+    max_signature_examples: int = 32,
+    max_events_per_variable: int = 8,
+) -> dict:
+    """Summarize undetected/ambiguous first-order faults with physical provenance.
+
+    Counts and probability-floor semantics are unchanged. Examples are
+    bounded and point back to original event indexes so the complete unmerged
+    detector model remains the source of truth.
+    """
+    if isinstance(max_signature_examples, bool) or not isinstance(max_signature_examples, int) or max_signature_examples < 0:
+        raise ValueError("max_signature_examples must be a non-negative integer")
+    if isinstance(max_events_per_variable, bool) or not isinstance(max_events_per_variable, int) or max_events_per_variable < 1:
+        raise ValueError("max_events_per_variable must be a positive integer")
+
+    event_by_index = {int(event["event_index"]): event for event in events}
+
+    def member_details(variable):
+        indexes = [int(index) for index in variable["member_events"]]
+        samples = [
+            _fault_event_audit_descriptor(event_by_index[index])
+            for index in indexes[:max_events_per_variable]
+            if index in event_by_index
+        ]
+        return {
+            "variable_index": int(variable["variable_index"]),
+            "observable_mask": int(variable["observable_mask"]),
+            "merged_independent_marginal_probability": float(variable["probability"]),
+            "member_event_count": len(indexes),
+            "member_events_truncated": len(indexes) > max_events_per_variable,
+            "member_event_examples": samples,
+        }
+
+    by_signature: dict[int, list[Mapping]] = {}
+    for variable in merged:
+        by_signature.setdefault(int(variable["detector_signature_mask"]), []).append(variable)
+
+    undetected_events = 0
+    undetected_mass = 0.0
+    ambiguous_events = 0
+    ambiguous_mass = 0.0
+    undetected_examples = []
+    ambiguous_examples = []
+    undetected_truncated = False
+    ambiguous_truncated = False
+    ambiguous_signature_groups = 0
+
+    for signature_mask, variables in sorted(by_signature.items()):
+        ordered = sorted(
+            variables,
+            key=lambda variable: (
+                -float(variable["probability"]),
+                int(variable["observable_mask"]),
+                int(variable["variable_index"]),
+            ),
+        )
+        if signature_mask == 0:
+            logical_variables = [
+                variable for variable in ordered if int(variable["observable_mask"]) != 0
+            ]
+            undetected_events += sum(len(variable["member_events"]) for variable in logical_variables)
+            undetected_mass += sum(float(variable["probability"]) for variable in logical_variables)
+            for variable in logical_variables:
+                if len(undetected_examples) < max_signature_examples:
+                    example = member_details(variable)
+                    undetected_examples.append(example)
+                    undetected_truncated = undetected_truncated or example["member_events_truncated"]
+                else:
+                    undetected_truncated = True
+            continue
+
+        if len(ordered) <= 1:
+            continue
+        preferred, *alternatives = ordered
+        ambiguous_signature_groups += 1
+        ambiguous_events += sum(len(variable["member_events"]) for variable in alternatives)
+        ambiguous_mass += sum(float(variable["probability"]) for variable in alternatives)
+        if len(ambiguous_examples) >= max_signature_examples:
+            ambiguous_truncated = True
+            continue
+
+        detector_indices = [
+            index for index in range(len(detector_ids))
+            if (signature_mask >> index) & 1
+        ]
+        preferred_details = member_details(preferred)
+        alternative_details = [member_details(variable) for variable in alternatives]
+        ambiguous_truncated = ambiguous_truncated or preferred_details["member_events_truncated"]
+        ambiguous_truncated = ambiguous_truncated or any(
+            item["member_events_truncated"] for item in alternative_details
+        )
+        ambiguous_examples.append({
+            "detector_signature_mask": signature_mask,
+            "detector_indices": detector_indices,
+            "detector_ids": [str(detector_ids[index]) for index in detector_indices],
+            "preferred_logical_explanation": preferred_details,
+            "ambiguous_alternatives": alternative_details,
+        })
+
+    return {
+        "undetected_logical_single_faults": undetected_events,
+        "undetected_logical_probability": undetected_mass,
+        "undetected_examples": undetected_examples,
+        "undetected_examples_truncated": undetected_truncated,
+        "ambiguous_single_faults": ambiguous_events,
+        "ambiguous_probability": ambiguous_mass,
+        "ambiguous_signature_groups": ambiguous_signature_groups,
+        "ambiguous_examples": ambiguous_examples,
+        "ambiguous_examples_truncated": ambiguous_truncated,
+        "first_order_failure_floor": undetected_mass + ambiguous_mass,
+        "audit_example_limits": {
+            "max_signature_examples": max_signature_examples,
+            "max_events_per_variable": max_events_per_variable,
+        },
+        "meaning": (
+            "single faults that no decoder can get right under the supplied "
+            "single-fault detector model; zero means this circuit tolerates "
+            "any one fault of this noise model"
+        ),
+    }
+
+
 def build_temporal_detector_error_model(
     extraction: Mapping, *, noise: CircuitNoiseModel, max_fault_events: int = 20_000
 ) -> dict:
@@ -615,20 +756,7 @@ def build_temporal_detector_error_model(
             if (variable["detector_signature_mask"] >> detector_index) & 1:
                 merged_matrix[detector_index] |= 1 << variable["variable_index"]
 
-    by_signature: dict[int, list[dict]] = {}
-    for variable in merged:
-        by_signature.setdefault(variable["detector_signature_mask"], []).append(variable)
-    undetected_events, undetected_mass, ambiguous_events, ambiguous_mass = 0, 0.0, 0, 0.0
-    for signature_mask, variables in by_signature.items():
-        if signature_mask == 0:
-            undetected_events += sum(len(v["member_events"]) for v in variables)
-            undetected_mass += sum(v["probability"] for v in variables)
-            continue
-        keep = max(variables, key=lambda v: (v["probability"], -v["variable_index"]))
-        for variable in variables:
-            if variable is not keep:
-                ambiguous_events += len(variable["member_events"])
-                ambiguous_mass += variable["probability"]
+    single_fault_audit = _single_fault_audit(events, merged, detector_ids)
     return {
         "status": "BUILT", "validator": TEMPORAL_VALIDATOR_VERSION,
         "detector_ids": detector_ids, "detector_count": len(detector_ids),
@@ -638,14 +766,7 @@ def build_temporal_detector_error_model(
         "merged_detector_matrix": merged_matrix,
         "merged_fault_probabilities": [variable["probability"] for variable in merged],
         "observables": list(extraction["logical_operators"]),
-        "single_fault_audit": {
-            "undetected_logical_single_faults": undetected_events,
-            "undetected_logical_probability": undetected_mass,
-            "ambiguous_single_faults": ambiguous_events,
-            "ambiguous_probability": ambiguous_mass,
-            "first_order_failure_floor": undetected_mass + ambiguous_mass,
-            "meaning": "single faults that no decoder can get right; zero means the circuit tolerates any one fault of this noise model",
-        },
+        "single_fault_audit": single_fault_audit,
         "ideal_detector_signature": ideal_bits, "noise_model": asdict(noise),
         "limitations": [
             "independent Pauli faults and explicit correlated Pauli events are modelled",
