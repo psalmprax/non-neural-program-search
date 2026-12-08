@@ -285,6 +285,13 @@ def verify_polynomial_equivalence(
 
 def _hypothesis_representation(hypothesis: Any) -> tuple[Any, str]:
     provenance = hypothesis.provenance
+    if (
+        provenance.get("source") != "scientia_x.proposer"
+        or provenance.get("proposer_api_version") != "scientia-x-proposer-v1"
+    ):
+        raise PolynomialVerificationError(
+            f"hypothesis {hypothesis.hypothesis_id!r} has no bound proposer representation"
+        )
     representation = provenance.get("representation")
     expression = provenance.get("expression")
     expression_digest = provenance.get("expression_digest")
@@ -298,6 +305,15 @@ def _hypothesis_representation(hypothesis: Any) -> tuple[Any, str]:
         raise PolynomialVerificationError(
             f"hypothesis {hypothesis.hypothesis_id!r} representation provenance is inconsistent"
         )
+    problem_id = provenance.get("problem_id")
+    candidate_id = provenance.get("candidate_id")
+    if not isinstance(problem_id, str) or not problem_id:
+        raise PolynomialVerificationError("candidate provenance lacks a problem ID")
+    expected_id = "hyp-" + hashlib.sha256(
+        (problem_id + chr(0) + actual_text).encode("utf-8")
+    ).hexdigest()[:20]
+    if hypothesis.hypothesis_id != expected_id or candidate_id != expected_id:
+        raise PolynomialVerificationError("hypothesis ID is not bound to its candidate representation")
     return representation, actual_digest
 
 
@@ -326,13 +342,12 @@ def verify_and_record_equivalence_claim(
     hypotheses = {item.hypothesis_id: item for item in lineage.archive.hypotheses}
     left = hypotheses[claim.left_hypothesis_id]
     right = hypotheses[claim.right_hypothesis_id]
+    left_representation, left_digest = _hypothesis_representation(left)
+    right_representation, right_digest = _hypothesis_representation(right)
     variables = left.provenance.get("variables")
     right_variables = right.provenance.get("variables")
     if not isinstance(variables, (tuple, list)) or tuple(variables) != tuple(right_variables or ()):
         raise PolynomialVerificationError("both hypotheses must carry the same ordered variable list")
-
-    left_representation, left_digest = _hypothesis_representation(left)
-    right_representation, right_digest = _hypothesis_representation(right)
     check = verify_polynomial_equivalence(
         left_representation, right_representation, variables=variables
     )
