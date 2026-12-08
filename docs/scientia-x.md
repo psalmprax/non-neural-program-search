@@ -235,12 +235,50 @@ validation receipt cannot refer to a candidate first archived later. This
 provides a persistent search-history substrate; automatic feedback policies
 and cross-task meta-learning remain separate, not yet validated capabilities.
 
+
+## Adaptive proposer compute allocation
+
+`scientia_x.allocation.AdaptiveComputeAllocator` implements sequential
+Beta-Thompson allocation over the existing proposer IDs. It chooses one
+static-work tranche at a time, requires a configurable minimum number of
+exploration tranches per proposer, then samples each proposer's success
+probability from a Beta posterior and allocates the next tranche to the arm
+with the largest sample.
+
+The reward channel is restricted to independent validation receipts in
+`ProposalMemory`. Each allocator instance is bound to an explicit
+`context_id` (for example, one preregistered task family); a validation receipt
+must carry the same `allocation_context_id` in its details. Callers specify an
+approved protocol ID and may allow-list evaluator IDs. Results from other task
+strata cannot contaminate this allocator's posterior. PASS increments
+successes; FAIL increments failures; INCONCLUSIVE is retained but does not
+change the Beta posterior. A candidate is credited only when its persistent
+proposal history identifies exactly one proposer origin. Candidates generated
+by multiple proposers are excluded from proposer-specific credit rather than
+arbitrarily attributing the result. Receipt digests prevent repeat ingestion.
+
+The controller returns the proposer ID and reserved work units for the next
+tranche. The caller runs that proposer, archives the batch, performs the
+preregistered independent validation, records the receipt, calls
+`learn_from_memory`, and only then requests the next tranche. This is
+sequential feedback, not a one-shot allocation plan.
+
+The first registered study is
+[`docs/prereg_scientia_x_allocation_001.md`](prereg_scientia_x_allocation_001.md).
+It compares adaptive Thompson allocation against fixed equal allocation and
+an oracle diagnostic over three synthetic stationary Bernoulli environments.
+The policies receive identical per-arm reward streams and exactly the same
+12,000 static-work units per run. It is a policy-mechanics experiment, not
+evidence of an advantage on real scientific discovery tasks. The registered
+static-work unit excludes proposer-side generation and other search-control
+overhead, so actual runtime efficiency remains a separate measurement target.
+
 ## Next measured increments
 
 1. Implement continuous and censored observation models, correlated likelihood-parameter uncertainty, and automatic persistence/replay of uncertain-likelihood state.
 2. Extend exact verification to typed/unit-aware and domain-constrained expressions, rational functions, and non-polynomial scientific models. The current checker covers only unconstrained rational polynomials.
 3. Extend the initial symbolic proposers with domain-specific grammars, typed/unit-aware representations, and independently generated or real scientific benchmarks. The current arithmetic pilot is only the first vertical slice.
 4. Add external validation interfaces, reproducible run packages, and a one-way APEDP-X evidence bridge without internal coupling.
-5. Add controlled compute-allocation and self-improvement studies, including matched-budget ablations against fixed allocation.
+5. Integrate the adaptive allocator into real proposer runs, persist/replay allocation decisions, and compare it with fixed allocation using independently generated scientific tasks. Extend the initial stationary policy with non-stationary performance models only after those studies justify them.
 
 Each increment must be ablated and benchmarked. Features that fail their preregistered acceptance criteria should be revised or removed.

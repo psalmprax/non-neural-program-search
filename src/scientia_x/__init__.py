@@ -121,3 +121,27 @@ __all__.extend([
     "ProposalMemory",
     "ProposalMemoryError",
 ])
+
+from .allocation import (
+    ALLOCATION_POLICY_ID,
+    AdaptiveComputeAllocator,
+    AllocationDecision,
+    AllocationError,
+    MemoryLearningReport,
+    ProposerPosterior,
+)
+from .allocation_benchmark import (
+    ALLOCATION_BENCHMARK_PROTOCOL_ID,
+    run_compute_allocation_benchmark,
+)
+
+__all__.extend([
+    "ALLOCATION_POLICY_ID",
+    "AdaptiveComputeAllocator",
+    "AllocationDecision",
+    "AllocationError",
+    "MemoryLearningReport",
+    "ProposerPosterior",
+    "ALLOCATION_BENCHMARK_PROTOCOL_ID",
+    "run_compute_allocation_benchmark",
+])
