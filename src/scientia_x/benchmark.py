@@ -158,8 +158,10 @@ def _pick_experiment(strategy: str, archive: HypothesisArchive,
         return None
     if strategy == "eig":
         ranked = archive.score_experiments(available)
+        if not ranked or ranked[0].expected_information_gain_bits <= 1e-12:
+            return None
         return next((item for item in available
-                     if item.experiment_id == ranked[0].experiment_id), None) if ranked else None
+                     if item.experiment_id == ranked[0].experiment_id), None)
     if strategy == "random":
         return selection_rng.choice(list(available))
     if strategy == "fixed":
@@ -244,6 +246,30 @@ def _run_trial(condition: str, strategy: str, *, truth: str,
     }
 
 
+def _mean_ci(values: Sequence[float]) -> list[float]:
+    """Approximate two-sided 95% normal interval for an independent-trial mean."""
+    count = len(values)
+    average = sum(values) / count
+    if count < 2:
+        return [average, average]
+    sample_variance = sum((value - average) ** 2 for value in values) / (count - 1)
+    radius = 1.959963984540054 * math.sqrt(sample_variance / count)
+    return [average - radius, average + radius]
+
+
+def _paired_delta(eig_rows: Sequence[Mapping[str, Any]],
+                  baseline_rows: Sequence[Mapping[str, Any]],
+                  metric: str) -> dict[str, Any]:
+    if len(eig_rows) != len(baseline_rows) or not eig_rows:
+        raise ValueError("paired strategy rows must have the same non-zero length")
+    differences = [
+        float(eig[metric]) - float(baseline[metric])
+        for eig, baseline in zip(eig_rows, baseline_rows)
+    ]
+    return {"mean_delta_eig_minus_baseline": sum(differences) / len(differences),
+            "normal_approx_95": _mean_ci(differences)}
+
+
 def _summarize(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     count = len(rows)
     if count == 0:
@@ -252,8 +278,11 @@ def _summarize(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     identified = sum(bool(row["identified_at_0_90"]) for row in rows)
     false_confident = sum(bool(row["false_confidence_at_0_90"]) for row in rows)
 
+    def values(key: str) -> list[float]:
+        return [float(row[key]) for row in rows]
+
     def mean(key: str) -> float:
-        return sum(float(row[key]) for row in rows) / count
+        return sum(values(key)) / count
 
     return {
         "trials": count,
@@ -262,10 +291,15 @@ def _summarize(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         "identification_rate_at_0_90": identified / count,
         "false_confidence_rate_at_0_90": false_confident / count,
         "true_hypothesis_posterior_mean": mean("true_hypothesis_posterior"),
+        "true_hypothesis_posterior_mean_normal_approx_95": _mean_ci(values("true_hypothesis_posterior")),
         "posterior_entropy_bits_mean": mean("posterior_entropy_bits"),
+        "posterior_entropy_bits_mean_normal_approx_95": _mean_ci(values("posterior_entropy_bits")),
         "brier_score_mean": mean("brier_score"),
+        "brier_score_mean_normal_approx_95": _mean_ci(values("brier_score")),
         "log_loss_nats_mean": mean("log_loss_nats"),
+        "log_loss_nats_mean_normal_approx_95": _mean_ci(values("log_loss_nats")),
         "spent_cost_mean": mean("spent_cost"),
+        "spent_cost_mean_normal_approx_95": _mean_ci(values("spent_cost")),
         "experiments_run_mean": mean("experiments_run"),
     }
 
@@ -317,6 +351,22 @@ def run_benchmark(*, trials: int = DEFAULT_TRIALS,
                     condition, strategy, truth=truth, trial_seed=trial_seed,
                     cost_budget=float(cost_budget),
                 ))
+        eig_rows = rows_by_strategy["eig"]
+        paired = {}
+        paired_metrics = (
+            "true_hypothesis_posterior",
+            "posterior_entropy_bits",
+            "top1_correct",
+            "false_confidence_at_0_90",
+            "brier_score",
+            "log_loss_nats",
+            "spent_cost",
+        )
+        for baseline in ("random", "fixed", "mean_residual"):
+            paired[baseline] = {
+                metric: _paired_delta(eig_rows, rows_by_strategy[baseline], metric)
+                for metric in paired_metrics
+            }
         output["conditions"][condition] = {
             "hypothesis_count": len(HYPOTHESIS_IDS),
             "experiment_count": len(bank),
@@ -324,5 +374,6 @@ def run_benchmark(*, trials: int = DEFAULT_TRIALS,
                 strategy: _summarize(rows_by_strategy[strategy])
                 for strategy in STRATEGIES
             },
+            "paired_eig_minus_baseline": paired,
         }
     return output
