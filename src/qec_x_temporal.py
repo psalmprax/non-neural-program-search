@@ -347,6 +347,7 @@ def build_subsystem_extraction_circuit(
     n_total = n_data_qubits + n_checks
     data_qubits = list(range(n_data_qubits))
     ancillas = [n_data_qubits + i for i in range(n_checks)]
+    by_axis = {axis: [i for i in range(n_checks) if axes[i] == axis] for axis in ("X", "Z")}
     if flag_mode == "staggered":
         # Overlapping flags: F_j and F_(j+1) bracket data CNOT j. F_(j+1)
         # is turned on just before the data CNOT; F_j is turned off and
@@ -510,7 +511,6 @@ def build_subsystem_extraction_circuit(
                 f"{extraction['validity']['violations'][:2]}"
             )
         return extraction
-    by_axis = {axis: [i for i in range(n_checks) if axes[i] == axis] for axis in ("X", "Z")}
     circuit, detectors, measurements = [], {}, {}
     layers_per_round, layer_total = [], 0
 
