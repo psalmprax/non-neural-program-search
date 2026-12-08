@@ -62,6 +62,7 @@ from qec_x_temporal import (                             # noqa: E402
     subsystem_case_manifest_digest, run_frozen_subsystem_comparison,
     verify_extraction_circuit, subsystem_bare_logical_operators, exact_ml_decoder_table,
 )
+from qec_x_categorical import exact_categorical_ml_decoder_table  # noqa: E402
 from qec_x_advanced import (                             # noqa: E402
     QECXAdvancedScientificAdapter, CircuitNoiseModel,
     make_subsystem_candidate, bacon_shor_subsystem, bacon_shor_3x3,
@@ -98,4 +99,5 @@ __all__ = ["Config", "Situation", "Plan", "plan", "System", "SequenceModel", "pl
            "build_subsystem_extraction_circuit", "build_temporal_detector_error_model",
            "decode_temporal_detector_bp_osd", "run_subsystem_circuit_monte_carlo",
            "subsystem_case_manifest_digest", "run_frozen_subsystem_comparison",
-           "verify_extraction_circuit", "subsystem_bare_logical_operators", "exact_ml_decoder_table"]
+           "verify_extraction_circuit", "subsystem_bare_logical_operators", "exact_ml_decoder_table",
+           "exact_categorical_ml_decoder_table"]

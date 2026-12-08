@@ -1,0 +1,75 @@
+# SCIENTIA-X: first implementation increment
+
+## Purpose and boundary
+
+SCIENTIA-X is being built as an independent, multi-strategy scientific discovery architecture inside the `non-neural-program-search` repository. It is not a replacement for NNPS's existing program-search system or `scientific_search.py`, and it is not coupled to APEDP-X. APEDP-X remains an independently maintained referee that may later consume versioned evidence packages through an explicit interface.
+
+This first implementation is deliberately narrow: it provides a durable competing-hypothesis archive, categorical predictive likelihoods, expected-information-gain experiment ranking, Bayesian updates from observed outcomes, and a tamper-evident SQLite event ledger. It does not claim a new scientific discovery, causal identification, global optimality, or validated superiority.
+
+## Implemented primitives
+
+- **Hypothesis**: stable identifier, human-readable statement, explicit positive prior, and provenance metadata.
+- **Experiment**: cost and a predictive categorical likelihood distribution for every registered hypothesis. Measurement noise must be represented in these distributions; all hypotheses must use the same outcome set and each distribution must normalize.
+- **Experiment selection**: expected information gain in bits, expected posterior entropy, and information gain per declared cost. Ties are deterministic. Zero-information experiments are not selected by default.
+- **Observation update**: Bayes' rule is applied only after an actual outcome is supplied. Outcomes impossible under every current hypothesis are rejected without changing the posterior. Observation identifiers prevent accidental double counting.
+- **Evidence ledger**: SQLite transaction ordering, immutable-row triggers, canonical JSON payloads, and a SHA-256 hash chain. It detects ordinary data alteration and chain breaks; it is not protection against a privileged owner replacing the database or removing triggers.
+- **Recovery**: a new archive instance replays registration and observation events and checks the recorded posterior against a fresh calculation.
+
+The posterior is conditional on the hypotheses and likelihood model supplied by the caller. A high posterior is not a proof, a discovery verdict, or permission to stop considering omitted hypotheses. A domain-specific independent referee remains necessary.
+
+## First experiment contract
+
+For hypotheses `H_i` with current probabilities `p_i`, candidate experiment `e`, and possible outcomes `y`, each adapter supplies `P(y|H_i,e)`. The system computes:
+
+`P(y|e) = sum_i p_i P(y|H_i,e)`
+
+`P(H_i|y,e) = p_i P(y|H_i,e) / P(y|e)`
+
+Expected information gain is:
+
+`EIG(e) = H(H) - sum_y P(y|e) H(H|y,e)`
+
+It is measured in bits. The initial selector ranks `EIG(e)/cost(e)`. Cost is a declared scalar supplied by the domain adapter; it is not yet a multi-resource cost model. This is a categorical Bayesian design baseline. Continuous and censored observations, uncertain likelihood parameters, correlated measurements, adaptive multi-step policies, and robust/minimax design remain later work.
+
+## Research foundations and their roles
+
+These sources motivate specific mechanisms; they are not claims that SCIENTIA-X reproduces or exceeds the cited systems.
+
+| Source | Role in this implementation or planned design | Classification |
+|---|---|---|
+| Shannon, *A Mathematical Theory of Communication* (1948), [DOI](https://doi.org/10.1002/j.1538-7305.1948.tb01338.x) | Entropy as a quantitative measure of uncertainty | Foundational method |
+| Lindley, *On a Measure of the Information Provided by an Experiment* (1956), [DOI](https://doi.org/10.1214/aoms/1177728069) | Expected information as a criterion for experiment choice | Foundational method |
+| Chaloner & Verdinelli, *Bayesian Experimental Design: A Review* (1995), [DOI](https://doi.org/10.1214/ss/1177009939) | Bayesian design, predictive distributions, expected utility and uncertainty in experiment design | Foundational method/review |
+| Dechter et al., *The Exploration-Compression Algorithm* (IJCAI 2013), [paper](https://www.ijcai.org/Proceedings/13/Papers/196.pdf) | Non-neural search/learning loop and reusable abstractions | Related search architecture |
+| Ellis et al., *DreamCoder* (PLDI 2021), [paper](https://arxiv.org/abs/2006.08381) | Joint improvement of a search guide and a reusable program library | Related discovery architecture; neural guide |
+| Haber & Stornetta, *How to Time-Stamp a Digital Document* (1991), [DOI](https://doi.org/10.1007/BF00196791) | Historical precedent for cryptographic chaining of timestamped records; SCIENTIA-X uses a simpler local hash chain | Provenance/integrity precedent |
+| AlphaTensor, [paper](https://www.nature.com/articles/s41586-022-05172-4), and AlphaDev, [paper](https://www.nature.com/articles/s41586-023-06004-6) | Examples for later algorithm-discovery benchmarks and challenger design | Measurement/benchmark inspiration |
+
+The repository's broader source inventory is in [`docs/prior_work.md`](prior_work.md), and the earlier NNPS shared-adapter boundary is in [`docs/scientific-platform.md`](scientific-platform.md). The source inventory should be expanded only with a documented mechanism, a testable hypothesis, or a benchmark role for each source.
+
+## Independence and interfaces
+
+- No imports from `nnps`, APEDP, or another proposer are required by `scientia_x`.
+- The module does not execute experiments, certify candidates, or promote scientific claims.
+- Domain proposers will later implement adapters that emit hypotheses and experiment likelihoods using a versioned schema.
+- A future APEDP-X bridge must be one-way evidence exchange: it may submit immutable evidence records for independent assessment but may not alter the archive, proposer state, or referee rules.
+
+## Validation included in this increment
+
+Synthetic tests cover exact and noisy discrimination, EIG ranking, cost filtering, deterministic ties, posterior updates, impossible observations, duplicate-observation protection, immutable SQLite records, hash-chain tampering, persistence/replay, and malformed/non-finite inputs. Passing these tests validates the software contract on controlled examples only. It does not establish that the likelihoods supplied by a real scientific adapter are calibrated.
+
+## First registered experiment-selection benchmark
+
+The next increment is preregistered in [`docs/prereg_scientia_x_001.md`](prereg_scientia_x_001.md) and implemented in `src/scientia_x/benchmark.py`. It compares EIG, random selection, a fixed predeclared schedule, and a posterior predictive-mean residual-reduction proxy. Two conditions separate ordinary binary partition tests from tests in which hypotheses have different outcome distributions but the same conditional mean. The benchmark fixes its seed, number of trials, cost budget, metrics and interpretation boundaries before running. Core CI executes it and uploads a machine-readable report.
+
+The mean-residual policy is deliberately described as a conditional-mean proxy, not a fully general residual-based design method. The equal-mean condition tests one specific weakness of mean-only criteria; it cannot establish a general advantage for EIG.
+
+## Next measured increments
+
+1. Implement continuous/noisy observation models and likelihood-parameter uncertainty; compare calibration and robust experiment selection.
+2. Add hypothesis lineage and independently checkable equivalence/transform certificates without merging hypotheses solely because a proposer claims equivalence.
+3. Compare adaptive multi-step experiment policies against random, fixed and greedy alternatives on held-out task families.
+4. Add domain adapters and fixed-budget discovery benchmarks with real or independently generated scientific data.
+5. Add external validation interfaces, reproducible run packages, and an APEDP-X evidence bridge without internal coupling.
+
+Each increment must be ablated and benchmarked. Features that fail their preregistered acceptance criteria should be revised or removed.

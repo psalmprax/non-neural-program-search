@@ -8,6 +8,8 @@ The long-term mission is scientific discovery across mathematics, physics, chemi
 biology, earth science, engineering, and other fields—not quantum computing alone. Domain-specific
 scientific claims require their own data, independent validation, forward tests, and replication.
 
+**SCIENTIA-X (new independent package):** competing hypotheses, Bayesian updates, expected-information-gain experiment selection, and a hash-chained evidence ledger. The first strategy comparison is preregistered in [docs/prereg_scientia_x_001.md](docs/prereg_scientia_x_001.md); it is a synthetic software benchmark, not a real-world discovery claim.
+
 The thirty-one pre-registered studies below remain the empirical research record; they are not
 evidence that every intended scientific domain is already implemented or validated. Every study
 fixed its pass/fail criteria before running on fresh seeds, and every reported program solution was
@@ -21,6 +23,7 @@ and replication contract. The QPhase backend is one domain-specific user of that
 
 **Start here**
 
+- [SCIENTIA-X](docs/scientia-x.md): an independent hypothesis archive, information-gain experiment selection, and durable evidence ledger. Initial implementation only; this is not yet a complete scientific discovery platform.
 - [Scientific discovery platform](docs/scientific-platform.md): cross-science mission, adapter architecture, evidence rules, and implementation boundaries.
 - [What goes into the final system](docs/final_system.md): every tested component in one of five categories.
 - [Project log](docs/project_log.md): the path from the opening question to thirty-one studies.

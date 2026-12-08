@@ -29,6 +29,7 @@ import time
 from typing import Mapping, Sequence
 
 from qec_x import _parse_pauli_string, _rref, _stabilizer_vector, _symplectic_product
+from qec_x_categorical import exact_categorical_ml_decoder_table
 from qec_x_advanced import (
     CircuitNoiseModel, _nullspace, _operator_string, _phase_aware_center, decode_graphlike_mwpm,
     simulate_circuit_level_noise, verify_subsystem_code, wilson_interval,
@@ -867,8 +868,9 @@ def run_subsystem_circuit_monte_carlo(
     it is a dressed logical operator instead of a gauge operator. Leakage is
     explicitly unresolved until a leakage-aware detector decoder is available.
 
-    ``decoder`` is "BP_OSD", "MWPM" (graphlike models only) or "ML" (exact
-    table, small models only).
+    ``decoder`` is "BP_OSD", "MWPM" (graphlike models only), "ML" (legacy
+    independent-marginal exact table), or "ML_CATEGORICAL" (exact table with
+    mutually exclusive alternatives per circuit location).
     """
     if not isinstance(candidate, Mapping) or candidate.get("code_type") != "subsystem":
         raise ValueError("candidate must be a qec_x_advanced subsystem candidate")
@@ -882,8 +884,8 @@ def run_subsystem_circuit_monte_carlo(
                 "referee": proof}
     if not isinstance(noise, CircuitNoiseModel):
         raise TypeError("noise must be a CircuitNoiseModel")
-    if decoder not in ("BP_OSD", "MWPM", "ML"):
-        raise ValueError("decoder must be BP_OSD, MWPM or ML")
+    if decoder not in ("BP_OSD", "MWPM", "ML", "ML_CATEGORICAL"):
+        raise ValueError("decoder must be BP_OSD, MWPM, ML or ML_CATEGORICAL")
     if noise.leakage_rate or noise.leakage_spread_probability:
         return {"status": "UNRESOLVED", "reason": "temporal detector decoder does not yet decode leakage flags"}
     if isinstance(shots, bool) or not isinstance(shots, int) or shots < 1:
@@ -902,7 +904,7 @@ def run_subsystem_circuit_monte_carlo(
     probabilities, matrix = dem["merged_fault_probabilities"], dem["merged_detector_matrix"]
     detector_ids = dem["detector_ids"]
     logical_masks = [_parse_pauli_string(row, n) for row in extraction["logical_operators"]]
-    graph_edges, ml_table = None, None
+    graph_edges, ml_table, categorical_ml_table = None, None, None
     if decoder == "MWPM":
         graph_edges = []
         for variable in merged:
@@ -929,6 +931,12 @@ def run_subsystem_circuit_monte_carlo(
             return {"status": "UNRESOLVED", "reason": ml_table.get("reason", "exact table unavailable"),
                     "exact_table": {key: value for key, value in ml_table.items()
                                     if key != "observable_for_detector_record"}}
+    elif decoder == "ML_CATEGORICAL":
+        categorical_ml_table = exact_categorical_ml_decoder_table(dem)
+        if categorical_ml_table["status"] != "BUILT":
+            return {"status": "UNRESOLVED", "reason": categorical_ml_table.get("reason", "categorical exact table unavailable"),
+                    "categorical_exact_table": {key: value for key, value in categorical_ml_table.items()
+                                                if key != "observable_for_detector_record"}}
 
     cache, failures, total_faults, no_solution = {}, 0, 0, 0
     start = time.monotonic()
@@ -953,8 +961,9 @@ def run_subsystem_circuit_monte_carlo(
         detector_bits = _all_detector_bits(extraction, sampled)
         syndrome_mask = sum(bit << index for index, bit in enumerate(detector_bits))
         actual = _observable_mask(sampled["final_pauli_frame"][:n], logical_masks)
-        if decoder == "ML":
-            predicted = int(ml_table["observable_for_detector_record"][syndrome_mask])
+        if decoder in ("ML", "ML_CATEGORICAL"):
+            table = ml_table if decoder == "ML" else categorical_ml_table
+            predicted = int(table["observable_for_detector_record"][syndrome_mask])
         else:
             if decoder == "BP_OSD":
                 if syndrome_mask not in cache:
@@ -1019,13 +1028,16 @@ def run_subsystem_circuit_monte_carlo(
             "initial state is assumed to be in the +1 code space",
             "the last round is followed by an ideal stabilizer readout",
             "leakage noise is not decoded in this milestone",
-            "independent marginal event variables approximate mutually exclusive depolarizing Pauli alternatives",
+            "legacy ML and BP_OSD use independent marginal event variables; ML_CATEGORICAL uses per-location categorical outcomes",
             "independent location faults are assumed except explicit correlated Pauli events",
         ],
     }
     if ml_table is not None:
         result["exact_table"] = {key: value for key, value in ml_table.items()
                                  if key != "observable_for_detector_record"}
+    if categorical_ml_table is not None:
+        result["categorical_exact_table"] = {key: value for key, value in categorical_ml_table.items()
+                                             if key != "observable_for_detector_record"}
     return result
 
 
