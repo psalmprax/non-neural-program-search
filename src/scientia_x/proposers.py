@@ -7,7 +7,7 @@ beliefs, write evidence, or certify their own discoveries.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 import hashlib
 import itertools
@@ -699,6 +699,219 @@ class RandomProgramProposer:
         )
 
 
+EVOLUTIONARY_CHECKPOINT_SCHEMA_VERSION = 1
+EVOLUTIONARY_RNG_ID = "python-random-mt19937-v3"
+
+
+def _tuple_tree(value: Any) -> Any:
+    if isinstance(value, (tuple, list)):
+        return tuple(_tuple_tree(item) for item in value)
+    return value
+
+
+def _problem_checkpoint_digest(problem: DiscoveryProblem) -> str:
+    payload = {
+        "problem_id": problem.problem_id,
+        "variable_names": list(problem.variable_names),
+        "train_x": [_plain_json(dict(row)) for row in problem.train_x],
+        "train_y": list(problem.train_y),
+        "target_name": problem.target_name,
+        "metadata": _plain_json(problem.metadata),
+    }
+    return hashlib.sha256(_canonical_json(payload).encode("utf-8")).hexdigest()
+
+
+@dataclass(frozen=True)
+class EvolutionarySearchCheckpoint:
+    """Serializable, problem-bound snapshot of an evolutionary search process."""
+
+    proposer_id: str
+    problem_id: str
+    problem_digest: str
+    configuration_digest: str
+    seed: int
+    rng_algorithm: str
+    rng_state: tuple[Any, ...]
+    seen_expressions: tuple[Expression, ...]
+    population: tuple[tuple[float, Expression], ...]
+    pending_expression: Expression | None
+    total_evaluations: int
+    total_work_units: int
+    total_attempts: int
+    total_attempt_allowance: int
+    checkpoint_digest: str
+
+    def _payload(self) -> dict[str, Any]:
+        return {
+            "schema_version": EVOLUTIONARY_CHECKPOINT_SCHEMA_VERSION,
+            "proposer_id": self.proposer_id,
+            "problem_id": self.problem_id,
+            "problem_digest": self.problem_digest,
+            "configuration_digest": self.configuration_digest,
+            "seed": self.seed,
+            "rng_algorithm": self.rng_algorithm,
+            "rng_state": _plain_json(self.rng_state),
+            "seen_expressions": [
+                _plain_json(expression) for expression in self.seen_expressions
+            ],
+            "population": [
+                {
+                    "training_mse": score,
+                    "expression": _plain_json(expression),
+                }
+                for score, expression in self.population
+            ],
+            "pending_expression": (
+                None if self.pending_expression is None
+                else _plain_json(self.pending_expression)
+            ),
+            "total_evaluations": self.total_evaluations,
+            "total_work_units": self.total_work_units,
+            "total_attempts": self.total_attempts,
+            "total_attempt_allowance": self.total_attempt_allowance,
+        }
+
+    def to_dict(self) -> dict[str, Any]:
+        return {**self._payload(), "checkpoint_digest": self.checkpoint_digest}
+
+    @classmethod
+    def from_dict(cls, value: Mapping[str, Any]) -> "EvolutionarySearchCheckpoint":
+        if not isinstance(value, Mapping):
+            raise ProposerContractError("checkpoint must be a mapping")
+        required = {
+            "schema_version", "proposer_id", "problem_id", "problem_digest",
+            "configuration_digest", "seed", "rng_algorithm", "rng_state", "seen_expressions",
+            "population", "pending_expression", "total_evaluations",
+            "total_work_units", "total_attempts", "total_attempt_allowance",
+            "checkpoint_digest",
+        }
+        if set(value) != required:
+            raise ProposerContractError("checkpoint fields do not match the schema")
+        if (
+            isinstance(value.get("schema_version"), bool)
+            or value.get("schema_version") != EVOLUTIONARY_CHECKPOINT_SCHEMA_VERSION
+        ):
+            raise ProposerContractError("unsupported evolutionary checkpoint schema")
+        for field in ("proposer_id", "problem_id"):
+            if not isinstance(value.get(field), str) or not value[field].strip():
+                raise ProposerContractError(f"checkpoint {field} must be a non-empty string")
+        for field in ("problem_digest", "configuration_digest", "checkpoint_digest"):
+            item = value.get(field)
+            if not isinstance(item, str) or len(item) != 64 or any(
+                char not in "0123456789abcdef" for char in item
+            ):
+                raise ProposerContractError(f"checkpoint {field} must be a SHA-256 digest")
+        counters = (
+            "seed", "total_evaluations", "total_work_units",
+            "total_attempts", "total_attempt_allowance",
+        )
+        for field in counters:
+            item = value.get(field)
+            if isinstance(item, bool) or not isinstance(item, int):
+                raise ProposerContractError(f"checkpoint {field} must be an integer")
+        if any(value[field] < 0 for field in (
+            "total_evaluations", "total_work_units", "total_attempts",
+            "total_attempt_allowance",
+        )):
+            raise ProposerContractError("checkpoint counters cannot be negative")
+        if value.get("rng_algorithm") != EVOLUTIONARY_RNG_ID:
+            raise ProposerContractError("unsupported evolutionary checkpoint RNG algorithm")
+        rng_state = _tuple_tree(value["rng_state"])
+        if not isinstance(rng_state, tuple):
+            raise ProposerContractError("checkpoint RNG state is malformed")
+        seen_raw = value.get("seen_expressions")
+        population_raw = value.get("population")
+        if not isinstance(seen_raw, list) or not isinstance(population_raw, list):
+            raise ProposerContractError("checkpoint search collections must be lists")
+        seen = tuple(_tuple_tree(item) for item in seen_raw)
+        population: list[tuple[float, Expression]] = []
+        for item in population_raw:
+            if not isinstance(item, Mapping) or set(item) != {"training_mse", "expression"}:
+                raise ProposerContractError("checkpoint population entry is malformed")
+            score = item["training_mse"]
+            if not _finite_real(score) or float(score) < 0.0:
+                raise ProposerContractError("checkpoint population score must be finite and non-negative")
+            population.append((float(score), _tuple_tree(item["expression"])))
+        pending_raw = value.get("pending_expression")
+        pending = None if pending_raw is None else _tuple_tree(pending_raw)
+        checkpoint = cls(
+            proposer_id=value["proposer_id"],
+            problem_id=value["problem_id"],
+            problem_digest=value["problem_digest"],
+            configuration_digest=value["configuration_digest"],
+            seed=value["seed"],
+            rng_state=rng_state,
+            seen_expressions=seen,
+            population=tuple(population),
+            pending_expression=pending,
+            total_evaluations=value["total_evaluations"],
+            total_work_units=value["total_work_units"],
+            total_attempts=value["total_attempts"],
+            total_attempt_allowance=value["total_attempt_allowance"],
+            checkpoint_digest=value["checkpoint_digest"],
+        )
+        payload_digest = hashlib.sha256(
+            _canonical_json(checkpoint._payload()).encode("utf-8")
+        ).hexdigest()
+        if payload_digest != checkpoint.checkpoint_digest:
+            raise ProposerContractError("evolutionary checkpoint digest mismatch")
+        if checkpoint.total_evaluations != len(checkpoint.seen_expressions):
+            raise ProposerContractError("checkpoint evaluation count does not match its seen set")
+        if checkpoint.total_attempts < checkpoint.total_evaluations:
+            raise ProposerContractError("checkpoint attempt count is smaller than its evaluation count")
+        if checkpoint.total_attempt_allowance < checkpoint.total_attempts:
+            raise ProposerContractError("checkpoint exceeded its cumulative attempt allowance")
+        return checkpoint
+
+
+@dataclass(frozen=True)
+class EvolutionaryProposalStep:
+    """One bounded evolutionary tranche and the state required to resume it."""
+
+    batch: ProposalBatch
+    checkpoint: EvolutionarySearchCheckpoint
+
+
+def _new_evolutionary_checkpoint(
+    *,
+    proposer_id: str,
+    problem: DiscoveryProblem,
+    problem_digest: str,
+    configuration_digest: str,
+    seed: int,
+    rng_algorithm: str,
+    rng_state: tuple[Any, ...],
+    seen: Mapping[str, Expression],
+    population: Sequence[tuple[float, Expression]],
+    pending_expression: Expression | None,
+    total_evaluations: int,
+    total_work_units: int,
+    total_attempts: int,
+    total_attempt_allowance: int,
+) -> EvolutionarySearchCheckpoint:
+    provisional = EvolutionarySearchCheckpoint(
+        proposer_id=proposer_id,
+        problem_id=problem.problem_id,
+        problem_digest=problem_digest,
+        configuration_digest=configuration_digest,
+        seed=seed,
+        rng_algorithm=rng_algorithm,
+        rng_state=rng_state,
+        seen_expressions=tuple(seen[key] for key in sorted(seen)),
+        population=tuple(population),
+        pending_expression=pending_expression,
+        total_evaluations=total_evaluations,
+        total_work_units=total_work_units,
+        total_attempts=total_attempts,
+        total_attempt_allowance=total_attempt_allowance,
+        checkpoint_digest="",
+    )
+    digest = hashlib.sha256(
+        _canonical_json(provisional._payload()).encode("utf-8")
+    ).hexdigest()
+    return replace(provisional, checkpoint_digest=digest)
+
+
 class EvolutionaryProgramProposer:
     """Population-based program search using tournament selection and tree variation."""
 
@@ -721,55 +934,263 @@ class EvolutionaryProgramProposer:
         self.constants = _validate_constants(constants)
         self.operators = _validate_operators(operators)
 
+    def _configuration_digest(self) -> str:
+        payload = {
+            "proposer_id": self.proposer_id,
+            "max_nodes": self.max_nodes,
+            "population_size": self.population_size,
+            "constants": list(self.constants),
+            "operators": list(self.operators),
+        }
+        return hashlib.sha256(_canonical_json(payload).encode("utf-8")).hexdigest()
+
+    def _validate_checkpoint(
+        self,
+        problem: DiscoveryProblem,
+        checkpoint: EvolutionarySearchCheckpoint,
+        *,
+        seed: int,
+    ) -> None:
+        if checkpoint.proposer_id != self.proposer_id:
+            raise ProposerContractError("checkpoint belongs to a different proposer")
+        if checkpoint.problem_id != problem.problem_id:
+            raise ProposerContractError("checkpoint belongs to a different problem ID")
+        if checkpoint.problem_digest != _problem_checkpoint_digest(problem):
+            raise ProposerContractError("checkpoint training problem does not match")
+        if checkpoint.configuration_digest != self._configuration_digest():
+            raise ProposerContractError("checkpoint proposer configuration does not match")
+        if checkpoint.seed != seed:
+            raise ProposerContractError("checkpoint seed does not match")
+        rng = random.Random()
+        try:
+            rng.setstate(checkpoint.rng_state)
+        except (TypeError, ValueError) as exc:
+            raise ProposerContractError("checkpoint RNG state is invalid") from exc
+
+        seen: dict[str, Expression] = {}
+        seen_order = [expression_text(expression) for expression in checkpoint.seen_expressions]
+        if seen_order != sorted(seen_order):
+            raise ProposerContractError("checkpoint seen-expression set is not canonically ordered")
+        for expression in checkpoint.seen_expressions:
+            self._validate_checkpoint_expression(expression, problem)
+            key = expression_text(expression)
+            if key in seen:
+                raise ProposerContractError("checkpoint contains duplicate evaluated expressions")
+            seen[key] = expression
+        expected_work = sum(
+            _candidate_work_units(expression, problem)
+            for expression in checkpoint.seen_expressions
+        )
+        if expected_work != checkpoint.total_work_units:
+            raise ProposerContractError("checkpoint work total does not match evaluated expressions")
+
+        population_keys: list[str] = []
+        expected_population: list[tuple[float, Expression]] = []
+        for score, expression in checkpoint.population:
+            self._validate_checkpoint_expression(expression, problem)
+            key = expression_text(expression)
+            if key not in seen:
+                raise ProposerContractError("checkpoint population contains an unevaluated expression")
+            if key in population_keys:
+                raise ProposerContractError("checkpoint population contains duplicate expressions")
+            actual_score = _training_mse(problem, expression)
+            if actual_score is None or not math.isclose(
+                score, actual_score, rel_tol=1e-12, abs_tol=1e-15
+            ):
+                raise ProposerContractError("checkpoint population fitness does not match training data")
+            population_keys.append(key)
+            expected_population.append((score, expression))
+        if len(expected_population) > self.population_size:
+            raise ProposerContractError("checkpoint population exceeds the configured size")
+        if expected_population != sorted(
+            expected_population,
+            key=lambda item: (item[0], expression_text(item[1])),
+        ):
+            raise ProposerContractError("checkpoint population is not in canonical fitness order")
+        if checkpoint.pending_expression is not None:
+            self._validate_checkpoint_expression(checkpoint.pending_expression, problem)
+            if expression_text(checkpoint.pending_expression) in seen:
+                raise ProposerContractError("checkpoint pending expression was already evaluated")
+
+    def _validate_checkpoint_expression(
+        self, expression: Expression, problem: DiscoveryProblem
+    ) -> None:
+        if not isinstance(expression, tuple) or not expression:
+            raise ProposerContractError("checkpoint expression must be a non-empty tuple")
+        kind = expression[0]
+        if kind == "var":
+            valid = (
+                len(expression) == 2
+                and isinstance(expression[1], str)
+                and expression[1] in problem.variable_names
+            )
+        elif kind == "const":
+            valid = (
+                len(expression) == 2
+                and isinstance(expression[1], int)
+                and not isinstance(expression[1], bool)
+                and expression[1] in self.constants
+            )
+        elif kind in self.operators:
+            valid = (
+                len(expression) == 3
+                and self._is_checkpoint_subexpression(expression[1], problem)
+                and self._is_checkpoint_subexpression(expression[2], problem)
+            )
+        else:
+            valid = False
+        if not valid or expression_complexity(expression) > self.max_nodes:
+            raise ProposerContractError("checkpoint contains an expression outside its grammar")
+
+    def _is_checkpoint_subexpression(
+        self, expression: Any, problem: DiscoveryProblem
+    ) -> bool:
+        if not isinstance(expression, tuple) or not expression:
+            return False
+        kind = expression[0]
+        if kind == "var":
+            return (
+                len(expression) == 2
+                and isinstance(expression[1], str)
+                and expression[1] in problem.variable_names
+            )
+        if kind == "const":
+            return (
+                len(expression) == 2
+                and isinstance(expression[1], int)
+                and not isinstance(expression[1], bool)
+                and expression[1] in self.constants
+            )
+        return (
+            isinstance(kind, str)
+            and kind in self.operators
+            and len(expression) == 3
+            and self._is_checkpoint_subexpression(expression[1], problem)
+            and self._is_checkpoint_subexpression(expression[2], problem)
+        )
+
     def propose(
         self, problem: DiscoveryProblem, *, budget: int, seed: int,
         work_budget: int | None = None,
     ) -> ProposalBatch:
+        """Run one independent search, preserving the original proposer API."""
+        return self.propose_resumable(
+            problem, budget=budget, seed=seed, work_budget=work_budget
+        ).batch
+
+    def propose_resumable(
+        self,
+        problem: DiscoveryProblem,
+        *,
+        budget: int,
+        seed: int,
+        work_budget: int | None,
+        checkpoint: EvolutionarySearchCheckpoint | Mapping[str, Any] | None = None,
+    ) -> EvolutionaryProposalStep:
+        """Run one tranche and return a digest-checked checkpoint for exact continuation.
+
+        The static-work budget is additive across calls. A candidate generated
+        at the end of one tranche but too expensive for that tranche is retained
+        as pending and evaluated first on the next call. Random state, seen
+        expressions, and the evolutionary population are all resumed.
+        """
         budget, seed, work_budget = _validated_budget(budget, seed, work_budget)
-        rng = random.Random(seed)
+        if checkpoint is None:
+            rng = random.Random(seed)
+            seen: dict[str, Expression] = {}
+            population: list[tuple[float, Expression]] = []
+            pending_expression: Expression | None = None
+            total_evaluations = 0
+            total_work_units = 0
+            total_attempts = 0
+            total_attempt_allowance = 0
+        else:
+            restored = EvolutionarySearchCheckpoint.from_dict(
+                checkpoint.to_dict()
+                if isinstance(checkpoint, EvolutionarySearchCheckpoint)
+                else checkpoint
+            )
+            self._validate_checkpoint(problem, restored, seed=seed)
+            rng = random.Random()
+            rng.setstate(restored.rng_state)
+            seen = {
+                expression_text(expression): expression
+                for expression in restored.seen_expressions
+            }
+            population = list(restored.population)
+            pending_expression = restored.pending_expression
+            total_evaluations = restored.total_evaluations
+            total_work_units = restored.total_work_units
+            total_attempts = restored.total_attempts
+            total_attempt_allowance = restored.total_attempt_allowance
+
+        problem_digest = _problem_checkpoint_digest(problem)
+        configuration_digest = self._configuration_digest()
         leaves = _leaf_nodes(problem, self.constants)
-        seen: set[str] = set()
         candidates: list[ExpressionCandidate] = []
-        population: list[tuple[float, Expression]] = []
         evaluations = 0
         work_used = 0
-        attempts = 0
         work_budget_exhausted = False
-        while evaluations < budget and attempts < budget * 60:
-            attempts += 1
-            if len(population) < 3 or rng.random() < 0.20:
-                expression = _random_bounded_tree(
-                    rng, leaves, self.operators, max_nodes=self.max_nodes
-                )
+        attempt_limit = budget * 60
+        total_attempt_allowance += attempt_limit
+        local_attempts = 0
+
+        while evaluations < budget and (
+            pending_expression is not None or total_attempts < total_attempt_allowance
+        ):
+            if pending_expression is not None:
+                expression = pending_expression
+                pending_expression = None
             else:
-                tournament_size = min(4, len(population))
-                first = min(rng.sample(population, tournament_size), key=lambda item: item[0])[1]
-                if rng.random() < 0.30:
-                    second = min(rng.sample(population, tournament_size), key=lambda item: item[0])[1]
-                    expression = _crossover_tree(
-                        first, second, rng, leaves, self.operators, max_nodes=self.max_nodes
+                local_attempts += 1
+                total_attempts += 1
+                if len(population) < 3 or rng.random() < 0.20:
+                    expression = _random_bounded_tree(
+                        rng, leaves, self.operators, max_nodes=self.max_nodes
                     )
                 else:
-                    expression = _mutate_tree(
-                        first, rng, leaves, self.operators, max_nodes=self.max_nodes
-                    )
+                    tournament_size = min(4, len(population))
+                    first = min(
+                        rng.sample(population, tournament_size),
+                        key=lambda item: item[0],
+                    )[1]
+                    if rng.random() < 0.30:
+                        second = min(
+                            rng.sample(population, tournament_size),
+                            key=lambda item: item[0],
+                        )[1]
+                        expression = _crossover_tree(
+                            first, second, rng, leaves, self.operators,
+                            max_nodes=self.max_nodes,
+                        )
+                    else:
+                        expression = _mutate_tree(
+                            first, rng, leaves, self.operators,
+                            max_nodes=self.max_nodes,
+                        )
+
             key = expression_text(expression)
             if key in seen:
                 continue
             cost = _candidate_work_units(expression, problem)
             if work_budget is not None and work_used + cost > work_budget:
+                pending_expression = expression
                 work_budget_exhausted = True
                 break
-            seen.add(key)
+
+            seen[key] = expression
             evaluations += 1
+            total_evaluations += 1
             work_used += cost
+            total_work_units += cost
             item = _candidate(
                 problem, self.proposer_id, expression,
                 evaluation_index=evaluations, seed=seed,
                 metadata={
-                    "search": "tournament-mutation-crossover",
+                    "search": "tournament-mutation-crossover-resumable",
                     "max_nodes": self.max_nodes,
                     "population_size": self.population_size,
+                    "cumulative_evaluations": total_evaluations,
                 },
             )
             if item is None:
@@ -779,10 +1200,34 @@ class EvolutionaryProgramProposer:
             population.sort(key=lambda pair: (pair[0], expression_text(pair[1])))
             if len(population) > self.population_size:
                 population = population[:self.population_size]
-        return _batch(
+
+        attempt_limit_reached = (
+            evaluations < budget
+            and not work_budget_exhausted
+            and pending_expression is None
+            and total_attempts >= total_attempt_allowance
+        )
+        batch = _batch(
             problem, self.proposer_id, seed, budget, evaluations, candidates,
             work_budget=work_budget,
             work_used=work_used,
             work_budget_exhausted=work_budget_exhausted,
-            search_space_exhausted=evaluations < budget and not work_budget_exhausted,
+            attempt_limit_reached=attempt_limit_reached,
         )
+        next_checkpoint = _new_evolutionary_checkpoint(
+            proposer_id=self.proposer_id,
+            problem=problem,
+            problem_digest=problem_digest,
+            configuration_digest=configuration_digest,
+            seed=seed,
+            rng_algorithm=EVOLUTIONARY_RNG_ID,
+            rng_state=rng.getstate(),
+            seen=seen,
+            population=population,
+            pending_expression=pending_expression,
+            total_evaluations=total_evaluations,
+            total_work_units=total_work_units,
+            total_attempts=total_attempts,
+            total_attempt_allowance=total_attempt_allowance,
+        )
+        return EvolutionaryProposalStep(batch=batch, checkpoint=next_checkpoint)

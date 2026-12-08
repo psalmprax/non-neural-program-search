@@ -20,6 +20,7 @@ from .core import EvidenceLedger, LedgerIntegrityError
 from .proposers import (
     PROPOSER_API_VERSION,
     WORK_UNIT_MODEL,
+    EvolutionarySearchCheckpoint,
     ProposalBatch,
     expression_complexity,
     expression_text,
@@ -28,6 +29,7 @@ from .proposers import (
 MEMORY_SCHEMA_VERSION = 1
 PROPOSAL_BATCH_EVENT = "scientia_x.proposal_batch_archived"
 CANDIDATE_VALIDATION_EVENT = "scientia_x.candidate_validation_recorded"
+EVOLUTIONARY_CHECKPOINT_EVENT = "scientia_x.evolutionary_checkpoint_saved"
 ALLOCATION_DECISION_EVENT = "scientia_x.compute_allocation_decided"
 ALLOCATION_DECISION_SCHEMA_VERSION = 1
 _VALIDATION_OUTCOMES = frozenset({"PASS", "FAIL", "INCONCLUSIVE"})
@@ -550,6 +552,80 @@ class ProposalMemory:
                 recorded_at=event.recorded_at,
             ))
         return tuple(results)
+
+    def save_evolutionary_checkpoint(
+        self,
+        run_id: str,
+        checkpoint: EvolutionarySearchCheckpoint,
+    ):
+        """Append a validated evolutionary checkpoint for process-restart recovery."""
+        run_id = _nonempty(run_id, "run_id")
+        if not isinstance(checkpoint, EvolutionarySearchCheckpoint):
+            raise TypeError("checkpoint must be an EvolutionarySearchCheckpoint")
+        snapshot = checkpoint.to_dict()
+        validated = EvolutionarySearchCheckpoint.from_dict(snapshot)
+        payload = {
+            "schema_version": MEMORY_SCHEMA_VERSION,
+            "run_id": run_id,
+            "problem_id": validated.problem_id,
+            "proposer_id": validated.proposer_id,
+            "checkpoint": snapshot,
+        }
+        record_digest = _digest(payload)
+        return self.ledger.append(
+            EVOLUTIONARY_CHECKPOINT_EVENT,
+            {**payload, "record_digest": record_digest},
+            event_id=(
+                f"scientia-x:evolutionary-checkpoint:{run_id}:"
+                f"{validated.proposer_id}:{record_digest}"
+            ),
+        )
+
+    def load_latest_evolutionary_checkpoint(
+        self,
+        run_id: str,
+        *,
+        problem_id: str,
+        proposer_id: str,
+    ) -> EvolutionarySearchCheckpoint | None:
+        """Load the newest verified checkpoint for one run/problem/proposer tuple."""
+        run_id = _nonempty(run_id, "run_id")
+        problem_id = _nonempty(problem_id, "problem_id")
+        proposer_id = _nonempty(proposer_id, "proposer_id")
+        latest: EvolutionarySearchCheckpoint | None = None
+        for event in self.ledger.events:
+            if event.event_type != EVOLUTIONARY_CHECKPOINT_EVENT:
+                continue
+            payload = _plain(event.payload)
+            record_digest = payload.pop("record_digest", None)
+            if not isinstance(record_digest, str) or record_digest != _digest(payload):
+                raise LedgerIntegrityError(
+                    f"evolutionary checkpoint event digest mismatch at event {event.sequence}"
+                )
+            if payload.get("schema_version") != MEMORY_SCHEMA_VERSION:
+                raise LedgerIntegrityError("unsupported evolutionary checkpoint event schema")
+            try:
+                checkpoint = EvolutionarySearchCheckpoint.from_dict(
+                    payload.get("checkpoint")
+                )
+            except (TypeError, ValueError) as exc:
+                raise LedgerIntegrityError(
+                    f"invalid evolutionary checkpoint at event {event.sequence}: {exc}"
+                ) from exc
+            if (
+                payload.get("problem_id") != checkpoint.problem_id
+                or payload.get("proposer_id") != checkpoint.proposer_id
+                or not isinstance(payload.get("run_id"), str)
+                or not payload["run_id"].strip()
+            ):
+                raise LedgerIntegrityError("evolutionary checkpoint event binding mismatch")
+            if (
+                payload["run_id"] == run_id
+                and checkpoint.problem_id == problem_id
+                and checkpoint.proposer_id == proposer_id
+            ):
+                latest = checkpoint
+        return latest
 
     def record_validation(
         self,

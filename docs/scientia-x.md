@@ -357,6 +357,33 @@ outcomes, paired uncertainty intervals, actual work consumption, and
 inconclusive-search rates. Adaptive allocation should be retained only if it
 reliably improves held-out proposer outcomes over fixed equal allocation.
 
+
+## Resumable evolutionary proposer checkpoints
+
+`EvolutionaryProgramProposer.propose_resumable` continues a population-based
+search across separately budgeted tranches. Its checkpoint binds the search
+to the exact problem ID, training observations, proposer grammar, population
+size, RNG algorithm, and seed. It preserves RNG state, the evaluated-expression
+set, the current fitness-ranked population, cumulative evaluation/work
+accounting, the cumulative attempt allowance, and a candidate generated but
+not yet affordable in the current tranche.
+
+Checkpoints have a versioned JSON representation and a SHA-256 integrity
+digest. They can be saved and restored through
+`ProposalMemory.save_evolutionary_checkpoint` and
+`ProposalMemory.load_latest_evolutionary_checkpoint`. A checkpoint from a
+different training problem, grammar, population configuration, or seed is
+rejected. A pending expression is processed before any new random variation
+after restart, preventing a tranche boundary from silently dropping it.
+
+The preregistered `SCIENTIA-X-EVO-RESUME-001` study compares four serialized
+tranches against one uninterrupted run using identical aggregate evaluation
+and static-work budgets. Its acceptance criteria concern exact candidate-set,
+checkpoint-state, and resource-accounting parity. It does not claim better
+discovery quality. The existing actual-proposer allocation study used fresh
+proposer calls and remains a valid historical result for that protocol; a
+resumed-versus-fresh allocation comparison requires its own independent study.
+
 ## Next measured increments
 
 1. Implement continuous and censored observation models, correlated likelihood-parameter uncertainty, and automatic persistence/replay of uncertain-likelihood state.

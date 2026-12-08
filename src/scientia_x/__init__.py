@@ -54,6 +54,10 @@ from .proposers import (
     DiscoveryProblem,
     DiscoveryProposer,
     EvolutionaryProgramProposer,
+    EvolutionaryProposalStep,
+    EvolutionarySearchCheckpoint,
+    EVOLUTIONARY_CHECKPOINT_SCHEMA_VERSION,
+    EVOLUTIONARY_RNG_ID,
     ExhaustiveExpressionProposer,
     ExpressionCandidate,
     PROPOSER_API_VERSION,
@@ -74,6 +78,10 @@ __all__.extend([
     "DiscoveryProblem",
     "DiscoveryProposer",
     "EvolutionaryProgramProposer",
+    "EvolutionaryProposalStep",
+    "EvolutionarySearchCheckpoint",
+    "EVOLUTIONARY_CHECKPOINT_SCHEMA_VERSION",
+    "EVOLUTIONARY_RNG_ID",
     "ExhaustiveExpressionProposer",
     "ExpressionCandidate",
     "PROPOSER_API_VERSION",
@@ -156,4 +164,14 @@ from .real_allocation_benchmark import (
 __all__.extend([
     "REAL_ALLOCATION_BENCHMARK_PROTOCOL_ID",
     "run_real_proposer_allocation_benchmark",
+])
+
+from .evolutionary_checkpoint_benchmark import (
+    EVOLUTIONARY_CHECKPOINT_BENCHMARK_PROTOCOL_ID,
+    run_evolutionary_checkpoint_benchmark,
+)
+
+__all__.extend([
+    "EVOLUTIONARY_CHECKPOINT_BENCHMARK_PROTOCOL_ID",
+    "run_evolutionary_checkpoint_benchmark",
 ])
