@@ -21,6 +21,7 @@ and replication contract. The QPhase backend is one domain-specific user of that
 
 **Start here**
 
+- [SCIENTIA-X](docs/scientia-x.md): an independent hypothesis archive, information-gain experiment selection, and durable evidence ledger. Initial implementation only; this is not yet a complete scientific discovery platform.
 - [Scientific discovery platform](docs/scientific-platform.md): cross-science mission, adapter architecture, evidence rules, and implementation boundaries.
 - [What goes into the final system](docs/final_system.md): every tested component in one of five categories.
 - [Project log](docs/project_log.md): the path from the opening question to thirty-one studies.
