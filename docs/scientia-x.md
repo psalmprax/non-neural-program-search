@@ -30,7 +30,7 @@ Expected information gain is:
 
 `EIG(e) = H(H) - sum_y P(y|e) H(H|y,e)`
 
-It is measured in bits. The initial selector ranks `EIG(e)/cost(e)`. Cost is a declared scalar supplied by the domain adapter; it is not yet a multi-resource cost model. This is a categorical Bayesian design baseline. Continuous and censored observations, uncertain likelihood parameters, correlated measurements, adaptive multi-step policies, and robust/minimax design remain later work.
+It is measured in bits. The initial selector ranks `EIG(e)/cost(e)`. Cost is a declared scalar supplied by the domain adapter; it is not yet a multi-resource cost model. This is a categorical Bayesian design baseline. Continuous and censored observations, correlated likelihood parameters, automatic persistence of uncertain-likelihood state, and robust/minimax design remain later work. Adaptive multi-step categorical planning and Dirichlet likelihood-parameter uncertainty have since been implemented, with their own narrow synthetic acceptance tests.
 
 ## Research foundations and their roles
 
@@ -138,9 +138,10 @@ writers, and the non-promotion rule for equivalence claims.
 
 ## Next measured increments
 
-1. Implement continuous/noisy observation models and likelihood-parameter uncertainty; compare calibration and robust experiment selection.
-2. Add hypothesis lineage and independently checkable equivalence/transform certificates without merging hypotheses solely because a proposer claims equivalence.
-3. Add domain proposers and fixed-budget discovery benchmarks with real or independently generated scientific data.
-4. Add external validation interfaces, reproducible run packages, and an APEDP-X evidence bridge without internal coupling.
+1. Implement continuous and censored observation models, correlated likelihood-parameter uncertainty, and automatic persistence/replay of uncertain-likelihood state.
+2. Add independent domain verifiers for transformation and equivalence certificates. The current lineage layer records derivations and unverified claims but deliberately does not prove semantic equivalence.
+3. Add independent domain proposers and fixed-budget discovery benchmarks using real or independently generated scientific data.
+4. Add external validation interfaces, reproducible run packages, and a one-way APEDP-X evidence bridge without internal coupling.
+5. Add controlled compute-allocation and self-improvement studies, including matched-budget ablations against fixed allocation.
 
 Each increment must be ablated and benchmarked. Features that fail their preregistered acceptance criteria should be revised or removed.

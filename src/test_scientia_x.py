@@ -398,3 +398,23 @@ def test_lineage_instances_reject_stale_transformation_writes(tmp_path):
     finally:
         for ledger in ledgers:
             ledger.close()
+
+
+def test_lineage_records_deeply_freeze_nested_provenance():
+    from scientia_x import HypothesisLineage
+
+    archive = HypothesisArchive(hypotheses())
+    lineage = HypothesisLineage(archive)
+    record = lineage.record_transformation(
+        ["H_A"], "H_B", "rewrite", {"x": 1}, {"x": 2},
+        metadata={"nested": {"step": 1}}, transformation_id="immutable-transform",
+    )
+    with pytest.raises(TypeError):
+        record.metadata["nested"]["step"] = 2
+
+    claim = lineage.record_equivalence_claim(
+        "H_A", "H_B", "normal-form",
+        {"proof": ["x+x", "2*x"]}, claim_id="immutable-claim",
+    )
+    with pytest.raises(TypeError):
+        claim.certificate["proof"][0] = "changed"

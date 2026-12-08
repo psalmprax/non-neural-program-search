@@ -17,7 +17,6 @@ from typing import Any, Mapping, Sequence
 
 from .core import (
     HypothesisArchive,
-    LedgerConflictError,
     LedgerIntegrityError,
     _nonempty,
 )
@@ -65,6 +64,14 @@ def _canonical(value: Any) -> str:
 
 def _digest(value: Any) -> str:
     return hashlib.sha256(_canonical(value).encode("utf-8")).hexdigest()
+
+
+def _freeze_json(value: Any) -> Any:
+    if isinstance(value, dict):
+        return MappingProxyType({key: _freeze_json(item) for key, item in value.items()})
+    if isinstance(value, list):
+        return tuple(_freeze_json(item) for item in value)
+    return value
 
 
 def _mapping(value: Any, label: str) -> dict[str, Any]:
@@ -141,7 +148,7 @@ class HypothesisLineage:
                 raise ValueError("source hypothesis IDs must be unique")
             target = self._require_hypothesis(payload["target_hypothesis_id"])
             if target in sources:
-                raise ValueError("a hypothesis cannot be its own transformation source")
+                raise LineageError("a hypothesis cannot be its own transformation source")
             operator = _nonempty(payload["operator"], "operator")
             input_representation = payload["input_representation"]
             output_representation = payload["output_representation"]
@@ -151,11 +158,11 @@ class HypothesisLineage:
                 raise ValueError("output representation digest mismatch")
             metadata = _mapping(payload.get("metadata", {}), "metadata")
             if any(self._has_path(target, source) for source in sources):
-                raise ValueError("transformation would introduce a lineage cycle")
+                raise LineageError("transformation would introduce a lineage cycle")
             return TransformationRecord(
                 transformation_id, sources, target, operator,
                 payload["input_digest"], payload["output_digest"],
-                MappingProxyType(metadata), "",
+                _freeze_json(metadata), "",
             )
         except (KeyError, TypeError) as exc:
             raise ValueError(f"malformed transformation record: {exc}") from exc
@@ -218,7 +225,7 @@ class HypothesisLineage:
             raise ValueError("proposer claims cannot set an equivalence verification status")
         return EquivalenceClaim(
             claim_id, left, right, method, digest,
-            MappingProxyType(certificate), "UNVERIFIED", event_hash,
+            _freeze_json(certificate), "UNVERIFIED", event_hash,
         )
 
     def record_transformation(
