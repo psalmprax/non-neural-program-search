@@ -29,3 +29,9 @@ __all__ = [
     "PosteriorSnapshot",
     "ScientiaXError",
 ]
+
+from .uncertainty import (
+    DirichletCategoricalLikelihood,
+    UncertainCategoricalExperiment,
+    score_uncertain_experiments,
+)

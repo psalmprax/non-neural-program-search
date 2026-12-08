@@ -86,6 +86,32 @@ software-contract example, not a general claim that exact lookahead is better
 for large or real scientific problems. Exponential state growth remains a
 hard practical limit, and the planner must abstain at its configured cap.
 
+## Likelihood-parameter uncertainty
+
+`src/scientia_x/uncertainty.py` adds Dirichlet posterior models for
+hypothesis-conditional categorical likelihoods. It reports posterior-predictive
+means and variances, returns conjugate updates as new model values, and samples
+likelihood parameters to estimate a posterior distribution over conditional
+EIG. A configurable lower-quantile EIG-per-cost ranking provides a
+conservative heuristic alongside the original fixed-likelihood selector.
+
+The model assumes independent Dirichlet likelihood vectors per hypothesis and
+a shared categorical outcome support. Its EIG quantiles are posterior
+uncertainty summaries, not frequentist confidence intervals or minimax
+guarantees. Concentrations must be supplied from a prior and calibration
+evidence; the code does not autonomously calibrate an adapter. The caller
+separately updates the hypothesis posterior using
+`predictive_experiment()` and carries forward hypothesis-conditional
+likelihood updates from `observe()`. Continuous outcomes, correlated
+likelihood parameters and automatic persistence/replay of the uncertain
+likelihood state remain outstanding.
+
+The deterministic stress benchmark is protocol
+`SCIENTIA-X-BENCH-003`. It contrasts an uncalibrated high-variance model with
+a strongly calibrated model whose posterior predictive mean is informative.
+The lower-quantile selector must prefer the calibrated model, without treating
+the result as evidence of real-world calibration.
+
 ## Next measured increments
 
 1. Implement continuous/noisy observation models and likelihood-parameter uncertainty; compare calibration and robust experiment selection.
