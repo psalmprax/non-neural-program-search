@@ -175,3 +175,37 @@ __all__.extend([
     "EVOLUTIONARY_CHECKPOINT_BENCHMARK_PROTOCOL_ID",
     "run_evolutionary_checkpoint_benchmark",
 ])
+
+from .continuous import (
+    CONTINUOUS_MODEL_ID,
+    CONTINUOUS_SCHEMA_VERSION,
+    ContinuousExperiment,
+    ContinuousExperimentScore,
+    ContinuousInferenceArchive,
+    ContinuousInferenceError,
+    ContinuousMeasurement,
+    ContinuousPosteriorSnapshot,
+    CorrelatedGaussianParameterBelief,
+    DuplicateContinuousObservationError,
+    ExactContinuousMeasurement,
+    IntervalCensoredMeasurement,
+    run_continuous_censored_benchmark,
+    score_continuous_experiments,
+)
+
+__all__.extend([
+    "CONTINUOUS_MODEL_ID",
+    "CONTINUOUS_SCHEMA_VERSION",
+    "ContinuousExperiment",
+    "ContinuousExperimentScore",
+    "ContinuousInferenceArchive",
+    "ContinuousInferenceError",
+    "ContinuousMeasurement",
+    "ContinuousPosteriorSnapshot",
+    "CorrelatedGaussianParameterBelief",
+    "DuplicateContinuousObservationError",
+    "ExactContinuousMeasurement",
+    "IntervalCensoredMeasurement",
+    "run_continuous_censored_benchmark",
+    "score_continuous_experiments",
+])

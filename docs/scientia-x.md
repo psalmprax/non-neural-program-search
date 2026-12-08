@@ -384,12 +384,58 @@ discovery quality. The existing actual-proposer allocation study used fresh
 proposer calls and remains a valid historical result for that protocol; a
 resumed-versus-fresh allocation comparison requires its own independent study.
 
+
+## Continuous and censored likelihood inference
+
+The continuous inference path is implemented in
+`scientia_x.continuous`. Each hypothesis-conditional scalar Gaussian
+likelihood uses a weighted particle approximation over `(mean, log_sigma)`.
+Particles are sampled from a bivariate normal with a full covariance matrix,
+so uncertainty and dependence between the predicted mean and measurement
+noise are retained jointly.
+
+An exact measurement updates particle weights using its Gaussian density.
+A censored report updates them using the integrated Gaussian probability
+mass over the reported interval. The associated hypothesis posterior is
+updated using each hypothesis's particle-integrated predictive density or
+interval mass. Continuous expected information gain is estimated by
+prior-predictive Monte Carlo and accounts for the instrument's censoring
+limits.
+
+`ContinuousInferenceArchive` appends a model-registration event and
+observation events to the shared hash-chained ledger. Each observation event
+binds the previous posterior digest, reported measurement, log evidence, and
+post-update joint-state digest. Reopening the ledger deterministically replays
+the hypothesis posterior and all likelihood-particle weights. Duplicate
+observation IDs are idempotent only for identical data; stale writers are
+rejected.
+
+This is a parallel continuous inference path; it does not silently reinterpret
+or mutate the categorical `HypothesisArchive`. Both can use the same ledger
+with their own event types.
+
+**Important approximation limits:** particle conditioning is importance
+reweighting without rejuvenation. Effective sample size is exposed and must be
+monitored; severe particle degeneracy requires recalibration or a future
+rejuvenation method. The current model is scalar Gaussian with uncertainty over
+mean and log standard deviation. It does not yet support multivariate
+correlated residuals, unknown covariance matrices, heavy-tailed likelihoods,
+time series, or general censoring mechanisms. The Monte Carlo EIG standard
+error is simulation error, not a robustness guarantee or model-calibration
+claim.
+
+The implementation and deterministic benchmark are registered in
+[`docs/prereg_scientia_x_continuous_001.md`](prereg_scientia_x_continuous_001.md).
+The benchmark validates exact/censored updating, correlated parameter
+particles, finite EIG scoring, and replay; it is not evidence of discovery
+superiority in a real scientific domain.
+
 ## Next measured increments
 
-1. Implement continuous and censored observation models, correlated likelihood-parameter uncertainty, and automatic persistence/replay of uncertain-likelihood state.
+1. Add particle rejuvenation and degeneracy diagnostics beyond effective sample size; compare particle, quadrature and conjugate models on independently generated continuous/censored calibration tasks.
 2. Extend exact verification to typed/unit-aware and domain-constrained expressions, rational functions, and non-polynomial scientific models. The current checker covers only unconstrained rational polynomials.
 3. Extend the initial symbolic proposers with domain-specific grammars, typed/unit-aware representations, and independently generated or real scientific benchmarks. The current arithmetic pilot is only the first vertical slice.
 4. Add external validation interfaces, reproducible run packages, and a one-way APEDP-X evidence bridge without internal coupling.
-5. Run and analyse SCIENTIA-X-ALLOC-REAL-001. If adaptive allocation improves the actual proposers, test it on independently generated domain-specific scientific tasks; otherwise retain fixed allocation or revise the reward model. Add proposer checkpoint/resume support before claiming uninterrupted evolutionary search across allocation tranches.
+5. Extend continuous models to domain-specific, multivariate and heavy-tailed measurement processes, and test them against independently generated scientific measurements. Keep fixed equal allocation as the default until adaptive allocation wins replicated paired studies.
 
 Each increment must be ablated and benchmarked. Features that fail their preregistered acceptance criteria should be revised or removed.
