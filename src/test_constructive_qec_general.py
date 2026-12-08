@@ -6,11 +6,14 @@ import pytest
 
 from constructive_qec_general import (
     bacon_shor_grid,
+    compare_css_subsystem_codes_under_qubit_permutation,
     exact_code_capacity_ml,
+    lcs_15_3_3_reference,
+    puncture_css_subsystem,
+    rotated_toric_4x4_reference,
     search_random_two_body_subsystem_codes,
     search_random_css_stabilizer_codes,
     verify_css_subsystem,
-    compare_css_subsystem_codes_under_qubit_permutation,
 )
 
 
