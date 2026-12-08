@@ -26,3 +26,20 @@ def test_punctured_css_candidate_enters_common_temporal_extraction_pipeline():
     assert extraction["validity"]["measurements_checked"] == 24
     assert extraction["n_ancilla_qubits"] == 12
     assert extraction["logical_operators"]
+
+
+
+def test_exact_hook_ordering_reduces_lcs_reference_maximum_hook_weight():
+    gx, gz, n = rotated_toric_4x4_reference()
+    child = puncture_css_subsystem(gx, gz, n, qubit=0)
+    generators, _ = css_masks_to_gauge_generators(
+        child["gx_rows"], child["gz_rows"], child["n"]
+    )
+    extraction = build_subsystem_extraction_circuit(
+        generators, n_data_qubits=15, rounds=2
+    )
+    hook_weights = extraction["schedule"]["hook_weight_modulo_gauge"]
+    assert len(hook_weights) == 12
+    # The former greedy order left three weight-3 hook prefixes. Exact subset
+    # DP finds deterministic orderings with maximum reduced hook weight two.
+    assert max(hook_weights) <= 2

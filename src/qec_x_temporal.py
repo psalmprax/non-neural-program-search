@@ -155,23 +155,73 @@ def _reduced_weight(mask: int, group_elements: Sequence[int]) -> int:
 
 
 def _hook_aware_order(support: Sequence[int], group_elements: Sequence[int] | None):
-    """Order a check's data qubits so every partial product stays light modulo the gauge group.
+    """Minimize the worst partial-check hook weight modulo same-axis gauges.
 
-    A fault on the helper qubit after k of its CNOT gates leaves the check's
-    own Pauli on the qubits still to come. That error equals the product over
-    the first k qubits up to the check itself, so only its weight modulo the
-    same-axis gauge operators matters. The order is chosen greedily; the
-    largest such weight over all k is returned with it.
+    Small checks use an exact subset dynamic program: minimize maximum reduced
+    prefix weight, then total reduced prefix weight, then lexicographic order.
+    Large check/group spaces use a deterministic greedy fallback.
     """
+    support = tuple(int(qubit) for qubit in support)
     if group_elements is None:
         return list(support), None
+    count = len(support)
+    if count <= 1:
+        return list(support), 0
+
+    subset_count = 1 << count
+    if count <= 12 and len(group_elements) * subset_count <= 1_000_000:
+        prefix_weights = [0] * subset_count
+        for subset in range(1, subset_count):
+            mask = 0
+            for index, qubit in enumerate(support):
+                if (subset >> index) & 1:
+                    mask |= 1 << qubit
+            prefix_weights[subset] = _reduced_weight(mask, group_elements)
+
+        # The full set is the completed check, not a hook prefix.
+        best: dict[int, tuple[int, int, tuple[int, ...]]] = {0: (0, 0, ())}
+        full = subset_count - 1
+        for subset in range(1, subset_count):
+            chosen = None
+            for index, qubit in enumerate(support):
+                bit = 1 << index
+                if not (subset & bit):
+                    continue
+                previous_score = best[subset ^ bit]
+                if subset == full:
+                    score = (
+                        previous_score[0],
+                        previous_score[1],
+                        previous_score[2] + (qubit,),
+                    )
+                else:
+                    weight = prefix_weights[subset]
+                    score = (
+                        max(previous_score[0], weight),
+                        previous_score[1] + weight,
+                        previous_score[2] + (qubit,),
+                    )
+                if chosen is None or score < chosen:
+                    chosen = score
+            if chosen is None:
+                raise ArithmeticError("hook-order dynamic program produced no predecessor")
+            best[subset] = chosen
+        worst, _total, path = best[full]
+        return list(path), worst
+
     order, prefix, remaining = [], 0, list(support)
     worst = 0
     while remaining:
-        best = min(remaining, key=lambda q: (_reduced_weight(prefix | (1 << q), group_elements), q))
-        order.append(best)
-        remaining.remove(best)
-        prefix |= 1 << best
+        next_qubit = min(
+            remaining,
+            key=lambda qubit: (
+                _reduced_weight(prefix | (1 << qubit), group_elements),
+                qubit,
+            ),
+        )
+        order.append(next_qubit)
+        remaining.remove(next_qubit)
+        prefix |= 1 << next_qubit
         if remaining:
             worst = max(worst, _reduced_weight(prefix, group_elements))
     return order, worst

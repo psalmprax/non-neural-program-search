@@ -35,10 +35,13 @@ qubit. One round is:
   The builder runs this check and raises if it fails. The test suite also confirms it with an exact state-vector
   run of one noiseless round.
 - **Qubit order inside a check.** A fault on a helper after k of its gates leaves the check's Pauli on the
-  qubits still to come. The builder orders each check's qubits greedily so that this leftover is as light as
-  possible modulo the gauge group, and reports the worst case as `hook_weight_modulo_gauge`. For Bacon-Shor it
-  is 1 for every check: a Z-type check on two rows visits its qubits column by column, so the qubits still to
-  come pair up into gauge operators. A check keeps its order; when its next data qubit is busy it waits.
+  qubits still to come. For bounded check/group state spaces, the builder uses an exact subset dynamic program
+  to minimize the maximum reduced weight of every proper check prefix modulo the same-axis gauge group; it
+  minimizes total reduced prefix weight next and uses lexicographic order for deterministic ties. Larger cases
+  use a deterministic greedy fallback. The worst reduced prefix weight is reported as
+  \`hook_weight_modulo_gauge\`. For Bacon-Shor it is 1 for every check: a Z-type check on two rows visits its
+  qubits column by column, so the qubits still to come pair up into gauge operators. A check keeps its order;
+  when its next data qubit is busy it waits.
 - Idle locations are explicit for data qubits and for helpers between their reset and their measurement.
 
 The initial data block is assumed to be in the +1 code space. Mixed-Pauli checks and general non-CSS gauge
