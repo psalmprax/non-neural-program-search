@@ -135,6 +135,13 @@ def test_frozen_subsystem_manifest_detects_configuration_change():
         noise=noise, decoder="BP_OSD", seed=9,
     )
     assert len(digest) == 64
+    flagged_digest = subsystem_case_manifest_digest(
+        candidate, candidate, case_id="bacon-shor-control",
+        baseline_reference="frozen-reference-v1", rounds=2, shots=3,
+        noise=noise, decoder="BP_OSD", seed=9, flag_mode="staggered",
+    )
+    assert len(flagged_digest) == 64
+    assert flagged_digest != digest
     result = run_frozen_subsystem_comparison(
         candidate, candidate, case_id="bacon-shor-control",
         baseline_reference="frozen-reference-v1", rounds=2, shots=3,
@@ -427,3 +434,19 @@ def test_monte_carlo_with_the_exact_table_agrees_with_the_exact_failure_probabil
     # ones. They agree to first order, so allow a margin on top of the interval.
     assert low - 0.004 <= exact <= high + 0.004
     assert result["logical_failure_rate"] < result["unencoded_idle_reference"]["failure_probability"]
+
+
+def test_staggered_flagged_monte_carlo_runs_and_accounts_for_extra_register_qubits():
+    candidate = bacon_shor_3x3()
+    result = run_subsystem_circuit_monte_carlo(
+        candidate, rounds=2, shots=3, noise=CircuitNoiseModel(),
+        seed=17, decoder="BP_OSD", flag_mode="staggered",
+    )
+    assert result["status"] == "COMPLETED"
+    assert result["flag_mode"] == "staggered"
+    assert result["code"]["flag_ancillas"] > 0
+    assert result["code"]["total_register_qubits"] == (
+        result["code"]["n"] + result["code"]["ancillas"]
+    )
+    assert result["circuit_resources"]["flag_ancilla_qubits"] == result["code"]["flag_ancillas"]
+

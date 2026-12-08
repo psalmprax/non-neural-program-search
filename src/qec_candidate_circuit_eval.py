@@ -149,17 +149,22 @@ def evaluate_css_candidate_circuit(
         }
 
     single_fault_audit = simulation["detector_error_model"]["single_fault_audit"]
+    nonzero_fault_events = simulation["detector_error_model"]["fault_variables"]
     single_fault_tolerant = (
-        single_fault_audit["undetected_logical_single_faults"] == 0
+        nonzero_fault_events > 0
+        and single_fault_audit["undetected_logical_single_faults"] == 0
         and single_fault_audit["ambiguous_single_faults"] == 0
         and single_fault_audit["first_order_failure_floor"] <= 1e-15
     )
+    if nonzero_fault_events == 0:
+        single_fault_status = "NOT_ASSESSED_NO_NONZERO_FAULT_EVENTS"
+    elif single_fault_tolerant:
+        single_fault_status = "SINGLE_FAULT_TOLERANT_UNDER_TESTED_MODEL"
+    else:
+        single_fault_status = "NOT_SINGLE_FAULT_TOLERANT"
     return {
         "status": "CIRCUIT_EVALUATED",
-        "single_fault_status": (
-            "SINGLE_FAULT_TOLERANT_UNDER_TESTED_MODEL"
-            if single_fault_tolerant else "NOT_SINGLE_FAULT_TOLERANT"
-        ),
+        "single_fault_status": single_fault_status,
         "candidate_id": candidate["candidate_id"],
         "code": {
             "n": algebra["n"],

@@ -1200,6 +1200,7 @@ def run_subsystem_circuit_monte_carlo(
     max_fault_events: int = 20_000,
     osd_order: int = 2,
     osd_window: int = 20,
+    flag_mode: str = "none",
 ) -> dict:
     """Extract noisy subsystem syndromes over multiple rounds, decode, and score logical failures.
 
@@ -1228,6 +1229,8 @@ def run_subsystem_circuit_monte_carlo(
         raise TypeError("noise must be a CircuitNoiseModel")
     if decoder not in ("BP_OSD", "MWPM", "ML", "ML_CATEGORICAL"):
         raise ValueError("decoder must be BP_OSD, MWPM, ML or ML_CATEGORICAL")
+    if flag_mode not in ("none", "staggered"):
+        raise ValueError("flag_mode must be none or staggered")
     if noise.leakage_rate or noise.leakage_spread_probability:
         return {"status": "UNRESOLVED", "reason": "temporal detector decoder does not yet decode leakage flags"}
     if isinstance(shots, bool) or not isinstance(shots, int) or shots < 1:
@@ -1337,9 +1340,17 @@ def run_subsystem_circuit_monte_carlo(
     layers = extraction["schedule"]["layers_total"]
     result = {
         "status": "COMPLETED", "validator": TEMPORAL_VALIDATOR_VERSION,
-        "code": {"n": n, "rounds": rounds,
-                 "stabilizer_generators": len(extraction["stabilizer_generators"]),
-                 "ancillas": extraction["n_ancilla_qubits"]},
+        "code": {
+            "n": n,
+            "rounds": rounds,
+            "stabilizer_generators": len(extraction["stabilizer_generators"]),
+            "ancillas": extraction["n_ancilla_qubits"],
+            "syndrome_ancillas": extraction.get(
+                "n_syndrome_ancilla_qubits", extraction["n_ancilla_qubits"]
+            ),
+            "flag_ancillas": extraction.get("n_flag_ancilla_qubits", 0),
+            "total_register_qubits": extraction["n_total_qubits"],
+        },
         "decoder": decoder, "shots": shots, "logical_failures": failures,
         "logical_failure_rate": failures / shots, "wilson_95_interval": [lower, upper],
         "decoder_no_solution": no_solution,
@@ -1355,6 +1366,12 @@ def run_subsystem_circuit_monte_carlo(
             "meaning": "one bare qubit idling for the same number of layers at the same idle fault rate",
         },
         "circuit_resources": {
+            "data_qubits": n,
+            "syndrome_ancilla_qubits": extraction.get(
+                "n_syndrome_ancilla_qubits", extraction["n_ancilla_qubits"]
+            ),
+            "flag_ancilla_qubits": extraction.get("n_flag_ancilla_qubits", 0),
+            "total_register_qubits": extraction["n_total_qubits"],
             "total_operations": len(extraction["circuit"]),
             "layers": layers,
             "cnot_gates": sum(op["op"] == "CX" for op in extraction["circuit"]),
@@ -1397,10 +1414,13 @@ def subsystem_case_manifest_digest(
     seed: int,
     osd_order: int = 2,
     osd_window: int = 20,
+    flag_mode: str = "none",
 ) -> str:
     """Hash every candidate, baseline, circuit, noise, decoder and sampling choice."""
+    if flag_mode not in ("none", "staggered"):
+        raise ValueError("flag_mode must be none or staggered")
     payload = {
-        "schema_version": 1, "validator": TEMPORAL_VALIDATOR_VERSION,
+        "schema_version": 2, "validator": TEMPORAL_VALIDATOR_VERSION,
         "case_id": str(case_id), "baseline_reference": str(baseline_reference),
         "candidate": {"candidate_id": candidate["candidate_id"], "n_qubits": candidate["n_qubits"],
                       "gauge_generators": sorted(candidate["gauge_generators"])},
@@ -1409,6 +1429,7 @@ def subsystem_case_manifest_digest(
                                "gauge_generators": sorted(baseline_candidate["gauge_generators"])},
         "rounds": rounds, "shots": shots, "noise": asdict(noise),
         "decoder": decoder, "seed": seed, "osd_order": osd_order, "osd_window": osd_window,
+        "flag_mode": flag_mode,
     }
     return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
@@ -1427,6 +1448,7 @@ def run_frozen_subsystem_comparison(
     frozen_manifest_sha256: str,
     osd_order: int = 2,
     osd_window: int = 20,
+    flag_mode: str = "none",
 ) -> dict:
     """Compare same-n,k subsystem codes under one digest-frozen circuit case."""
     if not case_id or not baseline_reference:
@@ -1434,7 +1456,7 @@ def run_frozen_subsystem_comparison(
     digest = subsystem_case_manifest_digest(
         candidate, baseline_candidate, case_id=case_id, baseline_reference=baseline_reference,
         rounds=rounds, shots=shots, noise=noise, decoder=decoder, seed=seed,
-        osd_order=osd_order, osd_window=osd_window,
+        osd_order=osd_order, osd_window=osd_window, flag_mode=flag_mode,
     )
     if not isinstance(frozen_manifest_sha256, str) or frozen_manifest_sha256 != digest:
         return {"status": "UNRESOLVED",
@@ -1459,11 +1481,11 @@ def run_frozen_subsystem_comparison(
 
     candidate_result = run_subsystem_circuit_monte_carlo(
         candidate, rounds=rounds, shots=shots, noise=noise, seed=seed,
-        decoder=decoder, osd_order=osd_order, osd_window=osd_window,
+        decoder=decoder, osd_order=osd_order, osd_window=osd_window, flag_mode=flag_mode,
     )
     baseline_result = run_subsystem_circuit_monte_carlo(
         baseline_candidate, rounds=rounds, shots=shots, noise=noise, seed=seed,
-        decoder=decoder, osd_order=osd_order, osd_window=osd_window,
+        decoder=decoder, osd_order=osd_order, osd_window=osd_window, flag_mode=flag_mode,
     )
     if candidate_result["status"] != "COMPLETED" or baseline_result["status"] != "COMPLETED":
         return {"status": "UNRESOLVED", "reason": "one or both circuit Monte Carlo evaluations were unresolved",
@@ -1526,6 +1548,7 @@ def advanced_subsystem_forward_test(problem, candidate: ScientificCandidate) -> 
                 decoder=str(case["decoder"]), seed=case["seed"],
                 frozen_manifest_sha256=case["frozen_manifest_sha256"],
                 osd_order=case.get("osd_order", 2), osd_window=case.get("osd_window", 20),
+                flag_mode=case.get("flag_mode", "none"),
             )
         except (ValueError, TypeError, KeyError) as exc:
             return StageEvidence("forward_test", "unresolved", "frozen-circuit-subsystem-comparison",

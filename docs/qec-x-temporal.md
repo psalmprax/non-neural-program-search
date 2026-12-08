@@ -92,6 +92,13 @@ observables were flipped and counts a failure when the answer is wrong. Decoders
   leakage, coherent errors or cross-location correlations. The same explicit state cap applies.
 - `"MWPM"`: graphlike models only; hyperedges return `UNRESOLVED`.
 
+The optional `flag_mode="staggered"` path is supported end-to-end by
+`run_subsystem_circuit_monte_carlo`, the shared CSS candidate evaluator, and
+frozen-comparison manifests. The flag mode is hashed into schema-version-2
+manifest digests so an unflagged and flagged circuit cannot share a frozen
+configuration identity. This remains an experimental flag gadget, not a
+general (t)-fault-tolerance proof.
+
 - `exact_categorical_ml_decoder_table` (module `qec_x_categorical`) consumes the
   unmerged `fault_events` ledger and groups alternatives by their physical
   `event_group`. It models one mutually exclusive fault alternative or no fault

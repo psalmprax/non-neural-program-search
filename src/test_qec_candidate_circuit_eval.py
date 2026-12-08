@@ -175,3 +175,26 @@ def test_staggered_flag_extraction_is_operator_verified_and_noiseless_flags_are_
         for detector_id in extraction["detectors"]
         if detector_id.startswith("d.flag.")
     )
+
+
+def test_candidate_evaluator_runs_staggered_flag_mode_without_false_zero_noise_tolerance_claim():
+    from constructive_qec_general import bacon_shor_grid
+    from qec_candidate_circuit_eval import evaluate_css_candidate_circuit
+    from qec_x_advanced import CircuitNoiseModel
+
+    gx, gz, n = bacon_shor_grid(3, 3)
+    result = evaluate_css_candidate_circuit(
+        gx, gz, n,
+        noise=CircuitNoiseModel(),
+        rounds=2,
+        shots=2,
+        seed=19,
+        decoder="BP_OSD",
+        flag_mode="staggered",
+    )
+    assert result["status"] == "CIRCUIT_EVALUATED"
+    assert result["simulation"]["flag_mode"] == "staggered"
+    assert result["single_fault_status"] == "NOT_ASSESSED_NO_NONZERO_FAULT_EVENTS"
+    resources = result["simulation"]["circuit_resources"]
+    assert resources["data_qubits"] + resources["syndrome_ancilla_qubits"] + resources["flag_ancilla_qubits"] == resources["total_register_qubits"]
+
