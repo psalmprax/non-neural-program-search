@@ -4,7 +4,9 @@ This layer runs a repeated-round stabilizer-measurement experiment for CSS subsy
 stabilizer checks from the gauge group, compiles extraction rounds, derives a fault-to-detector model by
 injecting every fault, decodes, and scores logical failures.
 
-**Version 0.2.0 (7 December 2026) replaces 0.1.0, which did not work.** The check in
+**Version 0.3.0 (8 December 2026) extends 0.2.0 with an opt-in noisy terminal
+stabilizer-extraction round and a versioned frozen-manifest contract.** Version
+0.2.0 replaced 0.1.0, which did not work. The check in
 [check_6bbdc0d.md](check_6bbdc0d.md) found four faults in 0.1.0:
 
 1. For every bounded Bacon-Shor size except 2x2 the circuit did not measure its checks. X-type and Z-type checks

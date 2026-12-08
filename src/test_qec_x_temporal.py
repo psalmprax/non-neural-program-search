@@ -221,7 +221,7 @@ def test_temporal_loop_maps_and_decodes_deterministic_measurement_faults():
 
 
 # ---------------------------------------------------------------------------
-# Version 0.2.0: tests for the faults recorded in docs/check_6bbdc0d.md.
+# Version 0.3.0: adds explicitly versioned noisy terminal stabilizer extraction.
 # ---------------------------------------------------------------------------
 
 _FULL_NOISE = dict(two_qubit_depolarizing=1e-3, measurement_flip=1e-3,
@@ -462,6 +462,11 @@ def test_staggered_flagged_monte_carlo_runs_and_accounts_for_extra_register_qubi
 def test_noisy_terminal_stabilizer_round_uses_no_ideal_final_detectors():
     candidate = bacon_shor_3x3()
     requested_rounds = 2
+    default_extraction = build_subsystem_extraction_circuit(
+        candidate["gauge_generators"], n_data_qubits=candidate["n_qubits"],
+        rounds=requested_rounds,
+    )
+    assert default_extraction["schema_version"] == 3
     extraction = build_subsystem_extraction_circuit(
         candidate["gauge_generators"],
         n_data_qubits=candidate["n_qubits"],
@@ -469,6 +474,7 @@ def test_noisy_terminal_stabilizer_round_uses_no_ideal_final_detectors():
         final_readout_mode="noisy_stabilizer_round",
     )
     assert extraction["validity"]["status"] == "VALID"
+    assert extraction["schema_version"] == 3
     assert extraction["rounds"] == requested_rounds
     assert extraction["syndrome_rounds_total"] == requested_rounds + 1
     assert extraction["final_readout_mode"] == "noisy_stabilizer_round"

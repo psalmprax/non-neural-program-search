@@ -36,7 +36,7 @@ from qec_x_advanced import (
 )
 from scientific_search import ScientificBudget, ScientificCandidate, StageEvidence
 
-TEMPORAL_VALIDATOR_VERSION = "qec-x-temporal-detector-loop-0.2.0"
+TEMPORAL_VALIDATOR_VERSION = "qec-x-temporal-detector-loop-0.3.0"
 _MAX_HOOK_GROUP_RANK = 16
 
 
@@ -597,7 +597,7 @@ def build_subsystem_extraction_circuit(
     )
     logicals = subsystem_bare_logical_operators(generators, n_qubits=n_data_qubits)
     extraction = {
-        "schema_version": 2, "validator": TEMPORAL_VALIDATOR_VERSION,
+        "schema_version": 3, "validator": TEMPORAL_VALIDATOR_VERSION,
         "rounds": rounds, "syndrome_rounds_total": syndrome_rounds_total,
         "final_readout_mode": final_readout_mode,
         "n_data_qubits": n_data_qubits,
