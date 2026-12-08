@@ -352,6 +352,15 @@ def _validated_budget(budget: int, seed: int) -> tuple[int, int]:
     return budget, seed
 
 
+def _validate_constants(constants: Sequence[int]) -> tuple[int, ...]:
+    values = tuple(constants)
+    if not values or any(isinstance(value, bool) or not isinstance(value, int) for value in values):
+        raise ProposerContractError("constants must be a non-empty sequence of integers")
+    if len(set(values)) != len(values):
+        raise ProposerContractError("constants must be unique")
+    return values
+
+
 def _validate_operators(operators: Sequence[str]) -> tuple[str, ...]:
     values = tuple(operators)
     if not values or len(set(values)) != len(values) or any(
@@ -564,9 +573,7 @@ class RandomProgramProposer:
         if isinstance(max_nodes, bool) or not isinstance(max_nodes, int) or max_nodes < 1 or max_nodes > 15 or max_nodes % 2 == 0:
             raise ProposerContractError("max_nodes must be an odd integer between 1 and 15")
         self.max_nodes = max_nodes
-        self.constants = tuple(constants)
-        if not self.constants or any(isinstance(value, bool) or not isinstance(value, int) for value in self.constants):
-            raise ProposerContractError("constants must be a non-empty sequence of integers")
+        self.constants = _validate_constants(constants)
         self.operators = _validate_operators(operators)
 
     def propose(self, problem: DiscoveryProblem, *, budget: int, seed: int) -> ProposalBatch:
