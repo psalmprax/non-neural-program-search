@@ -142,6 +142,13 @@ def test_frozen_subsystem_manifest_detects_configuration_change():
     )
     assert len(flagged_digest) == 64
     assert flagged_digest != digest
+    noisy_terminal_digest = subsystem_case_manifest_digest(
+        candidate, candidate, case_id="bacon-shor-control",
+        baseline_reference="frozen-reference-v1", rounds=2, shots=3,
+        noise=noise, decoder="BP_OSD", seed=9,
+        final_readout_mode="noisy_stabilizer_round",
+    )
+    assert noisy_terminal_digest != digest
     result = run_frozen_subsystem_comparison(
         candidate, candidate, case_id="bacon-shor-control",
         baseline_reference="frozen-reference-v1", rounds=2, shots=3,
@@ -449,4 +456,42 @@ def test_staggered_flagged_monte_carlo_runs_and_accounts_for_extra_register_qubi
         result["code"]["n"] + result["code"]["ancillas"]
     )
     assert result["circuit_resources"]["flag_ancilla_qubits"] == result["code"]["flag_ancillas"]
+
+
+
+def test_noisy_terminal_stabilizer_round_uses_no_ideal_final_detectors():
+    candidate = bacon_shor_3x3()
+    requested_rounds = 2
+    extraction = build_subsystem_extraction_circuit(
+        candidate["gauge_generators"],
+        n_data_qubits=candidate["n_qubits"],
+        rounds=requested_rounds,
+        final_readout_mode="noisy_stabilizer_round",
+    )
+    assert extraction["validity"]["status"] == "VALID"
+    assert extraction["rounds"] == requested_rounds
+    assert extraction["syndrome_rounds_total"] == requested_rounds + 1
+    assert extraction["final_readout_mode"] == "noisy_stabilizer_round"
+    assert extraction["final_detectors"] == {}
+    assert len(extraction["detectors"]) == (
+        extraction["syndrome_rounds_total"] * len(extraction["stabilizer_generators"])
+    )
+
+    terminal_measurement_id = f"r{requested_rounds}.c0"
+    terminal_location = next(
+        index for index, operation in enumerate(extraction["circuit"])
+        if operation.get("measurement_id") == terminal_measurement_id
+    )
+    dem = build_temporal_detector_error_model(
+        extraction,
+        noise=CircuitNoiseModel(measurement_flip=1e-3),
+        max_fault_events=100,
+    )
+    assert dem["status"] == "BUILT"
+    terminal_measurement_fault = next(
+        event for event in dem["fault_events"]
+        if event["location"] == terminal_location
+        and event["fault_type"] == "measurement_flip"
+    )
+    assert terminal_measurement_fault["detector_signature_mask"] != 0
 

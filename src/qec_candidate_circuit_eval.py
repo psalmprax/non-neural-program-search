@@ -58,13 +58,15 @@ def evaluate_css_candidate_circuit(
     verification_time_limit: float = 10.0,
     max_fault_events: int = 20_000,
     flag_mode: str = "none",
+    final_readout_mode: str = "ideal_stabilizer",
 ) -> dict:
     """Independently verify and circuit-simulate a CSS subsystem candidate.
 
     The extraction compiler measures the derived CSS stabilizer centre in
-    separate X and Z blocks. The last stabilizer readout is ideal, as in the
-    underlying temporal QEC-X simulator. This is a finite-shot circuit-level
-    smoke/evaluation path, not a threshold calculation.
+    separate X and Z blocks. The default uses an ideal final stabilizer readout;
+    noisy_stabilizer_round appends one additional complete noisy stabilizer
+    round instead. This is not direct data-qubit readout and is not a threshold
+    calculation.
     """
     if not isinstance(noise, CircuitNoiseModel):
         raise TypeError("noise must be a CircuitNoiseModel")
@@ -117,7 +119,8 @@ def evaluate_css_candidate_circuit(
         }
 
     extraction = build_subsystem_extraction_circuit(
-        generators, n_data_qubits=n, rounds=rounds, flag_mode=flag_mode
+        generators, n_data_qubits=n, rounds=rounds, flag_mode=flag_mode,
+        final_readout_mode=final_readout_mode,
     )
     if extraction.get("validity", {}).get("status") != "VALID":
         return {
@@ -137,6 +140,7 @@ def evaluate_css_candidate_circuit(
         decoder=decoder,
         max_fault_events=max_fault_events,
         flag_mode=flag_mode,
+        final_readout_mode=final_readout_mode,
     )
     if simulation.get("status") != "COMPLETED":
         return {
@@ -183,7 +187,11 @@ def evaluate_css_candidate_circuit(
         "interpretation_boundary": [
             "The independent QEC-X symplectic referee must agree with the GF(2) certificate.",
             "The extraction compiler verifies the stabilizer measurements by operator pullback.",
-            "The finite-shot simulator uses a Pauli circuit-noise model and an ideal final stabilizer readout.",
+            (
+                "The finite-shot simulator uses an ideal final stabilizer readout."
+                if final_readout_mode == "ideal_stabilizer"
+                else "The finite-shot simulator appends an additional noisy stabilizer round; it does not perform direct data-qubit readout."
+            ),
             "This result is not an asymptotic threshold, hardware result, novelty certificate, or automatic superiority verdict.",
             "The BP_OSD decoder uses the merged independent-event approximation; mutually exclusive per-location categorical alternatives are not treated exactly in this mode.",
             "SINGLE_FAULT_TOLERANT_UNDER_TESTED_MODEL is only a finite model-specific single-fault audit result, not a general distance-t proof.",

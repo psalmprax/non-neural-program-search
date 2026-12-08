@@ -296,7 +296,7 @@ def verify_extraction_circuit(extraction: Mapping) -> dict:
 
 def build_subsystem_extraction_circuit(
     gauge_generators: Sequence[str], *, n_data_qubits: int, rounds: int = 3,
-    flag_mode: str = "none",
+    flag_mode: str = "none", final_readout_mode: str = "ideal_stabilizer",
 ) -> dict:
     """Compile repeated direct extraction of CSS subsystem stabilizer-centre checks.
 
@@ -308,9 +308,10 @@ def build_subsystem_extraction_circuit(
     checks correctly. Inside a block, gates are layered greedily; a check
     waits when its next data qubit is busy, so its qubit order is kept.
 
-    Detectors compare consecutive measurements of a check. The final detector
-    of each check compares its last measurement with an ideal readout of the
-    check on the final data error (see ``final_detectors``).
+    Detectors compare consecutive measurements. The default adds an ideal
+    terminal stabilizer readout. The optional noisy_stabilizer_round mode
+    appends one additional full noisy syndrome-extraction round instead; it
+    does not perform direct data-qubit logical-basis readout.
     """
     if isinstance(n_data_qubits, bool) or not isinstance(n_data_qubits, int) or n_data_qubits < 1:
         raise ValueError("n_data_qubits must be a positive integer")
@@ -318,6 +319,9 @@ def build_subsystem_extraction_circuit(
         raise ValueError("rounds must be an integer >= 2 for temporal detectors")
     if flag_mode not in ("none", "staggered"):
         raise ValueError("flag_mode must be none or staggered")
+    if final_readout_mode not in ("ideal_stabilizer", "noisy_stabilizer_round"):
+        raise ValueError("invalid final_readout_mode")
+    syndrome_rounds_total = rounds + (1 if final_readout_mode == "noisy_stabilizer_round" else 0)
     generators = [str(row).upper() for row in gauge_generators]
     if not generators:
         raise ValueError("at least one gauge generator is required")
@@ -379,7 +383,7 @@ def build_subsystem_extraction_circuit(
                     })
             layer_total += 1
 
-        for round_index in range(rounds):
+        for round_index in range(syndrome_rounds_total):
             round_start = layer_total
             cnot_count = 0
             for axis in ("X", "Z"):
@@ -465,14 +469,21 @@ def build_subsystem_extraction_circuit(
             cx_slots_per_round.append(cnot_count)
 
         detector_ids = list(detectors)
-        final_detectors = {
-            f"d.final.c{i}": {"last_measurement": f"r{rounds - 1}.c{i}", "check": i}
-            for i in range(n_checks)
-        }
+        final_detectors = (
+            {
+                f"d.final.c{i}": {
+                    "last_measurement": f"r{syndrome_rounds_total - 1}.c{i}", "check": i
+                }
+                for i in range(n_checks)
+            }
+            if final_readout_mode == "ideal_stabilizer" else {}
+        )
         logicals = subsystem_bare_logical_operators(generators, n_qubits=n_data_qubits)
         extraction = {
             "schema_version": 3, "validator": TEMPORAL_VALIDATOR_VERSION,
-            "rounds": rounds, "n_data_qubits": n_data_qubits,
+            "rounds": rounds, "syndrome_rounds_total": syndrome_rounds_total,
+            "final_readout_mode": final_readout_mode,
+            "n_data_qubits": n_data_qubits,
             "n_ancilla_qubits": n_checks + flag_count,
             "n_syndrome_ancilla_qubits": n_checks,
             "n_flag_ancilla_qubits": flag_count,
@@ -484,6 +495,8 @@ def build_subsystem_extraction_circuit(
             "logical_operators": logicals,
             "schedule": {
                 "flag_mode": "staggered",
+                "final_readout_mode": final_readout_mode,
+                "syndrome_rounds_total": syndrome_rounds_total,
                 "check_weights": [len(_support(row)) for row in checks],
                 "check_axes": axes, "check_qubit_order": orders,
                 "hook_weight_modulo_gauge": hook_weights,
@@ -500,7 +513,12 @@ def build_subsystem_extraction_circuit(
                 "a flag bank has one more ancilla than the maximum stabilizer weight",
                 "each data CNOT is bracketed by an overlapping pair of flag couplings",
                 "flags are measured only after their coupling pairs are closed",
-                "the last stabilizer readout is ideal; leakage and non-Pauli noise are not modelled",
+                (
+                    "the last stabilizer check uses an ideal readout"
+                    if final_readout_mode == "ideal_stabilizer"
+                    else "an extra noisy stabilizer-extraction round replaces the ideal final check"
+                ),
+                "leakage and non-Pauli noise are not modelled",
                 "this is not the full Chao-Reichardt t-fault-tolerant protocol and has no general t-FT proof",
             ],
         }
@@ -544,7 +562,7 @@ def build_subsystem_extraction_circuit(
 
     x_helpers = [ancillas[i] for i in by_axis["X"]]
     z_helpers = [ancillas[i] for i in by_axis["Z"]]
-    for round_index in range(rounds):
+    for round_index in range(syndrome_rounds_total):
         layers_here = 0
         if by_axis["X"]:
             _append_layer(circuit, [{"op": "R+", "qubits": [a]} for a in x_helpers], data_qubits)
@@ -565,13 +583,24 @@ def build_subsystem_extraction_circuit(
         layers_per_round.append(layers_here)
         layer_total += layers_here
 
-    detector_ids = [f"d.r{r}.c{i}" for r in range(rounds) for i in range(n_checks)]
-    final_detectors = {f"d.final.c{i}": {"last_measurement": f"r{rounds - 1}.c{i}", "check": i}
-                       for i in range(n_checks)}
+    detector_ids = [
+        f"d.r{r}.c{i}" for r in range(syndrome_rounds_total) for i in range(n_checks)
+    ]
+    final_detectors = (
+        {
+            f"d.final.c{i}": {
+                "last_measurement": f"r{syndrome_rounds_total - 1}.c{i}", "check": i
+            }
+            for i in range(n_checks)
+        }
+        if final_readout_mode == "ideal_stabilizer" else {}
+    )
     logicals = subsystem_bare_logical_operators(generators, n_qubits=n_data_qubits)
     extraction = {
         "schema_version": 2, "validator": TEMPORAL_VALIDATOR_VERSION,
-        "rounds": rounds, "n_data_qubits": n_data_qubits,
+        "rounds": rounds, "syndrome_rounds_total": syndrome_rounds_total,
+        "final_readout_mode": final_readout_mode,
+        "n_data_qubits": n_data_qubits,
         "n_ancilla_qubits": n_checks, "n_total_qubits": n_total,
         "stabilizer_generators": checks, "circuit": circuit,
         "measurements": measurements, "detectors": {key: detectors[key] for key in detector_ids},
@@ -586,14 +615,20 @@ def build_subsystem_extraction_circuit(
                      "cx_layers_per_round": [count - (1 if by_axis["X"] else 0) - (1 if by_axis["Z"] else 0)
                                              - (1 if (by_axis["X"] or by_axis["Z"]) else 0)
                                              for count in layers_per_round],
-                     "ancilla_qubits": ancillas, "flag_mode": "none"},
+                     "ancilla_qubits": ancillas, "flag_mode": "none",
+                     "final_readout_mode": final_readout_mode,
+                     "syndrome_rounds_total": syndrome_rounds_total},
         "assumptions": [
             "initial data block is in the +1 eigenspace of every extracted stabilizer",
             "each centre generator is X-only or Z-only",
             "one dedicated ancilla is used per independent stabilizer generator",
             "reset, measurement and idle operations are explicit circuit locations",
             "X-type and Z-type checks are extracted in separate blocks",
-            "the final detector of each check uses an ideal (noiseless) stabilizer readout of the final data error",
+            (
+                "the final detector of each check uses an ideal stabilizer readout"
+                if final_readout_mode == "ideal_stabilizer"
+                else "an extra noisy stabilizer-extraction round replaces the ideal terminal readout"
+            ),
         ],
     }
     extraction["validity"] = verify_extraction_circuit(extraction)
@@ -1201,15 +1236,15 @@ def run_subsystem_circuit_monte_carlo(
     osd_order: int = 2,
     osd_window: int = 20,
     flag_mode: str = "none",
+    final_readout_mode: str = "ideal_stabilizer",
 ) -> dict:
     """Extract noisy subsystem syndromes over multiple rounds, decode, and score logical failures.
 
-    After the last noisy round the stabilizers are read out ideally, the
-    decoder predicts which logical observables the faults flipped, and a shot
-    fails when that prediction is wrong. Equivalently: the data error left
-    after correction commutes with every stabilizer, and the shot fails when
-    it is a dressed logical operator instead of a gauge operator. Leakage is
-    explicitly unresolved until a leakage-aware detector decoder is available.
+    The default closes the detector record with an ideal terminal stabilizer
+    readout. noisy_stabilizer_round appends one additional full noisy syndrome
+    extraction round instead and does not use ideal final-check detectors.
+    This is not direct data-qubit logical-basis readout. Leakage remains
+    unresolved until a leakage-aware detector decoder is available.
 
     ``decoder`` is "BP_OSD", "MWPM" (graphlike models only), "ML" (legacy
     independent-marginal exact table), or "ML_CATEGORICAL" (exact table with
@@ -1231,6 +1266,8 @@ def run_subsystem_circuit_monte_carlo(
         raise ValueError("decoder must be BP_OSD, MWPM, ML or ML_CATEGORICAL")
     if flag_mode not in ("none", "staggered"):
         raise ValueError("flag_mode must be none or staggered")
+    if final_readout_mode not in ("ideal_stabilizer", "noisy_stabilizer_round"):
+        raise ValueError("invalid final_readout_mode")
     if noise.leakage_rate or noise.leakage_spread_probability:
         return {"status": "UNRESOLVED", "reason": "temporal detector decoder does not yet decode leakage flags"}
     if isinstance(shots, bool) or not isinstance(shots, int) or shots < 1:
@@ -1239,7 +1276,7 @@ def run_subsystem_circuit_monte_carlo(
     n = candidate["n_qubits"]
     extraction = build_subsystem_extraction_circuit(
         candidate["gauge_generators"], n_data_qubits=n, rounds=rounds,
-        flag_mode=flag_mode,
+        flag_mode=flag_mode, final_readout_mode=final_readout_mode,
     )
     dem = build_temporal_detector_error_model(extraction, noise=noise,
                                                max_fault_events=max_fault_events)
@@ -1343,6 +1380,7 @@ def run_subsystem_circuit_monte_carlo(
         "code": {
             "n": n,
             "rounds": rounds,
+            "syndrome_rounds_total": extraction["syndrome_rounds_total"],
             "stabilizer_generators": len(extraction["stabilizer_generators"]),
             "ancillas": extraction["n_ancilla_qubits"],
             "syndrome_ancillas": extraction.get(
@@ -1355,7 +1393,12 @@ def run_subsystem_circuit_monte_carlo(
         "logical_failure_rate": failures / shots, "wilson_95_interval": [lower, upper],
         "decoder_no_solution": no_solution,
         "seed": seed, "sampled_fault_events": total_faults,
-        "scoring": "ideal final stabilizer readout; a shot fails when the decoder mispredicts a bare-logical observable",
+        "final_readout_mode": final_readout_mode,
+        "scoring": (
+            "ideal final stabilizer readout; a shot fails when the decoder mispredicts a bare-logical observable"
+            if final_readout_mode == "ideal_stabilizer"
+            else "an extra noisy stabilizer-extraction round closes the detector record; no ideal final check is used"
+        ),
         "logical_operators": list(extraction["logical_operators"]),
         "detector_error_model": {"fault_variables": len(events), "merged_fault_variables": len(merged),
                                  "detectors": len(detector_ids), "matrix_rows": matrix,
@@ -1386,7 +1429,11 @@ def run_subsystem_circuit_monte_carlo(
         "limits": [
             "finite number of shots and rounds; rate is not an asymptotic threshold",
             "initial state is assumed to be in the +1 code space",
-            "the last round is followed by an ideal stabilizer readout",
+            (
+                "the last round is followed by an ideal stabilizer readout"
+                if final_readout_mode == "ideal_stabilizer"
+                else "one additional noisy stabilizer-extraction round replaces the ideal final readout"
+            ),
             "leakage noise is not decoded in this milestone",
             "legacy ML and BP_OSD use independent marginal event variables; ML_CATEGORICAL uses per-location categorical outcomes",
             "independent location faults are assumed except explicit correlated Pauli events",
@@ -1415,12 +1462,15 @@ def subsystem_case_manifest_digest(
     osd_order: int = 2,
     osd_window: int = 20,
     flag_mode: str = "none",
+    final_readout_mode: str = "ideal_stabilizer",
 ) -> str:
     """Hash every candidate, baseline, circuit, noise, decoder and sampling choice."""
     if flag_mode not in ("none", "staggered"):
         raise ValueError("flag_mode must be none or staggered")
+    if final_readout_mode not in ("ideal_stabilizer", "noisy_stabilizer_round"):
+        raise ValueError("invalid final_readout_mode")
     payload = {
-        "schema_version": 2, "validator": TEMPORAL_VALIDATOR_VERSION,
+        "schema_version": 3, "validator": TEMPORAL_VALIDATOR_VERSION,
         "case_id": str(case_id), "baseline_reference": str(baseline_reference),
         "candidate": {"candidate_id": candidate["candidate_id"], "n_qubits": candidate["n_qubits"],
                       "gauge_generators": sorted(candidate["gauge_generators"])},
@@ -1430,6 +1480,7 @@ def subsystem_case_manifest_digest(
         "rounds": rounds, "shots": shots, "noise": asdict(noise),
         "decoder": decoder, "seed": seed, "osd_order": osd_order, "osd_window": osd_window,
         "flag_mode": flag_mode,
+        "final_readout_mode": final_readout_mode,
     }
     return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
@@ -1449,6 +1500,7 @@ def run_frozen_subsystem_comparison(
     osd_order: int = 2,
     osd_window: int = 20,
     flag_mode: str = "none",
+    final_readout_mode: str = "ideal_stabilizer",
 ) -> dict:
     """Compare same-n,k subsystem codes under one digest-frozen circuit case."""
     if not case_id or not baseline_reference:
@@ -1457,6 +1509,7 @@ def run_frozen_subsystem_comparison(
         candidate, baseline_candidate, case_id=case_id, baseline_reference=baseline_reference,
         rounds=rounds, shots=shots, noise=noise, decoder=decoder, seed=seed,
         osd_order=osd_order, osd_window=osd_window, flag_mode=flag_mode,
+        final_readout_mode=final_readout_mode,
     )
     if not isinstance(frozen_manifest_sha256, str) or frozen_manifest_sha256 != digest:
         return {"status": "UNRESOLVED",
@@ -1482,10 +1535,12 @@ def run_frozen_subsystem_comparison(
     candidate_result = run_subsystem_circuit_monte_carlo(
         candidate, rounds=rounds, shots=shots, noise=noise, seed=seed,
         decoder=decoder, osd_order=osd_order, osd_window=osd_window, flag_mode=flag_mode,
+        final_readout_mode=final_readout_mode,
     )
     baseline_result = run_subsystem_circuit_monte_carlo(
         baseline_candidate, rounds=rounds, shots=shots, noise=noise, seed=seed,
         decoder=decoder, osd_order=osd_order, osd_window=osd_window, flag_mode=flag_mode,
+        final_readout_mode=final_readout_mode,
     )
     if candidate_result["status"] != "COMPLETED" or baseline_result["status"] != "COMPLETED":
         return {"status": "UNRESOLVED", "reason": "one or both circuit Monte Carlo evaluations were unresolved",
@@ -1549,6 +1604,7 @@ def advanced_subsystem_forward_test(problem, candidate: ScientificCandidate) -> 
                 frozen_manifest_sha256=case["frozen_manifest_sha256"],
                 osd_order=case.get("osd_order", 2), osd_window=case.get("osd_window", 20),
                 flag_mode=case.get("flag_mode", "none"),
+                final_readout_mode=case.get("final_readout_mode", "ideal_stabilizer"),
             )
         except (ValueError, TypeError, KeyError) as exc:
             return StageEvidence("forward_test", "unresolved", "frozen-circuit-subsystem-comparison",

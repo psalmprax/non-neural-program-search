@@ -227,3 +227,26 @@ def test_candidate_evaluator_reports_fault_event_budget_as_unresolved():
     assert dem["status"] == "UNRESOLVED"
     assert dem["fault_event_count"] > 1
     assert "exceeds cap" in result["reason"]
+
+
+
+def test_candidate_evaluator_supports_noisy_terminal_stabilizer_round():
+    from constructive_qec_general import bacon_shor_grid
+    from qec_candidate_circuit_eval import evaluate_css_candidate_circuit
+    from qec_x_advanced import CircuitNoiseModel
+
+    gx, gz, n = bacon_shor_grid(3, 3)
+    result = evaluate_css_candidate_circuit(
+        gx, gz, n,
+        noise=CircuitNoiseModel(measurement_flip=1e-4),
+        rounds=2,
+        shots=3,
+        seed=29,
+        decoder="BP_OSD",
+        final_readout_mode="noisy_stabilizer_round",
+    )
+    assert result["status"] == "CIRCUIT_EVALUATED"
+    assert result["simulation"]["final_readout_mode"] == "noisy_stabilizer_round"
+    assert result["simulation"]["code"]["syndrome_rounds_total"] == 3
+    assert "no ideal final check is used" in result["simulation"]["scoring"]
+

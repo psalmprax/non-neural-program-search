@@ -173,9 +173,9 @@ exact table decoder for small models; graphlike-only MWPM dispatch; ideal final 
 failure rates with Wilson intervals and a bare-qubit reference; frozen same-n,k comparison with configuration
 digest.
 
-Still outstanding: encoded-state preparation and logical-initialization circuits; a noisy final readout in
-place of the ideal one; mixed-Pauli and general non-CSS subsystem extraction; measuring the two-qubit gauge
-operators instead of the stabilizers; validation against an independent circuit simulator; leakage-aware
+Still outstanding: encoded-state preparation and logical-initialization circuits; direct noisy
+data-qubit logical-basis readout; mixed-Pauli and general non-CSS subsystem extraction; measuring the two-qubit
+gauge operators instead of the stabilizers; validation against an independent circuit simulator; leakage-aware
 detector events and recovery; realistic crosstalk and correlated device noise; decoder benchmarking at larger
 distances, where the exact table is out of reach; external immutable pre-registration; statistically powered
 distance and noise sweeps; independent implementation and replication; novelty review; and quantum-hardware
@@ -228,3 +228,24 @@ status is not a general distance-t proof, threshold or hardware guarantee.
 Design reference: Chao and Reichardt, Flag Fault-Tolerant Error Correction
 for any Stabilizer Code, PRX Quantum 1, 010302 (2020),
 https://doi.org/10.1103/PRXQuantum.1.010302.
+
+
+## Terminal-readout modes
+
+The default `final_readout_mode="ideal_stabilizer"` preserves the earlier
+experiment contract: after the requested noisy extraction rounds, each final
+check is closed by an ideal readout of that check on the terminal data error.
+
+The opt-in `final_readout_mode="noisy_stabilizer_round"` appends one additional
+complete syndrome-extraction round, including noisy gates, resets, idles and
+check measurements, and removes the ideal final-check detectors. The requested
+round count and actual syndrome-round count are reported separately. This is
+an extra noisy stabilizer round, **not direct measurement of every data qubit
+in a logical basis**. Faults that occur after some checks have been read in
+the final round can still be undetected; the single-fault audit reports those
+rather than masking them with a perfect final readout.
+
+Both terminal-readout mode and flag mode are included in schema-version-3
+frozen comparison digests. Existing ideal-readout results remain reproducible
+under the default mode.
+

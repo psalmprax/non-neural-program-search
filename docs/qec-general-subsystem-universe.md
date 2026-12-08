@@ -166,3 +166,11 @@ result means only that this specific equivalence relation did not find a map;
 it does not establish novelty. Oversized row spaces return UNRESOLVED rather
 than silently weakening the comparison.
 
+
+The common temporal benchmark also has an unflagged 15-qubit case using
+`final_readout_mode="noisy_stabilizer_round"`. It appends an additional noisy
+syndrome-extraction round and suppresses ideal final-check detectors. It is
+not direct data-qubit logical-basis readout; any faults left undetected at the
+finite circuit boundary remain part of the measured single-fault ambiguity
+audit.
+

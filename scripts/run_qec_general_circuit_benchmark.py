@@ -42,22 +42,28 @@ def main() -> None:
     cases = []
     # Established BBS subsystem control.
     bbs_x, bbs_z, bbs_n = bacon_shor_grid(3, 3)
-    cases.append(("bacon_shor_3x3_reference", bbs_x, bbs_z, bbs_n, "none"))
+    cases.append((
+        "bacon_shor_3x3_reference", bbs_x, bbs_z, bbs_n, "none", "ideal_stabilizer"
+    ))
 
     # General CSS descendant of the published 4x4 rotated-toric reference.
     parent_x, parent_z, parent_n = rotated_toric_4x4_reference()
     child = puncture_css_subsystem(parent_x, parent_z, parent_n, qubit=0)
     cases.append((
         "punctured_rotated_toric_15_3_3",
-        child["gx_rows"], child["gz_rows"], child["n"], "none",
+        child["gx_rows"], child["gz_rows"], child["n"], "none", "ideal_stabilizer",
+    ))
+    cases.append((
+        "punctured_rotated_toric_15_3_3_noisy_terminal_stabilizer_round",
+        child["gx_rows"], child["gz_rows"], child["n"], "none", "noisy_stabilizer_round",
     ))
     cases.append((
         "punctured_rotated_toric_15_3_3_staggered_flags",
-        child["gx_rows"], child["gz_rows"], child["n"], "staggered",
+        child["gx_rows"], child["gz_rows"], child["n"], "staggered", "ideal_stabilizer",
     ))
 
     reports = {}
-    for index, (case_id, gx, gz, n, flag_mode) in enumerate(cases):
+    for index, (case_id, gx, gz, n, flag_mode, final_readout_mode) in enumerate(cases):
         reports[case_id] = evaluate_css_candidate_circuit(
             gx, gz, n,
             noise=noise,
@@ -67,6 +73,7 @@ def main() -> None:
             decoder=args.decoder,
             max_fault_events=args.max_fault_events,
             flag_mode=flag_mode,
+            final_readout_mode=final_readout_mode,
         )
 
     unexpected_cases = {
@@ -93,12 +100,17 @@ def main() -> None:
             "seed": args.seed,
             "decoder": args.decoder,
             "noise_model": noise.__dict__,
+            "final_readout_mode_by_case": {
+                case_id: final_readout_mode
+                for case_id, _gx, _gz, _n, _flag_mode, final_readout_mode in cases
+            },
         },
         "cases": reports,
         "interpretation_boundary": [
             "Bacon-Shor and the general CSS candidate use the same temporal extraction and circuit-noise evaluator.",
             "The examples have different n and k; their logical failure rates must not be ranked against one another.",
-            "The final stabilizer readout is ideal and leakage is not modelled.",
+            "Ideal terminal readout remains the default; one case appends an extra noisy stabilizer round without ideal final-check detectors.",
+            "The noisy stabilizer-round mode is not direct data-qubit logical-basis readout; leakage is not modelled.",
             "Finite-shot output is a pipeline and model diagnostic, not a threshold or hardware claim.",
             "The staggered flag case is a candidate gadget, not the full Chao-Reichardt general t-FT construction.",
             "A bounded UNRESOLVED result (for example, fault-event count above the configured cap) is retained as an abstention and is not reported as a successful circuit evaluation.",
