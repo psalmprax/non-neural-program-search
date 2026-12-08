@@ -11,6 +11,7 @@ from scientia_x.benchmark import (
     experiment_bank,
     predictive_mean_variance,
     run_benchmark,
+    _pick_experiment,
 )
 from scientia_x import Hypothesis, HypothesisArchive
 
@@ -62,6 +63,14 @@ def test_benchmark_compares_all_strategies_in_both_conditions():
                         "posterior_entropy_bits_mean", "brier_score_mean",
                         "log_loss_nats_mean", "spent_cost_mean"):
                 assert math.isfinite(row[key])
+            assert len(row["true_hypothesis_posterior_mean_normal_approx_95"]) == 2
+            assert len(row["posterior_entropy_bits_mean_normal_approx_95"]) == 2
+        paired = result["conditions"][condition]["paired_eig_minus_baseline"]
+        assert set(paired) == {"random", "fixed", "mean_residual"}
+        for baseline in paired.values():
+            assert "true_hypothesis_posterior" in baseline
+            assert "posterior_entropy_bits" in baseline
+            assert len(baseline["true_hypothesis_posterior"]["normal_approx_95"]) == 2
 
 
 def test_run_benchmark_rejects_bad_protocol_parameters():
@@ -73,3 +82,20 @@ def test_run_benchmark_rejects_bad_protocol_parameters():
         run_benchmark(conditions=("unknown",))
     with pytest.raises(ValueError):
         run_benchmark(conditions=("binary_only", "binary_only"))
+
+
+def test_eig_benchmark_policy_abstains_when_no_information_is_available():
+    from random import Random
+
+    hypotheses = [
+        Hypothesis("H0", "H0", 1.0),
+        Hypothesis("H1", "H1", 1.0),
+    ]
+    archive = HypothesisArchive(hypotheses)
+    no_signal = __import__("scientia_x").Experiment(
+        "no-signal", "Same distribution under every hypothesis", 1.0,
+        {"H0": {"yes": 0.5, "no": 0.5},
+         "H1": {"yes": 0.5, "no": 0.5}},
+        {"outcome_scores": {"no": 0.0, "yes": 1.0}},
+    )
+    assert _pick_experiment("eig", archive, [no_signal], Random(1)) is None
