@@ -8,6 +8,7 @@ either arm. INCONCLUSIVE outcomes do not update a Beta posterior.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import hashlib
 import math
 import random
 from typing import Any, Iterable, Sequence
@@ -39,6 +40,8 @@ class AllocationDecision:
     decision_index: int
     proposer_id: str
     context_id: str
+    seed: int
+    available_work_units: int
     work_units: int
     policy_id: str
     selection_mode: str
@@ -47,6 +50,23 @@ class AllocationDecision:
     posterior_beta: float
     posterior_mean: float
     sampled_success_probability: float | None
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "decision_index": self.decision_index,
+            "proposer_id": self.proposer_id,
+            "context_id": self.context_id,
+            "seed": self.seed,
+            "available_work_units": self.available_work_units,
+            "work_units": self.work_units,
+            "policy_id": self.policy_id,
+            "selection_mode": self.selection_mode,
+            "observations_before": self.observations_before,
+            "posterior_alpha": self.posterior_alpha,
+            "posterior_beta": self.posterior_beta,
+            "posterior_mean": self.posterior_mean,
+            "sampled_success_probability": self.sampled_success_probability,
+        }
 
 
 @dataclass(frozen=True)
@@ -113,7 +133,6 @@ class AdaptiveComputeAllocator:
         self.prior_alpha = float(prior_alpha)
         self.prior_beta = float(prior_beta)
         self.seed = seed
-        self._rng = random.Random(seed)
         self._successes = {arm: 0 for arm in arms}
         self._failures = {arm: 0 for arm in arms}
         self._inconclusive = {arm: 0 for arm in arms}
@@ -128,8 +147,21 @@ class AdaptiveComputeAllocator:
             self.prior_beta + self._failures[proposer_id],
         )
 
-    def next_chunk(self, available_work_units: int) -> AllocationDecision:
-        """Choose one proposer and reserve at most the caller's remaining budget."""
+    def next_chunk(
+        self,
+        available_work_units: int,
+        *,
+        memory: ProposalMemory | None = None,
+        run_id: str | None = None,
+    ) -> AllocationDecision:
+        """Choose one proposer and optionally persist the decision before execution."""
+        if (memory is None) != (run_id is None):
+            raise AllocationError("memory and run_id must be supplied together")
+        if memory is not None:
+            if not isinstance(memory, ProposalMemory):
+                raise TypeError("memory must be a ProposalMemory")
+            if not isinstance(run_id, str) or not run_id.strip():
+                raise AllocationError("run_id must be a non-empty string when persisting")
         if (
             isinstance(available_work_units, bool)
             or not isinstance(available_work_units, int)
@@ -140,6 +172,7 @@ class AdaptiveComputeAllocator:
             raise AllocationError("no remaining work budget")
         work_units = min(self.chunk_work_units, available_work_units)
 
+        next_decision_index = self._decision_index + 1
         under_explored = [
             arm for arm in self.proposer_ids
             if self._allocated_chunks[arm] < self.min_exploration_chunks_per_proposer
@@ -154,9 +187,16 @@ class AdaptiveComputeAllocator:
             mode = "minimum_exploration"
         else:
             samples: dict[str, float] = {}
+            decision_seed_material = (
+                f"{self.seed}:{self.context_id}:{next_decision_index}:{ALLOCATION_POLICY_ID}"
+            ).encode("utf-8")
+            decision_seed = int.from_bytes(
+                hashlib.sha256(decision_seed_material).digest()[:8], "big"
+            )
+            decision_rng = random.Random(decision_seed)
             for arm in self.proposer_ids:
                 alpha, beta = self._posterior_parameters(arm)
-                samples[arm] = self._rng.betavariate(alpha, beta)
+                samples[arm] = decision_rng.betavariate(alpha, beta)
             proposer_id = max(
                 self.proposer_ids,
                 key=lambda arm: (samples[arm], -self.proposer_ids.index(arm)),
@@ -167,13 +207,12 @@ class AdaptiveComputeAllocator:
 
         observations = self._successes[proposer_id] + self._failures[proposer_id]
         posterior_mean = alpha / (alpha + beta)
-        self._decision_index += 1
-        self._allocated_chunks[proposer_id] += 1
-        self._allocated_work[proposer_id] += work_units
-        return AllocationDecision(
-            decision_index=self._decision_index,
+        decision = AllocationDecision(
+            decision_index=next_decision_index,
             proposer_id=proposer_id,
             context_id=self.context_id,
+            seed=self.seed,
+            available_work_units=available_work_units,
             work_units=work_units,
             policy_id=ALLOCATION_POLICY_ID,
             selection_mode=mode,
@@ -183,6 +222,48 @@ class AdaptiveComputeAllocator:
             posterior_mean=posterior_mean,
             sampled_success_probability=sampled,
         )
+        if memory is not None:
+            memory.record_allocation_decision(run_id, decision.to_dict())
+        self._decision_index = next_decision_index
+        self._allocated_chunks[proposer_id] += 1
+        self._allocated_work[proposer_id] += work_units
+        return decision
+
+    def restore_allocation_history(
+        self,
+        memory: ProposalMemory,
+        *,
+        run_id: str,
+    ) -> int:
+        """Restore reserved work and exploration state from the append-only decision log.
+
+        Call this on a fresh allocator after learn_from_memory has reconstructed
+        the Beta posteriors. Per-decision random seeds make the next Thompson
+        choice reproducible after this restoration.
+        """
+        if not isinstance(memory, ProposalMemory):
+            raise TypeError("memory must be a ProposalMemory")
+        if not isinstance(run_id, str) or not run_id.strip():
+            raise AllocationError("run_id must be a non-empty string")
+        if self._decision_index or any(self._allocated_chunks.values()):
+            raise AllocationError("allocation history can only be restored into a fresh allocator")
+        records = memory.allocation_decisions(
+            run_id=run_id,
+            context_id=self.context_id,
+        )
+        for expected_index, record in enumerate(records, start=1):
+            if record.decision_index != expected_index:
+                raise AllocationError("allocation decision history is not contiguous")
+            if record.policy_id != ALLOCATION_POLICY_ID:
+                raise AllocationError("allocation history uses a different policy")
+            if record.seed != self.seed:
+                raise AllocationError("allocation history seed does not match this allocator")
+            if record.proposer_id not in self._allocated_chunks:
+                raise AllocationError("allocation history references an unknown proposer")
+            self._allocated_chunks[record.proposer_id] += 1
+            self._allocated_work[record.proposer_id] += record.work_units
+        self._decision_index = len(records)
+        return len(records)
 
     def learn_from_memory(
         self,

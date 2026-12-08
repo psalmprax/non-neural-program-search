@@ -11,6 +11,7 @@ from scientia_x import (
     EvidenceLedger,
     ExhaustiveExpressionProposer,
     ProposalMemory,
+    ProposalMemoryError,
     RandomProgramProposer,
 )
 from scientia_x.allocation_benchmark import run_compute_allocation_benchmark
@@ -238,3 +239,102 @@ def test_compute_allocation_benchmark_is_reproducible_budget_matched_and_non_pro
         for scenario in first["scenario_summaries"].values()
         for summary in scenario["summaries"]
     )
+
+
+def test_allocation_decisions_persist_and_restore_the_exact_next_thompson_choice(tmp_path):
+    path = tmp_path / "allocator-decision-replay.sqlite3"
+    ledger = EvidenceLedger(path)
+    memory = ProposalMemory(ledger)
+    original = AdaptiveComputeAllocator(
+        PROPOSERS,
+        context_id="linear-addition-v1",
+        seed=913,
+        min_exploration_chunks_per_proposer=1,
+    )
+    run_id = "linear-run-001"
+
+    first = original.next_chunk(100, memory=memory, run_id=run_id)
+    assert first.proposer_id == "symbolic-exhaustive-v1"
+    batch, candidate = _archive_exhaustive(memory, seed=18)
+    _record(memory, batch, candidate, outcome="PASS", replicate="allocator-r1")
+    original.learn_from_memory(memory, protocol_id="external-check-v1")
+
+    decisions = [
+        original.next_chunk(100, memory=memory, run_id=run_id)
+        for _ in range(3)
+    ]
+    assert [item.proposer_id for item in decisions[:2]] == [
+        "program-random-v1",
+        "program-evolutionary-v1",
+    ]
+    assert decisions[2].selection_mode == "beta_thompson_sampling"
+
+    history = memory.allocation_decisions(
+        run_id=run_id, context_id="linear-addition-v1"
+    )
+    assert len(history) == 4
+    assert [item.decision_index for item in history] == [1, 2, 3, 4]
+    assert sum(item.work_units for item in history) == 400
+    assert all(item.policy_id == "scientia-x-beta-thompson-v1" for item in history)
+
+    restored = AdaptiveComputeAllocator(
+        PROPOSERS,
+        context_id="linear-addition-v1",
+        seed=913,
+        min_exploration_chunks_per_proposer=1,
+    )
+    restored.learn_from_memory(memory, protocol_id="external-check-v1")
+    assert restored.restore_allocation_history(memory, run_id=run_id) == 4
+    assert restored.posterior("symbolic-exhaustive-v1") == original.posterior(
+        "symbolic-exhaustive-v1"
+    )
+    assert restored.summary()["total_allocated_work_units"] == 400
+    assert restored.summary()["total_allocated_chunks"] == 4
+
+    next_original = original.next_chunk(100)
+    next_restored = restored.next_chunk(100)
+    assert next_restored == next_original
+    ledger.close()
+
+
+def test_persisted_allocation_decisions_are_idempotent_and_context_scoped(tmp_path):
+    ledger = EvidenceLedger(tmp_path / "allocator-decision-idempotency.sqlite3")
+    memory = ProposalMemory(ledger)
+    allocator = AdaptiveComputeAllocator(
+        PROPOSERS,
+        context_id="linear-addition-v1",
+        seed=55,
+        min_exploration_chunks_per_proposer=1,
+    )
+    decision = allocator.next_chunk(80)
+    first = memory.record_allocation_decision("run-context-1", decision.to_dict())
+    repeated = memory.record_allocation_decision("run-context-1", decision.to_dict())
+    assert first.event_hash == repeated.event_hash
+    assert len(memory.allocation_decisions(run_id="run-context-1")) == 1
+    assert memory.allocation_decisions(
+        run_id="run-context-1", context_id="another-context"
+    ) == ()
+    ledger.close()
+
+
+def test_allocation_decision_memory_rejects_non_contiguous_indices_and_malformed_modes(tmp_path):
+    ledger = EvidenceLedger(tmp_path / "allocator-decision-validation.sqlite3")
+    memory = ProposalMemory(ledger)
+    allocator = AdaptiveComputeAllocator(
+        PROPOSERS,
+        context_id="linear-addition-v1",
+        seed=81,
+        min_exploration_chunks_per_proposer=1,
+    )
+    decision = allocator.next_chunk(100)
+    malformed = decision.to_dict()
+    malformed["selection_mode"] = []
+    with pytest.raises(ProposalMemoryError, match="selection mode"):
+        memory.record_allocation_decision("run-validation", malformed)
+
+    skipped = decision.to_dict()
+    skipped["decision_index"] = 2
+    with pytest.raises(ProposalMemoryError, match="contiguously"):
+        memory.record_allocation_decision("run-validation", skipped)
+    assert memory.allocation_decisions(run_id="run-validation") == ()
+    ledger.close()

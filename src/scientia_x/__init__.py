@@ -108,6 +108,7 @@ __all__.extend([
 
 from .memory import (
     ArchivedProposalBatch,
+    AllocationDecisionRecord,
     CandidateOccurrence,
     CandidateValidation,
     ProposalMemory,
@@ -116,6 +117,7 @@ from .memory import (
 
 __all__.extend([
     "ArchivedProposalBatch",
+    "AllocationDecisionRecord",
     "CandidateOccurrence",
     "CandidateValidation",
     "ProposalMemory",

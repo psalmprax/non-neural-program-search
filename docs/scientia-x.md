@@ -258,10 +258,26 @@ by multiple proposers are excluded from proposer-specific credit rather than
 arbitrarily attributing the result. Receipt digests prevent repeat ingestion.
 
 The controller returns the proposer ID and reserved work units for the next
-tranche. The caller runs that proposer, archives the batch, performs the
-preregistered independent validation, records the receipt, calls
-`learn_from_memory`, and only then requests the next tranche. This is
-sequential feedback, not a one-shot allocation plan.
+tranche. The caller can supply `memory` and a stable `run_id` to
+`next_chunk`; this appends the allocation decision to the hash-chained ledger
+before the selected proposer is run. Each decision records its task context,
+policy, seed, decision index, available and reserved work, selection mode,
+posterior parameters, and Thompson sample. The memory layer verifies the
+decision digest, event identity, and contiguous per-run/per-context sequence.
+
+After a restart, construct a fresh allocator with the original proposer set,
+task context, seed, and policy configuration. First call `learn_from_memory`
+to rebuild the Beta posterior from the approved validation receipts, then call
+`restore_allocation_history(memory, run_id=...)` to restore allocated work,
+exploration counts, and the next decision index. Thompson draws use a
+deterministic per-decision seed derived from the allocator seed, task context,
+policy ID, and decision index. Thus the next choice is reproducible when the
+same validated evidence and allocation history are replayed. A run's
+allocation decisions are append-only and cannot be overwritten by a proposer.
+
+This is sequential feedback with an auditable decision history, not a
+one-shot allocation plan. The decision log is separate from validation
+receipts: a reserved tranche does not count as a success or failure.
 
 The first registered study is
 [`docs/prereg_scientia_x_allocation_001.md`](prereg_scientia_x_allocation_001.md).
