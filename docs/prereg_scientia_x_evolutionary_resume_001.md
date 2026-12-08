@@ -21,17 +21,17 @@ The same evolutionary proposer configuration is used throughout: maximum AST siz
 - Replicates per equation family: `3`
 - Equation families: `6`
 - Total paired tasks: `18`
-- Aggregate unique-expression evaluation budget: `600`
-- Aggregate static-work budget: `25,951` units
+- Aggregate evaluation safety ceiling: `601`
+- Aggregate static-work budget: `5,999` units
 - Evaluation tranche budgets: `1, 200, 199, 200`
-- Base static-work tranche budgets: `1, 10,000, 9,950, 10,000`
+- Base static-work tranche budgets: `1, 2,000, 2,000, 1,998`
 - Maximum AST size: `5` nodes
 - Training rows: `10`
 - Unused static work is carried forward to the next tranche; the effective cap is never allowed to exceed the remaining 25,951-unit aggregate budget.
 
-One static-work unit charges one AST node for one training row. Every distinct expression evaluated consumes `AST node count × 10` units, including expressions with undefined arithmetic. Duplicate expressions do not consume another evaluation. The first tranche's one-unit budget is an intentional boundary stress test: no expression can fit, so the first generated candidate must be preserved as pending and evaluated first after resumption.
+One static-work unit charges one AST node for one training row. Every distinct expression evaluated consumes `AST node count × 10` units, including expressions with undefined arithmetic. Duplicate expressions do not consume another evaluation. Every candidate therefore costs at least 10 units, so the 5,999-unit aggregate work limit prevents the 601-evaluation safety ceiling from binding (at most 599 distinct programs can be evaluated). The first tranche's one-unit work budget is an intentional boundary stress test: no expression can fit, so the first generated candidate must be preserved as pending and evaluated first after resumption.
 
-The evaluation tranche budgets sum to the uninterrupted evaluation budget. Base work budgets sum to the uninterrupted static-work budget. Unused work from earlier tranches increases the next tranche's available cap, while the remaining aggregate budget is always the hard upper bound. The cumulative random-attempt allowance is additive across tranches, so the split and uninterrupted executions receive the same total allowance.
+The evaluation tranche safety caps sum to the uninterrupted evaluation safety cap. Base work budgets sum to the uninterrupted static-work budget. Unused work from earlier tranches increases the next tranche's available cap, while the remaining aggregate budget is always the hard upper bound. The cumulative random-attempt allowance is additive across tranches, so the split and uninterrupted executions receive the same total allowance.
 
 ## Compared executions
 
