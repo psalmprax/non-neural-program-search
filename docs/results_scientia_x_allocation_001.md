@@ -6,7 +6,7 @@
 **Date:** 8 December 2026  
 **Artifact:** `scientia-x-allocation-benchmark-001`
 
-This report supersedes the earlier allocation-simulation summary. The only policy implementation change between the two runs was to make Thompson random draws deterministic per decision index so a restart can reproduce the next choice from the seed, context, posterior evidence and allocation history. The preregistered seed and simulation parameters remained unchanged.
+This report supersedes the earlier allocation-simulation summary. The only policy implementation change between the two runs was to make Thompson random draws deterministic per decision index so a restart can reproduce the next choice from the seed, context, posterior evidence and allocation history. The protocol seed and simulation parameters remained unchanged.
 
 ## Acceptance
 

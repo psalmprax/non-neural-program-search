@@ -1,7 +1,7 @@
-# Preregistered experiment: SCIENTIA-X actual-proposer adaptive allocation 001
+# Experiment protocol: SCIENTIA-X actual-proposer adaptive allocation 001
 
 **Protocol ID:** `SCIENTIA-X-ALLOC-REAL-001`  
-**Status:** protocol fixed before the confirmatory run.
+**Status:** protocol specification; not preregistered. Repository history does not establish a protocol committed before implementation.
 
 ## Question
 

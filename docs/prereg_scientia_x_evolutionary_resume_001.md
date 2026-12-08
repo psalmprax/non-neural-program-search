@@ -1,7 +1,7 @@
-# Preregistered experiment: SCIENTIA-X evolutionary checkpoint parity 001
+# Experiment protocol: SCIENTIA-X evolutionary checkpoint parity 001
 
 **Protocol ID:** \`SCIENTIA-X-EVO-RESUME-001\`  
-**Status:** protocol fixed before the confirmatory run.
+**Status:** protocol specification; not preregistered. Repository history does not establish a protocol committed before implementation.
 
 ## Question
 
@@ -23,11 +23,11 @@ The same evolutionary proposer configuration is used throughout: maximum AST siz
 - Total paired tasks: `18`
 - Aggregate evaluation safety ceiling: `601`
 - Aggregate static-work budget: `5,999` units
-- Evaluation tranche budgets: `1, 200, 199, 200`
+- Evaluation tranche budgets: `1, 200, 200, 200`
 - Base static-work tranche budgets: `1, 2,000, 2,000, 1,998`
 - Maximum AST size: `5` nodes
 - Training rows: `10`
-- Unused static work is carried forward to the next tranche; the effective cap is never allowed to exceed the remaining 25,951-unit aggregate budget.
+- Unused static work is carried forward to the next tranche; the effective cap is never allowed to exceed the remaining 5,999-unit aggregate budget.
 
 One static-work unit charges one AST node for one training row. Every distinct expression evaluated consumes `AST node count × 10` units, including expressions with undefined arithmetic. Duplicate expressions do not consume another evaluation. Every candidate therefore costs at least 10 units, so the 5,999-unit aggregate work limit prevents the 601-evaluation safety ceiling from binding (at most 599 distinct programs can be evaluated). The first tranche's one-unit work budget is an intentional boundary stress test: no expression can fit, so the first generated candidate must be preserved as pending and evaluated first after resumption.
 
@@ -35,7 +35,7 @@ The evaluation tranche safety caps sum to the uninterrupted evaluation safety ca
 
 ## Compared executions
 
-**Uninterrupted:** one \`propose_resumable\` call with evaluation budget \`600\` and work budget \`24,000\`.
+**Uninterrupted:** one \`propose_resumable\` call with evaluation budget \`601\` and work budget \`5,999\`.
 
 **Resumed:** four calls with the tranche budgets above, carrying unused static work forward within the aggregate cap. After each call, the checkpoint is serialized to canonical JSON and reconstructed through \`EvolutionarySearchCheckpoint.from_dict\` before the next tranche.
 

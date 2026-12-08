@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the preregistered SCIENTIA-X-001 synthetic experiment-selection benchmark."""
+"""Run the protocol-defined SCIENTIA-X-001 synthetic experiment-selection benchmark."""
 from __future__ import annotations
 
 import argparse

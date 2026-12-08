@@ -1,7 +1,7 @@
 """Matched-budget allocation benchmark using the actual SCIENTIA-X proposers.
 
 Unlike ALLOC-001's Bernoulli simulator, this benchmark invokes the symbolic,
-random, and evolutionary expression engines on the same preregistered task
+random, and evolutionary expression engines on the same predeclared task
 instances. Proposers receive only training observations. The selected
 training-ranked candidate is scored by an evaluator on fresh held-out
 observations; only the resulting PASS/FAIL receipt is fed to the allocator.

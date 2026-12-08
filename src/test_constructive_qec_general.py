@@ -8,7 +8,7 @@ from constructive_qec_general import (
     bacon_shor_grid,
     compare_css_subsystem_codes_under_qubit_permutation,
     exact_code_capacity_ml,
-    lcs_15_3_3_reference,
+    listed_15_3_3_puncture_reference,
     puncture_css_subsystem,
     rotated_toric_4x4_reference,
     search_random_two_body_subsystem_codes,
@@ -158,7 +158,7 @@ def test_puncture_calculus_finds_and_exactly_scores_target_code():
     assert (best["verification"]["d_x"], best["verification"]["d_z"]) == (3, 3)
     assert best["noise"]["decoder"] == "exact_maximum_likelihood_over_gauge_cosets"
     assert best["novelty_status"] == "UNASSESSED"
-    public_gx, public_gz, public_n = lcs_15_3_3_reference()
+    public_gx, public_gz, public_n = listed_15_3_3_puncture_reference()
     equivalence = compare_css_subsystem_codes_under_qubit_permutation(
         best["gx_rows"], best["gz_rows"], public_gx, public_gz, public_n
     )
@@ -166,10 +166,10 @@ def test_puncture_calculus_finds_and_exactly_scores_target_code():
     assert equivalence["not_a_novelty_certificate"] is True
 
 
-def test_public_lcs_15_3_3_reference_is_exactly_verified_by_gf2_enumeration():
-    from constructive_qec_general import lcs_15_3_3_reference
+def test_listed_15q_puncture_reference_is_exactly_verified_by_gf2_enumeration():
+    from constructive_qec_general import listed_15_3_3_puncture_reference
 
-    gx, gz, n = lcs_15_3_3_reference()
+    gx, gz, n = listed_15_3_3_puncture_reference()
     cert = verify_css_subsystem(gx, gz, n)
     assert (cert["n"], cert["k"], cert["gauge_qubits"]) == (15, 3, 0)
     assert (cert["d_x"], cert["d_z"], cert["distance"]) == (3, 3, 3)
@@ -235,10 +235,10 @@ def test_code_equivalence_abstains_when_incidence_graph_exceeds_budget():
     assert result["required_codewords"] > result["max_codewords"]
 
 
-def test_punctured_candidate_is_compared_to_the_public_lcs_reference():
+def test_punctured_candidate_is_compared_to_the_listed_15q_reference():
     parent_x, parent_z, parent_n = rotated_toric_4x4_reference()
     punctured = puncture_css_subsystem(parent_x, parent_z, parent_n, qubit=0)
-    public_x, public_z, public_n = lcs_15_3_3_reference()
+    public_x, public_z, public_n = listed_15_3_3_puncture_reference()
     assert punctured["n"] == public_n == 15
     result = compare_css_subsystem_codes_under_qubit_permutation(
         punctured["gx_rows"], punctured["gz_rows"],

@@ -15,7 +15,7 @@ from constructive_qec_general import (
     search_random_css_stabilizer_codes,
     rotated_toric_4x4_reference,
     search_css_puncture_calculus,
-    lcs_15_3_3_reference,
+    listed_15_3_3_puncture_reference,
     compare_css_subsystem_codes_under_qubit_permutation,
 )
 
@@ -70,34 +70,34 @@ def main() -> None:
             "candidate_instances_are_not_novelty_claims": True,
         }
     # Compare the best deterministic puncture-calculus result against the public
-    # LCS [[15,3,3]] fixture using exact X/Z row-space equivalence under qubit
+    # listed puncture-derived [[15,3,3]] reference fixture using exact X/Z row-space equivalence under qubit
     # permutations. A negative result is deliberately not treated as novelty.
-    public_gx, public_gz, public_n = lcs_15_3_3_reference()
+    public_gx, public_gz, public_n = listed_15_3_3_puncture_reference()
     puncture_best = report["puncture_calculus"].get("best_candidate")
     if (args.n == public_n and args.k == 3 and puncture_best is not None
             and report["puncture_calculus"].get("status") == "CANDIDATES_FOUND"):
-        report["public_lcs_equivalence"] = compare_css_subsystem_codes_under_qubit_permutation(
+        report["listed_15q_reference_equivalence"] = compare_css_subsystem_codes_under_qubit_permutation(
             puncture_best["gx_rows"], puncture_best["gz_rows"],
             public_gx, public_gz, public_n,
         )
-        if report["public_lcs_equivalence"].get("status") == "EQUIVALENT":
+        if report["listed_15q_reference_equivalence"].get("status") == "EQUIVALENT":
             # The comparison covers only axis-preserving physical-qubit permutations.
             # It is an exact equivalence finding for this best candidate, not a
             # statement about every puncture leaf or about all code equivalences.
             puncture_best["novelty_status"] = (
-                "NOT_NOVEL_RELATIVE_TO_PUBLIC_LCS_UP_TO_QUBIT_PERMUTATION"
+                "NOT_NOVEL_RELATIVE_TO_LISTED_15Q_REFERENCE_UP_TO_QUBIT_PERMUTATION"
             )
             puncture_best["prior_art_assessment"] = {
                 "status": "EQUIVALENT",
-                "reference": "public LCS [[15,3,3]]",
-                "scope": report["public_lcs_equivalence"].get("equivalence_scope"),
-                "source_to_target_qubit_permutation": report["public_lcs_equivalence"].get(
+                "reference": "listed [[15,3,3]] puncture reference",
+                "scope": report["listed_15q_reference_equivalence"].get("equivalence_scope"),
+                "source_to_target_qubit_permutation": report["listed_15q_reference_equivalence"].get(
                     "source_to_target_qubit_permutation"
                 ),
-                "method": report["public_lcs_equivalence"].get("method"),
+                "method": report["listed_15q_reference_equivalence"].get("method"),
             }
     else:
-        report["public_lcs_equivalence"] = {
+        report["listed_15q_reference_equivalence"] = {
             "status": "NOT_RUN",
             "reason": "requires an accepted puncture-calculus candidate at n=15, k=3",
             "not_a_novelty_certificate": True,
@@ -109,9 +109,9 @@ def main() -> None:
         "scope": "code-capacity only; no circuit-level noise or layout cost",
     }
     prior_art_status = "UNASSESSED"
-    if report["public_lcs_equivalence"].get("status") == "EQUIVALENT":
+    if report["listed_15q_reference_equivalence"].get("status") == "EQUIVALENT":
         prior_art_status = (
-            "BEST_PUNCTURE_CANDIDATE_EQUIVALENT_TO_PUBLIC_LCS"
+            "BEST_PUNCTURE_CANDIDATE_EQUIVALENT_TO_LISTED_15Q_REFERENCE"
             "_UP_TO_PHYSICAL_QUBIT_PERMUTATION"
         )
     report["search_goal"] = {
@@ -143,11 +143,11 @@ def main() -> None:
             "candidates_examined": report["puncture_calculus"].get("candidates_examined"),
             "best_candidate": report["puncture_calculus"].get("best_candidate"),
         },
-        "public_lcs_equivalence": {
-            "status": report["public_lcs_equivalence"]["status"],
-            "method": report["public_lcs_equivalence"].get("method"),
-            "source_to_target_qubit_permutation": report["public_lcs_equivalence"].get("source_to_target_qubit_permutation"),
-            "reason": report["public_lcs_equivalence"].get("reason"),
+        "listed_15q_reference_equivalence": {
+            "status": report["listed_15q_reference_equivalence"]["status"],
+            "method": report["listed_15q_reference_equivalence"].get("method"),
+            "source_to_target_qubit_permutation": report["listed_15q_reference_equivalence"].get("source_to_target_qubit_permutation"),
+            "reason": report["listed_15q_reference_equivalence"].get("reason"),
         },
         "output": str(args.output),
     }, indent=2))

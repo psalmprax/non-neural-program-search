@@ -1,6 +1,6 @@
-# Preregistered experiment: SCIENTIA-X-001
+# Experiment protocol: SCIENTIA-X-001
 
-**Status:** protocol fixed before running the benchmark.
+**Status:** protocol specification; not preregistered. Repository history does not establish a protocol committed before implementation.
 
 **Protocol ID:** \`SCIENTIA-X-BENCH-001\`
 

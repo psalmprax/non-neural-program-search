@@ -1,7 +1,7 @@
-# Preregistered experiment: SCIENTIA-X proposer comparison 001
+# Experiment protocol: SCIENTIA-X proposer comparison 001
 
 **Protocol ID:** \`SCIENTIA-X-PROP-BENCH-001\`  
-**Status:** protocol fixed before the confirmatory benchmark run.
+**Status:** protocol specification; not preregistered. Repository history does not establish a protocol committed before implementation.
 
 ## Question
 

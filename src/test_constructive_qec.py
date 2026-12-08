@@ -93,8 +93,6 @@ def test_asymmetric_noise_search_finds_32_qubit_d5_d3_candidate():
     assert candidate["noise"]["p_logical_total"] == pytest.approx(5.6605426002054315e-6, rel=1e-12)
 
 
-
-
 def test_bounded_28_qubit_d4_d3_search_reproduces_exact_failure():
     result = search_product_profiles(
         k=3,

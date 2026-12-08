@@ -25,7 +25,7 @@ One unit charges one AST node visit for one training row. This is not a measured
 | Seeded random program sampling | 55.6% (10/18) | 27.8% (5/18) | 4.565 | 3,988 |
 | Evolutionary program search | 44.4% (8/18) | 16.7% (3/18) | 0.374 | 3,977 |
 
-The top candidate was selected by training error only. Holdout observations were used only to score its forward performance. No proposer had a non-zero false-fit rate under the preregistered definition in this run.
+The top candidate was selected by training error only. Holdout observations were used only to score its forward performance. No proposer had a non-zero false-fit rate under the protocol-defined definition in this run.
 
 ## Interpretation
 

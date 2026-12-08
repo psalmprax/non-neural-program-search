@@ -586,8 +586,8 @@ def rotated_toric_4x4_reference() -> tuple[tuple[int, ...], tuple[int, ...], int
     return gx, gz, 16
 
 
-def lcs_15_3_3_reference() -> tuple[tuple[int, ...], tuple[int, ...], int]:
-    """Return the public LCS [[15,3,3]] parity-check reference fixture."""
+def listed_15_3_3_puncture_reference() -> tuple[tuple[int, ...], tuple[int, ...], int]:
+    """Return the listed [[15,3,3]] puncture-derived parity-check reference fixture."""
     x_supports = (
         (0, 3, 11, 14), (1, 2, 12, 13), (0, 1, 4, 5),
         (2, 3, 6, 7), (4, 7, 8, 10), (8, 9, 11, 12),
@@ -752,6 +752,6 @@ __all__ = [
     "puncture_css_subsystem",
     "search_css_puncture_calculus",
     "rotated_toric_4x4_reference",
-    "lcs_15_3_3_reference",
+    "listed_15_3_3_puncture_reference",
     "compare_css_subsystem_codes_under_qubit_permutation",
 ]

@@ -1,4 +1,4 @@
-"""Preregistered correctness benchmark for resumable evolutionary search."""
+"""Protocol-defined correctness benchmark for resumable evolutionary search."""
 from __future__ import annotations
 
 import hashlib

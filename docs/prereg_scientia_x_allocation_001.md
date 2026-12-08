@@ -1,7 +1,7 @@
-# Preregistered experiment: SCIENTIA-X adaptive compute allocation 001
+# Experiment protocol: SCIENTIA-X adaptive compute allocation 001
 
 **Protocol ID:** `SCIENTIA-X-ALLOC-001`  
-**Status:** protocol fixed before the confirmatory benchmark run.
+**Status:** protocol specification; not preregistered. Repository history does not establish a protocol committed before implementation.
 
 ## Question
 

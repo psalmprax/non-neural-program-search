@@ -9,7 +9,7 @@
 
 ## Software acceptance
 
-**All six preregistered software acceptance checks passed.**
+**All six protocol-specified software acceptance checks passed.**
 
 | Acceptance check | Result |
 |---|---|
@@ -36,7 +36,7 @@ The initial prior was \(P(H_{\mathrm{LOW}})=P(H_{\mathrm{HIGH}})=0.5\). Each hyp
 
 For the detection-limited experiment, 209 reports were exact and 815 were censored. For the uncensored experiment, all 1,024 reports were exact.
 
-Under this synthetic model and the preregistered cost values, the detection-limited design has the higher estimated information per cost, despite slightly lower total EIG. Its lower Monte Carlo-adjusted information per cost is also higher. This is a result of this fixture only; it is not evidence that censoring is generally beneficial. The lower adjustment is \(EIG - 1.645\times SE\), truncated at zero. It quantifies Monte Carlo simulation uncertainty only, not posterior uncertainty or robustness to model misspecification.
+Under this synthetic model and the protocol-specified cost values, the detection-limited design has the higher estimated information per cost, despite slightly lower total EIG. Its lower Monte Carlo-adjusted information per cost is also higher. This is a result of this fixture only; it is not evidence that censoring is generally beneficial. The lower adjustment is \(EIG - 1.645\times SE\), truncated at zero. It quantifies Monte Carlo simulation uncertainty only, not posterior uncertainty or robustness to model misspecification.
 
 ## Sequential observation demonstration
 

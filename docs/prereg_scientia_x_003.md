@@ -1,8 +1,8 @@
-# Preregistered experiment: SCIENTIA-X-003
+# Experiment protocol: SCIENTIA-X-003
 
 **Protocol ID:** `SCIENTIA-X-BENCH-003`
 
-**Status:** deterministic stress fixture and acceptance criteria fixed before execution.
+**Status:** protocol specification; not preregistered. Repository history does not establish a protocol committed before implementation.
 
 ## Question
 

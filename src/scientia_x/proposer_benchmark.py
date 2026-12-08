@@ -1,4 +1,4 @@
-"""Preregistered matched-static-work comparison of SCIENTIA-X proposers."""
+"""Protocol-defined matched-static-work comparison of SCIENTIA-X proposers."""
 from __future__ import annotations
 
 import hashlib

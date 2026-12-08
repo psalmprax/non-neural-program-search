@@ -9,7 +9,7 @@ from scientia_x.uncertainty import run_likelihood_uncertainty_benchmark
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Run the preregistered SCIENTIA-X-003 likelihood-uncertainty benchmark."
+        description="Run the protocol-defined SCIENTIA-X-003 likelihood-uncertainty benchmark."
     )
     parser.add_argument("--output", default="scientia-x-benchmark-003.json")
     args = parser.parse_args()

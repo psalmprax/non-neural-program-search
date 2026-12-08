@@ -1,7 +1,7 @@
-# Preregistered experiment: SCIENTIA-X-CONT-002
+# Experiment protocol: SCIENTIA-X-CONT-002
 
 **Protocol ID:** SCIENTIA-X-CONT-002  
-**Status:** protocol fixed before the confirmatory CI run.
+**Status:** protocol specification; not preregistered. Repository history does not establish a protocol committed before implementation.
 
 ## Question
 

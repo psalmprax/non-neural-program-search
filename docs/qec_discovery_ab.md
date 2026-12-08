@@ -104,7 +104,7 @@ The broader search also found:
 | Constructive BBS control | Physical qubits | (k) | (d_X,d_Z) | Exact total (p_L) |
 |---|---:|---:|---:|---:|
 | BBS, 21-qubit candidate | 21 | 3 | 3, 3 | (1.3504530755\times10^{-4}) |
-| BBS, 28-qubit candidate | 28 | 3 | 4, 3 | (8.7020853224\times10^{-5}) |
+| BBS, 28-qubit candidate | 28 | 3 | 4, 3 | (5.7525925573\times10^{-5}) |
 | B1, asymmetric-noise candidate | 32 | 3 | 5, 3 | (5.6605426002\times10^{-6}) |
 | B2, higher Z-distance candidate | 40 | 3 | 5, 4 | (7.3953594357\times10^{-6}) |
 

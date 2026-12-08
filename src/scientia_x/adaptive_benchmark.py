@@ -1,4 +1,4 @@
-"""Deterministic, preregistered adaptive experiment-planning benchmark."""
+"""Deterministic, protocol-defined adaptive experiment-planning benchmark."""
 from __future__ import annotations
 
 import math

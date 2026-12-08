@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the preregistered SCIENTIA-X adaptive compute-allocation benchmark."""
+"""Run the protocol-defined SCIENTIA-X adaptive compute-allocation benchmark."""
 from __future__ import annotations
 
 import argparse

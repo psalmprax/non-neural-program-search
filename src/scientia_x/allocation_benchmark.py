@@ -1,4 +1,4 @@
-"""Preregistered simulation benchmark for sequential proposer compute allocation."""
+"""Protocol-defined simulation benchmark for sequential proposer compute allocation."""
 from __future__ import annotations
 
 import hashlib

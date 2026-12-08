@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the preregistered SCIENTIA-X actual-proposer allocation benchmark."""
+"""Run the protocol-defined SCIENTIA-X actual-proposer allocation benchmark."""
 from __future__ import annotations
 
 import argparse

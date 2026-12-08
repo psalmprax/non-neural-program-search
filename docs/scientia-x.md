@@ -61,7 +61,7 @@ Synthetic tests cover exact and noisy discrimination, EIG ranking, cost filterin
 
 ## First registered experiment-selection benchmark
 
-The next increment is preregistered in [`docs/prereg_scientia_x_001.md`](prereg_scientia_x_001.md) and implemented in `src/scientia_x/benchmark.py`. It compares EIG, random selection, a fixed predeclared schedule, and a posterior predictive-mean residual-reduction proxy. Two conditions separate ordinary binary partition tests from tests in which hypotheses have different outcome distributions but the same conditional mean. The benchmark fixes its seed, number of trials, cost budget, metrics and interpretation boundaries before running. Core CI executes it and uploads a machine-readable report.
+The next increment is specified by the protocol in [`docs/prereg_scientia_x_001.md`](prereg_scientia_x_001.md) and implemented in `src/scientia_x/benchmark.py`. It compares EIG, random selection, a fixed predeclared schedule, and a posterior predictive-mean residual-reduction proxy. Two conditions separate ordinary binary partition tests from tests in which hypotheses have different outcome distributions but the same conditional mean. The benchmark fixes its seed, number of trials, cost budget, metrics and interpretation boundaries before running. Core CI executes it and uploads a machine-readable report.
 
 The mean-residual policy is deliberately described as a conditional-mean proxy, not a fully general residual-based design method. The equal-mean condition tests one specific weakness of mean-only criteria; it cannot establish a general advantage for EIG.
 
@@ -78,7 +78,7 @@ policy. The plan inputs, outcome, expected metrics and policy digest are
 recorded in the append-only evidence ledger; plan events do not change the
 posterior and are ignored during posterior replay.
 
-The deterministic counterexample benchmark is preregistered in
+The deterministic counterexample benchmark is specified by the protocol in
 [`docs/prereg_scientia_x_002.md`](prereg_scientia_x_002.md). It contrasts
 exact lookahead with receding one-step EIG-per-cost on a four-hypothesis
 fixture where the best follow-up depends on the first observation. It is a
@@ -162,7 +162,7 @@ index. A candidate can be converted into a `Hypothesis` for the shared
 archive, but doing so does not set a posterior, establish equivalence, or
 promote the candidate as scientifically valid.
 
-The first head-to-head study is preregistered in
+The first head-to-head study is specified by the protocol in
 [`docs/prereg_scientia_x_proposers_001.md`](prereg_scientia_x_proposers_001.md).
 All proposers receive identical training data and a 4,000-unit static
 interpreter-work cap on each of six synthetic equation families and three
@@ -227,7 +227,7 @@ available as separate lineage records. A conflicting expression or
 representation under the same problem-scoped candidate ID fails closed.
 
 Independent validation results are recorded as separate events with an
-evaluator ID, preregistered protocol ID, replicate ID, dataset digest, outcome,
+evaluator ID, protocol ID, replicate ID, dataset digest, outcome,
 and metric values. Raw holdout observations are not stored by this layer.
 Validation receipts do not modify proposal batches, candidate expressions,
 the active hypothesis set, or its posterior. Replay is chronological, so a
@@ -247,7 +247,7 @@ with the largest sample.
 
 The reward channel is restricted to independent validation receipts in
 `ProposalMemory`. Each allocator instance is bound to an explicit
-`context_id` (for example, one preregistered task family); a validation receipt
+`context_id` (for example, one declared task family); a validation receipt
 must carry the same `allocation_context_id` in its details. Callers specify an
 approved protocol ID and may allow-list evaluator IDs. Results from other task
 strata cannot contaminate this allocator's posterior. PASS increments
@@ -376,7 +376,7 @@ different training problem, grammar, population configuration, or seed is
 rejected. A pending expression is processed before any new random variation
 after restart, preventing a tranche boundary from silently dropping it.
 
-The preregistered `SCIENTIA-X-EVO-RESUME-001` study compares four serialized
+The `SCIENTIA-X-EVO-RESUME-001` protocol compares four serialized
 tranches against one uninterrupted run using identical aggregate evaluation
 and static-work budgets. Its acceptance criteria concern exact candidate-set,
 checkpoint-state, and resource-accounting parity. It does not claim better
@@ -501,4 +501,4 @@ claim.
 4. Add external validation interfaces, reproducible run packages, and a one-way APEDP-X evidence bridge without internal coupling.
 5. Extend continuous models to domain-specific, multivariate and heavy-tailed measurement processes, and test them against independently generated scientific measurements. Keep fixed equal allocation as the default until adaptive allocation wins replicated paired studies.
 
-Each increment must be ablated and benchmarked. Features that fail their preregistered acceptance criteria should be revised or removed.
+Each increment must be ablated and benchmarked. Features that fail their declared acceptance criteria should be revised or removed.

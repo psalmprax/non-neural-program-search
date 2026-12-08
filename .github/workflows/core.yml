@@ -54,21 +54,21 @@ jobs:
       - name: Exact categorical QEC fault model
         working-directory: src
         run: python -m pytest test_qec_x_categorical.py -q
-      - name: Run preregistered SCIENTIA-X-001 benchmark
+      - name: Run protocol-defined SCIENTIA-X-001 benchmark
         run: python scripts/run_scientia_x_benchmark.py --trials 500 --seed 20261208 --cost-budget 1.10 --output scientia-x-benchmark-001.json
       - name: Upload SCIENTIA-X benchmark report
         uses: actions/upload-artifact@v4
         with:
           name: scientia-x-benchmark-001
           path: scientia-x-benchmark-001.json
-      - name: Run preregistered SCIENTIA-X-002 adaptive-planning benchmark
+      - name: Run protocol-defined SCIENTIA-X-002 adaptive-planning benchmark
         run: python scripts/run_scientia_x_adaptive_benchmark.py --output scientia-x-benchmark-002.json
       - name: Upload SCIENTIA-X-002 benchmark report
         uses: actions/upload-artifact@v4
         with:
           name: scientia-x-benchmark-002
           path: scientia-x-benchmark-002.json
-      - name: Run preregistered SCIENTIA-X-003 likelihood-uncertainty benchmark
+      - name: Run protocol-defined SCIENTIA-X-003 likelihood-uncertainty benchmark
         run: python scripts/run_scientia_x_uncertainty_benchmark.py --output scientia-x-benchmark-003.json
       - name: Upload SCIENTIA-X-003 benchmark report
         uses: actions/upload-artifact@v4
@@ -76,7 +76,7 @@ jobs:
           name: scientia-x-benchmark-003
           path: scientia-x-benchmark-003.json
 
-      - name: Run preregistered SCIENTIA-X-PROP-001 matched-budget proposer benchmark
+      - name: Run protocol-defined SCIENTIA-X-PROP-001 matched-budget proposer benchmark
         run: python scripts/run_scientia_x_proposer_benchmark.py --seed 20261208 --replicates 3 --evaluation-budget 1000 --work-budget 4000 --output scientia-x-proposer-benchmark-001.json
       - name: Upload SCIENTIA-X proposer benchmark report
         uses: actions/upload-artifact@v4
@@ -84,7 +84,7 @@ jobs:
           name: scientia-x-proposer-benchmark-001
           path: scientia-x-proposer-benchmark-001.json
 
-      - name: Run preregistered SCIENTIA-X-ALLOC-001 adaptive compute-allocation benchmark
+      - name: Run protocol-defined SCIENTIA-X-ALLOC-001 adaptive compute-allocation benchmark
         run: python scripts/run_scientia_x_allocation_benchmark.py --seed 20261208 --replicates 200 --total-work-units 12000 --chunk-work-units 100 --min-exploration-chunks 3 --bootstrap-samples 2000 --output scientia-x-allocation-benchmark-001.json
       - name: Upload SCIENTIA-X adaptive compute-allocation benchmark report
         uses: actions/upload-artifact@v4
@@ -92,7 +92,7 @@ jobs:
           name: scientia-x-allocation-benchmark-001
           path: scientia-x-allocation-benchmark-001.json
 
-      - name: Run preregistered SCIENTIA-X-ALLOC-REAL-001 actual-proposer allocation benchmark
+      - name: Run protocol-defined SCIENTIA-X-ALLOC-REAL-001 actual-proposer allocation benchmark
         run: python scripts/run_scientia_x_real_allocation_benchmark.py --seed 20261208 --replicates-per-family 24 --chunk-work-units 500 --evaluation-budget 1000 --min-exploration-chunks 2 --bootstrap-samples 2000 --output scientia-x-real-allocation-benchmark-001.json
       - name: Upload SCIENTIA-X actual-proposer allocation benchmark report
         uses: actions/upload-artifact@v4
@@ -100,7 +100,7 @@ jobs:
           name: scientia-x-real-allocation-benchmark-001
           path: scientia-x-real-allocation-benchmark-001.json
 
-      - name: Run preregistered SCIENTIA-X-EVO-RESUME-001 checkpoint parity benchmark
+      - name: Run protocol-defined SCIENTIA-X-EVO-RESUME-001 checkpoint parity benchmark
         run: python scripts/run_scientia_x_evolutionary_checkpoint_benchmark.py --seed 20261208 --replicates 3 --output scientia-x-evolutionary-checkpoint-benchmark-001.json
       - name: Upload SCIENTIA-X evolutionary checkpoint benchmark report
         uses: actions/upload-artifact@v4
@@ -108,7 +108,7 @@ jobs:
           name: scientia-x-evolutionary-checkpoint-benchmark-001
           path: scientia-x-evolutionary-checkpoint-benchmark-001.json
 
-      - name: Run preregistered SCIENTIA-X-CONT-001 continuous and censored likelihood benchmark
+      - name: Run protocol-defined SCIENTIA-X-CONT-001 continuous and censored likelihood benchmark
         run: python scripts/run_scientia_x_continuous_benchmark.py --output scientia-x-continuous-benchmark-001.json
       - name: Upload SCIENTIA-X continuous likelihood benchmark report
         uses: actions/upload-artifact@v4
@@ -116,7 +116,7 @@ jobs:
           name: scientia-x-continuous-benchmark-001
           path: scientia-x-continuous-benchmark-001.json
 
-      - name: Run preregistered SCIENTIA-X-CONT-002 particle-rejuvenation benchmark
+      - name: Run protocol-defined SCIENTIA-X-CONT-002 particle-rejuvenation benchmark
         run: python scripts/run_scientia_x_continuous_rejuvenation_benchmark.py --output scientia-x-continuous-rejuvenation-benchmark-002.json
       - name: Upload SCIENTIA-X particle-rejuvenation benchmark report
         uses: actions/upload-artifact@v4

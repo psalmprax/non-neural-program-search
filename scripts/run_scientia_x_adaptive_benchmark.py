@@ -9,7 +9,7 @@ from scientia_x.adaptive_benchmark import run_adaptive_planning_benchmark
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Run the preregistered SCIENTIA-X-002 adaptive-policy benchmark."
+        description="Run the protocol-defined SCIENTIA-X-002 adaptive-policy benchmark."
     )
     parser.add_argument(
         "--output",

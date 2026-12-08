@@ -1,7 +1,7 @@
-# Preregistered experiment: SCIENTIA-X-CONT-001
+# Experiment protocol: SCIENTIA-X-CONT-001
 
 **Protocol ID:** `SCIENTIA-X-CONT-001`  
-**Status:** protocol fixed before the confirmatory CI run.
+**Status:** protocol specification; not preregistered. Repository history does not establish a protocol committed before implementation.
 
 ## Question
 
@@ -11,7 +11,7 @@ Can SCIENTIA-X represent correlated uncertainty over continuous Gaussian measure
 
 Each hypothesis-conditional measurement likelihood is a univariate Gaussian parameterised by its mean \(\mu\) and log standard deviation \(\log \sigma\). A weighted particle approximation represents the joint distribution of \((\mu,\log\sigma)\), including non-zero covariance between the two parameters.
 
-The initial particles are sampled from a bivariate normal with preregistered mean vector, covariance matrix, particle count, and seed. Each exact observation reweights particles by the Gaussian density. An interval-censored observation reweights them by the Gaussian probability mass of the reported interval. The hypothesis posterior is updated using the corresponding hypothesis-specific posterior-predictive density or interval probability.
+The initial particles are sampled from a bivariate normal with protocol-specified mean vector, covariance matrix, particle count, and seed. Each exact observation reweights particles by the Gaussian density. An interval-censored observation reweights them by the Gaussian probability mass of the reported interval. The hypothesis posterior is updated using the corresponding hypothesis-specific posterior-predictive density or interval probability.
 
 Particle updates use importance reweighting without rejuvenation. Effective sample size is reported. This implementation is an approximate sequential Monte Carlo representation, not a conjugate posterior and not a general-purpose censored regression engine.
 

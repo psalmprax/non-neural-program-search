@@ -67,8 +67,8 @@ This is a meaningful positive control: a puncture of the published
 [[16,2,4]] reference produces a verified [[15,3,3]] CSS code. The CI search
 found 16 accepted puncture leaves; its best candidate was punctured at source
 coordinate 12. The exact row-space equivalence audit proved that this best
-candidate is equivalent to the public LCS [[15,3,3]] reference under an
-axis-preserving physical-qubit permutation. The source-to-target mapping is
+candidate is equivalent to the listed [[15,3,3]] puncture reference under an
+axis-preserving physical-qubit permutation. The 15-qubit listing records this entry as the punctured descendant of its listed 16-qubit entry; it does not call the 15-qubit code LCS. The branch's check matrices match that listing, so this report uses only the neutral term “listed puncture reference”. The source-to-target mapping is
 
 ```text
 [10, 7, 3, 14, 8, 4, 0, 11, 9, 5, 1, 12, 6, 2, 13]
@@ -76,7 +76,7 @@ axis-preserving physical-qubit permutation. The source-to-target mapping is
 
 The graph isomorphism result was independently checked by mapping canonical
 GF(2) X and Z row-space bases. This candidate is therefore a reproduction of
-a known LCS code, not a new code discovery. The equivalence check covers
+a listed puncture-derived [[15,3,3]] reference, not a new code discovery. The equivalence check covers
 physical-qubit permutations while preserving X and Z axes; it does not cover
 local Clifford transformations, X/Z swaps, code deformation or all possible
 subsystem equivalences. Only the best candidate was compared in this run;
@@ -135,7 +135,7 @@ sizes.
 - The 3x3 Bacon-Shor control completed. Its single-fault audit reported zero
   first-order failure floor under the tested finite model; 3 of 64 shots
   failed (4.6875%, Wilson 95% interval 1.61%–12.90%).
-- The punctured 15-qubit LCS-equivalent candidate completed but was
+- The punctured 15-qubit listed-reference-equivalent candidate completed but was
   `NOT_SINGLE_FAULT_TOLERANT` under this extraction model. Its first-order
   failure floor was 0.2866%; 3 of 64 shots failed. This is a material
   negative result for the present unflagged circuit, not a code-distance
@@ -154,7 +154,7 @@ every circuit was evaluated.
 ## Exact code-equivalence check
 
 The search runner now compares its best puncture-calculus candidate with the
-public LCS [[15,3,3]] reference. The comparison enumerates every nonzero word
+listed [[15,3,3]] puncture reference. The comparison enumerates every nonzero word
 in each complete X and Z gauge row space and builds a coloured incidence
 graph over those words and physical-qubit coordinates. An exact graph
 isomorphism provides a candidate coordinate permutation; the permutation is
