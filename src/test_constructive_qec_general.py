@@ -158,6 +158,12 @@ def test_puncture_calculus_finds_and_exactly_scores_target_code():
     assert (best["verification"]["d_x"], best["verification"]["d_z"]) == (3, 3)
     assert best["noise"]["decoder"] == "exact_maximum_likelihood_over_gauge_cosets"
     assert best["novelty_status"] == "UNASSESSED"
+    public_gx, public_gz, public_n = lcs_15_3_3_reference()
+    equivalence = compare_css_subsystem_codes_under_qubit_permutation(
+        best["gx_rows"], best["gz_rows"], public_gx, public_gz, public_n
+    )
+    assert equivalence["status"] == "EQUIVALENT"
+    assert equivalence["not_a_novelty_certificate"] is True
 
 
 def test_public_lcs_15_3_3_reference_is_exactly_verified_by_gf2_enumeration():

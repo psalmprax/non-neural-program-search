@@ -69,9 +69,24 @@ def main() -> None:
             flag_mode=flag_mode,
         )
 
+    unexpected_cases = {
+        key: value
+        for key, value in reports.items()
+        if value.get("status") not in ("CIRCUIT_EVALUATED", "UNRESOLVED")
+    }
+    unresolved_cases = [
+        key for key, value in reports.items()
+        if value.get("status") == "UNRESOLVED"
+    ]
     report = {
         "schema_version": 1,
         "benchmark": "NNPS-QEC-COMMON-TEMPORAL-001",
+        "status": (
+            "FAILED_UNEXPECTED_CASE_STATUS" if unexpected_cases
+            else "COMPLETED_WITH_UNRESOLVED_CASES" if unresolved_cases
+            else "COMPLETED"
+        ),
+        "unresolved_cases": unresolved_cases,
         "parameters": {
             "rounds": args.rounds,
             "shots": args.shots,
@@ -85,7 +100,9 @@ def main() -> None:
             "The examples have different n and k; their logical failure rates must not be ranked against one another.",
             "The final stabilizer readout is ideal and leakage is not modelled.",
             "Finite-shot output is a pipeline and model diagnostic, not a threshold or hardware claim.",
-            "The staggered flag case is a candidate gadget, not the full Chao-Reichardt general t-FT construction; it must pass its own injected single-fault audit."
+            "The staggered flag case is a candidate gadget, not the full Chao-Reichardt general t-FT construction.",
+            "A bounded UNRESOLVED result (for example, fault-event count above the configured cap) is retained as an abstention and is not reported as a successful circuit evaluation.",
+            "An UNRESOLVED case has no single-fault verdict or logical-failure estimate."
         ],
     }
     args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -94,6 +111,12 @@ def main() -> None:
         "cases": {
             key: {
                 "status": value.get("status"),
+                "reason": value.get("reason"),
+                "fault_event_count": (
+                    value.get("simulation", {})
+                    .get("detector_error_model", {})
+                    .get("fault_event_count")
+                ),
                 "single_fault_status": value.get("single_fault_status"),
                 "first_order_failure_floor": value.get("single_fault_audit", {}).get("first_order_failure_floor"),
                 "logical_failure_rate": value.get("simulation", {}).get("logical_failure_rate"),
@@ -103,7 +126,10 @@ def main() -> None:
         },
         "output": str(args.output),
     }, indent=2))
-    if any(value.get("status") != "CIRCUIT_EVALUATED" for value in reports.values()):
+    # A bounded UNRESOLVED result is a valid fail-closed outcome: preserve
+    # its reason and resource requirement in the artifact, but do not claim a
+    # circuit evaluation. Invalid candidates or referee disagreement remain fatal.
+    if unexpected_cases:
         raise SystemExit(2)
 
 

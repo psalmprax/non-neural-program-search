@@ -80,6 +80,22 @@ def main() -> None:
             puncture_best["gx_rows"], puncture_best["gz_rows"],
             public_gx, public_gz, public_n,
         )
+        if report["public_lcs_equivalence"].get("status") == "EQUIVALENT":
+            # The comparison covers only axis-preserving physical-qubit permutations.
+            # It is an exact equivalence finding for this best candidate, not a
+            # statement about every puncture leaf or about all code equivalences.
+            puncture_best["novelty_status"] = (
+                "NOT_NOVEL_RELATIVE_TO_PUBLIC_LCS_UP_TO_QUBIT_PERMUTATION"
+            )
+            puncture_best["prior_art_assessment"] = {
+                "status": "EQUIVALENT",
+                "reference": "public LCS [[15,3,3]]",
+                "scope": report["public_lcs_equivalence"].get("equivalence_scope"),
+                "source_to_target_qubit_permutation": report["public_lcs_equivalence"].get(
+                    "source_to_target_qubit_permutation"
+                ),
+                "method": report["public_lcs_equivalence"].get("method"),
+            }
     else:
         report["public_lcs_equivalence"] = {
             "status": "NOT_RUN",
@@ -92,12 +108,22 @@ def main() -> None:
         "syndrome": "perfect centre syndrome",
         "scope": "code-capacity only; no circuit-level noise or layout cost",
     }
+    prior_art_status = "UNASSESSED"
+    if report["public_lcs_equivalence"].get("status") == "EQUIVALENT":
+        prior_art_status = (
+            "BEST_PUNCTURE_CANDIDATE_EQUIVALENT_TO_PUBLIC_LCS"
+            "_UP_TO_PHYSICAL_QUBIT_PERMUTATION"
+        )
     report["search_goal"] = {
         "physical_qubits": args.n,
         "logical_qubits": args.k,
         "minimum_d_x": args.min_distance,
         "minimum_d_z": args.min_distance,
-        "prior_art_status": "UNASSESSED",
+        "prior_art_status": prior_art_status,
+        "prior_art_scope": (
+            "best puncture-calculus candidate only; X/Z row spaces under "
+            "axis-preserving physical-qubit permutation"
+        ),
     }
     args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({

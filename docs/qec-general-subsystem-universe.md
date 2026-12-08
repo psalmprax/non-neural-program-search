@@ -64,12 +64,24 @@ parameters and exact pure-axis dressed distances. Accepted leaves are scored
 with the existing exact code-capacity ML evaluator.
 
 This is a meaningful positive control: a puncture of the published
-[[16,2,4]] reference produces a verified [[15,3,3]] CSS code. The
-QEC Challenge record for the [[15,3,3]] LCS code also documents a
-puncture-based construction from the [[16,2,4]] parent. The generated
-child from this implementation is a valid construction-calculus output; it
-is not asserted to be the exact same matrix, layout, or circuit as the
-published LCS instance, and equivalence is not yet tested.
+[[16,2,4]] reference produces a verified [[15,3,3]] CSS code. The CI search
+found 16 accepted puncture leaves; its best candidate was punctured at source
+coordinate 12. The exact row-space equivalence audit proved that this best
+candidate is equivalent to the public LCS [[15,3,3]] reference under an
+axis-preserving physical-qubit permutation. The source-to-target mapping is
+
+```text
+[10, 7, 3, 14, 8, 4, 0, 11, 9, 5, 1, 12, 6, 2, 13]
+```
+
+The graph isomorphism result was independently checked by mapping canonical
+GF(2) X and Z row-space bases. This candidate is therefore a reproduction of
+a known LCS code, not a new code discovery. The equivalence check covers
+physical-qubit permutations while preserving X and Z axes; it does not cover
+local Clifford transformations, X/Z swaps, code deformation or all possible
+subsystem equivalences. Only the best candidate was compared in this run;
+the other accepted puncture leaves are not individually classified by this
+result. A negative comparison is not a novelty certificate.
 
 References:
 - https://qecchallenge.com/codes/16-2-4.html
@@ -111,6 +123,32 @@ case uses the same independent algebra referee, operator-pullback verifier,
 circuit-noise model and single-fault audit. Its extra flag qubits and extra
 locations are included in resource accounting; logical failure estimates
 must not be compared without matching resources and shot counts.
+
+## CI circuit smoke results
+
+The reproducible CI smoke run used two extraction rounds, 64 shots per case,
+and one-qubit, two-qubit, idle, measurement and reset probabilities of
+0.001. Results are diagnostics, not comparisons between codes of different
+sizes.
+
+- The 3x3 Bacon-Shor control completed. Its single-fault audit reported zero
+  first-order failure floor under the tested finite model; 3 of 64 shots
+  failed (4.6875%, Wilson 95% interval 1.61%–12.90%).
+- The punctured 15-qubit LCS-equivalent candidate completed but was
+  `NOT_SINGLE_FAULT_TOLERANT` under this extraction model. Its first-order
+  failure floor was 0.2866%; 3 of 64 shots failed. This is a material
+  negative result for the present unflagged circuit, not a code-distance
+  contradiction.
+- The staggered-flag version passed algebraic referee and operator-pullback
+  circuit validation, but its 85,948 fault alternatives exceeded the
+  configured 50,000-event audit cap. It returned `UNRESOLVED`. No
+  single-fault verdict or logical-failure estimate is claimed for that case.
+
+The benchmark runner preserves such budget-limited `UNRESOLVED` outcomes in
+its JSON artifact and exits successfully when all cases are either
+`CIRCUIT_EVALUATED` or explicitly `UNRESOLVED`. Invalid or referee-disagreed
+cases still fail the run. A successful smoke-job exit therefore does not mean
+every circuit was evaluated.
 
 ## Exact code-equivalence check
 

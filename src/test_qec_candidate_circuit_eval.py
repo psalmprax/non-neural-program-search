@@ -200,3 +200,30 @@ def test_candidate_evaluator_runs_staggered_flag_mode_without_false_zero_noise_t
     resources = result["simulation"]["circuit_resources"]
     assert resources["data_qubits"] + resources["syndrome_ancilla_qubits"] + resources["flag_ancilla_qubits"] == resources["total_register_qubits"]
 
+
+def test_candidate_evaluator_reports_fault_event_budget_as_unresolved():
+    from constructive_qec_general import bacon_shor_grid
+    from qec_candidate_circuit_eval import evaluate_css_candidate_circuit
+    from qec_x_advanced import CircuitNoiseModel
+
+    gx, gz, n = bacon_shor_grid(3, 3)
+    result = evaluate_css_candidate_circuit(
+        gx, gz, n,
+        noise=CircuitNoiseModel(
+            one_qubit_depolarizing=1e-3,
+            two_qubit_depolarizing=1e-3,
+            idle_depolarizing=1e-3,
+            measurement_flip=1e-3,
+            reset_error=1e-3,
+        ),
+        rounds=2,
+        shots=2,
+        seed=23,
+        decoder="BP_OSD",
+        max_fault_events=1,
+    )
+    assert result["status"] == "UNRESOLVED"
+    dem = result["simulation"]["detector_error_model"]
+    assert dem["status"] == "UNRESOLVED"
+    assert dem["fault_event_count"] > 1
+    assert "exceeds cap" in result["reason"]
