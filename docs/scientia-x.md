@@ -58,12 +58,18 @@ The repository's broader source inventory is in [`docs/prior_work.md`](prior_wor
 
 Synthetic tests cover exact and noisy discrimination, EIG ranking, cost filtering, deterministic ties, posterior updates, impossible observations, duplicate-observation protection, immutable SQLite records, hash-chain tampering, persistence/replay, and malformed/non-finite inputs. Passing these tests validates the software contract on controlled examples only. It does not establish that the likelihoods supplied by a real scientific adapter are calibrated.
 
+## First registered experiment-selection benchmark
+
+The next increment is preregistered in [`docs/prereg_scientia_x_001.md`](prereg_scientia_x_001.md) and implemented in `src/scientia_x/benchmark.py`. It compares EIG, random selection, a fixed predeclared schedule, and a posterior predictive-mean residual-reduction proxy. Two conditions separate ordinary binary partition tests from tests in which hypotheses have different outcome distributions but the same conditional mean. The benchmark fixes its seed, number of trials, cost budget, metrics and interpretation boundaries before running. Core CI executes it and uploads a machine-readable report.
+
+The mean-residual policy is deliberately described as a conditional-mean proxy, not a fully general residual-based design method. The equal-mean condition tests one specific weakness of mean-only criteria; it cannot establish a general advantage for EIG.
+
 ## Next measured increments
 
-1. Add domain adapter protocols and a benchmark harness with fixed seeds, fixed compute budgets, baselines, and held-out tasks.
-2. Add uncertainty-aware likelihood models, including continuous/noisy observations and parameter uncertainty.
-3. Add hypothesis lineage and equivalence/transform certificates without merging hypotheses solely because a proposer claims equivalence.
-4. Add adaptive multi-step experiment policies and compare them against random, greedy residual-reduction, and fixed-design baselines.
+1. Implement continuous/noisy observation models and likelihood-parameter uncertainty; compare calibration and robust experiment selection.
+2. Add hypothesis lineage and independently checkable equivalence/transform certificates without merging hypotheses solely because a proposer claims equivalence.
+3. Compare adaptive multi-step experiment policies against random, fixed and greedy alternatives on held-out task families.
+4. Add domain adapters and fixed-budget discovery benchmarks with real or independently generated scientific data.
 5. Add external validation interfaces, reproducible run packages, and an APEDP-X evidence bridge without internal coupling.
 
-Each increment must be ablated and benchmarked. Features that fail their pre-registered acceptance criteria should be revised or removed.
+Each increment must be ablated and benchmarked. Features that fail their preregistered acceptance criteria should be revised or removed.
