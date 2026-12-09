@@ -18,12 +18,16 @@ class System:
         pool = pool if pool is not None else chain.pool_for(pool_seed, n, regime)
         return chain.ChainLoop(p, eps=self.config.eps, log=self.log).run(pool, pool_seed)
 
-    def solve_deepcoder(self, seed=3, n_train=30000, budget=10000, has_training_data=True):
-        """Trains the guide on the DeepCoder-style language for this seed and solves its 300 test tasks."""
+    def solve_deepcoder(self, seed=3, n_train=30000, budget=10000, has_training_data=True, n_val=2000, test=None):
+        """Trains the guide on the DeepCoder-style language for this seed and solves its 300 test tasks (or `test`).
+
+        budget: candidates per task, or an nnps.search.SearchBudget (candidates, work, CPU or wall time, memory).
+        With Config(state_model="hand" or "generated") a state model is trained on the search's own traces first and
+        the search runs through nnps.search.LineSearchEngine (Phase 1 of docs/implementation_and_validation_spec.md)."""
         from .domains import DeepCoderDomain
         p = self.plan(Situation("deepcoder", has_training_data=has_training_data, n_ops=38))
         self.log(p.explain())
-        return DeepCoderDomain(p, seed, n_train, log=self.log).run(budget)
+        return DeepCoderDomain(p, seed, n_train, log=self.log, n_val=n_val, test=test).run(budget)
 
     def solve_manyops(self, seed=3, K=200, cold=True, budget=1000, has_training_data=True):
         """The many-operations language with K operations; cold: a fifth of them have no training data."""

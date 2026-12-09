@@ -18,16 +18,24 @@ import numpy as np
 
 # ------------------------------------------------------------------------------------------------ DeepCoder
 class DeepCoderDomain:
-    def __init__(self, plan, seed, n_train=30000, log=print):
+    def __init__(self, plan, seed, n_train=30000, log=print, n_val=2000, test=None):
+        """test: the tasks to solve (default: the studies' 300 tasks of the seed, base + 3)."""
         import deepcoder as DC
         self.DC, self.plan, self.seed, self.log = DC, plan, seed, log
-        base = 200000 + 1000 * seed                            # the studies' data for this seed
-        self.train, self.val = DC.make_dataset(n_train, base + 1), DC.make_dataset(2000, base + 2)
-        self.test = DC.make_dataset(300, base + 3, (3, 4, 5))
+        self.base = base = 200000 + 1000 * seed                # the studies' data for this seed
+        self.train, self.val = DC.make_dataset(n_train, base + 1), DC.make_dataset(n_val, base + 2)
+        self.test = DC.make_dataset(300, base + 3, (3, 4, 5)) if test is None else list(test)
         self.feat, self.nfeat, _ = DC.make_featurizer()
+        self._features, self._line_boosters, self._guides, self._state_guides, self._traces = {}, None, {}, {}, None
 
     def _F(self, ts):
         return np.array([self.DC.task_features(t, self.feat, self.nfeat) for t in ts], dtype=np.float32)
+
+    def _features_of(self, name):
+        """Features of one of the domain's task sets ("train", "val", "test"), computed once."""
+        if name not in self._features:
+            self._features[name] = self._F(getattr(self, name))
+        return self._features[name]
 
     def _Y(self, ts):
         return np.array([self.DC.presence(t) for t in ts], dtype=np.float32)
@@ -154,26 +162,38 @@ class DeepCoderDomain:
                     y[f] = 1
                     Yl.append(y)
             return np.array(R, dtype=np.float32), np.array(Yl)
-        Rt, Yt = rows(self.train, Xtr)
-        Rv, Yv = rows(self.val, Xva)
+        key = (Xtr.shape, Xva.shape, hash(Xtr.tobytes()), hash(Xva.tobytes()))
+        if self._line_boosters is None or self._line_boosters[0] != key:
+            Rt, Yt = rows(self.train, Xtr)
+            Rv, Yv = rows(self.val, Xva)
+            boosters = []
+            for f in range(DC.NF):
+                dtr = lgb.Dataset(Rt, Yt[:, f], free_raw_data=False)
+                dva = lgb.Dataset(Rv, Yv[:, f], reference=dtr)
+                b = lgb.train(dict(objective="binary", learning_rate=0.1, num_leaves=31, min_data_in_leaf=20, feature_fraction=0.3,
+                                   bagging_fraction=0.8, bagging_freq=1, lambda_l2=1.0, verbose=-1, num_threads=1, seed=self.seed),
+                              dtr, num_boost_round=300, valid_sets=[dva], callbacks=[lgb.early_stopping(20, verbose=False)])
+                boosters.append(b)
+            self._line_boosters = (key, boosters)             # kept: the state model's traces need the same guide
         Q = np.concatenate([np.hstack([Xte, np.full((len(Xte), 1), k, dtype=np.float32)]) for k in range(DC.MAXT)])
         out = np.zeros((DC.MAXT * len(Xte), DC.NF))
-        for f in range(DC.NF):
-            dtr = lgb.Dataset(Rt, Yt[:, f], free_raw_data=False)
-            dva = lgb.Dataset(Rv, Yv[:, f], reference=dtr)
-            b = lgb.train(dict(objective="binary", learning_rate=0.1, num_leaves=31, min_data_in_leaf=20, feature_fraction=0.3,
-                               bagging_fraction=0.8, bagging_freq=1, lambda_l2=1.0, verbose=-1, num_threads=1, seed=self.seed),
-                          dtr, num_boost_round=300, valid_sets=[dva], callbacks=[lgb.early_stopping(20, verbose=False)])
+        for f, b in enumerate(self._line_boosters[1]):
             out[:, f] = b.predict(Q, num_iteration=b.best_iteration)
         return out.reshape(DC.MAXT, len(Xte), DC.NF).transpose(1, 0, 2)
 
     def guide(self):
-        """Presence probabilities for every test task under the plan's guide."""
-        t0 = time.time()
+        """Presence probabilities for every test task under the plan's guide (computed once per guide)."""
         g, dg = self.plan.guide, self.plan.depth_guides
+        if (g, dg) not in self._guides:
+            self._guides[(g, dg)] = self._guide(g, dg)
+        return self._guides[(g, dg)]
+
+    def _guide(self, g, dg):
+        t0 = time.time()
         if g == "match":                                       # no training data: nothing is fitted
-            return self.match(self._F(self.test))
-        Xtr, Ytr, Xva, Yva, Xte = self._F(self.train), self._Y(self.train), self._F(self.val), self._Y(self.val), self._F(self.test)
+            return self.match(self._features_of("test"))
+        Xtr, Ytr, Xva, Yva, Xte = (self._features_of("train"), self._Y(self.train), self._features_of("val"), self._Y(self.val),
+                                   self._features_of("test"))
         if g not in ("trees", "trees&nn", "lines", "lines&nn"):
             raise ValueError(f"guide {g} is not available for the DeepCoder-style language")
         c6 = lambda p: np.clip(p, 1e-6, 1)
@@ -189,17 +209,114 @@ class DeepCoderDomain:
         self.log(f"guide {g} ready in {time.time()-t0:.0f}s")
         return pr
 
+    def trace_tasks(self):
+        """The tasks whose searches train the state model: plan.state_trace_tasks of each length 2 to 5, made from
+        seeds base + 42 to base + 45 as in study 20 (so for the same seed and count they are study 20's)."""
+        DC, n = self.DC, self.plan.state_trace_tasks
+        return sum([DC.make_dataset(n, self.base + 40 + L, (L,)) for L in (2, 3, 4, 5)], [])
+
+    def state_guide(self):
+        """The state model the plan names, trained on the search's own traces, as a StateGuide; with what it cost.
+
+        The traces come from the per-line guide with the engine of study 20 (states as sets, output type on the
+        last line): every visited state that holds only variables of the reference program or of the program the
+        search found is on a path, up to 100 others per task are not (distsearch.collect). "hand" fits boosted
+        trees on study 20's relations; "generated" first selects 240 relations from a generic graded pool on the
+        first 150 trace tasks of each length (study 22) and fits on those. Trained once per kind."""
+        from .search import RelationStateGuide
+        import distsearch as DS
+        kind = self.plan.state_model
+        if kind not in ("hand", "generated"):
+            raise ValueError(f"the plan names no state model ({kind!r})")
+        if kind in self._state_guides:
+            return self._state_guides[kind]
+        n, setting = self.plan.state_trace_tasks, (self.plan.state_trace_tasks, self.plan.state_trace_budget)
+        if self._traces is None or self._traces[0] != setting:  # both kinds learn from the same traces
+            cpu0 = time.process_time()
+            trace = self.trace_tasks()
+            PL = self.line_trees(self._features_of("train"), self._features_of("val"), self._F(trace))
+            cpu1 = time.process_time()
+            R = DS.collect(trace, PL, self.plan.state_trace_budget, np.random.default_rng(1000 * self.seed), n_neg=100,
+                           raw=True, dedup="set", last_type=True)
+            self._traces = (setting, trace, R, cpu1 - cpu0, time.process_time() - cpu1)
+        _, trace, R, cpu_guide, cpu_traces = self._traces
+        cpu2 = time.process_time()
+        info = {"kind": kind, "trace_tasks": len(trace), "trace_budget": self.plan.state_trace_budget,
+                "trace_solved": float(np.mean(R["solved"])), "rows": int(len(R["y"])), "on_path": int(R["y"].sum())}
+        if kind == "generated":
+            import genrel as G
+            keep = (R["task"] % n) < min(150, n)              # the first 150 trace tasks of each length
+            sub = {k: R[k][keep] for k in ("X", "y", "task", "depth", "src")}
+            sub["states"] = [s for s, k in zip(R["states"], keep) if k]
+            sub["values"] = R["values"]
+            selection, sel_info = G.select_graded(trace, sub, kit=G.make_kit(G.CLAMP), K=240, seed=self.seed, side="target",
+                                                  log=lambda m: None)
+            relations = G.FastGradedRel(selection)
+            X = DS.features_of(trace, R, relations)
+            info.update(relations=len(selection), selection=[list(s) for s in selection],
+                        selection_kinds=sel_info["kinds"], gain_covered=sel_info["gain_covered"])
+        else:
+            relations, X = DS.Target, R["X"]
+            info.update(relations=int(DS.NREL))
+        cpu3 = time.process_time()
+        flat, fit_info, _ = DS.fit_state_model(X.astype(np.float64), R["y"].astype(int), R["task"], seed=self.seed)
+        model = DS.StateModel(flat, w=self.plan.state_weight, form="lin", clip=8.0, rel=relations)
+        info.update(fit_info)
+        info["cpu_seconds"] = {"guide_for_traces": cpu_guide, "traces": cpu_traces, "relations": cpu3 - cpu2,
+                               "fit": time.process_time() - cpu3}
+        self.log(f"state model '{kind}': {info['rows']:,} rows from {len(trace)} trace tasks, {fit_info['trees']} trees, "
+                 f"held-out AUC {fit_info['auc_held_out']:.3f}, {sum(info['cpu_seconds'].values()):.0f}s CPU")
+        self._state_guides[kind] = (RelationStateGuide(model), info)
+        return self._state_guides[kind]
+
+    def search_one(self, i, budget, guide_probabilities=None):
+        """Search test task i under the plan through nnps.search.LineSearchEngine; returns a SearchResult.
+
+        The plan decides the engine settings and the state model; guide_probabilities, if given, replaces the plan's
+        guide for this task (a uniform prior gives the blind search). Every program found is re-executed."""
+        from .search import LineProblem, LineSearchEngine, SearchBudget, FOUND
+        if not isinstance(budget, SearchBudget):
+            budget = SearchBudget(max_evaluations=int(budget))
+        pr = self.guide()[i] if guide_probabilities is None else guide_probabilities
+        guide = self.state_guide()[0] if self.plan.state_model else None
+        result = LineSearchEngine(**(self.plan.engine or {})).search(LineProblem(self.test[i], pr), guide, budget)
+        if result.status == FOUND:
+            assert self.DC.check(self.test[i], list(result.candidates[0]))     # re-execute every solution
+        return result
+
     def run(self, budget=10000):
+        """Solve every test task. budget: a number of candidates, or an nnps.search.SearchBudget.
+
+        With no state model and a number of candidates this is the search of studies 11 to 16, unchanged. Otherwise
+        every task goes through nnps.search.LineSearchEngine, which gives the same candidates for the same settings
+        and also reports what each search spent and why it stopped."""
+        from .search import SearchBudget, FOUND
         DC, pr, cands, progs = self.DC, self.guide(), [], []
+        if not self.plan.state_model and not isinstance(budget, SearchBudget):
+            for i, t in enumerate(self.test):
+                c, p = DC.search(t, pr[i], budget) if pr.ndim == 2 else search_lines(t, pr[i], budget)
+                if c is not None:
+                    assert DC.check(t, p)                      # re-execute every solution
+                cands.append(c)
+                progs.append(None if p is None else [[DC.NAMES[f], list(a)] for f, a in p])
+            c = np.array([x if x is not None else 10 ** 9 for x in cands])
+            self.log(f"solved {np.mean(c <= budget):.3f} within {budget} candidates ({np.mean(c <= 1000):.3f} within 1,000)")
+            return {"cands": cands, "progs": progs, "ref_len": [len(t["prog"]) for t in self.test]}
+        if not isinstance(budget, SearchBudget):
+            budget = SearchBudget(max_evaluations=int(budget))
+        state_info = self.state_guide()[1] if self.plan.state_model else None
+        searches = []
         for i, t in enumerate(self.test):
-            c, p = DC.search(t, pr[i], budget) if pr.ndim == 2 else search_lines(t, pr[i], budget)
-            if c is not None:
-                assert DC.check(t, p)                          # re-execute every solution
-            cands.append(c)
-            progs.append(None if p is None else [[DC.NAMES[f], list(a)] for f, a in p])
-        c = np.array([x if x is not None else 10 ** 9 for x in cands])
-        self.log(f"solved {np.mean(c <= budget):.3f} within {budget} candidates ({np.mean(c <= 1000):.3f} within 1,000)")
-        return {"cands": cands, "progs": progs, "ref_len": [len(t["prog"]) for t in self.test]}
+            r = self.search_one(i, budget)
+            found = r.status == FOUND
+            cands.append(r.evaluations if found else None)
+            progs.append([[DC.NAMES[f], list(a)] for f, a in r.candidates[0]] if found else None)
+            searches.append({"status": r.status, "stop_reason": r.stop_reason, "evaluations": r.evaluations,
+                             "work": r.work, "guide_work": r.guide_work, "cpu_seconds": r.cpu_seconds})
+        solved = np.mean([c is not None for c in cands])
+        self.log(f"solved {solved:.3f} under {budget}")
+        return {"cands": cands, "progs": progs, "ref_len": [len(t["prog"]) for t in self.test], "searches": searches,
+                "state_model": state_info, "engine": dict(self.plan.engine)}
 
 
 def search_lines(task, PL, budget, eps=0.02):
