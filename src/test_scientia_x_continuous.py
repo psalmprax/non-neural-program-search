@@ -543,14 +543,34 @@ def _reopen(path, experiments):
 
 
 def _experiments_after(rows, upto):
-    """The experiment map after rows[upto], read from the recorded snapshots."""
+    """The experiment map after rows[upto], rebuilt from what the events record.
+
+    An observation records weights: particles and prior carry over and the measurement joins the history. A
+    rejuvenation records particles: the weights become uniform. Built with from_dict only, so that this
+    reconstruction does not share code with the replay it is used to test.
+    """
     experiments = {
         item["experiment_id"]: ContinuousExperiment.from_dict(item)
         for item in rows[0][2]["experiments"]
     }
     for _, _, payload in rows[1:upto + 1]:
-        changed = ContinuousExperiment.from_dict(payload["state_after"]["experiment"])
-        experiments[changed.experiment_id] = changed
+        record = payload["state_after"]
+        observed = "weights" in record
+        experiment_id = payload["experiment_id"] if observed else payload["configuration"]["experiment_id"]
+        experiment = experiments[experiment_id]
+        beliefs = {}
+        for hypothesis_id, belief in experiment.likelihood_beliefs.items():
+            stored = belief.to_dict()
+            if observed:
+                stored["weights"] = record["weights"][hypothesis_id]
+                stored["conditioning_history"] = stored["conditioning_history"] + [payload["measurement"]]
+            else:
+                count = len(stored["weights"])
+                assert count & (count - 1) == 0, "uniform weights are exact only for a power of two"
+                stored["particles"] = record["particles"][hypothesis_id]
+                stored["weights"] = [1.0 / count] * count
+            beliefs[hypothesis_id] = CorrelatedGaussianParameterBelief.from_dict(stored)
+        experiments[experiment_id] = replace(experiment, likelihood_beliefs=beliefs)
     return experiments
 
 
@@ -616,20 +636,35 @@ def test_a_stored_belief_loads_back_unchanged_when_its_weights_do_not_sum_to_exa
     assert math.fsum(CorrelatedGaussianParameterBelief.from_dict(doubled).weights) == pytest.approx(1.0)
 
 
-def test_state_events_record_the_state_they_produce_and_only_what_changed():
+def test_state_events_record_the_numbers_they_compute_and_nothing_else():
     rows = _genuine_rows(make_experiments(64), SCRIPT[:5])
     assert rows[0][2]["schema_version"] == CONTINUOUS_SCHEMA_VERSION
     observation = rows[2][2]
     assert rows[2][0] == OBSERVATION_EVENT
     assert observation["schema_version"] == CONTINUOUS_SNAPSHOT_SCHEMA_VERSION
-    assert set(observation["state_after"]) == {"posterior", "experiment"}
-    assert observation["state_after"]["experiment"]["experiment_id"] == "limited"
+    assert observation["experiment_id"] == "limited"
+    assert set(observation["state_after"]) == {"posterior", "weights"}
     assert math.fsum(observation["state_after"]["posterior"].values()) == pytest.approx(1.0)
+    assert set(observation["state_after"]["weights"]) == {"H_LOW", "H_HIGH"}
+    for weights in observation["state_after"]["weights"].values():
+        assert len(weights) == 64 and abs(math.fsum(weights) - 1.0) < 1e-12
     rejuvenation = rows[5][2]
     assert rows[5][0] == CONTINUOUS_REJUVENATION_EVENT
     assert rejuvenation["schema_version"] == CONTINUOUS_SNAPSHOT_SCHEMA_VERSION
-    assert set(rejuvenation["state_after"]) == {"experiment"}
-    assert rejuvenation["state_after"]["experiment"]["experiment_id"] == "wide"
+    assert set(rejuvenation["state_after"]) == {"particles"}
+    for particles in rejuvenation["state_after"]["particles"].values():
+        assert len(particles) == 64 and all(len(particle) == 2 for particle in particles)
+    # Particles and the conditioning history are not repeated in every observation event, so an event does
+    # not grow with the number of observations before it.
+    first, last = (json.dumps(row[2]) for row in (_genuine_rows(make_experiments(64))[index] for index in (1, 9)))
+    assert "conditioning_history" not in first and "particles" not in first
+    assert abs(len(last) - len(first)) < 0.02 * len(first)
+    # The states rebuilt from these records are the states the archive held.
+    ledger = EvidenceLedger()
+    archive = ContinuousInferenceArchive(PRIOR, make_experiments(64), ledger=ledger)
+    _run_script(archive, SCRIPT[:5])
+    assert _experiments_after(rows, 5) == dict(archive.experiments)
+    ledger.close()
 
 
 @pytest.mark.parametrize("steps", [1, 2, len(SCRIPT)])
@@ -664,12 +699,20 @@ def test_reopened_archive_holds_exactly_the_state_that_was_written(tmp_path, ste
     ledger_again.close()
 
 
+# With 64 particles the uniform weights a rejuvenation leaves are exact. With 237 they are not: 237 weights of
+# 1/237 sum to 0.9999999999999999, the constructor divides by that, and the result sums to 1.0000000000000002.
+# That is the case that broke loading at 242bc30, reached here through a rejuvenation.
+@pytest.mark.parametrize("particle_count", [64, 237])
 @pytest.mark.parametrize("writer_is_the_other_library", [False, True])
 def test_replay_under_different_round_off_continues_from_the_recorded_state(
-    tmp_path, monkeypatch, writer_is_the_other_library
+    tmp_path, monkeypatch, writer_is_the_other_library, particle_count
 ):
+    uniform = CorrelatedGaussianParameterBelief(
+        ((0.0, 0.0),) * particle_count, (1.0 / particle_count,) * particle_count
+    ).weights
+    assert (math.fsum(uniform) == 1.0) == (particle_count == 64)
     path = tmp_path / "round-off.sqlite3"
-    experiments = make_experiments(64)
+    experiments = make_experiments(particle_count)
     restore_arithmetic = _one_ulp_noise(monkeypatch)
     if not writer_is_the_other_library:
         restore_arithmetic()
@@ -706,27 +749,6 @@ def test_replay_under_different_round_off_continues_from_the_recorded_state(
     ledger_again.close()
 
 
-def _tilted(belief):
-    """The same belief with a tenth of its weight moved onto its first particle."""
-    weights = [0.9 * weight for weight in belief.weights]
-    weights[0] += 0.1
-    return replace(belief, weights=tuple(weights))
-
-
-def _shifted(belief, amount):
-    """The same belief with every particle mean moved by a fixed amount."""
-    return replace(
-        belief, particles=tuple((mean + amount, log_sigma) for mean, log_sigma in belief.particles)
-    )
-
-
-def _with_belief(experiment_payload, hypothesis_id, change):
-    experiment = ContinuousExperiment.from_dict(experiment_payload)
-    beliefs = dict(experiment.likelihood_beliefs)
-    beliefs[hypothesis_id] = change(beliefs[hypothesis_id])
-    return replace(experiment, likelihood_beliefs=beliefs).to_dict()
-
-
 def _forge_posterior(rows):
     state = rows[1][2]["state_after"]
     state["posterior"] = {"H_HIGH": state["posterior"]["H_HIGH"] + 1e-6,
@@ -735,46 +757,50 @@ def _forge_posterior(rows):
 
 
 def _forge_weights(rows):
-    state = rows[1][2]["state_after"]
-    state["experiment"] = _with_belief(state["experiment"], "H_LOW", _tilted)
+    # A tenth of the weight moved onto the first particle.
+    weights = rows[1][2]["state_after"]["weights"]
+    weights["H_LOW"] = [0.9 * weight for weight in weights["H_LOW"]]
+    weights["H_LOW"][0] += 0.1
     _refingerprint(rows, 1)
 
 
 def _forge_weights_slightly(rows):
-    # A change of one part in a billion in the weights: far above round-off, far below sight.
-    def nudge(belief):
-        weights = [weight * (1.0 - 1e-9) for weight in belief.weights]
-        weights[0] += 1e-9
-        return replace(belief, weights=tuple(weights))
-
-    state = rows[1][2]["state_after"]
-    state["experiment"] = _with_belief(state["experiment"], "H_LOW", nudge)
+    # A change of one part in a billion: far above round-off, far below sight.
+    weights = rows[1][2]["state_after"]["weights"]
+    weights["H_LOW"] = [weight * (1.0 - 1e-9) for weight in weights["H_LOW"]]
+    weights["H_LOW"][0] += 1e-9
     _refingerprint(rows, 1)
-
-
-def _forge_particles(rows):
-    state = rows[1][2]["state_after"]
-    state["experiment"] = _with_belief(state["experiment"], "H_HIGH", lambda b: _shifted(b, 1e-6))
-    _refingerprint(rows, 1)
-
-
-def _forge_history(rows):
-    def other_measurement(belief):
-        return replace(belief, conditioning_history=(ExactContinuousMeasurement(0.16),))
-
-    state = rows[1][2]["state_after"]
-    state["experiment"] = _with_belief(state["experiment"], "H_LOW", other_measurement)
-    _refingerprint(rows, 1)
-
-
-def _forge_summary_field(rows):
-    belief = rows[1][2]["state_after"]["experiment"]["likelihood_beliefs"]["H_LOW"]
-    belief["effective_sample_size"] = belief["effective_sample_size"] + 1.0
 
 
 def _forge_unnormalised_weights(rows):
-    belief = rows[1][2]["state_after"]["experiment"]["likelihood_beliefs"]["H_LOW"]
-    belief["weights"] = [2.0 * weight for weight in belief["weights"]]
+    weights = rows[1][2]["state_after"]["weights"]
+    weights["H_LOW"] = [2.0 * weight for weight in weights["H_LOW"]]
+
+
+def _forge_negative_weight(rows):
+    weights = rows[1][2]["state_after"]["weights"]["H_LOW"]
+    weights[1] += 2.0 * weights[0]
+    weights[0] = -weights[0]
+
+
+def _forge_weight_count(rows):
+    rows[1][2]["state_after"]["weights"]["H_LOW"].pop()
+
+
+def _forge_weights_of_one_hypothesis_only(rows):
+    del rows[1][2]["state_after"]["weights"]["H_HIGH"]
+
+
+def _forge_particles_in_an_observation(rows):
+    rows[1][2]["state_after"]["particles"] = {"H_LOW": [[0.0, 0.0]] * 64, "H_HIGH": [[0.0, 0.0]] * 64}
+
+
+def _forge_whole_experiment_in_an_observation(rows):
+    # The form the unmerged commits 98c3659 to 2a8c953 wrote under schema 2. Its fingerprint is right.
+    rows[1][2]["state_after"] = {
+        "posterior": rows[1][2]["state_after"]["posterior"],
+        "experiment": _experiments_after(rows, 1)["wide"].to_dict(),
+    }
 
 
 def _forge_fingerprint(rows):
@@ -789,8 +815,9 @@ def _forge_unknown_experiment(rows):
     rows[1][2]["experiment_id"] = "not-registered"
 
 
-def _forge_other_experiment_in_snapshot(rows):
-    rows[1][2]["state_after"]["experiment"] = rows[0][2]["experiments"][0]   # "limited"
+def _forge_other_experiment(rows):
+    # The observation is attributed to the other experiment; its weights are left as recorded.
+    rows[1][2]["experiment_id"] = "limited"
 
 
 def _forge_event_identity(rows):
@@ -801,7 +828,7 @@ def _forge_extra_field(rows):
     rows[1][2]["note"] = "added afterwards"
 
 
-def _forge_missing_snapshot(rows):
+def _forge_missing_state(rows):
     del rows[1][2]["state_after"]
 
 
@@ -809,7 +836,7 @@ def _forge_future_schema(rows):
     rows[1][2]["schema_version"] = 3
 
 
-def _forge_old_schema_with_snapshot(rows):
+def _forge_old_schema_with_state(rows):
     rows[1][2]["schema_version"] = CONTINUOUS_SCHEMA_VERSION
 
 
@@ -823,19 +850,23 @@ def _forge_order(rows):
         (_forge_posterior, "not what the observation produces"),
         (_forge_weights, "not what the observation produces"),
         (_forge_weights_slightly, "not what the observation produces"),
-        (_forge_particles, "not what the observation produces"),
-        (_forge_history, "not what the observation produces"),
-        (_forge_summary_field, "not in canonical form"),
-        (_forge_unnormalised_weights, "not in canonical form"),
+        (_forge_unnormalised_weights, "weights do not sum to one"),
+        (_forge_negative_weight, "weight record at event 2 is invalid"),
+        (_forge_weight_count, "weight record at event 2 is malformed"),
+        (_forge_weights_of_one_hypothesis_only, "weight record at event 2 is malformed"),
+        (_forge_particles_in_an_observation, "state record at event 2 is malformed"),
+        (_forge_whole_experiment_in_an_observation, "state record at event 2 holds a whole experiment"),
         (_forge_fingerprint, "fingerprint does not belong to the recorded state"),
         (_forge_measurement, "does not replay|not what the observation produces"),
         (_forge_unknown_experiment, "unknown experiment"),
-        (_forge_other_experiment_in_snapshot, "describes a different experiment"),
+        # Both experiments start from the same beliefs, so the numbers agree; the fingerprint is what ties
+        # the event to the experiment that changed.
+        (_forge_other_experiment, "fingerprint does not belong to the recorded state"),
         (_forge_event_identity, "event ID does not match"),
         (_forge_extra_field, "does not have the fields of schema 2"),
-        (_forge_missing_snapshot, "does not have the fields of schema 2"),
+        (_forge_missing_state, "does not have the fields of schema 2"),
         (_forge_future_schema, "unsupported continuous-observation schema"),
-        (_forge_old_schema_with_snapshot, "does not have the fields of schema 1"),
+        (_forge_old_schema_with_state, "does not have the fields of schema 1"),
         (_forge_order, "prior-state digest does not replay"),
     ],
     ids=lambda value: value.__name__.removeprefix("_forge_") if callable(value) else None,
@@ -860,9 +891,25 @@ def test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain(tmp
 
 
 def _forge_rejuvenated_particles(rows):
-    state = rows[2][2]["state_after"]
-    state["experiment"] = _with_belief(state["experiment"], "H_LOW", lambda b: _shifted(b, 1e-6))
+    particles = rows[2][2]["state_after"]["particles"]
+    particles["H_LOW"] = [[mean + 1e-6, log_sigma] for mean, log_sigma in particles["H_LOW"]]
     _refingerprint(rows, 2)
+
+
+def _forge_particle_outside_the_supported_range(rows):
+    rows[2][2]["state_after"]["particles"]["H_LOW"][0][1] = 25.0
+
+
+def _forge_particle_count(rows):
+    rows[2][2]["state_after"]["particles"]["H_LOW"].pop()
+
+
+def _forge_weights_in_a_rejuvenation(rows):
+    rows[2][2]["state_after"]["weights"] = {"H_LOW": [1.0 / 64] * 64, "H_HIGH": [1.0 / 64] * 64}
+
+
+def _forge_whole_experiment_in_a_rejuvenation(rows):
+    rows[2][2]["state_after"] = {"experiment": _experiments_after(rows, 2)["wide"].to_dict()}
 
 
 def _forge_rejuvenation_diagnostics(rows):
@@ -882,7 +929,7 @@ def _forge_rejuvenation_fingerprint(rows):
 
 
 def _forge_rejuvenation_extra_field(rows):
-    rows[2][2]["experiment_after"] = rows[2][2]["state_after"]["experiment"]
+    rows[2][2]["experiment_after"] = {"experiment_id": "wide"}
 
 
 @pytest.mark.parametrize(
@@ -891,6 +938,10 @@ def _forge_rejuvenation_extra_field(rows):
         (_forge_rejuvenated_particles, "not what the recorded seed and settings produce"),
         (_forge_rejuvenation_diagnostics, "not what the recorded seed and settings produce"),
         (_forge_rejuvenation_seed, "not what the recorded seed and settings produce"),
+        (_forge_particle_outside_the_supported_range, "particle record at event 3 is invalid"),
+        (_forge_particle_count, "particle record at event 3 is malformed"),
+        (_forge_weights_in_a_rejuvenation, "state record at event 3 is malformed"),
+        (_forge_whole_experiment_in_a_rejuvenation, "state record at event 3 holds a whole experiment"),
         (_forge_rejuvenation_fingerprint, "fingerprint does not belong to the recorded state"),
         (_forge_rejuvenation_extra_field, "does not have the fields of schema 2"),
     ],
@@ -957,6 +1008,17 @@ def test_registration_accepts_the_same_model_rebuilt_with_different_round_off_an
     assert restored.state_digest == digest
     assert dict(restored.experiments) == state
     reopened.close()
+
+
+def test_a_registration_whose_summary_numbers_do_not_follow_is_refused(tmp_path):
+    experiments = make_experiments(64)
+    rows = _genuine_rows(experiments, SCRIPT[:1])
+    belief = rows[0][2]["experiments"][0]["likelihood_beliefs"]["H_LOW"]
+    belief["effective_sample_size"] = belief["effective_sample_size"] - 1.0
+    path = tmp_path / "registration-not-canonical.sqlite3"
+    _write_rows(path, rows[:1])
+    with pytest.raises(LedgerIntegrityError, match="not in canonical form"):
+        _reopen(path, experiments)
 
 
 def test_registration_still_refuses_a_different_model(tmp_path):
@@ -1052,19 +1114,18 @@ def test_the_archive_refuses_to_write_a_state_that_would_not_load_back(monkeypat
     digest = archive.state_digest
     events = len(ledger.events)
 
-    # A loader that does not give back what was stored stands in for any future change that
-    # would make a written state unreadable.
-    original = continuous_module.CorrelatedGaussianParameterBelief.from_dict.__func__
+    # A rebuild that does not give back what was recorded stands in for any future change that would make a
+    # written state unreadable.
+    original = continuous_module.CorrelatedGaussianParameterBelief._with_weights_as_given.__func__
 
-    def lossy(cls, value):
-        belief = original(cls, value)
-        return replace(
-            belief,
-            particles=tuple((mean + 1e-9, log_sigma) for mean, log_sigma in belief.particles),
-        )
+    def lossy(cls, particles, *arguments, **options):
+        nudged = tuple((mean + 1e-9, log_sigma) for mean, log_sigma in particles)
+        return original(cls, nudged, *arguments, **options)
 
     monkeypatch.setattr(
-        continuous_module.CorrelatedGaussianParameterBelief, "from_dict", classmethod(lossy)
+        continuous_module.CorrelatedGaussianParameterBelief,
+        "_with_weights_as_given",
+        classmethod(lossy),
     )
     with pytest.raises(ContinuousInferenceError, match="would not replay"):
         archive.observe("wide", 0.2, observation_id="refused")
@@ -1153,12 +1214,8 @@ def test_an_observation_far_from_a_tight_particle_cloud_replays_under_other_roun
     reopened.close()
 
     # The wider tolerance is still far below a change anyone would make on purpose.
-    state = rows[1][2]["state_after"]
-    state["posterior"] = {"H_HIGH": 1.0 - 1e-3, "H_LOW": 1e-3}
-    payload = rows[1][2]
-    payload["state_digest_after"] = ContinuousInferenceArchive._digest_of(
-        state["posterior"], {"wide": ContinuousExperiment.from_dict(state["experiment"])}
-    )
+    rows[1][2]["state_after"]["posterior"] = {"H_HIGH": 1.0 - 1e-3, "H_LOW": 1e-3}
+    _refingerprint(rows, 1)
     forged = tmp_path / "far-forged.sqlite3"
     _write_rows(forged, rows)
     with pytest.raises(LedgerIntegrityError, match="not what the observation produces"):
