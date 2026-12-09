@@ -10,7 +10,8 @@
                                                = study 9                     (results9_K200_3_cold.json)
   seq          the sequence predictor on synthetic streams (stored in results18_regress.json, to 0.002 bits) and, where
                the caches of study 18 exist on this machine, its validation numbers on both streams
-Every program the system reports is also re-executed inside the system itself.
+Every program the system reports is also re-executed inside the system itself. The DeepCoder-style checks name
+state_model="off": the stored results were made without a state model, whatever the default becomes.
 """
 import json, sys
 from pathlib import Path
@@ -39,12 +40,12 @@ def main(which):
     if "deepcoder" in which:
         want = json.load(open(RES / "results11_3_hyb.json"))["results"]
         for neural, arm in ((False, "trees"), (True, "trees&nn")):
-            got = System(Config(neural_allowed=neural, depth_guides="off")).solve_deepcoder(seed=3)
+            got = System(Config(neural_allowed=neural, depth_guides="off", state_model="off")).solve_deepcoder(seed=3)
             ok &= same(f"DeepCoder-style, {arm}, seed 3", got, want[arm], ["cands", "progs"])
     if "deepcoder" in which or "deepcoder-lines" in which:
         want = json.load(open(RES / "results16_scale_3.json"))["results"]
         for neural, arm in ((False, "lines"), (True, "lines&nn")):
-            got = System(Config(neural_allowed=neural)).solve_deepcoder(seed=3)
+            got = System(Config(neural_allowed=neural, state_model="off")).solve_deepcoder(seed=3)
             ok &= same(f"DeepCoder-style, default {arm}, seed 3", got, want[arm], ["cands", "progs"])
     if "manyops" in which:
         want = json.load(open(RES / "results9_K200_3_cold.json"))["results"]

@@ -400,5 +400,22 @@ def test_system_trains_the_state_model_and_searches_with_it():
             assert DC.check(t, [(DC.NAMES.index(f), tuple(a)) for f, a in prog])
     assert sum(p is not None for p in out["progs"]) >= 3
     # The same System with no state model and a candidate count runs the search of studies 11 to 16.
-    base = System(Config(), log=lambda m: None).solve_deepcoder(seed=990, n_train=1500, n_val=300, test=tests, budget=1500)
+    base = System(Config(state_model="off"), log=lambda m: None).solve_deepcoder(seed=990, n_train=1500, n_val=300, test=tests,
+                                                                  budget=1500)
     assert "searches" not in base and len(base["cands"]) == len(tests)
+
+
+def test_the_hand_state_model_learns_from_the_same_rows_without_raw_states():
+    """The hand state model's traces are collected without the raw states and values that only the generated
+    relations need (they are most of the traces' memory); the rows, labels and features are the same either way."""
+    tasks = DC.make_dataset(6, 793, (2, 3))
+    PL = np.full((len(tasks), DC.MAXT, DC.NF), 1.0 / DC.NF)
+    a, b = (DS.collect(tasks, PL, 600, np.random.default_rng(7), n_neg=20, raw=raw, dedup="set", last_type=True) for raw in (False, True))
+    assert "states" not in a and "states" in b and len(b["states"]) == len(b["y"]) > 0
+    for k in ("X", "y", "task", "depth", "src", "solved", "cands"):
+        assert np.array_equal(a[k], b[k]), k
+    from nnps.domains import DeepCoderDomain
+    d = DeepCoderDomain(plan(Config(state_model="hand", state_trace_tasks=6, state_trace_budget=300), Situation("deepcoder")),
+                        992, n_train=600, n_val=150, test=tasks, log=lambda m: None)
+    d.state_guide()
+    assert "states" not in d._traces[2]

@@ -231,13 +231,17 @@ class DeepCoderDomain:
         if kind in self._state_guides:
             return self._state_guides[kind]
         n, setting = self.plan.state_trace_tasks, (self.plan.state_trace_tasks, self.plan.state_trace_budget)
-        if self._traces is None or self._traces[0] != setting:  # both kinds learn from the same traces
+        # Both kinds learn from the same traces. Only "generated" needs the raw states and values, which are most of
+        # the traces' memory, so "hand" collects without them (its rows, labels and features are the same either
+        # way: DS.collect computes them before and apart from the raw part). Traces kept with raw states serve both.
+        raw = kind == "generated"
+        if self._traces is None or self._traces[0] != setting or (raw and "states" not in self._traces[2]):
             cpu0 = time.process_time()
             trace = self.trace_tasks()
             PL = self.line_trees(self._features_of("train"), self._features_of("val"), self._F(trace))
             cpu1 = time.process_time()
             R = DS.collect(trace, PL, self.plan.state_trace_budget, np.random.default_rng(1000 * self.seed), n_neg=100,
-                           raw=True, dedup="set", last_type=True)
+                           raw=raw, dedup="set", last_type=True)
             self._traces = (setting, trace, R, cpu1 - cpu0, time.process_time() - cpu1)
         _, trace, R, cpu_guide, cpu_traces = self._traces
         cpu2 = time.process_time()

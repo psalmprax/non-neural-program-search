@@ -56,7 +56,10 @@ def test_tasks(seed):
 def plans(seed):
     from nnps import Config, Situation, plan
     extra = {"state_trace_tasks": sizes(seed)["trace_tasks"]}
-    return {name: plan(Config(**a["config"], **extra), Situation("deepcoder")) for name, a in REG["arms"].items() if "config" in a}
+    # Arm P is Config() as it was when study 32 ran, i.e. state_model "off"; naming it keeps the study reproducible
+    # if the default changes. An arm's registered config overrides it.
+    return {name: plan(Config(**{"state_model": "off", **a["config"]}, **extra), Situation("deepcoder"))
+            for name, a in REG["arms"].items() if "config" in a}
 
 
 # ----------------------------------------------------------------------------------------------------- prep
