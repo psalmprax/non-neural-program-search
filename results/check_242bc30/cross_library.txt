@@ -1,0 +1,13 @@
+Repaired code: 40 observations and 6 rejuvenations, written with one set of maths routines, reopened with both.
+--- written with the plain routines
+{"mode": "record", "result": "ok", "events": 47, "state_event_schema_versions": [2], "state_digest": "c0762632bda9e531", "posterior_H_HIGH": "4.845899761141289e-05", "ledger_json_bytes": 703207}
+--- reopened with the plain routines
+{"mode": "replay", "result": "ok", "events": 47, "state_event_schema_versions": [2], "state_digest": "c0762632bda9e531", "posterior_H_HIGH": "4.845899761141289e-05", "ledger_json_bytes": 703207}
+--- reopened with the nofma routines
+{"mode": "replay", "result": "ok", "events": 47, "state_event_schema_versions": [2], "state_digest": "c0762632bda9e531", "posterior_H_HIGH": "4.845899761141289e-05", "ledger_json_bytes": 703207}
+--- written with the nofma routines
+{"mode": "record", "result": "ok", "events": 47, "state_event_schema_versions": [2], "state_digest": "f48ac642094ff1a0", "posterior_H_HIGH": "4.845899761141289e-05", "ledger_json_bytes": 703175}
+--- reopened with the plain routines
+{"mode": "replay", "result": "ok", "events": 47, "state_event_schema_versions": [2], "state_digest": "f48ac642094ff1a0", "posterior_H_HIGH": "4.845899761141289e-05", "ledger_json_bytes": 703175}
+--- reopened with the nofma routines
+{"mode": "replay", "result": "ok", "events": 47, "state_event_schema_versions": [2], "state_digest": "f48ac642094ff1a0", "posterior_H_HIGH": "4.845899761141289e-05", "ledger_json_bytes": 703175}

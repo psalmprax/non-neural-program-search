@@ -8,6 +8,8 @@ The long-term mission is scientific discovery across mathematics, physics, chemi
 biology, earth science, engineering, and other fields—not quantum computing alone. Domain-specific
 scientific claims require their own data, independent validation, forward tests, and replication.
 
+**SCIENTIA-X (independent package):** competing hypotheses, Bayesian updates, expected-information-gain experiment selection, a hash-chained evidence ledger, and independent non-neural symbolic/random/evolutionary proposers, an exact rational-polynomial equivalence checker, and context-scoped validation-driven adaptive compute allocation with append-only, configuration-bound decision logging and restart/replay, plus problem-bound evolutionary search checkpoints that preserve RNG, population, evaluated candidates and pending tranche work, and continuous/censored Gaussian likelihood inference with correlated mean/noise particles and exact ledger replay. Its initial continuous/censored software benchmark passed in CI; see [docs/results_scientia_x_continuous_001.md](docs/results_scientia_x_continuous_001.md) for the numerical results and limits. Its actual-proposer allocation protocol is specified in [docs/prereg_scientia_x_real_allocation_001.md](docs/prereg_scientia_x_real_allocation_001.md). Its first measured comparison is reported in [docs/results_scientia_x_real_allocation_001.md](docs/results_scientia_x_real_allocation_001.md); the result is inconclusive on superiority and fixed equal allocation remains the default. Its matched static-work proposer protocol is specified in [docs/prereg_scientia_x_proposers_001.md](docs/prereg_scientia_x_proposers_001.md) and reported in [docs/results_scientia_x_proposers_001.md](docs/results_scientia_x_proposers_001.md); it is a synthetic benchmark, not a real-world discovery claim. The adaptive-allocation protocol is specified in [docs/prereg_scientia_x_allocation_001.md](docs/prereg_scientia_x_allocation_001.md) and its refreshed results are in [docs/results_scientia_x_allocation_001.md](docs/results_scientia_x_allocation_001.md); its synthetic policy benchmark does not establish real-world scientific benefit.
+
 The thirty-one pre-registered studies below remain the empirical research record; they are not
 evidence that every intended scientific domain is already implemented or validated. Every study
 fixed its pass/fail criteria before running on fresh seeds, and every reported program solution was
@@ -21,6 +23,9 @@ and replication contract. The QPhase backend is one domain-specific user of that
 
 **Start here**
 
+- [Implementation and validation specification](docs/implementation_and_validation_spec.md): the plan the work now follows, in eleven phases, each with a gate. [Implementation status](docs/implementation_status.md) says what each component has and has not shown.
+- [SCIENTIA-X](docs/scientia-x.md): an independent hypothesis archive, information-gain experiment selection, and durable evidence ledger. Initial implementation only; this is not yet a complete scientific discovery platform.
+- [Check of pull request head 242bc30](docs/check_242bc30.md): why reopening a continuous-inference ledger failed, the repair, and what it costs (Phase 0 of the specification).
 - [Scientific discovery platform](docs/scientific-platform.md): cross-science mission, adapter architecture, evidence rules, and implementation boundaries.
 - [What goes into the final system](docs/final_system.md): every tested component in one of five categories.
 - [Project log](docs/project_log.md): the path from the opening question to thirty-one studies.

@@ -1,0 +1,19 @@
+Bytes of event text by kind of event. A rejuvenation follows every sixth observation.
+640 observations:
+72fdfb3: 747 events, 704,279 bytes
+    continuous_inference_registered         1 events   smallest    59,506   median    59,506   largest    59,506   together      59,506
+    continuous_observation_recorded       640 events   smallest       770   median       777   largest       801   together     502,299
+    continuous_particle_rejuvenated       106 events   smallest     1,334   median     1,345   largest     1,347   together     142,474
+repaired: 747 events, 10,523,525 bytes
+    continuous_inference_registered         1 events   smallest    59,506   median    59,506   largest    59,506   together      59,506
+    continuous_observation_recorded       640 events   smallest    11,405   median    12,337   largest    12,851   together   7,877,615
+    continuous_particle_rejuvenated       106 events   smallest    23,830   median    24,426   largest    24,554   together   2,586,404
+160 observations:
+2a8c953: 187 events, 7,306,195 bytes
+    continuous_inference_registered         1 events   smallest    59,506   median    59,506   largest    59,506   together      59,506
+    continuous_observation_recorded       160 events   smallest    35,785   median    39,545   largest    44,184   together   6,328,421
+    continuous_particle_rejuvenated        26 events   smallest    31,268   median    35,351   largest    39,163   together     918,268
+repaired: 187 events, 2,699,997 bytes
+    continuous_inference_registered         1 events   smallest    59,506   median    59,506   largest    59,506   together      59,506
+    continuous_observation_recorded       160 events   smallest    12,300   median    12,434   largest    12,851   together   2,008,033
+    continuous_particle_rejuvenated        26 events   smallest    23,830   median    24,364   largest    24,553   together     632,458

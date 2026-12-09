@@ -1,0 +1,29 @@
+event 1: scientia_x.continuous_inference_registered
+event 2: scientia_x.continuous_observation_recorded
+    experiment observed: wide
+    A (writer's state) against B (state from the event): identical
+    B against C (B loaded and written out again): identical
+      stored weights of limited/H_HIGH: sum = 1.0  (1.0 exactly: True; history length 0)
+      stored weights of limited/H_LOW: sum = 1.0  (1.0 exactly: True; history length 0)
+      stored weights of wide/H_HIGH: sum = 1.0  (1.0 exactly: True; history length 1)
+      stored weights of wide/H_LOW: sum = 1.0  (1.0 exactly: True; history length 1)
+    fingerprint recorded in the event : 1b7c6ed773068e09
+    fingerprint of A                  : 1b7c6ed773068e09
+    fingerprint of B                  : 1b7c6ed773068e09
+    fingerprint of C                  : 1b7c6ed773068e09
+event 3: scientia_x.continuous_observation_recorded
+    experiment observed: limited
+    A (writer's state) against B (state from the event): identical
+    B against C (B loaded and written out again): 263 values differ
+      /experiments/limited/likelihood_beliefs/H_HIGH/covariance: 4 values, largest gap 1 units in the last place; first: /experiments/limited/likelihood_beliefs/H_HIGH/covariance[0][0] 0.07391265259692058 vs 0.07391265259692056
+      /experiments/limited/likelihood_beliefs/H_HIGH/effective_sample_size: 1 values, largest gap 4 units in the last place; first: /experiments/limited/likelihood_beliefs/H_HIGH/effective_sample_size 244.22414023050004 vs 244.22414023050015
+      /experiments/limited/likelihood_beliefs/H_HIGH/mean_vector: 2 values, largest gap 1 units in the last place; first: /experiments/limited/likelihood_beliefs/H_HIGH/mean_vector[0] 0.839131720470718 vs 0.8391317204707179
+      /experiments/limited/likelihood_beliefs/H_HIGH/weights: 256 values, largest gap 2 units in the last place; first: /experiments/limited/likelihood_beliefs/H_HIGH/weights[0] 0.004719091431563796 vs 0.004719091431563795
+      stored weights of limited/H_HIGH: sum = 1.0000000000000002  (1.0 exactly: False; history length 1)
+      stored weights of limited/H_LOW: sum = 1.0  (1.0 exactly: True; history length 1)
+      stored weights of wide/H_HIGH: sum = 1.0  (1.0 exactly: True; history length 1)
+      stored weights of wide/H_LOW: sum = 1.0  (1.0 exactly: True; history length 1)
+    fingerprint recorded in the event : 86b63414d29e985b
+    fingerprint of A                  : 86b63414d29e985b
+    fingerprint of B                  : 86b63414d29e985b
+    fingerprint of C                  : 3905d2e1e43dee69

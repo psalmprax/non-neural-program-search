@@ -1,4 +1,8 @@
 name: Scientific search and QPhase validation
+# The experimental general CSS subsystem universe has exact algebra/ML tests and a reproducible 15-data-qubit search smoke run.
+# Re-run this lane after test corrections to the general subsystem search.
+# Regression: test source must contain real line breaks, not escaped newline text.
+# This lane now compares two-body subsystem and orthogonal CSS stabilizer proposers.
 
 on:
   push:
@@ -16,6 +20,13 @@ on:
       - "src/test_qec_x_advanced.py"
       - "src/qec_x_temporal.py"
       - "src/test_qec_x_temporal.py"
+      - "src/constructive_qec_general.py"
+      - "src/qec_candidate_circuit_eval.py"
+      - "src/test_qec_candidate_circuit_eval.py"
+      - "scripts/run_qec_general_circuit_benchmark.py"
+      - "src/test_constructive_qec_general.py"
+      - "scripts/run_qec_general_search.py"
+      - "docs/qec-general-subsystem-universe.md"
       - "docs/qec-x.md"
       - "docs/qec-x-advanced.md"
       - "docs/qec-x-temporal.md"
@@ -72,6 +83,14 @@ on:
       - "scripts/bench_qphase_n_scaling.py"
       - "docs/qphase-apedp-integration.md"
       - "pyproject.toml"
+      - "src/qec_x_categorical.py"
+      - "src/test_qec_x_categorical.py"
+      - "docs/qec-x-categorical.md"
+      - "src/constructive_qec.py"
+      - "src/test_constructive_qec.py"
+      - "src/constructive_qec_circuit.py"
+      - "src/test_constructive_qec_circuit.py"
+      - "docs/qec_discovery_ab.md"
       - ".github/workflows/qphase.yml"
   pull_request:
     branches: [stage]
@@ -88,6 +107,13 @@ on:
       - "src/test_qec_x_advanced.py"
       - "src/qec_x_temporal.py"
       - "src/test_qec_x_temporal.py"
+      - "src/constructive_qec_general.py"
+      - "src/qec_candidate_circuit_eval.py"
+      - "src/test_qec_candidate_circuit_eval.py"
+      - "scripts/run_qec_general_circuit_benchmark.py"
+      - "src/test_constructive_qec_general.py"
+      - "scripts/run_qec_general_search.py"
+      - "docs/qec-general-subsystem-universe.md"
       - "docs/qec-x.md"
       - "docs/qec-x-advanced.md"
       - "docs/qec-x-temporal.md"
@@ -140,6 +166,14 @@ on:
       - "scripts/bench_qphase_n_scaling.py"
       - "docs/qphase-apedp-integration.md"
       - "pyproject.toml"
+      - "src/qec_x_categorical.py"
+      - "src/test_qec_x_categorical.py"
+      - "docs/qec-x-categorical.md"
+      - "src/constructive_qec.py"
+      - "src/test_constructive_qec.py"
+      - "src/constructive_qec_circuit.py"
+      - "src/test_constructive_qec_circuit.py"
+      - "docs/qec_discovery_ab.md"
       - ".github/workflows/qphase.yml"
 permissions:
   actions: read
@@ -165,7 +199,25 @@ jobs:
           python -m pip install -e ".[quantum,chemistry,materials,qec]"
           python -m pip install pytest
       - name: Run C/Python/Z3 parity, property, referee and CEGIS tests
-        run: python -m pytest src/test_qphase.py src/test_qphase_extended.py src/test_qphase_n.py src/test_qphase_n_search.py src/test_qphase_n_ensemble.py src/test_qphase_n_resources.py src/test_scientific_search.py src/test_equation_discovery.py src/test_dynamics_discovery.py src/test_reaction_network_discovery.py src/test_population_dynamics.py src/test_molecular_discovery.py src/test_materials_discovery.py src/test_spectral_discovery.py src/test_reactant_only_mechanism_discovery.py src/test_molecular_io.py src/test_reaction_energy.py src/test_cid_physics.py src/test_reaction_pathway_discovery.py src/test_spectral_physics.py src/test_materials_features.py src/test_materials_io.py src/test_ase_calculations.py src/test_qec_x.py src/test_qec_x_advanced.py src/test_qec_x_temporal.py -q
+        run: python -m pytest src/test_qphase.py src/test_qphase_extended.py src/test_qphase_n.py src/test_qphase_n_search.py src/test_qphase_n_ensemble.py src/test_qphase_n_resources.py src/test_scientific_search.py src/test_equation_discovery.py src/test_dynamics_discovery.py src/test_reaction_network_discovery.py src/test_population_dynamics.py src/test_molecular_discovery.py src/test_materials_discovery.py src/test_spectral_discovery.py src/test_reactant_only_mechanism_discovery.py src/test_molecular_io.py src/test_reaction_energy.py src/test_cid_physics.py src/test_reaction_pathway_discovery.py src/test_spectral_physics.py src/test_materials_features.py src/test_materials_io.py src/test_ase_calculations.py src/test_qec_x.py src/test_qec_x_advanced.py src/test_qec_x_temporal.py src/test_constructive_qec_general.py src/test_qec_x_categorical.py src/test_constructive_qec.py src/test_constructive_qec_circuit.py src/test_qec_candidate_circuit_eval.py -q
+      - name: Run general CSS subsystem discovery smoke search
+        run: python scripts/run_qec_general_search.py --trials 64 --seed 20261207 --output qec-general-search.json
+      - name: Upload general QEC search report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qec-general-search
+          path: qec-general-search.json
+          if-no-files-found: warn
+      - name: Run common BBS/CSS temporal circuit smoke evaluation
+        run: python scripts/run_qec_general_circuit_benchmark.py --rounds 2 --shots 64 --seed 20261208 --max-fault-events 50000 --output qec-general-circuit.json
+      - name: Upload common QEC circuit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qec-general-circuit
+          path: qec-general-circuit.json
+          if-no-files-found: warn
       - name: Run exact-depth search-quality benchmark
         run: python src/qphase_benchmark.py --time-limit 8 > qphase-benchmark.json
       - name: Upload benchmark report

@@ -1,0 +1,13 @@
+function              results that differ  largest relative difference
+exp                       202 of 300,000  2.2e-16
+log                         6 of 300,000  2.1e-16
+log2                       22 of 300,000  2.2e-16
+log1p                      38 of 300,000  2.1e-16
+erfc                      129 of 300,000  3.1e-16
+erf                         1 of 300,000  1.1e-16
+sin                       221 of 300,000  2.2e-16
+cos                       233 of 300,000  2.2e-16
+sqrt                        0 of 300,000  0.0e+00
+pow                       226 of 300,000  2.2e-16
+random.gauss              180 of 300,000  3.6e-16
+random.betavariate        268 of 300,000  4.7e-16

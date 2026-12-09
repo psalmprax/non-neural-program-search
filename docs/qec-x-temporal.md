@@ -4,7 +4,9 @@ This layer runs a repeated-round stabilizer-measurement experiment for CSS subsy
 stabilizer checks from the gauge group, compiles extraction rounds, derives a fault-to-detector model by
 injecting every fault, decodes, and scores logical failures.
 
-**Version 0.2.0 (7 December 2026) replaces 0.1.0, which did not work.** The check in
+**Version 0.3.0 (8 December 2026) extends 0.2.0 with an opt-in noisy terminal
+stabilizer-extraction round and a versioned frozen-manifest contract.** Version
+0.2.0 replaced 0.1.0, which did not work. The check in
 [check_6bbdc0d.md](check_6bbdc0d.md) found four faults in 0.1.0:
 
 1. For every bounded Bacon-Shor size except 2x2 the circuit did not measure its checks. X-type and Z-type checks
@@ -35,10 +37,13 @@ qubit. One round is:
   The builder runs this check and raises if it fails. The test suite also confirms it with an exact state-vector
   run of one noiseless round.
 - **Qubit order inside a check.** A fault on a helper after k of its gates leaves the check's Pauli on the
-  qubits still to come. The builder orders each check's qubits greedily so that this leftover is as light as
-  possible modulo the gauge group, and reports the worst case as `hook_weight_modulo_gauge`. For Bacon-Shor it
-  is 1 for every check: a Z-type check on two rows visits its qubits column by column, so the qubits still to
-  come pair up into gauge operators. A check keeps its order; when its next data qubit is busy it waits.
+  qubits still to come. For bounded check/group state spaces, the builder uses an exact subset dynamic program
+  to minimize the maximum reduced weight of every proper check prefix modulo the same-axis gauge group; it
+  minimizes total reduced prefix weight next and uses lexicographic order for deterministic ties. Larger cases
+  use a deterministic greedy fallback. The worst reduced prefix weight is reported as
+  \`hook_weight_modulo_gauge\`. For Bacon-Shor it is 1 for every check: a Z-type check on two rows visits its
+  qubits column by column, so the qubits still to come pair up into gauge operators. A check keeps its order;
+  when its next data qubit is busy it waits.
 - Idle locations are explicit for data qubits and for helpers between their reset and their measurement.
 
 The initial data block is assumed to be in the +1 code space. Mixed-Pauli checks and general non-CSS gauge
@@ -82,7 +87,28 @@ observables were flipped and counts a failure when the answer is wrong. Decoders
   by one XOR-convolution per variable, and each record is decoded to its likeliest observable value. The table
   also gives the exact failure probability of that decoder under the model, with no sampling. The state count
   is capped (4,194,304 by default); larger models return `UNRESOLVED`.
+- `"ML_CATEGORICAL"`: `exact_categorical_ml_decoder_table` groups the unmerged fault events by physical
+  circuit location. Exactly one alternative or no fault can occur at each location; independent locations are
+  XOR-convolved. This avoids the legacy model's independent-marginal approximation for mutually exclusive
+  depolarizing alternatives. It is exact for the finite per-location model supplied by the DEM, not for unmodelled
+  leakage, coherent errors or cross-location correlations. The same explicit state cap applies.
 - `"MWPM"`: graphlike models only; hyperedges return `UNRESOLVED`.
+
+The optional `flag_mode="staggered"` path is supported end-to-end by
+`run_subsystem_circuit_monte_carlo`, the shared CSS candidate evaluator, and
+frozen-comparison manifests. The flag mode is hashed into schema-version-2
+manifest digests so an unflagged and flagged circuit cannot share a frozen
+configuration identity. This remains an experimental flag gadget, not a
+general (t)-fault-tolerance proof.
+
+- `exact_categorical_ml_decoder_table` (module `qec_x_categorical`) consumes the
+  unmerged `fault_events` ledger and groups alternatives by their physical
+  `event_group`. It models one mutually exclusive fault alternative or no fault
+  at each location, then combines independent locations. This is the exact
+  finite-state decoder table for the supplied per-location categorical model.
+  The legacy `exact_ml_decoder_table` above is retained for reproducibility and
+  still treats the merged alternatives as independent Bernoulli variables.
+  Compare the two explicitly; do not describe the legacy result as categorical-exact.
 
 Every result carries `unencoded_idle_reference`: the failure probability of one bare qubit idling for the same
 number of layers at the same idle fault rate. A logical failure rate above it means the code is not helping.
@@ -149,11 +175,79 @@ exact table decoder for small models; graphlike-only MWPM dispatch; ideal final 
 failure rates with Wilson intervals and a bare-qubit reference; frozen same-n,k comparison with configuration
 digest.
 
-Still outstanding: encoded-state preparation and logical-initialization circuits; a noisy final readout in
-place of the ideal one; mixed-Pauli and general non-CSS subsystem extraction; measuring the two-qubit gauge
-operators instead of the stabilizers; validation against an independent circuit simulator; leakage-aware
+Still outstanding: encoded-state preparation and logical-initialization circuits; direct noisy
+data-qubit logical-basis readout; mixed-Pauli and general non-CSS subsystem extraction; measuring the two-qubit
+gauge operators instead of the stabilizers; validation against an independent circuit simulator; leakage-aware
 detector events and recovery; realistic crosstalk and correlated device noise; decoder benchmarking at larger
 distances, where the exact table is out of reach; external immutable pre-registration; statistically powered
 distance and noise sweeps; independent implementation and replication; novelty review; and quantum-hardware
 experiments. The repeated-round Bacon-Shor simulation is a software research primitive, not evidence that a new
 code has been discovered or that any physical threshold has been reached.
+
+
+## Auditable single-fault ambiguity provenance
+
+The temporal detector model now includes bounded ambiguous_examples and
+undetected_examples inside single_fault_audit. Each example links competing
+logical explanations to detector IDs and original physical fault records:
+circuit location, event group, fault type, qubits, Pauli, placement and
+single-fault probability. The full unmerged fault ledger remains available
+in the detector model; compact examples are capped and carry explicit
+truncation flags.
+
+The merged probability shown for a logical explanation is the effective
+independent-marginal probability used by the legacy merged DEM, not a
+per-location categorical probability. Do not interpret it as exact for
+mutually exclusive alternatives from one depolarizing location. The original
+fault-event probabilities are reported separately for provenance.
+
+
+## Experimental staggered per-CNOT flag extraction
+
+The extraction builder accepts flag_mode="staggered" for an experimental CSS
+stabilizer-extraction circuit with overlapping flag intervals. For data CNOT
+j, the next flag is coupled to the syndrome ancilla just before the data CNOT;
+the preceding flag is uncoupled and measured just after it. A reusable bank
+contains one more flag ancilla than the maximum check weight, in addition to
+the syndrome ancillas.
+
+The no-fault circuit is checked by the existing Heisenberg operator-pullback
+validator, including every flag measurement. The test suite also runs the
+circuit at zero physical noise and requires every flag result to be trivial.
+The detector model then injects faults at every flag CNOT, data CNOT, reset,
+measurement and idle location, and the same single-fault audit reports
+undetected or ambiguous alternatives.
+
+This variant is **not** claimed to implement the full Chao-Reichardt
+t-fault-tolerant protocol. Their general construction includes initial flag
+rounds and a specific correction algorithm; those requirements are not
+implemented here. This variant is an independently auditable candidate
+gadget, and it earns the status
+SINGLE_FAULT_TOLERANT_UNDER_TESTED_MODEL only when the finite injected
+single-fault audit finds no undetected or ambiguous logical faults. That
+status is not a general distance-t proof, threshold or hardware guarantee.
+
+Design reference: Chao and Reichardt, Flag Fault-Tolerant Error Correction
+for any Stabilizer Code, PRX Quantum 1, 010302 (2020),
+https://doi.org/10.1103/PRXQuantum.1.010302.
+
+
+## Terminal-readout modes
+
+The default `final_readout_mode="ideal_stabilizer"` preserves the earlier
+experiment contract: after the requested noisy extraction rounds, each final
+check is closed by an ideal readout of that check on the terminal data error.
+
+The opt-in `final_readout_mode="noisy_stabilizer_round"` appends one additional
+complete syndrome-extraction round, including noisy gates, resets, idles and
+check measurements, and removes the ideal final-check detectors. The requested
+round count and actual syndrome-round count are reported separately. This is
+an extra noisy stabilizer round, **not direct measurement of every data qubit
+in a logical basis**. Faults that occur after some checks have been read in
+the final round can still be undetected; the single-fault audit reports those
+rather than masking them with a perfect final readout.
+
+Both terminal-readout mode and flag mode are included in schema-version-3
+frozen comparison digests. Existing ideal-readout results remain reproducible
+under the default mode.
+

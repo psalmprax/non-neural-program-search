@@ -477,3 +477,28 @@ this project yet shows the approach works there.
   `INSUFFICIENT_EVIDENCE`, as no validated candidate. (The runner's two NaN cases were closed in the second
   round.)
 
+
+## 14. Left open by the replay repair (9 December)
+
+The repair and its measurements are in [`check_242bc30.md`](check_242bc30.md).
+
+- **The cost of recording states.** A state event now carries the numbers it computed: about 12 kB for an
+  observation and 24 kB for a rejuvenation at 256 particles and two hypotheses, against about 1 kB for a
+  fingerprint. Writing is no slower than before, because the ledger now checks its whole chain only when SQLite
+  reports a change. Open: reopening a ledger reruns every rejuvenation, and a rejuvenation evaluates every
+  particle against every measurement made so far, so reopening 747 events takes 34 s, nine tenths of it in the
+  106 rejuvenations. Not tried: evaluating the exact measurements through their count, sum and sum of squares,
+  which would make the cost of a move independent of how many of them there are (censored measurements would
+  still need a term each), and whether that keeps enough digits when the values lie far from zero.
+- **The ledger's narrower check.** A change made to the database file without going through SQLite, while a
+  ledger object is open, is found at the next opening or `verify()` and no longer at the next read. This matches
+  what the ledger promises, but nobody has reviewed it from outside. The three SQLite counters it relies on were
+  checked on SQLite 3.45.1 in WAL mode only.
+- **Other machines.** Replay across maths libraries was tried with glibc's two sets of routines on one x86-64
+  processor. ARM hardware, another C library and another operating system have not been tried.
+- **The tolerance is a rule.** Replay accepts a recorded state within 1e-12 of what it recomputes, scaled by the
+  size of the log terms. Whether that is the right width for models with many more particles, or for
+  likelihoods other than the scalar Gaussian, has not been examined.
+- **A rejuvenation decided by round-off.** A move is accepted or refused by a comparison. Two machines could
+  disagree about one, by estimate once in 1e12 rejuvenations, and replay would then refuse the event on the
+  second. Not observed; no test produces it.

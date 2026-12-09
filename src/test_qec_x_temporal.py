@@ -135,6 +135,20 @@ def test_frozen_subsystem_manifest_detects_configuration_change():
         noise=noise, decoder="BP_OSD", seed=9,
     )
     assert len(digest) == 64
+    flagged_digest = subsystem_case_manifest_digest(
+        candidate, candidate, case_id="bacon-shor-control",
+        baseline_reference="frozen-reference-v1", rounds=2, shots=3,
+        noise=noise, decoder="BP_OSD", seed=9, flag_mode="staggered",
+    )
+    assert len(flagged_digest) == 64
+    assert flagged_digest != digest
+    noisy_terminal_digest = subsystem_case_manifest_digest(
+        candidate, candidate, case_id="bacon-shor-control",
+        baseline_reference="frozen-reference-v1", rounds=2, shots=3,
+        noise=noise, decoder="BP_OSD", seed=9,
+        final_readout_mode="noisy_stabilizer_round",
+    )
+    assert noisy_terminal_digest != digest
     result = run_frozen_subsystem_comparison(
         candidate, candidate, case_id="bacon-shor-control",
         baseline_reference="frozen-reference-v1", rounds=2, shots=3,
@@ -207,7 +221,7 @@ def test_temporal_loop_maps_and_decodes_deterministic_measurement_faults():
 
 
 # ---------------------------------------------------------------------------
-# Version 0.2.0: tests for the faults recorded in docs/check_6bbdc0d.md.
+# Version 0.3.0: adds explicitly versioned noisy terminal stabilizer extraction.
 # ---------------------------------------------------------------------------
 
 _FULL_NOISE = dict(two_qubit_depolarizing=1e-3, measurement_flip=1e-3,
@@ -427,3 +441,63 @@ def test_monte_carlo_with_the_exact_table_agrees_with_the_exact_failure_probabil
     # ones. They agree to first order, so allow a margin on top of the interval.
     assert low - 0.004 <= exact <= high + 0.004
     assert result["logical_failure_rate"] < result["unencoded_idle_reference"]["failure_probability"]
+
+
+def test_staggered_flagged_monte_carlo_runs_and_accounts_for_extra_register_qubits():
+    candidate = bacon_shor_3x3()
+    result = run_subsystem_circuit_monte_carlo(
+        candidate, rounds=2, shots=3, noise=CircuitNoiseModel(),
+        seed=17, decoder="BP_OSD", flag_mode="staggered",
+    )
+    assert result["status"] == "COMPLETED"
+    assert result["flag_mode"] == "staggered"
+    assert result["code"]["flag_ancillas"] > 0
+    assert result["code"]["total_register_qubits"] == (
+        result["code"]["n"] + result["code"]["ancillas"]
+    )
+    assert result["circuit_resources"]["flag_ancilla_qubits"] == result["code"]["flag_ancillas"]
+
+
+
+def test_noisy_terminal_stabilizer_round_uses_no_ideal_final_detectors():
+    candidate = bacon_shor_3x3()
+    requested_rounds = 2
+    default_extraction = build_subsystem_extraction_circuit(
+        candidate["gauge_generators"], n_data_qubits=candidate["n_qubits"],
+        rounds=requested_rounds,
+    )
+    assert default_extraction["schema_version"] == 3
+    extraction = build_subsystem_extraction_circuit(
+        candidate["gauge_generators"],
+        n_data_qubits=candidate["n_qubits"],
+        rounds=requested_rounds,
+        final_readout_mode="noisy_stabilizer_round",
+    )
+    assert extraction["validity"]["status"] == "VALID"
+    assert extraction["schema_version"] == 3
+    assert extraction["rounds"] == requested_rounds
+    assert extraction["syndrome_rounds_total"] == requested_rounds + 1
+    assert extraction["final_readout_mode"] == "noisy_stabilizer_round"
+    assert extraction["final_detectors"] == {}
+    assert len(extraction["detectors"]) == (
+        extraction["syndrome_rounds_total"] * len(extraction["stabilizer_generators"])
+    )
+
+    terminal_measurement_id = f"r{requested_rounds}.c0"
+    terminal_location = next(
+        index for index, operation in enumerate(extraction["circuit"])
+        if operation.get("measurement_id") == terminal_measurement_id
+    )
+    dem = build_temporal_detector_error_model(
+        extraction,
+        noise=CircuitNoiseModel(measurement_flip=1e-3),
+        max_fault_events=100,
+    )
+    assert dem["status"] == "BUILT"
+    terminal_measurement_fault = next(
+        event for event in dem["fault_events"]
+        if event["location"] == terminal_location
+        and event["fault_type"] == "measurement_flip"
+    )
+    assert terminal_measurement_fault["detector_signature_mask"] != 0
+

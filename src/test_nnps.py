@@ -1,9 +1,15 @@
 """Fast tests of the integrated system (python3 -m pytest -q test_nnps.py, or python3 test_nnps.py)."""
 import os
+import subprocess
+import sys
+import textwrap
+
+import pytest
 
 os.environ.setdefault("TN_MAXLEN", "7")
 from nnps import Config, Situation, System, plan            # noqa: E402
-from nnps import chain                                       # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def test_plans():
@@ -32,15 +38,30 @@ def test_plans():
     assert plan(Config(depth_guides="off"), Situation("deepcoder")).guide == "trees"
 
 
-def test_chain_loop_small():
+_CHAIN_LOOP = textwrap.dedent("""
+    import os
+    assert os.environ["TN_MAXLEN"] == "7"
+    from nnps import Config, System, chain
     cfg = Config(practice_tasks=40, rounds=2, budget=200)
     pool = chain.pool_for(999, n=60)
     res = System(cfg, log=lambda m: None).self_improve(pool=pool, pool_seed=999)
-    assert len(res["curve"]) == 3 and res["curve"] == sorted(res["curve"])      # never loses a solved task
-    for t, p in zip(pool, res["progs"]):                                        # every reported program solves its task
+    assert len(res["curve"]) == 3 and res["curve"] == sorted(res["curve"]), res["curve"]   # never loses a solved task
+    for t, p in zip(pool, res["progs"]):                                    # every reported program solves its task
         if p is not None:
             prog = [chain.NAMES.index(x) for x in p]
-            assert [chain.run(prog, x) for x in t["ins"]] == t["outs"]
+            assert [chain.run(prog, x) for x in t["ins"]] == t["outs"], p
+    print("solved", sum(p is not None for p in res["progs"]), "of", len(pool))
+""")
+
+
+def test_chain_loop_small():
+    # The chain language fixes its program length when dsl.py is first imported (TN_MAXLEN, 5 if unset), and the
+    # loop needs 7. In a pytest run over the whole directory another test file imports dsl first with 5, so the
+    # loop runs in a process of its own.
+    run = subprocess.run([sys.executable, "-c", _CHAIN_LOOP], cwd=HERE, env=dict(os.environ, TN_MAXLEN="7"),
+                         capture_output=True, text=True, timeout=900)
+    assert run.returncode == 0, run.stdout[-2000:] + run.stderr[-4000:]
+    assert run.stdout.startswith("solved "), run.stdout
 
 
 def test_sequence():
@@ -67,11 +88,16 @@ def test_synthesize():
     r = synthesize("il", [([[3, 1, 2]], 6), ([[5, 5]], 10), ([[1, -4, 7, 2]], 6)], time_limit=1.0, scorer=None)
     assert r is not None and r["run"]([[10, 20]]) == 30
     assert synthesize("bv", [([5], 10), ([7], 14)], time_limit=0.5, scorer=None)["lines"] == 1
+
+
+def test_synthesize_with_the_trained_string_scorer():
+    """The same with study 28's trained string scorer. It is not in the repository (run28.py makes it); without it
+    the test is skipped and says so."""
+    from nnps import synthesize
     import run28
     scorer_file = f"{run28.CACHE}/scorer28_st_32_gen.txt"
-    if not os.path.exists(scorer_file):         # the trained scorer is not in the repository (made by run28.py)
-        print("skipped: no", scorer_file)
-        return
+    if not os.path.exists(scorer_file):
+        pytest.skip("study 28's trained string scorer is kept outside the repository: no scorer28_st_32_gen.txt in NNPS_CACHE20")
     r = synthesize("st", [(["john.smith@acme.com"], "JOHN"), (["ann.lee@globex.org"], "ANN"), (["bo.diaz@initech.net"], "BO")], time_limit=2.0)
     assert r is not None and r["run"](["cy.wu@hooli.io"]) == "CY", r and r["text"]
 
@@ -81,4 +107,8 @@ if __name__ == "__main__":
     test_chain_loop_small()
     test_sequence()
     test_synthesize()
+    try:
+        test_synthesize_with_the_trained_string_scorer()
+    except pytest.skip.Exception as reason:
+        print("skipped:", reason)
     print("ok")

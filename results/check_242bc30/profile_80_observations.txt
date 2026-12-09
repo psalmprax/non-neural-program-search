@@ -1,0 +1,20 @@
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    1.430    1.430 profile_write.py:17(run)
+       80    0.001    0.000    1.429    0.018 continuous.py:111(wrapped)
+       80    0.006    0.000    1.429    0.018 continuous.py:1641(observe)
+       80    0.000    0.000    0.438    0.005 continuous.py:1240(_proposed_update)
+       80    0.002    0.000    0.438    0.005 continuous.py:870(_posterior_after_measurement)
+      320    0.002    0.000    0.358    0.001 <string>:2(__init__)
+      320    0.150    0.000    0.357    0.001 continuous.py:264(__post_init__)
+       80    0.001    0.000    0.355    0.004 continuous.py:1098(_digest_of)
+       80    0.001    0.000    0.333    0.004 continuous.py:1519(_weights_record)
+      160    0.025    0.000    0.312    0.002 continuous.py:441(condition)
+       80    0.002    0.000    0.287    0.004 core.py:383(append)
+      480    0.002    0.000    0.245    0.001 __init__.py:183(dumps)
+      480    0.001    0.000    0.243    0.001 encoder.py:183(encode)
+      480    0.241    0.001    0.241    0.001 encoder.py:205(iterencode)
+758394/589330    0.110    0.000    0.236    0.000 {built-in method builtins.isinstance}
+       80    0.001    0.000    0.219    0.003 continuous.py:1840(_experiment_with_recorded_weights)
+
+
