@@ -5,3 +5,6 @@ __pycache__/
 nohup.out
 .DS_Store
 *.so
+
+# Metadata that an editable install (pip install -e .) writes next to the sources
+*.egg-info/
