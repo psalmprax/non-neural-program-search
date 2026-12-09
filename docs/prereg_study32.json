@@ -1,0 +1,150 @@
+{
+ "study": 32,
+ "title": "The state-aware search through the package, at equal CPU time (gate of Phase 1)",
+ "registered": "2026-12-09",
+ "document": "docs/prereg_study32.md",
+ "code": "src/run32.py",
+ "development_seed": 100,
+ "test_seeds": [
+  50,
+  51,
+  52
+ ],
+ "tasks_per_length": 150,
+ "lengths": [
+  3,
+  4,
+  5
+ ],
+ "task_seeds": "test tasks of seed s: deepcoder.make_dataset(150, base + 30 + L, (L,)) for L in 3, 4, 5, with base = 200000 + 1000 * s",
+ "training": {
+  "n_train": 30000,
+  "n_val": 2000,
+  "guide": "lines: per-line boosted trees (study 16), trained by nnps.domains.DeepCoderDomain on base + 1 and base + 2"
+ },
+ "state_weight": 4.0,
+ "state_model_training": {
+  "by": "nnps.domains.DeepCoderDomain.state_guide",
+  "trace_tasks_per_length": 750,
+  "trace_lengths": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "trace_task_seeds": "base + 40 + L",
+  "trace_budget": 10000,
+  "negatives_per_task": 100,
+  "trace_engine": {
+   "dedup": "set",
+   "last_type": true
+  },
+  "rows_rng": "numpy default_rng(1000 * seed)",
+  "fit": "distsearch.fit_state_model, at most 600 trees, LightGBM seed = test seed",
+  "generated": {
+   "pool": "genrel.graded_pool, target side, clamped kit",
+   "K": 240,
+   "selection_tasks_per_length": 150
+  }
+ },
+ "arms": {
+  "P": {
+   "config": {},
+   "engine": {},
+   "role": "the package before Phase 1: per-line guide and the search of study 16"
+  },
+  "A": {
+   "engine": {
+    "dedup": "set",
+    "last_type": true
+   },
+   "role": "ablation: study 20's engine changes, no state model"
+  },
+  "H": {
+   "config": {
+    "state_model": "hand"
+   },
+   "engine": {
+    "dedup": "set",
+    "last_type": true
+   },
+   "role": "state model on the hand-written relations of study 20"
+  },
+  "G": {
+   "config": {
+    "state_model": "generated"
+   },
+   "engine": {
+    "dedup": "set",
+    "last_type": true
+   },
+   "role": "state model on relations the system selects itself (study 22)"
+  },
+  "B": {
+   "engine": {},
+   "prior": "uniform",
+   "role": "blind best-first enumeration: uniform prior, no learned guide, study 16's search"
+  }
+ },
+ "budget": "nnps.search.SearchBudget(max_evaluations=10**9, max_cpu_seconds=T_max): process CPU time of the whole search, the state model's scoring included, measured by the engine",
+ "T_max": 1.0,
+ "T_primary": 1.0,
+ "T_report": [
+  0.1,
+  0.3,
+  1.0
+ ],
+ "metric": "right(T): a program is found with engine-measured CPU time <= T, it re-executes on the task's examples, and it gives the reference program's output on 20 fresh inputs",
+ "fresh_inputs": 20,
+ "fresh_input_rng": "random.Random(7919 * seed + task index); an input on which the reference program leaves the value range is drawn again",
+ "secondary_metric": "solved(T): found within T, fresh inputs not checked",
+ "gate_families": [
+  "L3",
+  "L4",
+  "L5"
+ ],
+ "subgroups": {
+  "W": "two-variable wiring: some line of the reference program takes two arguments that are both computed by earlier lines",
+  "N": "nested: the reference program's longest chain of dependent lines has at least 4 lines"
+ },
+ "tests": {
+  "Q1": [
+   "H",
+   "P"
+  ],
+  "Q2": [
+   "G",
+   "P"
+  ],
+  "Q3": [
+   "H",
+   "A"
+  ],
+  "Q4": [
+   "H",
+   "B"
+  ]
+ },
+ "gate_test": "Q1",
+ "margin_points": 3,
+ "bootstrap": {
+  "resamples": 10000,
+  "seed": 32,
+  "interval": "percentile 2.5 and 97.5",
+  "unit": "task; the arms' outcomes on a task stay paired; tasks of the three seeds pooled per family; one generator for all intervals, drawn from in this order: for each test from Q1 to Q4, the families L3, L4 and L5, then the subgroups W and N"
+ },
+ "rule": {
+  "difference": "right(T_primary) of the first arm minus that of the second, per task, averaged over the family's tasks",
+  "PASS": "on at least one gate family the 95% interval lies above 0, and on every gate family its lower end lies above -3 points",
+  "FAIL": "on some gate family the 95% interval lies wholly below -3 points, or on every gate family its upper end is at or below 0",
+  "INCONCLUSIVE": "anything else"
+ },
+ "timing": "the arms of a task run back to back in one process, in an order rotated by task index (P A H G B, then A H G B P, ...); one seed at a time and nothing else on the machine during the test stage; results written every 10 tasks; after an interruption the unsaved tasks are run again with all their arms",
+ "not_run": {
+  "6 and 8 line programs": "the language allows at most 5 lines (deepcoder.MAXT)",
+  "longer examples": "the per-line guide's features assume five examples per task",
+  "C enumerator of studies 25-26": "oe.c and oeg.c hold values as 8-bit integers under the benchmark's interpreter; 111 of the 450 development tasks of this generator cannot be represented, and intermediate values beyond that range cannot be reached; a compiled engine for this value range is Phase 2",
+  "unused inputs": "the generator makes no task with an unused input or line (deepcoder.make_task requires every input and every line to be used), so this family cannot be formed from these tasks"
+ },
+ "failures": "a search that raises is recorded with its error and counted as not solved for that arm; every program found is re-executed (DeepCoderDomain-style assertion); all 1,350 tasks and all arms are run, with no early stopping"
+}

@@ -1,0 +1,24 @@
+{
+ "tasks": 450,
+ "arms": {
+  "D": {
+   "identical": 450,
+   "different": 0,
+   "solved_within_10000": 246,
+   "differences": []
+  },
+  "E": {
+   "identical": 450,
+   "different": 0,
+   "solved_within_10000": 339,
+   "differences": []
+  },
+  "F": {
+   "identical": 450,
+   "different": 0,
+   "solved_within_10000": 332,
+   "differences": []
+  }
+ },
+ "seconds": 160.822096824646
+}

@@ -1,0 +1,3 @@
+arm D: 450 of 450 tasks identical to the record, 0 different; solved 246
+arm E: 450 of 450 tasks identical to the record, 0 different; solved 339
+arm F: 450 of 450 tasks identical to the record, 0 different; solved 332
