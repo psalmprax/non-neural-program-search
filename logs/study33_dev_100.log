@@ -1,0 +1,14 @@
+[16:53:05] guide lines ready in 284s
+[16:53:05] seed 100: per-line guide for 1000 tasks, 286s CPU
+[17:00:37] state model 'hand': 196,853 rows from 3000 trace tasks, 451 trees, held-out AUC 0.886, 451s CPU
+[17:00:37] seed 100: state model hand: 451 trees, AUC 0.886, CPU {'guide_for_traces': 12.431680959999994, 'traces': 427.69214651199997, 'relations': 0.0015331219999552559, 'fit': 11.35092307900004, 'guide_for_test_tasks_and_training': 285.983943426}
+[17:00:37] seed 100: 100/1000 tasks; right within 1.0s: P 0.950; H 0.950
+[17:00:37] seed 100: 200/1000 tasks; right within 1.0s: P 0.955; H 0.955
+[17:00:38] seed 100: 300/1000 tasks; right within 1.0s: P 0.913; H 0.910
+[17:00:38] seed 100: 400/1000 tasks; right within 1.0s: P 0.890; H 0.885
+[17:00:52] seed 100: 500/1000 tasks; right within 1.0s: P 0.844; H 0.826
+[17:01:01] seed 100: 600/1000 tasks; right within 1.0s: P 0.807; H 0.792
+[17:01:51] seed 100: 700/1000 tasks; right within 1.0s: P 0.733; H 0.740
+[17:02:43] seed 100: 800/1000 tasks; right within 1.0s: P 0.685; H 0.696
+[17:04:07] seed 100: 900/1000 tasks; right within 1.0s: P 0.638; H 0.647
+[17:05:34] seed 100: 1000/1000 tasks; right within 1.0s: P 0.591; H 0.603

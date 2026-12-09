@@ -1,0 +1,477 @@
+{
+ "seeds": [
+  100
+ ],
+ "tasks": 1000,
+ "share": {
+  "right T=0.1 L1": {
+   "P": 0.955,
+   "H": 0.955
+  },
+  "right T=0.1 L2": {
+   "P": 0.825,
+   "H": 0.81
+  },
+  "right T=0.1 L3": {
+   "P": 0.555,
+   "H": 0.585
+  },
+  "right T=0.1 L4": {
+   "P": 0.27,
+   "H": 0.355
+  },
+  "right T=0.1 L5": {
+   "P": 0.15,
+   "H": 0.17
+  },
+  "right T=0.1 U": {
+   "P": null,
+   "H": null
+  },
+  "right T=0.1 W": {
+   "P": 0.3067484662576687,
+   "H": 0.3343558282208589
+  },
+  "right T=0.1 N": {
+   "P": 0.20382165605095542,
+   "H": 0.2643312101910828
+  },
+  "right T=0.1 NONE": {
+   "P": null,
+   "H": null
+  },
+  "right T=0.1 LENGTH_GENERALIZATION": {
+   "P": null,
+   "H": null
+  },
+  "right T=0.1 COMPOSE_DIFFERENT_CONCEPTS": {
+   "P": null,
+   "H": null
+  },
+  "right T=0.1 SWITCH_CONCEPT_ORDER": {
+   "P": null,
+   "H": null
+  },
+  "right T=0.1 COMPOSE_NEW_OP": {
+   "P": null,
+   "H": null
+  },
+  "right T=0.1 ADD_OP_FUNCTIONALITY": {
+   "P": null,
+   "H": null
+  },
+  "right T=0.1 all": {
+   "P": 0.551,
+   "H": 0.575
+  },
+  "solved T=0.1 L1": {
+   "P": 1.0,
+   "H": 1.0
+  },
+  "solved T=0.1 L2": {
+   "P": 1.0,
+   "H": 0.995
+  },
+  "solved T=0.1 L3": {
+   "P": 0.85,
+   "H": 0.96
+  },
+  "solved T=0.1 L4": {
+   "P": 0.59,
+   "H": 0.805
+  },
+  "solved T=0.1 L5": {
+   "P": 0.45,
+   "H": 0.6
+  },
+  "solved T=0.1 U": {
+   "P": null,
+   "H": null
+  },
+  "solved T=0.1 W": {
+   "P": 0.5644171779141104,
+   "H": 0.7055214723926381
+  },
+  "solved T=0.1 N": {
+   "P": 0.5286624203821656,
+   "H": 0.7101910828025477
+  },
+  "solved T=0.1 NONE": {
+   "P": null,
+   "H": null
+  },
+  "solved T=0.1 LENGTH_GENERALIZATION": {
+   "P": null,
+   "H": null
+  },
+  "solved T=0.1 COMPOSE_DIFFERENT_CONCEPTS": {
+   "P": null,
+   "H": null
+  },
+  "solved T=0.1 SWITCH_CONCEPT_ORDER": {
+   "P": null,
+   "H": null
+  },
+  "solved T=0.1 COMPOSE_NEW_OP": {
+   "P": null,
+   "H": null
+  },
+  "solved T=0.1 ADD_OP_FUNCTIONALITY": {
+   "P": null,
+   "H": null
+  },
+  "solved T=0.1 all": {
+   "P": 0.778,
+   "H": 0.872
+  },
+  "right T=0.3 L1": {
+   "P": 0.955,
+   "H": 0.955
+  },
+  "right T=0.3 L2": {
+   "P": 0.825,
+   "H": 0.815
+  },
+  "right T=0.3 L3": {
+   "P": 0.63,
+   "H": 0.6
+  },
+  "right T=0.3 L4": {
+   "P": 0.29,
+   "H": 0.385
+  },
+  "right T=0.3 L5": {
+   "P": 0.17,
+   "H": 0.2
+  },
+  "right T=0.3 U": {
+   "P": null,
+   "H": null
+  },
+  "right T=0.3 W": {
+   "P": 0.3312883435582822,
+   "H": 0.3588957055214724
+  },
+  "right T=0.3 N": {
+   "P": 0.22611464968152867,
+   "H": 0.28662420382165604
+  },
+  "right T=0.3 NONE": {
+   "P": null,
+   "H": null
+  },
+  "right T=0.3 LENGTH_GENERALIZATION": {
+   "P": null,
+   "H": null
+  },
+  "right T=0.3 COMPOSE_DIFFERENT_CONCEPTS": {
+   "P": null,
+   "H": null
+  },
+  "right T=0.3 SWITCH_CONCEPT_ORDER": {
+   "P": null,
+   "H": null
+  },
+  "right T=0.3 COMPOSE_NEW_OP": {
+   "P": null,
+   "H": null
+  },
+  "right T=0.3 ADD_OP_FUNCTIONALITY": {
+   "P": null,
+   "H": null
+  },
+  "right T=0.3 all": {
+   "P": 0.574,
+   "H": 0.591
+  },
+  "solved T=0.3 L1": {
+   "P": 1.0,
+   "H": 1.0
+  },
+  "solved T=0.3 L2": {
+   "P": 1.0,
+   "H": 1.0
+  },
+  "solved T=0.3 L3": {
+   "P": 0.94,
+   "H": 0.975
+  },
+  "solved T=0.3 L4": {
+   "P": 0.68,
+   "H": 0.87
+  },
+  "solved T=0.3 L5": {
+   "P": 0.505,
+   "H": 0.69
+  },
+  "solved T=0.3 U": {
+   "P": null,
+   "H": null
+  },
+  "solved T=0.3 W": {
+   "P": 0.6319018404907976,
+   "H": 0.7699386503067485
+  },
+  "solved T=0.3 N": {
+   "P": 0.5923566878980892,
+   "H": 0.7802547770700637
+  },
+  "solved T=0.3 NONE": {
+   "P": null,
+   "H": null
+  },
+  "solved T=0.3 LENGTH_GENERALIZATION": {
+   "P": null,
+   "H": null
+  },
+  "solved T=0.3 COMPOSE_DIFFERENT_CONCEPTS": {
+   "P": null,
+   "H": null
+  },
+  "solved T=0.3 SWITCH_CONCEPT_ORDER": {
+   "P": null,
+   "H": null
+  },
+  "solved T=0.3 COMPOSE_NEW_OP": {
+   "P": null,
+   "H": null
+  },
+  "solved T=0.3 ADD_OP_FUNCTIONALITY": {
+   "P": null,
+   "H": null
+  },
+  "solved T=0.3 all": {
+   "P": 0.825,
+   "H": 0.907
+  },
+  "right T=1.0 L1": {
+   "P": 0.955,
+   "H": 0.955
+  },
+  "right T=1.0 L2": {
+   "P": 0.825,
+   "H": 0.815
+  },
+  "right T=1.0 L3": {
+   "P": 0.64,
+   "H": 0.605
+  },
+  "right T=1.0 L4": {
+   "P": 0.32,
+   "H": 0.41
+  },
+  "right T=1.0 L5": {
+   "P": 0.215,
+   "H": 0.23
+  },
+  "right T=1.0 U": {
+   "P": null,
+   "H": null
+  },
+  "right T=1.0 W": {
+   "P": 0.36503067484662577,
+   "H": 0.3895705521472393
+  },
+  "right T=1.0 N": {
+   "P": 0.2643312101910828,
+   "H": 0.31210191082802546
+  },
+  "right T=1.0 NONE": {
+   "P": null,
+   "H": null
+  },
+  "right T=1.0 LENGTH_GENERALIZATION": {
+   "P": null,
+   "H": null
+  },
+  "right T=1.0 COMPOSE_DIFFERENT_CONCEPTS": {
+   "P": null,
+   "H": null
+  },
+  "right T=1.0 SWITCH_CONCEPT_ORDER": {
+   "P": null,
+   "H": null
+  },
+  "right T=1.0 COMPOSE_NEW_OP": {
+   "P": null,
+   "H": null
+  },
+  "right T=1.0 ADD_OP_FUNCTIONALITY": {
+   "P": null,
+   "H": null
+  },
+  "right T=1.0 all": {
+   "P": 0.591,
+   "H": 0.603
+  },
+  "solved T=1.0 L1": {
+   "P": 1.0,
+   "H": 1.0
+  },
+  "solved T=1.0 L2": {
+   "P": 1.0,
+   "H": 1.0
+  },
+  "solved T=1.0 L3": {
+   "P": 0.96,
+   "H": 0.985
+  },
+  "solved T=1.0 L4": {
+   "P": 0.76,
+   "H": 0.915
+  },
+  "solved T=1.0 L5": {
+   "P": 0.585,
+   "H": 0.805
+  },
+  "solved T=1.0 U": {
+   "P": null,
+   "H": null
+  },
+  "solved T=1.0 W": {
+   "P": 0.696319018404908,
+   "H": 0.8588957055214724
+  },
+  "solved T=1.0 N": {
+   "P": 0.6719745222929936,
+   "H": 0.856687898089172
+  },
+  "solved T=1.0 NONE": {
+   "P": null,
+   "H": null
+  },
+  "solved T=1.0 LENGTH_GENERALIZATION": {
+   "P": null,
+   "H": null
+  },
+  "solved T=1.0 COMPOSE_DIFFERENT_CONCEPTS": {
+   "P": null,
+   "H": null
+  },
+  "solved T=1.0 SWITCH_CONCEPT_ORDER": {
+   "P": null,
+   "H": null
+  },
+  "solved T=1.0 COMPOSE_NEW_OP": {
+   "P": null,
+   "H": null
+  },
+  "solved T=1.0 ADD_OP_FUNCTIONALITY": {
+   "P": null,
+   "H": null
+  },
+  "solved T=1.0 all": {
+   "P": 0.861,
+   "H": 0.941
+  }
+ },
+ "tests": {
+  "Q1": {
+   "arms": [
+    "H",
+    "P"
+   ],
+   "families": {
+    "L1": {
+     "difference": 0.0,
+     "low95": 0.0,
+     "high95": 0.0
+    },
+    "L2": {
+     "difference": -0.01,
+     "low95": -0.035,
+     "high95": 0.015
+    },
+    "L3": {
+     "difference": -0.035,
+     "low95": -0.08,
+     "high95": 0.01
+    },
+    "L4": {
+     "difference": 0.09,
+     "low95": 0.04,
+     "high95": 0.145
+    },
+    "L5": {
+     "difference": 0.015,
+     "low95": -0.025,
+     "high95": 0.055
+    }
+   },
+   "verdict": "INCONCLUSIVE"
+  }
+ },
+ "subgroups": {
+  "Q1 U": {
+   "difference": null,
+   "low95": null,
+   "high95": null
+  },
+  "Q1 W": {
+   "difference": 0.024539877300613498,
+   "low95": -0.012269938650306749,
+   "high95": 0.06134969325153374
+  },
+  "Q1 N": {
+   "difference": 0.04777070063694268,
+   "low95": 0.012738853503184714,
+   "high95": 0.08280254777070063
+  },
+  "Q1 NONE": {
+   "difference": null,
+   "low95": null,
+   "high95": null
+  },
+  "Q1 LENGTH_GENERALIZATION": {
+   "difference": null,
+   "low95": null,
+   "high95": null
+  },
+  "Q1 COMPOSE_DIFFERENT_CONCEPTS": {
+   "difference": null,
+   "low95": null,
+   "high95": null
+  },
+  "Q1 SWITCH_CONCEPT_ORDER": {
+   "difference": null,
+   "low95": null,
+   "high95": null
+  },
+  "Q1 COMPOSE_NEW_OP": {
+   "difference": null,
+   "low95": null,
+   "high95": null
+  },
+  "Q1 ADD_OP_FUNCTIONALITY": {
+   "difference": null,
+   "low95": null,
+   "high95": null
+  },
+  "Q1 all": {
+   "difference": 0.012,
+   "low95": -0.005,
+   "high95": 0.029
+  }
+ },
+ "counts": {
+  "L1": 200,
+  "L2": 200,
+  "L3": 200,
+  "L4": 200,
+  "L5": 200,
+  "U": 0,
+  "W": 326,
+  "N": 314,
+  "NONE": 0,
+  "LENGTH_GENERALIZATION": 0,
+  "COMPOSE_DIFFERENT_CONCEPTS": 0,
+  "SWITCH_CONCEPT_ORDER": 0,
+  "COMPOSE_NEW_OP": 0,
+  "ADD_OP_FUNCTIONALITY": 0,
+  "all": 1000
+ },
+ "errors": {
+  "P": 0,
+  "H": 0
+ }
+}

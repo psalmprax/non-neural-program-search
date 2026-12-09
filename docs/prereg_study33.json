@@ -1,0 +1,56 @@
+{
+ "study": 33,
+ "title": "The state model on another group's tasks, as the package ships it (decides the default)",
+ "registered": "2026-12-09",
+ "document": "docs/prereg_study33.md",
+ "code": "src/run33.py",
+ "development_seed": 100,
+ "development_tasks": "study 24's development tasks: tasks24_dev.pkl, 1,000 of this project's own tasks of seed 100 in the benchmark's format, 200 of each length 1 to 5",
+ "test_seeds": [60, 61, 62],
+ "benchmark": {
+  "source": "the DeepCoder-domain test files of the ExeDec repository (github.com/google-deepmind/exedec, commit ef046ce, data/test_data/deepcoder; data under CC-BY 4.0), as converted for study 24 (exedec_convert.py, run24.bench_tasks); the files stay outside this repository",
+  "task_list": "study 24's task list tasks24_test.pkl: positions 0 to 5999 are the benchmark's tasks in file order",
+  "tasks": 6000,
+  "files": ["NONE", "LENGTH_GENERALIZATION", "COMPOSE_DIFFERENT_CONCEPTS", "SWITCH_CONCEPT_ORDER", "COMPOSE_NEW_OP", "ADD_OP_FUNCTIONALITY"],
+  "used_before": "study 24 searched every one of these tasks with study 23's system (study 23's guides and state models, 10,000 candidates); no search with this package's settings or under a CPU-time budget has been run on them",
+  "assignment": "the task at position i goes to test seed test_seeds[i % 3]; each task is searched once by each arm"
+ },
+ "training": {
+  "by": "nnps.domains.DeepCoderDomain, exactly as the package ships: its own generator (5 examples, lists of 5 to 10 elements, values -20..20) and its own interpreter; nothing of the benchmark or its format is used",
+  "n_train": 30000,
+  "n_val": 2000,
+  "guide": "lines: per-line boosted trees (study 16), trained on base + 1 and base + 2, base = 200000 + 1000 * seed",
+  "state_model": "DeepCoderDomain.state_guide with Config(state_model='hand') defaults: 750 trace tasks of each length 2 to 5 (base + 42 to base + 45), 10,000 candidates, 100 negatives per task, study 20's 42 relations",
+  "state_weight": 4.0
+ },
+ "arms": {
+  "P": {"config": {"state_model": "off"}, "engine": {}, "role": "the package's default search: per-line guide, the search of study 16"},
+  "H": {"config": {"state_model": "hand"}, "engine": {"dedup": "set", "last_type": true}, "role": "the package's state-aware search, study 32's arm H"}
+ },
+ "interpreter": "training: the package's own. Searches, re-execution and fresh inputs: the benchmark's (run24.bench(): every value of a run within -50..50; Take and Drop take a negative number as a Python slice does), switched on after training, as in study 24",
+ "budget": {"max_evaluations": 1000000000, "what": "nnps.search.SearchBudget(max_evaluations=10**9, max_cpu_seconds=T_max): process CPU time of the whole search, the state model's scoring included, measured by the engine"},
+ "T_max": 1.0,
+ "T_primary": 1.0,
+ "T_report": [0.1, 0.3, 1.0],
+ "metric": "right(T): a program is found with engine-measured CPU time <= T, it re-executes on the task's 3 examples, and it gives the reference program's output on the task's fresh inputs of study 24 (run24.fresh_inputs(task, 1000003 + position): up to 20 inputs, lists of 0 to 5 elements with a value range drawn per list, numbers 0 to 5, only inputs on which the reference program runs)",
+ "secondary_metric": "solved(T): found within T, fresh inputs not checked (what the benchmark's paper counts)",
+ "gate_families": ["L1", "L2", "L3", "L4", "L5"],
+ "families": "by the reference program's number of lines, the six files pooled (380, 1,314, 1,402, 1,704 and 1,200 tasks)",
+ "subgroups": {
+  "U": "some input is not used by the reference program",
+  "W": "two-variable wiring: some line of the reference program takes two arguments that are both computed by earlier lines",
+  "N": "nested: the reference program's longest chain of dependent lines has at least 4 lines"
+ },
+ "tests": {"Q1": ["H", "P"]},
+ "margin_points": 3,
+ "bootstrap": {"resamples": 10000, "seed": 33, "interval": "percentile 2.5 and 97.5", "unit": "task; the two arms' outcomes on a task stay paired; tasks of the three seeds pooled per family; one generator for all intervals, drawn from in this order: the families L1 to L5, then the subgroups U, W, N, the six files and all tasks"},
+ "rule": {
+  "difference": "right(T_primary) of H minus that of P, per task, averaged over the family's tasks",
+  "PASS": "on at least one gate family the 95% interval lies above 0, and on every gate family its lower end lies above -3 points",
+  "FAIL": "on some gate family the 95% interval lies wholly below -3 points, or on every gate family its upper end is at or below 0",
+  "INCONCLUSIVE": "anything else"
+ },
+ "consequence": "If Q1 passes, the package's default for DeepCoder-style tasks with training data becomes the hand state model, and Config(state_model='off') keeps the earlier search. If it fails or is inconclusive, the default stays off.",
+ "timing": "the two arms of a task run back to back in one process, in an order rotated by task index (P H, then H P, ...); one seed at a time and nothing else on the machine during the test stage; results written every 10 tasks; after an interruption the unsaved tasks are run again with both arms",
+ "failures": "a search that raises is recorded with its error and counted as not solved for that arm; every program found is re-executed; all 6,000 tasks and both arms are run, with no early stopping"
+}
