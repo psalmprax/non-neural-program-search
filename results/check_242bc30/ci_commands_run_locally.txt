@@ -1,25 +1,28 @@
-Every command of .github/workflows/core.yml and qphase.yml, run by scripts/check_242bc30/run_ci_locally.sh on the tree of this commit.
+Every command of .github/workflows/core.yml and qphase.yml, run by scripts/check_242bc30/run_ci_locally.sh on the tree of this commit,
+and last the whole test directory from src/ (step broad_suite; not a CI step; section 8.2 of the specification).
 Python 3.12.3, numpy 2.5.5, lightgbm 4.7.0, z3 5.5.0, pytest 9.2.0, rdkit 2026.9.3; x86-64 Linux, glibc 2.39.
 Each line: step, verdict, seconds, last summary line of its log.
-On this machine the study 30 files and a WebAssembly toolchain are present, so the four tests that skip on a CI runner ran here.
+On this machine the data caches, the study 30 files and a WebAssembly toolchain are present, so the eight tests that skip on a CI runner ran here.
+A restart of the machine interrupted broad_suite once; that step was run again from the start.
 
 core_compile ok 0s | 
-core_tests ok 169s | 251 passed in 168.18s (0:02:48)
-core_categorical ok 1s | 9 passed in 0.41s
-bench_001 ok 9s | 
+core_tests ok 175s | 254 passed in 174.73s (0:02:54)
+core_categorical ok 1s | 9 passed in 0.35s
+bench_001 ok 8s | 
 bench_002 ok 0s |   "acceptance_passed": true,
-bench_003 ok 0s |   "acceptance_passed": true,
-bench_proposers ok 1s |     "acceptance_passed": true,
-bench_allocation ok 4s |     "acceptance_passed": true,
-bench_real_allocation ok 13s |     "acceptance_passed": true,
+bench_003 ok 1s |   "acceptance_passed": true,
+bench_proposers ok 0s |     "acceptance_passed": true,
+bench_allocation ok 5s |     "acceptance_passed": true,
+bench_real_allocation ok 12s |     "acceptance_passed": true,
 bench_checkpoint ok 1s |     "acceptance_passed": true,
-bench_continuous ok 2s |   "acceptance_passed": true,
+bench_continuous ok 1s |   "acceptance_passed": true,
 bench_rejuvenation ok 0s |   "acceptance_passed": true,
-core_earlier_studies ok 58s | 30 passed in 58.01s
-qphase_tests ok 94s | 405 passed, 2 warnings in 92.59s (0:01:32)
+core_earlier_studies ok 54s | 30 passed in 54.22s
+qphase_tests ok 87s | 405 passed, 2 warnings in 86.82s (0:01:26)
 qec_general_search ok 6s | 
-qec_general_circuit ok 104s | 
+qec_general_circuit ok 92s | 
 qphase_benchmark ok 0s | 
 qphase_synthesis ok 0s | 
 qphase_n_scaling ok 1s | 
+broad_suite ok 303s | 689 passed, 2 warnings in 300.39s (0:05:00)
 done

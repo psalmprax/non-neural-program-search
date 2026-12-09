@@ -38,6 +38,10 @@ below; section 12 says how to run it.
   opened, on `verify()`, and whenever SQLite reports a change other than the
   ledger's own last append (section 13). This narrows when the full check
   runs, so it is a commit of its own with its own tests.
+- **Two older test defects.** Running the whole test directory, as the
+  specification asks, found a test whose result depended on the order of
+  test files and two tests that counted as passed when they had skipped
+  their work. Both were already on `stage`; both are repaired (section 9).
 - **Tests.** The test that failed passes unchanged. 49 tests were added in
   the same file, which now has 70, and 8 for the ledger. Breaking any one of
   18 pieces of the replay code, or of 7 pieces of the ledger's verification,
@@ -408,20 +412,55 @@ the implementation at a time and runs the file (`mutations.json`,
 A mutation that one test notices is noticed, but narrowly. Five rows rest on
 a single test each.
 
-## 9. CI commands, and the tests that skip
+## 9. CI commands, the whole test directory, and the tests that skip
 
-`run_ci_locally.sh` runs every command of both workflows.
+`run_ci_locally.sh` runs every command of both workflows and then, as a last
+step that is not part of CI, the whole test directory, as section 8.2 of the
+specification asks (`cd src && python -m pytest -q -rs`).
 `ci_commands_run_locally.txt` holds the result for the commit that carries
 this document.
 
-Four tests in the core list skip themselves on a CI runner, as they did
-before this change, and one new test can:
+The run over the whole directory found two defects in tests that were already
+on `stage`. Both are repaired.
+
+- **A result that depended on the order of test files.**
+  `test_nnps.py::test_chain_loop_small` needs the chain language with
+  programs of up to 7 steps. `dsl.py` fixes the length when it is first
+  imported (`TN_MAXLEN`, 5 when unset), and `test_nnps.py` asks for 7 only if
+  nothing has imported `dsl` before it. In a run over the whole directory
+  pytest imports `test_featsynth.py` and `test_lab.py` first, both import
+  `dsl`, and the test failed: 685 passed, 1 failed. CI does not run those files, so CI
+  did not see it. The loop now runs in a process of its own with the length
+  set; its assertions are unchanged.
+- **Skips that counted as passes.** When a data file kept outside the
+  repository was missing, `test_nnps.py::test_synthesize` left out its part
+  with study 28's trained string scorer and `test_xe.py::test_time_limit` left
+  out everything, and both counted as passed, which is what happened on CI.
+  The scorer part is now a test of its own and the time limit is checked by
+  one test per vocabulary. Each is skipped, with its reason, when its file is
+  missing.
+
+Six files named like tests, `test_chain.py`, `test_codec.py`,
+`test_fchain.py`, `test_featsynth.py`, `test_lab.py` and `test_study3.py`, are
+scripts whose checks run from `main()`. Pytest collects nothing from them and
+CI does not run them. Run as scripts here, the first five pass.
+`test_study3.py` needs jax, from the repository's `studies` extra, which
+neither CI nor this check installs; it was not run.
+
+Tests that skip themselves on a CI runner, where the data caches, the study 30
+files and the WebAssembly toolchain are absent:
 
 | Test | Reason given |
 |---|---|
 | `test_strings.py` (2 tests) | study 30 development files, and the study 30 scorer, are kept outside the repository |
 | `test_strings.py`, `test_cmx.py` (1 each) | no clang, wasm-ld or node |
+| `test_nnps.py::test_synthesize_with_the_trained_string_scorer` | study 28's trained string scorer is kept outside the repository |
+| `test_xe.py::test_time_limit_bit_vectors`, `_integer_lists`, `_strings` | study 28 test tasks are kept outside the repository |
 | `test_a_ledger_written_with_one_set_of_c_library_maths_routines_reopens_with_the_other` | only where the machine has no second set of maths routines to switch to |
+
+The CI logs are kept on a storage host that this machine cannot reach, so this
+list comes from the tests' own conditions and not from the logs. On this
+machine every one of these tests runs.
 
 ## 10. The earlier traceback from the evolutionary checkpoint
 

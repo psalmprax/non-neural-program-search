@@ -6,7 +6,9 @@
 #   REPOSITORY  checkout to test
 #   OUT_DIR     logs, benchmark reports and progress.txt go here
 # The commands are those of .github/workflows/core.yml and qphase.yml at pull request head 242bc30. If a workflow
-# changes, change this list with it. A step already marked ok in OUT_DIR/progress.txt is not run again.
+# changes, change this list with it. A last step, broad_suite, is not a CI step: it runs the whole test directory
+# (python -m pytest -q -rs from src/), as section 8.2 of docs/implementation_and_validation_spec.md asks.
+# A step already marked ok in OUT_DIR/progress.txt is not run again.
 set -u
 PY="$1"; ROOT="$(cd "$2" && pwd)"; OUT="$3"; mkdir -p "$OUT"; OUT="$(cd "$OUT" && pwd)"
 step() {
@@ -41,4 +43,7 @@ step qec_general_circuit "$PY" scripts/run_qec_general_circuit_benchmark.py --ro
 step qphase_benchmark bash -c "'$PY' src/qphase_benchmark.py --time-limit 8 > '$OUT/qphase-benchmark.json'"
 step qphase_synthesis "$PY" scripts/bench_qphase.py --time-limit 8 --seed 20261206
 step qphase_n_scaling bash -c "'$PY' scripts/bench_qphase_n_scaling.py --time-limit-per-case 0.4 --max-states 5000 --seed 20261206 > '$OUT/qphase-n-scaling-benchmark.json'"
+cd "$ROOT/src"
+step broad_suite "$PY" -m pytest $T
+cd "$ROOT"
 echo done >> "$OUT/progress.txt"
