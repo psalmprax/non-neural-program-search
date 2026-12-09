@@ -107,11 +107,13 @@ def test_bounded_28_qubit_d4_d3_search_reproduces_exact_failure():
     )
     candidate = result["best_candidate"]
     assert result["status"] == "CANDIDATES_VERIFIED"
+    assert result["profile_pairs_considered"] == 257580
+    assert result["feasible_candidates"] == 1002
     assert candidate is not None
     assert candidate["n_physical"] == 28
     assert candidate["verification"]["k_logical"] == 3
-    assert candidate["verification"]["d_x"] >= 4
-    assert candidate["verification"]["d_z"] >= 3
+    assert candidate["verification"]["d_x"] == 4
+    assert candidate["verification"]["d_z"] == 3
     assert candidate["noise"]["p_logical_total"] == pytest.approx(
         5.7525925573e-5, rel=1e-9, abs=1e-14
     )
