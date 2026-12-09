@@ -104,11 +104,12 @@ def _state_search(cfg: Config, R: list, domain: str, has_training_data: bool) ->
     if cfg.state_model == "hand":
         R.append("state model on the relations written by hand for this language, trained on the search's own traces "
                  "(study 20: D1 passed, 37.6% -> 69.1% of 4- and 5-line tasks within 10,000 candidates; D2 passed at "
-                 "equal CPU time, 37.9% -> 63.2%; the same system on the twelve test seeds of studies 20 to 23: 64.8% to 69.1%)")
+                 "equal CPU time, 37.9% -> 63.2%; the same system on the twelve test seeds of studies 20 to 23: 64.8% to 69.1%; study 32, through this package at 1 s of CPU per task: 77.0% right against 57.2%, Q1 passed)")
     else:
         R.append("state model on relations the system selects itself from a generic pool (graded, target side only, "
                  "compiled; study 22: F3 passed, 57.2% against 35.4% without a state model at equal CPU time; "
-                 "4.4 points behind the hand-written relations, F1 inconclusive)")
+                 "4.4 points behind the hand-written relations, F1 inconclusive; study 32, through this package at 1 s "
+                 "of CPU per task: 74.4% right against 57.2%, Q2 passed)")
     R.append("engine: a state is the set of its variables, and the last line may only produce the output's type (study 20)")
     return {"state_model": cfg.state_model, "engine": {"dedup": "set", "last_type": True},
             "state_weight": float(cfg.state_weight), "state_trace_tasks": cfg.state_trace_tasks,

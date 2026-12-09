@@ -1,6 +1,6 @@
 # Project log
 
-How the project got from its opening question to thirty-one studies, and what each step settled.
+How the project got from its opening question to thirty-two studies, and what each step settled.
 Full tables are in the [README](../README.md); this page is the short path through them.
 
 ## The opening question
@@ -27,7 +27,7 @@ Four parts, none of them neural. The deciding experiment was chosen up front: ca
 | A program library that grows | Study 2: mined sequences used as extra actions, without a learned guide, hurt (414 against 527 solved). Study 5: the same library used as feature programs gives the loop a head start. Study 7: as actions with a learned guide it helps on tasks with recurring structure (+23 to +32 of 1,000). |
 | Gated self-rewriting | Not built. What exists is narrower: each round the loop rebuilds its own features, trees and library from its own solutions. It does not rewrite its own code. |
 
-## The thirty-one studies
+## The thirty-two studies
 
 Every study fixed its pass/fail criteria before running on fresh seeds, and every reported solution
 was re-executed.
@@ -291,6 +291,19 @@ validated in 100 of 100 runs. One split would not have been enough: with 30 held
 nothing passes it about once in a hundred times. The same round closed the runner's NaN cases, one of which
 the first round's own rewrite had added.
 No adapter has seen real data, and none of the three areas has been compared with an existing tool.
+
+**Phase 0 of the implementation specification (9 December).** The continuous-inference replay that failed in CI
+was repaired ([check_242bc30.md](check_242bc30.md)): events record the numbers they compute, replay recomputes
+them, compares within a stated tolerance and continues from the record, and a ledger written on one machine now
+reopens on another. Both CI workflows were green before the work went into `stage`.
+
+32. **Study 32: the state-aware search through the package.** Phase 1 asked for the state model of studies 20 to
+   22 as a normal package setting, behind one search contract with exact budgets, and for a registered test on
+   fresh tasks at equal CPU time. On 1,350 fresh tasks at 1 s per task, the model's scoring included, it was right
+   on 77.0% against 57.2% for the package's earlier search, with the gain on 4- and 5-line tasks (+32.2 and +25.1
+   points) and none lost on 3-line tasks (+2.2). All four registered tests passed. It is a replication through
+   the package rather than a new method, and it says nothing about C engines, which study 25 found far faster
+   per CPU second ([results_study32.md](results_study32.md)).
 
 ## What the project supports, and what it does not
 

@@ -10,7 +10,7 @@ scientific claims require their own data, independent validation, forward tests,
 
 **SCIENTIA-X (independent package):** competing hypotheses, Bayesian updates, expected-information-gain experiment selection, a hash-chained evidence ledger, and independent non-neural symbolic/random/evolutionary proposers, an exact rational-polynomial equivalence checker, and context-scoped validation-driven adaptive compute allocation with append-only, configuration-bound decision logging and restart/replay, plus problem-bound evolutionary search checkpoints that preserve RNG, population, evaluated candidates and pending tranche work, and continuous/censored Gaussian likelihood inference with correlated mean/noise particles and exact ledger replay. Its initial continuous/censored software benchmark passed in CI; see [docs/results_scientia_x_continuous_001.md](docs/results_scientia_x_continuous_001.md) for the numerical results and limits. Its actual-proposer allocation protocol is specified in [docs/prereg_scientia_x_real_allocation_001.md](docs/prereg_scientia_x_real_allocation_001.md). Its first measured comparison is reported in [docs/results_scientia_x_real_allocation_001.md](docs/results_scientia_x_real_allocation_001.md); the result is inconclusive on superiority and fixed equal allocation remains the default. Its matched static-work proposer protocol is specified in [docs/prereg_scientia_x_proposers_001.md](docs/prereg_scientia_x_proposers_001.md) and reported in [docs/results_scientia_x_proposers_001.md](docs/results_scientia_x_proposers_001.md); it is a synthetic benchmark, not a real-world discovery claim. The adaptive-allocation protocol is specified in [docs/prereg_scientia_x_allocation_001.md](docs/prereg_scientia_x_allocation_001.md) and its refreshed results are in [docs/results_scientia_x_allocation_001.md](docs/results_scientia_x_allocation_001.md); its synthetic policy benchmark does not establish real-world scientific benefit.
 
-The thirty-one pre-registered studies below remain the empirical research record; they are not
+The thirty-two pre-registered studies below remain the empirical research record; they are not
 evidence that every intended scientific domain is already implemented or validated. Every study
 fixed its pass/fail criteria before running on fresh seeds, and every reported program solution was
 re-executed. Last run 2 December 2026.
@@ -28,7 +28,7 @@ and replication contract. The QPhase backend is one domain-specific user of that
 - [Check of pull request head 242bc30](docs/check_242bc30.md): why reopening a continuous-inference ledger failed, the repair, and what it costs (Phase 0 of the specification).
 - [Scientific discovery platform](docs/scientific-platform.md): cross-science mission, adapter architecture, evidence rules, and implementation boundaries.
 - [What goes into the final system](docs/final_system.md): every tested component in one of five categories.
-- [Project log](docs/project_log.md): the path from the opening question to thirty-one studies.
+- [Project log](docs/project_log.md): the path from the opening question to thirty-two studies.
 - [Architecture](docs/architecture.md): the system drawn as a layered network, and where each part
   lives in the code.
 - [Prior work](docs/prior_work.md): what was published before, with links.
@@ -112,7 +112,7 @@ bits = model.bits(new_file)                # bits per character, everything lear
 | neural part allowed | trees & small neural net, geometric mean |
 | `non_neural_ensemble=True` | trees & tensor train |
 | DeepCoder-style language | per-line trees (study 16), with the network if allowed |
-| DeepCoder-style language, `state_model="hand"` or `"generated"` | the same guide, and a state model trained on the search's own traces (studies 20 and 22), with study 20's engine; off by default until study 32 reports |
+| DeepCoder-style language, `state_model="hand"` or `"generated"` | the same guide, and a state model trained on the search's own traces (studies 20 and 22), with study 20's engine; +19.8 points right at equal CPU time in study 32; off by default, so that the default still reproduces the earlier studies |
 | operations without training data | description-based guide x matching (tensor train, or neural net if allowed) |
 | no training data | matching only; the chain loop always starts this way |
 | a stream of text that repeats itself inside documents (code, logs) | context mixer (study 18) |
@@ -133,7 +133,7 @@ on pool 10, the trees and trees & neural net scale-test runs for seed 3, and stu
 `logs/regress_*.log`), and after study 16 the default per-line guides on the DeepCoder-style language as
 well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as the record of each study.
 
-## The thirty-one studies in brief
+## The thirty-two studies in brief
 
 - **Study 1 (failed).** A Born-machine tensor network in chain form captured 86% / 45% of the neural
   proposer's gain over blind search (pass mark 90%).
@@ -368,6 +368,15 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
   model is the only one validated in 100 of 100 runs at 1% noise for three of the four; for materials one
   stand-in remains beside it. Nothing in these areas is a registered result or has seen real data. Details:
   [docs/check_6bbdc0d.md](docs/check_6bbdc0d.md).
+- **Study 32 (the state-aware search through the package; the gate of Phase 1).** The state model of studies 20
+  to 22 is now a package setting (`Config(state_model="hand")` or `"generated"`) behind one search contract
+  (`nnps.search`, [docs/nnps_search.md](docs/nnps_search.md)). On 1,350 fresh tasks at 1 s of CPU per task, the
+  model's scoring included, it is right on 77.0% against 57.2% for the package's earlier search: +2.2 points on
+  3-line tasks (+0.2 to +4.2), +32.2 on 4-line (+27.6 to +36.9), +25.1 on 5-line (+20.9 to +29.3); all four
+  registered tests passed. Relations the system selects itself reach 74.4%; the engine changes alone add 1.7
+  points; blind enumeration gets 36.4%. A candidate costs twice the CPU time, and training the model takes about
+  500 s per seed. Inside the Python search only: the C enumerator of study 25 could not run on this generator's
+  value range. Details: [docs/results_study32.md](docs/results_study32.md).
 - Nothing here is a new principle (see [prior work](docs/prior_work.md)), and nothing here says
   anything about superintelligence. It is a controlled toy-scale measurement. At this scale a plain
   enumerator written in C beats the learned search of studies 20-24 on CPU time (study 25), and a
@@ -473,7 +482,7 @@ exploratory.
   not a threshold, not compared with an established simulator or decoder, and not a hardware result.
 - No adapter has been run on real data, and none of the three areas has been compared with an existing tool.
   The title "cross-science discovery" describes an intention; the evidence in this repository is still the
-  thirty-one program-search studies below.
+  thirty-two program-search studies below.
 - Left as found: the QPhase search is unchanged; the molecular, spectral, mechanism and pathway adapters are
   still tested on exact inputs only.
 

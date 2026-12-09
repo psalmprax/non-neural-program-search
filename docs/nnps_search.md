@@ -3,8 +3,10 @@
 Phase 1 of [`implementation_and_validation_spec.md`](implementation_and_validation_spec.md) asks for one stable
 search interface in the `nnps` package and for the state-aware search of studies 20 to 22 to be selectable through
 the package's normal configuration. This page describes what was built on 9 December 2026, how it was checked, and
-what it does not yet do. The study that decides Phase 1's gate is registered in
-[`prereg_study32.md`](prereg_study32.md).
+what it does not yet do. The study that decided Phase 1's gate, study 32, was registered in
+[`prereg_study32.md`](prereg_study32.md) and passed ([`results_study32.md`](results_study32.md)): on 1,350 fresh
+tasks at 1 s of CPU per task, the state model's scoring included, `Config(state_model="hand")` is right on 77.0%
+of tasks against 57.2% for the package's earlier search.
 
 ## The contract
 
@@ -99,5 +101,5 @@ pairwise relations as standard features; a scorer of remaining program cost rath
 cheaper mode that scores selected states only; guide heads per depth; a bottom-up interface; meet in the middle; a
 curriculum of certified shortest programs; and the switchable strategies A to D (pattern databases, bottom-up
 composition with learned selection, failure-derived constraints, lexicase and evolution strategies). None of these
-is built. They are listed in [`implementation_status.md`](implementation_status.md) and come after the gate
-study, as the specification orders.
+is built. They are listed in [`implementation_status.md`](implementation_status.md); the specification orders them
+after the gate, which study 32 has now passed. Each needs its own registered comparison.
