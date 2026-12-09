@@ -80,7 +80,10 @@ register. The rows here are the items the specification schedules.
 
 | Item | State | Where |
 |---|---|---|
-| State-aware search (`distsearch.py`, `genrel.py`) selectable through `nnps.System` | `PLANNED` (Phase 1) | Works as study scripts; not part of the package's normal configuration |
+| Search contract (`SearchBudget`, `SearchResult`, `StateGuide`, `SearchEngine`) and `LineSearchEngine` | `SOFTWARE_VERIFIED` (Phase 1) | `src/nnps/search.py`; `src/test_nnps_search.py`, 16 tests, 17 mutations each noticed; executes the candidates of studies 11, 16 and 20 exactly; [nnps_search.md](nnps_search.md) |
+| State-aware search (`distsearch.py`, `genrel.py`) selectable through `nnps.System` | `SOFTWARE_VERIFIED` (Phase 1) | `Config(state_model="hand" / "generated")`, `DeepCoderDomain.state_guide`; reproduces study 22's 450 recorded development results for each of its three arms (`results/phase1/reproduce_study22_dev.txt`) |
+| State-aware search beats the package's earlier search on fresh tasks at equal CPU time (Phase 1 gate, study 32) | `IMPLEMENTED_UNTESTED` | Registered in [prereg_study32.md](prereg_study32.md) before its test seeds were made; results pending |
+| Rest of Phase 1: standard feature contract, remaining-cost scorer, cheaper scoring of selected states, guide heads per depth, bottom-up interface, meet in the middle, shortest-program curriculum, strategies A to D | `PLANNED` (Phase 1, after the gate) | [nnps_search.md](nnps_search.md), "Not done yet" |
 | Compiled engine behind a stable Python interface | `PLANNED` (Phase 2) | `src/xe.c` is the current engine |
 | Computed arguments, reachability benchmark, fit ranking, active examples | `PLANNED` (Phase 3) | |
 | Budget-matched self-improvement loop | `PLANNED` (Phase 4) | Feature generation, guide retraining and library growth exist as measured components |

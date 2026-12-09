@@ -111,11 +111,21 @@ bits = model.bits(new_file)                # bits per character, everything lear
 | no neural part allowed (default) | boosted trees on generated features |
 | neural part allowed | trees & small neural net, geometric mean |
 | `non_neural_ensemble=True` | trees & tensor train |
-| DeepCoder-style language | per-line trees (study 16), with the network if allowed. The state model of studies 20 and 21 is in `distsearch.py` and `genrel.py` and not yet part of the package |
+| DeepCoder-style language | per-line trees (study 16), with the network if allowed |
+| DeepCoder-style language, `state_model="hand"` or `"generated"` | the same guide, and a state model trained on the search's own traces (studies 20 and 22), with study 20's engine; off by default until study 32 reports |
 | operations without training data | description-based guide x matching (tensor train, or neural net if allowed) |
 | no training data | matching only; the chain loop always starts this way |
 | a stream of text that repeats itself inside documents (code, logs) | context mixer (study 18) |
 | a stream of composite tokens (e.g. payments) | context mixer with side contexts; a small recurrent net if a neural part is allowed (it won there) |
+
+Searches on the DeepCoder-style language go through one contract, `nnps.search` (`SearchBudget`, `SearchResult`,
+`StateGuide`, `SearchEngine`): limits on candidates, work, CPU or wall time and memory are exact, the state model's
+scoring counts in the cost, and every result says why the search stopped ([docs/nnps_search.md](docs/nnps_search.md)):
+
+```python
+from nnps import System, Config, SearchBudget
+out = System(Config(state_model="hand")).solve_deepcoder(seed=3, budget=SearchBudget(10_000, max_cpu_seconds=1.0))
+```
 
 The regression run reproduced, task by task, study 13's loop and study 15's trees & neural net loop
 on pool 10, the trees and trees & neural net scale-test runs for seed 3, and study 9's two
