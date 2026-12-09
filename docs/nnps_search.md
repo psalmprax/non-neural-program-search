@@ -59,18 +59,26 @@ out = System(Config(state_model="hand")).solve_deepcoder(seed=3, budget=SearchBu
 ```
 
 `Config.state_model` is `"off"` (the default: the package's search before Phase 1, unchanged), `"hand"` (study
-20's hand-written relations) or `"generated"` (relations the system selects itself, study 22). The plan says why,
+20's hand-written relations) or `"generated"` (relations the system selects itself, study 22). `"hand"` stays opt-in:
+on another group's tasks with 3 examples each (study 33, [results](results_study33.md)) it was right more often
+overall (+8.6 points) but 5.1 points less often on 2-line tasks, where it picks programs that fit the examples but
+are wrong more often. The plan says why,
 with the studies it rests on, and refuses the state model where it was not built: for the chain and many-operations
 languages, and when there is no training data. With a state model, `DeepCoderDomain.state_guide` collects traces of
 the search on 750 trace tasks of each length from 2 to 5 lines, labels each visited state as on a path to a
 solution or not, fits boosted trees, and for `"generated"` first selects 240 relations from a generic graded pool.
-The two kinds learn from the same traces. The plan then uses study 20's engine (states as sets, output type on the
-last line). With no state model and a candidate count, `solve_deepcoder` runs the old search code, so
+The two kinds learn from the same traces; `"hand"` collects them without the raw states and values that only
+`"generated"` needs. The plan then uses study 20's engine (states as sets, output type on the last line).
+
+**Cost.** At the default sizes, on one core: the per-line guide, which every configuration trains, takes about
+290 s of CPU; the hand state model adds about 440 s (traces about 425 s, fit about 12 s) and the whole preparation
+peaks at about 1.1 GB. The generated relations' selection peaks at about 3.5 GB, so two such preparations do not
+fit side by side in 6.44 GB ([`results/phase1/state_model_memory.txt`](../results/phase1/state_model_memory.txt)). With no state model and a candidate count, `solve_deepcoder` runs the old search code, so
 `nnps.regress` still compares the package with the studies' stored results.
 
 ## How it was checked
 
-`src/test_nnps_search.py`, 16 tests, in the core CI workflow:
+`src/test_nnps_search.py`, 17 tests, in the core CI workflow:
 
 - with no guide the engine executes study 16's candidates (`nnps.domains.search_lines`), and with one row of
   probabilities study 11's (`deepcoder.search`); a guide that scores every state alike changes nothing;
@@ -83,7 +91,8 @@ last line). With no state model and a candidate count, `solve_deepcoder` runs th
 - `EXHAUSTED` only when every candidate within the line limit has run, counted exactly;
 - with provenance on, every recorded program reaches its state, and the state is expanded once;
 - a guide must return a finite number; the relation guide states what it runs per state;
-- the plans, and `System` end to end with a small state model.
+- the plans, and `System` end to end with a small state model;
+- the hand state model learns from the same rows whether or not the traces keep their raw states.
 
 `scripts/phase1/run_search_mutations.py` breaks 17 pieces of the engine and the plan one at a time; each change
 makes at least one test fail (`results/phase1/search_mutations.txt`).

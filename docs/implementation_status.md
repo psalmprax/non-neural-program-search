@@ -20,7 +20,7 @@ problems.
 | `UNRESOLVED` | The method or proof did not finish within its limits |
 
 Last revised 9 December 2026, with the repair recorded in
-[`check_242bc30.md`](check_242bc30.md).
+[`check_242bc30.md`](check_242bc30.md), and again that evening with study 33 ([`results_study33.md`](results_study33.md)).
 
 ## Phase 0: repository integrity and CI
 
@@ -31,7 +31,7 @@ Last revised 9 December 2026, with the repair recorded in
 | Ledger checks its chain only when something changed | `SOFTWARE_VERIFIED` | `src/scientia_x/core.py` (`_change_marker`, `_verify_if_changed`, `append`) | `src/test_scientia_x.py`, 34 tests, 8 of them new; 7 mutations, each noticed | `docs/check_242bc30.md`, section 13; `results/check_242bc30/sqlite_change_counters.txt`, `ledger_mutations.txt` | A change written into the file behind SQLite's back while a ledger is open is found at the next opening or `verify()`, not at the next read. Counters checked on SQLite 3.45.1 only. |
 | Evolutionary checkpoint traceback | Audited, no change needed | `src/scientia_x/proposers.py` | `src/test_scientia_x_evolutionary_checkpoint.py`, 7 tests | `docs/check_242bc30.md`, section 10 | The traceback belongs to commits `e4f8180` and `4476a97`. |
 | Both CI workflows green on the head | Green on `70e574a` (core run 48213564647, QPhase run 48213564639) and on `2a8c953` before it; for later commits see the pull request | `.github/workflows/` | | `results/check_242bc30/ci_commands_run_locally.txt` | |
-| Whole test directory passes, skips reported (spec section 8.2) | `SOFTWARE_VERIFIED` on the Phase 0 head; on the Phase 1 head one timing test fails (limits) | `src/test_nnps.py`, `src/test_xe.py` | `python -m pytest -q -rs` from `src/` | `docs/check_242bc30.md`, section 9; `results/check_242bc30/ci_commands_run_locally.txt` (step `broad_suite`) | `test_study3.py`, a script outside pytest and CI, needs jax and was not run. CI logs cannot be read from where this was checked. Later on 9 December `test_xe.py::test_time_limit_integer_lists` failed: the compiled engine can overrun a 1 s time limit by up to 0.37 s ([open_questions.md](open_questions.md), section 15); it skips on CI. |
+| Whole test directory passes, skips reported (spec section 8.2) | `SOFTWARE_VERIFIED` on the Phase 0 head; on the Phase 1 head one timing test fails (limits) | `src/test_nnps.py`, `src/test_xe.py` | `python -m pytest -q -rs` from `src/` | `docs/check_242bc30.md`, section 9; `results/check_242bc30/ci_commands_run_locally.txt` (step `broad_suite`) | `test_study3.py`, a script outside pytest and CI, needs jax and was not run. CI logs cannot be read from where this was checked. Later on 9 December `test_xe.py::test_time_limit_integer_lists` failed: the compiled engine could overrun a 1 s time limit by up to 0.37 s; it skips on CI. Repaired that day (the value table grows from stored hashes; 360 of 360 searches identical to the earlier build; overruns at most 0.025 s; [`results/phase1/xe_time_limit.txt`](../results/phase1/xe_time_limit.txt), [open_questions.md](open_questions.md), section 15). |
 
 ## SCIENTIA-X
 
@@ -80,9 +80,10 @@ register. The rows here are the items the specification schedules.
 
 | Item | State | Where |
 |---|---|---|
-| Search contract (`SearchBudget`, `SearchResult`, `StateGuide`, `SearchEngine`) and `LineSearchEngine` | `SOFTWARE_VERIFIED` (Phase 1) | `src/nnps/search.py`; `src/test_nnps_search.py`, 16 tests, 17 mutations each noticed; executes the candidates of studies 11, 16 and 20 exactly; [nnps_search.md](nnps_search.md) |
+| Search contract (`SearchBudget`, `SearchResult`, `StateGuide`, `SearchEngine`) and `LineSearchEngine` | `SOFTWARE_VERIFIED` (Phase 1) | `src/nnps/search.py`; `src/test_nnps_search.py`, 16 tests at the gate (17 since), 17 mutations each noticed; executes the candidates of studies 11, 16 and 20 exactly; [nnps_search.md](nnps_search.md) |
 | State-aware search (`distsearch.py`, `genrel.py`) selectable through `nnps.System` | `SOFTWARE_VERIFIED` (Phase 1) | `Config(state_model="hand" / "generated")`, `DeepCoderDomain.state_guide`; reproduces study 22's 450 recorded development results for each of its three arms (`results/phase1/reproduce_study22_dev.txt`) |
 | State-aware search beats the package's earlier search on fresh tasks at equal CPU time (Phase 1 gate, study 32) | `CONFIRMATORY_PASS` | [results_study32.md](results_study32.md): 1,350 fresh tasks, 1 s of CPU each; right 77.0% against 57.2%; +2.2 / +32.2 / +25.1 points on 3- / 4- / 5-line tasks, all intervals above 0; the generated relations, the ablation and the blind arm passed too. One generator and vocabulary; inside the Python search only; not replicated on another task source |
+| The hand state model as the package's default for DeepCoder-style tasks (study 33: replication of study 32's Q1 on another group's tasks, the ExeDec benchmark) | `FAILED`: the default stays `"off"` | [results_study33.md](results_study33.md): 6,000 tasks, 1 s of CPU each; right 51.9% against 43.4% (+8.6 points, +7.6 to +9.6), ahead on 3- to 5-line tasks and in all six files, but -5.1 points (-6.5 to -3.7) on 2-line tasks, past the registered margin of -3: with 3 examples it picks programs that fit but are wrong more often. The tasks were not fresh (study 24 used them). Hand training now peaks at 1.1 to 1.2 GB ([`results/phase1/state_model_memory.txt`](../results/phase1/state_model_memory.txt)) |
 | Rest of Phase 1: standard feature contract, remaining-cost scorer, cheaper scoring of selected states, guide heads per depth, bottom-up interface, meet in the middle, shortest-program curriculum, strategies A to D | `PLANNED` (Phase 1, after the gate) | [nnps_search.md](nnps_search.md), "Not done yet" |
 | Compiled engine behind a stable Python interface | `PLANNED` (Phase 2) | `src/xe.c` is the current engine |
 | Computed arguments, reachability benchmark, fit ranking, active examples | `PLANNED` (Phase 3) | |

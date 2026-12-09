@@ -524,9 +524,17 @@ Phase 1's gate study passed ([results_study32.md](results_study32.md)). Left ope
   scorer of remaining program cost; cheaper scoring of selected states; guide heads per depth; a bottom-up
   interface; meet in the middle; a curriculum of certified shortest programs; strategies A to D. Each needs its
   own registered comparison.
-- **Whether the state model should be on by default.** It is off, so that the default configuration still
-  reproduces the earlier studies and needs no training beyond the guide. Turning it on would add about 500 s of
-  CPU per seed for training.
+- **Whether the state model should be on by default.** Answered by study 33 ([results](results_study33.md)): no,
+  not as it is. On another group's tasks it was right more often overall (+8.6 points) but 5.1 points less often on
+  2-line tasks, past the registered margin, so the default stays off. Turning it on costs about 400 s of CPU per
+  seed for training, beyond the guide's 300 s.
+- **Programs that fit a few examples but are wrong.** With 3 examples per task the state model found a fitting
+  program far more often than the default search (67.3% against 48.6%) but 22.9% of its programs were wrong on
+  fresh inputs, against 10.9%; on 2-line tasks that cost it 5.1 points. Two ways to keep the gain without the loss,
+  neither tried: search short programs without the state model first (the default search was right on 89.2% of
+  the 2-line tasks within 0.1 s), or choose among the programs that fit instead of taking the first. Either is a
+  new method and needs its own registered study on fresh tasks, since the benchmark's tasks have now been used
+  twice.
 - **Training cost for small workloads.** Spread over study 32's 450 tasks per seed, training is about 1.1 s per
   task, more than a search's budget. Whether it pays depends on how many tasks share one model.
 - **Hand-written against generated relations.** No test compared them; the generated ones were 2.6 points behind
@@ -534,5 +542,5 @@ Phase 1's gate study passed ([results_study32.md](results_study32.md)). Left ope
 - **Per CPU second against compiled search.** Study 32 compares searches inside the Python engine. A compiled
   engine for this language's value range (Phase 2) is needed before the state model can be compared with a C
   enumerator, which study 25 found far faster per CPU second.
-- **Another task source.** Study 32 used the project's own generator. Study 24's benchmark tasks were not run
-  through the package.
+- **Another task source.** Study 32 used the project's own generator. Study 33 ran the package on study 24's
+  benchmark tasks (see above).
