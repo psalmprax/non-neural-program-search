@@ -30,6 +30,22 @@ from .core import (
 )
 
 CONTINUOUS_SCHEMA_VERSION = 1
+# Observation and rejuvenation events written since the replay repair of
+# 9 December 2026 carry the state they produced, so that a reader can continue
+# from the writer's exact numbers (docs/scientia-x.md, "Replaying continuous
+# inference"). Registration events, whose shape did not change, and the earlier
+# state events that recorded only a fingerprint keep version 1.
+CONTINUOUS_SNAPSHOT_SCHEMA_VERSION = 2
+# Largest disagreement that replay accepts between a state it recomputes and
+# the state an event recorded, as a share of the natural size of each quantity
+# (see _belief_replay_difference). Round-off between conforming floating-point
+# libraries is near 1e-15, so this leaves three orders of magnitude of room and
+# is far below anything that would change a conclusion.
+REPLAY_TOLERANCE = 1e-12
+# Stored weights that sum to one within this are loaded unchanged.
+_NORMALISED_WEIGHT_TOLERANCE = 1e-12
+# Probabilities at or below this have underflowed and are compared as zero.
+_NEGLIGIBLE_PROBABILITY = 1e-300
 CONTINUOUS_REGISTRATION_EVENT = "scientia_x.continuous_inference_registered"
 CONTINUOUS_OBSERVATION_EVENT = "scientia_x.continuous_observation_recorded"
 CONTINUOUS_REJUVENATION_EVENT = "scientia_x.continuous_particle_rejuvenated"
@@ -603,12 +619,22 @@ class CorrelatedGaussianParameterBelief:
 
     @classmethod
     def from_dict(cls, value: Mapping[str, Any]) -> "CorrelatedGaussianParameterBelief":
+        """Rebuild a belief from to_dict output without changing its numbers.
+
+        Weights that already sum to one are kept exactly as written. The
+        constructor divides weights by their sum, and doing that a second time
+        to weights that were already normalised can move some of them by a unit
+        in the last place: the sum of normalised weights is often
+        1.0000000000000002 rather than 1. A stored state would then differ from
+        itself after loading, and its fingerprint would no longer match. Weights
+        that do not sum to one are normalised as the constructor does.
+        """
         if not isinstance(value, Mapping) or value.get("model_id") != CONTINUOUS_MODEL_ID:
             raise ContinuousInferenceError("unsupported continuous likelihood model")
         history_raw = value.get("conditioning_history", ())
         if not isinstance(history_raw, (tuple, list)):
             raise ContinuousInferenceError("conditioning_history must be a sequence")
-        return cls(
+        belief = cls(
             tuple(tuple(item) for item in value["particles"]),
             tuple(value["weights"]),
             None if value.get("prior_mean_vector") is None
@@ -617,6 +643,11 @@ class CorrelatedGaussianParameterBelief:
             else tuple(tuple(row) for row in value["prior_covariance"]),
             tuple(_measurement_from_dict(item) for item in history_raw),
         )
+        # The constructor has checked that every weight is finite and not negative.
+        recorded_weights = tuple(float(weight) for weight in value["weights"])
+        if abs(math.fsum(recorded_weights) - 1.0) <= _NORMALISED_WEIGHT_TOLERANCE:
+            object.__setattr__(belief, "weights", recorded_weights)
+        return belief
 
 
 @dataclass(frozen=True)
@@ -815,12 +846,22 @@ def _posterior_after_measurement(
     posterior: Mapping[str, float],
     experiment: ContinuousExperiment,
     measurement: ContinuousMeasurement,
-) -> tuple[dict[str, float], float, ContinuousExperiment]:
+) -> tuple[dict[str, float], float, ContinuousExperiment, float]:
+    """Update P(H) and the observed experiment's beliefs for one measurement.
+
+    The last value returned is the largest magnitude among the log evidence
+    and the log predictive likelihoods of the hypotheses. Round-off in the
+    updated probabilities and weights grows with it, so replay scales its
+    tolerance by it (ContinuousInferenceArchive._replay_tolerance).
+    """
     log_joint: dict[str, float] = {}
     updated_beliefs: dict[str, CorrelatedGaussianParameterBelief] = {}
+    log_magnitude = 0.0
     for hypothesis_id, belief in experiment.likelihood_beliefs.items():
         prior = posterior[hypothesis_id]
         log_likelihood = belief.log_predictive_likelihood(measurement)
+        if prior > 0.0 and math.isfinite(log_likelihood):
+            log_magnitude = max(log_magnitude, abs(log_likelihood))
         log_joint[hypothesis_id] = (
             math.log(prior) + log_likelihood if prior > 0.0 else -math.inf
         )
@@ -845,7 +886,12 @@ def _posterior_after_measurement(
         experiment.lower_reporting_limit,
         experiment.upper_reporting_limit,
     )
-    return updated_posterior, log_evidence, updated_experiment
+    return (
+        updated_posterior,
+        log_evidence,
+        updated_experiment,
+        max(log_magnitude, abs(log_evidence)),
+    )
 
 
 def score_continuous_experiments(
@@ -1024,19 +1070,44 @@ class ContinuousInferenceArchive:
             ],
         }
 
-    def _state_digest(self) -> str:
+    @staticmethod
+    def _digest_of(
+        posterior: Mapping[str, float],
+        experiments: Mapping[str, ContinuousExperiment],
+    ) -> str:
+        """Fingerprint of one complete archive state.
+
+        The formula is the one every existing ledger was written with: the
+        hypothesis posterior and every experiment, in experiment-ID order, as
+        canonical JSON at full float precision.
+        """
         import json
 
         payload = {
-            "posterior": self._posterior,
-            "experiments": [
-                self._experiments[key].to_dict() for key in sorted(self._experiments)
-            ],
+            "posterior": dict(posterior),
+            "experiments": [experiments[key].to_dict() for key in sorted(experiments)],
         }
         return hashlib.sha256(
             json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False)
             .encode("utf-8")
         ).hexdigest()
+
+    def _state_digest(self) -> str:
+        return self._digest_of(self._posterior, self._experiments)
+
+    @staticmethod
+    def _replay_tolerance(log_magnitude: float) -> float:
+        """Tolerance for one observation, scaled by the size of its log terms.
+
+        An updated probability or weight is the exponential of a difference of
+        log terms. Round-off in that difference is proportional to the size of
+        the terms, and the exponential turns it into the same relative error
+        in the result. An observation that every hypothesis finds wildly
+        improbable has log terms in the thousands and correspondingly more
+        round-off; an ordinary one has terms near 1 and the tolerance is close
+        to REPLAY_TOLERANCE itself.
+        """
+        return REPLAY_TOLERANCE * (1.0 + log_magnitude)
 
     def _restore_or_register(self) -> None:
         events = self.ledger.events
@@ -1062,39 +1133,7 @@ class ContinuousInferenceArchive:
             registration = registrations[0]
             if registration.event_id != "scientia-x:continuous-inference:v2":
                 raise LedgerIntegrityError("continuous registration event ID is invalid")
-            recorded_registration = _plain(registration.payload)
-            if not _numerically_equivalent(expected, recorded_registration):
-                raise LedgerConflictError("ledger belongs to a different continuous-inference model")
-            if _canonical(expected) != _canonical(recorded_registration):
-                recorded_prior = recorded_registration.get("initial_posterior")
-                recorded_experiments = recorded_registration.get("experiments")
-                if not isinstance(recorded_prior, Mapping) or not isinstance(recorded_experiments, list):
-                    raise LedgerIntegrityError("continuous registration snapshot is malformed")
-                restored_prior = {
-                    str(key): _finite(value, "registered prior probability")
-                    for key, value in recorded_prior.items()
-                }
-                if set(restored_prior) != set(self._initial):
-                    raise LedgerIntegrityError("registered prior hypotheses do not match")
-                if any(value <= 0.0 for value in restored_prior.values()) or not math.isclose(
-                    sum(restored_prior.values()), 1.0, rel_tol=1e-12, abs_tol=1e-14
-                ):
-                    raise LedgerIntegrityError("registered prior is not a valid probability distribution")
-                restored_experiments: dict[str, ContinuousExperiment] = {}
-                try:
-                    for item in recorded_experiments:
-                        restored = ContinuousExperiment.from_dict(item)
-                        if restored.experiment_id in restored_experiments:
-                            raise LedgerIntegrityError("duplicate experiment in registration snapshot")
-                        restored_experiments[restored.experiment_id] = restored
-                except (ContinuousInferenceError, KeyError, TypeError, ValueError) as exc:
-                    raise LedgerIntegrityError("continuous registration snapshot is invalid") from exc
-                if set(restored_experiments) != set(self._initial_experiments):
-                    raise LedgerIntegrityError("registered experiments do not match")
-                self._initial = restored_prior
-                self._initial_experiments = dict(sorted(restored_experiments.items()))
-                self._posterior = dict(restored_prior)
-                self._experiments = dict(self._initial_experiments)
+            self._adopt_registration(_plain(registration.payload), expected)
             registration_sequence = registration.sequence
         for event in events:
             if event.event_type in state_event_types and event.sequence < registration_sequence:
@@ -1110,30 +1149,126 @@ class ContinuousInferenceArchive:
             None if not latest_events else latest_events[-1].event_hash
         )
 
+    def _adopt_registration(
+        self,
+        recorded: Mapping[str, Any],
+        expected: Mapping[str, Any],
+    ) -> None:
+        """Check that the caller describes the registered model, then start from the record.
+
+        A caller rebuilds its model in its own process. Particle draws use the
+        C library's log, sine and cosine, and an input such as log(0.65) uses
+        its log; these can differ from the writer's in the last bit on another
+        machine. A registration that agrees with the caller's model within
+        REPLAY_TOLERANCE is therefore the same model, and the archive then
+        starts from the registered numbers, because those are the ones every
+        later event was computed from. A model that differs by more is a
+        different model, as before.
+        """
+        different = LedgerConflictError("ledger belongs to a different continuous-inference model")
+        if _canonical(recorded) == _canonical(expected):
+            return
+        if set(recorded) != set(expected):
+            raise LedgerIntegrityError("continuous registration snapshot is malformed")
+        if (
+            recorded.get("schema_version") != expected["schema_version"]
+            or recorded.get("model_id") != expected["model_id"]
+        ):
+            raise different
+        recorded_prior = recorded.get("initial_posterior")
+        recorded_experiments = recorded.get("experiments")
+        if not isinstance(recorded_prior, Mapping) or not isinstance(recorded_experiments, list):
+            raise LedgerIntegrityError("continuous registration snapshot is malformed")
+        if set(recorded_prior) != set(self._initial):
+            raise different
+        restored_prior = _recorded_probabilities(
+            recorded_prior,
+            hypothesis_ids=set(self._initial),
+            label="continuous registration prior",
+        )
+        restored_experiments: dict[str, ContinuousExperiment] = {}
+        for item in recorded_experiments:
+            if not isinstance(item, Mapping) or not isinstance(item.get("experiment_id"), str):
+                raise LedgerIntegrityError("continuous registration snapshot is malformed")
+            if item["experiment_id"] in restored_experiments:
+                raise LedgerIntegrityError("duplicate experiment in registration snapshot")
+            restored_experiments[item["experiment_id"]] = _recorded_experiment(
+                item,
+                experiment_id=item["experiment_id"],
+                label="continuous registration snapshot of experiment "
+                      + repr(item["experiment_id"]),
+            )
+        if set(restored_experiments) != set(self._initial_experiments):
+            raise different
+        if _probability_replay_difference(self._initial, restored_prior, REPLAY_TOLERANCE):
+            raise different
+        for experiment_id, experiment in self._initial_experiments.items():
+            if _experiment_replay_difference(
+                experiment, restored_experiments[experiment_id], REPLAY_TOLERANCE
+            ):
+                raise different
+        self._initial = restored_prior
+        self._initial_experiments = dict(sorted(restored_experiments.items()))
+        self._posterior = dict(restored_prior)
+        self._experiments = dict(self._initial_experiments)
+
     def _proposed_update(
         self,
         experiment_id: str,
         measurement: ContinuousMeasurement,
-    ) -> tuple[dict[str, float], ContinuousExperiment, float]:
+    ) -> tuple[dict[str, float], ContinuousExperiment, float, float]:
         if experiment_id not in self._experiments:
             raise ContinuousInferenceError(f"unknown experiment {experiment_id!r}")
-        posterior, log_evidence, updated_experiment = _posterior_after_measurement(
+        posterior, log_evidence, updated_experiment, log_magnitude = _posterior_after_measurement(
             self._posterior,
             self._experiments[experiment_id],
             measurement,
         )
-        return posterior, updated_experiment, log_evidence
+        return posterior, updated_experiment, log_evidence, log_magnitude
 
     def _replay_observation(self, event: Any) -> None:
+        """Check one recorded observation against a fresh computation, then adopt the record.
+
+        Two different things are checked, and they are kept apart:
+
+        * The event itself must be exactly what was written. The ledger's hash
+          chain establishes that before this method runs, and the fingerprint
+          in the event must be the fingerprint of the state the event carries.
+        * The state must be what the observation produces. This process
+          recomputes the update from the state it holds and compares the
+          result with the recorded state within _replay_tolerance, because
+          another machine's maths library can round the last bit differently.
+
+        The archive then continues from the recorded state, so the next event
+        starts from the numbers its writer started from. An event with schema
+        1 records no state, only a fingerprint, so it can be accepted only
+        when the recomputed state has exactly that fingerprint.
+        """
         payload = _plain(event.payload)
-        if payload.get("schema_version") != CONTINUOUS_SCHEMA_VERSION:
+        version = payload.get("schema_version")
+        if isinstance(version, bool) or version not in (
+            CONTINUOUS_SCHEMA_VERSION, CONTINUOUS_SNAPSHOT_SCHEMA_VERSION
+        ):
             raise LedgerIntegrityError("unsupported continuous-observation schema")
+        _require_fields(
+            payload,
+            _OBSERVATION_FIELDS | (
+                {"state_after"} if version == CONTINUOUS_SNAPSHOT_SCHEMA_VERSION else set()
+            ),
+            f"continuous observation at event {event.sequence}",
+            version,
+        )
         if payload.get("posterior_before_digest") != _digest(self._posterior):
             raise LedgerIntegrityError("continuous posterior prior-state digest does not replay")
         observation_id = payload.get("observation_id")
         if not isinstance(observation_id, str) or not observation_id.strip():
             raise LedgerIntegrityError("continuous observation lacks an observation ID")
-        measurement = _measurement_from_dict(payload.get("measurement"))
+        try:
+            measurement = _measurement_from_dict(payload.get("measurement"))
+        except ContinuousInferenceError as exc:
+            raise LedgerIntegrityError(
+                f"continuous observation measurement is invalid: {exc}"
+            ) from exc
         experiment_id = payload.get("experiment_id")
         if not isinstance(experiment_id, str) or experiment_id not in self._experiments:
             raise LedgerIntegrityError("continuous observation references an unknown experiment")
@@ -1142,81 +1277,6 @@ class ContinuousInferenceArchive:
         ).hexdigest()
         if event.event_id != expected_event_id:
             raise LedgerIntegrityError("continuous observation event ID does not match its payload")
-        proposed_posterior, updated_experiment, log_evidence = self._proposed_update(
-            experiment_id, measurement
-        )
-        recorded_log_evidence = payload.get("log_evidence")
-        if (
-            isinstance(recorded_log_evidence, bool)
-            or not isinstance(recorded_log_evidence, (int, float))
-            or not math.isclose(float(recorded_log_evidence), log_evidence, rel_tol=1e-10, abs_tol=1e-12)
-        ):
-            raise LedgerIntegrityError("continuous observation evidence value does not replay")
-
-        recorded_state = payload.get("state_after")
-        restored_experiments = dict(self._experiments)
-        if recorded_state is not None:
-            if not isinstance(recorded_state, Mapping):
-                raise LedgerIntegrityError("continuous observation state snapshot is malformed")
-            recorded_posterior = recorded_state.get("posterior")
-            if not isinstance(recorded_posterior, Mapping):
-                raise LedgerIntegrityError("continuous observation posterior snapshot is malformed")
-            try:
-                restored_posterior = {
-                    str(key): _finite(value, "recorded posterior probability")
-                    for key, value in recorded_posterior.items()
-                }
-                # New events persist the entire archive experiment map. Accept the
-                # former single-experiment snapshot for backwards compatibility.
-                recorded_experiments = recorded_state.get("experiments")
-                if recorded_experiments is None:
-                    recorded_experiment = ContinuousExperiment.from_dict(
-                        recorded_state.get("experiment")
-                    )
-                    restored_experiments[experiment_id] = recorded_experiment
-                else:
-                    if not isinstance(recorded_experiments, Mapping):
-                        raise LedgerIntegrityError("continuous observation experiment snapshot is malformed")
-                    restored_experiments = {}
-                    for recorded_id, item in recorded_experiments.items():
-                        restored = ContinuousExperiment.from_dict(item)
-                        if restored.experiment_id != recorded_id or recorded_id in restored_experiments:
-                            raise LedgerIntegrityError("continuous observation experiment snapshot has inconsistent IDs")
-                        restored_experiments[str(recorded_id)] = restored
-            except (ContinuousInferenceError, KeyError, TypeError, ValueError) as exc:
-                raise LedgerIntegrityError("continuous observation state snapshot is invalid") from exc
-            if (
-                set(restored_posterior) != set(proposed_posterior)
-                or set(restored_experiments) != set(self._experiments)
-                or experiment_id not in restored_experiments
-            ):
-                raise LedgerIntegrityError("continuous observation state snapshot has inconsistent identities")
-            if (
-                not _numerically_equivalent(proposed_posterior, restored_posterior)
-                or not _numerically_equivalent(
-                    {
-                        key: value.to_dict()
-                        for key, value in {
-                            **self._experiments,
-                            experiment_id: updated_experiment,
-                        }.items()
-                    },
-                    {key: value.to_dict() for key, value in restored_experiments.items()},
-                )
-            ):
-                raise LedgerIntegrityError("continuous observation state does not numerically replay")
-            proposed_posterior = restored_posterior
-            updated_experiment = restored_experiments[experiment_id]
-
-        expected_digest = payload.get("state_digest_after")
-        self._posterior = proposed_posterior
-        self._experiments = restored_experiments
-        self._experiments[experiment_id] = updated_experiment
-        actual_digest = self._state_digest()
-        if expected_digest != actual_digest:
-            raise LedgerIntegrityError(
-                f"continuous posterior replay mismatch at event {event.sequence}"
-            )
         observation_digest = _digest({
             "experiment_id": experiment_id,
             "measurement": measurement.to_dict(),
@@ -1225,20 +1285,110 @@ class ContinuousInferenceArchive:
             if self._observations[observation_id][0] != observation_digest:
                 raise LedgerIntegrityError("continuous observation ID was reused")
             raise LedgerIntegrityError("duplicate continuous observation event in ledger")
+
+        try:
+            posterior, experiment, log_evidence, log_magnitude = self._proposed_update(
+                experiment_id, measurement
+            )
+        except ContinuousInferenceError as exc:
+            raise LedgerIntegrityError(
+                f"continuous observation at event {event.sequence} cannot be recomputed: {exc}"
+            ) from exc
+        recorded_log_evidence = payload.get("log_evidence")
+        if (
+            isinstance(recorded_log_evidence, bool)
+            or not isinstance(recorded_log_evidence, (int, float))
+            or not math.isclose(float(recorded_log_evidence), log_evidence, rel_tol=1e-10, abs_tol=1e-12)
+        ):
+            raise LedgerIntegrityError("continuous observation evidence value does not replay")
+
+        expected_digest = payload.get("state_digest_after")
+        experiments_after = dict(self._experiments)
+        if version == CONTINUOUS_SNAPSHOT_SCHEMA_VERSION:
+            recorded_state = payload["state_after"]
+            if not isinstance(recorded_state, Mapping) or set(recorded_state) != {
+                "posterior", "experiment"
+            }:
+                raise LedgerIntegrityError(
+                    f"continuous observation state snapshot at event {event.sequence} is malformed"
+                )
+            recorded_posterior = _recorded_probabilities(
+                recorded_state["posterior"],
+                hypothesis_ids=set(self._posterior),
+                label=f"continuous observation posterior snapshot at event {event.sequence}",
+            )
+            recorded_experiment = _recorded_experiment(
+                recorded_state["experiment"],
+                experiment_id=experiment_id,
+                label=f"continuous observation experiment snapshot at event {event.sequence}",
+            )
+            tolerance = self._replay_tolerance(log_magnitude)
+            difference = (
+                _probability_replay_difference(posterior, recorded_posterior, tolerance)
+                or _experiment_replay_difference(experiment, recorded_experiment, tolerance)
+            )
+            if difference is not None:
+                raise LedgerIntegrityError(
+                    f"continuous posterior replay mismatch at event {event.sequence}: "
+                    f"the recorded state is not what the observation produces ({difference})"
+                )
+            # Continue from the writer's numbers, not from this process's round-off.
+            posterior, experiment = recorded_posterior, recorded_experiment
+            experiments_after[experiment_id] = experiment
+            if expected_digest != self._digest_of(posterior, experiments_after):
+                raise LedgerIntegrityError(
+                    f"continuous posterior replay mismatch at event {event.sequence}: "
+                    "the recorded fingerprint does not belong to the recorded state"
+                )
+        else:
+            experiments_after[experiment_id] = experiment
+            if expected_digest != self._digest_of(posterior, experiments_after):
+                raise LedgerIntegrityError(
+                    f"continuous posterior replay mismatch at event {event.sequence}: "
+                    + _FINGERPRINT_ONLY_MISMATCH
+                )
+
+        self._posterior = posterior
+        self._experiments = experiments_after
         self._observations[observation_id] = (observation_digest, event)
         self._snapshots[observation_id] = ContinuousPosteriorSnapshot(
             observation_id,
             experiment_id,
             measurement,
-            log_evidence,
-            MappingProxyType(dict(self._posterior)),
-            actual_digest,
+            float(recorded_log_evidence),
+            MappingProxyType(dict(posterior)),
+            expected_digest,
             event.event_hash,
         )
+
     def _replay_rejuvenation(self, event: Any) -> None:
+        """Check one recorded rejuvenation by running it again, then adopt the record.
+
+        The rejuvenation is rerun from the recorded seed and settings and
+        compared with the recorded particles, for the reasons given in
+        _replay_observation. Resampling is exact given the state held here.
+        The moves add Gaussian draws, which can differ in the last bit on
+        another machine, so particles are compared within REPLAY_TOLERANCE
+        times (1 + moves per particle). A move is accepted or refused by a
+        comparison, and round-off could in principle tip one: the chance is of
+        the order of 1e-12 per rejuvenation, the two processes would then
+        disagree about a whole particle, and replay refuses the event rather
+        than guess which is right.
+        """
         payload = _plain(event.payload)
-        if payload.get("schema_version") != CONTINUOUS_SCHEMA_VERSION:
+        version = payload.get("schema_version")
+        if isinstance(version, bool) or version not in (
+            CONTINUOUS_SCHEMA_VERSION, CONTINUOUS_SNAPSHOT_SCHEMA_VERSION
+        ):
             raise LedgerIntegrityError("unsupported continuous-rejuvenation schema")
+        _require_fields(
+            payload,
+            _REJUVENATION_FIELDS | (
+                {"state_after"} if version == CONTINUOUS_SNAPSHOT_SCHEMA_VERSION else set()
+            ),
+            f"continuous rejuvenation at event {event.sequence}",
+            version,
+        )
         configuration = payload.get("configuration")
         if not isinstance(configuration, Mapping):
             raise LedgerIntegrityError("continuous rejuvenation lacks its configuration")
@@ -1266,32 +1416,8 @@ class ContinuousInferenceArchive:
         expected_event_id = _continuous_rejuvenation_event_id(clean_configuration)
         if event.event_id != expected_event_id:
             raise LedgerIntegrityError("continuous rejuvenation event ID does not match configuration")
-        expected_before_digest = clean_configuration.get("state_digest_before")
-        if expected_before_digest != self._state_digest():
+        if clean_configuration.get("state_digest_before") != self._state_digest():
             raise LedgerIntegrityError("continuous rejuvenation prior-state digest does not replay")
-
-        recorded_experiment = payload.get("experiment_after")
-        if recorded_experiment is not None:
-            try:
-                restored_experiment = ContinuousExperiment.from_dict(recorded_experiment)
-            except (ContinuousInferenceError, KeyError, TypeError, ValueError) as exc:
-                raise LedgerIntegrityError("continuous rejuvenation state snapshot is invalid") from exc
-            if (
-                restored_experiment.experiment_id != experiment_id
-                or set(restored_experiment.likelihood_beliefs) != set(self._experiments[experiment_id].likelihood_beliefs)
-            ):
-                raise LedgerIntegrityError("continuous rejuvenation state snapshot has inconsistent identities")
-            diagnostics = payload.get("diagnostics")
-            if not isinstance(diagnostics, Mapping) or set(diagnostics) != set(restored_experiment.likelihood_beliefs):
-                raise LedgerIntegrityError("continuous rejuvenation diagnostics are malformed")
-            if any(not isinstance(item, Mapping) for item in diagnostics.values()):
-                raise LedgerIntegrityError("continuous rejuvenation diagnostics are malformed")
-            self._experiments[experiment_id] = restored_experiment
-            if payload.get("state_digest_after") != self._state_digest():
-                raise LedgerIntegrityError(
-                    f"continuous rejuvenation state mismatch at ledger event {event.sequence}"
-                )
-            return
 
         current = self._experiments[experiment_id]
         updated_beliefs: dict[str, CorrelatedGaussianParameterBelief] = {}
@@ -1307,9 +1433,6 @@ class ContinuousInferenceArchive:
                 diagnostics[hypothesis_id] = result.diagnostics.to_dict()
         except ContinuousInferenceError as exc:
             raise LedgerIntegrityError(f"continuous rejuvenation replay failed: {exc}") from exc
-        if not _numerically_equivalent(diagnostics, payload.get("diagnostics")):
-            raise LedgerIntegrityError("continuous rejuvenation diagnostics do not replay")
-
         updated_experiment = ContinuousExperiment(
             current.experiment_id,
             current.description,
@@ -1318,14 +1441,74 @@ class ContinuousInferenceArchive:
             current.lower_reporting_limit,
             current.upper_reporting_limit,
         )
-        self._experiments[experiment_id] = updated_experiment
-        actual_digest = self._state_digest()
-        expected_after_digest = payload.get("state_digest_after")
-        if expected_after_digest != actual_digest:
-            if expected_after_digest != self._legacy_state_digest():
+
+        recorded_diagnostics = payload.get("diagnostics")
+        expected_digest = payload.get("state_digest_after")
+        experiments_after = dict(self._experiments)
+        if version == CONTINUOUS_SNAPSHOT_SCHEMA_VERSION:
+            recorded_state = payload["state_after"]
+            if not isinstance(recorded_state, Mapping) or set(recorded_state) != {"experiment"}:
                 raise LedgerIntegrityError(
-                    f"continuous rejuvenation state mismatch at ledger event {event.sequence}"
+                    f"continuous rejuvenation state snapshot at event {event.sequence} is malformed"
                 )
+            recorded_experiment = _recorded_experiment(
+                recorded_state["experiment"],
+                experiment_id=experiment_id,
+                label=f"continuous rejuvenation experiment snapshot at event {event.sequence}",
+            )
+            tolerance = REPLAY_TOLERANCE * (1.0 + moves_per_particle)
+            difference = (
+                None if _numerically_equivalent(diagnostics, recorded_diagnostics)
+                else "the diagnostics differ"
+            ) or _experiment_replay_difference(updated_experiment, recorded_experiment, tolerance)
+            if difference is not None:
+                raise LedgerIntegrityError(
+                    f"continuous rejuvenation state mismatch at ledger event {event.sequence}: "
+                    "the recorded state is not what the recorded seed and settings produce "
+                    f"({difference})"
+                )
+            experiments_after[experiment_id] = recorded_experiment
+            if expected_digest != self._digest_of(self._posterior, experiments_after):
+                raise LedgerIntegrityError(
+                    f"continuous rejuvenation state mismatch at ledger event {event.sequence}: "
+                    "the recorded fingerprint does not belong to the recorded state"
+                )
+        else:
+            if _canonical(diagnostics) != _canonical(recorded_diagnostics):
+                raise LedgerIntegrityError("continuous rejuvenation diagnostics do not replay")
+            experiments_after[experiment_id] = updated_experiment
+            if expected_digest != self._digest_of(self._posterior, experiments_after):
+                raise LedgerIntegrityError(
+                    f"continuous rejuvenation state mismatch at ledger event {event.sequence}: "
+                    + _FINGERPRINT_ONLY_MISMATCH
+                )
+        self._experiments = experiments_after
+
+    @staticmethod
+    def _check_snapshot_before_writing(experiment: ContinuousExperiment) -> dict[str, Any]:
+        """Return the experiment's snapshot after confirming that it loads back unchanged.
+
+        An event cannot be removed from the ledger once written. A snapshot
+        that a reader would refuse must therefore be refused here, before it
+        is written.
+        """
+        snapshot = experiment.to_dict()
+        try:
+            restored = _recorded_experiment(
+                _plain(snapshot),
+                experiment_id=experiment.experiment_id,
+                label="the state about to be recorded",
+            )
+        except LedgerIntegrityError as exc:
+            raise ContinuousInferenceError(
+                f"refusing to record a state that would not replay: {exc}"
+            ) from exc
+        if restored != experiment:
+            raise ContinuousInferenceError(
+                "refusing to record a state that would not replay: "
+                "the experiment does not load back equal to itself"
+            )
+        return snapshot
 
     @_archive_synchronized
     def rejuvenate_experiment(
@@ -1372,12 +1555,8 @@ class ContinuousInferenceArchive:
             current.lower_reporting_limit,
             current.upper_reporting_limit,
         )
-        previous_experiments = self._experiments
-        self._experiments = dict(previous_experiments)
-        self._experiments[experiment_id] = updated_experiment
-        state_digest_after = self._state_digest()
-        self._experiments = previous_experiments
-
+        experiments_after = dict(self._experiments)
+        experiments_after[experiment_id] = updated_experiment
         configuration = {
             "experiment_id": experiment_id,
             "seed": seed,
@@ -1385,15 +1564,16 @@ class ContinuousInferenceArchive:
             "proposal_scale": scale,
             "state_digest_before": state_digest_before,
         }
-        diagnostics_payload = {
-            key: value.to_dict() for key, value in sorted(diagnostics.items())
-        }
         payload = {
-            "schema_version": CONTINUOUS_SCHEMA_VERSION,
+            "schema_version": CONTINUOUS_SNAPSHOT_SCHEMA_VERSION,
             "configuration": configuration,
-            "diagnostics": diagnostics_payload,
-            "state_digest_after": state_digest_after,
-            "experiment_after": updated_experiment.to_dict(),
+            "diagnostics": {
+                key: value.to_dict() for key, value in sorted(diagnostics.items())
+            },
+            "state_digest_after": self._digest_of(self._posterior, experiments_after),
+            "state_after": {
+                "experiment": self._check_snapshot_before_writing(updated_experiment),
+            },
         }
         event = self.ledger.append(
             CONTINUOUS_REJUVENATION_EVENT,
@@ -1401,7 +1581,7 @@ class ContinuousInferenceArchive:
             event_id=_continuous_rejuvenation_event_id(configuration),
             expected_latest=("*", self._latest_ledger_hash),
         )
-        self._experiments[experiment_id] = updated_experiment
+        self._experiments = experiments_after
         self._latest_ledger_hash = event.event_hash
         return MappingProxyType(dict(diagnostics))
 
@@ -1434,33 +1614,26 @@ class ContinuousInferenceArchive:
                 )
             return self._snapshots[observation_id]
 
-        posterior_after, experiment_after, log_evidence = self._proposed_update(
+        posterior_after, experiment_after, log_evidence, _ = self._proposed_update(
             experiment_id, measurement
         )
-        previous_posterior = dict(self._posterior)
-        previous_experiments = self._experiments
-        self._posterior = posterior_after
-        experiments_after = dict(previous_experiments)
+        experiments_after = dict(self._experiments)
         experiments_after[experiment_id] = experiment_after
-        self._experiments = experiments_after
-        state_digest_after = self._state_digest()
-        state_after_payload = {
-            "posterior": posterior_after,
-            "experiments": {
-                key: value.to_dict() for key, value in sorted(experiments_after.items())
-            },
-        }
-        self._posterior = previous_posterior
-        self._experiments = previous_experiments
+        state_digest_after = self._digest_of(posterior_after, experiments_after)
         payload = {
-            "schema_version": CONTINUOUS_SCHEMA_VERSION,
+            "schema_version": CONTINUOUS_SNAPSHOT_SCHEMA_VERSION,
             "observation_id": observation_id,
             "experiment_id": experiment_id,
             "measurement": measurement.to_dict(),
             "log_evidence": log_evidence,
             "posterior_before_digest": _digest(self._posterior),
             "state_digest_after": state_digest_after,
-            "state_after": state_after_payload,
+            # Only the observed experiment changes, so only it is recorded; the
+            # fingerprint above still covers every experiment.
+            "state_after": {
+                "posterior": dict(posterior_after),
+                "experiment": self._check_snapshot_before_writing(experiment_after),
+            },
         }
         event_id = "scientia-x:continuous-observation:" + hashlib.sha256(
             observation_id.encode("utf-8")
@@ -1472,7 +1645,7 @@ class ContinuousInferenceArchive:
             expected_latest=("*", self._latest_ledger_hash),
         )
         self._posterior = posterior_after
-        self._experiments[experiment_id] = experiment_after
+        self._experiments = experiments_after
         self._observations[observation_id] = (observation_digest, event)
         self._latest_ledger_hash = event.event_hash
         snapshot = ContinuousPosteriorSnapshot(
@@ -1509,14 +1682,257 @@ def _digest(value: Any) -> str:
     return hashlib.sha256(_canonical(value).encode("utf-8")).hexdigest()
 
 
+_OBSERVATION_FIELDS = frozenset({
+    "schema_version", "observation_id", "experiment_id", "measurement",
+    "log_evidence", "posterior_before_digest", "state_digest_after",
+})
+_REJUVENATION_FIELDS = frozenset({
+    "schema_version", "configuration", "diagnostics", "state_digest_after",
+})
+_FINGERPRINT_ONLY_MISMATCH = (
+    "this event has schema 1, which records only a fingerprint of the state, and the "
+    "state recomputed here has a different fingerprint. Schema 1 events replay only "
+    "where floating-point results equal the writer's bit for bit; the writer's state "
+    "cannot be recovered from the event, so either its contents were changed or it "
+    "was written with a maths library that rounds differently from this one"
+)
+
+
+def _require_fields(
+    payload: Mapping[str, Any],
+    expected: frozenset[str] | set[str],
+    label: str,
+    version: int,
+) -> None:
+    """Refuse an event whose fields are not exactly those of its schema version."""
+    present = set(payload)
+    if present != set(expected):
+        raise LedgerIntegrityError(
+            f"{label} does not have the fields of schema {version}: "
+            f"unexpected {sorted(present - set(expected))}, "
+            f"missing {sorted(set(expected) - present)}"
+        )
+
+
+def _recorded_probabilities(
+    value: Any,
+    *,
+    hypothesis_ids: set[str],
+    label: str,
+) -> dict[str, float]:
+    """Load recorded hypothesis probabilities exactly as written, after checking them."""
+    if not isinstance(value, Mapping) or set(value) != hypothesis_ids:
+        raise LedgerIntegrityError(f"{label} is malformed")
+    restored: dict[str, float] = {}
+    for hypothesis_id in sorted(value):
+        number = value[hypothesis_id]
+        if (
+            isinstance(number, bool)
+            or not isinstance(number, (int, float))
+            or not math.isfinite(number)
+            or number < 0.0
+        ):
+            raise LedgerIntegrityError(f"{label} is not a probability distribution")
+        restored[hypothesis_id] = float(number)
+    if not math.isclose(math.fsum(restored.values()), 1.0, rel_tol=0.0, abs_tol=1e-9):
+        raise LedgerIntegrityError(f"{label} is not a probability distribution")
+    return restored
+
+
+def _recorded_experiment(
+    value: Any,
+    *,
+    experiment_id: str,
+    label: str,
+) -> ContinuousExperiment:
+    """Load an experiment recorded in an event and insist that it is in canonical form.
+
+    Canonical form means that writing the loaded experiment out again gives
+    the recorded text exactly. That holds for every snapshot this module
+    writes. It fails for one whose summary fields (effective sample size, mean
+    vector, covariance) do not follow from its particles and weights, or whose
+    weights are not normalised, so such a snapshot cannot be passed off as a
+    state.
+    """
+    if not isinstance(value, Mapping):
+        raise LedgerIntegrityError(f"{label} is malformed")
+    try:
+        restored = ContinuousExperiment.from_dict(value)
+    except (ContinuousInferenceError, KeyError, TypeError, ValueError) as exc:
+        raise LedgerIntegrityError(f"{label} is invalid: {exc}") from exc
+    if restored.experiment_id != experiment_id:
+        raise LedgerIntegrityError(f"{label} describes a different experiment")
+    if _canonical(restored.to_dict()) != _canonical(value):
+        raise LedgerIntegrityError(f"{label} is not in canonical form")
+    return restored
+
+
+def _relative_gap(computed: float, recorded: float) -> float:
+    """|computed - recorded| as a share of the larger magnitude; 0 when they are equal."""
+    if computed == recorded:
+        return 0.0
+    size = max(abs(computed), abs(recorded))
+    if not math.isfinite(size) or size == 0.0:
+        return math.inf
+    return abs(computed - recorded) / size
+
+
+def _vector_gap(
+    computed: Sequence[float],
+    recorded: Sequence[float],
+    *,
+    floor: float = 0.0,
+) -> float:
+    """Largest elementwise difference as a share of the largest magnitude present.
+
+    Comparing against the largest magnitude, and not element by element, keeps
+    an entry that happens to lie near zero from failing over a difference that
+    is round-off at the size of its neighbours.
+    """
+    if len(computed) != len(recorded):
+        return math.inf
+    scale = floor
+    worst = 0.0
+    for left, right in zip(computed, recorded):
+        scale = max(scale, abs(left), abs(right))
+        worst = max(worst, abs(left - right))
+    if worst == 0.0:
+        return 0.0
+    return worst / scale if scale > 0.0 else math.inf
+
+
+def _total_variation(computed: Sequence[float], recorded: Sequence[float]) -> float:
+    """Largest difference in the probability the two weight vectors give any set of particles."""
+    if len(computed) != len(recorded):
+        return math.inf
+    return 0.5 * math.fsum(abs(left - right) for left, right in zip(computed, recorded))
+
+
+def _probability_replay_difference(
+    computed: Mapping[str, float],
+    recorded: Mapping[str, float],
+    tolerance: float,
+) -> str | None:
+    """Say how recomputed hypothesis probabilities differ from recorded ones, or None."""
+    if set(computed) != set(recorded):
+        return "the hypotheses differ"
+    for hypothesis_id in sorted(computed):
+        left, right = computed[hypothesis_id], recorded[hypothesis_id]
+        if max(left, right) <= _NEGLIGIBLE_PROBABILITY:
+            continue
+        gap = _relative_gap(left, right)
+        if not gap <= tolerance:
+            return (
+                f"the probability of {hypothesis_id!r} differs by {gap:.3g} of its size, "
+                f"limit {tolerance:.3g}"
+            )
+    return None
+
+
+def _belief_replay_difference(
+    computed: CorrelatedGaussianParameterBelief,
+    recorded: CorrelatedGaussianParameterBelief,
+    tolerance: float,
+) -> str | None:
+    """Say how a recomputed belief differs from a recorded one, or None if it does not.
+
+    * Particle means: largest difference as a share of the largest mean, so
+      the rule does not depend on the unit of measurement.
+    * Particle log standard deviations: largest difference as a share of
+      max(1, largest magnitude). A difference d in a logarithm is a relative
+      change of about d in the standard deviation itself.
+    * Weights: total variation distance, the largest change in the probability
+      of any set of particles.
+    * Prior mean and covariance: element by element as a share of the larger
+      magnitude. They are inputs that every update copies unchanged.
+    * Conditioning history: equal exactly. It holds the measurements.
+
+    The summary fields a snapshot also carries follow exactly from particles
+    and weights and are checked by _recorded_experiment.
+    """
+    if computed.particle_count != recorded.particle_count:
+        return "the particle counts differ"
+    if computed.conditioning_history != recorded.conditioning_history:
+        return "the conditioning histories differ"
+    if (computed.prior_mean_vector is None) != (recorded.prior_mean_vector is None):
+        return "one has prior metadata and the other has none"
+    if computed.prior_mean_vector is not None:
+        left = list(computed.prior_mean_vector) + [
+            item for row in computed.prior_covariance for item in row
+        ]
+        right = list(recorded.prior_mean_vector) + [
+            item for row in recorded.prior_covariance for item in row
+        ]
+        gap = max(_relative_gap(a, b) for a, b in zip(left, right))
+        if not gap <= tolerance:
+            return f"the prior metadata differs by {gap:.3g} of its size, limit {tolerance:.3g}"
+    gap = _vector_gap(
+        [particle[0] for particle in computed.particles],
+        [particle[0] for particle in recorded.particles],
+    )
+    if not gap <= tolerance:
+        return (
+            f"the particle means differ by {gap:.3g} of the largest mean, "
+            f"limit {tolerance:.3g}"
+        )
+    gap = _vector_gap(
+        [particle[1] for particle in computed.particles],
+        [particle[1] for particle in recorded.particles],
+        floor=1.0,
+    )
+    if not gap <= tolerance:
+        return (
+            f"the particle log standard deviations differ by {gap:.3g}, "
+            f"limit {tolerance:.3g}"
+        )
+    gap = _total_variation(computed.weights, recorded.weights)
+    if not gap <= tolerance:
+        return (
+            f"the particle weights differ by a total variation distance of {gap:.3g}, "
+            f"limit {tolerance:.3g}"
+        )
+    return None
+
+
+def _experiment_replay_difference(
+    computed: ContinuousExperiment,
+    recorded: ContinuousExperiment,
+    tolerance: float,
+) -> str | None:
+    """Say how a recomputed experiment differs from a recorded one, or None if it does not."""
+    if computed.experiment_id != recorded.experiment_id:
+        return "the experiment IDs differ"
+    if computed.description != recorded.description:
+        return "the experiment descriptions differ"
+    for label, left, right in (
+        ("cost", computed.cost, recorded.cost),
+        ("lower reporting limit", computed.lower_reporting_limit, recorded.lower_reporting_limit),
+        ("upper reporting limit", computed.upper_reporting_limit, recorded.upper_reporting_limit),
+    ):
+        gap = _relative_gap(left, right)
+        if not gap <= tolerance:
+            return f"the {label} differs by {gap:.3g} of its size, limit {tolerance:.3g}"
+    if set(computed.likelihood_beliefs) != set(recorded.likelihood_beliefs):
+        return "the hypotheses differ"
+    for hypothesis_id in sorted(computed.likelihood_beliefs):
+        reason = _belief_replay_difference(
+            computed.likelihood_beliefs[hypothesis_id],
+            recorded.likelihood_beliefs[hypothesis_id],
+            tolerance,
+        )
+        if reason is not None:
+            return f"under {hypothesis_id!r}, {reason}"
+    return None
+
+
 def _numerically_equivalent(left: Any, right: Any) -> bool:
-    """Compare replay diagnostics exactly except for harmless floating-point drift."""
+    """Compare rejuvenation diagnostics: counts exactly, ratios within REPLAY_TOLERANCE."""
     if isinstance(left, bool) or isinstance(right, bool):
         return type(left) is type(right) and left == right
     if isinstance(left, int) and isinstance(right, int):
         return left == right
     if isinstance(left, (int, float)) and isinstance(right, (int, float)):
-        return math.isclose(float(left), float(right), rel_tol=1e-12, abs_tol=1e-14)
+        return math.isclose(float(left), float(right), rel_tol=REPLAY_TOLERANCE, abs_tol=1e-14)
     if isinstance(left, Mapping) and isinstance(right, Mapping):
         return (
             set(left) == set(right)

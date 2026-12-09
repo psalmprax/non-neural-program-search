@@ -429,30 +429,32 @@ def test_persistent_archive_replays_across_small_likelihood_roundoff(tmp_path, m
 
 
 
-def test_rejuvenation_replay_restores_recorded_state_without_recomputing(tmp_path, monkeypatch):
+def test_rejuvenation_replay_runs_the_rejuvenation_again_and_then_adopts_the_record(tmp_path, monkeypatch):
     import scientia_x.continuous as continuous_module
 
+    PRIOR = {"H_LOW": 0.5, "H_HIGH": 0.5}
     path = tmp_path / "continuous-rejuvenation-snapshot.sqlite3"
-    prior = {"H_LOW": 0.5, "H_HIGH": 0.5}
     experiments = make_experiments(128)
     ledger = EvidenceLedger(path)
-    archive = ContinuousInferenceArchive(prior, experiments, ledger=ledger)
+    archive = ContinuousInferenceArchive(PRIOR, experiments, ledger=ledger)
     archive.observe("wide", 0.15, observation_id="rejuvenation-snapshot-observation")
     archive.rejuvenate_experiment("wide", seed=20261208, moves_per_particle=1)
     expected_digest = archive.state_digest
-    expected_experiment = archive.experiments["wide"].to_dict()
+    expected_experiment = archive.experiments["wide"]
     ledger.close()
 
-    def unexpected_recompute(*args, **kwargs):
-        raise AssertionError("replay must restore the hash-chained rejuvenation output snapshot")
+    calls = []
+    original = continuous_module.CorrelatedGaussianParameterBelief.rejuvenate
 
-    monkeypatch.setattr(
-        continuous_module.CorrelatedGaussianParameterBelief,
-        "rejuvenate",
-        unexpected_recompute,
-    )
+    def counted(self, **kwargs):
+        calls.append(kwargs["seed"])
+        return original(self, **kwargs)
+
+    monkeypatch.setattr(continuous_module.CorrelatedGaussianParameterBelief, "rejuvenate", counted)
     reopened = EvidenceLedger(path)
-    restored = ContinuousInferenceArchive(prior, experiments, ledger=reopened)
+    restored = ContinuousInferenceArchive(PRIOR, experiments, ledger=reopened)
+    # One call per hypothesis: the recorded particles are checked against a fresh run.
+    assert len(calls) == 2
     assert restored.state_digest == expected_digest
-    assert restored.experiments["wide"].to_dict() == expected_experiment
+    assert restored.experiments["wide"] == expected_experiment
     reopened.close()
