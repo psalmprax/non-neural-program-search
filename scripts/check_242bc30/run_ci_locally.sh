@@ -22,7 +22,7 @@ T="-q -rs -p no:cacheprovider"
 cd "$ROOT"
 step core_compile "$PY" -m compileall -q src/scientia_x scripts/run_scientia_x_benchmark.py scripts/run_scientia_x_adaptive_benchmark.py scripts/run_scientia_x_uncertainty_benchmark.py scripts/run_scientia_x_proposer_benchmark.py scripts/run_scientia_x_allocation_benchmark.py scripts/run_scientia_x_real_allocation_benchmark.py scripts/run_scientia_x_evolutionary_checkpoint_benchmark.py scripts/run_scientia_x_continuous_benchmark.py scripts/run_scientia_x_continuous_rejuvenation_benchmark.py
 cd "$ROOT/src"
-step core_tests "$PY" -m pytest test_xe.py test_sx.py test_strings.py test_cmx.py test_superopt.py test_hybrid_all.py test_nnps.py test_scientia_x.py test_scientia_x_benchmark.py test_scientia_x_adaptive.py test_scientia_x_uncertainty.py test_scientia_x_proposers.py test_scientia_x_verification.py test_scientia_x_memory.py test_scientia_x_allocation.py test_scientia_x_real_allocation.py test_scientia_x_evolutionary_checkpoint.py test_scientia_x_continuous.py $T
+step core_tests "$PY" -m pytest test_xe.py test_sx.py test_strings.py test_cmx.py test_superopt.py test_hybrid_all.py test_nnps.py test_nnps_search.py test_scientia_x.py test_scientia_x_benchmark.py test_scientia_x_adaptive.py test_scientia_x_uncertainty.py test_scientia_x_proposers.py test_scientia_x_verification.py test_scientia_x_memory.py test_scientia_x_allocation.py test_scientia_x_real_allocation.py test_scientia_x_evolutionary_checkpoint.py test_scientia_x_continuous.py $T
 step core_categorical "$PY" -m pytest test_qec_x_categorical.py $T
 cd "$ROOT"
 step bench_001 "$PY" scripts/run_scientia_x_benchmark.py --trials 500 --seed 20261208 --cost-budget 1.10 --output "$OUT/scientia-x-benchmark-001.json"

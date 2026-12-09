@@ -1,0 +1,11 @@
+[04:58:14] guide lines ready in 33s
+[04:58:14] seed 100: per-line guide for 60 test tasks, 33s CPU
+[04:58:53] state model 'hand': 16,946 rows from 240 trace tasks, 162 trees, held-out AUC 0.863, 38s CPU
+[04:58:53] seed 100: state model hand: 162 trees, AUC 0.863, CPU {'guide_for_traces': 0.9132085699999948, 'traces': 36.04525743200001, 'relations': 0.0007557440000027782, 'fit': 0.7855343479999988}
+[04:59:24] state model 'generated': 16,946 rows from 240 trace tasks, 109 trees, held-out AUC 0.843, 68s CPU
+[04:59:24] seed 100: state model generated: 109 trees, AUC 0.843, CPU {'guide_for_traces': 0.9132085699999948, 'traces': 36.04525743200001, 'relations': 28.493819222, 'fit': 2.109372654000012}
+[05:01:30] seed 100: 60/60 tasks; right within 1.0s: P 0.600; A 0.600; H 0.767; G 0.750; B 0.433
+[05:01:30] Q1 H vs P: PASS   L3 +0.0 (+0.0 to +0.0); L4 +30.0 (+10.0 to +50.0); L5 +20.0 (+0.0 to +45.0)
+[05:01:30] Q2 G vs P: PASS   L3 +0.0 (+0.0 to +0.0); L4 +25.0 (+0.0 to +50.0); L5 +20.0 (+5.0 to +40.0)
+[05:01:30] Q3 H vs A: PASS   L3 +0.0 (+0.0 to +0.0); L4 +30.0 (+10.0 to +50.0); L5 +20.0 (+0.0 to +45.0)
+[05:01:30] Q4 H vs B: PASS   L3 +35.0 (+15.0 to +55.0); L4 +40.0 (+20.0 to +60.0); L5 +25.0 (+0.0 to +50.0)

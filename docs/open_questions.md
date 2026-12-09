@@ -502,3 +502,32 @@ The repair and its measurements are in [`check_242bc30.md`](check_242bc30.md).
 - **A rejuvenation decided by round-off.** A move is accepted or refused by a comparison. Two machines could
   disagree about one, by estimate once in 1e12 rejuvenations, and replay would then refuse the event on the
   second. Not observed; no test produces it.
+
+## 15. Left open by Phase 1 (9 December)
+
+Phase 1's gate study passed ([results_study32.md](results_study32.md)). Left open:
+
+- **The compiled engine can overrun its time limit.** In the run over the whole test directory on the Phase 1
+  branch, `test_xe.py::test_time_limit_integer_lists` failed, and it failed again in 3 of 3 runs on its own. On
+  study 28's integer-list test task 1, `xe.c` stopped at 0.500, 0.638 and 0.500 s with a limit of 0.5 s, at
+  1.344, 1.000 and 1.371 s with a limit of 1.0 s, and at 2.000 s three times with a limit of 2.0 s. The engine
+  reads the clock every 1,024 executions and every 4,096 rejections, so some other step runs for up to about
+  0.37 s without a check. The same test passed in the Phase 0 runs earlier that day, so whether it fails depends
+  on the machine's speed. It needs study 28's task files and skips on CI. Not repaired: `xe.c` is the engine of
+  studies 28 to 31, and a change there has to pass `check_engine.py`'s identity check over 360 searches.
+- **The rest of Phase 1**: a feature contract with consumed values, remaining budget and pairwise relations; a
+  scorer of remaining program cost; cheaper scoring of selected states; guide heads per depth; a bottom-up
+  interface; meet in the middle; a curriculum of certified shortest programs; strategies A to D. Each needs its
+  own registered comparison.
+- **Whether the state model should be on by default.** It is off, so that the default configuration still
+  reproduces the earlier studies and needs no training beyond the guide. Turning it on would add about 500 s of
+  CPU per seed for training.
+- **Training cost for small workloads.** Spread over study 32's 450 tasks per seed, training is about 1.1 s per
+  task, more than a search's budget. Whether it pays depends on how many tasks share one model.
+- **Hand-written against generated relations.** No test compared them; the generated ones were 2.6 points behind
+  overall in study 32.
+- **Per CPU second against compiled search.** Study 32 compares searches inside the Python engine. A compiled
+  engine for this language's value range (Phase 2) is needed before the state model can be compared with a C
+  enumerator, which study 25 found far faster per CPU second.
+- **Another task source.** Study 32 used the project's own generator. Study 24's benchmark tasks were not run
+  through the package.

@@ -9,6 +9,8 @@ the cross-science validation contract is documented in docs/scientific-platform.
     result = sys_.self_improve(pool_seed=10)      # the self-improvement loop on the chain language
     model = sys_.sequence_model("text").fit(train_text)      # long-context prediction of a symbol stream (study 18)
     r = synthesize("st", [(["ann.lee@globex.org"], "globex"), ...])  # programming by example (studies 28-29, xe.c)
+    r = sys_.solve_deepcoder(seed=3, budget=SearchBudget(max_evaluations=10_000, max_cpu_seconds=1.0))
+                                                  # with Config(state_model="hand"): state-aware search (studies 20-22)
     r = synthesize_strings([(["ann.lee@globex.org"], "ann"), ...])  # BUSTLE's string language (study 30, sx.c),
                                                   # with hooks for an outside proposer (op weights, constants, seeds)
     import superopt, cmx                          # 64-bit superoptimizer with Z3 proofs; integer context mixer with
@@ -24,6 +26,9 @@ from .config import Config, Situation, Plan, plan       # noqa: E402
 from .system import System                             # noqa: E402
 from .sequence import SequenceModel, plan_sequence     # noqa: E402
 from .synth import synthesize                          # noqa: E402
+from .search import (SearchBudget, SearchResult, SearchState, StateGuide, SearchEngine,   # noqa: E402
+                     LineProblem, LineSearchEngine, ConstantGuide, RelationStateGuide,
+                     SearchContractError, FOUND, EXHAUSTED, UNRESOLVED_BUDGET)
 from .strings import synthesize_strings                # noqa: E402
 from equation_discovery import SparsePolynomialEquationAdapter  # noqa: E402
 from dynamics_discovery import PolynomialDynamicsAdapter  # noqa: E402
@@ -72,7 +77,9 @@ from qec_x_advanced import (                             # noqa: E402
     estimate_hardware_resources,
 )
 
-__all__ = ["Config", "Situation", "Plan", "plan", "System", "SequenceModel", "plan_sequence", "synthesize", "synthesize_strings", "ScientificBudget", "ScientificCandidate", "Adjudication",
+__all__ = ["Config", "Situation", "Plan", "plan", "System", "SearchBudget", "SearchResult", "SearchState", "StateGuide", "SearchEngine",
+           "LineProblem", "LineSearchEngine", "ConstantGuide", "RelationStateGuide", "SearchContractError", "FOUND", "EXHAUSTED",
+           "UNRESOLVED_BUDGET", "SequenceModel", "plan_sequence", "synthesize", "synthesize_strings", "ScientificBudget", "ScientificCandidate", "Adjudication",
            "StageEvidence", "ScientificDomainAdapter", "run_scientific_search", "normalised_rmse",
            "pooled_spread", "term_support", "term_support_on_splits",
            "SparsePolynomialEquationAdapter", "PolynomialDynamicsAdapter",

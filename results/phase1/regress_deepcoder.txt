@@ -1,0 +1,4 @@
+trees, study 11's search, seed 3, 300 tasks: IDENTICAL
+per-line guide, study 16's search, seed 3, 300 tasks: IDENTICAL
+per-line guide through LineSearchEngine, seed 3, 300 tasks: IDENTICAL
+ALL IDENTICAL

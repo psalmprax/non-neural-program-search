@@ -440,6 +440,11 @@ on `stage`. Both are repaired.
   one test per vocabulary. Each is skipped, with its reason, when its file is
   missing.
 
+*Later on 9 December*, in the run over the whole directory on the Phase 1 branch,
+`test_xe.py::test_time_limit_integer_lists` failed, and again in 3 of 3 runs on its own: the compiled engine
+overran its 1 s time limit by up to 0.37 s on that task. It passed in the runs above, so whether it fails
+depends on the machine's speed. It skips on CI. See [`open_questions.md`](open_questions.md), section 15.
+
 Six files named like tests, `test_chain.py`, `test_codec.py`,
 `test_fchain.py`, `test_featsynth.py`, `test_lab.py` and `test_study3.py`, are
 scripts whose checks run from `main()`. Pytest collects nothing from them and

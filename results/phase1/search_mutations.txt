@@ -1,0 +1,62 @@
+0 unchanged (control)
+    16 passed, 2 warnings in 63.36s (0:01:03)
+1 the work limit is not checked
+    1 failed, 15 passed, 2 warnings in 78.73s (0:01:18)
+      test_the_work_limit_is_never_exceeded_and_the_guide_is_charged
+2 the work check leaves no room for the next candidate
+    1 failed, 15 passed, 2 warnings in 69.48s (0:01:09)
+      test_the_work_limit_is_never_exceeded_and_the_guide_is_charged
+3 the guide's work is not counted
+    3 failed, 13 passed, 1 warning in 35.45s
+      test_system_trains_the_state_model_and_searches_with_it
+      test_the_work_limit_is_never_exceeded_and_the_guide_is_charged
+      test_with_a_state_model_the_candidates_are_those_of_study_20
+4 scores are not taken relative to the start state
+    1 failed, 15 passed, 2 warnings in 57.68s
+      test_a_guide_that_scores_every_state_alike_keeps_the_baseline_order
+5 the line is ignored when ordering a state's children
+    2 failed, 14 passed, 2 warnings in 45.02s
+      test_with_a_state_model_the_candidates_are_those_of_study_20
+      test_with_no_guide_the_candidates_are_those_of_studies_11_and_16
+6 the output-type rule ignores the line limit
+    1 failed, 15 passed, 2 warnings in 61.41s (0:01:01)
+      test_exhausted_only_when_every_candidate_within_the_line_limit_has_run
+7 states as sets are treated as pairs
+    2 failed, 14 passed, 2 warnings in 57.07s
+      test_duplicate_states_keep_every_path_and_are_expanded_once
+      test_with_a_state_model_the_candidates_are_those_of_study_20
+8 duplicate paths are not recorded
+    1 failed, 15 passed, 2 warnings in 59.78s
+      test_duplicate_states_keep_every_path_and_are_expanded_once
+9 the problem keeps the reference program
+    1 failed, 15 passed, 2 warnings in 60.93s (0:01:00)
+      test_neither_the_search_nor_its_guide_sees_the_reference_program
+10 a budget stop is reported as exhausted
+    2 failed, 14 passed, 2 warnings in 60.70s (0:01:00)
+      test_exhausted_only_when_every_candidate_within_the_line_limit_has_run
+      test_the_evaluation_limit_is_exact
+11 any score is accepted
+    1 failed, 15 passed, 2 warnings in 59.19s
+      test_a_guide_must_return_a_finite_number
+12 the memory limit is not checked
+    1 failed, 15 passed, 2 warnings in 72.87s (0:01:12)
+      test_time_and_memory_limits_stop_the_search
+13 the CPU limit is not checked
+    1 failed, 15 passed, 2 warnings in 72.63s (0:01:12)
+      test_time_and_memory_limits_stop_the_search
+14 the evaluation limit is off by one
+    5 failed, 11 passed, 1 warning in 38.03s
+      test_exhausted_only_when_every_candidate_within_the_line_limit_has_run
+      test_system_trains_the_state_model_and_searches_with_it
+      test_the_evaluation_limit_is_exact
+      test_the_work_limit_is_never_exceeded_and_the_guide_is_charged
+      test_with_a_state_model_the_candidates_are_those_of_study_20
+15 a state model is planned for any language
+    1 failed, 15 passed, 2 warnings in 62.46s (0:01:02)
+      test_the_state_model_is_planned_only_where_it_was_built
+16 unknown relation sets claim to run nothing
+    1 failed, 15 passed, 2 warnings in 61.73s (0:01:01)
+      test_the_relation_guide_states_how_much_it_runs_per_state
+17 a guide without a bound may run under a work limit
+    1 failed, 15 passed, 2 warnings in 63.10s (0:01:03)
+      test_the_work_limit_is_never_exceeded_and_the_guide_is_charged
