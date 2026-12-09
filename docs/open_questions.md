@@ -477,3 +477,22 @@ this project yet shows the approach works there.
   `INSUFFICIENT_EVIDENCE`, as no validated candidate. (The runner's two NaN cases were closed in the second
   round.)
 
+
+## 14. Left open by the replay repair (9 December)
+
+The repair and its measurements are in [`check_242bc30.md`](check_242bc30.md).
+
+- **The cost of recording states.** A continuous-inference event now carries the state it produced: about 75
+  bytes per particle per hypothesis, 37 kB at 256 particles and two hypotheses against 2 kB before. Writing 187
+  events takes 50 s against 4.0 s, and the time grows with the square of the number of events because the ledger
+  verifies every earlier event on each append. Open: verifying only the new event when SQLite reports that
+  nothing else changed since the last full verification (this would speed up every user of the ledger, not only
+  this one), and recording only the weights for observation events.
+- **Other machines.** Replay across maths libraries was tried with glibc's two sets of routines on one x86-64
+  processor. ARM hardware, another C library and another operating system have not been tried.
+- **The tolerance is a rule.** Replay accepts a recorded state within 1e-12 of what it recomputes, scaled by the
+  size of the log terms. Whether that is the right width for models with many more particles, or for
+  likelihoods other than the scalar Gaussian, has not been examined.
+- **A rejuvenation decided by round-off.** A move is accepted or refused by a comparison. Two machines could
+  disagree about one, by estimate once in 1e12 rejuvenations, and replay would then refuse the event on the
+  second. Not observed; no test produces it.

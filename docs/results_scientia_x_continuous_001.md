@@ -58,6 +58,17 @@ The final parameter effective sample sizes were:
 
 The final joint-state digest was `1a52ec364f16e0bccc73de38ed8775603cad9374f772355c9a970dec246de970`.
 
+*Note added 9 December 2026.* This fingerprint belongs to the machine that ran
+the CI job. It is taken over every number of the state at full precision, and
+the C library's maths routines do not round the last bit the same way on every
+machine. The same commit gives `62f1345804cf9c19…` on the machine used for the
+check of 9 December and `cba959743e76bc65…` there when glibc is told not to
+use its fused-multiply-add routines, while every figure reported above is
+identical in all three. The fingerprint is therefore not a number to
+reproduce elsewhere. `docs/check_242bc30.md` has the measurements, and
+"Replaying continuous inference" in `docs/scientia-x.md` describes how ledgers
+are replayed across machines since then.
+
 The separate test suite also validates persistence/replay after reopening the SQLite ledger, duplicate-observation idempotency, changed-payload rejection for reused observation IDs, common-ledger interoperability, and stale-writer rejection. The benchmark result itself is a deterministic synthetic software fixture.
 
 ## Interpretation and limitations

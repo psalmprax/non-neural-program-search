@@ -1,0 +1,19 @@
+A ledger written by commit 72fdfb3 (fingerprint-only events, schema 1).
+--- written by 72fdfb3, plain routines
+{"mode": "record", "result": "ok", "events": 47, "state_event_schema_versions": [1], "state_digest": "c0762632bda9e531", "posterior_H_HIGH": "4.845899761141289e-05", "ledger_json_bytes": 98831}
+--- reopened by 72fdfb3, plain routines
+{"mode": "replay", "result": "ok", "events": 47, "state_event_schema_versions": [1], "state_digest": "c0762632bda9e531", "posterior_H_HIGH": "4.845899761141289e-05", "ledger_json_bytes": 98831}
+--- reopened by 72fdfb3, nofma routines (the defect)
+{"mode": "replay", "result": "REFUSED", "error": "LedgerIntegrityError: continuous posterior replay mismatch at event 3"}
+--- reopened by the repaired code, plain routines
+{"mode": "replay", "result": "ok", "events": 47, "state_event_schema_versions": [1], "state_digest": "c0762632bda9e531", "posterior_H_HIGH": "4.845899761141289e-05", "ledger_json_bytes": 98831}
+--- reopened by the repaired code, nofma routines
+{"mode": "replay", "result": "REFUSED", "error": "LedgerIntegrityError: continuous posterior replay mismatch at event 3: this event has schema 1, which records only a fingerprint of the state, and the state recomputed here has a different fingerprint. Schema 1 events replay only where floating-point results equal the writer's bit for bit; the writer's state cannot be recovered from the event, so eit"}
+
+A ledger written by commit 242bc30 (schema 1 with a state attached; never merged).
+--- written by 242bc30
+{"mode": "record", "result": "ok", "events": 3, "state_event_schema_versions": [1], "state_digest": "2b7a138e988da4f5", "posterior_H_HIGH": "0.022782077145966206", "ledger_json_bytes": 195659}
+--- reopened by 242bc30 (its own failure)
+{"mode": "replay", "result": "REFUSED", "error": "LedgerIntegrityError: continuous posterior replay mismatch at event 3"}
+--- reopened by the repaired code
+{"mode": "replay", "result": "REFUSED", "error": "LedgerIntegrityError: continuous observation at event 2 does not have the fields of schema 1: unexpected ['state_after'], missing []"}

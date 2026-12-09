@@ -1,0 +1,20 @@
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.001    0.001   12.387   12.387 profile_write.py:17(run)
+       80    0.006    0.000   12.385    0.155 continuous.py:108(wrapped)
+       80    0.012    0.000   12.379    0.155 continuous.py:1588(observe)
+       80    0.005    0.000    9.242    0.116 core.py:338(append)
+       80    0.094    0.001    8.246    0.103 core.py:314(verify)
+     7120    0.022    0.000    6.955    0.001 __init__.py:183(dumps)
+     7120    0.019    0.000    6.929    0.001 encoder.py:183(encode)
+     7120    6.903    0.001    6.903    0.001 encoder.py:205(iterencode)
+     6720    0.007    0.000    6.618    0.001 core.py:52(_canonical_json)
+     3320    0.010    0.000    3.406    0.001 core.py:228(_event_hash)
+       80    0.003    0.000    2.246    0.028 continuous.py:1487(_check_snapshot_before_writing)
+3235450/1788402    0.587    0.000    1.733    0.000 {built-in method builtins.isinstance}
+     3320    0.006    0.000    1.661    0.001 __init__.py:299(loads)
+     3320    0.010    0.000    1.653    0.000 decoder.py:332(decode)
+     3320    1.633    0.000    1.633    0.000 decoder.py:343(raw_decode)
+539010/400    0.354    0.000    1.605    0.004 continuous.py:1664(_plain)
+
+

@@ -1,0 +1,25 @@
+Every command of .github/workflows/core.yml and qphase.yml, run by scripts/check_242bc30/run_ci_locally.sh on the tree of this commit.
+Python 3.12.3, numpy 2.5.5, lightgbm 4.7.0, z3 5.5.0, pytest 9.2.0, rdkit 2026.9.3; x86-64 Linux, glibc 2.39.
+Each line: step, verdict, seconds, last summary line of its log.
+On this machine the study 30 files and a WebAssembly toolchain are present, so the four tests that skip on a CI runner ran here.
+
+core_compile ok 0s | 
+core_tests ok 156s | 234 passed in 155.31s (0:02:35)
+core_categorical ok 1s | 9 passed in 0.35s
+bench_001 ok 10s | 
+bench_002 ok 0s |   "acceptance_passed": true,
+bench_003 ok 1s |   "acceptance_passed": true,
+bench_proposers ok 0s |     "acceptance_passed": true,
+bench_allocation ok 4s |     "acceptance_passed": true,
+bench_real_allocation ok 18s |     "acceptance_passed": true,
+bench_checkpoint ok 1s |     "acceptance_passed": true,
+bench_continuous ok 1s |   "acceptance_passed": true,
+bench_rejuvenation ok 0s |   "acceptance_passed": true,
+core_earlier_studies ok 51s | 30 passed in 51.01s
+qphase_tests ok 85s | 405 passed, 2 warnings in 84.77s (0:01:24)
+qec_general_search ok 6s | 
+qec_general_circuit ok 96s | 
+qphase_benchmark ok 0s | 
+qphase_synthesis ok 0s | 
+qphase_n_scaling ok 1s | 
+done

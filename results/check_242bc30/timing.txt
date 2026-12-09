@@ -1,0 +1,5 @@
+Seconds to write and to reopen a ledger, and its size. Steps are observations; one rejuvenation follows every sixth.
+72fdfb3   steps=40   events=47   write    0.7 s  reopen   0.4 s  event text     98831 bytes
+repaired  steps=40   events=47   write    4.0 s  reopen   1.5 s  event text   1726084 bytes
+72fdfb3   steps=160  events=187  write    4.0 s  reopen   2.5 s  event text    219844 bytes
+repaired  steps=160  events=187  write   49.9 s  reopen   7.5 s  event text   7306195 bytes

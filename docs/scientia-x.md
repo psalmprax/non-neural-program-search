@@ -404,11 +404,12 @@ limits.
 
 `ContinuousInferenceArchive` appends a model-registration event and
 observation events to the shared hash-chained ledger. Each observation event
-binds the previous posterior digest, reported measurement, log evidence, and
-post-update joint-state digest. Reopening the ledger deterministically replays
-the hypothesis posterior and all likelihood-particle weights. Duplicate
-observation IDs are idempotent only for identical data; stale writers are
-rejected.
+binds the previous posterior digest, reported measurement, log evidence, the
+post-update joint-state digest and, since 9 December 2026, the state the
+observation produced. Reopening the ledger checks every event against a fresh
+computation and continues from the recorded state; the section "Replaying
+continuous inference" below gives the rules. Duplicate observation IDs are
+idempotent only for identical data; stale writers are rejected.
 
 This is a parallel continuous inference path; it does not silently reinterpret
 or mutate the categorical `HypothesisArchive`. Both can use the same ledger
@@ -447,8 +448,9 @@ This is target-based rejuvenation, not arbitrary Gaussian jitter.
 operation to every hypothesis-conditional likelihood for one experiment and
 appends a separately namespaced rejuvenation event. The event binds its
 configuration, per-hypothesis acceptance/ESS/diversity diagnostics, prior
-state digest and post-move state digest. Ledger replay reruns the same moves
-and verifies diagnostics and the final digest.
+state digest, post-move state digest and the particles the moves produced.
+Ledger replay reruns the same moves and compares diagnostics and particles
+with the record ("Replaying continuous inference" below).
 
 Continuous writes use a ledger-wide optimistic concurrency check, not only
 the most recent continuous-observation event. An unrelated proposal,
@@ -471,6 +473,124 @@ be monitored. Rejuvenation accuracy still requires comparison with independent
 high-accuracy reference posteriors and calibration tests. Protocol
 [`SCIENTIA-X-CONT-002`](prereg_scientia_x_continuous_002.md) tests the software
 contract only; no scientific-performance superiority is claimed.
+
+## Replaying continuous inference
+
+Repaired on 9 December 2026. The diagnosis, the measurements and the scripts
+behind every figure in this section are in
+[`docs/check_242bc30.md`](check_242bc30.md).
+
+**What went wrong.** Up to commit `72fdfb3` an observation or rejuvenation
+event recorded only a fingerprint (SHA-256) of the state after it, taken over
+every number at full precision, and replay demanded that the state it
+recomputed have exactly that fingerprint. The C library's `exp`, `log`,
+`erfc`, sine and cosine are not required to round the last bit the same way
+everywhere, and glibc on x86-64 chooses between two sets of these routines by
+processor. A ledger written on one machine could therefore be refused on
+another although every number agreed to 16 digits. A first repair (commits
+`590c440` to `242bc30`) recorded the state in each event but failed its own
+test: loading a stored belief divided its weights by their sum a second time,
+and when that sum is 1.0000000000000002 rather than 1 the division moves some
+weights by one unit in the last place, so the loaded state no longer had the
+recorded fingerprint.
+
+**What an event records.** An observation event carries `state_after`: the
+hypothesis posterior and the observed experiment (particles, weights, prior,
+conditioning history and summary numbers). A rejuvenation event carries the
+rejuvenated experiment. Only what the event changes is recorded; the
+fingerprint in the event still covers every experiment. These events have
+`schema_version` 2. Registration events did not change and keep version 1.
+
+**How replay checks an event.** Three things are checked, and they are kept
+apart.
+
+1. *The event is what was written.* The ledger's hash chain is verified
+   exactly before any replay starts.
+2. *The recorded state is a state.* Loading it and writing it out again must
+   give the recorded text exactly, which fails when its summary numbers do not
+   follow from its particles and weights or its weights are not normalised.
+   The fingerprint in the event must be the fingerprint of that state.
+3. *The recorded state is what the event produces.* Replay recomputes the
+   update from the state it holds, or reruns the rejuvenation from its
+   recorded seed and settings, and compares the result with the recorded
+   state within the tolerance below.
+
+The archive then continues from the recorded state and not from its own
+recomputation. The next event therefore starts from the numbers its writer
+started from, and round-off does not accumulate along the ledger.
+
+**The tolerance.** `REPLAY_TOLERANCE` is 1e-12, taken relative to the natural
+size of each quantity:
+
+| Quantity | How the difference is measured |
+|---|---|
+| Hypothesis probabilities | share of the larger of the two values |
+| Particle weights | total variation distance |
+| Particle means | largest difference as a share of the largest mean in the belief, so the unit of measurement does not matter |
+| Particle log standard deviations | largest difference as a share of max(1, largest magnitude) |
+| Prior mean and covariance, cost, reporting limits | share of the larger of the two values |
+| Conditioning history, identifiers, descriptions, counts | must be equal |
+
+For an observation the tolerance is multiplied by one plus the largest
+magnitude among the log evidence and the hypotheses' log predictive
+likelihoods, because round-off in an exponential grows with the size of its
+argument. For a rejuvenation it is multiplied by one plus the number of moves
+per particle. Round-off between maths libraries is near 1e-15, so the
+tolerance leaves about three orders of magnitude of room. A recorded state
+whose weights were changed by one part in a billion is refused.
+
+**Registration.** A caller rebuilds its model in its own process, where
+particle draws and inputs such as `log(0.65)` can differ from the writer's in
+the last bit. A model that agrees with the registered one within the
+tolerance is accepted, and the archive starts from the registered numbers. A
+model that differs by more raises `LedgerConflictError`, as before.
+
+**Ledgers written before the repair.** Their state events have schema 1 and
+no state. They are replayed as before: the recomputed state must have exactly
+the recorded fingerprint. That holds where arithmetic matches the writer's
+bit for bit. Elsewhere replay stops with an error that names the schema and
+the reason, and nothing is rewritten. Events appended to such a ledger now
+use schema 2. Events from the intermediate commits `590c440` to `242bc30`,
+which were never merged, are refused because their fields do not match their
+schema.
+
+**Before writing.** An event cannot be removed once written. The archive
+therefore loads every snapshot back before recording it and refuses to record
+one that does not come back equal.
+
+**Limits and costs.**
+
+- A party able to rewrite the ledger together with its hash chain could move
+  a state by up to the tolerance per event. The hash chain gives no protection
+  against such a party in any case (see "Evidence ledger" under "Implemented
+  primitives").
+- A rejuvenation move is accepted or refused by a comparison, and round-off
+  on another machine could in principle tip one. By estimate this happens
+  about once in 1e12 rejuvenations; it has not been observed. The two
+  machines would then disagree about a whole particle, and replay refuses the
+  event on the second machine.
+- Events are larger: about 75 bytes per particle per hypothesis, 37 kB per
+  event at 256 particles and two hypotheses, against 2 kB before. A ledger of
+  46 state events is 1.7 MB against 0.1 MB.
+- Writing is slower, and the time grows with the square of the number of
+  events: a ledger of 187 events (160 observations, 26 rejuvenations and the
+  registration) took 50 s to write against 4.0 s. The ledger re-verifies
+  every earlier event on each append, and the events it re-verifies are now
+  larger; that accounts for 8.2 of 12.4 s when writing 80 observations.
+  Reopening the 187-event ledger takes 7.5 s against 2.5 s. Two remedies are
+  open and neither is done: verify only the new event when SQLite reports
+  that nothing else changed since the last full verification, and record only
+  the weights for observation events.
+
+The tests in `src/test_scientia_x_continuous.py` cover one event, the
+two-observation case that failed, a longer run across both experiments with
+censoring on both sides and two rejuvenations, replay under one-unit-in-the-
+last-place noise in both directions, a real switch of the C library's maths
+routines in a second process, 22 altered events with valid hash chains, an
+edit of the database file, registration, ledgers in the earlier form, the
+check before writing and a stale writer. Breaking any one of fifteen pieces
+of the implementation makes at least one of these tests fail
+(`results/check_242bc30/mutations.json`).
 
 ## SCIENTIA-X-CONT-001 benchmark result
 

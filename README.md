@@ -23,7 +23,9 @@ and replication contract. The QPhase backend is one domain-specific user of that
 
 **Start here**
 
+- [Implementation and validation specification](docs/implementation_and_validation_spec.md): the plan the work now follows, in eleven phases, each with a gate. [Implementation status](docs/implementation_status.md) says what each component has and has not shown.
 - [SCIENTIA-X](docs/scientia-x.md): an independent hypothesis archive, information-gain experiment selection, and durable evidence ledger. Initial implementation only; this is not yet a complete scientific discovery platform.
+- [Check of pull request head 242bc30](docs/check_242bc30.md): why reopening a continuous-inference ledger failed, the repair, and what it costs (Phase 0 of the specification).
 - [Scientific discovery platform](docs/scientific-platform.md): cross-science mission, adapter architecture, evidence rules, and implementation boundaries.
 - [What goes into the final system](docs/final_system.md): every tested component in one of five categories.
 - [Project log](docs/project_log.md): the path from the opening question to thirty-one studies.
