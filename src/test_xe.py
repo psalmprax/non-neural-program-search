@@ -14,6 +14,7 @@ import os
 import random
 
 import numpy as np
+import pytest
 
 import vocab
 import xe
@@ -192,23 +193,33 @@ def test_lazy_universal():
         E.set_lazy(False)
 
 
-def test_time_limit():
+def _time_limit(voc, idxs):
     """Added during study 28's test: a search stops at its time limit even when it is rejecting candidates; the
-    bit-vector tasks that hung and the slowest runs of the test so far are rerun with a 1-second limit."""
+    bit-vector tasks that hung and the slowest runs of the test so far are rerun with a 1-second limit. The task
+    files are not in the repository (run28.py tasks makes them); without one the test is skipped and says so."""
     import pickle
     import run28
-    import os
-    for voc, idxs in (("bv", (120, 181)), ("il", (0, 1)), ("st", (0, 1))):
-        V = _V(voc)
-        E = xe.Engine(V)
-        f = f"{run28.CACHE}/tasks28_{voc}_test28.pkl"
-        if not os.path.exists(f):                   # the task files are not in the repository (made by run28.py tasks)
-            print("skipped: no", f)
-            continue
-        ts = pickle.load(open(f, "rb"))
-        for i in idxs:
-            r = E.search(ts[i], maxl=len(ts[i]["prog"]), time_limit=1.0, perm=vocab.order(V, 1))
-            assert r["cpu"] < 1.3, (voc, i, r["cpu"])
+    f = f"{run28.CACHE}/tasks28_{voc}_test28.pkl"
+    if not os.path.exists(f):
+        pytest.skip(f"study 28 test tasks are kept outside the repository: no tasks28_{voc}_test28.pkl in NNPS_CACHE20")
+    V = _V(voc)
+    E = xe.Engine(V)
+    ts = pickle.load(open(f, "rb"))
+    for i in idxs:
+        r = E.search(ts[i], maxl=len(ts[i]["prog"]), time_limit=1.0, perm=vocab.order(V, 1))
+        assert r["cpu"] < 1.3, (voc, i, r["cpu"])
+
+
+def test_time_limit_bit_vectors():
+    _time_limit("bv", (120, 181))
+
+
+def test_time_limit_integer_lists():
+    _time_limit("il", (0, 1))
+
+
+def test_time_limit_strings():
+    _time_limit("st", (0, 1))
 
 
 def test_pair_filter():
@@ -428,5 +439,9 @@ def test_reentrant():
 if __name__ == "__main__":
     for nm, fn in list(globals().items()):
         if nm.startswith("test_"):
-            fn()
+            try:
+                fn()
+            except pytest.skip.Exception as reason:
+                print("skipped", nm, reason)
+                continue
             print("ok", nm)
