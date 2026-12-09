@@ -96,7 +96,7 @@ void xe_types(int8_t *rt, int8_t *t0, int8_t *t1, int8_t *comm) { XE_ENSURE();
 }
 
 /* ------------------------------------------------------------------------------------------- value store */
-/* globals, group 1: NEX, NFIT, RS, VAL, nval, capval, HT, htcap */
+/* globals, group 1: NEX, NFIT, RS, VAL, nval, capval, HT, htcap, HV */
 typedef struct {
     int NEX;
     int NFIT;
@@ -106,9 +106,10 @@ typedef struct {
     size_t capval;
     uint32_t *HT;
     size_t htcap;
+    uint32_t *HV;
 } xg1_t;
-static const xg1_t xg1_init = { .NEX = 3, .NFIT = 3, .VAL = NULL, .nval = 0, .capval = 0, .HT = NULL, .htcap = 0 };
-XGROUP(xg1_t, xg1, { .NEX = 3, .NFIT = 3, .VAL = NULL, .nval = 0, .capval = 0, .HT = NULL, .htcap = 0 })
+static const xg1_t xg1_init = { .NEX = 3, .NFIT = 3, .VAL = NULL, .nval = 0, .capval = 0, .HT = NULL, .htcap = 0, .HV = NULL };
+XGROUP(xg1_t, xg1, { .NEX = 3, .NFIT = 3, .VAL = NULL, .nval = 0, .capval = 0, .HT = NULL, .htcap = 0, .HV = NULL })
 #define NEX (XG(xg1).NEX)
 #define NFIT (XG(xg1).NFIT)
 #define RS (XG(xg1).RS)
@@ -117,6 +118,11 @@ XGROUP(xg1_t, xg1, { .NEX = 3, .NFIT = 3, .VAL = NULL, .nval = 0, .capval = 0, .
 #define capval (XG(xg1).capval)
 #define HT (XG(xg1).HT)
 #define htcap (XG(xg1).htcap)
+/* HV: the low 32 bits of each value's hash (9 December, after Phase 1). The table used to grow by hashing every
+ * stored value again, which at a million values of the integer-list language took several tenths of a second
+ * with no look at the clock, so searches overran their time limit. With the hashes kept, every value lands in the
+ * same slot as before (the table is never larger than 2^32 slots), so the searches are unchanged. */
+#define HV (XG(xg1).HV)
 
 static uint64_t hash_bytes(const uint8_t *p, size_t n) {
     uint64_t h = 1469598103934665603ULL;
@@ -129,6 +135,7 @@ static void vs_reset(void) {
     if (VAL && capval > (1u << 20)) { free(VAL); VAL = NULL; }
     if (!VAL) { capval = 1 << 16; VAL = xr(malloc(capval * RS)); }
     else VAL = xr(realloc(VAL, capval * RS));
+    HV = xr(realloc(HV, capval * sizeof(uint32_t)));
     if (HT && htcap > (1u << 21)) { free(HT); HT = NULL; }
     if (!HT) { htcap = 1 << 17; HT = xr(calloc(htcap, sizeof(uint32_t))); }
     else memset(HT, 0, htcap * sizeof(uint32_t));
@@ -141,7 +148,7 @@ static void vs_grow_table(void) {
     for (size_t s = 0; s < htcap; s++) {
         if (!HT[s]) continue;
         uint32_t i = HT[s] - 1;
-        uint64_t h = hash_bytes(VAL + (size_t)i * RS, RS) & (nc - 1);
+        uint64_t h = HV[i] & (nc - 1);
         while (nt[h]) h = (h + 1) & (nc - 1);
         nt[h] = i + 1;
     }
@@ -167,14 +174,15 @@ static long long vs_find(const uint8_t *rec) {
 }
 static uint32_t vs_intern(const uint8_t *rec, int *isnew) {
     if (2 * (nval + 1) > htcap) vs_grow_table();
-    uint64_t h = hash_bytes(rec, RS) & (htcap - 1);
+    uint64_t hf = hash_bytes(rec, RS), h = hf & (htcap - 1);
     while (HT[h]) {
         uint32_t id = HT[h] - 1;
         if (!memcmp(VAL + (size_t)id * RS, rec, RS)) { if (isnew) *isnew = 0; LAST_SLOT = h; return id; }
         h = (h + 1) & (htcap - 1);
     }
-    if (nval == capval) { capval *= 2; VAL = xr(realloc(VAL, capval * RS)); }
+    if (nval == capval) { capval *= 2; VAL = xr(realloc(VAL, capval * RS)); HV = xr(realloc(HV, capval * sizeof(uint32_t))); }
     memcpy(VAL + nval * RS, rec, RS);
+    HV[nval] = (uint32_t)hf;
     HT[h] = (uint32_t)(nval + 1);
     if (isnew) *isnew = 1;
     return (uint32_t)nval++;
@@ -182,8 +190,9 @@ static uint32_t vs_intern(const uint8_t *rec, int *isnew) {
 /* study 29: a second copy of the value last found, which the table now points to (the first copy keeps its
  * derivation, so programs built on it stay valid) */
 static uint32_t vs_copy_last(uint32_t id) {
-    if (nval == capval) { capval *= 2; VAL = xr(realloc(VAL, capval * RS)); }
+    if (nval == capval) { capval *= 2; VAL = xr(realloc(VAL, capval * RS)); HV = xr(realloc(HV, capval * sizeof(uint32_t))); }
     memcpy(VAL + nval * RS, VAL + (size_t)id * RS, RS);
+    HV[nval] = HV[id];
     HT[LAST_SLOT] = (uint32_t)(nval + 1);
     return (uint32_t)nval++;
 }
@@ -1360,6 +1369,7 @@ int xe_search(int nin, const int8_t *in_types, const cell *in_cells, int ttype, 
 static void free_growing(void) {
     free(VAL); VAL = NULL; capval = nval = 0;
     free(HT); HT = NULL; htcap = 0;
+    free(HV); HV = NULL;
     free(ST); ST = NULL; stcap = nst = 0;
     free(FITS); FITS = NULL; capfits = nfits = 0;
     free(GPR); free(GBA); free(GN); free(GFN); free(GD); free(GPA); free(LM);

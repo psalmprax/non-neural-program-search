@@ -1,0 +1,32 @@
+xe.c time-limit overrun: cause, repair and checks (9 December 2026, after Phase 1 was merged)
+
+Cause. The value store's hash table grew by hashing every stored value again (vs_grow_table), one byte at a time.
+A value of the integer-list language takes 132 bytes on study 28's tasks (5 examples of 26 bytes, and 2), so the
+growth at 2^20 values hashed about 138 MB with no look at the clock. On study 28's integer-list test task 1 with a
+1 s limit, every run stopped at the same point, 2,563,072 executions and 1,048,910 values: just past that growth.
+
+Repair. xe.c keeps the low 32 bits of each value's hash (HV) and grows the table from them. Every value lands in the
+slot it had before (the table never has more than 2^32 slots), so the searches are unchanged.
+
+Identity: python3 check_engine.py <copy of the earlier xe.c, xe.py, dom_*.h>
+  360 of 360 searches identical to the reference build
+  (study 29's test cells, the first 12 tasks of each, plain, scorer, alternation and copy modes, 300,000
+  candidates; same candidates run, same values, same program)
+
+Overrun, study 28's test tasks used by test_xe.py's time-limit tests, CPU seconds as xe.c measures them.
+Before (the same day, three runs, 1 s limit):
+  il task 0: 1.001 1.000 1.000    il task 1: 1.190 1.065 1.184
+  (earlier that day, open_questions.md section 15: task 1 at 1.344, 1.000 and 1.371 s)
+After (three runs per task and limit; tasks il 0 and 1, st 0 and 1, bv 120 and 181):
+  il 0.5 s: 0.515 0.500 0.500 0.500 0.500 0.500   largest overrun +0.015
+  il 1.0 s: 1.000 1.000 1.000 1.000 1.019 1.000   largest overrun +0.019
+  il 2.0 s: 2.000 2.000 2.025 2.000 2.000 2.000   largest overrun +0.025
+  st 0.5 s: 0.500 0.500 0.500 0.500 0.500 0.500   largest overrun +0.000
+  st 1.0 s: 1.003 1.000 1.000 1.000 1.000 1.000   largest overrun +0.003
+  st 2.0 s: 2.000 2.000 2.000 2.000 2.000 2.000   largest overrun +0.000
+  bv: both tasks finish before every limit (0.04 s and about 0.40 s)
+test_xe.py: 15 passed, the three time-limit tests included.
+
+A side effect. Without the stall, a search gets further within a time limit: on il task 0 at 1 s, 2.9 to 3.5
+million executions against 1.7 to 2.3 million before. Timed results of studies 28 to 31 were made with the earlier
+build and may differ if rerun; counted results (max_exec) do not change.

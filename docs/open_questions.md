@@ -507,14 +507,19 @@ The repair and its measurements are in [`check_242bc30.md`](check_242bc30.md).
 
 Phase 1's gate study passed ([results_study32.md](results_study32.md)). Left open:
 
-- **The compiled engine can overrun its time limit.** In the run over the whole test directory on the Phase 1
+- **The compiled engine could overrun its time limit (repaired).** In the run over the whole test directory on the Phase 1
   branch, `test_xe.py::test_time_limit_integer_lists` failed, and it failed again in 3 of 3 runs on its own. On
   study 28's integer-list test task 1, `xe.c` stopped at 0.500, 0.638 and 0.500 s with a limit of 0.5 s, at
   1.344, 1.000 and 1.371 s with a limit of 1.0 s, and at 2.000 s three times with a limit of 2.0 s. The engine
   reads the clock every 1,024 executions and every 4,096 rejections, so some other step runs for up to about
   0.37 s without a check. The same test passed in the Phase 0 runs earlier that day, so whether it fails depends
-  on the machine's speed. It needs study 28's task files and skips on CI. Not repaired: `xe.c` is the engine of
-  studies 28 to 31, and a change there has to pass `check_engine.py`'s identity check over 360 searches.
+  on the machine's speed. It needs study 28's task files and skips on CI. **Repaired later that day:** the value
+  store's table grew by hashing every stored value again, about 138 MB at a million integer-list values, with no
+  look at the clock. `xe.c` now keeps each value's hash and grows the table from it; every value lands where it
+  did, and `check_engine.py` found 360 of 360 searches identical to the earlier build. On the same tasks, searches
+  now stop within 0.025 s of limits of 0.5, 1 and 2 s, and `test_xe.py` passes
+  ([`results/phase1/xe_time_limit.txt`](../results/phase1/xe_time_limit.txt)). Searches also get further within
+  a time limit, so timed results of studies 28 to 31, made with the earlier build, may differ if rerun.
 - **The rest of Phase 1**: a feature contract with consumed values, remaining budget and pairwise relations; a
   scorer of remaining program cost; cheaper scoring of selected states; guide heads per depth; a bottom-up
   interface; meet in the middle; a curriculum of certified shortest programs; strategies A to D. Each needs its
