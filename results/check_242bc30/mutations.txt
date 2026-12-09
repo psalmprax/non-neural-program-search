@@ -1,7 +1,7 @@
 0 unchanged (control)
-    61 passed in 9.50s
+    70 passed in 7.82s
 1 loading renormalises weights again (the cause at 242bc30)
-    12 failed, 49 passed in 5.74s
+    15 failed, 55 passed in 5.18s
       test_a_ledger_written_before_the_repair_says_why_it_cannot_replay_under_other_round_off
       test_a_ledger_written_with_one_set_of_c_library_maths_routines_reopens_with_the_other
       test_a_stale_writer_adds_nothing_and_keeps_the_state_it_had
@@ -11,75 +11,79 @@
       test_ledgers_written_before_the_repair_still_replay_where_arithmetic_is_identical
       test_persistent_archive_updates_hypothesis_and_parameter_posteriors_and_replays
       test_reopened_archive_holds_exactly_the_state_that_was_written[9]
-      test_replay_under_different_round_off_continues_from_the_recorded_state[False]
-      test_replay_under_different_round_off_continues_from_the_recorded_state[True]
+      test_replay_under_different_round_off_continues_from_the_recorded_state[False-237]
+      test_replay_under_different_round_off_continues_from_the_recorded_state[False-64]
+      test_replay_under_different_round_off_continues_from_the_recorded_state[True-237]
+      test_replay_under_different_round_off_continues_from_the_recorded_state[True-64]
       test_stale_continuous_archive_cannot_append_over_a_newer_writer
+      test_state_events_record_the_numbers_they_compute_and_nothing_else
 2 observation replay skips the numerical comparison
-    6 failed, 55 passed in 9.37s
+    4 failed, 66 passed in 7.59s
       test_an_observation_far_from_a_tight_particle_cloud_replays_under_other_round_off
-      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[history-not
-      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[particles-not
       test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[posterior-not
       test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[weights-not
       test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[weights_slightly-not
-3 snapshots need not be in canonical form
-    2 failed, 59 passed in 9.12s
-      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[summary_field-not
-      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[unnormalised_weights-not
+3 a registration need not be in canonical form
+    1 failed, 69 passed in 8.06s
+      test_a_registration_whose_summary_numbers_do_not_follow_is_refused
 4 observation replay skips the fingerprint check
-    1 failed, 60 passed in 9.32s
+    2 failed, 68 passed in 7.44s
       test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[fingerprint-fingerprint
+      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[other_experiment-fingerprint
 5 observation replay continues from its own recomputation, not the record
-    5 failed, 56 passed in 8.71s
+    7 failed, 63 passed in 6.55s
       test_a_ledger_written_with_one_set_of_c_library_maths_routines_reopens_with_the_other
       test_an_observation_far_from_a_tight_particle_cloud_replays_under_other_round_off
       test_persistent_archive_replays_across_small_likelihood_roundoff
-      test_replay_under_different_round_off_continues_from_the_recorded_state[False]
-      test_replay_under_different_round_off_continues_from_the_recorded_state[True]
+      test_replay_under_different_round_off_continues_from_the_recorded_state[False-237]
+      test_replay_under_different_round_off_continues_from_the_recorded_state[False-64]
+      test_replay_under_different_round_off_continues_from_the_recorded_state[True-237]
+      test_replay_under_different_round_off_continues_from_the_recorded_state[True-64]
 6 rejuvenation replay trusts the recorded state
-    3 failed, 58 passed in 9.38s
+    3 failed, 67 passed in 7.68s
       test_replay_refuses_an_altered_rejuvenation_event_with_a_valid_hash_chain[rejuvenated_particles-not
       test_replay_refuses_an_altered_rejuvenation_event_with_a_valid_hash_chain[rejuvenation_diagnostics-not
       test_replay_refuses_an_altered_rejuvenation_event_with_a_valid_hash_chain[rejuvenation_seed-not
 7 unexpected or missing event fields are ignored
-    4 failed, 57 passed in 9.82s
+    4 failed, 66 passed in 7.87s
       test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[extra_field-does
-      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[missing_snapshot-does
-      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[old_schema_with_snapshot-does
+      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[missing_state-does
+      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[old_schema_with_state-does
       test_replay_refuses_an_altered_rejuvenation_event_with_a_valid_hash_chain[rejuvenation_extra_field-does
 8 registration accepts any model with the same names
-    1 failed, 60 passed in 10.05s
+    1 failed, 69 passed in 8.82s
       test_registration_still_refuses_a_different_model
 9 registration keeps the caller's numbers instead of the record
-    3 failed, 58 passed in 9.31s
+    3 failed, 67 passed in 7.22s
       test_a_ledger_written_with_one_set_of_c_library_maths_routines_reopens_with_the_other
       test_persistent_archive_replays_across_small_likelihood_roundoff
       test_registration_accepts_the_same_model_rebuilt_with_different_round_off_and_keeps_the_record
 10 nothing is checked before writing
-    1 failed, 60 passed in 8.98s
+    1 failed, 69 passed in 6.65s
       test_the_archive_refuses_to_write_a_state_that_would_not_load_back
 11 tolerance loosened to 1e-3
-    7 failed, 54 passed in 9.84s
+    6 failed, 64 passed in 7.22s
       test_an_observation_far_from_a_tight_particle_cloud_replays_under_other_round_off
       test_continuous_replay_comparison_tolerates_subprecision_roundoff
       test_registration_still_refuses_a_different_model
-      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[particles-not
       test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[posterior-not
       test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[weights_slightly-not
       test_replay_refuses_an_altered_rejuvenation_event_with_a_valid_hash_chain[rejuvenated_particles-not
 12 tolerance tightened to 1e-17
-    6 failed, 55 passed in 8.87s
+    8 failed, 62 passed in 6.62s
       test_a_ledger_written_with_one_set_of_c_library_maths_routines_reopens_with_the_other
       test_an_observation_far_from_a_tight_particle_cloud_replays_under_other_round_off
       test_persistent_archive_replays_across_small_likelihood_roundoff
       test_registration_accepts_the_same_model_rebuilt_with_different_round_off_and_keeps_the_record
-      test_replay_under_different_round_off_continues_from_the_recorded_state[False]
-      test_replay_under_different_round_off_continues_from_the_recorded_state[True]
+      test_replay_under_different_round_off_continues_from_the_recorded_state[False-237]
+      test_replay_under_different_round_off_continues_from_the_recorded_state[False-64]
+      test_replay_under_different_round_off_continues_from_the_recorded_state[True-237]
+      test_replay_under_different_round_off_continues_from_the_recorded_state[True-64]
 13 fingerprint-only observations are accepted without their fingerprint
-    1 failed, 60 passed in 10.46s
+    1 failed, 69 passed in 7.55s
       test_a_ledger_written_before_the_repair_says_why_it_cannot_replay_under_other_round_off
 14 writer records events in the old fingerprint-only form
-    22 failed, 39 passed in 5.58s
+    27 failed, 43 passed in 4.93s
       test_a_ledger_written_before_the_repair_says_why_it_cannot_replay_under_other_round_off
       test_a_ledger_written_with_one_set_of_c_library_maths_routines_reopens_with_the_other
       test_an_observation_far_from_a_tight_particle_cloud_replays_under_other_round_off
@@ -87,25 +91,38 @@
       test_persistent_archive_replays_across_small_likelihood_roundoff
       test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[extra_field-does
       test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[fingerprint-fingerprint
-      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[history-not
-      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[missing_snapshot-does
-      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[old_schema_with_snapshot-does
-      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[other_experiment_in_snapshot-describes
-      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[particles-not
+      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[missing_state-does
+      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[negative_weight-weight
+      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[old_schema_with_state-does
+      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[other_experiment-fingerprint
+      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[particles_in_an_observation-state
       test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[posterior-not
-      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[summary_field-not
-      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[unnormalised_weights-not
+      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[unnormalised_weights-weights
+      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[weight_count-weight
       test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[weights-not
+      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[weights_of_one_hypothesis_only-weight
       test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[weights_slightly-not
+      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[whole_experiment_in_an_observation-state
       test_replay_refuses_an_altered_rejuvenation_event_with_a_valid_hash_chain[rejuvenated_particles-not
-      test_replay_under_different_round_off_continues_from_the_recorded_state[False]
-      test_replay_under_different_round_off_continues_from_the_recorded_state[True]
-      test_state_events_record_the_state_they_produce_and_only_what_changed
+      test_replay_refuses_an_altered_rejuvenation_event_with_a_valid_hash_chain[whole_experiment_in_a_rejuvenation-state
+      test_replay_under_different_round_off_continues_from_the_recorded_state[False-237]
+      test_replay_under_different_round_off_continues_from_the_recorded_state[False-64]
+      test_replay_under_different_round_off_continues_from_the_recorded_state[True-237]
+      test_replay_under_different_round_off_continues_from_the_recorded_state[True-64]
+      test_state_events_record_the_numbers_they_compute_and_nothing_else
       test_the_archive_refuses_to_write_a_state_that_would_not_load_back
+15 recorded weights need not sum to one
+    1 failed, 69 passed in 7.12s
+      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[unnormalised_weights-weights
 16 tolerance does not grow with the size of the log terms
-    2 failed, 59 passed in 9.63s
+    2 failed, 68 passed in 7.08s
       test_an_observation_far_from_a_tight_particle_cloud_replays_under_other_round_off
       test_replay_tolerance_grows_with_the_size_of_the_log_terms_and_not_otherwise
-15 an observation may change an experiment it did not observe
-    1 failed, 60 passed in 9.50s
-      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[other_experiment_in_snapshot-describes
+17 the shape of a state record is not checked
+    2 failed, 68 passed in 8.42s
+      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[particles_in_an_observation-state
+      test_replay_refuses_an_altered_rejuvenation_event_with_a_valid_hash_chain[weights_in_a_rejuvenation-state
+18 the whole-experiment form of the unmerged commits is not recognised
+    2 failed, 68 passed in 7.18s
+      test_replay_refuses_an_altered_observation_event_with_a_valid_hash_chain[whole_experiment_in_an_observation-state
+      test_replay_refuses_an_altered_rejuvenation_event_with_a_valid_hash_chain[whole_experiment_in_a_rejuvenation-state

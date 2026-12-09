@@ -1,0 +1,30 @@
+events: 1 continuous_inference_registered, 640 continuous_observation_recorded, 106 continuous_particle_rejuvenated
+fingerprint after reopening: 5419dbf45ec52dc4
+   Ordered by: cumulative time
+   List reduced from 145 to 22 due to restriction <22>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.010    0.010  149.931  149.931 continuous.py:1041(__init__)
+        1    0.011    0.011  149.921  149.921 continuous.py:1137(_restore_or_register)
+      106    0.015    0.000  134.056    1.265 continuous.py:1394(_replay_rejuvenation)
+      212    1.249    0.006  131.556    0.621 continuous.py:468(rejuvenate)
+   271360   16.419    0.000  128.776    0.000 continuous.py:511(log_target)
+ 44187012   33.828    0.000  104.056    0.000 continuous.py:235(_measurement_log_likelihood)
+ 30740992   21.697    0.000   54.979    0.000 continuous.py:205(_normal_log_interval_probability)
+ 30740992   17.525    0.000   27.321    0.000 continuous.py:169(_normal_log_cdf)
+      640    0.085    0.000   11.873    0.019 continuous.py:1254(_replay_observation)
+54118223/51020019    7.976    0.000   10.552    0.000 {built-in method builtins.isinstance}
+333094/278822    4.487    0.000    9.285    0.000 {built-in method builtins.any}
+ 78449653    7.684    0.000    7.684    0.000 {built-in method math.isfinite}
+ 45140170    6.085    0.000    6.085    0.000 {built-in method math.exp}
+      852    0.010    0.000    5.020    0.006 continuous.py:1098(_digest_of)
+ 30740992    4.994    0.000    4.994    0.000 {built-in method math.erfc}
+ 31750596    4.973    0.000    4.973    0.000 {built-in method math.log}
+ 43824640    4.321    0.000    4.321    0.000 continuous.py:526(<genexpr>)
+      640    0.001    0.000    3.929    0.006 continuous.py:1240(_proposed_update)
+      640    0.018    0.000    3.928    0.006 continuous.py:870(_posterior_after_measurement)
+        2    0.001    0.000    3.917    1.959 core.py:331(events)
+     1496    0.014    0.000    3.895    0.003 core.py:336(<genexpr>)
+     2984    0.017    0.000    3.882    0.001 <string>:2(__init__)
+
+

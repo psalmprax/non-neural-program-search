@@ -1,27 +1,27 @@
 0 unchanged (control)
-    103 passed in 7.93s
+    112 passed in 7.77s
 1 commits by other connections are not noticed
-    1 failed, 102 passed in 7.57s
+    1 failed, 111 passed in 7.75s
       test_scientia_x.py::test_a_commit_by_another_connection_makes_the_next_use_check_everything
 2 rows changed through the ledger's own connection are not noticed
-    2 failed, 101 passed in 8.10s
+    2 failed, 110 passed in 8.64s
       test_scientia_x.py::test_a_change_that_slips_in_during_an_append_is_found_at_the_next_use
       test_scientia_x.py::test_tampering_through_the_ledgers_own_connection_is_found_at_the_next_read_or_append
 3 changes of schema are not noticed
-    1 failed, 102 passed in 7.88s
+    1 failed, 111 passed in 7.85s
       test_scientia_x.py::test_tampering_through_the_ledgers_own_connection_is_found_at_the_next_read_or_append
 4 an append keeps the ledger marked verified whatever else changed
-    1 failed, 102 passed in 8.11s
+    1 failed, 111 passed in 8.31s
       test_scientia_x.py::test_a_change_that_slips_in_during_an_append_is_found_at_the_next_use
 5 a refused append leaves the ledger marked verified
-    1 failed, 102 passed in 7.58s
+    1 failed, 111 passed in 7.38s
       test_scientia_x.py::test_a_refused_append_makes_the_next_use_check_everything
 6 verify() answers from the marker instead of reading the events
-    2 failed, 101 passed in 7.77s
+    2 failed, 110 passed in 7.35s
       test_scientia_x.py::test_appending_and_reading_do_not_recheck_a_ledger_nobody_else_changed[False]
       test_scientia_x.py::test_appending_and_reading_do_not_recheck_a_ledger_nobody_else_changed[True]
 7 reading and appending always check everything (no saving)
-    3 failed, 100 passed in 11.14s
+    3 failed, 109 passed in 9.66s
       test_scientia_x.py::test_a_commit_by_another_connection_makes_the_next_use_check_everything
       test_scientia_x.py::test_appending_and_reading_do_not_recheck_a_ledger_nobody_else_changed[False]
       test_scientia_x.py::test_appending_and_reading_do_not_recheck_a_ledger_nobody_else_changed[True]

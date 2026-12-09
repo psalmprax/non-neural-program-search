@@ -482,12 +482,18 @@ this project yet shows the approach works there.
 
 The repair and its measurements are in [`check_242bc30.md`](check_242bc30.md).
 
-- **The cost of recording states.** A continuous-inference event now carries the state it produced: about 75
-  bytes per particle per hypothesis, 37 kB at 256 particles and two hypotheses against 2 kB before. Writing 187
-  events takes 50 s against 4.0 s, and the time grows with the square of the number of events because the ledger
-  verifies every earlier event on each append. Open: verifying only the new event when SQLite reports that
-  nothing else changed since the last full verification (this would speed up every user of the ledger, not only
-  this one), and recording only the weights for observation events.
+- **The cost of recording states.** A state event now carries the numbers it computed: about 12 kB for an
+  observation and 24 kB for a rejuvenation at 256 particles and two hypotheses, against about 1 kB for a
+  fingerprint. Writing is no slower than before, because the ledger now checks its whole chain only when SQLite
+  reports a change. Open: reopening a ledger reruns every rejuvenation, and a rejuvenation evaluates every
+  particle against every measurement made so far, so reopening 747 events takes 34 s, nine tenths of it in the
+  106 rejuvenations. Not tried: evaluating the exact measurements through their count, sum and sum of squares,
+  which would make the cost of a move independent of how many of them there are (censored measurements would
+  still need a term each), and whether that keeps enough digits when the values lie far from zero.
+- **The ledger's narrower check.** A change made to the database file without going through SQLite, while a
+  ledger object is open, is found at the next opening or `verify()` and no longer at the next read. This matches
+  what the ledger promises, but nobody has reviewed it from outside. The three SQLite counters it relies on were
+  checked on SQLite 3.45.1 in WAL mode only.
 - **Other machines.** Replay across maths libraries was tried with glibc's two sets of routines on one x86-64
   processor. ARM hardware, another C library and another operating system have not been tried.
 - **The tolerance is a rule.** Replay accepts a recorded state within 1e-12 of what it recomputes, scaled by the

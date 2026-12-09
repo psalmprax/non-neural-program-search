@@ -7,8 +7,9 @@ SRC is the src directory of the commit to examine. Written for pull request head
 The script repeats the failing test's scenario (two observations, one per experiment). For every observation event
 it compares
   A  the state the writing process held after the event,
-  B  the state stored in the event,
-  C  that stored state after it has been loaded with from_dict and written out again with to_dict,
+  B  the state stored in the event (for the repaired code, which records only the posterior and the new weights,
+     the state rebuilt from them and from the state before),
+  C  that state after it has been loaded with from_dict and written out again with to_dict,
 and three fingerprints: the one recorded in the event, and those of B and C recomputed here.
 """
 import sys, os, json, math, hashlib, struct
@@ -81,14 +82,24 @@ for event in events:
     recorded = payload["state_after"]
     if "experiments" in recorded:                    # 242bc30: the whole experiment map in every event
         B = recorded
-    else:                                            # repaired code: only the observed experiment
+    else:                                            # repaired code: the posterior and the new weights only
+        # Everything else follows from the state before and the measurement. The summary numbers are not
+        # recorded, so the ones shown for B are those the loader computes.
+        experiment_id = payload["experiment_id"]
+        experiment = json.loads(json.dumps(previous["experiments"][experiment_id]))
+        for hypothesis_id, belief in experiment["likelihood_beliefs"].items():
+            belief["weights"] = recorded["weights"][hypothesis_id]
+            belief["conditioning_history"] = belief["conditioning_history"] + [payload["measurement"]]
+        experiment = ContinuousExperiment.from_dict(experiment).to_dict()
+        for hypothesis_id, belief in experiment["likelihood_beliefs"].items():
+            assert belief["weights"] == recorded["weights"][hypothesis_id], "loading changed the recorded weights"
         B = {"posterior": recorded["posterior"], "experiments": dict(previous["experiments"])}
-        B["experiments"][recorded["experiment"]["experiment_id"]] = recorded["experiment"]
+        B["experiments"][experiment_id] = experiment
     previous = B
     C = {"posterior": B["posterior"], "experiments": {k: ContinuousExperiment.from_dict(v).to_dict() for k, v in B["experiments"].items()}}
     print(f"    experiment observed: {payload['experiment_id']}")
-    summarise("A (writer's state) against B (stored snapshot)", A, B)
-    summarise("B (stored snapshot) against C (snapshot loaded and written out again)", B, C)
+    summarise("A (writer's state) against B (state from the event)", A, B)
+    summarise("B against C (B loaded and written out again)", B, C)
     for exp_id, exp in B["experiments"].items():
         for hyp, belief in exp["likelihood_beliefs"].items():
             total = math.fsum(belief["weights"])

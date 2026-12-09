@@ -40,4 +40,4 @@ try:
                       "ledger_json_bytes": size}))
     ledger.close()
 except Exception as exc:
-    print(json.dumps({"mode": mode, "result": "REFUSED", "error": f"{type(exc).__name__}: {str(exc)[:330]}"}))
+    print(json.dumps({"mode": mode, "result": "REFUSED", "error": f"{type(exc).__name__}: {exc}"}))

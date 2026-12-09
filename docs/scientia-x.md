@@ -12,7 +12,7 @@ This first implementation is deliberately narrow: it provides a durable competin
 - **Experiment**: cost and a predictive categorical likelihood distribution for every registered hypothesis. Measurement noise must be represented in these distributions; all hypotheses must use the same outcome set and each distribution must normalize.
 - **Experiment selection**: expected information gain in bits, expected posterior entropy, and information gain per declared cost. Ties are deterministic. Zero-information experiments are not selected by default.
 - **Observation update**: Bayes' rule is applied only after an actual outcome is supplied. Outcomes impossible under every current hypothesis are rejected without changing the posterior. Observation identifiers prevent accidental double counting.
-- **Evidence ledger**: SQLite transaction ordering, immutable-row triggers, canonical JSON payloads, and a SHA-256 hash chain. It detects ordinary data alteration and chain breaks; it is not protection against a privileged owner replacing the database or removing triggers.
+- **Evidence ledger**: SQLite transaction ordering, immutable-row triggers, canonical JSON payloads, and a SHA-256 hash chain. It detects ordinary data alteration and chain breaks; it is not protection against a privileged owner replacing the database or removing triggers. The whole chain is checked when a ledger is opened, on `verify()`, and before a read or an append whenever SQLite reports a change that was not the ledger's own last append. A change written into the file behind SQLite's back while a ledger is open is therefore found at the next opening or `verify()` ([`check_242bc30.md`](check_242bc30.md), section 13).
 - **Recovery**: a new archive instance replays registration and observation events and checks the recorded posterior against a fresh calculation.
 - **Concurrent archives**: writes based on a stale posterior raise `LedgerConflictError` without appending; reopen the archive to replay the latest observations before retrying.
 
@@ -494,29 +494,35 @@ and when that sum is 1.0000000000000002 rather than 1 the division moves some
 weights by one unit in the last place, so the loaded state no longer had the
 recorded fingerprint.
 
-**What an event records.** An observation event carries `state_after`: the
-hypothesis posterior and the observed experiment (particles, weights, prior,
-conditioning history and summary numbers). A rejuvenation event carries the
-rejuvenated experiment. Only what the event changes is recorded; the
-fingerprint in the event still covers every experiment. These events have
-`schema_version` 2. Registration events did not change and keep version 1.
+**What an event records.** A state event records the numbers it computes and
+nothing that follows from them. An observation event carries `state_after`
+with the hypothesis posterior and, for each hypothesis, the particle weights
+of the observed experiment. A rejuvenation event carries the rejuvenated
+particles of each hypothesis. The rest of the state follows exactly from the
+state before the event: an observation leaves particles and prior as they
+were and adds its measurement to the conditioning history, and a rejuvenation
+leaves prior and history as they were and makes the weights uniform. The
+fingerprint in the event still covers every experiment in full. These events
+have `schema_version` 2. Registration events did not change and keep
+version 1.
 
 **How replay checks an event.** Three things are checked, and they are kept
 apart.
 
 1. *The event is what was written.* The ledger's hash chain is verified
    exactly before any replay starts.
-2. *The recorded state is a state.* Loading it and writing it out again must
-   give the recorded text exactly, which fails when its summary numbers do not
-   follow from its particles and weights or its weights are not normalised.
-   The fingerprint in the event must be the fingerprint of that state.
-3. *The recorded state is what the event produces.* Replay recomputes the
+2. *The record is well formed and the fingerprint belongs to it.* The record
+   must hold exactly the entries of its kind, one weight for each particle
+   (or one particle for each weight), finite numbers, no negative weight, and
+   weights that sum to one within 1e-12. The state rebuilt from the state
+   before and the record must have exactly the fingerprint in the event.
+3. *The recorded numbers are what the event produces.* Replay recomputes the
    update from the state it holds, or reruns the rejuvenation from its
-   recorded seed and settings, and compares the result with the recorded
-   state within the tolerance below.
+   recorded seed and settings, and compares its own numbers with the recorded
+   ones within the tolerance below.
 
-The archive then continues from the recorded state and not from its own
-recomputation. The next event therefore starts from the numbers its writer
+The archive then continues from the recorded numbers and not from its own
+recomputation. The next event therefore starts from the state its writer
 started from, and round-off does not accumulate along the ledger.
 
 **The tolerance.** `REPLAY_TOLERANCE` is 1e-12, taken relative to the natural
@@ -530,6 +536,9 @@ size of each quantity:
 | Particle log standard deviations | largest difference as a share of max(1, largest magnitude) |
 | Prior mean and covariance, cost, reporting limits | share of the larger of the two values |
 | Conditioning history, identifiers, descriptions, counts | must be equal |
+
+An observation is compared on its posterior and weights, a rejuvenation on
+its particles and diagnostics, and a registration on every row of the table.
 
 For an observation the tolerance is multiplied by one plus the largest
 magnitude among the log evidence and the hypotheses' log predictive
@@ -550,13 +559,15 @@ no state. They are replayed as before: the recomputed state must have exactly
 the recorded fingerprint. That holds where arithmetic matches the writer's
 bit for bit. Elsewhere replay stops with an error that names the schema and
 the reason, and nothing is rewritten. Events appended to such a ledger now
-use schema 2. Events from the intermediate commits `590c440` to `242bc30`,
-which were never merged, are refused because their fields do not match their
-schema.
+use schema 2. Two forms were written only by commits of the repair's pull
+request that were never merged: schema 1 with a state attached (`590c440` to
+`242bc30`) and schema 2 with the whole experiment in every event (`98c3659`
+to `2a8c953`). Both are refused, and the error says which form it met.
 
-**Before writing.** An event cannot be removed once written. The archive
-therefore loads every snapshot back before recording it and refuses to record
-one that does not come back equal.
+**Before writing.** An event cannot be removed once written. Before recording
+one, the archive rebuilds the experiment from the record it is about to
+write, as a reader would, and refuses to write when the result is not equal
+to the state it holds.
 
 **Limits and costs.**
 
@@ -569,26 +580,29 @@ one that does not come back equal.
   about once in 1e12 rejuvenations; it has not been observed. The two
   machines would then disagree about a whole particle, and replay refuses the
   event on the second machine.
-- Events are larger: about 75 bytes per particle per hypothesis, 37 kB per
-  event at 256 particles and two hypotheses, against 2 kB before. A ledger of
-  46 state events is 1.7 MB against 0.1 MB.
-- Writing is slower, and the time grows with the square of the number of
-  events: a ledger of 187 events (160 observations, 26 rejuvenations and the
-  registration) took 50 s to write against 4.0 s. The ledger re-verifies
-  every earlier event on each append, and the events it re-verifies are now
-  larger; that accounts for 8.2 of 12.4 s when writing 80 observations.
-  Reopening the 187-event ledger takes 7.5 s against 2.5 s. Two remedies are
-  open and neither is done: verify only the new event when SQLite reports
-  that nothing else changed since the last full verification, and record only
-  the weights for observation events.
+- What an event leaves unchanged is not recorded. That is sound while an
+  observation changes only weights and history; a model in which it also
+  moved particles would need a new schema version.
+- Events are larger. At 256 particles and two hypotheses an observation event
+  is about 12 kB and a rejuvenation event about 24 kB, against 0.8 and 1.3 kB
+  for a fingerprint alone. The size of an event does not depend on the length
+  of the ledger. A ledger of 747 events (640 observations, 106 rejuvenations
+  and the registration) holds 10.5 MB of event text against 0.7 MB.
+- Time. That ledger took 34 s to write against 46 s before the repair, and
+  34 s to reopen against 29 s (single runs). Writing is not slower because
+  the evidence ledger no longer checks every earlier event on each append.
+  Reopening reruns every rejuvenation, and a rejuvenation evaluates every
+  particle against every measurement made so far, so each costs more than
+  the one before: the 106 rejuvenations take about nine tenths of the
+  reopening time. Nothing here shortens that.
 
 The tests in `src/test_scientia_x_continuous.py` cover one event, the
 two-observation case that failed, a longer run across both experiments with
 censoring on both sides and two rejuvenations, replay under one-unit-in-the-
 last-place noise in both directions, a real switch of the C library's maths
-routines in a second process, 22 altered events with valid hash chains, an
-edit of the database file, registration, ledgers in the earlier form, the
-check before writing and a stale writer. Breaking any one of fifteen pieces
+routines in a second process, 28 altered events with valid hash chains, an
+edit of the database file, registration, ledgers in the earlier forms, the
+check before writing and a stale writer. Breaking any one of eighteen pieces
 of the implementation makes at least one of these tests fail
 (`results/check_242bc30/mutations.json`).
 

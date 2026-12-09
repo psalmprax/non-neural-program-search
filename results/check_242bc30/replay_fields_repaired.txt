@@ -1,8 +1,8 @@
 event 1: scientia_x.continuous_inference_registered
 event 2: scientia_x.continuous_observation_recorded
     experiment observed: wide
-    A (writer's state) against B (stored snapshot): identical
-    B (stored snapshot) against C (snapshot loaded and written out again): identical
+    A (writer's state) against B (state from the event): identical
+    B against C (B loaded and written out again): identical
       stored weights of wide/H_HIGH: sum = 1.0  (1.0 exactly: True; history length 1)
       stored weights of wide/H_LOW: sum = 1.0  (1.0 exactly: True; history length 1)
       stored weights of limited/H_HIGH: sum = 1.0  (1.0 exactly: True; history length 0)
@@ -13,8 +13,8 @@ event 2: scientia_x.continuous_observation_recorded
     fingerprint of C                  : 1b7c6ed773068e09
 event 3: scientia_x.continuous_observation_recorded
     experiment observed: limited
-    A (writer's state) against B (stored snapshot): identical
-    B (stored snapshot) against C (snapshot loaded and written out again): identical
+    A (writer's state) against B (state from the event): identical
+    B against C (B loaded and written out again): identical
       stored weights of wide/H_HIGH: sum = 1.0  (1.0 exactly: True; history length 1)
       stored weights of wide/H_LOW: sum = 1.0  (1.0 exactly: True; history length 1)
       stored weights of limited/H_HIGH: sum = 1.0000000000000002  (1.0 exactly: False; history length 1)

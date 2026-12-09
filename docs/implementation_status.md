@@ -26,10 +26,11 @@ Last revised 9 December 2026, with the repair recorded in
 
 | Item | State | Code | Tests | Evidence | Limits |
 |---|---|---|---|---|---|
-| Continuous replay across machines | `SOFTWARE_VERIFIED` | `src/scientia_x/continuous.py` (`_replay_observation`, `_replay_rejuvenation`, `_adopt_registration`, `from_dict`) | `src/test_scientia_x_continuous.py`, 61 tests | `docs/check_242bc30.md`; `results/check_242bc30/` | Tried on two sets of glibc maths routines on x86-64 only. Events are about 17 times larger and long ledgers about 12 times slower to write. |
-| Ledgers written before the repair | `SOFTWARE_VERIFIED` | same, schema 1 path | two tests on the earlier form | `results/check_242bc30/earlier_ledgers.txt` | Replay only where arithmetic matches the writer's bit for bit; elsewhere a stated refusal. |
+| Continuous replay across machines | `SOFTWARE_VERIFIED` | `src/scientia_x/continuous.py` (`_replay_observation`, `_replay_rejuvenation`, `_adopt_registration`, `from_dict`) | `src/test_scientia_x_continuous.py`, 70 tests; 18 mutations, each noticed | `docs/check_242bc30.md`; `results/check_242bc30/` | Tried on two sets of glibc maths routines on x86-64 only. Events are about 15 times larger than fingerprints. Reopening a long ledger reruns every rejuvenation. |
+| Ledgers written before the repair | `SOFTWARE_VERIFIED` | same, schema 1 path | two tests on the earlier form, two on the unmerged forms | `results/check_242bc30/earlier_ledgers.txt` | Replay only where arithmetic matches the writer's bit for bit; elsewhere a stated refusal. |
+| Ledger checks its chain only when something changed | `SOFTWARE_VERIFIED` | `src/scientia_x/core.py` (`_change_marker`, `_verify_if_changed`, `append`) | `src/test_scientia_x.py`, 34 tests, 8 of them new; 7 mutations, each noticed | `docs/check_242bc30.md`, section 13; `results/check_242bc30/sqlite_change_counters.txt`, `ledger_mutations.txt` | A change written into the file behind SQLite's back while a ledger is open is found at the next opening or `verify()`, not at the next read. Counters checked on SQLite 3.45.1 only. |
 | Evolutionary checkpoint traceback | Audited, no change needed | `src/scientia_x/proposers.py` | `src/test_scientia_x_evolutionary_checkpoint.py`, 7 tests | `docs/check_242bc30.md`, section 10 | The traceback belongs to commits `e4f8180` and `4476a97`. |
-| Both CI workflows green on the head | See the pull request | `.github/workflows/` | | `results/check_242bc30/ci_commands_run_locally.txt` | |
+| Both CI workflows green on the head | Green on `2a8c953` (core run 48202637960, QPhase run 48202638053); for later commits see the pull request | `.github/workflows/` | | `results/check_242bc30/ci_commands_run_locally.txt` | |
 
 ## SCIENTIA-X
 

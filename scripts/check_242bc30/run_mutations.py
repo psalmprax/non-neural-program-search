@@ -10,12 +10,12 @@ src = pathlib.Path(sys.argv[1])
 MUTATIONS = {
     "0 unchanged (control)": [],
     "1 loading renormalises weights again (the cause at 242bc30)": [(
-        "        if abs(math.fsum(recorded_weights) - 1.0) <= _NORMALISED_WEIGHT_TOLERANCE:\n            object.__setattr__(belief, \"weights\", recorded_weights)\n",
-        "        pass\n")],
+        "        if abs(math.fsum(given) - 1.0) <= _NORMALISED_WEIGHT_TOLERANCE:\n            object.__setattr__(belief, \"weights\", given)\n        elif require_normalised:\n",
+        "        if abs(math.fsum(given) - 1.0) > _NORMALISED_WEIGHT_TOLERANCE and require_normalised:\n")],
     "2 observation replay skips the numerical comparison": [(
         "            difference = (\n                _probability_replay_difference(posterior, recorded_posterior, tolerance)\n                or _experiment_replay_difference(experiment, recorded_experiment, tolerance)\n            )\n",
         "            difference = None\n")],
-    "3 snapshots need not be in canonical form": [(
+    "3 a registration need not be in canonical form": [(
         "    if _canonical(restored.to_dict()) != _canonical(value):\n        raise LedgerIntegrityError(f\"{label} is not in canonical form\")\n",
         "    pass\n")],
     "4 observation replay skips the fingerprint check": [(
@@ -37,8 +37,10 @@ MUTATIONS = {
         "        self._initial = restored_prior\n        self._initial_experiments = dict(sorted(restored_experiments.items()))\n        self._posterior = dict(restored_prior)\n        self._experiments = dict(self._initial_experiments)\n",
         "        pass\n")],
     "10 nothing is checked before writing": [(
-        "        snapshot = experiment.to_dict()\n        try:\n",
-        "        snapshot = experiment.to_dict()\n        return snapshot\n        try:\n")],
+        "        if rebuilt != experiment:\n            raise ContinuousInferenceError(\n                \"refusing to record a state that would not replay: \"\n                \"the experiment is not rebuilt equal to itself from its weights\"",
+        "        if False:\n            raise ContinuousInferenceError(\n                \"refusing to record a state that would not replay: \"\n                \"the experiment is not rebuilt equal to itself from its weights\""), (
+        "        if rebuilt != experiment:\n            raise ContinuousInferenceError(\n                \"refusing to record a state that would not replay: \"\n                \"the experiment is not rebuilt equal to itself from its particles\"",
+        "        if False:\n            raise ContinuousInferenceError(\n                \"refusing to record a state that would not replay: \"\n                \"the experiment is not rebuilt equal to itself from its particles\"")],
     "11 tolerance loosened to 1e-3": [("REPLAY_TOLERANCE = 1e-12\n", "REPLAY_TOLERANCE = 1e-3\n")],
     "12 tolerance tightened to 1e-17": [("REPLAY_TOLERANCE = 1e-12\n", "REPLAY_TOLERANCE = 1e-17\n")],
     "13 fingerprint-only observations are accepted without their fingerprint": [(
@@ -47,14 +49,20 @@ MUTATIONS = {
     "14 writer records events in the old fingerprint-only form": [(
         "            \"schema_version\": CONTINUOUS_SNAPSHOT_SCHEMA_VERSION,\n            \"observation_id\": observation_id,",
         "            \"schema_version\": CONTINUOUS_SCHEMA_VERSION,\n            \"observation_id\": observation_id,"), (
-        "            \"state_after\": {\n                \"posterior\": dict(posterior_after),\n                \"experiment\": self._check_snapshot_before_writing(experiment_after),\n            },\n",
+        "            # Only the numbers this observation computed are recorded; the\n            # fingerprint above still covers the whole state.\n            \"state_after\": {\n                \"posterior\": dict(posterior_after),\n                \"weights\": self._weights_record(experiment_after),\n            },\n",
         "")],
+    "15 recorded weights need not sum to one": [(
+        "                belief.conditioning_history,\n                require_normalised=True,\n            )\n        except ContinuousInferenceError as exc:\n            raise LedgerIntegrityError(f\"{label} is invalid: {exc}\") from exc\n    return ContinuousExperiment(\n        experiment.experiment_id,\n        experiment.description,\n        experiment.cost,\n        rebuilt,\n        experiment.lower_reporting_limit,\n        experiment.upper_reporting_limit,\n    )\n\n\ndef _experiment_with_recorded_particles(",
+        "                belief.conditioning_history,\n                require_normalised=False,\n            )\n        except ContinuousInferenceError as exc:\n            raise LedgerIntegrityError(f\"{label} is invalid: {exc}\") from exc\n    return ContinuousExperiment(\n        experiment.experiment_id,\n        experiment.description,\n        experiment.cost,\n        rebuilt,\n        experiment.lower_reporting_limit,\n        experiment.upper_reporting_limit,\n    )\n\n\ndef _experiment_with_recorded_particles(")],
     "16 tolerance does not grow with the size of the log terms": [(
         "        return REPLAY_TOLERANCE * (1.0 + log_magnitude)\n",
         "        return REPLAY_TOLERANCE\n")],
-    "15 an observation may change an experiment it did not observe": [(
-        "        expected_digest = payload.get(\"state_digest_after\")\n        experiments_after = dict(self._experiments)\n        if version == CONTINUOUS_SNAPSHOT_SCHEMA_VERSION:\n            recorded_state = payload[\"state_after\"]\n            if not isinstance(recorded_state, Mapping) or set(recorded_state) != {\n                \"posterior\", \"experiment\"\n            }:",
-        "        expected_digest = payload.get(\"state_digest_after\")\n        experiments_after = dict(self._experiments)\n        if version == CONTINUOUS_SNAPSHOT_SCHEMA_VERSION:\n            recorded_state = payload[\"state_after\"]\n            experiment_id = recorded_state[\"experiment\"].get(\"experiment_id\", experiment_id)\n            if not isinstance(recorded_state, Mapping) or set(recorded_state) != {\n                \"posterior\", \"experiment\"\n            }:")],
+    "17 the shape of a state record is not checked": [(
+        "    if not isinstance(value, Mapping) or set(value) != expected:\n        raise LedgerIntegrityError(f\"{label} is malformed\")\n    return value\n",
+        "    if not isinstance(value, Mapping):\n        raise LedgerIntegrityError(f\"{label} is malformed\")\n    return value\n")],
+    "18 the whole-experiment form of the unmerged commits is not recognised": [(
+        "    if isinstance(value, Mapping) and \"experiment\" in value:\n",
+        "    if False:\n")],
 }
 results = {}
 original = (src / "scientia_x" / "continuous.py").read_text()
