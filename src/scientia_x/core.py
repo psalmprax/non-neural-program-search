@@ -241,6 +241,15 @@ class EvidenceLedger:
     sequence continuity and every hash link. This is tamper-evident audit
     history, not protection against a privileged owner replacing the database
     or removing its triggers.
+
+    verify() always reads and checks every event. Reading events and
+    appending check the whole chain too, unless SQLite reports that the
+    database has not changed since this object last checked all of it
+    (_change_marker): no commit by another connection, no change of schema,
+    and no row changed through this connection other than the appends this
+    object made itself. Appending to a ledger that nobody else is writing
+    therefore costs the same however long the ledger is. full_verifications
+    counts the complete checks made.
     """
 
     def __init__(self, path: str | os.PathLike[str] = ":memory:") -> None:
@@ -255,6 +264,10 @@ class EvidenceLedger:
         if self.path != ":memory:":
             self._connection.execute("PRAGMA journal_mode = WAL")
             self._connection.execute("PRAGMA synchronous = FULL")
+        # (other connections' commits, schema changes, rows changed here) when
+        # the whole chain was last checked; None when it must be checked again.
+        self._verified_marker: tuple[int, int, int] | None = None
+        self.full_verifications = 0
         self._connection.executescript("""
             CREATE TABLE IF NOT EXISTS scientia_events (
                 sequence INTEGER PRIMARY KEY,
@@ -290,10 +303,35 @@ class EvidenceLedger:
             "FROM scientia_events ORDER BY sequence"
         ).fetchall()
 
+    def _change_marker(self) -> tuple[int, int, int]:
+        """What SQLite reports about changes to this database.
+
+        PRAGMA data_version changes when any other connection commits, in
+        this process or another. PRAGMA schema_version changes when a table
+        or trigger is created or dropped. total_changes counts the rows this
+        connection has inserted, updated or deleted. If none of the three has
+        moved, nothing has been changed through SQLite since they were read.
+        A change written into the file behind SQLite's back is not covered;
+        it is found the next time the ledger is opened or verify() is called.
+        """
+        data_version = self._connection.execute("PRAGMA data_version").fetchone()[0]
+        schema_version = self._connection.execute("PRAGMA schema_version").fetchone()[0]
+        return int(data_version), int(schema_version), int(self._connection.total_changes)
+
+    def _verify_if_changed(self) -> bool:
+        """Check the whole chain unless nothing has changed since it was last checked."""
+        with self._lock:
+            if (
+                self._verified_marker is not None
+                and self._change_marker() == self._verified_marker
+            ):
+                return True
+            return self.verify()
+
     @property
     def events(self) -> tuple[LedgerEvent, ...]:
         with self._lock:
-            self.verify()
+            self._verify_if_changed()
             rows = self._rows()
             return tuple(LedgerEvent(int(row[0]), row[1], row[2], _freeze(json.loads(row[3])),
                                      row[4], row[5], row[6]) for row in rows)
@@ -301,7 +339,7 @@ class EvidenceLedger:
     def get_event(self, event_id: str) -> LedgerEvent | None:
         event_id = _nonempty(event_id, "event_id")
         with self._lock:
-            self.verify()
+            self._verify_if_changed()
             row = self._connection.execute(
                 "SELECT sequence,event_id,event_type,payload_json,previous_hash,event_hash,recorded_at "
                 "FROM scientia_events WHERE event_id=?", (event_id,)
@@ -314,6 +352,11 @@ class EvidenceLedger:
     def verify(self) -> bool:
         """Verify row order, canonical payloads, and the complete hash chain."""
         with self._lock:
+            # Read before the rows: if anything changes while they are being
+            # checked, the marker is already out of date and the next call
+            # checks everything again.
+            self._verified_marker = None
+            marker = self._change_marker()
             previous = GENESIS_HASH
             expected_sequence = 1
             try:
@@ -333,6 +376,8 @@ class EvidenceLedger:
                 if isinstance(exc, LedgerIntegrityError):
                     raise
                 raise LedgerIntegrityError(f"ledger cannot be verified: {exc}") from exc
+            self.full_verifications += 1
+            self._verified_marker = marker
             return True
 
     def append(self, event_type: str, payload: Mapping[str, Any], *,
@@ -347,7 +392,8 @@ class EvidenceLedger:
         with self._lock:
             self._connection.execute("BEGIN IMMEDIATE")
             try:
-                self.verify()
+                self._verify_if_changed()
+                verified = self._verified_marker
                 if expected_latest is not None:
                     expected_type, expected_hash = expected_latest
                     if expected_type == "*":
@@ -386,7 +432,19 @@ class EvidenceLedger:
                     (sequence, event_id, event_type, payload_json, previous_hash, digest, recorded_at),
                 )
                 self._connection.execute("COMMIT")
+                # The row just added was built from the verified tail inside
+                # this transaction, so the chain is still verified if that
+                # row is the only thing that has changed. Anything else, and
+                # the next read or append checks everything.
+                after = self._change_marker()
+                self._verified_marker = (
+                    after
+                    if verified is not None
+                    and after == (verified[0], verified[1], verified[2] + 1)
+                    else None
+                )
             except Exception:
+                self._verified_marker = None
                 if self._connection.in_transaction:
                     self._connection.execute("ROLLBACK")
                 raise

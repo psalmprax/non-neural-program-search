@@ -466,3 +466,134 @@ def test_wildcard_ledger_expectation_rejects_interleaved_event_types():
         assert accepted.sequence == 3
     finally:
         ledger.close()
+
+
+# The ledger checks its whole chain when it is opened and whenever verify() is called. Reading and appending check
+# it again only if SQLite reports a change that this object did not make itself (docs/check_242bc30.md, section 13).
+
+def _append_some(ledger, count, prefix):
+    for index in range(count):
+        ledger.append("fixture.created", {"index": index}, event_id=f"{prefix}-{index}")
+
+
+@pytest.mark.parametrize("in_memory", [False, True])
+def test_appending_and_reading_do_not_recheck_a_ledger_nobody_else_changed(tmp_path, in_memory):
+    ledger = EvidenceLedger() if in_memory else EvidenceLedger(tmp_path / "unchanged.sqlite3")
+    assert ledger.full_verifications == 1                      # on opening
+    _append_some(ledger, 25, "own")
+    assert len(ledger.events) == 25
+    assert ledger.get_event("own-7").payload["index"] == 7
+    assert ledger.append("fixture.created", {"index": 3}, event_id="own-3").sequence == 4   # same content again
+    assert ledger.full_verifications == 1
+    # Asking for verification always reads and checks everything.
+    assert ledger.verify() is True
+    assert ledger.full_verifications == 2
+    ledger.close()
+
+
+def test_a_commit_by_another_connection_makes_the_next_use_check_everything(tmp_path):
+    path = tmp_path / "two-writers.sqlite3"
+    first, second = EvidenceLedger(path), EvidenceLedger(path)
+    _append_some(first, 3, "first")
+    assert first.full_verifications == 1
+    checks = second.full_verifications
+    second.append("fixture.created", {"index": 0}, event_id="second-0")      # sees the first writer's commits
+    assert second.full_verifications == checks + 1
+    assert [event.event_id for event in first.events][-1] == "second-0"       # and the first sees the second's
+    assert first.full_verifications == 2
+    _append_some(first, 3, "first-again")
+    assert first.full_verifications == 2
+    first.close()
+    second.close()
+
+
+def test_tampering_through_another_connection_is_found_at_the_next_read_or_append(tmp_path):
+    path = tmp_path / "tampered-while-open.sqlite3"
+    ledger = EvidenceLedger(path)
+    _append_some(ledger, 4, "own")
+    connection = sqlite3.connect(path)
+    connection.execute("DROP TRIGGER scientia_events_no_update")
+    connection.execute("UPDATE scientia_events SET payload_json=? WHERE sequence=2",
+                       (json.dumps({"index": 99}, separators=(",", ":")),))
+    connection.commit()
+    connection.close()
+    with pytest.raises(LedgerIntegrityError, match="hash mismatch at sequence 2"):
+        ledger.events
+    with pytest.raises(LedgerIntegrityError, match="hash mismatch at sequence 2"):
+        ledger.append("fixture.created", {"index": 5}, event_id="own-5")
+    with pytest.raises(LedgerIntegrityError, match="hash mismatch at sequence 2"):
+        ledger.get_event("own-0")
+    ledger.close()
+
+
+def test_tampering_through_the_ledgers_own_connection_is_found_at_the_next_read_or_append():
+    ledger = EvidenceLedger()
+    _append_some(ledger, 4, "own")
+    checks = ledger.full_verifications
+    ledger._connection.execute("DROP TRIGGER scientia_events_no_update")
+    assert len(ledger.events) == 4                         # nothing is wrong yet,
+    assert ledger.full_verifications == checks + 1         # but a change of schema makes it check again
+    ledger._connection.execute("UPDATE scientia_events SET payload_json=? WHERE sequence=3",
+                               (json.dumps({"index": 99}, separators=(",", ":")),))
+    with pytest.raises(LedgerIntegrityError, match="hash mismatch at sequence 3"):
+        ledger.events
+    with pytest.raises(LedgerIntegrityError, match="hash mismatch at sequence 3"):
+        ledger.append("fixture.created", {"index": 5}, event_id="own-5")
+    ledger.close()
+
+
+def test_a_deleted_event_is_found_at_the_next_append():
+    ledger = EvidenceLedger()
+    _append_some(ledger, 4, "own")
+    ledger._connection.execute("DROP TRIGGER scientia_events_no_delete")
+    ledger._connection.execute("DELETE FROM scientia_events WHERE sequence=2")
+    with pytest.raises(LedgerIntegrityError, match="broken ledger link at sequence 3"):
+        ledger.append("fixture.created", {"index": 5}, event_id="own-5")
+    ledger.close()
+
+
+def test_a_refused_append_makes_the_next_use_check_everything(tmp_path):
+    ledger = EvidenceLedger(tmp_path / "refused.sqlite3")
+    _append_some(ledger, 3, "own")
+    with pytest.raises(LedgerConflictError):
+        ledger.append("fixture.changed", {"index": 1}, event_id="own-1")     # same ID, other content
+    checks = ledger.full_verifications
+    assert len(ledger.events) == 3
+    assert ledger.full_verifications == checks + 1
+    ledger.close()
+
+
+class _Interleaving:
+    """Stands in for other code using the ledger's own connection in the middle of an append."""
+
+    def __init__(self, connection):
+        self._connection = connection
+        self.armed = False
+
+    def execute(self, sql, *arguments):
+        result = self._connection.execute(sql, *arguments)
+        if self.armed and sql.lstrip().startswith("INSERT INTO scientia_events"):
+            self.armed = False
+            self._connection.execute(
+                "UPDATE scientia_events SET payload_json=? WHERE sequence=1",
+                (json.dumps({"index": 99}, separators=(",", ":")),),
+            )
+        return result
+
+    def __getattr__(self, name):
+        return getattr(self._connection, name)
+
+
+def test_a_change_that_slips_in_during_an_append_is_found_at_the_next_use():
+    ledger = EvidenceLedger()
+    _append_some(ledger, 3, "own")
+    ledger._connection.execute("DROP TRIGGER scientia_events_no_update")
+    assert len(ledger.events) == 3
+    interleaving = _Interleaving(ledger._connection)
+    ledger._connection = interleaving
+    interleaving.armed = True
+    # The append adds its own row correctly; one more row changed in the same transaction.
+    assert ledger.append("fixture.created", {"index": 3}, event_id="own-3").sequence == 4
+    with pytest.raises(LedgerIntegrityError, match="hash mismatch at sequence 1"):
+        ledger.events
+    ledger.close()

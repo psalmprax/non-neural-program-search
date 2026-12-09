@@ -1,0 +1,14 @@
+sqlite 3.45.1
+own insert and commit                                          total_changes 0->1
+own 2,998 inserts (several automatic checkpoints)              total_changes 1->2999
+own read                                                       nothing changed
+another connection inserts and commits                         data_version 2->3
+another connection drops the trigger                           data_version 3->4, schema_version 2->3
+another connection updates a row                               data_version 4->5
+another connection checkpoints, no data change                 data_version 5->6
+own create trigger                                             schema_version 3->4
+own drop trigger                                               schema_version 4->5
+own update of a row                                            total_changes 2999->3000
+own delete of a row                                            total_changes 3000->3001
+a short-lived connection deletes a row and closes              data_version 6->7
+in-memory database: own insert                                 total_changes 0->1
