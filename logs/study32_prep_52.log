@@ -1,0 +1,6 @@
+[06:13:50] guide lines ready in 334s
+[06:13:50] seed 52: per-line guide for 450 test tasks, 335s CPU
+[06:22:09] state model 'hand': 197,584 rows from 3000 trace tasks, 596 trees, held-out AUC 0.890, 497s CPU
+[06:22:09] seed 52: state model hand: 596 trees, AUC 0.890, CPU {'guide_for_traces': 12.678470753999989, 'traces': 470.482226748, 'relations': 0.001828849000048649, 'fit': 14.191582112999981}
+[06:24:21] state model 'generated': 197,584 rows from 3000 trace tasks, 599 trees, held-out AUC 0.891, 615s CPU
+[06:24:21] seed 52: state model generated: 599 trees, AUC 0.891, CPU {'guide_for_traces': 12.678470753999989, 'traces': 470.482226748, 'relations': 74.61570127200002, 'fit': 57.534077213000046}
