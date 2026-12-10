@@ -130,6 +130,8 @@ class SemanticModelEnvelope:
     assumption_tags: tuple[str, ...] = ()
     constraint_tags: tuple[str, ...] = ()
     forcing_tags: tuple[str, ...] = ()
+    parameter_tags: tuple[str, ...] = ()
+    admissible_state_tags: tuple[str, ...] = ()
     boundary_condition_tags: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
@@ -155,6 +157,8 @@ class SemanticModelEnvelope:
             "assumption_tags",
             "constraint_tags",
             "forcing_tags",
+            "parameter_tags",
+            "admissible_state_tags",
             "boundary_condition_tags",
         ):
             object.__setattr__(
@@ -307,6 +311,8 @@ def adjudicate_semantic_correspondence(
         "assumption_tags",
         "constraint_tags",
         "forcing_tags",
+        "parameter_tags",
+        "admissible_state_tags",
         "boundary_condition_tags",
     ):
         source_tags = getattr(source_semantics, field_name)
