@@ -156,6 +156,17 @@ class ConstraintPreservationResult:
     polyhedral_verification: object | None = None
 
 
+class _DiagnosticCoefficientBudgetExceeded(Exception):
+    """Syntactic diagnostics exceeded their independent rational-size guard."""
+
+
+def _check_diagnostic_rational(value: Fraction, max_coefficient_bits: int) -> None:
+    rational = Fraction(value)
+    bits = max(abs(rational.numerator).bit_length(), rational.denominator.bit_length())
+    if bits > max_coefficient_bits:
+        raise _DiagnosticCoefficientBudgetExceeded
+
+
 def _canonicalize(relation: str, augmented: tuple[Fraction, ...]) -> CanonicalConstraint:
     """Normalize scalar multiples for diagnostics only, never for the verdict."""
     first_nonzero = next((value for value in augmented if value), None)
@@ -178,28 +189,39 @@ def _diagnostic_atoms(
     constraints: LinearConstraintSet,
     required_order: tuple[str, ...],
     *,
+    max_coefficient_bits: int,
     source_order: tuple[str, ...] | None = None,
     matrix: tuple[tuple[Fraction, ...], ...] | None = None,
 ) -> tuple[CanonicalConstraint, ...]:
+    """Build optional atom diagnostics without exceeding the exact bit ceiling."""
     atoms = set()
     for constraint in constraints.constraints:
+        for value in constraint.coefficients:
+            _check_diagnostic_rational(value, max_coefficient_bits)
+        _check_diagnostic_rational(constraint.bound, max_coefficient_bits)
         coefficients = _ordered_coefficients(
             constraint, constraints.variables, source_order or required_order
         )
         if matrix is not None:
-            coefficients = tuple(
-                sum(
-                    coefficients[row] * matrix[row][column]
-                    for row in range(len(coefficients))
-                )
-                for column in range(len(required_order))
-            )
-        atoms.add(
-            _canonicalize(
-                constraint.relation,
-                coefficients + (constraint.bound,),
-            )
+            transformed = []
+            for column in range(len(required_order)):
+                total = Fraction(0)
+                for row in range(len(coefficients)):
+                    product = coefficients[row] * matrix[row][column]
+                    _check_diagnostic_rational(product, max_coefficient_bits)
+                    total += product
+                    _check_diagnostic_rational(total, max_coefficient_bits)
+                transformed.append(total)
+            coefficients = tuple(transformed)
+        for value in coefficients:
+            _check_diagnostic_rational(value, max_coefficient_bits)
+        canonical = _canonicalize(
+            constraint.relation,
+            coefficients + (constraint.bound,),
         )
+        for value in canonical[1]:
+            _check_diagnostic_rational(value, max_coefficient_bits)
+        atoms.add(canonical)
     return tuple(sorted(atoms))
 
 
@@ -273,13 +295,24 @@ def adjudicate_linear_constraint_preservation(
 
     system_result = verification.system_verification
     if system_result.status == SYSTEM_EQUIVALENT and verification.complete:
-        transformed_atoms = _diagnostic_atoms(
-            source_constraints,
-            target.variables,
-            source_order=source.variables,
-            matrix=system_result.transformation_matrix,
-        )
-        target_atoms = _diagnostic_atoms(target_constraints, target.variables)
+        try:
+            transformed_atoms = _diagnostic_atoms(
+                source_constraints,
+                target.variables,
+                max_coefficient_bits=max_coefficient_bits,
+                source_order=source.variables,
+                matrix=system_result.transformation_matrix,
+            )
+            target_atoms = _diagnostic_atoms(
+                target_constraints,
+                target.variables,
+                max_coefficient_bits=max_coefficient_bits,
+            )
+        except _DiagnosticCoefficientBudgetExceeded:
+            # Atom comparison is diagnostic only. If its optional arithmetic
+            # exceeds the ceiling, omit it without changing STRUCT-009's verdict.
+            transformed_atoms = ()
+            target_atoms = ()
     else:
         transformed_atoms = ()
         target_atoms = ()
