@@ -148,8 +148,8 @@ def test_equalities_are_expanded_to_two_non_strict_rows():
         source_domain,
         target_domain,
         proof(
-            forward=((Fraction(1, 2),), (Fraction(1, 2),)),
-            reverse=((2,), (2,)),
+            forward=((Fraction(1, 2), 0), (0, Fraction(1, 2))),
+            reverse=((2, 0), (0, 2)),
             point=(1,),
         ),
     )
