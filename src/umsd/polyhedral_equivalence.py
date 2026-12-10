@@ -32,6 +32,7 @@ from .system_equivalence import (
 POLYHEDRA_EQUIVALENT = "POLYHEDRA_EQUIVALENT"
 POLYHEDRA_NOT_EQUIVALENT = "POLYHEDRA_NOT_EQUIVALENT"
 UNRESOLVED_ELIMINATION_BUDGET = "UNRESOLVED_ELIMINATION_BUDGET"
+UNRESOLVED_COEFFICIENT_BUDGET = "UNRESOLVED_COEFFICIENT_BUDGET"
 DYNAMICAL_MAP_NOT_VERIFIED = "DYNAMICAL_MAP_NOT_VERIFIED"
 
 Rational = int | Fraction
@@ -70,6 +71,33 @@ class PolyhedralEquivalenceResult:
     complete: bool
     scope: str
     reason: str
+    max_coefficient_bits: int = 16_384
+    largest_coefficient_bits: int = 0
+
+
+class _CoefficientBudgetExceeded(Exception):
+    """Internal sentinel: an exact rational exceeds the declared bit ceiling."""
+
+
+@dataclass
+class _CoefficientBitBudget:
+    """Tracks exact numerator/denominator bit growth across one equivalence run."""
+
+    max_bits: int
+    largest_bits: int = 0
+
+    def check(self, value: Fraction | int) -> None:
+        rational = Fraction(value)
+        bits = max(abs(rational.numerator).bit_length(), rational.denominator.bit_length())
+        self.largest_bits = max(self.largest_bits, bits)
+        if bits > self.max_bits:
+            raise _CoefficientBudgetExceeded
+
+    def check_row(self, row: InequalityRow) -> None:
+        coefficients, bound, _strict = row
+        for value in coefficients:
+            self.check(value)
+        self.check(bound)
 
 
 def _exact(value: Rational, label: str) -> Fraction:
@@ -83,10 +111,13 @@ def _exact(value: Rational, label: str) -> Fraction:
 def _normalise_rows(
     rows: Sequence[InequalityRow],
     dimension: int,
+    coefficient_budget: _CoefficientBitBudget | None = None,
 ) -> tuple[InequalityRow, ...] | None:
     """Drop tautologies, detect constant contradictions, and deduplicate rows."""
     normalized: set[InequalityRow] = set()
     for coefficients, bound, strict in rows:
+        if coefficient_budget is not None:
+            coefficient_budget.check_row((coefficients, bound, strict))
         if len(coefficients) != dimension:
             raise PolyhedralEquivalenceInputError(
                 "internal inequality row has an inconsistent dimension"
@@ -98,13 +129,14 @@ def _normalise_rows(
 
         first = next(value for value in coefficients if value)
         scale = abs(first)  # positive scaling preserves LE/LT orientation
-        normalized.add(
-            (
-                tuple(value / scale for value in coefficients),
-                bound / scale,
-                bool(strict),
-            )
+        normalized_row = (
+            tuple(value / scale for value in coefficients),
+            bound / scale,
+            bool(strict),
         )
+        if coefficient_budget is not None:
+            coefficient_budget.check_row(normalized_row)
+        normalized.add(normalized_row)
     return tuple(sorted(normalized))
 
 
@@ -120,8 +152,26 @@ def _row_satisfied(
 def _rows_satisfied(
     point: tuple[Fraction, ...],
     rows: Sequence[InequalityRow],
+    coefficient_budget: _CoefficientBitBudget | None = None,
 ) -> bool:
-    return all(_row_satisfied(point, row) for row in rows)
+    for value in point:
+        if coefficient_budget is not None:
+            coefficient_budget.check(value)
+    for coefficients, bound, strict in rows:
+        total = Fraction(0)
+        for coefficient, value in zip(coefficients, point):
+            if coefficient_budget is not None:
+                coefficient_budget.check(coefficient)
+                coefficient_budget.check(value)
+            product = coefficient * value
+            if coefficient_budget is not None:
+                coefficient_budget.check(product)
+            total += product
+            if coefficient_budget is not None:
+                coefficient_budget.check(total)
+        if total >= bound if strict else total > bound:
+            return False
+    return True
 
 
 def _eliminate_one(
@@ -129,6 +179,7 @@ def _eliminate_one(
     active_variables: tuple[int, ...],
     selected_position: int,
     remaining_budget: int,
+    coefficient_budget: _CoefficientBitBudget | None = None,
 ) -> tuple[
     tuple[InequalityRow, ...] | None,
     int,
@@ -168,15 +219,28 @@ def _eliminate_one(
             lower_coefficient = lower[0][selected_position]
             multiplier_upper = -lower_coefficient
             multiplier_lower = upper_coefficient
-            combined = tuple(
-                multiplier_upper * upper[0][index]
-                + multiplier_lower * lower[0][index]
-                for index in range(len(active_variables))
-                if index != selected_position
-            )
-            combined_bound = (
-                multiplier_upper * upper[1] + multiplier_lower * lower[1]
-            )
+            combined_values = []
+            for index in range(len(active_variables)):
+                if index == selected_position:
+                    continue
+                left_product = multiplier_upper * upper[0][index]
+                right_product = multiplier_lower * lower[0][index]
+                if coefficient_budget is not None:
+                    coefficient_budget.check(left_product)
+                    coefficient_budget.check(right_product)
+                combined_value = left_product + right_product
+                if coefficient_budget is not None:
+                    coefficient_budget.check(combined_value)
+                combined_values.append(combined_value)
+            combined = tuple(combined_values)
+            left_bound = multiplier_upper * upper[1]
+            right_bound = multiplier_lower * lower[1]
+            if coefficient_budget is not None:
+                coefficient_budget.check(left_bound)
+                coefficient_budget.check(right_bound)
+            combined_bound = left_bound + right_bound
+            if coefficient_budget is not None:
+                coefficient_budget.check(combined_bound)
             projected.append(
                 (
                     combined,
@@ -185,7 +249,11 @@ def _eliminate_one(
                 )
             )
 
-    normalized = _normalise_rows(projected, len(active_variables) - 1)
+    normalized = _normalise_rows(
+        projected,
+        len(active_variables) - 1,
+        coefficient_budget=coefficient_budget,
+    )
     return normalized, expected, False
 
 
@@ -212,6 +280,7 @@ def _back_substitute(
     ],
     dimension: int,
     original_rows: Sequence[InequalityRow],
+    coefficient_budget: _CoefficientBitBudget | None = None,
 ) -> tuple[Fraction, ...] | None:
     """Reconstruct a rational point from the saved exact elimination stages."""
     assigned: dict[int, Fraction] = {}
@@ -225,11 +294,16 @@ def _back_substitute(
 
         for coefficients, bound, strict in rows:
             coefficient = coefficients[selected_position]
-            rest = sum(
-                coefficients[position] * assigned[variable]
-                for position, variable in enumerate(active_variables)
-                if position != selected_position
-            )
+            rest = Fraction(0)
+            for position, variable in enumerate(active_variables):
+                if position == selected_position:
+                    continue
+                product = coefficients[position] * assigned[variable]
+                if coefficient_budget is not None:
+                    coefficient_budget.check(product)
+                rest += product
+                if coefficient_budget is not None:
+                    coefficient_budget.check(rest)
 
             if coefficient == 0:
                 valid = rest < bound if strict else rest <= bound
@@ -237,7 +311,12 @@ def _back_substitute(
                     return None
                 continue
 
-            endpoint = (bound - rest) / coefficient
+            numerator = bound - rest
+            if coefficient_budget is not None:
+                coefficient_budget.check(numerator)
+            endpoint = numerator / coefficient
+            if coefficient_budget is not None:
+                coefficient_budget.check(endpoint)
             if coefficient > 0:
                 if upper_value is None or endpoint < upper_value:
                     upper_value = endpoint
@@ -267,12 +346,14 @@ def _back_substitute(
         else:
             chosen = Fraction(0)
 
+        if coefficient_budget is not None:
+            coefficient_budget.check(chosen)
         assigned[selected_variable] = chosen
 
     if len(assigned) != dimension:
         return None
     point = tuple(assigned[index] for index in range(dimension))
-    if not _rows_satisfied(point, original_rows):
+    if not _rows_satisfied(point, original_rows, coefficient_budget):
         return None
     return point
 
@@ -281,10 +362,14 @@ def _fourier_motzkin_witness(
     rows: Sequence[InequalityRow],
     dimension: int,
     max_generated_rows: int,
+    coefficient_budget: _CoefficientBitBudget | None = None,
 ) -> tuple[str, tuple[Fraction, ...] | None, int]:
     """Return FEASIBLE/INFEASIBLE/UNRESOLVED plus a checked rational witness."""
-    normalized = _normalise_rows(rows, dimension)
     generated = len(rows)
+    try:
+        normalized = _normalise_rows(rows, dimension, coefficient_budget)
+    except _CoefficientBudgetExceeded:
+        return UNRESOLVED_COEFFICIENT_BUDGET, None, generated
     if generated > max_generated_rows:
         return "UNRESOLVED", None, generated
     if normalized is None:
@@ -305,6 +390,7 @@ def _fourier_motzkin_witness(
             active_variables,
             selected_position,
             max_generated_rows - generated,
+            coefficient_budget,
         )
         if exceeded:
             return "UNRESOLVED", None, generated + count
@@ -318,7 +404,10 @@ def _fourier_motzkin_witness(
             + active_variables[selected_position + 1 :]
         )
 
-    point = _back_substitute(history, dimension, original_rows)
+    try:
+        point = _back_substitute(history, dimension, original_rows, coefficient_budget)
+    except _CoefficientBudgetExceeded:
+        return UNRESOLVED_COEFFICIENT_BUDGET, None, generated
     if point is None:
         # A failed reconstruction is not evidence of infeasibility.
         return "UNRESOLVED", None, generated
@@ -363,6 +452,7 @@ def _check_inclusion(
     target_domain_rows: tuple[tuple[tuple[Fraction, ...], Fraction], ...],
     dimension: int,
     remaining_budget: int,
+    coefficient_budget: _CoefficientBitBudget | None = None,
 ) -> tuple[
     str,
     LinearDomainCounterexample | None,
@@ -386,10 +476,11 @@ def _check_inclusion(
             feasibility_rows,
             dimension,
             remaining_budget - generated,
+            coefficient_budget,
         )
         generated += used
-        if status == "UNRESOLVED":
-            return "UNRESOLVED", None, generated
+        if status in ("UNRESOLVED", UNRESOLVED_COEFFICIENT_BUDGET):
+            return status, None, generated
         if status == "FEASIBLE":
             assert point is not None
             counterexample = LinearDomainCounterexample(
@@ -400,10 +491,12 @@ def _check_inclusion(
                 source_domain_satisfied=_rows_satisfied(
                     point,
                     tuple((a, b, False) for a, b in source_domain_rows),
+                    coefficient_budget,
                 ),
                 target_domain_satisfied=_rows_satisfied(
                     point,
                     tuple((a, b, False) for a, b in target_domain_rows),
+                    coefficient_budget,
                 ),
             )
             return "NOT_INCLUDED", counterexample, generated
@@ -420,6 +513,7 @@ def verify_polyhedral_equivalence(
     *,
     max_generated_rows: int = 100_000,
     max_intermediate_terms: int = 100_000,
+    max_coefficient_bits: int = 16_384,
 ) -> PolyhedralEquivalenceResult:
     """Exactly compare nonempty or empty rational polyhedra under x=A*y.
 
@@ -427,7 +521,8 @@ def verify_polyhedral_equivalence(
     inclusion directions by deciding every strict complement exactly.
     A feasible complement returns a rational counterexample state. If every
     complement is infeasible in both directions, the polyhedra are equal,
-    including the case where both are empty.
+    including the case where both are empty. Exact rational growth is bounded
+    by max_coefficient_bits; exceeding it returns unresolved, never a verdict.
     """
     if not isinstance(source_constraints, LinearConstraintSet):
         raise PolyhedralEquivalenceInputError(
@@ -444,6 +539,14 @@ def verify_polyhedral_equivalence(
     ):
         raise PolyhedralEquivalenceInputError(
             "max_generated_rows must be a positive integer"
+        )
+    if (
+        isinstance(max_coefficient_bits, bool)
+        or not isinstance(max_coefficient_bits, int)
+        or max_coefficient_bits < 1
+    ):
+        raise PolyhedralEquivalenceInputError(
+            "max_coefficient_bits must be a positive integer"
         )
     try:
         source_constraints.validate_for(source, "source")
@@ -485,12 +588,47 @@ def verify_polyhedral_equivalence(
             **empty,
         )
 
-    transformed_source = _domain_rows(
-        source_constraints,
+    coefficient_budget = _CoefficientBitBudget(max_coefficient_bits)
+    try:
+        for constraints in (source_constraints, target_constraints):
+            for constraint in constraints.constraints:
+                for value in constraint.coefficients:
+                    coefficient_budget.check(value)
+                coefficient_budget.check(constraint.bound)
+        for row in system_result.transformation_matrix:
+            for value in row:
+                coefficient_budget.check(value)
+
+        transformed_source = _domain_rows(
+            source_constraints,
         source.variables,
-        system_result.transformation_matrix,
-    )
-    target_rows = _domain_rows(target_constraints, target.variables)
+            system_result.transformation_matrix,
+        )
+        target_rows = _domain_rows(target_constraints, target.variables)
+        for row in transformed_source:
+            coefficient_budget.check_row((row[0], row[1], False))
+        for row in target_rows:
+            coefficient_budget.check_row((row[0], row[1], False))
+    except _CoefficientBudgetExceeded:
+        return PolyhedralEquivalenceResult(
+            status=UNRESOLVED_COEFFICIENT_BUDGET,
+            system_verification=system_result,
+            source_to_target_status="UNRESOLVED",
+            target_to_source_status="UNRESOLVED",
+            source_to_target_counterexample=None,
+            target_to_source_counterexample=None,
+            transformed_source_rows=(),
+            target_rows=(),
+            generated_rows=0,
+            complete=False,
+            scope=scope,
+            reason=(
+                "an input or transformed rational coefficient exceeded "
+                "max_coefficient_bits before polyhedral adjudication"
+            ),
+            max_coefficient_bits=max_coefficient_bits,
+            largest_coefficient_bits=coefficient_budget.largest_bits,
+        )
 
     source_to_target_status, source_to_target_cex, used = _check_inclusion(
         transformed_source,
@@ -500,6 +638,7 @@ def verify_polyhedral_equivalence(
         target_domain_rows=target_rows,
         dimension=target.dimension,
         remaining_budget=max_generated_rows,
+        coefficient_budget=coefficient_budget,
     )
 
     target_to_source_status, target_to_source_cex, used_reverse = _check_inclusion(
@@ -510,6 +649,7 @@ def verify_polyhedral_equivalence(
         target_domain_rows=target_rows,
         dimension=target.dimension,
         remaining_budget=max_generated_rows - used,
+        coefficient_budget=coefficient_budget,
     )
     generated = used + used_reverse
 
@@ -534,6 +674,16 @@ def verify_polyhedral_equivalence(
             "all strict complements of all destination constraints were "
             "proved infeasible in both directions by exact Fourier-Motzkin elimination"
         )
+    elif (
+        source_to_target_status == UNRESOLVED_COEFFICIENT_BUDGET
+        or target_to_source_status == UNRESOLVED_COEFFICIENT_BUDGET
+    ):
+        status = UNRESOLVED_COEFFICIENT_BUDGET
+        complete = False
+        reason = (
+            "the exact Fourier-Motzkin computation exceeded max_coefficient_bits; "
+            "no equivalence or non-equivalence verdict was produced"
+        )
     else:
         status = UNRESOLVED_ELIMINATION_BUDGET
         complete = False
@@ -555,4 +705,6 @@ def verify_polyhedral_equivalence(
         complete=complete,
         scope=scope,
         reason=reason,
+        max_coefficient_bits=max_coefficient_bits,
+        largest_coefficient_bits=coefficient_budget.largest_bits,
     )
