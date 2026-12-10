@@ -13,7 +13,7 @@ from fractions import Fraction
 from typing import Sequence
 
 from .invariants import PolynomialVectorField
-from .system_equivalence import LinearSystemEquivalenceResult
+from .system_equivalence import SYSTEM_EQUIVALENT, LinearSystemEquivalenceResult
 
 CONSTRAINT_DOMAIN_PRESERVED = "CONSTRAINT_DOMAIN_PRESERVED"
 CONSTRAINT_DOMAIN_NOT_PRESERVED = "CONSTRAINT_DOMAIN_NOT_PRESERVED"
@@ -142,8 +142,8 @@ class ConstraintPreservationResult:
 
     status: str
     system_verification: LinearSystemEquivalenceResult
-    source_model_variables: tuple[str, ...]
-    target_model_variables: tuple[str, ...]
+    source_variables: tuple[str, ...]
+    target_variables: tuple[str, ...]
     transformed_source_constraints: tuple[CanonicalConstraint, ...]
     target_constraints: tuple[CanonicalConstraint, ...]
     unmatched_transformed_source_constraints: tuple[CanonicalConstraint, ...]
@@ -266,7 +266,7 @@ def adjudicate_linear_constraint_preservation(
         raise RuntimeError(f"unrecognized STRUCT-009 status: {verification.status}")
 
     system_result = verification.system_verification
-    if system_result.status == "EQUIVALENT_UNDER_SUPPLIED_LINEAR_MAP":
+    if system_result.status == SYSTEM_EQUIVALENT:
         transformed_atoms = _diagnostic_atoms(
             source_constraints,
             target.variables,
@@ -297,8 +297,8 @@ def adjudicate_linear_constraint_preservation(
     return ConstraintPreservationResult(
         status=status,
         system_verification=system_result,
-        source_model_variables=source.variables,
-        target_model_variables=target.variables,
+        source_variables=source.variables,
+        target_variables=target.variables,
         transformed_source_constraints=transformed_atoms,
         target_constraints=target_atoms,
         unmatched_transformed_source_constraints=tuple(
