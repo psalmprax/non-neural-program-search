@@ -128,6 +128,8 @@ class SemanticModelEnvelope:
     model_id: str
     domain: str
     variables: tuple[SemanticVariable, ...]
+    time_unit_label: str = "s"
+    time_unit_to_si_scale: Fraction = Fraction(1)
     assumption_tags: tuple[str, ...] = ()
     constraint_tags: tuple[str, ...] = ()
     forcing_tags: tuple[str, ...] = ()
@@ -138,6 +140,18 @@ class SemanticModelEnvelope:
     def __post_init__(self) -> None:
         object.__setattr__(self, "model_id", _nonempty_text(self.model_id, "model_id"))
         object.__setattr__(self, "domain", _nonempty_text(self.domain, "domain"))
+        object.__setattr__(
+            self, "time_unit_label", _nonempty_text(self.time_unit_label, "time_unit_label")
+        )
+        time_scale = self.time_unit_to_si_scale
+        if isinstance(time_scale, bool) or not isinstance(time_scale, (int, Fraction)):
+            raise SemanticEnvelopeInputError(
+                "time_unit_to_si_scale must be an exact integer or fraction"
+            )
+        time_scale = Fraction(time_scale)
+        if time_scale <= 0:
+            raise SemanticEnvelopeInputError("time_unit_to_si_scale must be positive")
+        object.__setattr__(self, "time_unit_to_si_scale", time_scale)
         if isinstance(self.variables, (str, bytes)):
             raise SemanticEnvelopeInputError("variables must be a sequence of SemanticVariable values")
         try:
@@ -196,6 +210,7 @@ class SemanticCorrespondenceResult:
     context_mismatches: tuple[
         tuple[str, tuple[str, ...], tuple[str, ...]], ...
     ]
+    time_unit_mismatch: tuple[str, str, Fraction, Fraction] | None
     complete: bool
     scope: str
     reason: str
@@ -221,9 +236,11 @@ def adjudicate_semantic_correspondence(
 
     It does not prove that the tags are true, that two domain theories are
     physically interchangeable, or that the mathematical model is complete.
-    Unit labels may differ; unit_to_si_scale is used to report the induced map
-    in SI-scaled coordinates. This is metadata compatibility, not a physical
-    equivalence certificate.
+    State-variable unit labels may differ; unit_to_si_scale is used to report
+    the induced map in SI-scaled coordinates. Because STRUCT-003 does not
+    support time rescaling, both models must declare the same positive
+    time-unit-to-SI scale. A different time scale is explicitly incompatible.
+    This is metadata compatibility, not a physical equivalence certificate.
     """
     if not isinstance(source_semantics, SemanticModelEnvelope) or not isinstance(
         target_semantics, SemanticModelEnvelope
@@ -257,6 +274,7 @@ def adjudicate_semantic_correspondence(
             dimension_mismatches=(),
             quantity_kind_mismatches=(),
             context_mismatches=(),
+            time_unit_mismatch=None,
             complete=system_result.complete,
             scope=scope,
             reason=(
@@ -322,7 +340,18 @@ def adjudicate_semantic_correspondence(
         if source_tags != target_tags:
             context_mismatches.append((field_name, source_tags, target_tags))
 
-    incompatible = bool(dimension_mismatches or kind_mismatches or context_mismatches)
+    time_unit_mismatch = None
+    if source_semantics.time_unit_to_si_scale != target_semantics.time_unit_to_si_scale:
+        time_unit_mismatch = (
+            source_semantics.time_unit_label,
+            target_semantics.time_unit_label,
+            source_semantics.time_unit_to_si_scale,
+            target_semantics.time_unit_to_si_scale,
+        )
+
+    incompatible = bool(
+        dimension_mismatches or kind_mismatches or context_mismatches or time_unit_mismatch
+    )
     return SemanticCorrespondenceResult(
         status=(
             SEMANTIC_METADATA_INCOMPATIBLE
@@ -341,6 +370,7 @@ def adjudicate_semantic_correspondence(
         dimension_mismatches=tuple(dimension_mismatches),
         quantity_kind_mismatches=tuple(kind_mismatches),
         context_mismatches=tuple(context_mismatches),
+        time_unit_mismatch=time_unit_mismatch,
         complete=True,
         scope=scope,
         reason=(
