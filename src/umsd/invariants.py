@@ -16,7 +16,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction
 from hashlib import sha256
-from itertools import product
+from itertools import combinations_with_replacement
 import json
 from math import comb
 from types import MappingProxyType
@@ -52,6 +52,8 @@ class PolynomialVectorField:
     components: tuple[Polynomial, ...]
 
     def __post_init__(self) -> None:
+        if isinstance(self.variables, (str, bytes)):
+            raise UMSDInputError("variables must be a sequence of names, not a string")
         variables = tuple(self.variables)
         if not variables or any(not isinstance(name, str) or not name.strip() for name in variables):
             raise UMSDInputError("variables must be non-empty names")
@@ -125,8 +127,10 @@ class PolynomialInvariant:
         }
 
     def to_expression(self, variables: Sequence[str]) -> str:
-        if len(variables) == 0:
-            raise UMSDInputError("at least one variable name is required")
+        if isinstance(variables, (str, bytes)) or not variables:
+            raise UMSDInputError("variables must be a non-empty sequence of names")
+        if any(len(monomial) != len(variables) for monomial, _ in self.terms):
+            raise UMSDInputError("expression variable count does not match invariant dimension")
         pieces: list[str] = []
         for monomial, coefficient in self.terms:
             factors = []
@@ -174,11 +178,16 @@ def _monomial_count(dimension: int, max_degree: int) -> int:
 
 
 def _monomial_basis(dimension: int, max_degree: int) -> tuple[Monomial, ...]:
+    # Combinations-with-replacement enumerate exponent vectors directly. A
+    # Cartesian product would visit (degree + 1)**dimension tuples just to
+    # retain a much smaller simplex of valid monomials.
     basis = []
     for degree in range(1, max_degree + 1):
-        for powers in product(range(degree + 1), repeat=dimension):
-            if sum(powers) == degree:
-                basis.append(tuple(powers))
+        for selected in combinations_with_replacement(range(dimension), degree):
+            powers = [0] * dimension
+            for index in selected:
+                powers[index] += 1
+            basis.append(tuple(powers))
     return tuple(basis)
 
 
@@ -323,11 +332,12 @@ def verify_polynomial_invariant(
             partial_coefficient = invariant_coefficient * exponent
             for field_monomial, field_coefficient in component.items():
                 product_monomial = tuple(a + b for a, b in zip(reduced_tuple, field_monomial))
-                _add_term(
-                    derivative,
-                    product_monomial,
-                    partial_coefficient * field_coefficient,
-                )
+                contribution = partial_coefficient * field_coefficient
+                updated = derivative.get(product_monomial, Fraction(0)) + contribution
+                if updated:
+                    derivative[product_monomial] = updated
+                else:
+                    derivative.pop(product_monomial, None)
     return not derivative
 
 
@@ -375,22 +385,24 @@ def discover_polynomial_invariants(
         )
 
     basis = _monomial_basis(field.dimension, max_degree)
-    lie_columns = [_lie_derivative_of_monomial(monomial, field) for monomial in basis]
-    row_monomials = sorted({monomial for column in lie_columns for monomial in column})
-    if len(row_monomials) > max_equations:
-        return InvariantDiscoveryResult(
-            status=UNRESOLVED_BUDGET,
-            candidates=(),
-            max_degree=max_degree,
-            monomial_count=len(basis),
-            equation_count=len(row_monomials),
-            complete=False,
-            scope=scope,
-            reason=(
-                f"Lie-derivative system requires {len(row_monomials)} equations, "
-                f"exceeding max_equations={max_equations}"
-            ),
-        )
+    lie_columns = []
+    row_set: set[Monomial] = set()
+    for monomial in basis:
+        column = _lie_derivative_of_monomial(monomial, field)
+        lie_columns.append(column)
+        row_set.update(column)
+        if len(row_set) > max_equations:
+            return InvariantDiscoveryResult(
+                status=UNRESOLVED_BUDGET,
+                candidates=(),
+                max_degree=max_degree,
+                monomial_count=len(basis),
+                equation_count=len(row_set),
+                complete=False,
+                scope=scope,
+                reason=f"Lie-derivative system exceeds max_equations={max_equations}",
+            )
+    row_monomials = sorted(row_set)
 
     row_index = {monomial: index for index, monomial in enumerate(row_monomials)}
     matrix = [[Fraction(0) for _ in basis] for _ in row_monomials]
