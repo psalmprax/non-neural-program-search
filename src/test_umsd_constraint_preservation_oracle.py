@@ -195,7 +195,7 @@ def test_exact_oracle_handles_equalities_as_two_halfspaces():
     assert production.status == CONSTRAINT_DOMAIN_PRESERVED
 
 
-def test_oracle_exposes_documented_conservative_rejection_of_redundant_atom():
+def test_exact_referee_accepts_redundant_atom_when_polyhedra_are_equal():
     source_domain = LinearConstraintSet(
         ("x",), (_constraint((1,), "LE", 1),)
     )
@@ -208,7 +208,7 @@ def test_oracle_exposes_documented_conservative_rejection_of_redundant_atom():
     )
     production, oracle = _compare(source_domain, target_domain, 1)
     assert oracle  # the two polyhedra are exactly equal
-    assert production.status == CONSTRAINT_DOMAIN_NOT_PRESERVED
+    assert production.status == CONSTRAINT_DOMAIN_PRESERVED
 
 
 def test_oracle_rejects_distinct_nonempty_intervals():
@@ -231,7 +231,7 @@ def test_oracle_rejects_distinct_nonempty_intervals():
     assert production.status == CONSTRAINT_DOMAIN_NOT_PRESERVED
 
 
-def test_oracle_detects_equivalent_empty_domains_with_different_atoms():
+def test_exact_referee_accepts_differently_described_empty_domains():
     source_domain = LinearConstraintSet(
         ("x",),
         (
@@ -248,7 +248,7 @@ def test_oracle_detects_equivalent_empty_domains_with_different_atoms():
     )  # y <= 2 and y >= 3: empty
     production, oracle = _compare(source_domain, target_domain, 1)
     assert oracle
-    assert production.status == CONSTRAINT_DOMAIN_NOT_PRESERVED
+    assert production.status == CONSTRAINT_DOMAIN_PRESERVED
 
 
 
@@ -293,4 +293,4 @@ def test_two_dimensional_oracle_proves_constraint_combination_redundancy():
         2,
     )
     assert oracle
-    assert production.status == CONSTRAINT_DOMAIN_NOT_PRESERVED
+    assert production.status == CONSTRAINT_DOMAIN_PRESERVED
