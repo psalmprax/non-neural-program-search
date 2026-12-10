@@ -1,6 +1,6 @@
 # UMSD-STRUCT-006 — Transformation-aware linear constraint preservation
 
-**Status:** implemented and merged as PR #22; Core and QPhase CI passed.  
+**Status:** STRUCT-006 baseline merged as PR #22; exact polyhedral-equivalence upgrade proposed in PR #24.  
 **Date:** 10 December 2026  
 **Module:** `src/umsd/constraint_preservation.py`
 
@@ -8,7 +8,7 @@
 
 Close a specific gap in STRUCT-005. Matching opaque constraint or admissible-state tags does not prove that the coordinate transformation preserves the represented state domain. For example, a sign flip maps a nonnegative half-line to a nonpositive half-line even when two envelopes carry identical labels.
 
-STRUCT-006 checks an explicit, exact fragment of state-domain semantics under the same coordinate map used by STRUCT-003.
+STRUCT-006 checks an explicit, exact fragment of state-domain semantics under the same coordinate map used by STRUCT-003. The initial PR #22 implementation used normalized atom-set matching. PR #24 replaces that sufficient-but-incomplete comparison with exact bidirectional polyhedral implication.
 
 ## Mathematical contract
 
@@ -45,23 +45,28 @@ The same substitution applies to equalities.
 4. Normalize scalar-equivalent atoms:
    - inequalities may be divided only by a positive rational, preserving orientation;
    - equalities may be divided by any nonzero rational, because multiplying an equality by a negative number does not change its solution set.
-5. Compare the resulting finite sets of normalized atoms exactly.
+5. Convert every inequality to a rational half-space; convert each equality to its two opposing non-strict half-spaces.
+6. Prove each target half-space from the transformed source conjunction, and each transformed source half-space from the target conjunction. An implication is checked by testing whether the premise plus the strict complement of the consequence is feasible.
+7. Use exact rational Fourier–Motzkin elimination for feasibility. Eliminate a variable by combining every positive-coefficient row with every negative-coefficient row using positive multipliers. Strictness propagates if either combined row is strict. Constant contradictions reject feasibility.
 
-A positive result is a sound certificate that the two represented conjunctions are identical under the supplied map. It is not a heuristic score.
+A positive result proves both inclusions and therefore equality of the represented rational polyhedra. Redundant constraints and different descriptions of the empty set can now pass. The original normalized atom arrays remain diagnostics only; their differences do not determine the verdict.
 
 ## Statuses
 
 - `CONSTRAINT_DOMAIN_PRESERVED`: exact dynamics passed and both normalized atom sets match.
-- `CONSTRAINT_DOMAIN_NOT_PRESERVED`: exact dynamics passed but the transformed source atom set differs from the target atom set.
+- `CONSTRAINT_DOMAIN_NOT_PRESERVED`: exact dynamics passed, and an exact strict-complement feasibility check proved that at least one set inclusion fails.
+- `CONSTRAINT_DOMAIN_UNRESOLVED_BUDGET`: the exact dynamics passed, but the polyhedral decision exceeded its generated-row or elimination-pair budget. No domain verdict is produced.
 - `DYNAMICAL_MAP_NOT_VERIFIED`: STRUCT-003 did not produce an exact positive result; domain preservation is not adjudicated.
 
-The result includes the exact dynamical referee output and unmatched atoms on both sides. A complete negative result applies to this atom-matching certificate, not to every possible mathematical representation of the same domain.
+The result includes the exact dynamical referee output, syntactic atom diagnostics, failed inclusion details when an exact negative result is found, and generated-row/elimination-pair counts.
 
 ## Deliberate incompleteness
 
-STRUCT-006 is deliberately narrower than general polyhedral equivalence. It does not derive one constraint from combinations of others, remove implied/redundant constraints, or use Farkas certificates. Consequently, logically equivalent domains with different decompositions may be reported as not preserved. This is a conservative false-negative risk, not permission to promote an unchecked match.
+STRUCT-006 is exact for its declared representation when the algorithm completes: finite conjunctions of rational non-strict affine half-spaces and affine equalities under a supplied invertible rational linear map. It can derive implications among constraints through elimination, so redundant inequalities and different descriptions of the same domain are not automatic false negatives.
 
-It does not support strict inequalities, disjunctions, nonlinear or semialgebraic constraints, state-dependent boundary conditions, manifolds, hybrid guards, stochastic support, or transformations outside the supplied invertible rational linear map.
+Fourier–Motzkin elimination can grow exponentially. The implementation therefore has explicit `max_generated_rows` and `max_elimination_pairs` budgets. Exceeding either returns `CONSTRAINT_DOMAIN_UNRESOLVED_BUDGET`, not a negative result. This is an exact decision procedure within the declared linear fragment when it completes, not a practical guarantee for high-dimensional or densely constrained models.
+
+It does not support strict inequalities as input constraints, disjunctions as input-domain syntax, nonlinear or semialgebraic constraints, state-dependent boundary conditions, manifolds, hybrid guards, stochastic support, or transformations outside the supplied invertible rational linear map.
 
 The check assumes the caller's constraints describe the intended domain. It does not validate scientific completeness or truth of the model. Equal STRUCT-005 opaque tags remain provenance/context metadata; they are not a substitute for this explicit set check.
 
@@ -74,10 +79,10 @@ These tests validate the implementation contract only. They are not empirical ev
 
 ## Independent exact validation oracle
 
-The test-only module `src/test_umsd_constraint_preservation_oracle.py` implements a separate exact Fourier–Motzkin feasibility checker (added in PR #23; Core CI passed). It decides polyhedron equality by checking both set inclusions; each inclusion is tested by adding the strict complement of each target half-space and checking exact rational feasibility. Equality atoms are represented as paired non-strict inequalities. The oracle does not import the production canonicalization or atom-matching helpers.
+The test-only module `src/test_umsd_constraint_preservation_oracle.py` uses Z3 exact linear real arithmetic as an independent decision oracle (converted in PR #24). It checks both set inclusions by testing satisfiability of each domain conjoined with the negation of the other. Rational constants are encoded as exact rational `RealVal` terms. It does not call production Fourier–Motzkin helpers, canonicalization, or atom matching.
 
-The cross-check covers scaled half-spaces, sign-flip orientation, equalities, distinct intervals, redundant constraints, and differently described empty domains. The redundant-atom and empty-domain cases are expected to show a deliberate conservative rejection by STRUCT-006 while the independent oracle confirms the sets are equal. The oracle is for small regression fixtures only and has a finite row-generation guard; it is not exposed as a production solver.
+The cross-check covers scaled half-spaces, sign-flip orientation, equalities, distinct intervals, redundant constraints, differently described empty domains, and a two-dimensional triangle whose redundant facets follow from combinations of other inequalities. This oracle is test-only and does not become a runtime dependency of the production UMSD API.
 
 ## Next gate
 
-Add independently reviewed, frozen domain fixtures and compare against a small independent exact polyhedral checker. Only after that should the project consider broader polyhedral equivalence, nonlinear admissible sets, or a full parameter/forcing/boundary-condition transformation contract.
+Next, validate transformation laws for parameters, forcing functions and boundary/initial conditions. Those are distinct objects and cannot be inferred from state-domain preservation. Only after those checks should UMSD consider nonlinear admissible sets or preregistered cross-domain transfer.
