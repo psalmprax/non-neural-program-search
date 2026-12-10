@@ -271,7 +271,7 @@ def test_different_time_unit_labels_with_same_si_scale_are_allowed():
 
 def test_invalid_time_unit_scale_is_rejected():
     with pytest.raises(SemanticEnvelopeInputError, match="time_unit_to_si_scale must be positive"):
-        ModelSemanticEnvelope(
+        SemanticModelEnvelope(
             "bad-time",
             "mechanics",
             (SemanticVariable("x", "position", LENGTH, "m"),),
