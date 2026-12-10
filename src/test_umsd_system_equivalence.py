@@ -125,3 +125,18 @@ def test_dimensions_and_budget_are_validated():
         )
     with pytest.raises(SystemEquivalenceInputError, match="positive integer"):
         verify_linear_conjugacy(oscillator(), oscillator(), ((1, 0), (0, 1)), max_intermediate_terms=0)
+
+def test_fractional_rational_coordinate_map_is_exact():
+    source = oscillator(("x", "v"))
+    target = PolynomialVectorField(
+        variables=("q", "p"),
+        components=(
+            {(0, 1): 4},
+            {(1, 0): -1},
+        ),
+    )
+    result = verify_linear_conjugacy(
+        source, target, ((Fraction(1, 2), 0), (0, 2))
+    )
+    assert result.status == SYSTEM_EQUIVALENT
+    assert result.transformation_matrix[0][0] == Fraction(1, 2)
