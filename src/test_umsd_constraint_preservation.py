@@ -161,7 +161,7 @@ def test_constraint_check_is_blocked_when_dynamics_are_not_verified():
     )
     assert result.status == DYNAMICAL_MAP_NOT_VERIFIED
     assert not result.transformed_source_constraints
-    assert not result.complete is False  # exact dynamics check completed, but failed
+    assert result.complete  # the exact dynamics check completed with a negative verdict
 
 
 def test_exact_input_validation_rejects_float_and_variable_mismatch():
