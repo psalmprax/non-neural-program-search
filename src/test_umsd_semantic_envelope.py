@@ -42,6 +42,8 @@ def semantics(
     parameters=(),
     admissible_states=(),
     boundary=("no_boundary",),
+    time_unit="s",
+    time_scale=Fraction(1),
 ):
     return SemanticModelEnvelope(
         model_id=model_id,
@@ -55,6 +57,8 @@ def semantics(
                 unit_to_si_scale=unit_scale,
             ),
         ),
+        time_unit_label=time_unit,
+        time_unit_to_si_scale=time_scale,
         assumption_tags=assumptions,
         constraint_tags=constraints,
         forcing_tags=forcing,
@@ -235,3 +239,41 @@ def test_parameter_and_admissible_state_tags_are_part_of_the_context_gate():
     assert result.context_mismatches == (
         ("admissible_state_tags", ("position_nonnegative",), ("all_real_positions",)),
     )
+
+
+def test_different_time_unit_scales_are_rejected_without_time_rescaling_support():
+    source = one_dimensional_decay("x")
+    target = one_dimensional_decay("y")
+    result = adjudicate_semantic_correspondence(
+        source,
+        target,
+        ((1,),),
+        semantics("source", "mechanics", "x", time_unit="s", time_scale=Fraction(1)),
+        semantics("target", "robotics", "y", time_unit="min", time_scale=Fraction(60)),
+    )
+    assert result.status == SEMANTIC_METADATA_INCOMPATIBLE
+    assert result.time_unit_mismatch == ("s", "min", Fraction(1), Fraction(60))
+
+
+def test_different_time_unit_labels_with_same_si_scale_are_allowed():
+    source = one_dimensional_decay("x")
+    target = one_dimensional_decay("y")
+    result = adjudicate_semantic_correspondence(
+        source,
+        target,
+        ((1,),),
+        semantics("source", "mechanics", "x", time_unit="second", time_scale=Fraction(1)),
+        semantics("target", "robotics", "y", time_unit="s", time_scale=Fraction(1)),
+    )
+    assert result.status == SEMANTIC_METADATA_COMPATIBLE
+    assert result.time_unit_mismatch is None
+
+
+def test_invalid_time_unit_scale_is_rejected():
+    with pytest.raises(SemanticEnvelopeInputError, match="time_unit_to_si_scale must be positive"):
+        ModelSemanticEnvelope(
+            "bad-time",
+            "mechanics",
+            (SemanticVariable("x", "position", LENGTH, "m"),),
+            time_unit_to_si_scale=Fraction(0),
+        )
