@@ -212,7 +212,7 @@ for a supplied invertible rational matrix \(A\). Return exact residuals for nega
 
 ### UMSD-STRUCT-004 — bounded transformation proposers
 
-Implemented and merged as PR #20. The first finite class is monomial rational matrices with exactly one nonzero entry per row and column, selected from a finite caller-supplied set of nonzero rational scales. The full search size is `n! * |S|^n` is checked before enumeration. If the class exceeds budget, the proposer returns unresolved with no partial list. Every candidate is passed to the separate STRUCT-003 exact referee. A negative result applies only to the declared finite class; it does not rule out transformations outside that class.
+Implemented and merged as PR #20. The first finite class is monomial rational matrices with exactly one nonzero entry per row and column, selected from a finite caller-supplied set of nonzero rational scales. The full search size `n! * |S|^n` is checked before enumeration. If the class exceeds budget, the proposer returns unresolved with no partial list. Every candidate is passed to the separate STRUCT-003 exact referee. A negative result applies only to the declared finite class; it does not rule out transformations outside that class.
 
 ### UMSD-STRUCT-005 — semantic model envelope
 
