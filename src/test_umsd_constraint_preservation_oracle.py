@@ -49,7 +49,7 @@ def _domain_formula(domain, coordinate_expressions):
     return And(*atoms) if atoms else And()
 
 
-def _polyhedra_equal(left_formula, right_formula):
+def _z3_formulas_equal(left_formula, right_formula):
     """Check both inclusions by exact satisfiability of P and not-Q."""
     solver = Solver()
     solver.add(left_formula, Not(right_formula))
@@ -125,7 +125,7 @@ def _compare(source_domain, target_domain, scale):
         source_domain,
         target_domain,
     )
-    oracle = _polyhedra_equal(
+    oracle = _z3_formulas_equal(
         _domain_formula(source_domain, source_coordinates),
         _domain_formula(target_domain, target_coordinates),
     )
