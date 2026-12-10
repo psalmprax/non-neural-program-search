@@ -2,7 +2,7 @@
 
 **Status:** implementation prototype; PR validation required.  
 **Date:** 10 December 2026  
-**Module:** \`src/umsd/polyhedral_equivalence.py\`
+**Module:** `src/umsd/polyhedral_equivalence.py`
 
 ## Objective
 
@@ -12,34 +12,34 @@ Provide an exact, independent set-equivalence referee for the linear-domain frag
 
 The source and target coordinates are linked by the supplied invertible rational map
 
-\[
+[
 x=Ay.
-\]
+]
 
 STRUCT-003 must first verify the polynomial vector-field identity
 
-\[
+[
 F(Ay)=AG(y).
-\]
+]
 
 Source constraints are substituted into target coordinates. Equalities are expanded into pairs of non-strict inequalities. All coefficients and witnesses are exact rationals.
 
-To check whether \(P\subseteq Q\), consider each destination row
+To check whether (Psubseteq Q), consider each destination row
 
-\[
+[
 c^Ty\leq d.
-\]
+]
 
 A violation is the strict complement
 
-\[
+[
 -c^Ty<-d.
-\]
+]
 
 The referee runs exact Fourier–Motzkin elimination on the source constraints plus that strict complement:
 
-- If feasible, exact back-substitution returns a rational point in \(P\) that violates this row of \(Q\).
-- If infeasible, this row has no counterexample in \(P\).
+- If feasible, exact back-substitution returns a rational point in (P) that violates this row of (Q).
+- If infeasible, this row has no counterexample in (P).
 - If the cumulative row-generation budget is exhausted, the inclusion is unresolved.
 
 Inclusion is proven only after every strict complement has been proved infeasible. Polyhedral equality requires both inclusion directions.
@@ -52,12 +52,12 @@ Back-substitution reconstructs a rational point from the saved pre-elimination s
 
 ## Statuses
 
-- \`POLYHEDRA_EQUIVALENT\`: all strict complements were proved infeasible in both directions. This includes the case where both represented domains are empty.
-- \`POLYHEDRA_NOT_EQUIVALENT\`: at least one exact rational counterexample was found.
-- \`UNRESOLVED_ELIMINATION_BUDGET\`: the cumulative generated-row budget was exhausted before both inclusion directions were decided.
-- \`DYNAMICAL_MAP_NOT_VERIFIED\`: STRUCT-003 did not establish the supplied dynamical map, so domain comparison was not attempted.
+- `POLYHEDRA_EQUIVALENT`: all strict complements were proved infeasible in both directions. This includes the case where both represented domains are empty.
+- `POLYHEDRA_NOT_EQUIVALENT`: at least one exact rational counterexample was found.
+- `UNRESOLVED_ELIMINATION_BUDGET`: the cumulative generated-row budget was exhausted before both inclusion directions were decided.
+- `DYNAMICAL_MAP_NOT_VERIFIED`: STRUCT-003 did not establish the supplied dynamical map, so domain comparison was not attempted.
 
-The result records each inclusion direction separately and carries counterexample point, direction, violated row, and checks that the point satisfies the source/target domains as appropriate. The violated-row index refers to the expanded inequality list, so an equality contributes two rows.
+The result records each inclusion direction separately and carries counterexample point, direction, violated row, and checks that the point satisfies the source/target domains as appropriate.
 
 ## Scope and limits
 
