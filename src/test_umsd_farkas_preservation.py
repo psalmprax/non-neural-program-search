@@ -198,7 +198,7 @@ def test_invalid_negative_multiplier_is_rejected_without_claiming_non_equivalenc
         domain_y,
         proof(
             forward=((-1,),),
-            reverse=((1,),),
+            reverse=((Fraction(1, 2),),),
             point=(0,),
         ),
     )
