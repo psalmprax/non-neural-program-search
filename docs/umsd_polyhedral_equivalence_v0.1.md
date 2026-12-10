@@ -1,6 +1,6 @@
 # UMSD-STRUCT-009 — Exact polyhedral equivalence with rational counterexamples
 
-**Status:** implemented and merged as PR #26; Core passed all 30 steps and QPhase passed all 17 steps.  
+**Status:** exact polyhedral core merged as PR #26; deterministic validation merged as PR #28; coefficient-growth guard proposed in PR #31, Core validation pending.  
 **Date:** 10 December 2026  
 **Module:** `src/umsd/polyhedral_equivalence.py`
 
