@@ -31,7 +31,12 @@ from .pde_discovery import (
     DiscoveredPDETerm,
     discover_pde_rhs,
 )
-from .system_equivalence import (\n    SYSTEM_EQUIVALENT, SYSTEM_NOT_EQUIVALENT,\n    LinearSystemEquivalenceResult, SystemEquivalenceInputError,\n    verify_linear_conjugacy,\n)\nfrom .structure import (
+from .system_equivalence import (
+    SYSTEM_EQUIVALENT, SYSTEM_NOT_EQUIVALENT,
+    LinearSystemEquivalenceResult, SystemEquivalenceInputError,
+    verify_linear_conjugacy,
+)
+from .structure import (
     EQUIVALENT_UNDER_DECLARED_TRANSFORMATIONS,
     FINGERPRINT_COMPLETE,
     NOT_EQUIVALENT_WITHIN_DECLARED_TRANSFORMATIONS,
@@ -57,4 +62,7 @@ __all__ = [
     "PolynomialStructureComparison", "PolynomialStructureFingerprint",
     "StructureInputError", "canonicalize_polynomial_invariant",
     "compare_polynomial_invariants",
+    "SYSTEM_EQUIVALENT", "SYSTEM_NOT_EQUIVALENT",
+    "LinearSystemEquivalenceResult", "SystemEquivalenceInputError",
+    "verify_linear_conjugacy",
 ]
