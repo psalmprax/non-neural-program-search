@@ -1,6 +1,6 @@
 # UMSD-STRUCT-004 — Bounded monomial transformation discovery
 
-**Status:** implementation prototype; PR validation required.  
+**Status:** merged into `stage` after both core and QPhase CI workflows passed (PR #20).  
 **Date:** 10 December 2026  
 **Module:** \`src/umsd/transformation_search.py\`
 
