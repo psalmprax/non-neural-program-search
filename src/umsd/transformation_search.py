@@ -172,7 +172,8 @@ def search_monomial_conjugacy(
     to verify_linear_conjugacy. A verified witness is sufficient for
     WITNESS_FOUND even if earlier candidates were unresolved. A negative
     result is returned only when every matrix in the declared finite class
-    received a complete exact verdict.
+    received a complete exact verdict. Both polynomial-term and rational
+    coefficient-bit limits are forwarded to the independent referee.
     """
     if not isinstance(source, PolynomialVectorField) or not isinstance(
         target, PolynomialVectorField
@@ -263,7 +264,8 @@ def search_monomial_conjugacy(
             scope=proposal_set.scope,
             reason=(
                 f"{unresolved} candidate(s) could not be adjudicated within the exact "
-                "polynomial-expansion budget; non-equivalence is not established"
+                "polynomial-expansion or rational coefficient-bit budget; "
+                "non-equivalence is not established"
             ),
         )
 
