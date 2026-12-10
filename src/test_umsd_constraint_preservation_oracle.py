@@ -63,6 +63,52 @@ def _polyhedra_equal(left_formula, right_formula):
     return right_not_left == unsat
 
 
+def _domain_rows(domain, matrix=None):
+    """Compatibility helper for STRUCT-009 randomized oracle cross-checks."""
+    rows = []
+    n = len(domain.variables)
+    for item in domain.constraints:
+        coefficients = tuple(Fraction(value) for value in item.coefficients)
+        if matrix is not None:
+            coefficients = tuple(
+                sum(coefficients[i] * Fraction(matrix[i][j]) for i in range(n))
+                for j in range(n)
+            )
+        bound = Fraction(item.bound)
+        rows.append((coefficients, bound))
+        if item.relation == "EQ":
+            rows.append((tuple(-value for value in coefficients), -bound))
+    return tuple(rows)
+
+
+def _rows_formula(rows, coordinates):
+    atoms = [
+        sum(
+            (_q(coefficient) * coordinates[index]
+             for index, coefficient in enumerate(coefficients)),
+            _q(0),
+        ) <= _q(bound)
+        for coefficients, bound in rows
+    ]
+    return And(*atoms)
+
+
+def _polyhedra_equal(left_rows, right_rows, dimension):
+    """Independent exact LRA equality check retained for STRUCT-009 cross-tests."""
+    coordinates = [Real(f"_polyhedral_oracle_{index}") for index in range(dimension)]
+    left = _rows_formula(left_rows, coordinates)
+    right = _rows_formula(right_rows, coordinates)
+
+    solver = Solver()
+    solver.add(left, Not(right))
+    if solver.check() != unsat:
+        return False
+
+    solver = Solver()
+    solver.add(right, Not(left))
+    return solver.check() == unsat
+
+
 def _compare(source_domain, target_domain, scale):
     source = _zero_field(source_domain.variables[0])
     target = _zero_field(target_domain.variables[0])
