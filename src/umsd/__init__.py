@@ -51,6 +51,13 @@ from .invariant_families import (
     canonicalize_invariant_family,
     compare_invariant_families,
 )
+from .system_equivalence import (
+    SYSTEM_EQUIVALENT,
+    SYSTEM_NOT_EQUIVALENT,
+    LinearSystemEquivalenceResult,
+    SystemEquivalenceInputError,
+    verify_linear_conjugacy,
+)
 
 __all__ = [
     "FOUND", "NO_INVARIANT_IN_BOUNDED_ANSATZ", "UNRESOLVED_BUDGET",
@@ -71,4 +78,7 @@ __all__ = [
     "UNRESOLVED_FAMILY_BUDGET", "InvariantFamilyComparison",
     "InvariantFamilyFingerprint", "canonicalize_invariant_family",
     "compare_invariant_families",
+    "SYSTEM_EQUIVALENT", "SYSTEM_NOT_EQUIVALENT",
+    "LinearSystemEquivalenceResult", "SystemEquivalenceInputError",
+    "verify_linear_conjugacy",
 ]
