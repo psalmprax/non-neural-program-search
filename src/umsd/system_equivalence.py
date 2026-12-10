@@ -3,6 +3,10 @@
 The initial supported map is an invertible rational linear coordinate change
 x = A y. The verifier checks F(A y) = A G(y) as a polynomial identity over Q.
 It does not search for A and does not infer physical/unit equivalence.
+
+Both polynomial-term count and exact rational numerator/denominator bit growth
+are bounded. Exhaustion of either resource produces an explicit unresolved
+result, never a positive or negative conjugacy verdict.
 """
 from __future__ import annotations
 
@@ -16,6 +20,7 @@ from .invariants import PolynomialVectorField
 SYSTEM_EQUIVALENT = "EQUIVALENT_UNDER_SUPPLIED_LINEAR_MAP"
 SYSTEM_NOT_EQUIVALENT = "NOT_EQUIVALENT_UNDER_SUPPLIED_LINEAR_MAP"
 UNRESOLVED_BUDGET = "UNRESOLVED_BUDGET"
+SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET = "UNRESOLVED_COEFFICIENT_BUDGET"
 
 Monomial = tuple[int, ...]
 Polynomial = dict[Monomial, Fraction]
@@ -28,6 +33,28 @@ class SystemEquivalenceInputError(ValueError):
 
 class _ExpansionBudgetExceeded(Exception):
     """Internal sentinel: exact expansion exceeded the declared term budget."""
+
+
+class _CoefficientBudgetExceeded(Exception):
+    """Internal sentinel: exact rational size exceeded the declared bit ceiling."""
+
+
+@dataclass
+class _CoefficientBitBudget:
+    """Track maximum exact numerator/denominator bit length during one check."""
+
+    max_bits: int
+    largest_bits: int = 0
+
+    def check(self, value: Fraction | int) -> None:
+        rational = Fraction(value)
+        bits = max(
+            abs(rational.numerator).bit_length(),
+            rational.denominator.bit_length(),
+        )
+        self.largest_bits = max(self.largest_bits, bits)
+        if bits > self.max_bits:
+            raise _CoefficientBudgetExceeded
 
 
 @dataclass(frozen=True)
@@ -46,6 +73,8 @@ class LinearSystemEquivalenceResult:
     complete: bool
     scope: str
     reason: str
+    max_coefficient_bits: int = 16_384
+    largest_coefficient_bits: int = 0
 
 
 def _normalize_matrix(
@@ -81,12 +110,21 @@ def _normalize_matrix(
     return tuple(normalized)
 
 
-def _matrix_rank(matrix: Sequence[Sequence[Fraction]]) -> int:
+def _matrix_rank(
+    matrix: Sequence[Sequence[Fraction]],
+    coefficient_budget: _CoefficientBitBudget | None = None,
+) -> int:
+    """Compute exact rank while checking every rational Gaussian-elimination step."""
     if not matrix:
         return 0
     rows = [list(row) for row in matrix]
     n_rows = len(rows)
     n_cols = len(rows[0])
+    if coefficient_budget is not None:
+        for row in rows:
+            for value in row:
+                coefficient_budget.check(value)
+
     pivot_row = 0
     for column in range(n_cols):
         selected = next((r for r in range(pivot_row, n_rows) if rows[r][column]), None)
@@ -94,16 +132,28 @@ def _matrix_rank(matrix: Sequence[Sequence[Fraction]]) -> int:
             continue
         rows[pivot_row], rows[selected] = rows[selected], rows[pivot_row]
         pivot = rows[pivot_row][column]
-        rows[pivot_row] = [value / pivot for value in rows[pivot_row]]
+        for index, value in enumerate(rows[pivot_row]):
+            divided = value / pivot
+            if coefficient_budget is not None:
+                coefficient_budget.check(divided)
+            rows[pivot_row][index] = divided
+
         for r in range(n_rows):
             if r == pivot_row:
                 continue
             factor = rows[r][column]
             if factor:
-                rows[r] = [
-                    value - factor * pivot_value
-                    for value, pivot_value in zip(rows[r], rows[pivot_row])
-                ]
+                updated = []
+                for value, pivot_value in zip(rows[r], rows[pivot_row]):
+                    product_value = factor * pivot_value
+                    if coefficient_budget is not None:
+                        coefficient_budget.check(product_value)
+                    difference = value - product_value
+                    if coefficient_budget is not None:
+                        coefficient_budget.check(difference)
+                    updated.append(difference)
+                rows[r] = updated
+
         pivot_row += 1
         if pivot_row == n_rows:
             break
@@ -115,10 +165,16 @@ def _add_term(
     monomial: Monomial,
     coefficient: Fraction,
     max_terms: int,
+    coefficient_budget: _CoefficientBitBudget | None = None,
 ) -> None:
+    if coefficient_budget is not None:
+        coefficient_budget.check(coefficient)
     if not coefficient:
         return
-    updated = polynomial.get(monomial, Fraction(0)) + coefficient
+    previous = polynomial.get(monomial, Fraction(0))
+    updated = previous + coefficient
+    if coefficient_budget is not None:
+        coefficient_budget.check(updated)
     if updated:
         polynomial[monomial] = updated
         if len(polynomial) > max_terms:
@@ -131,6 +187,7 @@ def _multiply(
     left: Mapping[Monomial, Fraction],
     right: Mapping[Monomial, Fraction],
     max_terms: int,
+    coefficient_budget: _CoefficientBitBudget | None = None,
 ) -> Polynomial:
     output: Polynomial = {}
     if not left or not right:
@@ -139,7 +196,16 @@ def _multiply(
         left.items(), right.items()
     ):
         monomial = tuple(a + b for a, b in zip(left_monomial, right_monomial))
-        _add_term(output, monomial, left_coefficient * right_coefficient, max_terms)
+        product_coefficient = left_coefficient * right_coefficient
+        if coefficient_budget is not None:
+            coefficient_budget.check(product_coefficient)
+        _add_term(
+            output,
+            monomial,
+            product_coefficient,
+            max_terms,
+            coefficient_budget,
+        )
     return output
 
 
@@ -148,11 +214,23 @@ def _add_scaled(
     source: Mapping[Monomial, Fraction],
     scale: Fraction,
     max_terms: int,
+    coefficient_budget: _CoefficientBitBudget | None = None,
 ) -> None:
+    if coefficient_budget is not None:
+        coefficient_budget.check(scale)
     if not scale:
         return
     for monomial, coefficient in source.items():
-        _add_term(target, monomial, scale * coefficient, max_terms)
+        product_coefficient = scale * coefficient
+        if coefficient_budget is not None:
+            coefficient_budget.check(product_coefficient)
+        _add_term(
+            target,
+            monomial,
+            product_coefficient,
+            max_terms,
+            coefficient_budget,
+        )
 
 
 def _substitute_linear(
@@ -160,6 +238,7 @@ def _substitute_linear(
     matrix: tuple[tuple[Fraction, ...], ...],
     dimension: int,
     max_terms: int,
+    coefficient_budget: _CoefficientBitBudget | None = None,
 ) -> Polynomial:
     """Return p(A y), expanding exactly in the target variables y."""
     zero = (0,) * dimension
@@ -173,17 +252,34 @@ def _substitute_linear(
         for row in matrix
     )
     for monomial, coefficient in polynomial.items():
+        if coefficient_budget is not None:
+            coefficient_budget.check(coefficient)
         term: Polynomial = {zero: coefficient}
         for variable_index, exponent in enumerate(monomial):
             linear_form = linear_forms[variable_index]
             for _ in range(exponent):
-                term = _multiply(term, linear_form, max_terms)
-        _add_scaled(result, term, Fraction(1), max_terms)
+                term = _multiply(
+                    term,
+                    linear_form,
+                    max_terms,
+                    coefficient_budget,
+                )
+        _add_scaled(
+            result,
+            term,
+            Fraction(1),
+            max_terms,
+            coefficient_budget,
+        )
     return result
 
 
 def _canonical_residual(polynomial: Mapping[Monomial, Fraction]):
-    return tuple((monomial, coefficient) for monomial, coefficient in sorted(polynomial.items()) if coefficient)
+    return tuple(
+        (monomial, coefficient)
+        for monomial, coefficient in sorted(polynomial.items())
+        if coefficient
+    )
 
 
 def verify_linear_conjugacy(
@@ -192,13 +288,18 @@ def verify_linear_conjugacy(
     transformation_matrix: Sequence[Sequence[Rational]],
     *,
     max_intermediate_terms: int = 100_000,
+    max_coefficient_bits: int = 16_384,
 ) -> LinearSystemEquivalenceResult:
     """Verify source xdot=F(x) and target ydot=G(y) under x=A y.
 
     The exact condition is F(A y) = A G(y). A must be an invertible square
     rational matrix. The function verifies the supplied witness; it does not
-    search for a transformation. If expansion exceeds max_intermediate_terms,
-    it returns UNRESOLVED_BUDGET rather than a negative verdict.
+    search for a transformation.
+
+    Distinct monomial count is bounded by max_intermediate_terms. Exact
+    numerator/denominator growth is bounded by max_coefficient_bits, including
+    Gaussian elimination for invertibility, polynomial substitution and
+    residual construction. Exhaustion of either limit returns unresolved.
     """
     if not isinstance(source, PolynomialVectorField) or not isinstance(
         target, PolynomialVectorField
@@ -216,24 +317,43 @@ def verify_linear_conjugacy(
         or max_intermediate_terms < 1
     ):
         raise SystemEquivalenceInputError("max_intermediate_terms must be a positive integer")
+    if (
+        isinstance(max_coefficient_bits, bool)
+        or not isinstance(max_coefficient_bits, int)
+        or max_coefficient_bits < 1
+    ):
+        raise SystemEquivalenceInputError("max_coefficient_bits must be a positive integer")
 
     dimension = source.dimension
     matrix = _normalize_matrix(transformation_matrix, dimension)
-    if _matrix_rank(matrix) != dimension:
-        raise SystemEquivalenceInputError(
-            "transformation matrix must be invertible over the rational numbers"
-        )
-
     scope = (
         "exact polynomial vector-field conjugacy under one supplied invertible "
         "rational linear coordinate map x=A*y; no time rescaling"
     )
+    coefficient_budget = _CoefficientBitBudget(max_coefficient_bits)
+
     try:
+        for row in matrix:
+            for value in row:
+                coefficient_budget.check(value)
+        for field in (source, target):
+            for component in field.components:
+                for coefficient in component.values():
+                    coefficient_budget.check(coefficient)
+
+        if _matrix_rank(matrix, coefficient_budget) != dimension:
+            raise SystemEquivalenceInputError(
+                "transformation matrix must be invertible over the rational numbers"
+            )
+
         residuals = []
         for output_index in range(dimension):
             transformed_source = _substitute_linear(
-                source.components[output_index], matrix, dimension,
+                source.components[output_index],
+                matrix,
+                dimension,
                 max_intermediate_terms,
+                coefficient_budget,
             )
             transformed_target: Polynomial = {}
             for target_index in range(dimension):
@@ -242,12 +362,37 @@ def verify_linear_conjugacy(
                     target.components[target_index],
                     matrix[output_index][target_index],
                     max_intermediate_terms,
+                    coefficient_budget,
                 )
             residual: Polynomial = dict(transformed_source)
             _add_scaled(
-                residual, transformed_target, Fraction(-1), max_intermediate_terms
+                residual,
+                transformed_target,
+                Fraction(-1),
+                max_intermediate_terms,
+                coefficient_budget,
             )
-            residuals.append(_canonical_residual(residual))
+            canonical = _canonical_residual(residual)
+            for _monomial, coefficient in canonical:
+                coefficient_budget.check(coefficient)
+            residuals.append(canonical)
+    except _CoefficientBudgetExceeded:
+        return LinearSystemEquivalenceResult(
+            status=SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET,
+            transformation_matrix=matrix,
+            source_variables=source.variables,
+            target_variables=target.variables,
+            residuals=(),
+            complete=False,
+            scope=scope,
+            reason=(
+                "exact rational arithmetic exceeded max_coefficient_bits during "
+                "matrix-rank verification or polynomial conjugacy expansion; "
+                "no equivalence or non-equivalence verdict was produced"
+            ),
+            max_coefficient_bits=max_coefficient_bits,
+            largest_coefficient_bits=coefficient_budget.largest_bits,
+        )
     except _ExpansionBudgetExceeded:
         return LinearSystemEquivalenceResult(
             status=UNRESOLVED_BUDGET,
@@ -261,6 +406,8 @@ def verify_linear_conjugacy(
                 "exact polynomial expansion exceeded max_intermediate_terms; "
                 "no equivalence or non-equivalence verdict was produced"
             ),
+            max_coefficient_bits=max_coefficient_bits,
+            largest_coefficient_bits=coefficient_budget.largest_bits,
         )
 
     residual_tuple = tuple(residuals)
@@ -278,4 +425,6 @@ def verify_linear_conjugacy(
             if equivalent
             else "at least one exact coordinate residual is nonzero"
         ),
+        max_coefficient_bits=max_coefficient_bits,
+        largest_coefficient_bits=coefficient_budget.largest_bits,
     )
