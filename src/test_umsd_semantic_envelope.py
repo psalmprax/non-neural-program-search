@@ -17,6 +17,8 @@ from umsd.semantic_envelope import (
 ZERO = (0, 0, 0, 0, 0, 0, 0)
 LENGTH = (1, 0, 0, 0, 0, 0, 0)
 TIME = (0, 0, 1, 0, 0, 0, 0)
+VELOCITY = (1, 0, -1, 0, 0, 0, 0)
+ENERGY = (2, 1, -2, 0, 0, 0, 0)
 
 
 def one_dimensional_decay(variable, rate=2):
@@ -103,11 +105,12 @@ def test_same_dimensions_but_different_quantity_kinds_are_flagged():
         source,
         target,
         ((1,),),
-        semantics("position", "mechanics", "x", kind="position", dimensions=LENGTH),
-        semantics("displacement-energy", "physics", "e", kind="energy", dimensions=LENGTH),
+        semantics("energy", "mechanics", "x", kind="energy", dimensions=ENERGY),
+        semantics("torque", "physics", "e", kind="torque", dimensions=ENERGY),
     )
     assert result.status == SEMANTIC_METADATA_INCOMPATIBLE
-    assert result.quantity_kind_mismatches == (("x", "e", "position", "energy"),)
+    assert result.quantity_kind_mismatches == (("x", "e", "energy", "torque"),)
+    assert result.dimension_mismatches == ()
 
 
 def test_context_tags_must_match_exactly():
@@ -154,7 +157,7 @@ def test_semantic_variable_order_may_differ_but_names_must_match():
         "src",
         "mechanics",
         (
-            SemanticVariable("v", "velocity", TIME, "m/s"),
+            SemanticVariable("v", "velocity", VELOCITY, "m/s"),
             SemanticVariable("x", "position", LENGTH, "m"),
         ),
         assumption_tags=("autonomous",),
@@ -164,7 +167,7 @@ def test_semantic_variable_order_may_differ_but_names_must_match():
         "robotics",
         (
             SemanticVariable("q", "position", LENGTH, "cm", Fraction(1, 100)),
-            SemanticVariable("p", "velocity", TIME, "m/s"),
+            SemanticVariable("p", "velocity", VELOCITY, "m/s"),
         ),
         assumption_tags=("autonomous",),
     )
