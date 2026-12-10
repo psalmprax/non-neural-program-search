@@ -62,6 +62,7 @@ from .system_equivalence import (
 from .semantic_envelope import (
     DYNAMICAL_MAP_NOT_VERIFIED,
     DYNAMICAL_MAP_UNRESOLVED_BUDGET,
+    SEMANTIC_METADATA_UNRESOLVED_BUDGET,
     SEMANTIC_METADATA_COMPATIBLE,
     SEMANTIC_METADATA_INCOMPATIBLE,
     SemanticModelEnvelope,
@@ -162,7 +163,7 @@ __all__ = [
     "enumerate_monomial_transformations", "monomial_candidate_count",
     "search_monomial_conjugacy",
     "DYNAMICAL_MAP_NOT_VERIFIED", "DYNAMICAL_MAP_UNRESOLVED_BUDGET",
-    "SEMANTIC_METADATA_COMPATIBLE",
+    "SEMANTIC_METADATA_UNRESOLVED_BUDGET", "SEMANTIC_METADATA_COMPATIBLE",
     "SEMANTIC_METADATA_INCOMPATIBLE", "SemanticModelEnvelope",
     "SemanticCorrespondenceResult", "SemanticEnvelopeInputError",
     "SemanticVariable", "adjudicate_semantic_correspondence",
