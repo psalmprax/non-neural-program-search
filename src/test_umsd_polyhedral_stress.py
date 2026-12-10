@@ -163,7 +163,7 @@ def test_independent_checker_revalidates_counterexample_after_nontrivial_map_and
 
     source_state = mapped_source_state(matrix, witness.point)
     assert independently_satisfies(source_domain, ("x", "y"), source_state)
-    assert independently_satisfies(target_domain, ("u", "v"), witness.point)
+    assert not independently_satisfies(target_domain, ("u", "v"), witness.point)
     assert witness.source_domain_satisfied
     assert not witness.target_domain_satisfied
 
