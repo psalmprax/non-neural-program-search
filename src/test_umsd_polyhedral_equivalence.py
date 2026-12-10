@@ -10,6 +10,7 @@ from umsd.polyhedral_equivalence import (
     POLYHEDRA_EQUIVALENT,
     POLYHEDRA_NOT_EQUIVALENT,
     UNRESOLVED_ELIMINATION_BUDGET,
+    UNRESOLVED_COEFFICIENT_BUDGET,
     PolyhedralEquivalenceInputError,
     verify_polyhedral_equivalence,
 )
@@ -320,3 +321,138 @@ def test_two_dimensional_counterexample_is_rational_and_satisfies_source_domain(
     assert x_value > Fraction(1, 3)
     assert counterexample.source_domain_satisfied
     assert not counterexample.target_domain_satisfied
+
+
+
+def test_coefficient_budget_rejects_oversized_input_rational_without_verdict():
+    source = zero_field("x")
+    target = zero_field("y")
+    large_bound = 2**64
+    source_domain = LinearConstraintSet(
+        ("x",), (con((1,), "LE", large_bound),)
+    )
+    target_domain = LinearConstraintSet(
+        ("y",), (con((1,), "LE", large_bound),)
+    )
+
+    result = verify_polyhedral_equivalence(
+        source,
+        target,
+        ((1,),),
+        source_domain,
+        target_domain,
+        max_coefficient_bits=64,
+    )
+    assert result.status == UNRESOLVED_COEFFICIENT_BUDGET
+    assert not result.complete
+    assert result.largest_coefficient_bits == 65
+    assert result.max_coefficient_bits == 64
+    assert result.source_to_target_status == "UNRESOLVED"
+    assert result.target_to_source_status == "UNRESOLVED"
+
+
+def test_coefficient_budget_catches_growth_created_inside_fourier_motzkin():
+    source = zero_field("x", "y")
+    target = zero_field("u", "v")
+    source_domain = LinearConstraintSet(
+        ("x", "y"),
+        (
+            con((1, Fraction(7, 5)), "LE", 1),
+            con((-1, Fraction(7, 5)), "LE", 1),
+        ),
+    )
+    target_domain = LinearConstraintSet(
+        ("u", "v"),
+        (
+            con((1, Fraction(7, 5)), "LE", 1),
+            con((-1, Fraction(7, 5)), "LE", 1),
+        ),
+    )
+
+    # Every supplied rational fits in three bits. Eliminating x combines
+    # 7/5 + 7/5 = 14/5, whose numerator needs four bits.
+    result = verify_polyhedral_equivalence(
+        source,
+        target,
+        ((1, 0), (0, 1)),
+        source_domain,
+        target_domain,
+        max_coefficient_bits=3,
+    )
+    assert result.status == UNRESOLVED_COEFFICIENT_BUDGET
+    assert not result.complete
+    assert result.largest_coefficient_bits == 4
+    assert result.reason.startswith("the exact Fourier-Motzkin computation exceeded")
+
+
+def test_coefficient_budget_rejects_invalid_limits():
+    source = zero_field("x")
+    target = zero_field("y")
+    source_domain = LinearConstraintSet(("x",), ())
+    target_domain = LinearConstraintSet(("y",), ())
+
+    for invalid in (0, -1, True, 1.5):
+        with pytest.raises(
+            PolyhedralEquivalenceInputError,
+            match="max_coefficient_bits must be a positive integer",
+        ):
+            verify_polyhedral_equivalence(
+                source,
+                target,
+                ((1,),),
+                source_domain,
+                target_domain,
+                max_coefficient_bits=invalid,
+            )
+
+
+def test_successful_result_reports_exact_rational_size_ceiling():
+    source = zero_field("x")
+    target = zero_field("y")
+    source_domain = LinearConstraintSet(
+        ("x",), (con((1,), "LE", Fraction(1, 3)),)
+    )
+    target_domain = LinearConstraintSet(
+        ("y",), (con((1,), "LE", Fraction(1, 3)),)
+    )
+    result = verify_polyhedral_equivalence(
+        source, target, ((1,),), source_domain, target_domain
+    )
+    assert result.status == POLYHEDRA_EQUIVALENT
+    assert result.complete
+    assert result.max_coefficient_bits == 16_384
+    assert 1 <= result.largest_coefficient_bits <= result.max_coefficient_bits
+
+
+
+def test_coefficient_budget_catches_denominator_growth_created_inside_elimination():
+    source = zero_field("x", "y")
+    target = zero_field("u", "v")
+    source_domain = LinearConstraintSet(
+        ("x", "y"),
+        (
+            con((1, Fraction(1, 5)), "LE", 1),
+            con((-1, Fraction(1, 7)), "LE", 1),
+        ),
+    )
+    target_domain = LinearConstraintSet(
+        ("u", "v"),
+        (
+            con((1, Fraction(1, 5)), "LE", 1),
+            con((-1, Fraction(1, 7)), "LE", 1),
+        ),
+    )
+
+    # The input denominators need at most three bits, but elimination can
+    # create 1/5 + 1/7 = 12/35, whose denominator needs six bits.
+    result = verify_polyhedral_equivalence(
+        source,
+        target,
+        ((1, 0), (0, 1)),
+        source_domain,
+        target_domain,
+        max_coefficient_bits=3,
+    )
+    assert result.status == UNRESOLVED_COEFFICIENT_BUDGET
+    assert not result.complete
+    assert result.largest_coefficient_bits == 6

@@ -156,6 +156,17 @@ class ConstraintPreservationResult:
     polyhedral_verification: object | None = None
 
 
+class _DiagnosticCoefficientBudgetExceeded(Exception):
+    """Syntactic diagnostics exceeded their independent rational-size guard."""
+
+
+def _check_diagnostic_rational(value: Fraction, max_coefficient_bits: int) -> None:
+    rational = Fraction(value)
+    bits = max(abs(rational.numerator).bit_length(), rational.denominator.bit_length())
+    if bits > max_coefficient_bits:
+        raise _DiagnosticCoefficientBudgetExceeded
+
+
 def _canonicalize(relation: str, augmented: tuple[Fraction, ...]) -> CanonicalConstraint:
     """Normalize scalar multiples for diagnostics only, never for the verdict."""
     first_nonzero = next((value for value in augmented if value), None)
@@ -178,28 +189,39 @@ def _diagnostic_atoms(
     constraints: LinearConstraintSet,
     required_order: tuple[str, ...],
     *,
+    max_coefficient_bits: int,
     source_order: tuple[str, ...] | None = None,
     matrix: tuple[tuple[Fraction, ...], ...] | None = None,
 ) -> tuple[CanonicalConstraint, ...]:
+    """Build optional atom diagnostics without exceeding the exact bit ceiling."""
     atoms = set()
     for constraint in constraints.constraints:
+        for value in constraint.coefficients:
+            _check_diagnostic_rational(value, max_coefficient_bits)
+        _check_diagnostic_rational(constraint.bound, max_coefficient_bits)
         coefficients = _ordered_coefficients(
             constraint, constraints.variables, source_order or required_order
         )
         if matrix is not None:
-            coefficients = tuple(
-                sum(
-                    coefficients[row] * matrix[row][column]
-                    for row in range(len(coefficients))
-                )
-                for column in range(len(required_order))
-            )
-        atoms.add(
-            _canonicalize(
-                constraint.relation,
-                coefficients + (constraint.bound,),
-            )
+            transformed = []
+            for column in range(len(required_order)):
+                total = Fraction(0)
+                for row in range(len(coefficients)):
+                    product = coefficients[row] * matrix[row][column]
+                    _check_diagnostic_rational(product, max_coefficient_bits)
+                    total += product
+                    _check_diagnostic_rational(total, max_coefficient_bits)
+                transformed.append(total)
+            coefficients = tuple(transformed)
+        for value in coefficients:
+            _check_diagnostic_rational(value, max_coefficient_bits)
+        canonical = _canonicalize(
+            constraint.relation,
+            coefficients + (constraint.bound,),
         )
+        for value in canonical[1]:
+            _check_diagnostic_rational(value, max_coefficient_bits)
+        atoms.add(canonical)
     return tuple(sorted(atoms))
 
 
@@ -212,6 +234,7 @@ def adjudicate_linear_constraint_preservation(
     *,
     max_intermediate_terms: int = 100_000,
     max_generated_rows: int = 100_000,
+    max_coefficient_bits: int = 16_384,
 ) -> ConstraintPreservationResult:
     """Verify exact domain preservation using STRUCT-009 after STRUCT-003.
 
@@ -237,6 +260,7 @@ def adjudicate_linear_constraint_preservation(
         POLYHEDRA_EQUIVALENT,
         POLYHEDRA_NOT_EQUIVALENT,
         UNRESOLVED_ELIMINATION_BUDGET,
+        UNRESOLVED_COEFFICIENT_BUDGET,
         PolyhedralEquivalenceInputError,
         verify_polyhedral_equivalence,
     )
@@ -250,6 +274,7 @@ def adjudicate_linear_constraint_preservation(
             target_constraints,
             max_generated_rows=max_generated_rows,
             max_intermediate_terms=max_intermediate_terms,
+            max_coefficient_bits=max_coefficient_bits,
         )
     except PolyhedralEquivalenceInputError as exc:
         raise ConstraintPreservationInputError(str(exc)) from exc
@@ -258,7 +283,10 @@ def adjudicate_linear_constraint_preservation(
         status = CONSTRAINT_DOMAIN_PRESERVED
     elif verification.status == POLYHEDRA_NOT_EQUIVALENT:
         status = CONSTRAINT_DOMAIN_NOT_PRESERVED
-    elif verification.status == UNRESOLVED_ELIMINATION_BUDGET:
+    elif verification.status in (
+        UNRESOLVED_ELIMINATION_BUDGET,
+        UNRESOLVED_COEFFICIENT_BUDGET,
+    ):
         status = CONSTRAINT_DOMAIN_UNRESOLVED_BUDGET
     elif verification.status == POLYHEDRAL_DYNAMICS_NOT_VERIFIED:
         status = DYNAMICAL_MAP_NOT_VERIFIED
@@ -266,14 +294,25 @@ def adjudicate_linear_constraint_preservation(
         raise RuntimeError(f"unrecognized STRUCT-009 status: {verification.status}")
 
     system_result = verification.system_verification
-    if system_result.status == SYSTEM_EQUIVALENT:
-        transformed_atoms = _diagnostic_atoms(
-            source_constraints,
-            target.variables,
-            source_order=source.variables,
-            matrix=system_result.transformation_matrix,
-        )
-        target_atoms = _diagnostic_atoms(target_constraints, target.variables)
+    if system_result.status == SYSTEM_EQUIVALENT and verification.complete:
+        try:
+            transformed_atoms = _diagnostic_atoms(
+                source_constraints,
+                target.variables,
+                max_coefficient_bits=max_coefficient_bits,
+                source_order=source.variables,
+                matrix=system_result.transformation_matrix,
+            )
+            target_atoms = _diagnostic_atoms(
+                target_constraints,
+                target.variables,
+                max_coefficient_bits=max_coefficient_bits,
+            )
+        except _DiagnosticCoefficientBudgetExceeded:
+            # Atom comparison is diagnostic only. If its optional arithmetic
+            # exceeds the ceiling, omit it without changing STRUCT-009's verdict.
+            transformed_atoms = ()
+            target_atoms = ()
     else:
         transformed_atoms = ()
         target_atoms = ()

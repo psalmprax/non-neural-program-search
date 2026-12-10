@@ -109,6 +109,7 @@ from .polyhedral_equivalence import (
     POLYHEDRA_EQUIVALENT,
     POLYHEDRA_NOT_EQUIVALENT,
     UNRESOLVED_ELIMINATION_BUDGET,
+    UNRESOLVED_COEFFICIENT_BUDGET,
     LinearDomainCounterexample,
     PolyhedralEquivalenceInputError,
     PolyhedralEquivalenceResult,
@@ -177,6 +178,7 @@ __all__ = [
     "farkas_support_candidate_count", "search_farkas_domain_equivalence",
     "POLYHEDRAL_DYNAMICAL_MAP_NOT_VERIFIED", "POLYHEDRA_EQUIVALENT",
     "POLYHEDRA_NOT_EQUIVALENT", "UNRESOLVED_ELIMINATION_BUDGET",
+    "UNRESOLVED_COEFFICIENT_BUDGET",
     "LinearDomainCounterexample", "PolyhedralEquivalenceInputError",
     "PolyhedralEquivalenceResult", "verify_polyhedral_equivalence",
 ]
