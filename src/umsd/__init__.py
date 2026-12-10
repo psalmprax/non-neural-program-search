@@ -71,6 +71,7 @@ from .semantic_envelope import (
 from .constraint_preservation import (
     CONSTRAINT_DOMAIN_NOT_PRESERVED,
     CONSTRAINT_DOMAIN_PRESERVED,
+    CONSTRAINT_DOMAIN_UNRESOLVED_BUDGET,
     DYNAMICAL_MAP_NOT_VERIFIED as CONSTRAINT_DYNAMICAL_MAP_NOT_VERIFIED,
     ConstraintPreservationInputError,
     ConstraintPreservationResult,
@@ -161,6 +162,7 @@ __all__ = [
     "SemanticCorrespondenceResult", "SemanticEnvelopeInputError",
     "SemanticVariable", "adjudicate_semantic_correspondence",
     "CONSTRAINT_DOMAIN_NOT_PRESERVED", "CONSTRAINT_DOMAIN_PRESERVED",
+    "CONSTRAINT_DOMAIN_UNRESOLVED_BUDGET",
     "CONSTRAINT_DYNAMICAL_MAP_NOT_VERIFIED", "ConstraintPreservationInputError",
     "ConstraintPreservationResult", "LinearConstraint", "LinearConstraintSet",
     "adjudicate_linear_constraint_preservation",
