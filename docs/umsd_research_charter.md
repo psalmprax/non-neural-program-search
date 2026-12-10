@@ -230,7 +230,7 @@ Implemented and merged as PR #22. It defines exact rational affine half-spaces/e
 
 ### UMSD-STRUCT-007 — Farkas-certified polyhedral domain equivalence
 
-Implemented and merged as PR #24. The verifier requires exact STRUCT-003 dynamics, a common rational feasible point, and explicit nonnegative rational Farkas multipliers proving each inclusion in both directions. Equalities are expanded into pairs of non-strict inequalities. Unlike STRUCT-006's atom matcher, this can certify a destination inequality derived from a combination of source inequalities. Invalid or missing certificates are rejected without claiming non-equivalence. Automatic multiplier search is a separate next milestone and must be budgeted and fail-closed.
+Implemented and merged as PR #24. The verifier requires exact STRUCT-003 dynamics, a common rational feasible point, and explicit nonnegative rational Farkas multipliers proving each inclusion in both directions. Equalities are expanded into pairs of non-strict inequalities. This can certify a destination inequality derived from a combination of source inequalities. The original STRUCT-006 atom comparison remains a syntactic diagnostic, while PR #30 aligns its public adjudicator with STRUCT-009. Invalid or missing certificates are rejected without claiming non-equivalence. Automatic multiplier search is a separate next milestone and must be budgeted and fail-closed.
 
 ### UMSD-STRUCT-008 — bounded exact Farkas multiplier proposer
 
@@ -238,7 +238,7 @@ Implemented and merged as PR #25. Search each destination inequality for a nonne
 
 ### UMSD-STRUCT-009 — exact polyhedral equivalence and counterexample witnesses
 
-Implemented and merged as PR #26. Under a STRUCT-003-verified map, decide both domain-inclusion directions by exact strict-complement feasibility with Fourier–Motzkin elimination. If an inclusion fails, return a rational state satisfying one domain and violating a row of the other. If both domains are empty, this version can still establish equality. Use a cumulative generated-row budget and return unresolved on exhaustion. The independent method complements STRUCT-007's compact Farkas proof objects and can characterize the cases where STRUCT-006 conservatively rejects different constraint decompositions.
+Implemented and merged as PR #26. Under a STRUCT-003-verified map, decide both domain-inclusion directions by exact strict-complement feasibility with Fourier–Motzkin elimination. If an inclusion fails, return a rational state satisfying one domain and violating a row of the other. If both domains are empty, this version can still establish equality. Use a cumulative generated-row budget and return unresolved on exhaustion. The independent method complements STRUCT-007's compact Farkas proof objects and supersedes the original STRUCT-006 atom-matcher limitation on different constraint decompositions.
 
 ### UMSD-XFER-001 — preregistered cross-domain transfer benchmark
 
