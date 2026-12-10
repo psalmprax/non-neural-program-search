@@ -1,6 +1,6 @@
 # UMSD-STRUCT-005 — Typed scientific-model semantic envelope
 
-**Status:** implementation prototype; PR validation required.  
+**Status:** implemented and merged as PR #21; Core and QPhase CI passed.  
 **Date:** 10 December 2026  
 **Module:** \`src/umsd/semantic_envelope.py\`
 
@@ -47,7 +47,7 @@ A model envelope contains:
 - admissible-state-set tags;
 - boundary/initial-condition tags.
 
-Context tags are opaque stable identifiers. The first implementation requires exact equality of each tag category; it does not interpret natural-language descriptions or transform constraints into a new coordinate system.
+Context tags are opaque stable identifiers. The implementation requires exact equality of each tag category; it does not interpret natural-language descriptions or transform constraints into a new coordinate system. Critically, equal constraint or admissible-state tags do not prove that the coordinate map preserves the underlying sets. A sign flip can reverse a half-space while the opaque labels remain equal. STRUCT-006 adds a separate explicit linear-constraint set check.
 
 Different domain labels are allowed and retained as provenance. A domain-label difference neither proves nor disproves correspondence.
 
@@ -94,7 +94,7 @@ A passing result establishes only consistency of the supplied mathematical map w
 
 This version does not automatically transform parameter values, constraints, admissible state domains, forcing functions, time coordinates or boundary conditions. It requires their opaque tags to match exactly. Parameter tags identify declared parameter families/signatures only; they do not carry a complete parameter schema or transformation law. It does not support affine/nonlinear coordinate maps, time rescaling, dimension-changing maps, non-polynomial systems, or non-autonomous/rough PDE solution theories.
 
-The envelope is deliberately conservative. A future extension may add independently checkable transformation rules for constraints and admissible sets, plus a controlled quantity ontology and validated unit registry.
+The envelope is deliberately conservative. STRUCT-006 now adds an independent, bounded check for finite conjunctions of rational non-strict affine half-spaces and affine equalities. This does not interpret or replace opaque tags, and it is not a general polyhedral-equivalence algorithm. A controlled quantity ontology and validated unit registry remain future work.
 
 ## Tests
 
@@ -112,7 +112,7 @@ These tests validate the implementation contract. They do not establish physical
 
 ## Next gate
 
-After CI passes, add frozen positive/negative model fixtures with independently reviewed metadata, then test whether the envelope blocks deliberately invalid but algebraically conjugate examples. Only after that should UMSD consider transforming constraints or building a broader scientific ontology.
+Next, validate STRUCT-006 against frozen positive/negative domain fixtures and an independent exact polyhedral checker. Equal opaque tags must never be treated as evidence that the underlying domain is preserved.
 
 
 ### Time-coordinate restriction
