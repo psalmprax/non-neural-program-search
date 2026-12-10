@@ -50,15 +50,16 @@ The proposer first requires STRUCT-003 exact dynamical conjugacy and a caller-su
 - `NO_FARKAS_CERTIFICATE_FOUND`: no support certificate was found for one row after exhaustive support enumeration. This is not emitted as a domain non-equivalence verdict; no counterexample state is returned.
 - `UNRESOLVED_SEARCH_BUDGET`: the precomputed complete support class exceeds the declared budget. No enumeration is started.
 - `COMMON_FEASIBLE_POINT_INVALID`: the supplied exact rational point does not satisfy both domains.
-- `DYNAMICAL_MAP_NOT_VERIFIED`: STRUCT-003 did not establish the supplied map.
+- `DYNAMICAL_MAP_NOT_VERIFIED`: STRUCT-003 completed but did not establish the supplied map.
+- `DYNAMICAL_MAP_UNRESOLVED_BUDGET`: STRUCT-003 could not complete within its polynomial-term or rational coefficient-bit budget; no Farkas support search is started.
 - `FARKAS_PROPOSAL_VERIFICATION_FAILED`: the separate verifier rejected a constructed proposal; the candidate is not accepted.
 
 ## Scope and limits
 
 The search is exact and complete over the declared support class for Farkas multipliers, but the combinatorial count can grow quickly. It does not search for a common feasible point, handle empty domains, return counterexamples, support strict/disjunctive/nonlinear constraints, or discover coordinate maps. The supplied dynamics map remains a prerequisite.
 
-The proposer is a bounded proof-search component, not a heuristic optimizer. Search exhaustion is unresolved, and only the independent verifier can issue a preservation result.
+The proposer is a bounded proof-search component, not a heuristic optimizer. Its prerequisite STRUCT-003 call uses the default 16,384-bit rational ceiling; exhaustion remains explicitly unresolved and is never treated as a failed map. This ceiling does not yet bound the Farkas multiplier search arithmetic itself. Search exhaustion is unresolved, and only the independent verifier can issue a preservation result.
 
 ## Tests
 
-Synthetic tests cover exact scaled half-spaces, two-dimensional redundant constraints derived by combining source rows, equality expansion, common-point and dynamical-map gates, complete budget calculation with no partial output, non-implication abstention, and unconstrained nonempty domains.
+Synthetic tests cover exact scaled half-spaces, two-dimensional redundant constraints derived by combining source rows, equality expansion, common-point, verified-map and unresolved-dynamical-budget gates, complete budget calculation with no partial output, non-implication abstention, and unconstrained nonempty domains.
