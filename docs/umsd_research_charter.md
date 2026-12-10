@@ -127,19 +127,21 @@ The system must distinguish:
 
 Abstention is a valid result. No argmax or forced winner should turn an ambiguous candidate set into a false unique discovery.
 
-### 4.6 Cross-domain correspondence and transfer
+### 4.6 Relation-preserving equivalence before transfer
 
-This layer compares accepted or provisionally supported structures across domains. It should state precisely which transformations are allowed, for example:
+UMSD must distinguish several increasingly strong claims:
 
-- renaming or permutation of variables;
-- global nonzero scalar normalization;
-- invertible linear or affine changes of coordinates;
-- dimensionally valid parameter transformations;
-- structure-specific equivalences such as graph isomorphism or conjugacy.
+1. **Expression equivalence:** individual expressions match under a declared transformation.
+2. **Invariant-family equivalence:** exact invariant subspaces match, even if their supplied bases differ.
+3. **Dynamical equivalence:** complete vector fields or transition relations correspond under a declared invertible transformation.
+4. **Scientific-model equivalence:** the mathematical correspondence also respects variable meanings, units, admissible states, parameters, constraints, forcing, and boundary/initial assumptions.
+5. **Cross-domain transfer:** source-domain knowledge measurably improves target-domain discovery against matched target-only baselines.
 
-Transformations should be added one class at a time, with exact or independently checkable certificates. A match under variable permutation is not a match under arbitrary nonlinear coordinate changes.
+These levels must not be collapsed. A common polynomial form or matching invariant family does not alone establish corresponding dynamics or physical equivalence.
 
-The stronger test is transfer: does a structure found in source domains measurably reduce search cost, improve identification, or improve prediction in a target domain whose governing law and coefficients were held out?
+Transformations are added one class at a time, with exact or independently checkable witnesses. The first complete-system verifier checks polynomial vector fields under a supplied invertible rational linear map. It verifies the witness; it does not discover the map. Affine/nonlinear maps, time rescaling and dimension-changing transformations require separate contracts and tests.
+
+Transfer experiments come later. They must use frozen target systems, hidden target laws/coefficients, matched compute budgets, negative controls, and independent verification. A claimed transfer benefit must exceed target-only discovery and simple structural baselines.
 
 ### 4.7 Evidence and replication
 
@@ -184,47 +186,48 @@ As of 10 December 2026:
 | UMSD-001 | Exact bounded polynomial first-integral discovery for rational polynomial vector fields, with independent exact verification | Merged into `stage`; synthetic chemical-conversion and oscillator examples plus scoped negative/budget outcomes. |
 | UMSD-PDE-001 | Exact rational differential-polynomial grammar, jet multi-indices, total derivatives, typed PDE systems | Merged into `stage`; represents advection–diffusion, logistic reaction–diffusion, and Gray–Scott equations. Not a PDE solver or analytic theorem prover. |
 | UMSD-PDE-002 | Sparse PDE right-hand-side proposal from precomputed field jets, train-only STLSQ, held-out testing, identifiability checks | Merged into `stage`; synthetic analytic advection–diffusion tests only. Not yet benchmarked against external PDE-FIND/SINDy baselines. |
-| UMSD-STRUCT-001 | Exact polynomial-invariant comparison under variable permutation and nonzero rational global scaling | Current branch; narrow structural equivalence, not semantic or physical equivalence. |
+| UMSD-STRUCT-001 | Exact polynomial-invariant comparison under variable permutation and nonzero rational global scaling | Merged into `stage`; expression-level equivalence only. |
+| UMSD-STRUCT-002 | Exact rational row-space comparison of polynomial invariant families | Merged into `stage` after the corrected core workflow passed. Algebraic invariant-family equivalence only; not physical equivalence. |
+| UMSD-STRUCT-003 | Exact verification of complete polynomial vector fields under a supplied invertible rational linear coordinate map | Proposed in PR #19; core and QPhase CI pending/running. Verifies a supplied witness; does not discover transformations or establish physical equivalence. |
 
 The merged PDE discovery module assumes derivative samples are supplied. It does not estimate derivatives from raw data. Its numeric coefficients are hypotheses and must not be passed to exact symbolic verification as if they were proven rational coefficients.
 
 ## 7. Immediate implementation sequence
 
-### UMSD-STRUCT-001 — narrow exact structural equivalence
+### UMSD-STRUCT-001 — expression-level exact equivalence
 
-Implement canonical fingerprints for exact polynomial invariants under:
-1. variable renaming;
-2. permutation of state-variable axes;
-3. multiplication of the entire invariant by a nonzero rational scalar.
-
-Enumerate the complete permutation set only when it fits a declared budget. If not, return an unresolved-budget status. Provide a mapping witness and exact rational scale when equivalent.
-
-Acceptance tests:
-- (A+B) and (X+Y) match after variable permutation/renaming;
-- nonzero rational multiples match;
-- (4x^2+v^2) and (4q^2+p^2) match under a permutation;
-- (4x^2+v^2) and (9q^2+p^2) do not match under this narrow transformation group;
-- coefficient or exponent changes are detected;
-- high-dimensional permutation exhaustion is unresolved, not a negative result;
-- canonicalization is deterministic.
+Completed and merged. The comparator handles variable permutation and nonzero rational global scaling, with exhaustive-search budget semantics.
 
 ### UMSD-STRUCT-002 — invariant-family comparison
 
-Compare spans/families of invariants rather than only individual basis vectors. Basis vectors can change with solver choice even when the underlying invariant subspace is the same. Add exact subspace and transformation certificates with dimension and budget limits.
+Merged into `stage` after the corrected core workflow passed. Compare rational spans rather than pairing arbitrary basis vectors. Exact RREF must make results independent of generator order, redundant generators, basis changes and nonzero row scaling.
 
-### UMSD-STRUCT-003 — broader transformation groups
+### UMSD-STRUCT-003 — complete-system linear conjugacy verification
 
-Explore linear coordinate transformations or conjugacy only after exact permutation/scalar cases are independently tested. Use exact certificates for rational transformations and explicit unresolved results for incomplete searches.
+Complete validation and merge PR #19. Check the exact identity
+\[
+F(Ay)=A G(y)
+\]
+for a supplied invertible rational matrix \(A\). Return exact residuals for negative cases and unresolved status on resource exhaustion. This is verification, not transformation discovery.
 
-### UMSD-XDOMAIN-001 — preregistered cross-domain benchmark
+### UMSD-STRUCT-004 — bounded transformation proposers
 
-Use several genuinely different domains with source/target separation. Begin with analytically known invariant families and then add observation-derived models. Compare:
-- independent per-domain search;
-- shared structural fingerprints only;
-- source-informed target search;
-- simple domain-specific and symbolic baselines.
+Only after STRUCT-003 is stable, add proposers for finite, justified transformation classes (for example signed permutations or a finitely bounded rational diagonal family). Every proposer must disclose its search bounds and cannot certify its own output. A complete search may claim no witness only inside its declared finite class.
 
-The target equations, parameters, and labels must be withheld from source discovery. Measure exact recovery, false-match rate, unresolved rate, computational work, and whether source knowledge actually reduces target search cost.
+### UMSD-STRUCT-005 — semantic model envelope
+
+Represent variable meanings, units/dimensions, admissible states, model parameters, constraints, forcing, and boundary/initial assumptions. Distinguish purely algebraic coordinate conjugacy from physically meaningful equivalence.
+
+### UMSD-XFER-001 — preregistered cross-domain transfer benchmark
+
+Do not start this as the next milestone. It becomes justified only after the previous equivalence gates are validated. Use frozen source/target systems and hidden target laws/coefficients. Compare:
+- target-only discovery at matched compute budget;
+- source-informed target discovery;
+- structural fingerprints without transfer;
+- random/degree-matched mappings;
+- domain-specific and symbolic baselines.
+
+Use positive controls with known transformations and negative controls that preserve superficial polynomial features while changing dynamics. Measure exact recovery, false-match rate, unresolved rate, compute cost, and target search improvement. A common expression or invariant-family shape is not a transfer result.
 
 ### UMSD-OBS-001 — observations to structures
 
