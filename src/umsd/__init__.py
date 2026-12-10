@@ -1,4 +1,4 @@
-"""Universal Mathematical Structure Discovery: exact symbolic primitives."""
+"""Universal Mathematical Structure Discovery: exact and empirical primitives."""
 
 from .invariants import (
     FOUND,
@@ -20,6 +20,17 @@ from .pde import (
     partial,
     scalar_field,
 )
+from .pde_discovery import (
+    FIT_NOT_VALIDATED,
+    NO_SPARSE_MODEL,
+    RECOVERED_ON_HOLDOUT,
+    UNRESOLVED_IDENTIFIABILITY,
+    UNRESOLVED_NUMERICAL,
+    PDEDiscoveryInputError,
+    PDEDiscoveryResult,
+    DiscoveredPDETerm,
+    discover_pde_rhs,
+)
 
 __all__ = [
     "FOUND", "NO_INVARIANT_IN_BOUNDED_ANSATZ", "UNRESOLVED_BUDGET",
@@ -27,4 +38,8 @@ __all__ = [
     "UMSDInputError", "discover_polynomial_invariants", "verify_polynomial_invariant",
     "DifferentialPolynomial", "PDESystem", "PDEInputError", "jet",
     "linear_combination", "partial", "scalar_field",
+    "FIT_NOT_VALIDATED", "NO_SPARSE_MODEL", "RECOVERED_ON_HOLDOUT",
+    "UNRESOLVED_IDENTIFIABILITY", "UNRESOLVED_NUMERICAL",
+    "PDEDiscoveryInputError", "PDEDiscoveryResult", "DiscoveredPDETerm",
+    "discover_pde_rhs",
 ]
