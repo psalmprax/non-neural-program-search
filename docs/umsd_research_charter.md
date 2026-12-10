@@ -195,6 +195,7 @@ As of 10 December 2026:
 | UMSD-STRUCT-007 | Bidirectional Farkas-certificate verification of rational polyhedral domain equivalence | Implemented and merged as PR #24; Core passed all 30 steps and QPhase passed all 17 steps. Requires exact rational multipliers, a common feasible point, and the exact STRUCT-003 dynamical witness. Verifies rather than searches for certificates. |
 | UMSD-STRUCT-008 | Bounded exact Farkas multiplier proposer using conic Carathéodory support limits | Implemented and merged as PR #25; Core passed all 30 steps and QPhase passed all 17 steps. Precomputes the full bidirectional support count before enumeration and submits complete proposals to STRUCT-007. |
 | UMSD-STRUCT-009 | Exact Fourier–Motzkin polyhedral equivalence with rational counterexample witnesses | Implemented and merged as PR #26; Core passed all 30 steps and QPhase passed all 17 steps. Decides both inclusion directions under STRUCT-003, returns exact rational counterexamples for inequality, and abstains on cumulative row-budget exhaustion. |
+| UMSD-STRUCT-010 | Differential cross-validation of the polyhedral referee against an independent FME oracle and Farkas certificates | Implemented on branch `research/umsd-014-polyhedral-crossvalidation`; PR validation pending. Uses 40 deterministic small rational-domain pairs plus positive Farkas and negative interval fixtures. |
 
 The merged PDE discovery module assumes derivative samples are supplied. It does not estimate derivatives from raw data. Its numeric coefficients are hypotheses and must not be passed to exact symbolic verification as if they were proven rational coefficients.
 
@@ -239,6 +240,10 @@ Implemented and merged as PR #25. Search each destination inequality for a nonne
 ### UMSD-STRUCT-009 — exact polyhedral equivalence and counterexample witnesses
 
 Implemented and merged as PR #26. Under a STRUCT-003-verified map, decide both domain-inclusion directions by exact strict-complement feasibility with Fourier–Motzkin elimination. If an inclusion fails, return a rational state satisfying one domain and violating a row of the other. If both domains are empty, this version can still establish equality. Use a cumulative generated-row budget and return unresolved on exhaustion. The independent method complements STRUCT-007's compact Farkas proof objects and can characterize the cases where STRUCT-006 conservatively rejects different constraint decompositions.
+
+### UMSD-STRUCT-010 — differential polyhedral cross-validation
+
+Implemented on branch `research/umsd-014-polyhedral-crossvalidation`; PR validation pending. Run 40 fixed-seed rational-domain pairs through STRUCT-009 and a separate test-only Fourier–Motzkin oracle, independently check each counterexample state, and cross-check a redundant triangle fixture against exact Farkas certificates. This is a bounded regression campaign rather than a universal correctness proof. Follow it with mutation tests for row elimination, strictness and witness reconstruction, then frozen scientific-model fixtures.
 
 ### UMSD-XFER-001 — preregistered cross-domain transfer benchmark
 
