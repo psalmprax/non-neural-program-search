@@ -40,7 +40,7 @@ The referee runs exact Fourier–Motzkin elimination on the source constraints p
 
 - If feasible, exact back-substitution returns a rational point in (P) that violates this row of (Q).
 - If infeasible, this row has no counterexample in (P).
-- If the cumulative row-generation budget is exhausted, the inclusion is unresolved.
+- If the cumulative row-generation budget or exact coefficient-bit budget is exhausted, the inclusion is unresolved.
 
 Inclusion is proven only after every strict complement has been proved infeasible. Polyhedral equality requires both inclusion directions.
 
@@ -55,6 +55,7 @@ Back-substitution reconstructs a rational point from the saved pre-elimination s
 - `POLYHEDRA_EQUIVALENT`: all strict complements were proved infeasible in both directions. This includes the case where both represented domains are empty.
 - `POLYHEDRA_NOT_EQUIVALENT`: at least one exact rational counterexample was found.
 - `UNRESOLVED_ELIMINATION_BUDGET`: the cumulative generated-row budget was exhausted before both inclusion directions were decided.
+- `UNRESOLVED_COEFFICIENT_BUDGET`: an exact input, transformed coefficient, elimination intermediate, normalized row, or reconstructed witness exceeded the declared rational bit ceiling. No domain verdict is produced.
 - `DYNAMICAL_MAP_NOT_VERIFIED`: STRUCT-003 did not establish the supplied dynamical map, so domain comparison was not attempted.
 
 The result records each inclusion direction separately and carries counterexample point, direction, violated row, and checks that the point satisfies the source/target domains as appropriate.
@@ -63,13 +64,13 @@ The result records each inclusion direction separately and carries counterexampl
 
 This is exact for finite conjunctions of rational non-strict affine half-spaces and affine equalities under a supplied invertible rational linear map. It handles redundant constraints, linear combinations of inequalities, different row decompositions, and empty domains.
 
-It does not support strict constraints as domain inputs, disjunctions, nonlinear or semialgebraic constraints, integer/lattice domains, nonlinear coordinate transformations, or time rescaling. Strict inequalities appear internally only as counterexample complements. Fourier–Motzkin can grow exponentially; the cumulative row budget therefore remains explicit and exhaustion is unresolved.
+It does not support strict constraints as domain inputs, disjunctions, nonlinear or semialgebraic constraints, integer/lattice domains, nonlinear coordinate transformations, or time rescaling. Strict inequalities appear internally only as counterexample complements. Fourier–Motzkin can grow exponentially in row count and can also create large exact numerators/denominators. The cumulative row budget and coefficient-bit budget therefore remain explicit. The coefficient budget defaults to `max_coefficient_bits=16384`; bit length is the maximum of the absolute numerator bit length and denominator bit length of each rational. It is checked on domain inputs, the supplied transformation, transformed rows, every elimination product/sum, normalized rows, back-substitution arithmetic and final witness re-evaluation. Exceeding the ceiling returns `UNRESOLVED_COEFFICIENT_BUDGET`; it never becomes a negative or positive equivalence verdict. The result reports the configured ceiling and largest observed rational bit length.
 
 The method is a separate exact referee, not a floating-point LP result. STRUCT-007 Farkas certificates remain valuable as compact proof objects; STRUCT-009 supplies an independent decision route and rational counterexamples for the same bounded fragment.
 
 ## Tests
 
-Synthetic tests cover unequal intervals with an exact counterexample, sign-flip mismatches in both directions, redundant triangle constraints, differently represented empty domains, empty versus nonempty domains, affine equalities, variable-order normalization, closed-boundary strictness, elimination-budget abstention, and failed dynamics gating.
+Synthetic tests cover unequal intervals with an exact counterexample, sign-flip mismatches in both directions, redundant triangle constraints, differently represented empty domains, empty versus nonempty domains, affine equalities, variable-order normalization, closed-boundary strictness, row-budget abstention, input and intermediate coefficient-growth abstention, exact bit-budget validation, and failed dynamics gating.
 
 
 ## Independent cross-checks
@@ -85,4 +86,4 @@ These are deterministic synthetic algebraic tests. They do not measure scientifi
 
 ## Next gate
 
-Completed the first deterministic validation layer in PR #28: compare seeded small rational polyhedra against the independent STRUCT-006 test oracle and the STRUCT-007/008 Farkas path; mutate destination bounds to test strict-complement orientation; and recheck rational witnesses against original domain constraints. Remaining before transfer: add a frozen, human-reviewed cross-domain fixture set, adversarial coefficient-growth cases and a separately implemented witness checker. Do not treat synthetic algebraic cross-checks as physical-transfer evidence.
+Completed the first deterministic validation layer in PR #28: compare seeded small rational polyhedra against the independent STRUCT-006 test oracle and the STRUCT-007/008 Farkas path; mutate destination bounds to test strict-complement orientation; and recheck rational witnesses against original domain constraints. Remaining before transfer: add a frozen, human-reviewed cross-domain fixture set and continue adversarial witness-reconstruction testing across higher-dimensional and ill-conditioned rational systems. Do not treat synthetic algebraic cross-checks as physical-transfer evidence.
