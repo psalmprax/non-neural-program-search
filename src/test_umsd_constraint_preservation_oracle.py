@@ -274,7 +274,7 @@ def test_two_dimensional_oracle_confirms_combination_derived_redundancy():
         source_domain,
         target_domain,
     )
-    oracle = _polyhedra_equal(
+    oracle = _z3_formulas_equal(
         _domain_formula(source_domain, source_coordinates),
         _domain_formula(target_domain, target_coordinates),
     )
