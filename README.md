@@ -29,6 +29,7 @@ and replication contract. The QPhase backend is one domain-specific user of that
 - [Scientific discovery platform](docs/scientific-platform.md): cross-science mission, adapter architecture, evidence rules, and implementation boundaries.
 - [UMSD v0.1](docs/umsd_v0.1.md): the first exact, degree-bounded polynomial-invariant discovery primitive and its cross-domain validation gates.
 - [UMSD PDE foundation](docs/umsd_pde_foundation.md): exact differential-polynomial algebra, advection–diffusion and reaction–diffusion representations, and formal/numerical validation gates.
+- [UMSD PDE discovery](docs/umsd_pde_discovery_v0.1.md): bounded sparse PDE-RHS proposals using precomputed field jets, train-only fitting, held-out validation and fail-closed identifiability checks.
 - [What goes into the final system](docs/final_system.md): every tested component in one of five categories.
 - [Project log](docs/project_log.md): the path from the opening question to thirty-two studies.
 - [Architecture](docs/architecture.md): the system drawn as a layered network, and where each part
