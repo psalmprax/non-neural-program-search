@@ -9,7 +9,7 @@ name: Core engine tests
 
 on:
   push:
-    branches: [stage]
+    branches: [stage, research/umsd-013-polyhedral-counterexamples]
     paths:
       - "src/**"
       - "pyproject.toml"
