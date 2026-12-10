@@ -39,6 +39,7 @@ and replication contract. The QPhase backend is one domain-specific user of that
 - [UMSD Farkas domain equivalence](docs/umsd_farkas_preservation_v0.1.md): exact bidirectional rational Farkas-certificate verification for polyhedral domain equivalence under a supplied dynamical map.
 - [UMSD bounded Farkas proposer](docs/umsd_farkas_search_v0.1.md): bounded exact support search for Farkas multipliers, with a precomputed Carathéodory search budget and independent verification.
 - [UMSD polyhedral equivalence](docs/umsd_polyhedral_equivalence_v0.1.md): exact Fourier–Motzkin set comparison with rational counterexample states and explicit elimination budgets.
+- [UMSD polyhedral cross-validation](docs/umsd_polyhedral_crossvalidation_v0.1.md): deterministic differential tests across the exact polyhedral referee, an independent Fourier–Motzkin oracle, and Farkas certificates.
 - [UMSD PDE foundation](docs/umsd_pde_foundation.md): exact differential-polynomial algebra, advection–diffusion and reaction–diffusion representations, and formal/numerical validation gates.
 - [UMSD PDE discovery](docs/umsd_pde_discovery_v0.1.md): bounded sparse PDE-RHS proposals using precomputed field jets, train-only fitting, held-out validation and fail-closed identifiability checks.
 - [What goes into the final system](docs/final_system.md): every tested component in one of five categories.
