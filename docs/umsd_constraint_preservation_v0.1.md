@@ -1,6 +1,6 @@
 # UMSD-STRUCT-006 — Transformation-aware linear constraint preservation
 
-**Status:** STRUCT-006 baseline merged as PR #22; exact polyhedral-equivalence upgrade proposed in PR #24.  
+**Status:** STRUCT-006 baseline merged as PR #22; compatibility API alignment with STRUCT-009 proposed in PR #30.  
 **Date:** 10 December 2026  
 **Module:** `src/umsd/constraint_preservation.py`
 
@@ -8,7 +8,7 @@
 
 Close a specific gap in STRUCT-005. Matching opaque constraint or admissible-state tags does not prove that the coordinate transformation preserves the represented state domain. For example, a sign flip maps a nonnegative half-line to a nonpositive half-line even when two envelopes carry identical labels.
 
-STRUCT-006 checks an explicit, exact fragment of state-domain semantics under the same coordinate map used by STRUCT-003. The initial PR #22 implementation used normalized atom-set matching. PR #24 replaces that sufficient-but-incomplete comparison with exact bidirectional polyhedral implication.
+STRUCT-006 checks an explicit, exact fragment of state-domain semantics under the same coordinate map used by STRUCT-003. The initial PR #22 implementation used normalized atom-set matching. STRUCT-009 (PR #26) subsequently added the authoritative exact bidirectional polyhedral referee with rational counterexamples. PR #30 makes this earlier STRUCT-006 API delegate to STRUCT-009 so the two public entry points cannot issue contradictory verdicts.
 
 ## Mathematical contract
 
@@ -58,7 +58,7 @@ A positive result proves both inclusions and therefore equality of the represent
 - `CONSTRAINT_DOMAIN_UNRESOLVED_BUDGET`: the exact dynamics passed, but the polyhedral decision exceeded its generated-row or elimination-pair budget. No domain verdict is produced.
 - `DYNAMICAL_MAP_NOT_VERIFIED`: STRUCT-003 did not produce an exact positive result; domain preservation is not adjudicated.
 
-The result includes the exact dynamical referee output, syntactic atom diagnostics, failed inclusion details when an exact negative result is found, and generated-row/elimination-pair counts.
+The STRUCT-006 compatibility result includes the canonical STRUCT-009 result, exact dynamical referee output, syntactic atom diagnostics, rational counterexample-derived failed inclusions, and generated-row count. The `unmatched_*` arrays are syntactic diagnostics only and never determine the verdict.
 
 ## Deliberate incompleteness
 
@@ -79,9 +79,9 @@ These tests validate the implementation contract only. They are not empirical ev
 
 ## Independent exact validation oracle
 
-The test-only module `src/test_umsd_constraint_preservation_oracle.py` uses Z3 exact linear real arithmetic as an independent decision oracle (converted in PR #24). It checks both set inclusions by testing satisfiability of each domain conjoined with the negation of the other. Rational constants are encoded as exact rational `RealVal` terms. It does not call production Fourier–Motzkin helpers, canonicalization, or atom matching.
+The test-only module `src/test_umsd_constraint_preservation_oracle.py` uses Z3 exact linear real arithmetic as an independent decision oracle. It checks both set inclusions by testing satisfiability of each domain conjoined with the negation of the other. Rational constants are encoded as exact rational `RealVal` terms. It does not call production Fourier–Motzkin helpers, witness reconstruction, canonicalization, or atom matching. Compatibility helpers `_domain_rows` and `_polyhedra_equal` are also retained for the STRUCT-009 randomized cross-check suite.
 
-The cross-check covers scaled half-spaces, sign-flip orientation, equalities, distinct intervals, redundant constraints, differently described empty domains, and a two-dimensional triangle whose redundant facets follow from combinations of other inequalities. This oracle is test-only and does not become a runtime dependency of the production UMSD API.
+The cross-check covers scaled half-spaces, sign-flip orientation, equalities, distinct intervals, redundant constraints, differently described empty domains, and a two-dimensional triangle whose redundant facets follow from combinations of other inequalities. STRUCT-009 is the canonical production decision engine; the STRUCT-006 API is a compatibility façade. Z3 remains test-only and is not a runtime dependency of the production UMSD API.
 
 ## Next gate
 
