@@ -180,7 +180,7 @@ def test_time_derivatives_cannot_be_smuggled_into_the_candidate_library():
             dependent_fields=("u",),
             time_variable="t",
             target=("u", (1, 0)),
-            candidate_jets=(("u", (1, 0)), ("u", (0, 1))),
+            candidate_jets=(("u", (0, 0)), ("u", (2, 0)), ("u", (0, 1))),
             train_indices=train,
             test_indices=test,
         )
