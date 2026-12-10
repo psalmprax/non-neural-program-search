@@ -8,7 +8,7 @@ from umsd.semantic_envelope import (
     DYNAMICAL_MAP_NOT_VERIFIED,
     SEMANTIC_METADATA_COMPATIBLE,
     SEMANTIC_METADATA_INCOMPATIBLE,
-    ModelSemanticEnvelope,
+    SemanticModelEnvelope,
     SemanticEnvelopeInputError,
     SemanticVariable,
     adjudicate_semantic_correspondence,
@@ -43,7 +43,7 @@ def semantics(
     admissible_states=(),
     boundary=("no_boundary",),
 ):
-    return ModelSemanticEnvelope(
+    return SemanticModelEnvelope(
         model_id=model_id,
         domain=domain,
         variables=(
@@ -157,7 +157,7 @@ def test_semantic_variable_order_may_differ_but_names_must_match():
         variables=("q", "p"),
         components=({(1, 0): -1}, {(0, 1): -1}),
     )
-    source_meta = ModelSemanticEnvelope(
+    source_meta = SemanticModelEnvelope(
         "src",
         "mechanics",
         (
@@ -166,7 +166,7 @@ def test_semantic_variable_order_may_differ_but_names_must_match():
         ),
         assumption_tags=("autonomous",),
     )
-    target_meta = ModelSemanticEnvelope(
+    target_meta = SemanticModelEnvelope(
         "dst",
         "robotics",
         (
@@ -199,9 +199,9 @@ def test_invalid_dimension_signature_and_unit_scale_are_rejected():
 def test_duplicate_semantic_names_or_context_tags_are_rejected():
     variable = SemanticVariable("x", "position", LENGTH, "m")
     with pytest.raises(SemanticEnvelopeInputError, match="unique"):
-        ModelSemanticEnvelope("m", "mechanics", (variable, variable))
+        SemanticModelEnvelope("m", "mechanics", (variable, variable))
     with pytest.raises(SemanticEnvelopeInputError, match="duplicate tags"):
-        ModelSemanticEnvelope("m", "mechanics", (variable,), assumption_tags=("closed", "closed"))
+        SemanticModelEnvelope("m", "mechanics", (variable,), assumption_tags=("closed", "closed"))
 
 
 def test_semantic_variables_must_cover_the_vector_field_exactly():
