@@ -153,3 +153,12 @@ def test_leibniz_rule_counts_repeated_identical_factors_with_multiplicity():
     u = scalar_field("u", variables)
     ux = partial("u", variables, "x")
     assert (u * u).differentiate("x", variables) == 2 * u * ux
+
+
+def test_identity_checker_rejects_jets_outside_the_pde_system_schema():
+    variables = ("t", "x")
+    system = PDESystem(variables, ("u",), (partial("u", variables, "t"),), time_variable="t")
+    with pytest.raises(PDEInputError, match="undeclared field"):
+        system.verify_equation_identity(partial("v", variables, "x"), partial("v", variables, "x"))
+    with pytest.raises(PDEInputError, match="wrong derivative dimension"):
+        system.verify_equation_identity(DP.derivative("u", (0, 1, 0)), DP.derivative("u", (0, 1, 0)))
