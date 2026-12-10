@@ -1,6 +1,6 @@
 # UMSD-STRUCT-006 — Transformation-aware linear constraint preservation
 
-**Status:** implementation prototype; PR validation required.  
+**Status:** implemented and merged as PR #22; Core and QPhase CI passed.  
 **Date:** 10 December 2026  
 **Module:** `src/umsd/constraint_preservation.py`
 
