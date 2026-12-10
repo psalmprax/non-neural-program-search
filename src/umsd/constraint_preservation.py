@@ -272,7 +272,7 @@ def adjudicate_linear_constraint_preservation(
         raise RuntimeError(f"unrecognized STRUCT-009 status: {verification.status}")
 
     system_result = verification.system_verification
-    if system_result.status == SYSTEM_EQUIVALENT:
+    if system_result.status == SYSTEM_EQUIVALENT and verification.complete:
         transformed_atoms = _diagnostic_atoms(
             source_constraints,
             target.variables,
