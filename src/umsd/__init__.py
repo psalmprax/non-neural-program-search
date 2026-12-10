@@ -62,7 +62,7 @@ from .semantic_envelope import (
     DYNAMICAL_MAP_NOT_VERIFIED,
     SEMANTIC_METADATA_COMPATIBLE,
     SEMANTIC_METADATA_INCOMPATIBLE,
-    ModelSemanticEnvelope,
+    SemanticModelEnvelope,
     SemanticCorrespondenceResult,
     SemanticEnvelopeInputError,
     SemanticVariable,
@@ -111,7 +111,7 @@ __all__ = [
     "enumerate_monomial_transformations", "monomial_candidate_count",
     "search_monomial_conjugacy",
     "DYNAMICAL_MAP_NOT_VERIFIED", "SEMANTIC_METADATA_COMPATIBLE",
-    "SEMANTIC_METADATA_INCOMPATIBLE", "ModelSemanticEnvelope",
+    "SEMANTIC_METADATA_INCOMPATIBLE", "SemanticModelEnvelope",
     "SemanticCorrespondenceResult", "SemanticEnvelopeInputError",
     "SemanticVariable", "adjudicate_semantic_correspondence",
 ]
