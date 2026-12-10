@@ -280,7 +280,7 @@ def _as_halfspaces(
         rows.add((coefficients, bound, False))
         if constraint.relation == "EQ":
             rows.add((tuple(-value for value in coefficients), -bound, False))
-    return tuple(rows)
+    return tuple(sorted(rows))
 
 
 def _normalize_inequality(row: _Inequality) -> _Inequality:
@@ -310,7 +310,7 @@ def _simplify_rows(
             # 0 < b or 0 <= b with b >= 0 imposes no restriction.
             continue
         normalized.add((coefficients, bound, strict))
-    return list(normalized), False
+    return sorted(normalized), False
 
 
 def _fourier_motzkin_feasible(
