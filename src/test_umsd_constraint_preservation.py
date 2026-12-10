@@ -294,4 +294,4 @@ def test_polyhedral_elimination_budget_exhaustion_is_unresolved():
     )
     assert result.status == CONSTRAINT_DOMAIN_UNRESOLVED_BUDGET
     assert not result.complete
-    assert result.reason.startswith("exact polyhedral implication exceeded")
+    assert result.reason.startswith("the exact elimination row budget was exhausted")
