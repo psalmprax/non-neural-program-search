@@ -83,6 +83,13 @@ The regression set uses a fixed random seed to generate small rational two-dimen
 
 These are deterministic synthetic algebraic tests. They do not measure scientific-domain transfer, establish physical validity of metadata, or generalize the supported linear H-representation to nonlinear or integer domains.
 
+
+## Adversarial growth and independent witness checking
+
+The stress suite added after PR #28 exercises the exact engine on 192-bit integer coefficients with balanced positive/negative row signs, which create large Fourier–Motzkin pair products. A deliberately smaller cumulative row budget must return `UNRESOLVED_ELIMINATION_BUDGET` without manufacturing an equivalence or inequality verdict. A separate exact checker then evaluates the original `LinearConstraintSet` atoms directly, rather than calling STRUCT-009 row construction, to recheck a counterexample after a nontrivial rational coordinate map and reordered variable declarations. A final large-denominator mutation checks that the reconstructed rational witness is strictly beyond the altered boundary and still satisfies the original wider source interval.
+
+This is adversarial software verification, not a proof of practical scalability for high-dimensional polyhedra. Fourier–Motzkin remains worst-case exponential; the declared row budget is an essential safety boundary rather than a performance detail.
+
 ## Next gate
 
-Completed the first deterministic validation layer in PR #28: compare seeded small rational polyhedra against the independent STRUCT-006 test oracle and the STRUCT-007/008 Farkas path; mutate destination bounds to test strict-complement orientation; and recheck rational witnesses against original domain constraints. Remaining before transfer: add a frozen, human-reviewed cross-domain fixture set, adversarial coefficient-growth cases and a separately implemented witness checker. Do not treat synthetic algebraic cross-checks as physical-transfer evidence.
+Completed the first deterministic validation layer in PR #28: compare seeded small rational polyhedra against the independent STRUCT-006 test oracle and the STRUCT-007/008 Farkas path; mutate destination bounds to test strict-complement orientation; and recheck rational witnesses against original domain constraints. Remaining before transfer: add a frozen, human-reviewed cross-domain fixture set, then run it through the exact dynamical, semantic, polyhedral and independent witness gates. The coefficient-growth and direct witness-rechecking stress cases are implemented on branch `research/umsd-015-polyhedral-stress`; their CI result is pending. Do not treat synthetic algebraic cross-checks as physical-transfer evidence.
