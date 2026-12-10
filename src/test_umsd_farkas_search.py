@@ -8,6 +8,7 @@ from umsd.farkas_preservation import FARKAS_DOMAIN_PRESERVED
 from umsd.farkas_search import (
     COMMON_FEASIBLE_POINT_INVALID,
     DYNAMICAL_MAP_NOT_VERIFIED,
+    DYNAMICAL_MAP_UNRESOLVED_BUDGET,
     FARKAS_PROPOSALS_FOUND,
     NO_FARKAS_CERTIFICATE_FOUND,
     UNRESOLVED_SEARCH_BUDGET,
@@ -297,3 +298,30 @@ def test_proposer_uses_positive_bound_slack_for_redundant_target_row():
     # leaving a positive slack of 3 - 2 = 1.
     final_row = result.certificate.source_to_target.row_certificates[2]
     assert final_row.multipliers == (Fraction(2), Fraction(0))
+
+
+
+def test_farkas_search_preserves_dynamics_coefficient_budget_abstention():
+    source = PolynomialVectorField(
+        variables=("x",),
+        components=({(1,): 2**16384},),
+    )
+    target = PolynomialVectorField(
+        variables=("y",),
+        components=({(1,): 2**16384},),
+    )
+    result = search_farkas_domain_equivalence(
+        source,
+        target,
+        ((1,),),
+        LinearConstraintSet(("x",), ()),
+        LinearConstraintSet(("y",), ()),
+        common_feasible_point=(0,),
+    )
+    assert result.status == DYNAMICAL_MAP_UNRESOLVED_BUDGET
+    assert result.system_verification.status == (
+        "UNRESOLVED_COEFFICIENT_BUDGET"
+    )
+    assert result.candidate_subsets_examined == 0
+    assert result.certificate is None
+    assert not result.complete
