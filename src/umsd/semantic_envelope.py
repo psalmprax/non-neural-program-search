@@ -216,7 +216,8 @@ def adjudicate_semantic_correspondence(
     1. STRUCT-003 exactly verified F(Ay)=A G(y) over Q;
     2. every nonzero A[i,j] connects variables with identical declared
        physical dimensions and quantity_kind tags; and
-    3. the opaque assumption, constraint, forcing and boundary tags match.
+    3. the opaque assumption, constraint, forcing, parameter, admissible-state
+       and boundary tags match.
 
     It does not prove that the tags are true, that two domain theories are
     physically interchangeable, or that the mathematical model is complete.
