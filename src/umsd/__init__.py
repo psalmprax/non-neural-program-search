@@ -84,6 +84,7 @@ from .constraint_preservation import (
 )
 
 from .farkas_preservation import (
+    DYNAMICAL_MAP_UNRESOLVED_BUDGET as FARKAS_DYNAMICAL_MAP_UNRESOLVED_BUDGET,
     FARKAS_CERTIFICATE_REJECTED,
     FARKAS_DOMAIN_PRESERVED,
     FarkasCertificateInputError,
@@ -97,6 +98,7 @@ from .farkas_preservation import (
 from .farkas_search import (
     COMMON_FEASIBLE_POINT_INVALID,
     DYNAMICAL_MAP_NOT_VERIFIED as FARKAS_SEARCH_DYNAMICAL_MAP_NOT_VERIFIED,
+    DYNAMICAL_MAP_UNRESOLVED_BUDGET as FARKAS_SEARCH_DYNAMICAL_MAP_UNRESOLVED_BUDGET,
     FARKAS_PROPOSAL_VERIFICATION_FAILED,
     FARKAS_PROPOSALS_FOUND,
     NO_FARKAS_CERTIFICATE_FOUND,
@@ -177,6 +179,7 @@ __all__ = [
     "FarkasDomainEquivalenceResult", "FarkasImplicationCertificate",
     "FarkasInclusionCertificate", "verify_farkas_domain_equivalence",
     "COMMON_FEASIBLE_POINT_INVALID", "FARKAS_SEARCH_DYNAMICAL_MAP_NOT_VERIFIED",
+    "FARKAS_SEARCH_DYNAMICAL_MAP_UNRESOLVED_BUDGET",
     "FARKAS_PROPOSAL_VERIFICATION_FAILED", "FARKAS_PROPOSALS_FOUND",
     "NO_FARKAS_CERTIFICATE_FOUND", "FARKAS_SEARCH_UNRESOLVED_BUDGET",
     "FarkasCertificateSearchResult", "FarkasSearchInputError",
