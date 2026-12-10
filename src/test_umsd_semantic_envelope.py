@@ -300,3 +300,32 @@ def test_semantic_adjudicator_passes_dynamics_coefficient_budget_through():
         "UNRESOLVED_COEFFICIENT_BUDGET"
     )
     assert result.system_verification.largest_coefficient_bits == 65
+
+
+
+def test_semantic_si_coordinate_matrix_obeys_rational_bit_budget():
+    source = one_dimensional_decay("x")
+    target = one_dimensional_decay("y")
+    source_meta = semantics(
+        "source",
+        "mechanics",
+        "x",
+        unit_scale=2**64,
+    )
+    target_meta = semantics("target", "robotics", "y")
+    result = adjudicate_semantic_correspondence(
+        source,
+        target,
+        ((1,),),
+        source_meta,
+        target_meta,
+        max_coefficient_bits=64,
+    )
+    assert result.status == "SEMANTIC_METADATA_UNRESOLVED_BUDGET"
+    assert result.system_verification.status == (
+        "EQUIVALENT_UNDER_SUPPLIED_LINEAR_MAP"
+    )
+    assert not result.complete
+    assert result.si_transformation_matrix is None
+    assert result.max_coefficient_bits == 64
+    assert result.largest_coefficient_bits == 65
