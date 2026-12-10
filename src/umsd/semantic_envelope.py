@@ -33,8 +33,13 @@ SEMANTIC_METADATA_COMPATIBLE = "SEMANTIC_METADATA_COMPATIBLE"
 SEMANTIC_METADATA_INCOMPATIBLE = "SEMANTIC_METADATA_INCOMPATIBLE"
 DYNAMICAL_MAP_NOT_VERIFIED = "DYNAMICAL_MAP_NOT_VERIFIED"
 DYNAMICAL_MAP_UNRESOLVED_BUDGET = "DYNAMICAL_MAP_UNRESOLVED_BUDGET"
+SEMANTIC_METADATA_UNRESOLVED_BUDGET = "SEMANTIC_METADATA_UNRESOLVED_BUDGET"
 
 DimensionSignature = tuple[Fraction, ...]
+
+
+class _SemanticCoefficientBudgetExceeded(Exception):
+    """Internal sentinel for exact SI-coordinate coefficient growth."""
 
 
 class SemanticEnvelopeInputError(ValueError):
@@ -219,6 +224,8 @@ class SemanticCorrespondenceResult:
     complete: bool
     scope: str
     reason: str
+    max_coefficient_bits: int = 16_384
+    largest_coefficient_bits: int = 0
 
 
 def adjudicate_semantic_correspondence(
@@ -294,8 +301,10 @@ def adjudicate_semantic_correspondence(
             scope=scope,
             reason=(
                 "semantic compatibility was not adjudicated because the exact dynamical "
-                f"map was not verified: {system_result.status}"
+                f"map was not verified or resolved: {system_result.status}"
             ),
+            max_coefficient_bits=max_coefficient_bits,
+            largest_coefficient_bits=system_result.largest_coefficient_bits,
         )
 
     source_by_name = {item.name: item for item in source_semantics.variables}
@@ -303,43 +312,86 @@ def adjudicate_semantic_correspondence(
     source_order = tuple(source_by_name[name] for name in source.variables)
     target_order = tuple(target_by_name[name] for name in target.variables)
 
+    largest_coefficient_bits = system_result.largest_coefficient_bits
+
+    def check_coefficient(value: Fraction | int) -> Fraction:
+        nonlocal largest_coefficient_bits
+        rational = Fraction(value)
+        bits = max(
+            abs(rational.numerator).bit_length(),
+            rational.denominator.bit_length(),
+        )
+        largest_coefficient_bits = max(largest_coefficient_bits, bits)
+        if bits > max_coefficient_bits:
+            raise _SemanticCoefficientBudgetExceeded
+        return rational
+
     edges: list[tuple[str, str, Fraction]] = []
     dimension_mismatches = []
     kind_mismatches = []
     si_matrix: list[tuple[Fraction, ...]] = []
 
-    for row_index, source_variable in enumerate(source_order):
-        si_row = []
-        for column_index, target_variable in enumerate(target_order):
-            coefficient = system_result.transformation_matrix[row_index][column_index]
-            si_coefficient = (
-                source_variable.unit_to_si_scale
-                * coefficient
-                / target_variable.unit_to_si_scale
-            )
-            si_row.append(si_coefficient)
-            if not coefficient:
-                continue
-            edges.append((source_variable.name, target_variable.name, coefficient))
-            if source_variable.dimension_exponents != target_variable.dimension_exponents:
-                dimension_mismatches.append(
-                    (
-                        source_variable.name,
-                        target_variable.name,
-                        source_variable.dimension_exponents,
-                        target_variable.dimension_exponents,
-                    )
+    try:
+        for row_index, source_variable in enumerate(source_order):
+            si_row = []
+            for column_index, target_variable in enumerate(target_order):
+                coefficient = system_result.transformation_matrix[row_index][column_index]
+                check_coefficient(source_variable.unit_to_si_scale)
+                check_coefficient(target_variable.unit_to_si_scale)
+                check_coefficient(coefficient)
+                scaled_product = (
+                    source_variable.unit_to_si_scale * coefficient
                 )
-            if source_variable.quantity_kind != target_variable.quantity_kind:
-                kind_mismatches.append(
-                    (
-                        source_variable.name,
-                        target_variable.name,
-                        source_variable.quantity_kind,
-                        target_variable.quantity_kind,
-                    )
+                check_coefficient(scaled_product)
+                si_coefficient = (
+                    scaled_product / target_variable.unit_to_si_scale
                 )
-        si_matrix.append(tuple(si_row))
+                si_row.append(check_coefficient(si_coefficient))
+                if not coefficient:
+                    continue
+                edges.append((source_variable.name, target_variable.name, coefficient))
+                if source_variable.dimension_exponents != target_variable.dimension_exponents:
+                    dimension_mismatches.append(
+                        (
+                            source_variable.name,
+                            target_variable.name,
+                            source_variable.dimension_exponents,
+                            target_variable.dimension_exponents,
+                        )
+                    )
+                if source_variable.quantity_kind != target_variable.quantity_kind:
+                    kind_mismatches.append(
+                        (
+                            source_variable.name,
+                            target_variable.name,
+                            source_variable.quantity_kind,
+                            target_variable.quantity_kind,
+                        )
+                    )
+            si_matrix.append(tuple(si_row))
+    except _SemanticCoefficientBudgetExceeded:
+        return SemanticCorrespondenceResult(
+            status=SEMANTIC_METADATA_UNRESOLVED_BUDGET,
+            system_verification=system_result,
+            source_model_id=source_semantics.model_id,
+            target_model_id=target_semantics.model_id,
+            source_domain=source_semantics.domain,
+            target_domain=target_semantics.domain,
+            mapping_edges=(),
+            si_transformation_matrix=None,
+            dimension_mismatches=(),
+            quantity_kind_mismatches=(),
+            context_mismatches=(),
+            time_unit_mismatch=None,
+            complete=False,
+            scope=scope,
+            reason=(
+                "the SI-scaled semantic coordinate matrix exceeded "
+                "max_coefficient_bits; no semantic metadata verdict was produced"
+            ),
+            max_coefficient_bits=max_coefficient_bits,
+            largest_coefficient_bits=largest_coefficient_bits,
+        )
 
     context_mismatches = []
     for field_name in (
@@ -393,4 +445,6 @@ def adjudicate_semantic_correspondence(
             if not incompatible
             else "the exact dynamical map passed, but one or more declared semantic metadata checks failed"
         ),
+        max_coefficient_bits=max_coefficient_bits,
+        largest_coefficient_bits=largest_coefficient_bits,
     )
