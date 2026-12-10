@@ -1,6 +1,6 @@
 # UMSD-STRUCT-007 — Farkas-certified polyhedral domain equivalence
 
-**Status:** implementation prototype; PR validation required.  
+**Status:** implemented and merged as PR #24; Core and QPhase CI passed.  
 **Date:** 10 December 2026  
 **Module:** `src/umsd/farkas_preservation.py`
 
@@ -14,21 +14,21 @@ This is a proof verifier, not a floating-point optimizer and not a domain-equiva
 
 Let source and target state coordinates be related by the supplied invertible rational map
 
-[
+\[
 x=Ay.
-]
+\]
 
 STRUCT-003 must first verify the complete polynomial vector-field identity
 
-[
+\[
 F(Ay)=AG(y).
-]
+\]
 
 A source constraint (c^Tx\leq b) becomes
 
-[
+\[
 (A^Tc)^Ty\leq b.
-]
+\]
 
 An equality is expanded into its two non-strict inequalities. All coefficients are exact rational numbers.
 
@@ -36,13 +36,13 @@ An equality is expanded into its two non-strict inequalities. All coefficients a
 
 For source-coordinate target rows (a_i^Ty\leq b_i), and a destination row (c^Ty\leq d), the supplied multipliers (lambda_i) prove implication when
 
-[
+\[
 lambda_i\geq0,
 qquad
 sum_i\lambda_i a_i=c,
 qquad
 sum_i\lambda_i b_i\leq d.
-]
+\]
 
 The final inequality leaves a nonnegative slack (d-sum_i\lambda_i b_i). Exact arithmetic verifies every identity and inequality.
 
