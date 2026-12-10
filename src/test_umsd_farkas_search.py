@@ -261,3 +261,39 @@ def test_invalid_candidate_budget_is_rejected():
             common_feasible_point=(0,),
             max_candidate_subsets=0,
         )
+
+
+
+def test_proposer_uses_positive_bound_slack_for_redundant_target_row():
+    source = zero_field("x")
+    target = zero_field("y")
+    source_domain = LinearConstraintSet(
+        ("x",),
+        (
+            con((1,), "LE", 1),
+            con((-1,), "LE", 0),
+        ),
+    )
+    target_domain = LinearConstraintSet(
+        ("y",),
+        (
+            con((1,), "LE", 1),
+            con((-1,), "LE", 0),
+            con((2,), "LE", 3),  # redundant: 2*y <= 2 <= 3
+        ),
+    )
+    result = search_farkas_domain_equivalence(
+        source,
+        target,
+        ((1,),),
+        source_domain,
+        target_domain,
+        common_feasible_point=(0,),
+        max_candidate_subsets=500,
+    )
+    assert result.status == FARKAS_PROPOSALS_FOUND
+    assert result.verification.status == FARKAS_DOMAIN_PRESERVED
+    # The redundant final target row is proved with multiplier 2 on x <= 1,
+    # leaving a positive slack of 3 - 2 = 1.
+    final_row = result.certificate.source_to_target.row_certificates[2]
+    assert final_row.multipliers == (Fraction(2), Fraction(0))
