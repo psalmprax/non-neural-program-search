@@ -1,6 +1,6 @@
 # UMSD-STRUCT-006 — Transformation-aware linear constraint preservation
 
-**Status:** STRUCT-006 baseline merged as PR #22; compatibility API alignment with STRUCT-009 proposed in PR #30.  
+**Status:** STRUCT-006 baseline merged as PR #22; compatibility API aligned with STRUCT-009 in PR #30; Core passed all 30 steps.  
 **Date:** 10 December 2026  
 **Module:** `src/umsd/constraint_preservation.py`
 
