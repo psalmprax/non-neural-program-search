@@ -39,6 +39,8 @@ def semantics(
     assumptions=("autonomous", "closed"),
     constraints=("unconstrained",),
     forcing=("zero_forcing",),
+    parameters=(),
+    admissible_states=(),
     boundary=("no_boundary",),
 ):
     return ModelSemanticEnvelope(
@@ -56,6 +58,8 @@ def semantics(
         assumption_tags=assumptions,
         constraint_tags=constraints,
         forcing_tags=forcing,
+        parameter_tags=parameters,
+        admissible_state_tags=admissible_states,
         boundary_condition_tags=boundary,
     )
 
@@ -205,3 +209,29 @@ def test_semantic_variables_must_cover_the_vector_field_exactly():
     wrong = semantics("wrong", "mechanics", "other")
     with pytest.raises(SemanticEnvelopeInputError, match="must match"):
         adjudicate_semantic_correspondence(field, field, ((1,),), wrong, wrong)
+
+
+def test_parameter_and_admissible_state_tags_are_part_of_the_context_gate():
+    source = one_dimensional_decay("x")
+    target = one_dimensional_decay("y")
+    source_meta = semantics(
+        "source",
+        "domain-a",
+        "x",
+        parameters=("rate_family:positive",),
+        admissible_states=("position_nonnegative",),
+    )
+    target_meta = semantics(
+        "target",
+        "domain-b",
+        "y",
+        parameters=("rate_family:positive",),
+        admissible_states=("all_real_positions",),
+    )
+    result = adjudicate_semantic_correspondence(
+        source, target, ((1,),), source_meta, target_meta
+    )
+    assert result.status == SEMANTIC_METADATA_INCOMPATIBLE
+    assert result.context_mismatches == (
+        ("admissible_state_tags", ("position_nonnegative",), ("all_real_positions",)),
+    )
