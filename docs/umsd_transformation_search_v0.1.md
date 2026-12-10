@@ -67,7 +67,7 @@ This searches only monomial rational matrices from the supplied scale set. It do
 
 A map passing exact vector-field conjugacy is an algebraic dynamical correspondence in the declared coordinates. It does not by itself establish physical equivalence: variable roles, units, admissible state domains, parameters, constraints, forcing and boundary/initial assumptions remain part of a future semantic envelope.
 
-The finite class must be justified before a negative result can be interpreted. If the true map is outside the class, the correct conclusion is only that no witness was found inside the declared class.
+The proposer forwards `max_coefficient_bits` (default 16,384) to STRUCT-003. If a candidate exceeds the exact rational numerator/denominator bit ceiling, it is counted as unresolved, not as a rejected transformation. The finite class must be justified before a negative result can be interpreted. If the true map is outside the class, the correct conclusion is only that no witness was found inside the declared class.
 
 ## Test coverage
 
@@ -77,7 +77,7 @@ Synthetic tests cover:
 - recovery of a hidden rational diagonal conjugacy;
 - exact rejection of systems with different oscillator frequencies inside the declared class;
 - search-budget exhaustion with no partial proposal list;
-- verifier-budget exhaustion without a false negative;
+- polynomial-term and rational coefficient-bit exhaustion without a false negative;
 - rejection of float/zero scales and invalid budgets/dimensions;
 - deterministic de-duplication of rational scale values.
 
