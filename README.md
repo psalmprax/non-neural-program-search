@@ -33,6 +33,7 @@ and replication contract. The QPhase backend is one domain-specific user of that
 - [UMSD invariant-family comparison](docs/umsd_invariant_families_v0.1.md): exact rational row-space comparison that recognizes equivalent invariant families even when their supplied bases differ.
 - [UMSD revised research direction](docs/umsd_revised_research_direction_2026-12-10.md): why the project distinguishes expression, invariant-family, dynamical and scientific-model equivalence before attempting transfer.
 - [UMSD system equivalence](docs/umsd_system_equivalence_v0.1.md): exact polynomial-vector-field conjugacy verification under a supplied invertible rational linear map.
+- [UMSD transformation search](docs/umsd_transformation_search_v0.1.md): exhaustive bounded search over monomial rational coordinate maps, with every candidate checked by the independent exact verifier.
 - [UMSD PDE foundation](docs/umsd_pde_foundation.md): exact differential-polynomial algebra, advection–diffusion and reaction–diffusion representations, and formal/numerical validation gates.
 - [UMSD PDE discovery](docs/umsd_pde_discovery_v0.1.md): bounded sparse PDE-RHS proposals using precomputed field jets, train-only fitting, held-out validation and fail-closed identifiability checks.
 - [What goes into the final system](docs/final_system.md): every tested component in one of five categories.
