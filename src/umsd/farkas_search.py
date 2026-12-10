@@ -164,12 +164,9 @@ def _find_implication_certificate(
     ) + ((Fraction(0),) * dimension + (Fraction(1),),)
     target = destination_row[0] + (destination_row[1],)
 
-    if all(value == 0 for value in target):
-        return FarkasImplicationCertificate((Fraction(0),) * len(source_rows)), 1
-
     examined = 0
     max_support = min(dimension + 1, len(generators))
-    for support_size in range(1, max_support + 1):
+    for support_size in range(0, max_support + 1):
         for selected_indices in combinations(range(len(generators)), support_size):
             examined += 1
             selected_columns = tuple(generators[index] for index in selected_indices)
