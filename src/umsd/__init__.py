@@ -103,6 +103,17 @@ from .farkas_search import (
     search_farkas_domain_equivalence,
 )
 
+from .polyhedral_equivalence import (
+    DYNAMICAL_MAP_NOT_VERIFIED as POLYHEDRAL_DYNAMICAL_MAP_NOT_VERIFIED,
+    POLYHEDRA_EQUIVALENT,
+    POLYHEDRA_NOT_EQUIVALENT,
+    UNRESOLVED_ELIMINATION_BUDGET,
+    LinearDomainCounterexample,
+    PolyhedralEquivalenceInputError,
+    PolyhedralEquivalenceResult,
+    verify_polyhedral_equivalence,
+)
+
 from .transformation_search import (
     NO_WITNESS_IN_DECLARED_CLASS,
     PROPOSALS_COMPLETE,
@@ -162,4 +173,8 @@ __all__ = [
     "NO_FARKAS_CERTIFICATE_FOUND", "FARKAS_SEARCH_UNRESOLVED_BUDGET",
     "FarkasCertificateSearchResult", "FarkasSearchInputError",
     "farkas_support_candidate_count", "search_farkas_domain_equivalence",
+    "POLYHEDRAL_DYNAMICAL_MAP_NOT_VERIFIED", "POLYHEDRA_EQUIVALENT",
+    "POLYHEDRA_NOT_EQUIVALENT", "UNRESOLVED_ELIMINATION_BUDGET",
+    "LinearDomainCounterexample", "PolyhedralEquivalenceInputError",
+    "PolyhedralEquivalenceResult", "verify_polyhedral_equivalence",
 ]
