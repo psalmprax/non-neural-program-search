@@ -189,6 +189,7 @@ As of 10 December 2026:
 | UMSD-STRUCT-001 | Exact polynomial-invariant comparison under variable permutation and nonzero rational global scaling | Merged into `stage`; expression-level equivalence only. |
 | UMSD-STRUCT-002 | Exact rational row-space comparison of polynomial invariant families | Merged into `stage` after the corrected core workflow passed. Algebraic invariant-family equivalence only; not physical equivalence. |
 | UMSD-STRUCT-003 | Exact verification of complete polynomial vector fields under a supplied invertible rational linear coordinate map | Merged into `stage` after both core and QPhase workflows passed. Verifies a supplied witness; does not discover transformations or establish physical equivalence. |\n| UMSD-STRUCT-004 | Bounded proposer over finite monomial rational coordinate maps, with separate exact verification of each proposal | Merged into `stage` as PR #20 after core and QPhase CI passed. Searches only the caller-declared finite scale set and returns unresolved when the complete candidate class exceeds budget. |
+| UMSD-STRUCT-005 | Typed semantic model envelope with SI dimensions, quantity-kind identifiers, state/time unit scales and model-context tags | Proposed in PR #21; core and QPhase CI rerunning after import/test corrections. Metadata checks are conservative and do not claim physical equivalence; time rescaling is not supported. |
 
 The merged PDE discovery module assumes derivative samples are supplied. It does not estimate derivatives from raw data. Its numeric coefficients are hypotheses and must not be passed to exact symbolic verification as if they were proven rational coefficients.
 
@@ -216,7 +217,7 @@ Implemented and merged as PR #20. The first finite class is monomial rational ma
 
 ### UMSD-STRUCT-005 — semantic model envelope
 
-Represent variable meanings, units/dimensions, admissible states, model parameters, constraints, forcing, and boundary/initial assumptions. Distinguish purely algebraic coordinate conjugacy from physically meaningful equivalence.
+Proposed in PR #21. Attach caller-declared quantity kinds, exact SI dimension signatures, positive rational state-unit scales, an independent time-unit scale, and opaque assumption/constraint/forcing/parameter/admissible-state/boundary tags to each state variable and model. Run this gate only after STRUCT-003 has exactly verified the vector-field map. Different domain labels are retained, not equated. The first implementation checks dimension and quantity-kind compatibility on every nonzero coordinate-map edge, requires all context tags to match exactly, and requires identical SI scales for the independent time coordinate because time rescaling is outside STRUCT-003. It reports metadata compatibility only; it does not prove that the tags are true or that the physical models are equivalent.
 
 ### UMSD-XFER-001 — preregistered cross-domain transfer benchmark
 

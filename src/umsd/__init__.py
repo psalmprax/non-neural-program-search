@@ -58,6 +58,16 @@ from .system_equivalence import (
     SystemEquivalenceInputError,
     verify_linear_conjugacy,
 )
+from .semantic_envelope import (
+    DYNAMICAL_MAP_NOT_VERIFIED,
+    SEMANTIC_METADATA_COMPATIBLE,
+    SEMANTIC_METADATA_INCOMPATIBLE,
+    SemanticModelEnvelope,
+    SemanticCorrespondenceResult,
+    SemanticEnvelopeInputError,
+    SemanticVariable,
+    adjudicate_semantic_correspondence,
+)
 from .transformation_search import (
     NO_WITNESS_IN_DECLARED_CLASS,
     PROPOSALS_COMPLETE,
@@ -100,4 +110,8 @@ __all__ = [
     "TransformationProposalInputError", "TransformationProposalSet",
     "enumerate_monomial_transformations", "monomial_candidate_count",
     "search_monomial_conjugacy",
+    "DYNAMICAL_MAP_NOT_VERIFIED", "SEMANTIC_METADATA_COMPATIBLE",
+    "SEMANTIC_METADATA_INCOMPATIBLE", "SemanticModelEnvelope",
+    "SemanticCorrespondenceResult", "SemanticEnvelopeInputError",
+    "SemanticVariable", "adjudicate_semantic_correspondence",
 ]
