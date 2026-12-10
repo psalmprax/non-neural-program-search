@@ -65,7 +65,7 @@ The function performs two ordered checks:
    F(Ay)=A G(y).
    \]
 
-2. Only after the exact dynamical map passes, check each nonzero matrix entry \(A_{ij}\). It may connect source variable \(x_i\) to target variable \(y_j\) only when their declared SI dimension signatures and quantity-kind identifiers are identical. The assumption, constraint, forcing, parameter, admissible-state, and boundary/initial tags must also match exactly.
+2. Only after the exact dynamical map passes, check each nonzero matrix entry \(A_{ij}\). It may connect source variable \(x_i\) to target variable \(y_j\) only when their declared SI dimension signatures and quantity-kind identifiers are identical. The assumption, constraint, forcing, parameter, admissible-state, and boundary/initial tags must also match exactly. The source and target independent time-unit-to-SI scales must also match because the verified conjugacy does not rescale time.
 
 The result includes the exact dynamical referee result, every nonzero variable-mapping edge, and the SI-scaled coordinate matrix
 
@@ -92,7 +92,7 @@ A passing result establishes only consistency of the supplied mathematical map w
 - all physical constraints or constitutive assumptions have been encoded;
 - two different scientific domains are physically interchangeable.
 
-This version does not automatically transform parameter values, constraints, admissible state domains, forcing functions or boundary conditions. It requires their opaque tags to match exactly. Parameter tags identify declared parameter families/signatures only; they do not carry a complete parameter schema or transformation law. It does not support affine/nonlinear coordinate maps, time rescaling, dimension-changing maps, non-polynomial systems, or non-autonomous/rough PDE solution theories.
+This version does not automatically transform parameter values, constraints, admissible state domains, forcing functions, time coordinates or boundary conditions. It requires their opaque tags to match exactly. Parameter tags identify declared parameter families/signatures only; they do not carry a complete parameter schema or transformation law. It does not support affine/nonlinear coordinate maps, time rescaling, dimension-changing maps, non-polynomial systems, or non-autonomous/rough PDE solution theories.
 
 The envelope is deliberately conservative. A future extension may add independently checkable transformation rules for constraints and admissible sets, plus a controlled quantity ontology and validated unit registry.
 
@@ -113,3 +113,8 @@ These tests validate the implementation contract. They do not establish physical
 ## Next gate
 
 After CI passes, add frozen positive/negative model fixtures with independently reviewed metadata, then test whether the envelope blocks deliberately invalid but algebraically conjugate examples. Only after that should UMSD consider transforming constraints or building a broader scientific ontology.
+
+
+### Time-coordinate restriction
+
+A polynomial vector field is a derivative with respect to an independent time coordinate. If source and target time units differ by a scale factor, the vector fields require an accompanying time rescaling. STRUCT-003 does not implement that transformation. Therefore STRUCT-005 stores `time_unit_label` and exact positive `time_unit_to_si_scale` in each model envelope and accepts semantic metadata only when the two SI time scales are equal. A different scale is reported explicitly as `time_unit_mismatch`; the checker does not try to repair it by changing the vector-field witness.
