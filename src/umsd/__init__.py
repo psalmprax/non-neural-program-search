@@ -31,7 +31,7 @@ from .pde_discovery import (
     DiscoveredPDETerm,
     discover_pde_rhs,
 )
-from .structure import (
+from .system_equivalence import (\n    SYSTEM_EQUIVALENT, SYSTEM_NOT_EQUIVALENT,\n    LinearSystemEquivalenceResult, SystemEquivalenceInputError,\n    verify_linear_conjugacy,\n)\nfrom .structure import (
     EQUIVALENT_UNDER_DECLARED_TRANSFORMATIONS,
     FINGERPRINT_COMPLETE,
     NOT_EQUIVALENT_WITHIN_DECLARED_TRANSFORMATIONS,
