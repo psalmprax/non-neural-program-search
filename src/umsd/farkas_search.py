@@ -31,6 +31,8 @@ from .farkas_preservation import (
 from .invariants import PolynomialVectorField
 from .system_equivalence import (
     SYSTEM_EQUIVALENT,
+    UNRESOLVED_BUDGET as SYSTEM_UNRESOLVED_EXPANSION_BUDGET,
+    SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET,
     LinearSystemEquivalenceResult,
     verify_linear_conjugacy,
 )
@@ -40,6 +42,7 @@ NO_FARKAS_CERTIFICATE_FOUND = "NO_FARKAS_CERTIFICATE_FOUND"
 UNRESOLVED_SEARCH_BUDGET = "UNRESOLVED_SEARCH_BUDGET"
 COMMON_FEASIBLE_POINT_INVALID = "COMMON_FEASIBLE_POINT_INVALID"
 DYNAMICAL_MAP_NOT_VERIFIED = "DYNAMICAL_MAP_NOT_VERIFIED"
+DYNAMICAL_MAP_UNRESOLVED_BUDGET = "DYNAMICAL_MAP_UNRESOLVED_BUDGET"
 FARKAS_PROPOSAL_VERIFICATION_FAILED = "FARKAS_PROPOSAL_VERIFICATION_FAILED"
 
 Rational = int | Fraction
@@ -287,11 +290,19 @@ def search_farkas_domain_equivalence(
     )
 
     if system_result.status != SYSTEM_EQUIVALENT:
+        unresolved = system_result.status in (
+            SYSTEM_UNRESOLVED_EXPANSION_BUDGET,
+            SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET,
+        )
         return FarkasCertificateSearchResult(
-            status=DYNAMICAL_MAP_NOT_VERIFIED,
+            status=(
+                DYNAMICAL_MAP_UNRESOLVED_BUDGET
+                if unresolved
+                else DYNAMICAL_MAP_NOT_VERIFIED
+            ),
             reason=(
                 "Farkas proposal search was not attempted because the exact "
-                f"dynamical map was not verified: {system_result.status}"
+                f"dynamical map was not verified or resolved: {system_result.status}"
             ),
             **empty_result,
         )
