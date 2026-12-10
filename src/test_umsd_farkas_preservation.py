@@ -6,6 +6,7 @@ import pytest
 from umsd.constraint_preservation import LinearConstraint, LinearConstraintSet
 from umsd.farkas_preservation import (
     DYNAMICAL_MAP_NOT_VERIFIED,
+    DYNAMICAL_MAP_UNRESOLVED_BUDGET,
     FARKAS_CERTIFICATE_REJECTED,
     FARKAS_DOMAIN_PRESERVED,
     FarkasCertificateInputError,
@@ -266,3 +267,31 @@ def test_unconstrained_nonempty_domains_can_be_certified_with_empty_row_proofs()
 def test_float_proof_weights_are_rejected():
     with pytest.raises(FarkasCertificateInputError, match="exact integers or fractions"):
         FarkasImplicationCertificate((0.5,))
+
+
+
+def test_farkas_referee_distinguishes_dynamics_coefficient_budget_abstention():
+    source = PolynomialVectorField(
+        variables=("x",),
+        components=({(1,): 2**16384},),
+    )
+    target = PolynomialVectorField(
+        variables=("y",),
+        components=({(1,): 2**16384},),
+    )
+    empty_x = LinearConstraintSet(("x",), ())
+    empty_y = LinearConstraintSet(("y",), ())
+    result = verify_farkas_domain_equivalence(
+        source,
+        target,
+        ((1,),),
+        empty_x,
+        empty_y,
+        proof(forward=(), reverse=(), point=(0,)),
+    )
+    assert result.status == DYNAMICAL_MAP_UNRESOLVED_BUDGET
+    assert result.system_verification.status == (
+        "UNRESOLVED_COEFFICIENT_BUDGET"
+    )
+    assert not result.complete
+    assert not result.common_feasible_point_verified
