@@ -70,7 +70,7 @@ The method is an exact decision procedure, not a floating-point LP result. STRUC
 
 ## Tests
 
-Synthetic tests cover unequal intervals with an exact counterexample, sign-flip mismatches in both directions, redundant triangle constraints, differently represented empty domains, empty versus nonempty domains, affine equalities, variable-order normalization, closed-boundary strictness, row-budget abstention, input and intermediate coefficient-growth abstention, exact bit-budget validation, and failed dynamics gating.
+Synthetic tests cover unequal intervals with an exact counterexample, sign-flip mismatches in both directions, redundant triangle constraints, differently represented empty domains, empty versus nonempty domains, affine equalities, variable-order normalization, closed-boundary strictness, row-budget abstention, oversized input rational abstention, numerator and denominator growth created inside elimination, exact bit-budget validation, and failed dynamics gating.
 
 
 ## Independent cross-checks
