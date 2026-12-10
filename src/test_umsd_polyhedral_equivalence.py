@@ -422,3 +422,37 @@ def test_successful_result_reports_exact_rational_size_ceiling():
     assert result.complete
     assert result.max_coefficient_bits == 16_384
     assert 1 <= result.largest_coefficient_bits <= result.max_coefficient_bits
+
+
+
+def test_coefficient_budget_catches_denominator_growth_created_inside_elimination():
+    source = zero_field("x", "y")
+    target = zero_field("u", "v")
+    source_domain = LinearConstraintSet(
+        ("x", "y"),
+        (
+            con((1, Fraction(1, 5)), "LE", 1),
+            con((-1, Fraction(1, 7)), "LE", 1),
+        ),
+    )
+    target_domain = LinearConstraintSet(
+        ("u", "v"),
+        (
+            con((1, Fraction(1, 5)), "LE", 1),
+            con((-1, Fraction(1, 7)), "LE", 1),
+        ),
+    )
+
+    # The input denominators need at most three bits, but elimination can
+    # create 1/5 + 1/7 = 12/35, whose denominator needs six bits.
+    result = verify_polyhedral_equivalence(
+        source,
+        target,
+        ((1, 0), (0, 1)),
+        source_domain,
+        target_domain,
+        max_coefficient_bits=3,
+    )
+    assert result.status == UNRESOLVED_COEFFICIENT_BUDGET
+    assert not result.complete
+    assert result.largest_coefficient_bits == 6
