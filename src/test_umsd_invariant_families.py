@@ -24,7 +24,7 @@ def test_family_comparison_is_permutation_invariant():
     right = ({(0, 2): 7}, {(2, 0): -3})
     result = compare_invariant_families(left, ("x", "y"), right, ("q", "p"))
     assert result.status == FAMILY_EQUIVALENT
-    assert result.variable_mapping == (("x", "p"), ("y", "q"))
+    assert result.variable_mapping == (("x", "q"), ("y", "p"))  # deterministic tie-break for symmetric axes
 
 
 def test_distinct_subspaces_do_not_match():
