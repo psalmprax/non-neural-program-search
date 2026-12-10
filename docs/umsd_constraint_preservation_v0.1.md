@@ -74,7 +74,7 @@ These tests validate the implementation contract only. They are not empirical ev
 
 ## Independent exact validation oracle
 
-The test-only module `src/test_umsd_constraint_preservation_oracle.py` implements a separate exact Fourier–Motzkin feasibility checker. It decides polyhedron equality by checking both set inclusions; each inclusion is tested by adding the strict complement of each target half-space and checking exact rational feasibility. Equality atoms are represented as paired non-strict inequalities. The oracle does not import the production canonicalization or atom-matching helpers.
+The test-only module `src/test_umsd_constraint_preservation_oracle.py` implements a separate exact Fourier–Motzkin feasibility checker (added in PR #23; Core CI passed). It decides polyhedron equality by checking both set inclusions; each inclusion is tested by adding the strict complement of each target half-space and checking exact rational feasibility. Equality atoms are represented as paired non-strict inequalities. The oracle does not import the production canonicalization or atom-matching helpers.
 
 The cross-check covers scaled half-spaces, sign-flip orientation, equalities, distinct intervals, redundant constraints, and differently described empty domains. The redundant-atom and empty-domain cases are expected to show a deliberate conservative rejection by STRUCT-006 while the independent oracle confirms the sets are equal. The oracle is for small regression fixtures only and has a finite row-generation guard; it is not exposed as a production solver.
 
