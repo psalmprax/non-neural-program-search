@@ -1,0 +1,204 @@
+"""Tests for the typed semantic envelope layered on exact system conjugacy."""
+from fractions import Fraction
+
+import pytest
+
+from umsd.invariants import PolynomialVectorField
+from umsd.semantic_envelope import (
+    DYNAMICAL_MAP_NOT_VERIFIED,
+    SEMANTIC_METADATA_COMPATIBLE,
+    SEMANTIC_METADATA_INCOMPATIBLE,
+    ModelSemanticEnvelope,
+    SemanticEnvelopeInputError,
+    SemanticVariable,
+    adjudicate_semantic_correspondence,
+)
+
+ZERO = (0, 0, 0, 0, 0, 0, 0)
+LENGTH = (1, 0, 0, 0, 0, 0, 0)
+TIME = (0, 0, 1, 0, 0, 0, 0)
+
+
+def one_dimensional_decay(variable, rate=2):
+    return PolynomialVectorField(
+        variables=(variable,),
+        components=({(1,): -rate},),
+    )
+
+
+def semantics(
+    model_id,
+    domain,
+    variable,
+    kind="position",
+    dimensions=LENGTH,
+    unit="m",
+    unit_scale=Fraction(1),
+    assumptions=("autonomous", "closed"),
+    constraints=("unconstrained",),
+    forcing=("zero_forcing",),
+    boundary=("no_boundary",),
+):
+    return ModelSemanticEnvelope(
+        model_id=model_id,
+        domain=domain,
+        variables=(
+            SemanticVariable(
+                name=variable,
+                quantity_kind=kind,
+                dimension_exponents=dimensions,
+                unit_label=unit,
+                unit_to_si_scale=unit_scale,
+            ),
+        ),
+        assumption_tags=assumptions,
+        constraint_tags=constraints,
+        forcing_tags=forcing,
+        boundary_condition_tags=boundary,
+    )
+
+
+def test_different_domains_and_units_can_pass_declared_metadata_checks():
+    source = one_dimensional_decay("x")
+    target = one_dimensional_decay("y")
+    source_meta = semantics("source-position", "mechanics", "x", unit="m")
+    target_meta = semantics(
+        "target-position",
+        "robotics",
+        "y",
+        unit="cm",
+        unit_scale=Fraction(1, 100),
+    )
+    # x metres = 0.01 * y centimetres is the same physical coordinate.
+    result = adjudicate_semantic_correspondence(
+        source, target, ((Fraction(1, 100),),), source_meta, target_meta
+    )
+    assert result.status == SEMANTIC_METADATA_COMPATIBLE
+    assert result.source_domain == "mechanics"
+    assert result.target_domain == "robotics"
+    assert result.mapping_edges == (("x", "y", Fraction(1, 100)),)
+    assert result.si_transformation_matrix == ((Fraction(1),),)
+    assert result.complete
+
+
+def test_dimension_mismatch_is_reported_even_when_dynamics_match_exactly():
+    source = one_dimensional_decay("x")
+    target = one_dimensional_decay("t")
+    result = adjudicate_semantic_correspondence(
+        source,
+        target,
+        ((1,),),
+        semantics("position", "mechanics", "x", dimensions=LENGTH),
+        semantics("time", "kinetics", "t", kind="time", dimensions=TIME, unit="s"),
+    )
+    assert result.status == SEMANTIC_METADATA_INCOMPATIBLE
+    assert result.dimension_mismatches == (("x", "t", LENGTH, TIME),)
+    assert result.si_transformation_matrix is None
+
+
+def test_same_dimensions_but_different_quantity_kinds_are_flagged():
+    source = one_dimensional_decay("x")
+    target = one_dimensional_decay("e")
+    result = adjudicate_semantic_correspondence(
+        source,
+        target,
+        ((1,),),
+        semantics("position", "mechanics", "x", kind="position", dimensions=LENGTH),
+        semantics("displacement-energy", "physics", "e", kind="energy", dimensions=LENGTH),
+    )
+    assert result.status == SEMANTIC_METADATA_INCOMPATIBLE
+    assert result.quantity_kind_mismatches == (("x", "e", "position", "energy"),)
+
+
+def test_context_tags_must_match_exactly():
+    source = one_dimensional_decay("x")
+    target = one_dimensional_decay("y")
+    result = adjudicate_semantic_correspondence(
+        source,
+        target,
+        ((1,),),
+        semantics("closed", "domain-a", "x", assumptions=("closed_system",)),
+        semantics("open", "domain-b", "y", assumptions=("open_system",)),
+    )
+    assert result.status == SEMANTIC_METADATA_INCOMPATIBLE
+    assert result.context_mismatches == (
+        ("assumption_tags", ("closed_system",), ("open_system",)),
+    )
+
+
+def test_nonverified_dynamical_map_blocks_semantic_compatibility_verdict():
+    source = one_dimensional_decay("x", rate=2)
+    target = one_dimensional_decay("y", rate=3)
+    result = adjudicate_semantic_correspondence(
+        source,
+        target,
+        ((1,),),
+        semantics("source", "a", "x"),
+        semantics("target", "b", "y"),
+    )
+    assert result.status == DYNAMICAL_MAP_NOT_VERIFIED
+    assert result.mapping_edges == ()
+    assert result.si_transformation_matrix is None
+
+
+def test_semantic_variable_order_may_differ_but_names_must_match():
+    source = PolynomialVectorField(
+        variables=("x", "v"),
+        components=({(1, 0): -1}, {(0, 1): -1}),
+    )
+    target = PolynomialVectorField(
+        variables=("q", "p"),
+        components=({(1, 0): -1}, {(0, 1): -1}),
+    )
+    source_meta = ModelSemanticEnvelope(
+        "src",
+        "mechanics",
+        (
+            SemanticVariable("v", "velocity", TIME, "m/s"),
+            SemanticVariable("x", "position", LENGTH, "m"),
+        ),
+        assumption_tags=("autonomous",),
+    )
+    target_meta = ModelSemanticEnvelope(
+        "dst",
+        "robotics",
+        (
+            SemanticVariable("q", "position", LENGTH, "cm", Fraction(1, 100)),
+            SemanticVariable("p", "velocity", TIME, "m/s"),
+        ),
+        assumption_tags=("autonomous",),
+    )
+    result = adjudicate_semantic_correspondence(
+        source,
+        target,
+        ((1, 0), (0, 1)),
+        source_meta,
+        target_meta,
+    )
+    assert result.status == SEMANTIC_METADATA_COMPATIBLE
+    assert result.mapping_edges == (("x", "q", Fraction(1)), ("v", "p", Fraction(1)))
+    assert result.si_transformation_matrix == ((Fraction(100), Fraction(0)), (Fraction(0), Fraction(1)))
+
+
+def test_invalid_dimension_signature_and_unit_scale_are_rejected():
+    with pytest.raises(SemanticEnvelopeInputError, match="seven SI base exponents"):
+        SemanticVariable("x", "position", (1, 0), "m")
+    with pytest.raises(SemanticEnvelopeInputError, match="must be positive"):
+        SemanticVariable("x", "position", LENGTH, "m", Fraction(-1))
+    with pytest.raises(SemanticEnvelopeInputError, match="exact integer or fraction"):
+        SemanticVariable("x", "position", LENGTH, "m", 0.01)
+
+
+def test_duplicate_semantic_names_or_context_tags_are_rejected():
+    variable = SemanticVariable("x", "position", LENGTH, "m")
+    with pytest.raises(SemanticEnvelopeInputError, match="unique"):
+        ModelSemanticEnvelope("m", "mechanics", (variable, variable))
+    with pytest.raises(SemanticEnvelopeInputError, match="duplicate tags"):
+        ModelSemanticEnvelope("m", "mechanics", (variable,), assumption_tags=("closed", "closed"))
+
+
+def test_semantic_variables_must_cover_the_vector_field_exactly():
+    field = one_dimensional_decay("x")
+    wrong = semantics("wrong", "mechanics", "other")
+    with pytest.raises(SemanticEnvelopeInputError, match="must match"):
+        adjudicate_semantic_correspondence(field, field, ((1,),), wrong, wrong)
