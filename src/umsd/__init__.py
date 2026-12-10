@@ -68,6 +68,17 @@ from .semantic_envelope import (
     SemanticVariable,
     adjudicate_semantic_correspondence,
 )
+from .constraint_preservation import (
+    CONSTRAINT_DOMAIN_NOT_PRESERVED,
+    CONSTRAINT_DOMAIN_PRESERVED,
+    DYNAMICAL_MAP_NOT_VERIFIED as CONSTRAINT_DYNAMICAL_MAP_NOT_VERIFIED,
+    ConstraintPreservationInputError,
+    ConstraintPreservationResult,
+    LinearConstraint,
+    LinearConstraintSet,
+    adjudicate_linear_constraint_preservation,
+)
+
 from .transformation_search import (
     NO_WITNESS_IN_DECLARED_CLASS,
     PROPOSALS_COMPLETE,
@@ -114,4 +125,8 @@ __all__ = [
     "SEMANTIC_METADATA_INCOMPATIBLE", "SemanticModelEnvelope",
     "SemanticCorrespondenceResult", "SemanticEnvelopeInputError",
     "SemanticVariable", "adjudicate_semantic_correspondence",
+    "CONSTRAINT_DOMAIN_NOT_PRESERVED", "CONSTRAINT_DOMAIN_PRESERVED",
+    "CONSTRAINT_DYNAMICAL_MAP_NOT_VERIFIED", "ConstraintPreservationInputError",
+    "ConstraintPreservationResult", "LinearConstraint", "LinearConstraintSet",
+    "adjudicate_linear_constraint_preservation",
 ]
