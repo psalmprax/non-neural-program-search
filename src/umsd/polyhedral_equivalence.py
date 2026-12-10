@@ -338,7 +338,10 @@ def _back_substitute(
                     return None
                 chosen = lower_value
             else:
-                chosen = (lower_value + upper_value) / 2
+                midpoint_sum = lower_value + upper_value
+                if coefficient_budget is not None:
+                    coefficient_budget.check(midpoint_sum)
+                chosen = midpoint_sum / 2
         elif lower_value is not None:
             chosen = lower_value + 1 if lower_strict else lower_value
         elif upper_value is not None:
