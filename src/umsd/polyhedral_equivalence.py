@@ -25,6 +25,8 @@ from .constraint_preservation import (
 from .invariants import PolynomialVectorField
 from .system_equivalence import (
     SYSTEM_EQUIVALENT,
+    UNRESOLVED_BUDGET as SYSTEM_UNRESOLVED_EXPANSION_BUDGET,
+    SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET,
     LinearSystemEquivalenceResult,
     verify_linear_conjugacy,
 )
@@ -32,6 +34,7 @@ from .system_equivalence import (
 POLYHEDRA_EQUIVALENT = "POLYHEDRA_EQUIVALENT"
 POLYHEDRA_NOT_EQUIVALENT = "POLYHEDRA_NOT_EQUIVALENT"
 UNRESOLVED_ELIMINATION_BUDGET = "UNRESOLVED_ELIMINATION_BUDGET"
+UNRESOLVED_DYNAMICAL_BUDGET = "UNRESOLVED_DYNAMICAL_BUDGET"
 UNRESOLVED_COEFFICIENT_BUDGET = "UNRESOLVED_COEFFICIENT_BUDGET"
 DYNAMICAL_MAP_NOT_VERIFIED = "DYNAMICAL_MAP_NOT_VERIFIED"
 
@@ -581,6 +584,7 @@ def verify_polyhedral_equivalence(
         target,
         transformation_matrix,
         max_intermediate_terms=max_intermediate_terms,
+        max_coefficient_bits=max_coefficient_bits,
     )
     scope = (
         "exact equality of rational polyhedra represented by finite conjunctions "
@@ -600,6 +604,30 @@ def verify_polyhedral_equivalence(
         max_coefficient_bits=max_coefficient_bits,
         largest_coefficient_bits=0,
     )
+
+    if system_result.status == SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET:
+        return PolyhedralEquivalenceResult(
+            status=UNRESOLVED_COEFFICIENT_BUDGET,
+            system_verification=system_result,
+            reason=(
+                "polyhedral comparison was not attempted because STRUCT-003 "
+                "exceeded max_coefficient_bits during matrix-rank verification "
+                "or polynomial conjugacy expansion"
+            ),
+            largest_coefficient_bits=system_result.largest_coefficient_bits,
+            **{key: value for key, value in empty.items() if key != "largest_coefficient_bits"},
+        )
+
+    if system_result.status == SYSTEM_UNRESOLVED_EXPANSION_BUDGET:
+        return PolyhedralEquivalenceResult(
+            status=UNRESOLVED_DYNAMICAL_BUDGET,
+            system_verification=system_result,
+            reason=(
+                "polyhedral comparison was not attempted because STRUCT-003 "
+                "exceeded max_intermediate_terms during polynomial expansion"
+            ),
+            **empty,
+        )
 
     if system_result.status != SYSTEM_EQUIVALENT:
         return PolyhedralEquivalenceResult(
@@ -656,7 +684,10 @@ def verify_polyhedral_equivalence(
                 "max_coefficient_bits before polyhedral adjudication"
             ),
             max_coefficient_bits=max_coefficient_bits,
-            largest_coefficient_bits=coefficient_budget.largest_bits,
+            largest_coefficient_bits=max(
+                coefficient_budget.largest_bits,
+                system_result.largest_coefficient_bits,
+            ),
         )
 
     source_to_target_status, source_to_target_cex, used = _check_inclusion(
@@ -735,5 +766,8 @@ def verify_polyhedral_equivalence(
         scope=scope,
         reason=reason,
         max_coefficient_bits=max_coefficient_bits,
-        largest_coefficient_bits=coefficient_budget.largest_bits,
+        largest_coefficient_bits=max(
+            coefficient_budget.largest_bits,
+            system_result.largest_coefficient_bits,
+        ),
     )
