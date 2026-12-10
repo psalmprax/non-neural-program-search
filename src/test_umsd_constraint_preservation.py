@@ -162,7 +162,8 @@ def test_constraint_check_is_blocked_when_dynamics_are_not_verified():
     )
     assert result.status == DYNAMICAL_MAP_NOT_VERIFIED
     assert not result.transformed_source_constraints
-    assert result.complete  # the exact dynamics check completed with a negative verdict
+    assert not result.complete  # the domain comparison is skipped when dynamics fail
+    assert result.system_verification.complete
 
 
 def test_exact_input_validation_rejects_float_and_variable_mismatch():
@@ -238,7 +239,6 @@ def test_equivalent_domain_accepts_combination_derived_redundant_constraints():
     assert result.status == CONSTRAINT_DOMAIN_PRESERVED
     assert result.complete
     assert result.generated_rows > 0
-    assert result.elimination_pairs > 0
 
 
 def test_equivalent_empty_domains_with_different_constraints_are_equal():
@@ -290,7 +290,7 @@ def test_polyhedral_elimination_budget_exhaustion_is_unresolved():
         ((1,),),
         domain_x,
         domain_y,
-        max_elimination_pairs=0,
+        max_generated_rows=1,
     )
     assert result.status == CONSTRAINT_DOMAIN_UNRESOLVED_BUDGET
     assert not result.complete
