@@ -6,7 +6,7 @@
 
 ## Objective
 
-Provide an exact, independent set-equivalence referee for the linear-domain fragment. Unlike STRUCT-006's atom matcher, this method can recognize equivalent domains with redundant or differently combined constraints. Unlike STRUCT-007, it does not require the caller to supply Farkas multipliers. When domains differ, it returns an exact rational state witnessing the failed inclusion.
+Provide the canonical exact set-equivalence referee for the linear-domain fragment. The STRUCT-006 API is now a compatibility façade over this engine, so both public entry points share one verdict and one rational-counterexample implementation. Unlike STRUCT-007, this decision route does not require the caller to supply Farkas multipliers. When domains differ, it returns an exact rational state witnessing the failed inclusion.
 
 ## Mathematical contract
 
@@ -66,7 +66,7 @@ This is exact for finite conjunctions of rational non-strict affine half-spaces 
 
 It does not support strict constraints as domain inputs, disjunctions, nonlinear or semialgebraic constraints, integer/lattice domains, nonlinear coordinate transformations, or time rescaling. Strict inequalities appear internally only as counterexample complements. Fourier–Motzkin can grow exponentially in row count and can also create large exact numerators/denominators. The cumulative row budget and coefficient-bit budget therefore remain explicit. The coefficient budget defaults to `max_coefficient_bits=16384`; bit length is the maximum of the absolute numerator bit length and denominator bit length of each rational. It is checked on domain inputs, the supplied transformation, transformed rows, every elimination product/sum, normalized rows, back-substitution arithmetic and final witness re-evaluation. Exceeding the ceiling returns `UNRESOLVED_COEFFICIENT_BUDGET`; it never becomes a negative or positive equivalence verdict. The result reports the configured ceiling and largest observed rational bit length.
 
-The method is a separate exact referee, not a floating-point LP result. STRUCT-007 Farkas certificates remain valuable as compact proof objects; STRUCT-009 supplies an independent decision route and rational counterexamples for the same bounded fragment.
+The method is an exact decision procedure, not a floating-point LP result. STRUCT-007 Farkas certificates remain valuable as compact independently checkable proof objects; STRUCT-009 supplies a decision route and rational counterexamples for the same bounded fragment. STRUCT-006 delegates to STRUCT-009 rather than maintaining a second implementation.
 
 ## Tests
 
@@ -77,7 +77,7 @@ Synthetic tests cover unequal intervals with an exact counterexample, sign-flip 
 
 The STRUCT-009 implementation is tested against two separate references:
 
-1. The test-only Fourier–Motzkin oracle introduced with STRUCT-006. It decides equality by bidirectional implication and strict complements, without using the production witness-reconstruction or variable-order heuristic.
+1. The test-only Z3 exact linear-real-arithmetic oracle introduced with STRUCT-006. It decides equality by satisfiability of each domain conjoined with the negation of the other, without using the production Fourier–Motzkin elimination or witness-reconstruction implementation.
 2. The STRUCT-007/008 exact Farkas route. For nonempty equivalent polyhedra, deterministic seeded cases add constraints that are known nonnegative combinations of source rows. The bounded proposer must find certificates and the independent Farkas verifier must accept them.
 
 The regression set uses a fixed random seed to generate small rational two-dimensional domains, adds exact conic-combination redundancies, and compares all three verdicts. Negative mutations tighten a destination bound and require a rational point strictly beyond the mutated boundary while still satisfying the source domain. Additional fixtures recheck two-dimensional witnesses against the original domains and compare differently represented empty polyhedra.
