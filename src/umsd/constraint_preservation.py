@@ -398,14 +398,15 @@ def _polyhedra_equal(
     budget: _Budget,
 ) -> tuple[bool, tuple[tuple[str, CanonicalConstraint], ...]]:
     """Check both inclusions by exact implication; equalities are paired rows."""
-    failed: list[tuple[str, CanonicalConstraint]] = []
     for row in right:
         if not _implication_holds(left, row, dimension, budget):
-            failed.append(("source_not_subset_target", ("LE", row[0] + (row[1],))))
+            failure = ("source_not_subset_target", ("LE", row[0] + (row[1],)))
+            return False, (failure,)
     for row in left:
         if not _implication_holds(right, row, dimension, budget):
-            failed.append(("target_not_subset_source", ("LE", row[0] + (row[1],))))
-    return not failed, tuple(failed)
+            failure = ("target_not_subset_source", ("LE", row[0] + (row[1],)))
+            return False, (failure,)
+    return True, ()
 
 
 def adjudicate_linear_constraint_preservation(
