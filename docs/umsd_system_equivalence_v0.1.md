@@ -1,6 +1,6 @@
 # UMSD-STRUCT-003 — Exact linear conjugacy verification for polynomial vector fields
 
-**Status:** implementation prototype; PR validation required.  
+**Status:** exact conjugacy verifier implemented and merged previously; rational coefficient-growth guard proposed in the current STRUCT-003 hardening change.  
 **Date:** 10 December 2026  
 **Module:** `src/umsd/system_equivalence.py`
 
@@ -30,12 +30,13 @@ This is an identity of polynomial vectors over \(\mathbb{Q}\). It is stronger th
 
 ## API
 
-`verify_linear_conjugacy(source, target, transformation_matrix, max_intermediate_terms=100000)`
+`verify_linear_conjugacy(source, target, transformation_matrix, max_intermediate_terms=100000, max_coefficient_bits=16384)`
 
 - `source` is a `PolynomialVectorField` in the source coordinates \(x\).
 - `target` is a `PolynomialVectorField` in target coordinates \(y\).
 - `transformation_matrix` is the exact rational matrix \(A\), with rows indexed by source coordinates and columns by target coordinates.
 - `max_intermediate_terms` bounds the number of distinct monomials in intermediate polynomial expansions.
+- `max_coefficient_bits` bounds the exact numerator and denominator bit lengths of rational coefficients. It is checked on the supplied matrix and vector-field coefficients, Gaussian-elimination intermediates in the invertibility check, every polynomial substitution product/sum, transformed target components, and final residual coefficients.
 
 The matrix must be square and invertible over \(\mathbb{Q}\). Floating-point entries are rejected. The verifier performs exact substitution of each source polynomial under \(x=Ay\), computes \(AG(y)\), and returns the coordinate residuals
 
@@ -47,7 +48,8 @@ R(y)=F(Ay)-AG(y).
 
 - `EQUIVALENT_UNDER_SUPPLIED_LINEAR_MAP`: every coordinate residual is the zero polynomial.
 - `NOT_EQUIVALENT_UNDER_SUPPLIED_LINEAR_MAP`: at least one exact residual polynomial is nonzero.
-- `UNRESOLVED_BUDGET`: expansion exceeded the configured term budget; no positive or negative verdict is made.
+- `UNRESOLVED_BUDGET`: expansion exceeded the configured distinct-monomial term budget; no positive or negative verdict is made.
+- `SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET`: an input or intermediate exact rational exceeded `max_coefficient_bits`; no positive or negative verdict is made. The result records the configured ceiling and largest observed bit length.
 
 A successful result verifies the supplied matrix. It does not discover that matrix. A non-equivalence result is scoped to the supplied matrix, not to all possible transformations.
 
@@ -60,11 +62,14 @@ The synthetic tests include:
 - rejection of a different oscillator parameter under the identity map, with exact residual returned;
 - exact substitution for a nonlinear polynomial vector field;
 - fail-closed expansion-budget exhaustion;
+- oversized matrix and vector-field coefficients;
+- rational numerator/denominator growth created during matrix-rank elimination and polynomial substitution, even when every input rational fits the ceiling;
+- coefficient-bit validation and result diagnostics;
 - singular matrix, floating-point matrix, dimension and budget validation.
 
 ## Scope and cautions
 
-This version handles autonomous polynomial vector fields with rational coefficients and an explicitly supplied invertible rational linear map. It does not handle affine or nonlinear maps, time rescaling, dimension changes, non-polynomial terms, constraints, or physical unit semantics.
+This version handles autonomous polynomial vector fields with rational coefficients and an explicitly supplied invertible rational linear map. Both the polynomial-term count and rational coefficient bit length are explicitly bounded; exhaustion is unresolved, not a proof of non-equivalence. It does not handle affine or nonlinear maps, time rescaling, dimension changes, non-polynomial terms, constraints, or physical unit semantics.
 
 The relation is an exact mathematical conjugacy in the declared coordinates. It does not establish that variable meanings or units are physically compatible. A future semantic layer must record variable roles, dimensions/units, admissible state domains, parameters, constraints and forcing assumptions.
 
@@ -72,4 +77,4 @@ The verifier is not a discovery engine, does not search for \(A\), and must not 
 
 ## Next validation gate
 
-Run positive controls constructed from known rational invertible transformations, hide the maps from a future proposer, and check recovery. Pair them with negative controls that alter dynamics while preserving superficial polynomial features. Freeze all systems, budgets and criteria before evaluating the held-out cases.
+Run positive controls constructed from known rational invertible transformations, hide the maps from a future proposer, and check recovery. Pair them with negative controls that alter dynamics while preserving superficial polynomial features. Extend the independent exact cross-check to higher-dimensional rational rank and substitution fixtures, with frozen bit/term budgets before evaluation.
