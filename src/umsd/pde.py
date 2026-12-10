@@ -311,9 +311,16 @@ class PDESystem:
     def verify_equation_identity(
         self, left: DifferentialPolynomial, right: DifferentialPolynomial
     ) -> bool:
-        """Check exact identity in the declared differential-polynomial grammar."""
+        """Check exact identity after enforcing this system's field/jet schema."""
         if not isinstance(left, DifferentialPolynomial) or not isinstance(right, DifferentialPolynomial):
             raise PDEInputError("equation identity operands must be differential polynomials")
+        allowed_fields = set(self.dependent_fields)
+        for expression in (left, right):
+            for field, multi in expression.jet_variables:
+                if field not in allowed_fields:
+                    raise PDEInputError(f"identity expression refers to undeclared field {field!r}")
+                if len(multi) != len(self.independent_variables):
+                    raise PDEInputError("identity expression contains a jet with the wrong derivative dimension")
         return (left - right).is_zero
 
 
