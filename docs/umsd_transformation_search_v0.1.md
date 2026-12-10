@@ -17,7 +17,7 @@ For dimension \(n\), a candidate matrix \(A\) is monomial: it has exactly one no
 Equivalently,
 
 \[
-A=P\,\operatorname{diag}(s_1,\ldots,s_n),
+A=\operatorname{diag}(s_1,\ldots,s_n)P,
 \]
 
 where \(P\) is a permutation matrix and each \(s_i\in S\). The precise row/column convention is represented by the returned matrix and checked directly; no inferred mapping convention is needed.
