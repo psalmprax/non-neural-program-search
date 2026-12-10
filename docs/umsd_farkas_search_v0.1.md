@@ -12,19 +12,19 @@ Reduce manual certificate construction in STRUCT-007 without weakening the exact
 
 For source inequalities (a_i^Ty\leq b_i), and a destination inequality (c^Ty\leq d), a Farkas implication witness has
 
-[
+\[
 \lambda_i\geq0,
 \qquad
 \sum_i\lambda_i a_i=c,
 \qquad
 \sum_i\lambda_i b_i\leq d.
-]
+\]
 
 Introduce nonnegative slack (sigma=d-\sum_i\lambda_i b_i). Then
 
-[
+\[
 \sum_i\lambda_i(a_i,b_i)+\sigma(0,\ldots,0,1)=(c,d).
-]
+\]
 
 This is conic membership in (mathbb{Q}^{n+1}). The generators are each source row lifted with its bound, plus one final slack generator.
 
@@ -34,9 +34,9 @@ By conic Carathéodory, any vector in a cone in dimension (n+1) has a representa
 
 For (m) source inequalities after equality expansion, the number of generators is (m+1), including slack. The per-destination-row support count is
 
-[
+\[
 N(m,n)=\sum_{k=0}^{\min(n+1,m+1)}\binom{m+1}{k}.
-]
+\]
 
 The full bidirectional count is computed for every target and source row before enumeration. If the total exceeds `max_candidate_subsets`, the result is `UNRESOLVED_SEARCH_BUDGET`: no partial search and no partial certificate are returned.
 
