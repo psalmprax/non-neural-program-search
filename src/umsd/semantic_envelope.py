@@ -85,8 +85,8 @@ class SemanticVariable:
 
     dimension_exponents follow SI_BASE_DIMENSIONS. unit_to_si_scale is the
     positive exact scale converting one numeric unit into the corresponding
-    SI-unit magnitude. quantity_kind is an explicit controlled-vocabulary tag;
-    UMSD does not infer or adjudicate natural-language meanings.
+    SI-unit magnitude. quantity_kind is a caller-declared identifier (a future controlled vocabulary
+    can standardize these tags); UMSD does not infer natural-language meanings.
     """
 
     name: str
@@ -119,9 +119,10 @@ class SemanticVariable:
 class SemanticModelEnvelope:
     """Declared semantic boundary for one polynomial dynamical model.
 
-    Context fields are opaque stable identifiers, not free-text equivalence
-    claims. Their equality is checked exactly; the module does not interpret
-    them. Different domain labels are allowed and retained as provenance.
+    Assumption, constraint, forcing, parameter, admissible-state and boundary
+    fields are opaque stable identifiers, not free-text equivalence claims.
+    Their equality is checked exactly; the module does not interpret them.
+    Different domain labels are allowed and retained as provenance.
     """
 
     model_id: str
