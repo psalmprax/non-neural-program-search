@@ -41,6 +41,16 @@ from .structure import (
     canonicalize_polynomial_invariant,
     compare_polynomial_invariants,
 )
+from .invariant_families import (
+    FAMILY_EQUIVALENT,
+    FAMILY_FINGERPRINT_COMPLETE,
+    FAMILY_NOT_EQUIVALENT,
+    UNRESOLVED_FAMILY_BUDGET,
+    InvariantFamilyComparison,
+    InvariantFamilyFingerprint,
+    canonicalize_invariant_family,
+    compare_invariant_families,
+)
 
 __all__ = [
     "FOUND", "NO_INVARIANT_IN_BOUNDED_ANSATZ", "UNRESOLVED_BUDGET",
@@ -57,4 +67,8 @@ __all__ = [
     "PolynomialStructureComparison", "PolynomialStructureFingerprint",
     "StructureInputError", "canonicalize_polynomial_invariant",
     "compare_polynomial_invariants",
+    "FAMILY_EQUIVALENT", "FAMILY_FINGERPRINT_COMPLETE", "FAMILY_NOT_EQUIVALENT",
+    "UNRESOLVED_FAMILY_BUDGET", "InvariantFamilyComparison",
+    "InvariantFamilyFingerprint", "canonicalize_invariant_family",
+    "compare_invariant_families",
 ]
