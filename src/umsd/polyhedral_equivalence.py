@@ -602,7 +602,7 @@ def verify_polyhedral_equivalence(
         complete=False,
         scope=scope,
         max_coefficient_bits=max_coefficient_bits,
-        largest_coefficient_bits=0,
+        largest_coefficient_bits=system_result.largest_coefficient_bits,
     )
 
     if system_result.status == SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET:
