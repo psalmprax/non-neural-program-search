@@ -52,9 +52,9 @@ A positive result proves both inclusions and therefore equality of the represent
 
 ## Statuses
 
-- `CONSTRAINT_DOMAIN_PRESERVED`: exact dynamics passed and both normalized atom sets match.
+- `CONSTRAINT_DOMAIN_PRESERVED`: exact dynamics and both polyhedral inclusion directions were proved. Syntactic atom differences do not determine the verdict.
 - `CONSTRAINT_DOMAIN_NOT_PRESERVED`: exact dynamics passed, and an exact strict-complement feasibility check proved that at least one set inclusion fails.
-- `CONSTRAINT_DOMAIN_UNRESOLVED_BUDGET`: the exact dynamics passed, but STRUCT-009 exhausted its cumulative generated-row budget. No domain verdict is produced.
+- `CONSTRAINT_DOMAIN_UNRESOLVED_BUDGET`: STRUCT-003 or STRUCT-009 exhausted a polynomial-term, generated-row, or exact rational coefficient-bit budget. No domain verdict is produced.
 - `DYNAMICAL_MAP_NOT_VERIFIED`: STRUCT-003 did not produce an exact positive result; domain preservation is not adjudicated.
 
 The STRUCT-006 compatibility result includes the canonical STRUCT-009 result, exact dynamical referee output, syntactic atom diagnostics, rational counterexample-derived failed inclusions, and generated-row count. The `unmatched_*` arrays are syntactic diagnostics only and never determine the verdict.
@@ -63,7 +63,7 @@ The STRUCT-006 compatibility result includes the canonical STRUCT-009 result, ex
 
 STRUCT-006 is exact for its declared representation when the algorithm completes: finite conjunctions of rational non-strict affine half-spaces and affine equalities under a supplied invertible rational linear map. It can derive implications among constraints through elimination, so redundant inequalities and different descriptions of the same domain are not automatic false negatives.
 
-Fourier–Motzkin elimination can grow exponentially. STRUCT-009 therefore has an explicit cumulative `max_generated_rows` budget. Exceeding it returns `CONSTRAINT_DOMAIN_UNRESOLVED_BUDGET`, not a negative result. This is an exact decision procedure within the declared linear fragment when it completes, not a practical guarantee for high-dimensional or densely constrained models.
+Fourier–Motzkin elimination can grow exponentially. STRUCT-009 therefore has an explicit cumulative `max_generated_rows` budget and a shared `max_coefficient_bits` ceiling. STRUCT-003 also uses that bit ceiling during matrix-rank and polynomial-conjugacy arithmetic. Exceeding either kind of budget returns `CONSTRAINT_DOMAIN_UNRESOLVED_BUDGET`, not a negative result. This is an exact decision procedure within the declared linear fragment when it completes, not a practical guarantee for high-dimensional or densely constrained models.
 
 It does not support strict inequalities as input constraints, disjunctions as input-domain syntax, nonlinear or semialgebraic constraints, state-dependent boundary conditions, manifolds, hybrid guards, stochastic support, or transformations outside the supplied invertible rational linear map.
 
