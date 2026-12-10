@@ -335,3 +335,6 @@ def test_struct006_adapter_preserves_coefficient_budget_abstention():
     assert result.polyhedral_verification.status == (
         "UNRESOLVED_COEFFICIENT_BUDGET"
     )
+    # An unresolved exact run must not trigger unbudgeted diagnostic arithmetic.
+    assert result.transformed_source_constraints == ()
+    assert result.target_constraints == ()
