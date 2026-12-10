@@ -295,3 +295,43 @@ def test_polyhedral_elimination_budget_exhaustion_is_unresolved():
     assert result.status == CONSTRAINT_DOMAIN_UNRESOLVED_BUDGET
     assert not result.complete
     assert result.reason.startswith("the exact elimination row budget was exhausted")
+
+
+
+def test_struct006_adapter_preserves_coefficient_budget_abstention():
+    source = PolynomialVectorField(
+        variables=("x", "y"),
+        components=({}, {}),
+    )
+    target = PolynomialVectorField(
+        variables=("u", "v"),
+        components=({}, {}),
+    )
+    source_domain = LinearConstraintSet(
+        ("x", "y"),
+        (
+            constraint((1, Fraction(7, 5)), "LE", 1),
+            constraint((-1, Fraction(7, 5)), "LE", 1),
+        ),
+    )
+    target_domain = LinearConstraintSet(
+        ("u", "v"),
+        (
+            constraint((1, Fraction(7, 5)), "LE", 1),
+            constraint((-1, Fraction(7, 5)), "LE", 1),
+        ),
+    )
+    result = adjudicate_linear_constraint_preservation(
+        source,
+        target,
+        ((1, 0), (0, 1)),
+        source_domain,
+        target_domain,
+        max_coefficient_bits=3,
+    )
+    assert result.status == CONSTRAINT_DOMAIN_UNRESOLVED_BUDGET
+    assert not result.complete
+    assert result.polyhedral_verification is not None
+    assert result.polyhedral_verification.status == (
+        "UNRESOLVED_COEFFICIENT_BUDGET"
+    )
