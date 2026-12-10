@@ -122,3 +122,33 @@ def test_degree_one_basis_scales_with_dimension_not_cartesian_product_size():
     assert result.status == NO_INVARIANT_IN_BOUNDED_ANSATZ
     assert result.monomial_count == dimension
     assert result.complete is True
+
+
+def test_equation_budget_exhaustion_is_unresolved():
+    field = PolynomialVectorField(
+        variables=("x",),
+        components=({(3,): 1},),
+    )
+    result = discover_polynomial_invariants(
+        field, max_degree=2, max_monomials=2, max_equations=1
+    )
+    assert result.status == UNRESOLVED_BUDGET
+    assert result.complete is False
+    assert result.equation_count == 2
+
+
+def test_predator_prey_logarithmic_first_integral_is_outside_polynomial_search_scope():
+    # This Lotka-Volterra system has a logarithmic first integral, not a
+    # polynomial one. A bounded polynomial search must state only that its
+    # own ansatz was exhausted.
+    field = PolynomialVectorField(
+        variables=("prey", "predator"),
+        components=(
+            {(1, 0): 1, (1, 1): -1},
+            {(0, 1): -1, (1, 1): 1},
+        ),
+    )
+    result = discover_polynomial_invariants(field, max_degree=2)
+    assert result.status == NO_INVARIANT_IN_BOUNDED_ANSATZ
+    assert result.complete is True
+    assert "degree 1..2" in result.scope
