@@ -385,13 +385,16 @@ def _fourier_motzkin_witness(
         selected_variable = active_variables[selected_position]
         history.append((active_variables, current_rows, selected_variable))
 
-        projected, count, exceeded = _eliminate_one(
-            current_rows,
-            active_variables,
-            selected_position,
-            max_generated_rows - generated,
-            coefficient_budget,
-        )
+        try:
+            projected, count, exceeded = _eliminate_one(
+                current_rows,
+                active_variables,
+                selected_position,
+                max_generated_rows - generated,
+                coefficient_budget,
+            )
+        except _CoefficientBudgetExceeded:
+            return UNRESOLVED_COEFFICIENT_BUDGET, None, generated
         if exceeded:
             return "UNRESOLVED", None, generated + count
         generated += count
@@ -418,6 +421,7 @@ def _domain_rows(
     constraints: LinearConstraintSet,
     vector_field_order: tuple[str, ...],
     transformation_matrix: tuple[tuple[Fraction, ...], ...] | None = None,
+    coefficient_budget: _CoefficientBitBudget | None = None,
 ) -> tuple[tuple[tuple[Fraction, ...], Fraction], ...]:
     """Build ordered <= rows and transform source coefficients by x=A*y."""
     index = {name: position for position, name in enumerate(constraints.variables)}
@@ -427,19 +431,29 @@ def _domain_rows(
             constraint.coefficients[index[name]] for name in vector_field_order
         )
         if transformation_matrix is not None:
-            coefficients = tuple(
-                sum(
-                    ordered[row] * transformation_matrix[row][column]
-                    for row in range(len(vector_field_order))
-                )
-                for column in range(len(vector_field_order))
-            )
+            transformed = []
+            for column in range(len(vector_field_order)):
+                total = Fraction(0)
+                for row in range(len(vector_field_order)):
+                    product = ordered[row] * transformation_matrix[row][column]
+                    if coefficient_budget is not None:
+                        coefficient_budget.check(product)
+                    total += product
+                    if coefficient_budget is not None:
+                        coefficient_budget.check(total)
+                transformed.append(total)
+            coefficients = tuple(transformed)
         else:
             coefficients = ordered
 
         rows.append((coefficients, constraint.bound))
+        if coefficient_budget is not None:
+            coefficient_budget.check_row((coefficients, constraint.bound, False))
         if constraint.relation == "EQ":
-            rows.append((tuple(-value for value in coefficients), -constraint.bound))
+            opposite = (tuple(-value for value in coefficients), -constraint.bound)
+            if coefficient_budget is not None:
+                coefficient_budget.check_row((opposite[0], opposite[1], False))
+            rows.append(opposite)
     return tuple(rows)
 
 
@@ -483,21 +497,26 @@ def _check_inclusion(
             return status, None, generated
         if status == "FEASIBLE":
             assert point is not None
+            try:
+                source_satisfied = _rows_satisfied(
+                    point,
+                    tuple((a, b, False) for a, b in source_domain_rows),
+                    coefficient_budget,
+                )
+                target_satisfied = _rows_satisfied(
+                    point,
+                    tuple((a, b, False) for a, b in target_domain_rows),
+                    coefficient_budget,
+                )
+            except _CoefficientBudgetExceeded:
+                return UNRESOLVED_COEFFICIENT_BUDGET, None, generated
             counterexample = LinearDomainCounterexample(
                 direction=direction,
                 point=point,
                 violated_row_index=row_index,
                 violated_row=(coefficients, bound),
-                source_domain_satisfied=_rows_satisfied(
-                    point,
-                    tuple((a, b, False) for a, b in source_domain_rows),
-                    coefficient_budget,
-                ),
-                target_domain_satisfied=_rows_satisfied(
-                    point,
-                    tuple((a, b, False) for a, b in target_domain_rows),
-                    coefficient_budget,
-                ),
+                source_domain_satisfied=source_satisfied,
+                target_domain_satisfied=target_satisfied,
             )
             return "NOT_INCLUDED", counterexample, generated
 
@@ -575,6 +594,8 @@ def verify_polyhedral_equivalence(
         generated_rows=0,
         complete=False,
         scope=scope,
+        max_coefficient_bits=max_coefficient_bits,
+        largest_coefficient_bits=0,
     )
 
     if system_result.status != SYSTEM_EQUIVALENT:
@@ -601,10 +622,15 @@ def verify_polyhedral_equivalence(
 
         transformed_source = _domain_rows(
             source_constraints,
-        source.variables,
+            source.variables,
             system_result.transformation_matrix,
+            coefficient_budget,
         )
-        target_rows = _domain_rows(target_constraints, target.variables)
+        target_rows = _domain_rows(
+            target_constraints,
+            target.variables,
+            coefficient_budget=coefficient_budget,
+        )
         for row in transformed_source:
             coefficient_budget.check_row((row[0], row[1], False))
         for row in target_rows:
