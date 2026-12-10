@@ -45,17 +45,16 @@ The same substitution applies to equalities.
 4. Normalize scalar-equivalent atoms:
    - inequalities may be divided only by a positive rational, preserving orientation;
    - equalities may be divided by any nonzero rational, because multiplying an equality by a negative number does not change its solution set.
-5. Convert every inequality to a rational half-space; convert each equality to its two opposing non-strict half-spaces.
-6. Prove each target half-space from the transformed source conjunction, and each transformed source half-space from the target conjunction. An implication is checked by testing whether the premise plus the strict complement of the consequence is feasible.
-7. Use exact rational Fourier–Motzkin elimination for feasibility. Eliminate a variable by combining every positive-coefficient row with every negative-coefficient row using positive multipliers. Strictness propagates if either combined row is strict. Constant contradictions reject feasibility.
+5. Delegate the domain verdict to STRUCT-009 after exact dynamics verification. STRUCT-009 converts every equality to two opposing non-strict half-spaces, then proves both inclusion directions by testing strict complements.
+6. STRUCT-009 uses exact rational Fourier–Motzkin elimination. It combines positive- and negative-coefficient rows with positive multipliers; strictness propagates if either input row is strict. Constant contradictions are checked exactly, and feasible complements are back-substituted into rational counterexample states.
 
-A positive result proves both inclusions and therefore equality of the represented rational polyhedra. Redundant constraints and different descriptions of the empty set can now pass. The original normalized atom arrays remain diagnostics only; their differences do not determine the verdict.
+A positive result proves both inclusions and therefore equality of the represented rational polyhedra. Redundant constraints and different descriptions of the empty set can now pass. The original STRUCT-006 normalized atom arrays remain diagnostics only; their differences do not determine the verdict.
 
 ## Statuses
 
 - `CONSTRAINT_DOMAIN_PRESERVED`: exact dynamics passed and both normalized atom sets match.
 - `CONSTRAINT_DOMAIN_NOT_PRESERVED`: exact dynamics passed, and an exact strict-complement feasibility check proved that at least one set inclusion fails.
-- `CONSTRAINT_DOMAIN_UNRESOLVED_BUDGET`: the exact dynamics passed, but the polyhedral decision exceeded its generated-row or elimination-pair budget. No domain verdict is produced.
+- `CONSTRAINT_DOMAIN_UNRESOLVED_BUDGET`: the exact dynamics passed, but STRUCT-009 exhausted its cumulative generated-row budget. No domain verdict is produced.
 - `DYNAMICAL_MAP_NOT_VERIFIED`: STRUCT-003 did not produce an exact positive result; domain preservation is not adjudicated.
 
 The STRUCT-006 compatibility result includes the canonical STRUCT-009 result, exact dynamical referee output, syntactic atom diagnostics, rational counterexample-derived failed inclusions, and generated-row count. The `unmatched_*` arrays are syntactic diagnostics only and never determine the verdict.
@@ -64,7 +63,7 @@ The STRUCT-006 compatibility result includes the canonical STRUCT-009 result, ex
 
 STRUCT-006 is exact for its declared representation when the algorithm completes: finite conjunctions of rational non-strict affine half-spaces and affine equalities under a supplied invertible rational linear map. It can derive implications among constraints through elimination, so redundant inequalities and different descriptions of the same domain are not automatic false negatives.
 
-Fourier–Motzkin elimination can grow exponentially. The implementation therefore has explicit `max_generated_rows` and `max_elimination_pairs` budgets. Exceeding either returns `CONSTRAINT_DOMAIN_UNRESOLVED_BUDGET`, not a negative result. This is an exact decision procedure within the declared linear fragment when it completes, not a practical guarantee for high-dimensional or densely constrained models.
+Fourier–Motzkin elimination can grow exponentially. STRUCT-009 therefore has an explicit cumulative `max_generated_rows` budget. Exceeding it returns `CONSTRAINT_DOMAIN_UNRESOLVED_BUDGET`, not a negative result. This is an exact decision procedure within the declared linear fragment when it completes, not a practical guarantee for high-dimensional or densely constrained models.
 
 It does not support strict inequalities as input constraints, disjunctions as input-domain syntax, nonlinear or semialgebraic constraints, state-dependent boundary conditions, manifolds, hybrid guards, stochastic support, or transformations outside the supplied invertible rational linear map.
 
