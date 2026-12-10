@@ -146,3 +146,10 @@ def test_system_declarations_reject_bare_strings_instead_of_splitting_characters
         PDESystem(("t", "x"), "u", (expression,))
     with pytest.raises(PDEInputError, match="sequence, even for a single equation"):
         PDESystem(("t", "x"), ("u",), expression)
+
+
+def test_leibniz_rule_counts_repeated_identical_factors_with_multiplicity():
+    variables = ("t", "x")
+    u = scalar_field("u", variables)
+    ux = partial("u", variables, "x")
+    assert (u * u).differentiate("x", variables) == 2 * u * ux
