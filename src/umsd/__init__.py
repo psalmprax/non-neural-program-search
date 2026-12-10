@@ -58,6 +58,19 @@ from .system_equivalence import (
     SystemEquivalenceInputError,
     verify_linear_conjugacy,
 )
+from .transformation_search import (
+    NO_WITNESS_IN_DECLARED_CLASS,
+    PROPOSALS_COMPLETE,
+    UNRESOLVED_SEARCH_BUDGET,
+    UNRESOLVED_VERIFICATION_BUDGET,
+    WITNESS_FOUND,
+    BoundedConjugacySearchResult,
+    TransformationProposalInputError,
+    TransformationProposalSet,
+    enumerate_monomial_transformations,
+    monomial_candidate_count,
+    search_monomial_conjugacy,
+)
 
 __all__ = [
     "FOUND", "NO_INVARIANT_IN_BOUNDED_ANSATZ", "UNRESOLVED_BUDGET",
@@ -81,4 +94,10 @@ __all__ = [
     "SYSTEM_EQUIVALENT", "SYSTEM_NOT_EQUIVALENT",
     "LinearSystemEquivalenceResult", "SystemEquivalenceInputError",
     "verify_linear_conjugacy",
+    "NO_WITNESS_IN_DECLARED_CLASS", "PROPOSALS_COMPLETE",
+    "UNRESOLVED_SEARCH_BUDGET", "UNRESOLVED_VERIFICATION_BUDGET",
+    "WITNESS_FOUND", "BoundedConjugacySearchResult",
+    "TransformationProposalInputError", "TransformationProposalSet",
+    "enumerate_monomial_transformations", "monomial_candidate_count",
+    "search_monomial_conjugacy",
 ]

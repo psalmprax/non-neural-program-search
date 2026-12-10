@@ -188,7 +188,7 @@ As of 10 December 2026:
 | UMSD-PDE-002 | Sparse PDE right-hand-side proposal from precomputed field jets, train-only STLSQ, held-out testing, identifiability checks | Merged into `stage`; synthetic analytic advection–diffusion tests only. Not yet benchmarked against external PDE-FIND/SINDy baselines. |
 | UMSD-STRUCT-001 | Exact polynomial-invariant comparison under variable permutation and nonzero rational global scaling | Merged into `stage`; expression-level equivalence only. |
 | UMSD-STRUCT-002 | Exact rational row-space comparison of polynomial invariant families | Merged into `stage` after the corrected core workflow passed. Algebraic invariant-family equivalence only; not physical equivalence. |
-| UMSD-STRUCT-003 | Exact verification of complete polynomial vector fields under a supplied invertible rational linear coordinate map | Proposed in PR #19; core and QPhase CI pending/running. Verifies a supplied witness; does not discover transformations or establish physical equivalence. |
+| UMSD-STRUCT-003 | Exact verification of complete polynomial vector fields under a supplied invertible rational linear coordinate map | Merged into `stage` after both core and QPhase workflows passed. Verifies a supplied witness; does not discover transformations or establish physical equivalence. |\n| UMSD-STRUCT-004 | Bounded proposer over finite monomial rational coordinate maps, with separate exact verification of each proposal | Proposed in PR #20; CI pending. Searches only the caller-declared finite scale set and returns unresolved when the complete candidate class exceeds budget. |
 
 The merged PDE discovery module assumes derivative samples are supplied. It does not estimate derivatives from raw data. Its numeric coefficients are hypotheses and must not be passed to exact symbolic verification as if they were proven rational coefficients.
 
@@ -204,7 +204,7 @@ Merged into `stage` after the corrected core workflow passed. Compare rational s
 
 ### UMSD-STRUCT-003 — complete-system linear conjugacy verification
 
-Complete validation and merge PR #19. Check the exact identity
+Merged into `stage` after core and QPhase workflows passed. Check the exact identity
 \[
 F(Ay)=A G(y)
 \]
@@ -212,7 +212,7 @@ for a supplied invertible rational matrix \(A\). Return exact residuals for nega
 
 ### UMSD-STRUCT-004 — bounded transformation proposers
 
-Only after STRUCT-003 is stable, add proposers for finite, justified transformation classes (for example signed permutations or a finitely bounded rational diagonal family). Every proposer must disclose its search bounds and cannot certify its own output. A complete search may claim no witness only inside its declared finite class.
+Implementing a first finite class: monomial rational matrices with exactly one nonzero entry per row and column, selected from a finite caller-supplied set of nonzero rational scales. The full search size is `n! * |S|^n` and is checked before enumeration. If the class exceeds budget, return unresolved with no partial list. Every candidate is passed to the separate STRUCT-003 exact referee. A negative result applies only to the declared finite class.
 
 ### UMSD-STRUCT-005 — semantic model envelope
 
