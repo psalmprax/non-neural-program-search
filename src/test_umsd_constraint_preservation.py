@@ -6,6 +6,7 @@ import pytest
 from umsd.constraint_preservation import (
     CONSTRAINT_DOMAIN_NOT_PRESERVED,
     CONSTRAINT_DOMAIN_PRESERVED,
+    CONSTRAINT_DOMAIN_UNRESOLVED_BUDGET,
     DYNAMICAL_MAP_NOT_VERIFIED,
     ConstraintPreservationInputError,
     LinearConstraint,
@@ -197,3 +198,100 @@ def test_duplicate_scaled_atoms_are_deduplicated_without_changing_the_domain():
         source, target, ((2,),), source_domain, target_domain
     )
     assert result.status == CONSTRAINT_DOMAIN_PRESERVED
+
+
+
+def test_equivalent_domain_accepts_combination_derived_redundant_constraints():
+    source = PolynomialVectorField(
+        variables=("x", "y"),
+        components=({}, {}),
+    )
+    target = PolynomialVectorField(
+        variables=("u", "v"),
+        components=({}, {}),
+    )
+    source_domain = LinearConstraintSet(
+        ("x", "y"),
+        (
+            constraint((-1, 0), "LE", 0),
+            constraint((0, -1), "LE", 0),
+            constraint((1, 1), "LE", 1),
+        ),
+    )
+    target_domain = LinearConstraintSet(
+        ("u", "v"),
+        (
+            constraint((-1, 0), "LE", 0),
+            constraint((0, -1), "LE", 0),
+            constraint((1, 1), "LE", 1),
+            constraint((1, 0), "LE", 1),
+            constraint((0, 1), "LE", 1),
+        ),
+    )
+    result = adjudicate_linear_constraint_preservation(
+        source,
+        target,
+        ((1, 0), (0, 1)),
+        source_domain,
+        target_domain,
+    )
+    assert result.status == CONSTRAINT_DOMAIN_PRESERVED
+    assert result.complete
+    assert result.generated_rows > 0
+    assert result.elimination_pairs > 0
+
+
+def test_equivalent_empty_domains_with_different_constraints_are_equal():
+    source = zero_field("x")
+    target = zero_field("y")
+    source_domain = LinearConstraintSet(
+        ("x",),
+        (constraint((1,), "LE", 0), constraint((-1,), "LE", -1)),
+    )
+    target_domain = LinearConstraintSet(
+        ("y",),
+        (constraint((1,), "LE", 2), constraint((-1,), "LE", -3)),
+    )
+    result = adjudicate_linear_constraint_preservation(
+        source, target, ((1,),), source_domain, target_domain
+    )
+    assert result.status == CONSTRAINT_DOMAIN_PRESERVED
+
+
+def test_distinct_polyhedra_return_exact_negative_inclusion_certificate():
+    source = zero_field("x")
+    target = zero_field("y")
+    source_domain = LinearConstraintSet(
+        ("x",), (constraint((1,), "LE", 1),)
+    )
+    target_domain = LinearConstraintSet(
+        ("y",), (constraint((1,), "LE", 2),)
+    )
+    result = adjudicate_linear_constraint_preservation(
+        source, target, ((1,),), source_domain, target_domain
+    )
+    assert result.status == CONSTRAINT_DOMAIN_NOT_PRESERVED
+    assert result.complete
+    assert result.failed_inclusions
+
+
+def test_polyhedral_elimination_budget_exhaustion_is_unresolved():
+    source = zero_field("x")
+    target = zero_field("y")
+    domain_x = LinearConstraintSet(
+        ("x",), (constraint((1,), "LE", 1),)
+    )
+    domain_y = LinearConstraintSet(
+        ("y",), (constraint((1,), "LE", 1),)
+    )
+    result = adjudicate_linear_constraint_preservation(
+        source,
+        target,
+        ((1,),),
+        domain_x,
+        domain_y,
+        max_elimination_pairs=0,
+    )
+    assert result.status == CONSTRAINT_DOMAIN_UNRESOLVED_BUDGET
+    assert not result.complete
+    assert result.reason.startswith("exact polyhedral implication exceeded")
