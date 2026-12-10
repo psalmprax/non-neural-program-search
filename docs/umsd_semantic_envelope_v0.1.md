@@ -43,6 +43,8 @@ A model envelope contains:
 - assumption tags;
 - constraint tags;
 - forcing tags;
+- parameter-family/signature tags;
+- admissible-state-set tags;
 - boundary/initial-condition tags.
 
 Context tags are opaque stable identifiers. The first implementation requires exact equality of each tag category; it does not interpret natural-language descriptions or transform constraints into a new coordinate system.
@@ -63,7 +65,7 @@ The function performs two ordered checks:
    F(Ay)=A G(y).
    \]
 
-2. Only after the exact dynamical map passes, check each nonzero matrix entry \(A_{ij}\). It may connect source variable \(x_i\) to target variable \(y_j\) only when their declared SI dimension signatures and quantity-kind identifiers are identical. The assumption, constraint, forcing, and boundary/initial tags must also match exactly.
+2. Only after the exact dynamical map passes, check each nonzero matrix entry \(A_{ij}\). It may connect source variable \(x_i\) to target variable \(y_j\) only when their declared SI dimension signatures and quantity-kind identifiers are identical. The assumption, constraint, forcing, parameter, admissible-state, and boundary/initial tags must also match exactly.
 
 The result includes the exact dynamical referee result, every nonzero variable-mapping edge, and the SI-scaled coordinate matrix
 
@@ -90,7 +92,7 @@ A passing result establishes only consistency of the supplied mathematical map w
 - all physical constraints or constitutive assumptions have been encoded;
 - two different scientific domains are physically interchangeable.
 
-This version does not automatically transform constraints, admissible state domains, forcing functions or boundary conditions. It requires their opaque tags to match exactly. It does not support affine/nonlinear coordinate maps, time rescaling, dimension-changing maps, non-polynomial systems, or non-autonomous/rough PDE solution theories.
+This version does not automatically transform parameter values, constraints, admissible state domains, forcing functions or boundary conditions. It requires their opaque tags to match exactly. Parameter tags identify declared parameter families/signatures only; they do not carry a complete parameter schema or transformation law. It does not support affine/nonlinear coordinate maps, time rescaling, dimension-changing maps, non-polynomial systems, or non-autonomous/rough PDE solution theories.
 
 The envelope is deliberately conservative. A future extension may add independently checkable transformation rules for constraints and admissible sets, plus a controlled quantity ontology and validated unit registry.
 
