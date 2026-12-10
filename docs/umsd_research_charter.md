@@ -193,6 +193,7 @@ As of 10 December 2026:
 | UMSD-STRUCT-005 | Typed semantic model envelope with SI dimensions, quantity-kind identifiers, state/time unit scales and model-context tags | Implemented and merged as PR #21; Core and QPhase CI passed. Reports metadata compatibility only. Equal opaque constraint/admissible-state tags do not prove that the coordinate map preserves the underlying sets. |
 | UMSD-STRUCT-006 | Exact transformation-aware preservation check for finite conjunctions of affine half-spaces and equalities | Implemented and merged as PR #22; Core and QPhase CI passed. Uses exact substitution and conservative atom-set matching after STRUCT-003 passes. A separate exact Fourier–Motzkin test oracle was added in PR #23; Core CI passed. It cross-checks false-positive behavior and characterizes conservative rejections. |
 | UMSD-STRUCT-007 | Bidirectional Farkas-certificate verification of rational polyhedral domain equivalence | Implemented and merged as PR #24; Core passed all 30 steps and QPhase passed all 17 steps. Requires exact rational multipliers, a common feasible point, and the exact STRUCT-003 dynamical witness. Verifies rather than searches for certificates. |
+| UMSD-STRUCT-008 | Bounded exact Farkas multiplier proposer using conic Carathéodory support limits | Implemented on branch `research/umsd-012-farkas-proposer`; PR validation pending. Precomputes the full bidirectional support count before enumeration and submits complete proposals to STRUCT-007. |
 
 The merged PDE discovery module assumes derivative samples are supplied. It does not estimate derivatives from raw data. Its numeric coefficients are hypotheses and must not be passed to exact symbolic verification as if they were proven rational coefficients.
 
@@ -229,6 +230,10 @@ Implemented and merged as PR #22. Under the same supplied map `x=A*y`, first req
 ### UMSD-STRUCT-007 — Farkas-certified polyhedral domain equivalence
 
 Implemented and merged as PR #24. The verifier requires exact STRUCT-003 dynamics, a common rational feasible point, and explicit nonnegative rational Farkas multipliers proving each inclusion in both directions. Equalities are expanded into pairs of non-strict inequalities. Unlike STRUCT-006's atom matcher, this can certify a destination inequality derived from a combination of source inequalities. Invalid or missing certificates are rejected without claiming non-equivalence. Automatic multiplier search is a separate next milestone and must be budgeted and fail-closed.
+
+### UMSD-STRUCT-008 — bounded exact Farkas multiplier proposer
+
+Implemented on branch `research/umsd-012-farkas-proposer`; PR validation pending. Search each destination inequality for a nonnegative rational conic representation from source rows plus one nonnegative slack generator. Use conic Carathéodory to bound supports by `dimension+1`, compute the full forward and reverse candidate count before search, abstain without partial proofs when over budget, and submit all completed multipliers to the independent STRUCT-007 verifier. No certificate found is not itself returned as a domain non-equivalence verdict; counterexample generation remains separate work.
 
 ### UMSD-XFER-001 — preregistered cross-domain transfer benchmark
 
