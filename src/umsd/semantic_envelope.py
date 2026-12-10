@@ -119,10 +119,12 @@ class SemanticVariable:
 class SemanticModelEnvelope:
     """Declared semantic boundary for one polynomial dynamical model.
 
-    Assumption, constraint, forcing, parameter, admissible-state and boundary
-    fields are opaque stable identifiers, not free-text equivalence claims.
-    Their equality is checked exactly; the module does not interpret them.
-    Different domain labels are allowed and retained as provenance.
+    The independent time coordinate has its own unit label and positive exact
+    scale to SI. Since the dynamical verifier does not rescale time, source and
+    target time scales must match. Assumption, constraint, forcing, parameter,
+    admissible-state and boundary fields are opaque stable identifiers, not
+    free-text equivalence claims. Their equality is checked exactly; the
+    module does not interpret them. Different domain labels are provenance.
     """
 
     model_id: str
