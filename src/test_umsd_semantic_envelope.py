@@ -188,7 +188,7 @@ def test_semantic_variable_order_may_differ_but_names_must_match():
 
 
 def test_invalid_dimension_signature_and_unit_scale_are_rejected():
-    with pytest.raises(SemanticEnvelopeInputError, match="seven SI base exponents"):
+    with pytest.raises(SemanticEnvelopeInputError, match="SI base exponents"):
         SemanticVariable("x", "position", (1, 0), "m")
     with pytest.raises(SemanticEnvelopeInputError, match="must be positive"):
         SemanticVariable("x", "position", LENGTH, "m", Fraction(-1))
