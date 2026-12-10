@@ -6,6 +6,7 @@ import pytest
 from umsd.invariants import PolynomialVectorField
 from umsd.semantic_envelope import (
     DYNAMICAL_MAP_NOT_VERIFIED,
+    DYNAMICAL_MAP_UNRESOLVED_BUDGET,
     SEMANTIC_METADATA_COMPATIBLE,
     SEMANTIC_METADATA_INCOMPATIBLE,
     SemanticModelEnvelope,
@@ -293,7 +294,7 @@ def test_semantic_adjudicator_passes_dynamics_coefficient_budget_through():
         target_meta,
         max_coefficient_bits=64,
     )
-    assert result.status == DYNAMICAL_MAP_NOT_VERIFIED
+    assert result.status == DYNAMICAL_MAP_UNRESOLVED_BUDGET
     assert not result.complete
     assert result.system_verification.status == (
         "UNRESOLVED_COEFFICIENT_BUDGET"
