@@ -71,6 +71,18 @@ The method is a separate exact referee, not a floating-point LP result. STRUCT-0
 
 Synthetic tests cover unequal intervals with an exact counterexample, sign-flip mismatches in both directions, redundant triangle constraints, differently represented empty domains, empty versus nonempty domains, affine equalities, variable-order normalization, closed-boundary strictness, elimination-budget abstention, and failed dynamics gating.
 
+
+## Independent cross-checks
+
+The STRUCT-009 implementation is tested against two separate references:
+
+1. The test-only Fourier–Motzkin oracle introduced with STRUCT-006. It decides equality by bidirectional implication and strict complements, without using the production witness-reconstruction or variable-order heuristic.
+2. The STRUCT-007/008 exact Farkas route. For nonempty equivalent polyhedra, deterministic seeded cases add constraints that are known nonnegative combinations of source rows. The bounded proposer must find certificates and the independent Farkas verifier must accept them.
+
+The regression set uses a fixed random seed to generate small rational two-dimensional domains, adds exact conic-combination redundancies, and compares all three verdicts. Negative mutations tighten a destination bound and require a rational point strictly beyond the mutated boundary while still satisfying the source domain. Additional fixtures recheck two-dimensional witnesses against the original domains and compare differently represented empty polyhedra.
+
+These are deterministic synthetic algebraic tests. They do not measure scientific-domain transfer, establish physical validity of metadata, or generalize the supported linear H-representation to nonlinear or integer domains.
+
 ## Next gate
 
-Cross-check STRUCT-009 on frozen model/domain fixtures against both the independent STRUCT-006 Fourier–Motzkin test oracle and STRUCT-007 Farkas certificates. Add deterministic randomized small rational polyhedra and mutation tests for strict-complement orientation and witness reconstruction before attempting richer domain types.
+Completed the first deterministic validation layer in PR #28: compare seeded small rational polyhedra against the independent STRUCT-006 test oracle and the STRUCT-007/008 Farkas path; mutate destination bounds to test strict-complement orientation; and recheck rational witnesses against original domain constraints. Remaining before transfer: add a frozen, human-reviewed cross-domain fixture set, adversarial coefficient-growth cases and a separately implemented witness checker. Do not treat synthetic algebraic cross-checks as physical-transfer evidence.
