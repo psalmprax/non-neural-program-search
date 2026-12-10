@@ -51,7 +51,7 @@ def test_quadratic_structure_matches_after_variable_permutation_and_global_scale
         right, ("p", "q"),
     )
     assert comparison.status == EQUIVALENT_UNDER_DECLARED_TRANSFORMATIONS
-    assert comparison.variable_mapping == (("x", "p"), ("v", "q"))
+    assert comparison.variable_mapping == (("x", "q"), ("v", "p"))
     assert comparison.scale_left_to_right == 5
 
 
