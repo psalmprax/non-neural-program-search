@@ -1,6 +1,6 @@
 # UMSD-STRUCT-008 — Bounded exact Farkas-certificate proposer
 
-**Status:** implementation prototype; PR validation required.  
+**Status:** implemented and merged as PR #25; Core passed all 30 steps and QPhase passed all 17 steps.  
 **Date:** 10 December 2026  
 **Module:** `src/umsd/farkas_search.py`
 
