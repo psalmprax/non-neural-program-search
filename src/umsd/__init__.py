@@ -90,6 +90,19 @@ from .farkas_preservation import (
     verify_farkas_domain_equivalence,
 )
 
+from .farkas_search import (
+    COMMON_FEASIBLE_POINT_INVALID,
+    DYNAMICAL_MAP_NOT_VERIFIED as FARKAS_SEARCH_DYNAMICAL_MAP_NOT_VERIFIED,
+    FARKAS_PROPOSAL_VERIFICATION_FAILED,
+    FARKAS_PROPOSALS_FOUND,
+    NO_FARKAS_CERTIFICATE_FOUND,
+    UNRESOLVED_SEARCH_BUDGET as FARKAS_SEARCH_UNRESOLVED_BUDGET,
+    FarkasCertificateSearchResult,
+    FarkasSearchInputError,
+    farkas_support_candidate_count,
+    search_farkas_domain_equivalence,
+)
+
 from .transformation_search import (
     NO_WITNESS_IN_DECLARED_CLASS,
     PROPOSALS_COMPLETE,
@@ -144,4 +157,9 @@ __all__ = [
     "FarkasCertificateInputError", "FarkasDomainEquivalenceCertificate",
     "FarkasDomainEquivalenceResult", "FarkasImplicationCertificate",
     "FarkasInclusionCertificate", "verify_farkas_domain_equivalence",
+    "COMMON_FEASIBLE_POINT_INVALID", "FARKAS_SEARCH_DYNAMICAL_MAP_NOT_VERIFIED",
+    "FARKAS_PROPOSAL_VERIFICATION_FAILED", "FARKAS_PROPOSALS_FOUND",
+    "NO_FARKAS_CERTIFICATE_FOUND", "FARKAS_SEARCH_UNRESOLVED_BUDGET",
+    "FarkasCertificateSearchResult", "FarkasSearchInputError",
+    "farkas_support_candidate_count", "search_farkas_domain_equivalence",
 ]
