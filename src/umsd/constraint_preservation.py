@@ -1,15 +1,12 @@
-"""Exact preservation checks for finite conjunctions of linear state constraints.
+"""Exact, budgeted preservation checks for rational polyhedral state domains.
 
-The supported source/target coordinate relation is x = A y, where A is
-supplied and independently verified by STRUCT-003. This module checks closed
-affine half-spaces (c·z <= b) and affine equalities (c·z = b) over Q.
+The source/target coordinate relation is x = A y. STRUCT-003 first verifies
+the polynomial dynamics under this map. This module then proves equality of
+the represented closed rational polyhedra by bidirectional implication
+checking with exact Fourier-Motzkin elimination over rational inequalities.
 
-The referee matches normalized atomic constraints exactly, modulo positive
-rational scaling for inequalities and nonzero rational scaling for
-equalities. This is a sound sufficient certificate for equality of the
-represented conjunctions, not a complete polyhedral-equivalence algorithm:
-logically equivalent domains with different/redundant decompositions may be
-reported as not preserved.
+A resource limit yields an explicit unresolved status; it is never converted
+into a positive or negative domain verdict.
 """
 from __future__ import annotations
 
@@ -26,14 +23,21 @@ from .system_equivalence import (
 
 CONSTRAINT_DOMAIN_PRESERVED = "CONSTRAINT_DOMAIN_PRESERVED"
 CONSTRAINT_DOMAIN_NOT_PRESERVED = "CONSTRAINT_DOMAIN_NOT_PRESERVED"
+CONSTRAINT_DOMAIN_UNRESOLVED_BUDGET = "CONSTRAINT_DOMAIN_UNRESOLVED_BUDGET"
 DYNAMICAL_MAP_NOT_VERIFIED = "DYNAMICAL_MAP_NOT_VERIFIED"
 
 Rational = int | Fraction
 CanonicalConstraint = tuple[str, tuple[Fraction, ...]]
+# (coefficient vector, bound, is_strict) represents a·y <= b or a·y < b.
+_Inequality = tuple[tuple[Fraction, ...], Fraction, bool]
 
 
 class ConstraintPreservationInputError(ValueError):
     """Malformed exact linear-constraint input."""
+
+
+class _PolyhedralBudgetExceeded(Exception):
+    """Internal sentinel for exact elimination resource exhaustion."""
 
 
 def _exact_rational(value: Rational, label: str) -> Fraction:
@@ -48,6 +52,12 @@ def _text(value: str, label: str) -> str:
     if not isinstance(value, str) or not value.strip():
         raise ConstraintPreservationInputError(f"{label} must be a non-empty string")
     return value.strip()
+
+
+def _validate_budget(value: int, label: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ConstraintPreservationInputError(f"{label} must be a non-negative integer")
+    return value
 
 
 @dataclass(frozen=True)
@@ -146,7 +156,7 @@ class LinearConstraintSet:
 
 @dataclass(frozen=True)
 class ConstraintPreservationResult:
-    """Exact domain-constraint result, gated by the STRUCT-003 dynamics referee."""
+    """Exact domain result, gated by the STRUCT-003 dynamics referee."""
 
     status: str
     system_verification: LinearSystemEquivalenceResult
@@ -159,6 +169,25 @@ class ConstraintPreservationResult:
     complete: bool
     scope: str
     reason: str
+    failed_inclusions: tuple[tuple[str, CanonicalConstraint], ...] = ()
+    generated_rows: int = 0
+    elimination_pairs: int = 0
+
+
+@dataclass
+class _Budget:
+    max_generated_rows: int
+    max_elimination_pairs: int
+    generated_rows: int = 0
+    elimination_pairs: int = 0
+
+    def consume(self, rows: int, pairs: int) -> None:
+        if self.generated_rows + rows > self.max_generated_rows:
+            raise _PolyhedralBudgetExceeded
+        if self.elimination_pairs + pairs > self.max_elimination_pairs:
+            raise _PolyhedralBudgetExceeded
+        self.generated_rows += rows
+        self.elimination_pairs += pairs
 
 
 def _canonicalize(relation: str, augmented: tuple[Fraction, ...]) -> CanonicalConstraint:
@@ -224,6 +253,161 @@ def _target_atoms(
     return tuple(sorted(atoms))
 
 
+def _as_halfspaces(
+    constraints: LinearConstraintSet,
+    required_order: tuple[str, ...],
+    *,
+    source_order: tuple[str, ...] | None = None,
+    matrix: tuple[tuple[Fraction, ...], ...] | None = None,
+) -> tuple[_Inequality, ...]:
+    """Convert constraints to <= rows, optionally substituting x=A*y."""
+    rows: set[_Inequality] = set()
+    for constraint in constraints.constraints:
+        coefficients = _ordered_coefficients(
+            constraint,
+            constraints.variables,
+            source_order or required_order,
+        )
+        if matrix is not None:
+            coefficients = tuple(
+                sum(
+                    coefficients[row] * matrix[row][column]
+                    for row in range(len(coefficients))
+                )
+                for column in range(len(required_order))
+            )
+        bound = constraint.bound
+        rows.add((coefficients, bound, False))
+        if constraint.relation == "EQ":
+            rows.add((tuple(-value for value in coefficients), -bound, False))
+    return tuple(rows)
+
+
+def _normalize_inequality(row: _Inequality) -> _Inequality:
+    coefficients, bound, strict = row
+    first = next((value for value in coefficients if value), None)
+    if first is None:
+        return tuple(coefficients), Fraction(bound), bool(strict)
+    # Positive scaling only: sign/orientation is retained.
+    scale = abs(first)
+    return (
+        tuple(value / scale for value in coefficients),
+        Fraction(bound) / scale,
+        bool(strict),
+    )
+
+
+def _simplify_rows(
+    rows: Sequence[_Inequality],
+) -> tuple[list[_Inequality] | None, bool]:
+    """Normalize/deduplicate rows; return None if a constant contradiction occurs."""
+    normalized: set[_Inequality] = set()
+    for raw in rows:
+        coefficients, bound, strict = _normalize_inequality(raw)
+        if all(value == 0 for value in coefficients):
+            if (strict and bound <= 0) or (not strict and bound < 0):
+                return None, True
+            # 0 < b or 0 <= b with b >= 0 imposes no restriction.
+            continue
+        normalized.add((coefficients, bound, strict))
+    return list(normalized), False
+
+
+def _fourier_motzkin_feasible(
+    rows: Sequence[_Inequality],
+    dimension: int,
+    budget: _Budget,
+) -> bool:
+    """Exact rational feasibility; strictness propagates by logical OR."""
+    current, infeasible = _simplify_rows(rows)
+    if infeasible:
+        return False
+    assert current is not None
+
+    remaining_columns = set(range(dimension))
+    while remaining_columns:
+        # Deterministic minimum-product elimination reduces intermediate growth.
+        counts = []
+        for column in remaining_columns:
+            positive = sum(row[0][column] > 0 for row in current)
+            negative = sum(row[0][column] < 0 for row in current)
+            counts.append((positive * negative, column, positive, negative))
+        _, column, positive_count, negative_count = min(counts)
+        positive = [row for row in current if row[0][column] > 0]
+        negative = [row for row in current if row[0][column] < 0]
+        zero = [row for row in current if row[0][column] == 0]
+        pairs = positive_count * negative_count
+        candidate_count = len(zero) + pairs
+        budget.consume(candidate_count, pairs)
+
+        projected: list[_Inequality] = list(zero)
+        for upper in positive:
+            upper_coefficient = upper[0][column]
+            for lower in negative:
+                lower_coefficient = lower[0][column]
+                # Positive combinations cancel the selected variable.
+                multiplier_upper = -lower_coefficient
+                multiplier_lower = upper_coefficient
+                coefficients = tuple(
+                    multiplier_upper * upper[0][j]
+                    + multiplier_lower * lower[0][j]
+                    for j in range(dimension)
+                )
+                bound = (
+                    multiplier_upper * upper[1]
+                    + multiplier_lower * lower[1]
+                )
+                strict = upper[2] or lower[2]
+                projected.append((coefficients, bound, strict))
+
+        current, infeasible = _simplify_rows(projected)
+        if infeasible:
+            return False
+        assert current is not None
+        remaining_columns.remove(column)
+
+    # All coefficients are eliminated; any impossible constant would have
+    # been rejected by _simplify_rows. No remaining rows means feasible.
+    return True
+
+
+def _implication_holds(
+    premise: Sequence[_Inequality],
+    consequence: _Inequality,
+    dimension: int,
+    budget: _Budget,
+) -> bool:
+    """Check P => a·x<=b by testing P ∩ {a·x>b} for feasibility."""
+    coefficients, bound, _strict = consequence
+    complement: _Inequality = (
+        tuple(-value for value in coefficients),
+        -bound,
+        True,
+    )
+    return not _fourier_motzkin_feasible(
+        (*premise, complement),
+        dimension,
+        budget,
+    )
+
+
+def _polyhedra_equal(
+    left: Sequence[_Inequality],
+    right: Sequence[_Inequality],
+    dimension: int,
+    budget: _Budget,
+) -> tuple[bool, tuple[tuple[str, CanonicalConstraint], ...]]:
+    """Check both inclusions by exact implication; equalities are paired rows."""
+    failed: list[tuple[str, CanonicalConstraint]] = []
+    for row in right:
+        if not _implication_holds(left, row, dimension, budget):
+            failed.append(("source_not_subset_target", ("LE", row[0] + (row[1],))))
+    for row in left:
+        if not _implication_holds(right, row, dimension, budget):
+            failed.append(("target_not_subset_source", ("LE", row[0] + (row[1],))))
+    return not failed, tuple(failed)
+
+
 def adjudicate_linear_constraint_preservation(
     source: PolynomialVectorField,
     target: PolynomialVectorField,
@@ -232,12 +416,16 @@ def adjudicate_linear_constraint_preservation(
     target_constraints: LinearConstraintSet,
     *,
     max_intermediate_terms: int = 100_000,
+    max_generated_rows: int = 100_000,
+    max_elimination_pairs: int = 1_000_000,
 ) -> ConstraintPreservationResult:
-    """Verify that x=A*y carries the target conjunction exactly onto the source.
+    """Verify exact equality of rational polyhedral domains under x=A*y.
 
-    STRUCT-003 first verifies F(A*y)=A*G(y) over Q. Then every source relation
-    is substituted with x=A*y and normalized. A pass requires the resulting
-    set of atomic target-coordinate relations to equal the target set exactly.
+    STRUCT-003 first verifies F(A*y)=A*G(y) over Q. Then source and target
+    affine constraints are converted to rational half-spaces. Equality is
+    adjudicated by bidirectional implication using exact Fourier-Motzkin
+    elimination. If a generated-row or elimination-pair budget is exhausted,
+    the result is UNRESOLVED, never a false positive or negative.
     """
     if not isinstance(source_constraints, LinearConstraintSet):
         raise ConstraintPreservationInputError(
@@ -247,6 +435,8 @@ def adjudicate_linear_constraint_preservation(
         raise ConstraintPreservationInputError(
             "target_constraints must be a LinearConstraintSet"
         )
+    max_generated_rows = _validate_budget(max_generated_rows, "max_generated_rows")
+    max_elimination_pairs = _validate_budget(max_elimination_pairs, "max_elimination_pairs")
     source_constraints.validate_for(source, "source")
     target_constraints.validate_for(target, "target")
 
@@ -258,8 +448,9 @@ def adjudicate_linear_constraint_preservation(
     )
     scope = (
         "exact equality of finite conjunctions of rational non-strict affine "
-        "half-spaces and affine equalities under x=A*y, after exact dynamical "
-        "conjugacy verification; not a complete polyhedral-equivalence algorithm"
+        "half-spaces and affine equalities under x=A*y, checked by bidirectional "
+        "implication and exact Fourier-Motzkin elimination; bounded by explicit "
+        "generated-row and elimination-pair budgets"
     )
     if system_result.status != SYSTEM_EQUIVALENT:
         return ConstraintPreservationResult(
@@ -279,18 +470,52 @@ def adjudicate_linear_constraint_preservation(
             ),
         )
 
-    transformed = _transformed_source_atoms(
+    transformed_atoms = _transformed_source_atoms(
         source_constraints,
         source.variables,
         target.variables,
         system_result.transformation_matrix,
     )
     target_atoms = _target_atoms(target_constraints, target.variables)
-    transformed_set = set(transformed)
+    transformed_set = set(transformed_atoms)
     target_set = set(target_atoms)
     unmatched_transformed = tuple(sorted(transformed_set - target_set))
     unmatched_target = tuple(sorted(target_set - transformed_set))
-    preserved = not unmatched_transformed and not unmatched_target
+
+    source_rows = _as_halfspaces(
+        source_constraints,
+        target.variables,
+        source_order=source.variables,
+        matrix=system_result.transformation_matrix,
+    )
+    target_rows = _as_halfspaces(target_constraints, target.variables)
+    budget = _Budget(max_generated_rows, max_elimination_pairs)
+    try:
+        preserved, failed = _polyhedra_equal(
+            source_rows,
+            target_rows,
+            target.dimension,
+            budget,
+        )
+    except _PolyhedralBudgetExceeded:
+        return ConstraintPreservationResult(
+            status=CONSTRAINT_DOMAIN_UNRESOLVED_BUDGET,
+            system_verification=system_result,
+            source_variables=source.variables,
+            target_variables=target.variables,
+            transformed_source_constraints=transformed_atoms,
+            target_constraints=target_atoms,
+            unmatched_transformed_source_constraints=unmatched_transformed,
+            unmatched_target_constraints=unmatched_target,
+            complete=False,
+            scope=scope,
+            reason=(
+                "exact polyhedral implication exceeded max_generated_rows or "
+                "max_elimination_pairs; no preserved/not-preserved verdict was produced"
+            ),
+            generated_rows=budget.generated_rows,
+            elimination_pairs=budget.elimination_pairs,
+        )
 
     return ConstraintPreservationResult(
         status=(
@@ -301,16 +526,18 @@ def adjudicate_linear_constraint_preservation(
         system_verification=system_result,
         source_variables=source.variables,
         target_variables=target.variables,
-        transformed_source_constraints=transformed,
+        transformed_source_constraints=transformed_atoms,
         target_constraints=target_atoms,
         unmatched_transformed_source_constraints=unmatched_transformed,
         unmatched_target_constraints=unmatched_target,
         complete=True,
         scope=scope,
         reason=(
-            "the transformed source conjunction and target conjunction contain "
-            "the same normalized affine constraints"
+            "both exact polyhedral inclusions were proved by rational Fourier-Motzkin elimination"
             if preserved
-            else "the transformed source conjunction and target conjunction differ"
+            else "an exact strict-complement feasibility check disproved at least one set inclusion"
         ),
+        failed_inclusions=failed,
+        generated_rows=budget.generated_rows,
+        elimination_pairs=budget.elimination_pairs,
     )
