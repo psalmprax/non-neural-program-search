@@ -1,0 +1,292 @@
+# UMSD research charter — cross-domain mathematical structure discovery
+
+**Project:** Universal Mathematical Structure Discovery (UMSD)  
+**Repository:** [psalmprax/non-neural-program-search](https://github.com/psalmprax/non-neural-program-search)  
+**Status:** staged research programme; individual primitives are implemented, but the universal objective remains unproven.  
+**Charter date:** 10 December 2026  
+**Governing rule:** a mathematical discovery is a claim that must earn evidence, not a label assigned by a proposer.
+
+## 1. The research question
+
+Can a computer system discover, compare, and validate reusable mathematical structures that appear in different scientific disciplines?
+
+The target is broader than equation fitting. UMSD should ultimately investigate structures such as:
+
+- invariants and conservation laws;
+- algebraic identities and constraints;
+- differential operators and governing equations;
+- symmetries and transformation groups;
+- geometric and topological relationships;
+- graph and network structures;
+- probabilistic and stochastic relationships;
+- operator, discrete-time, and hybrid-system structures;
+- correspondences between mathematical objects that arise in different scientific domains.
+
+The long-term question is whether apparently different systems can be explained, at an appropriate level of abstraction, by the same mathematical structure, or by a small number of reusable structural principles.
+
+This is a research ambition, not an established result. The current code does not demonstrate universal discovery, a universal mathematical language, or new foundational mathematics.
+
+## 2. Three levels of ambition
+
+### Level A — bounded rediscovery
+
+Recover known structures from declared models or observations within explicit grammars and budgets. Examples include polynomial first integrals, reaction–diffusion operators, and exact algebraic identities.
+
+This is the immediate engineering target. Every task must have a known answer or an independently checkable criterion.
+
+### Level B — cross-domain structural correspondence
+
+Identify when structures from different domains are equivalent under a declared class of transformations. Then test whether knowledge from one domain helps discover or validate a structure in a held-out domain.
+
+This is the central research target. Similar-looking equations are not enough: equivalence must be demonstrated under explicit transformations, with units, variable roles, constraints, and boundary assumptions accounted for.
+
+### Level C — genuinely novel mathematics
+
+Generate conjectures or structures that are not already encoded in the input grammar, verify them independently, and establish their significance through proof, counterexample search, or reproducible experiments.
+
+This is the highest-risk goal. It should not be claimed until Levels A and B have produced reliable evidence. Novelty requires literature review and independent mathematical assessment; the system's own confidence score is not a novelty certificate.
+
+## 3. What UMSD is — and is not
+
+UMSD is intended to be a **structure-discovery and structural-comparison layer** across scientific domains.
+
+It is not intended to become:
+- one large PDE-fitting package;
+- a generic neural network trained to predict trajectories;
+- a collection of unrelated domain solvers marketed as a unified theory;
+- a symbolic-expression generator that treats syntactic resemblance as equivalence;
+- a system that converts numerical fit into exact proof;
+- an unrestricted theorem prover or a replacement for human mathematical judgement.
+
+PDEs are one demanding test family. The invariant, algebraic, graph, geometric, probabilistic, and discrete-system families must remain first-class research directions when they have well-defined representations and independent referees.
+
+## 4. Proposed architecture
+
+UMSD should be built as a set of cooperating but separately auditable layers.
+
+### 4.1 Domain adapters
+
+Each domain adapter converts a model or dataset into a typed mathematical input. It records variables, units, parameter meanings, constraints, coordinate conventions, boundary/initial conditions, sampling design, and provenance.
+
+Examples include chemical reaction networks, mechanical systems, electrical circuits, population dynamics, PDE trajectories, graph processes, and stochastic systems.
+
+Adapters must not silently erase domain assumptions. A conserved total in a closed chemical reactor is not automatically a conserved quantity in an open reactor with inflow or outflow.
+
+### 4.2 Multiple proposers
+
+Different algorithms should propose competing candidate structures. Depending on the mathematical family, these may include:
+
+- exact algebraic elimination;
+- sparse regression and PDE-FIND/SINDy-style methods;
+- symbolic search and rewrite systems;
+- differential-algebraic and Gröbner-basis methods;
+- symmetry and invariant searches;
+- graph/subgraph and relational pattern discovery;
+- Bayesian and evolutionary hypothesis proposers;
+- LLMs as optional candidate generators, never as referees.
+
+Proposers must expose their search grammar, assumptions, resource budgets, random seeds, and stopping reasons. No single proposer is privileged.
+
+### 4.3 Typed structural representations
+
+A shared structural layer should represent mathematical objects with enough information to compare them without discarding their semantics.
+
+The initial representations are deliberately separate:
+- polynomial vector fields and polynomial invariants;
+- differential polynomials and typed PDE systems.
+
+Future representations may cover rational functions, algebraic varieties, operators, graphs, probability distributions, discrete transition systems, and geometric objects.
+
+A common envelope may hold type, domain, assumptions, units, variable roles, canonical form, source provenance, and verification evidence. It must not pretend that every object can be reduced to the same untyped expression tree.
+
+### 4.4 Independent referees
+
+A proposer must never certify its own candidate. Referees should be independent of the discovery path wherever practical.
+
+Possible referees include:
+- exact rational/algebraic identity checkers;
+- direct symbolic differentiation or substitution;
+- interval and numerical residual checks;
+- rank, identifiability, and uncertainty analysis;
+- formal proof assistants such as Lean;
+- independent numerical solvers and forward simulation;
+- domain-specific physical, dimensional, boundary, and conservation checks.
+
+A cryptographic digest identifies an artifact; it does not prove a theorem.
+
+### 4.5 Stability and identifiability
+
+A candidate that changes under small data perturbations, different trajectories, discretisations, or plausible derivative estimators is not a stable discovery.
+
+The system must distinguish:
+- uniquely identified structure within a declared model class;
+- multiple indistinguishable hypotheses;
+- insufficient evidence;
+- exhausted search/resource budgets;
+- invalid candidates.
+
+Abstention is a valid result. No argmax or forced winner should turn an ambiguous candidate set into a false unique discovery.
+
+### 4.6 Cross-domain correspondence and transfer
+
+This layer compares accepted or provisionally supported structures across domains. It should state precisely which transformations are allowed, for example:
+
+- renaming or permutation of variables;
+- global nonzero scalar normalization;
+- invertible linear or affine changes of coordinates;
+- dimensionally valid parameter transformations;
+- structure-specific equivalences such as graph isomorphism or conjugacy.
+
+Transformations should be added one class at a time, with exact or independently checkable certificates. A match under variable permutation is not a match under arbitrary nonlinear coordinate changes.
+
+The stronger test is transfer: does a structure found in source domains measurably reduce search cost, improve identification, or improve prediction in a target domain whose governing law and coefficients were held out?
+
+### 4.7 Evidence and replication
+
+Every candidate should retain:
+- exact input/data digests and provenance;
+- grammar, assumptions, and transformation class;
+- proposer and version;
+- resource budget and stop reason;
+- training/validation/holdout partition;
+- numerical uncertainty and stability results;
+- independent referee outputs;
+- forward-test setup and result;
+- replication status;
+- literature/novelty review status.
+
+Evidence records should be append-only where integrated with the SCIENTIA-X ledger. Candidate generators must not write directly into trusted evidence or promote themselves.
+
+## 5. Evidence ladder and claim discipline
+
+UMSD should use an explicit evidence ladder.
+
+| Stage | Permitted claim |
+|---|---|
+| S0 — proposed | A generator produced a candidate. |
+| S1 — syntactically valid | Candidate belongs to the declared typed grammar. |
+| S2 — numerically supported | Candidate fits specified observations within a declared error measure. |
+| S3 — held-out supported | Candidate predicts untouched data or later-time observations. |
+| S4 — stable/identifiable | Candidate support persists under preregistered perturbations and alternatives are distinguishable within the declared model class. |
+| S5 — independently verified | A separate symbolic/formal/domain referee verifies the claimed identity or property. |
+| S6 — forward validated | An independent solver/experiment confirms consequences on unseen conditions. |
+| S7 — replicated | An independent run, dataset, implementation, or group reproduces the result. |
+| S8 — novel/significant | Literature review and independent expert assessment support novelty and mathematical/scientific significance. |
+
+These stages are not interchangeable. A high held-out score does not establish an exact identity. An exact identity does not establish physical relevance. A proof of a known theorem does not establish novelty.
+
+## 6. Current implementation baseline
+
+As of 10 December 2026:
+
+| Milestone | Implemented capability | Status and boundary |
+|---|---|---|
+| UMSD-001 | Exact bounded polynomial first-integral discovery for rational polynomial vector fields, with independent exact verification | Merged into `stage`; synthetic chemical-conversion and oscillator examples plus scoped negative/budget outcomes. |
+| UMSD-PDE-001 | Exact rational differential-polynomial grammar, jet multi-indices, total derivatives, typed PDE systems | Merged into `stage`; represents advection–diffusion, logistic reaction–diffusion, and Gray–Scott equations. Not a PDE solver or analytic theorem prover. |
+| UMSD-PDE-002 | Sparse PDE right-hand-side proposal from precomputed field jets, train-only STLSQ, held-out testing, identifiability checks | Merged into `stage`; synthetic analytic advection–diffusion tests only. Not yet benchmarked against external PDE-FIND/SINDy baselines. |
+| UMSD-STRUCT-001 | Exact polynomial-invariant comparison under variable permutation and nonzero rational global scaling | Current branch; narrow structural equivalence, not semantic or physical equivalence. |
+
+The merged PDE discovery module assumes derivative samples are supplied. It does not estimate derivatives from raw data. Its numeric coefficients are hypotheses and must not be passed to exact symbolic verification as if they were proven rational coefficients.
+
+## 7. Immediate implementation sequence
+
+### UMSD-STRUCT-001 — narrow exact structural equivalence
+
+Implement canonical fingerprints for exact polynomial invariants under:
+1. variable renaming;
+2. permutation of state-variable axes;
+3. multiplication of the entire invariant by a nonzero rational scalar.
+
+Enumerate the complete permutation set only when it fits a declared budget. If not, return an unresolved-budget status. Provide a mapping witness and exact rational scale when equivalent.
+
+Acceptance tests:
+- (A+B) and (X+Y) match after variable permutation/renaming;
+- nonzero rational multiples match;
+- (4x^2+v^2) and (4q^2+p^2) match under a permutation;
+- (4x^2+v^2) and (9q^2+p^2) do not match under this narrow transformation group;
+- coefficient or exponent changes are detected;
+- high-dimensional permutation exhaustion is unresolved, not a negative result;
+- canonicalization is deterministic.
+
+### UMSD-STRUCT-002 — invariant-family comparison
+
+Compare spans/families of invariants rather than only individual basis vectors. Basis vectors can change with solver choice even when the underlying invariant subspace is the same. Add exact subspace and transformation certificates with dimension and budget limits.
+
+### UMSD-STRUCT-003 — broader transformation groups
+
+Explore linear coordinate transformations or conjugacy only after exact permutation/scalar cases are independently tested. Use exact certificates for rational transformations and explicit unresolved results for incomplete searches.
+
+### UMSD-XDOMAIN-001 — preregistered cross-domain benchmark
+
+Use several genuinely different domains with source/target separation. Begin with analytically known invariant families and then add observation-derived models. Compare:
+- independent per-domain search;
+- shared structural fingerprints only;
+- source-informed target search;
+- simple domain-specific and symbolic baselines.
+
+The target equations, parameters, and labels must be withheld from source discovery. Measure exact recovery, false-match rate, unresolved rate, computational work, and whether source knowledge actually reduces target search cost.
+
+### UMSD-OBS-001 — observations to structures
+
+Develop raw-trajectory/grid to candidate-model estimation with uncertainty. Fix derivative estimation, noise handling, filtering, train/validation/test splits and compute accounting before comparing methods.
+
+### UMSD-PDE-003 — broaden PDE structure
+
+Add variable coefficients, flux/divergence forms, forcing, boundary/initial conditions, conservation laws and stability analysis through typed extensions. Keep weak/distributional solutions and rough coefficients as separate semantic work, not a casual grammar patch.
+
+### UMSD-FORMAL-001 — formal theorem verification
+
+Build reproducible Lean verification adapters for selected public theorem benchmarks such as HYM080/HYM092. Pin source commit, Lean/toolchain versions, imports, build output, theorem statements, and axiom dependencies. Reproduce upstream artifacts before claiming verification.
+
+### UMSD-NOVEL-001 — novel conjectures
+
+Only after earlier gates: generate conjectures not entailed by the current grammar, seek counterexamples, prove surviving candidates, search literature, and obtain independent mathematical review.
+
+## 8. Experimental protocol
+
+Every substantive benchmark must be preregistered before test outcomes are inspected. It must specify:
+
+- problem families and why they represent different domains;
+- data provenance, licenses, and frozen data digests;
+- source, validation, and target holdouts;
+- permitted candidate grammars and transformations;
+- all baseline algorithms and equalized budgets;
+- noise, resolution, unit and coordinate perturbations;
+- stopping rules and unresolved outcomes;
+- exact, numerical, and formal verification procedures;
+- primary metrics and confidence intervals;
+- replication plan and falsification criteria.
+
+At minimum report precision/false-match rate, recall within the declared grammar, target search cost, stability, calibration, unresolved rate, and out-of-domain transfer gain. A system that abstains more often may be preferable to one that confidently emits false equivalences.
+
+## 9. Falsification and scope reduction
+
+The programme should be narrowed if:
+- structural matches disappear when units, constraints, boundary conditions, or variable roles are correctly represented;
+- cross-domain transfer fails to beat independent discovery and simple baselines on frozen targets;
+- false-match rates remain unacceptable under independent verification;
+- exact symbolic enumeration is consistently dominated without compensating gains in evidence quality, interpretability, or transfer;
+- the common representation requires so many exceptions that it has no meaningful shared structure;
+- results depend on planted target laws, leaked labels, or test-informed grammar changes;
+- claims of novelty cannot survive literature and independent expert review.
+
+A failed benchmark is useful information. It should remove or narrow a design idea, not be hidden by adding unregistered heuristics.
+
+## 10. Non-goals and explicit uncertainties
+
+UMSD does not assume:
+- all science reduces to polynomial equations;
+- every domain has a useful shared invariant;
+- structural similarity means physical equivalence;
+- a finite grammar captures all mathematical objects;
+- numerical equation recovery yields proof;
+- all mathematically interesting patterns are new;
+- a single algorithm should solve every discovery problem.
+
+The project can succeed in a meaningful way by discovering a limited but demonstrably reusable set of mathematical structures, with reliable evidence and measurable cross-domain transfer. Universal coverage is not required for every intermediate result.
+
+## 11. Decision principle
+
+Preserve the long-term ambition, but make each implementation step smaller, falsifiable, and independently checkable.
+
+The defining UMSD result will not be the number of equations it can fit. It will be the quality of the structural correspondences it can discover and the evidence it can provide that those correspondences are real, useful, and transferable.

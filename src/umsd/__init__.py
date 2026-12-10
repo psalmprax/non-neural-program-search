@@ -31,6 +31,16 @@ from .pde_discovery import (
     DiscoveredPDETerm,
     discover_pde_rhs,
 )
+from .structure import (
+    EQUIVALENT_UNDER_DECLARED_TRANSFORMATIONS,
+    FINGERPRINT_COMPLETE,
+    NOT_EQUIVALENT_WITHIN_DECLARED_TRANSFORMATIONS,
+    PolynomialStructureComparison,
+    PolynomialStructureFingerprint,
+    StructureInputError,
+    canonicalize_polynomial_invariant,
+    compare_polynomial_invariants,
+)
 
 __all__ = [
     "FOUND", "NO_INVARIANT_IN_BOUNDED_ANSATZ", "UNRESOLVED_BUDGET",
@@ -42,4 +52,9 @@ __all__ = [
     "UNRESOLVED_IDENTIFIABILITY", "UNRESOLVED_NUMERICAL",
     "PDEDiscoveryInputError", "PDEDiscoveryResult", "DiscoveredPDETerm",
     "discover_pde_rhs",
+    "EQUIVALENT_UNDER_DECLARED_TRANSFORMATIONS", "FINGERPRINT_COMPLETE",
+    "NOT_EQUIVALENT_WITHIN_DECLARED_TRANSFORMATIONS",
+    "PolynomialStructureComparison", "PolynomialStructureFingerprint",
+    "StructureInputError", "canonicalize_polynomial_invariant",
+    "compare_polynomial_invariants",
 ]
