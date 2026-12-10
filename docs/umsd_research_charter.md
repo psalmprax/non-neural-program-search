@@ -194,6 +194,7 @@ As of 10 December 2026:
 | UMSD-STRUCT-006 | Exact transformation-aware preservation check for finite conjunctions of affine half-spaces and equalities | Implemented and merged as PR #22; Core and QPhase CI passed. Uses exact substitution and conservative atom-set matching after STRUCT-003 passes. A separate exact Fourier–Motzkin test oracle was added in PR #23; Core CI passed. It cross-checks false-positive behavior and characterizes conservative rejections. |
 | UMSD-STRUCT-007 | Bidirectional Farkas-certificate verification of rational polyhedral domain equivalence | Implemented and merged as PR #24; Core passed all 30 steps and QPhase passed all 17 steps. Requires exact rational multipliers, a common feasible point, and the exact STRUCT-003 dynamical witness. Verifies rather than searches for certificates. |
 | UMSD-STRUCT-008 | Bounded exact Farkas multiplier proposer using conic Carathéodory support limits | Implemented and merged as PR #25; Core passed all 30 steps and QPhase passed all 17 steps. Precomputes the full bidirectional support count before enumeration and submits complete proposals to STRUCT-007. |
+| UMSD-STRUCT-009 | Exact Fourier–Motzkin polyhedral equivalence with rational counterexample witnesses | Implemented on branch `research/umsd-013-polyhedral-counterexamples`; PR validation pending. Decides both inclusion directions under STRUCT-003, returns exact rational counterexamples for inequality, and abstains on cumulative row-budget exhaustion. |
 
 The merged PDE discovery module assumes derivative samples are supplied. It does not estimate derivatives from raw data. Its numeric coefficients are hypotheses and must not be passed to exact symbolic verification as if they were proven rational coefficients.
 
@@ -234,6 +235,10 @@ Implemented and merged as PR #24. The verifier requires exact STRUCT-003 dynamic
 ### UMSD-STRUCT-008 — bounded exact Farkas multiplier proposer
 
 Implemented and merged as PR #25. Search each destination inequality for a nonnegative rational conic representation from source rows plus one nonnegative slack generator. Use conic Carathéodory to bound supports by `dimension+1`, compute the full forward and reverse candidate count before search, abstain without partial proofs when over budget, and submit all completed multipliers to the independent STRUCT-007 verifier. No certificate found is not itself returned as a domain non-equivalence verdict; counterexample generation remains separate work.
+
+### UMSD-STRUCT-009 — exact polyhedral equivalence and counterexample witnesses
+
+Implemented on branch `research/umsd-013-polyhedral-counterexamples`; PR validation pending. Under a STRUCT-003-verified map, decide both domain-inclusion directions by exact strict-complement feasibility with Fourier–Motzkin elimination. If an inclusion fails, return a rational state satisfying one domain and violating a row of the other. If both domains are empty, this version can still establish equality. Use a cumulative generated-row budget and return unresolved on exhaustion. The independent method complements STRUCT-007's compact Farkas proof objects and can characterize the cases where STRUCT-006 conservatively rejects different constraint decompositions.
 
 ### UMSD-XFER-001 — preregistered cross-domain transfer benchmark
 
