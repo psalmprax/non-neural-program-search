@@ -249,3 +249,48 @@ def test_oracle_detects_equivalent_empty_domains_with_different_atoms():
     production, oracle = _compare(source_domain, target_domain, 1)
     assert oracle
     assert production.status == CONSTRAINT_DOMAIN_NOT_PRESERVED
+
+
+
+def test_two_dimensional_oracle_proves_constraint_combination_redundancy():
+    source = PolynomialVectorField(
+        variables=("x", "y"),
+        components=({}, {}),
+    )
+    target = PolynomialVectorField(
+        variables=("u", "v"),
+        components=({}, {}),
+    )
+    identity = ((Fraction(1), Fraction(0)), (Fraction(0), Fraction(1)))
+    source_domain = LinearConstraintSet(
+        ("x", "y"),
+        (
+            _constraint((-1, 0), "LE", 0),  # x >= 0
+            _constraint((0, -1), "LE", 0),  # y >= 0
+            _constraint((1, 1), "LE", 1),  # x + y <= 1
+        ),
+    )
+    target_domain = LinearConstraintSet(
+        ("u", "v"),
+        (
+            _constraint((-1, 0), "LE", 0),  # u >= 0
+            _constraint((0, -1), "LE", 0),  # v >= 0
+            _constraint((1, 1), "LE", 1),  # u + v <= 1
+            _constraint((1, 0), "LE", 1),  # redundant: follows from v >= 0
+            _constraint((0, 1), "LE", 1),  # redundant: follows from u >= 0
+        ),
+    )
+    production = adjudicate_linear_constraint_preservation(
+        source,
+        target,
+        identity,
+        source_domain,
+        target_domain,
+    )
+    oracle = _polyhedra_equal(
+        _domain_rows(source_domain, identity),
+        _domain_rows(target_domain),
+        2,
+    )
+    assert oracle
+    assert production.status == CONSTRAINT_DOMAIN_NOT_PRESERVED
