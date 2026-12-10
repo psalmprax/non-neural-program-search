@@ -79,6 +79,17 @@ from .constraint_preservation import (
     adjudicate_linear_constraint_preservation,
 )
 
+from .farkas_preservation import (
+    FARKAS_CERTIFICATE_REJECTED,
+    FARKAS_DOMAIN_PRESERVED,
+    FarkasCertificateInputError,
+    FarkasDomainEquivalenceCertificate,
+    FarkasDomainEquivalenceResult,
+    FarkasImplicationCertificate,
+    FarkasInclusionCertificate,
+    verify_farkas_domain_equivalence,
+)
+
 from .transformation_search import (
     NO_WITNESS_IN_DECLARED_CLASS,
     PROPOSALS_COMPLETE,
@@ -129,4 +140,8 @@ __all__ = [
     "CONSTRAINT_DYNAMICAL_MAP_NOT_VERIFIED", "ConstraintPreservationInputError",
     "ConstraintPreservationResult", "LinearConstraint", "LinearConstraintSet",
     "adjudicate_linear_constraint_preservation",
+    "FARKAS_CERTIFICATE_REJECTED", "FARKAS_DOMAIN_PRESERVED",
+    "FarkasCertificateInputError", "FarkasDomainEquivalenceCertificate",
+    "FarkasDomainEquivalenceResult", "FarkasImplicationCertificate",
+    "FarkasInclusionCertificate", "verify_farkas_domain_equivalence",
 ]

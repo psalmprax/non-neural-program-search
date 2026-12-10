@@ -36,6 +36,7 @@ and replication contract. The QPhase backend is one domain-specific user of that
 - [UMSD transformation search](docs/umsd_transformation_search_v0.1.md): exhaustive bounded search over monomial rational coordinate maps, with every candidate checked by the independent exact verifier.
 - [UMSD semantic envelope](docs/umsd_semantic_envelope_v0.1.md): typed SI dimensions, quantity-kind and model-context checks layered on exact dynamical equivalence; it deliberately does not claim physical equivalence.
 - [UMSD constraint preservation](docs/umsd_constraint_preservation_v0.1.md): exact, bounded verification that a supplied linear coordinate map preserves explicit affine state constraints.
+- [UMSD Farkas domain equivalence](docs/umsd_farkas_preservation_v0.1.md): exact bidirectional rational Farkas-certificate verification for polyhedral domain equivalence under a supplied dynamical map.
 - [UMSD PDE foundation](docs/umsd_pde_foundation.md): exact differential-polynomial algebra, advection–diffusion and reaction–diffusion representations, and formal/numerical validation gates.
 - [UMSD PDE discovery](docs/umsd_pde_discovery_v0.1.md): bounded sparse PDE-RHS proposals using precomputed field jets, train-only fitting, held-out validation and fail-closed identifiability checks.
 - [What goes into the final system](docs/final_system.md): every tested component in one of five categories.
