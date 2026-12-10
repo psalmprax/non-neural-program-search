@@ -260,6 +260,7 @@ def adjudicate_linear_constraint_preservation(
         POLYHEDRA_EQUIVALENT,
         POLYHEDRA_NOT_EQUIVALENT,
         UNRESOLVED_ELIMINATION_BUDGET,
+        UNRESOLVED_DYNAMICAL_BUDGET,
         UNRESOLVED_COEFFICIENT_BUDGET,
         PolyhedralEquivalenceInputError,
         verify_polyhedral_equivalence,
@@ -285,6 +286,7 @@ def adjudicate_linear_constraint_preservation(
         status = CONSTRAINT_DOMAIN_NOT_PRESERVED
     elif verification.status in (
         UNRESOLVED_ELIMINATION_BUDGET,
+        UNRESOLVED_DYNAMICAL_BUDGET,
         UNRESOLVED_COEFFICIENT_BUDGET,
     ):
         status = CONSTRAINT_DOMAIN_UNRESOLVED_BUDGET
