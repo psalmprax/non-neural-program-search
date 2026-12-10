@@ -26,7 +26,7 @@ def test_chemical_conversion_discovers_total_concentration_invariant():
     assert len(result.candidates) == 1
     candidate = result.candidates[0]
     assert candidate.as_dict() == {(1, 0): Fraction(1), (0, 1): Fraction(1)}
-    assert candidate.to_expression(field.variables) == "1*B + 1*A"
+    assert candidate.to_expression(field.variables) == "1*A + 1*B"
     assert verify_polynomial_invariant(field, candidate)
 
 
@@ -103,3 +103,22 @@ def test_malformed_vector_fields_and_budgets_are_rejected():
     field = PolynomialVectorField(variables=("x",), components=({(1,): -1},))
     with pytest.raises(UMSDInputError, match="max_degree"):
         discover_polynomial_invariants(field, max_degree=0)
+
+
+def test_degree_one_basis_scales_with_dimension_not_cartesian_product_size():
+    # Sixty state variables with a linear field should require exactly sixty
+    # monomials at degree one; basis generation must not enumerate 2**60 tuples.
+    dimension = 60
+    variables = tuple(f"x{i}" for i in range(dimension))
+    components = []
+    for index in range(dimension):
+        powers = [0] * dimension
+        powers[index] = 1
+        components.append({tuple(powers): -1})
+    field = PolynomialVectorField(variables=variables, components=tuple(components))
+    result = discover_polynomial_invariants(
+        field, max_degree=1, max_monomials=dimension, max_equations=dimension
+    )
+    assert result.status == NO_INVARIANT_IN_BOUNDED_ANSATZ
+    assert result.monomial_count == dimension
+    assert result.complete is True
