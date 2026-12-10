@@ -192,6 +192,7 @@ As of 10 December 2026:
 | UMSD-STRUCT-004 | Bounded proposer over finite monomial rational coordinate maps, with separate exact verification of each proposal | Merged into `stage` as PR #20 after core and QPhase CI passed. Searches only the caller-declared finite scale set and returns unresolved when the complete candidate class exceeds budget. |
 | UMSD-STRUCT-005 | Typed semantic model envelope with SI dimensions, quantity-kind identifiers, state/time unit scales and model-context tags | Implemented and merged as PR #21; Core and QPhase CI passed. Reports metadata compatibility only. Equal opaque constraint/admissible-state tags do not prove that the coordinate map preserves the underlying sets. |
 | UMSD-STRUCT-006 | Exact transformation-aware preservation check for finite conjunctions of affine half-spaces and equalities | Implemented and merged as PR #22; Core and QPhase CI passed. Uses exact substitution and conservative atom-set matching after STRUCT-003 passes. A separate exact Fourier–Motzkin test oracle was added in PR #23; Core CI passed. It cross-checks false-positive behavior and characterizes conservative rejections. |
+| UMSD-STRUCT-007 | Bidirectional Farkas-certificate verification of rational polyhedral domain equivalence | Implemented on branch `research/umsd-011-farkas-certificates`; PR validation pending. Requires exact rational multipliers, a common feasible point, and the exact STRUCT-003 dynamical witness. Verifies rather than searches for certificates. |
 
 The merged PDE discovery module assumes derivative samples are supplied. It does not estimate derivatives from raw data. Its numeric coefficients are hypotheses and must not be passed to exact symbolic verification as if they were proven rational coefficients.
 
@@ -224,6 +225,10 @@ Implemented and merged as PR #21. Attach caller-declared quantity kinds, exact S
 ### UMSD-STRUCT-006 — transformation-aware constraint and domain check
 
 Implemented and merged as PR #22. Under the same supplied map `x=A*y`, first require the exact STRUCT-003 dynamical identity, then substitute source constraints into target coordinates. The supported fragment is finite conjunctions of rational non-strict affine half-spaces and affine equalities. Inequalities are normalized only by positive rational factors; equalities permit any nonzero rational factor. A pass requires exact equality of normalized atom sets. This is a sound sufficient certificate for the represented conjunctions, but not a complete polyhedral-equivalence algorithm: different or redundant decompositions may return not preserved. It explicitly catches domain reversals such as a sign flip of a nonnegative state. It does not handle strict/nonlinear/disjunctive constraints, combined-constraint derivations, or general Farkas certificates.
+
+### UMSD-STRUCT-007 — Farkas-certified polyhedral domain equivalence
+
+Implemented on branch `research/umsd-011-farkas-certificates`; PR validation pending. The verifier requires exact STRUCT-003 dynamics, a common rational feasible point, and explicit nonnegative rational Farkas multipliers proving each inclusion in both directions. Equalities are expanded into pairs of non-strict inequalities. Unlike STRUCT-006's atom matcher, this can certify a destination inequality derived from a combination of source inequalities. Invalid or missing certificates are rejected without claiming non-equivalence. Automatic multiplier search is a separate next milestone and must be budgeted and fail-closed.
 
 ### UMSD-XFER-001 — preregistered cross-domain transfer benchmark
 
