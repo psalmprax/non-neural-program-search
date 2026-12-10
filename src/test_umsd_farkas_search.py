@@ -271,15 +271,15 @@ def test_proposer_uses_positive_bound_slack_for_redundant_target_row():
         ("x",),
         (
             con((1,), "LE", 1),
-            con((-1,), "LE", 0),
-        ),
+            con((-1,), "LE", -1),
+        ),  # x = 1
     )
     target_domain = LinearConstraintSet(
         ("y",),
         (
             con((1,), "LE", 1),
-            con((-1,), "LE", 0),
-            con((2,), "LE", 3),  # redundant: 2*y <= 2 <= 3
+            con((-1,), "LE", -1),
+            con((2,), "LE", 3),  # redundant: x=1 implies 2*y <= 2 <= 3
         ),
     )
     result = search_farkas_domain_equivalence(
@@ -288,7 +288,7 @@ def test_proposer_uses_positive_bound_slack_for_redundant_target_row():
         ((1,),),
         source_domain,
         target_domain,
-        common_feasible_point=(0,),
+        common_feasible_point=(1,),
         max_candidate_subsets=500,
     )
     assert result.status == FARKAS_PROPOSALS_FOUND
