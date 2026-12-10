@@ -31,7 +31,7 @@ from .pde_discovery import (
     DiscoveredPDETerm,
     discover_pde_rhs,
 )
-from .structure import (
+from .invariant_families import (\n    FAMILY_EQUIVALENT, FAMILY_FINGERPRINT_COMPLETE, FAMILY_NOT_EQUIVALENT,\n    UNRESOLVED_FAMILY_BUDGET, InvariantFamilyComparison, InvariantFamilyFingerprint,\n    canonicalize_invariant_family, compare_invariant_families,\n)\nfrom .structure import (
     EQUIVALENT_UNDER_DECLARED_TRANSFORMATIONS,
     FINGERPRINT_COMPLETE,
     NOT_EQUIVALENT_WITHIN_DECLARED_TRANSFORMATIONS,
