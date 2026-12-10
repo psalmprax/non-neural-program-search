@@ -280,3 +280,43 @@ def test_invalid_float_budget_and_variable_metadata_are_rejected():
             LinearConstraintSet(("wrong",), ()),
             LinearConstraintSet(("y",), ()),
         )
+
+
+
+def test_two_dimensional_counterexample_is_rational_and_satisfies_source_domain():
+    source = zero_field("x", "y")
+    target = zero_field("u", "v")
+    source_domain = LinearConstraintSet(
+        ("x", "y"),
+        (
+            con((-1, 0), "LE", 0),  # x >= 0
+            con((0, -1), "LE", 0),  # y >= 0
+            con((1, 1), "LE", 1),   # x + y <= 1
+        ),
+    )
+    target_domain = LinearConstraintSet(
+        ("u", "v"),
+        (
+            con((-1, 0), "LE", 0),
+            con((0, -1), "LE", 0),
+            con((1, 1), "LE", 1),
+            con((3, 0), "LE", 1),  # u <= 1/3
+        ),
+    )
+    result = verify_polyhedral_equivalence(
+        source,
+        target,
+        ((1, 0), (0, 1)),
+        source_domain,
+        target_domain,
+    )
+    assert result.status == POLYHEDRA_NOT_EQUIVALENT
+    counterexample = result.source_to_target_counterexample
+    assert counterexample is not None
+    x_value, y_value = counterexample.point
+    assert isinstance(x_value, Fraction) and isinstance(y_value, Fraction)
+    assert x_value >= 0 and y_value >= 0
+    assert x_value + y_value <= 1
+    assert x_value > Fraction(1, 3)
+    assert counterexample.source_domain_satisfied
+    assert not counterexample.target_domain_satisfied
