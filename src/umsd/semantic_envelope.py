@@ -226,6 +226,7 @@ def adjudicate_semantic_correspondence(
     target_semantics: SemanticModelEnvelope,
     *,
     max_intermediate_terms: int = 100_000,
+    max_coefficient_bits: int = 16_384,
 ) -> SemanticCorrespondenceResult:
     """Verify dynamics, then check explicit dimension/kind/context metadata.
 
@@ -258,6 +259,7 @@ def adjudicate_semantic_correspondence(
         target,
         transformation_matrix,
         max_intermediate_terms=max_intermediate_terms,
+        max_coefficient_bits=max_coefficient_bits,
     )
     scope = (
         "exact polynomial vector-field conjugacy plus declared SI-dimension, "
