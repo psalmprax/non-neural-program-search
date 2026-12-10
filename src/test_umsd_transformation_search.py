@@ -131,3 +131,41 @@ def test_dimension_and_budget_validation():
         enumerate_monomial_transformations(0)
     with pytest.raises(TransformationProposalInputError, match="positive integer"):
         enumerate_monomial_transformations(2, max_candidates=0)
+
+
+
+def test_search_treats_coefficient_budget_exhaustion_as_unresolved():
+    source = PolynomialVectorField(
+        variables=("x",),
+        components=({(1,): 2**64},),
+    )
+    target = PolynomialVectorField(
+        variables=("y",),
+        components=({(1,): 2**64},),
+    )
+    result = search_monomial_conjugacy(
+        source,
+        target,
+        scales=(1,),
+        max_coefficient_bits=64,
+    )
+    assert result.status == UNRESOLVED_VERIFICATION_BUDGET
+    assert result.candidates_checked == 1
+    assert result.unresolved_candidates == 1
+    assert result.witness_matrix is None
+    assert not result.search_complete
+
+
+def test_search_validates_coefficient_budget():
+    field = oscillator()
+    for invalid in (0, -1, True, 1.5):
+        with pytest.raises(
+            TransformationProposalInputError,
+            match="max_coefficient_bits must be a positive integer",
+        ):
+            search_monomial_conjugacy(
+                field,
+                field,
+                scales=(1,),
+                max_coefficient_bits=invalid,
+            )
