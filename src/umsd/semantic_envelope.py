@@ -13,6 +13,8 @@ from typing import Sequence
 from .invariants import PolynomialVectorField
 from .system_equivalence import (
     SYSTEM_EQUIVALENT,
+    UNRESOLVED_BUDGET as SYSTEM_UNRESOLVED_EXPANSION_BUDGET,
+    SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET,
     LinearSystemEquivalenceResult,
     verify_linear_conjugacy,
 )
@@ -30,6 +32,7 @@ SI_BASE_DIMENSIONS = (
 SEMANTIC_METADATA_COMPATIBLE = "SEMANTIC_METADATA_COMPATIBLE"
 SEMANTIC_METADATA_INCOMPATIBLE = "SEMANTIC_METADATA_INCOMPATIBLE"
 DYNAMICAL_MAP_NOT_VERIFIED = "DYNAMICAL_MAP_NOT_VERIFIED"
+DYNAMICAL_MAP_UNRESOLVED_BUDGET = "DYNAMICAL_MAP_UNRESOLVED_BUDGET"
 
 DimensionSignature = tuple[Fraction, ...]
 
@@ -266,8 +269,16 @@ def adjudicate_semantic_correspondence(
         "quantity-kind and opaque model-context compatibility; not full physical equivalence"
     )
     if system_result.status != SYSTEM_EQUIVALENT:
+        unresolved = system_result.status in (
+            SYSTEM_UNRESOLVED_EXPANSION_BUDGET,
+            SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET,
+        )
         return SemanticCorrespondenceResult(
-            status=DYNAMICAL_MAP_NOT_VERIFIED,
+            status=(
+                DYNAMICAL_MAP_UNRESOLVED_BUDGET
+                if unresolved
+                else DYNAMICAL_MAP_NOT_VERIFIED
+            ),
             system_verification=system_result,
             source_model_id=source_semantics.model_id,
             target_model_id=target_semantics.model_id,
