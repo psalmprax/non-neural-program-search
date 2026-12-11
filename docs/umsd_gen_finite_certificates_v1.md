@@ -67,6 +67,8 @@ The generator rejects:
 - unsupported candidate extensions, maps, equivalences, or derived constructions;
 - duplicate JSON keys, floating-point values, and non-standard JSON constants.
 
+Each generated certificate's declarations are placed under a deterministic namespace derived from the candidate ID, consequence ID, candidate-corpus digest, and search-result digest. Separate candidate corpora may reuse symbol and axiom IDs, so namespace isolation prevents both direct declaration collisions and collisions in Lean's tactic-generated auxiliary declarations when multiple certificates are imported together.
+
 The generated Lean file records SHA-256 digests of the exact candidate corpus and search-result bytes. It also emits a small string-valued metadata assessment into the generated module. For a `proved_theorem` label, the certificate records `PROVED_THEOREM_CONFLICT` when the selected witness falsifies that proposition. The source proof artifact is still not imported, authenticated, or independently checked by this step. These digests identify the source artifacts; they do not prove that the Python generator is correct.
 
 ## Assurance boundary

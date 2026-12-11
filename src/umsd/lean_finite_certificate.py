@@ -307,6 +307,16 @@ def _render_certificate(
         f"{candidate['candidate_id']}:{consequence['id']}",
         "proof_metadata_assessment_",
     )
+    # A certificate is a separate generated Lean module. Keep every generated
+    # declaration, including tactic-created auxiliaries, under a namespace that
+    # is unique to both source artifacts. Candidate/axiom IDs intentionally recur
+    # across candidate corpora, so a shared namespace causes environment collisions.
+    certificate_identity = (
+        f"{candidate['candidate_id']}:{consequence['id']}:{source_digest}:{search_digest}"
+    )
+    certificate_namespace = (
+        "Certificate_" + hashlib.sha256(certificate_identity.encode("utf-8")).hexdigest()
+    )
 
     lines = [
         f"import {candidate_module}",
@@ -324,7 +334,7 @@ def _render_certificate(
         "This certificate does not attest to search exhaustiveness or novelty.",
         "-/",
         "",
-        "namespace UMSDGenFiniteCertificates",
+        f"namespace UMSDGenFiniteCertificates.{certificate_namespace}",
         "",
         f"def {metadata_name} : String := {json.dumps(metadata_assessment)}",
         "",
@@ -378,7 +388,7 @@ def _render_certificate(
     ])
     for axiom in candidate["axioms"]:
         lines.append(f"#print axioms {_safe_name(axiom['id'], 'model_axiom_')}")
-    lines.extend(["", "end UMSDGenFiniteCertificates", ""])
+    lines.extend(["", f"end UMSDGenFiniteCertificates.{certificate_namespace}", ""])
     rendered = "\n".join(lines)
     if re.search(r"(?m)^\s*(?:axiom|sorry|admit)\b", rendered):
         raise FiniteCertificateError("generated certificate unexpectedly contains a forbidden proof token")
