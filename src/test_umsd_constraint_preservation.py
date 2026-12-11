@@ -367,3 +367,32 @@ def test_struct006_adapter_propagates_struct003_coefficient_budget_abstention():
     assert result.generated_rows == 0
     assert result.transformed_source_constraints == ()
     assert result.target_constraints == ()
+
+
+
+def test_struct006_adapter_propagates_fourier_motzkin_arithmetic_abstention():
+    source = zero_field("x")
+    target = zero_field("y")
+    domain_x = LinearConstraintSet(
+        ("x",), (constraint((1,), "LE", 1),)
+    )
+    domain_y = LinearConstraintSet(
+        ("y",), (constraint((1,), "LE", 1),)
+    )
+    result = adjudicate_linear_constraint_preservation(
+        source,
+        target,
+        ((1,),),
+        domain_x,
+        domain_y,
+        max_arithmetic_operations=3,
+    )
+
+    assert result.status == CONSTRAINT_DOMAIN_UNRESOLVED_BUDGET
+    assert not result.complete
+    assert result.polyhedral_verification is not None
+    assert result.polyhedral_verification.status == (
+        "UNRESOLVED_ARITHMETIC_BUDGET"
+    )
+    assert result.transformed_source_constraints == ()
+    assert result.target_constraints == ()
