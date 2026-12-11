@@ -13,18 +13,10 @@ universe u
 
 namespace UMSDGenVerification
 
-abbrev SemigroupCandidate (α : Type u) :=
-  UMSDGen.Candidate_GEN_ALG_SEMIGROUP_REF_001_978b7aac60.CandidateStructure α
-
-abbrev MonoidCandidate (α : Type u) :=
-  UMSDGen.Candidate_GEN_ALG_MONOID_REF_001_a8dc55df37.CandidateStructure α
-
-abbrev GroupCandidate (α : Type u) :=
-  UMSDGen.Candidate_GEN_ALG_GROUP_REF_001_4868e42ce7.CandidateStructure α
 
 /-! ## Positive model: the additive monoid of natural numbers -/
 
-def natAddMonoid : MonoidCandidate Nat where
+def natAddMonoid : UMSDGen.Candidate_GEN_ALG_MONOID_REF_001_a8dc55df37.CandidateStructure Nat where
   carrier_nonempty := ⟨0⟩
   sym_mul_29df0906e1 := Nat.add
   sym_one_7692c3ad35 := 0
@@ -39,12 +31,12 @@ def natAddMonoid : MonoidCandidate Nat where
     exact add_zero x
 
 theorem nat_add_monoid_reference_is_inhabited :
-    Nonempty (MonoidCandidate Nat) :=
+    Nonempty (UMSDGen.Candidate_GEN_ALG_MONOID_REF_001_a8dc55df37.CandidateStructure Nat) :=
   ⟨natAddMonoid⟩
 
 /-- Derives uniqueness using the candidate's right-identity field only. -/
 theorem monoid_two_sided_identity_unique_from_fields
-    {α : Type u} (M : MonoidCandidate α) :
+    {α : Type u} (M : UMSDGen.Candidate_GEN_ALG_MONOID_REF_001_a8dc55df37.CandidateStructure α) :
     UMSDGen.Candidate_GEN_ALG_MONOID_REF_001_a8dc55df37.predicted_CONJ_UNIT_UNIQUE_572a543afb M := by
   intro e h
   have h_left :
@@ -64,7 +56,7 @@ theorem nat_add_monoid_reference_consequence :
 
 /-! ## Positive model: the additive group of integers -/
 
-def intAddGroup : GroupCandidate Int where
+def intAddGroup : UMSDGen.Candidate_GEN_ALG_GROUP_REF_001_4868e42ce7.CandidateStructure Int where
   carrier_nonempty := ⟨0⟩
   sym_mul_29df0906e1 := Int.add
   sym_one_7692c3ad35 := 0
@@ -86,12 +78,12 @@ def intAddGroup : GroupCandidate Int where
     exact add_neg_cancel x
 
 theorem int_add_group_reference_is_inhabited :
-    Nonempty (GroupCandidate Int) :=
+    Nonempty (UMSDGen.Candidate_GEN_ALG_GROUP_REF_001_4868e42ce7.CandidateStructure Int) :=
   ⟨intAddGroup⟩
 
 /-- Left cancellation follows from associativity, left identity and left inverse. -/
 theorem group_left_cancel_from_fields
-    {α : Type u} (G : GroupCandidate α) (a b c : α)
+    {α : Type u} (G : UMSDGen.Candidate_GEN_ALG_GROUP_REF_001_4868e42ce7.CandidateStructure α) (a b c : α)
     (h : G.sym_mul_29df0906e1 a b = G.sym_mul_29df0906e1 a c) :
     b = c := by
   have inverse_cancel (x y : α) :
@@ -124,7 +116,7 @@ theorem int_add_group_reference_consequence :
 
 /-! ## Negative model: an associative operation with no right identity -/
 
-def shiftedNatSemigroup : SemigroupCandidate Nat where
+def shiftedNatSemigroup : UMSDGen.Candidate_GEN_ALG_SEMIGROUP_REF_001_978b7aac60.CandidateStructure Nat where
   carrier_nonempty := ⟨0⟩
   sym_mul_29df0906e1 := fun x y => x + y + 1
   law_AX_ASSOC_39c32cb63f := by
