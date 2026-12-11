@@ -273,6 +273,18 @@ def assert_compatible_signatures(
         _fail("evaluation_artifact.partition", "must be 'evaluation'")
     if training_artifact.get("corpus_id") != evaluation_artifact.get("corpus_id"):
         _fail("artifact.corpus_id", "training and evaluation artifacts do not belong to the same corpus")
+    if training_artifact.get("artifact_id") == evaluation_artifact.get("artifact_id"):
+        _fail("artifact.artifact_id", "training and evaluation artifacts must have distinct identifiers")
+    training_ids = {
+        item.get("id") for item in training_artifact.get("examples", [])
+        if isinstance(item, dict)
+    }
+    evaluation_ids = {
+        item.get("id") for item in evaluation_artifact.get("examples", [])
+        if isinstance(item, dict)
+    }
+    if training_ids & evaluation_ids:
+        _fail("artifact.examples", "training and evaluation example identifiers must be disjoint")
     if training_artifact.get("signature") != evaluation_artifact.get("signature"):
         _fail("artifact.signature", "training and evaluation signatures do not match")
 
@@ -290,6 +302,17 @@ def apply_symbol(
     """
     if not isinstance(arguments, (tuple, list)):
         _fail("arguments", "must be a tuple or list of carrier elements")
+    if not isinstance(example, dict):
+        _fail("example", "must be an example object from the supplied artifact")
+    examples = artifact.get("examples")
+    example_id = example.get("id")
+    if not isinstance(examples, list):
+        _fail("artifact.examples", "is not a validated example list")
+    owned_examples = [
+        item for item in examples if isinstance(item, dict) and item.get("id") == example_id
+    ]
+    if len(owned_examples) != 1 or owned_examples[0] != example:
+        _fail("example", "is not an exact member of the supplied partition artifact")
     signature = artifact.get("signature")
     if not isinstance(signature, dict) or not isinstance(signature.get("symbols"), list):
         _fail("artifact.signature", "is not a validated signature")

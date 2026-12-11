@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy
 import json
+import itertools
 from pathlib import Path
 
 import pytest
@@ -87,6 +88,30 @@ def test_training_group_controls_satisfy_the_recorded_inverse_tables():
             assert apply_symbol(artifact, example, "f0", (value, identity)) == value
             assert apply_symbol(artifact, example, "f0", (inverse, value)) == identity
             assert apply_symbol(artifact, example, "f0", (value, inverse)) == identity
+        for x, y, z in itertools.product(range(example["carrier_size"]), repeat=3):
+            assert apply_symbol(
+                artifact, example, "f0", (apply_symbol(artifact, example, "f0", (x, y)), z)
+            ) == apply_symbol(
+                artifact, example, "f0", (x, apply_symbol(artifact, example, "f0", (y, z)))
+            )
+
+
+def test_positive_evaluation_group_control_is_associative_and_has_both_inverses():
+    artifact, _digest = load_evaluation_input(EVALUATION)
+    example = artifact["examples"][0]
+    identity = apply_symbol(artifact, example, "c0")
+    for x in range(example["carrier_size"]):
+        inverse = apply_symbol(artifact, example, "f1", (x,))
+        assert apply_symbol(artifact, example, "f0", (identity, x)) == x
+        assert apply_symbol(artifact, example, "f0", (x, identity)) == x
+        assert apply_symbol(artifact, example, "f0", (inverse, x)) == identity
+        assert apply_symbol(artifact, example, "f0", (x, inverse)) == identity
+    for x, y, z in itertools.product(range(example["carrier_size"]), repeat=3):
+        assert apply_symbol(
+            artifact, example, "f0", (apply_symbol(artifact, example, "f0", (x, y)), z)
+        ) == apply_symbol(
+            artifact, example, "f0", (x, apply_symbol(artifact, example, "f0", (y, z)))
+        )
 
 
 def test_evaluation_negative_control_is_a_monoid_but_the_supplied_unary_map_is_not_inverse():
@@ -155,6 +180,21 @@ def test_compatible_artifacts_reject_mismatched_corpus_or_symbol_signature():
     wrong_signature["signature"]["symbols"][0]["arity"] = 1
     with pytest.raises(MultiSymbolObservationError, match="signatures do not match"):
         assert_compatible_signatures(training, wrong_signature)
+    overlapping = copy.deepcopy(evaluation)
+    overlapping["examples"][0]["id"] = training["examples"][0]["id"]
+    with pytest.raises(MultiSymbolObservationError, match="identifiers must be disjoint"):
+        assert_compatible_signatures(training, overlapping)
+    same_artifact = copy.deepcopy(evaluation)
+    same_artifact["artifact_id"] = training["artifact_id"]
+    with pytest.raises(MultiSymbolObservationError, match="distinct identifiers"):
+        assert_compatible_signatures(training, same_artifact)
+
+
+def test_training_artifact_cannot_evaluate_a_row_from_the_separate_evaluation_file():
+    training, _ = load_training_input(TRAINING)
+    evaluation, _ = load_evaluation_input(EVALUATION)
+    with pytest.raises(MultiSymbolObservationError, match="exact member of the supplied partition"):
+        apply_symbol(training, evaluation["examples"][0], "f0", (1, 2))
 
 
 def test_duplicate_json_keys_floats_and_nonstandard_constants_are_rejected(tmp_path):
