@@ -68,6 +68,12 @@ PYTHONPATH=src python3 src/umsd/lean_finite_certificate.py src/fixtures/umsd_gen
 
 The generated module contains model structures, with each candidate axiom represented as a structure field. Predicted consequences are emitted as proposition definitions only. Even metadata marked proved_theorem does not become a theorem declaration; the external proof artifact is not checked by this importer. Non-empty map, equivalence, extension and derived-construction metadata cause an explicit import failure.
 
+## UMSD-GEN direct field-dependency audit
+
+`UmsdLean/FieldDependencyAudit.lean` defines `#umsd_assert_candidate_fields`. It reads the stored Lean proof value, collects directly referenced generated `CandidateStructure.law_*` projection constants, and fails compilation if they do not match an expected field set. It currently audits monoid identity uniqueness (right-identity field only) and group left cancellation (associativity, left identity, left inverse).
+
+The command rejects helper-theorem references in the local verifier namespace rather than pretending to compute their transitive field dependencies. It is not a general transitive proof-dependency analyser, does not verify logical independence, and does not establish that a used field is necessary. `#print axioms` remains a separate global Lean-axiom report. See [the audit specification](../../docs/umsd_gen_field_dependency_audit_v1.md).
+
 ## UMSD-GEN reference verifier controls
 
 The module `UmsdLean/GenReferenceChecks.lean` is imported by the top-level

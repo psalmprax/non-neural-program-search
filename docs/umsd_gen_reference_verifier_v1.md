@@ -1,6 +1,6 @@
 # UMSD-GEN-001 first mathematical verifier controls
 
-**Status:** verifier controls implemented in Lean; these are known-reference checks, not discoveries.
+**Status:** verifier controls and a bounded direct candidate-field dependency audit implemented in Lean; these are known-reference checks, not discoveries.
 
 ## What is checked
 
@@ -36,4 +36,13 @@ The formal library imports the generated candidate module and these verifier con
 
 ## Next requirements
 
-Before connecting an axiom proposer, build a verifier that records proof dependencies at the structure-field level, checks proof artifacts rather than trusting metadata, rejects unapproved global axioms and admitted proofs in promoted artifacts, and integrates the bounded finite-model checker with proof obligations. Extending beyond equality-only schema v1 requires a reviewed logic/schema version because the present syntax always has a singleton model.
+Before connecting an axiom proposer, extend the direct field audit into a tested transitive dependency-closure mechanism for approved helper theorems and add proof-artifact intake that verifies artifacts rather than trusting metadata. Continue to reject unapproved global axioms and admitted proofs in promoted artifacts, and integrate finite-model witnesses with proof obligations. The current direct audit covers only the two generic reference theorems; it does not prove axiom independence or minimality. Extending beyond equality-only schema v1.1 requires a separately reviewed logic/schema version.
+
+
+## Direct structure-field dependency audit
+
+The Lean command `#umsd_assert_candidate_fields` now checks the direct candidate axiom-field projection constants in the elaborated proof values for:
+- `monoid_two_sided_identity_unique_from_fields`: `AX-RIGHT-UNIT`;
+- `group_left_cancel_from_fields`: `AX-ASSOC`, `AX-LEFT-UNIT`, and `AX-LEFT-INVERSE`.
+
+It compares the proof-expression references with the expected field set and fails the build if they differ. It refuses helper-theorem references in the local `UMSDGenVerification` namespace rather than silently dropping their dependencies. This is not a general transitive proof dependency closure and does not establish that the used axioms are logically necessary. See [the audit specification](umsd_gen_field_dependency_audit_v1.md).

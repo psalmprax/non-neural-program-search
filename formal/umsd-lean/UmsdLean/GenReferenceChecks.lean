@@ -139,9 +139,14 @@ theorem shifted_semigroup_has_no_right_identity :
   omega
 
 /-!
-The theorem bodies explicitly reference the candidate fields used in their
-derivations. The following commands report global Lean axioms for each proof;
-they are not an automatic minimal structure-field dependency extractor.
+The following direct field audits read the elaborated proof values and check
+the candidate axiom projections they reference. They do not prove logical
+independence or compute transitive helper-theorem dependency closure.
+-/
+
+/-!
+The following #print axioms commands report global Lean axioms. This is
+separate from the candidate-field audit above.
 -/
 #print axioms nat_add_monoid_reference_is_inhabited
 #print axioms monoid_two_sided_identity_unique_from_fields
