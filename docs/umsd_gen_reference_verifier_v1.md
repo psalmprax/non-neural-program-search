@@ -20,6 +20,8 @@ These controls establish that the three hand-authored reference packages can be 
 
 They do **not** show that any of these structures is new, that the system discovered them, or that its definition-search mechanism works. They are conventional, manually supplied reference structures used to validate the representation and proof pipeline. They do not prove axiom independence, minimality, or a general consistency theorem for arbitrary generated packages.
 
+The bounded enumerative checker is documented separately in [UMSD-GEN-001 finite-model search v1](umsd_gen_finite_models_v1.md). It returns countermodels or bounded no-countermodel results; it does not replace these Lean proofs.
+
 ## Local build
 
 From the repository root:
@@ -34,4 +36,4 @@ The formal library imports the generated candidate module and these verifier con
 
 ## Next requirements
 
-Before connecting an axiom proposer, build a verifier that records proof dependencies at the structure-field level, checks proof artifacts rather than trusting metadata, rejects unapproved global axioms and admitted proofs in promoted artifacts, and supports finite-model/countermodel controls for bounded candidate signatures.
+Before connecting an axiom proposer, build a verifier that records proof dependencies at the structure-field level, checks proof artifacts rather than trusting metadata, rejects unapproved global axioms and admitted proofs in promoted artifacts, and integrates the bounded finite-model checker with proof obligations. Extending beyond equality-only schema v1 requires a reviewed logic/schema version because the present syntax always has a singleton model.

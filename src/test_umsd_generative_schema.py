@@ -34,9 +34,18 @@ def test_reference_corpus_contains_semigroup_monoid_and_group_controls():
     summaries = load_candidate_corpus(FIXTURE)
     assert [item["definition_name"] for item in summaries] == ["Semigroup", "Monoid", "Group"]
     assert [item["axiom_count"] for item in summaries] == [1, 3, 5]
-    assert [item["predicted_consequence_count"] for item in summaries] == [0, 1, 1]
+    assert [item["predicted_consequence_count"] for item in summaries] == [1, 1, 1]
     assert all(item["candidate_status"] == "KNOWN_REFERENCE_CONTROL" for item in summaries)
 
+
+
+def test_semigroup_false_near_miss_is_recorded_as_a_conjecture_not_an_axiom():
+    semigroup = by_name(read_corpus(), "Semigroup")
+    consequence = semigroup["predicted_consequences"][0]
+    assert consequence["id"] == "CONJ-SEMIGROUP-RIGHT-IDENTITY-EXISTS"
+    assert consequence["status"] == "conjecture"
+    assert consequence["uses_axioms"] == ["AX-ASSOC"]
+    assert all(item["kind"] == "axiom" for item in semigroup["axioms"])
 
 def test_schema_document_is_valid_json_and_declares_recursive_logic_grammar():
     schema = json.loads(SCHEMA.read_text(encoding="utf-8"))

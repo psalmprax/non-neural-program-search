@@ -45,6 +45,7 @@ def test_axioms_are_structure_fields_not_global_axiom_commands():
 def test_consequences_are_proposition_definitions_and_never_theorems():
     source = render_lean_module(read_candidates(), "b" * 64)
     assert re.search(r"def predicted_CONJ_UNIT_UNIQUE_[0-9a-f]{10}", source)
+    assert re.search(r"def predicted_CONJ_SEMIGROUP_RIGHT_IDENTITY_EXISTS_[0-9a-f]{10}", source)
     assert re.search(r"def predicted_CONJ_LEFT_CANCEL_[0-9a-f]{10}", source)
     assert "proposition only and carries no proof" in source
     assert "Declared axiom fields (metadata only)" in source

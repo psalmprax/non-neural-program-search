@@ -15,6 +15,8 @@ Three familiar structures are included as **known reference controls**: semigrou
 
 - `schemas/umsd_gen_candidate_v1.schema.json` — JSON Schema Draft 2020-12 structural contract.
 - `src/umsd/generative_schema.py` — standard-library loader and stricter semantic well-formedness validator.
+- `src/umsd/finite_models.py` — bounded exhaustive finite interpretation and consequence-countermodel search.
+- `src/test_umsd_finite_models.py` — positive, negative, and budget-exhaustion tests for the finite search.
 - `src/fixtures/umsd_generative_candidates_v1.json` — three canonical reference-control packages.
 - `src/test_umsd_generative_schema.py` — positive and adversarial representation tests.
 
@@ -54,14 +56,18 @@ The Python validator is deliberately stricter than JSON parsing: duplicate objec
 5. The reference controls use conventional algebraic definitions. The fields recording no external text and the repository's undeclared licence status are provenance disclosures, not a licence grant.
 6. A validator pass is not evidence of mathematical novelty, broad generative capability, empirical transfer, or a universal mathematical foundation.
 
+## Bounded finite-model search
+
+The semigroup reference package also carries a deliberately false near-miss conjecture: that every semigroup has a right identity. The bounded finite-model checker searches complete operation tables over carriers of size at least two by default and finds a countermodel. It also checks the monoid and group reference consequences over every size-two interpretation satisfying the corresponding axioms. These are bounded search results, not proofs; see [UMSD-GEN-001 bounded finite-model search v1](umsd_gen_finite_models_v1.md). The present equality-only language always admits a singleton model, so this checker cannot establish inconsistency.
+
 ## Lean importer boundary
 
 The bounded JSON-to-Lean importer is documented in [UMSD-GEN-001 JSON-to-Lean importer v1](umsd_gen_lean_importer_v1.md). It translates the schema's one-sorted signatures and axioms into Lean structure fields and translates predicted consequences into proposition definitions only. It does not import proof artifacts or prove those propositions. Maps, equivalences, extensions and derived constructions are deliberately rejected by importer v1.
 
 ## Deliberate exclusions in v1
 
-No multi-sorted logic, dependent types, higher-order quantification, partial operations, relations beyond equality, category-theoretic primitives, automated signature search, LLM proposer, theorem prover, finite-model engine, consistency checker, literature search or blind replication is included. These require explicit extensions and tests; they must not be smuggled in through untyped prose fields.
+No multi-sorted logic, dependent types, higher-order quantification, partial operations, relations beyond equality, category-theoretic primitives, unrestricted automated signature search, LLM proposer, general theorem prover, general consistency checker, literature search or blind replication is included. Finite-model search is limited to complete tables for the current one-sorted schema-v1 equality fragment and explicit budgets. These require explicit extensions and tests; they must not be smuggled in through untyped prose fields.
 
 ## Promotion state
 
-This delivers a versioned representation, a fail-closed validator, three algebra reference controls, and an initial Lean importer for the first bounded family. It completes the schema/fixture slice and the first translation slice of GEN-001's engineering milestone. The next engineering work is a verifier that records kernel-checked theorem dependencies and rejects unapproved axioms, `sorry` and `admit`. The validator and importer do not satisfy those later gates. The corpus loader resolves candidate/map IDs and operation correspondence metadata, but it does not prove a declared homomorphism or isomorphism.
+This delivers a versioned representation, a fail-closed validator, three algebra reference controls, an initial Lean importer, hand-authored Lean proof/model controls, and a bounded finite-table countermodel search for schema v1. The finite checker can find nontrivial models and countermodels to predicted consequences; no-countermodel results remain bounded and the equality-only singleton limitation prevents inconsistency claims. The next engineering work is machine-checked structure-field dependency extraction, proof-artifact intake, stronger verifier integration, and a richer logical fragment that can express meaningful negative constraints. The validator and importer do not prove a declared homomorphism or isomorphism.

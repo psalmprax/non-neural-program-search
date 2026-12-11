@@ -1,1 +1,806 @@
-{"corpus_id":"UMSD-GEN-001-ALGEBRA-REFERENCE-CONTROLS-V1","schema_id":"UMSD-GEN-CANDIDATE","schema_version":"1.0.0","candidates":[{"schema_id":"UMSD-GEN-CANDIDATE","schema_version":"1.0.0","candidate_id":"GEN-ALG-SEMIGROUP-REF-001","candidate_status":"KNOWN_REFERENCE_CONTROL","ambient":{"logic":"first_order_equality","carrier_sort":"Carrier","nonempty_carrier":true},"signature":{"sorts":[{"id":"Carrier","kind":"uninterpreted"}],"symbols":[{"id":"mul","kind":"function","input_sorts":["Carrier","Carrier"],"output_sort":"Carrier"}]},"definition":{"name":"Semigroup","kind":"axiom_characterized_structure","primitive_symbols":["mul"],"extends":[]},"axioms":[{"id":"AX-ASSOC","kind":"axiom","label":"Associativity","formula":{"forall":{"variables":["x","y","z"],"body":{"equals":[{"apply":{"symbol":"mul","arguments":[{"apply":{"symbol":"mul","arguments":[{"variable":"x"},{"variable":"y"}]}},{"variable":"z"}]}},{"apply":{"symbol":"mul","arguments":[{"variable":"x"},{"apply":{"symbol":"mul","arguments":[{"variable":"y"},{"variable":"z"}]}}]}}]}}}}],"maps":[],"equivalences":[],"derived_constructions":[],"predicted_consequences":[],"provenance":{"source_corpus":[],"source_references":[],"source_license_status":"no_external_text_copied_repository_license_not_declared","extraction_method":"hand_authored_canonical_reference_control","search_grammar":"one_sorted_signature_with_binary_operation_and_first_order_equations","proposer":{"name":"manual_reference_control_author","version":"1.0"},"seed":null,"compute_budget":{"unit":"not_applicable","limit":0},"stopping_reason":"bounded_schema_fixture_only_no_discovery_search_performed"}},{"schema_id":"UMSD-GEN-CANDIDATE","schema_version":"1.0.0","candidate_id":"GEN-ALG-MONOID-REF-001","candidate_status":"KNOWN_REFERENCE_CONTROL","ambient":{"logic":"first_order_equality","carrier_sort":"Carrier","nonempty_carrier":true},"signature":{"sorts":[{"id":"Carrier","kind":"uninterpreted"}],"symbols":[{"id":"mul","kind":"function","input_sorts":["Carrier","Carrier"],"output_sort":"Carrier"},{"id":"one","kind":"constant","input_sorts":[],"output_sort":"Carrier"}]},"definition":{"name":"Monoid","kind":"axiom_characterized_structure","primitive_symbols":["mul","one"],"extends":[]},"axioms":[{"id":"AX-ASSOC","kind":"axiom","label":"Associativity","formula":{"forall":{"variables":["x","y","z"],"body":{"equals":[{"apply":{"symbol":"mul","arguments":[{"apply":{"symbol":"mul","arguments":[{"variable":"x"},{"variable":"y"}]}},{"variable":"z"}]}},{"apply":{"symbol":"mul","arguments":[{"variable":"x"},{"apply":{"symbol":"mul","arguments":[{"variable":"y"},{"variable":"z"}]}}]}}]}}}},{"id":"AX-LEFT-UNIT","kind":"axiom","label":"Left identity","formula":{"forall":{"variables":["x"],"body":{"equals":[{"apply":{"symbol":"mul","arguments":[{"constant":"one"},{"variable":"x"}]}},{"variable":"x"}]}}}},{"id":"AX-RIGHT-UNIT","kind":"axiom","label":"Right identity","formula":{"forall":{"variables":["x"],"body":{"equals":[{"apply":{"symbol":"mul","arguments":[{"variable":"x"},{"constant":"one"}]}},{"variable":"x"}]}}}}],"maps":[],"equivalences":[],"derived_constructions":[],"predicted_consequences":[{"id":"CONJ-UNIT-UNIQUE","label":"Uniqueness of a two-sided identity (reference target)","statement":{"forall":{"variables":["e2"],"body":{"implies":{"if":{"and":[{"forall":{"variables":["t"],"body":{"equals":[{"apply":{"symbol":"mul","arguments":[{"variable":"e2"},{"variable":"t"}]}},{"variable":"t"}]}}},{"forall":{"variables":["t"],"body":{"equals":[{"apply":{"symbol":"mul","arguments":[{"variable":"t"},{"variable":"e2"}]}},{"variable":"t"}]}}}]},"then":{"equals":[{"variable":"e2"},{"constant":"one"}]}}}}},"status":"conjecture","uses_axioms":["AX-RIGHT-UNIT"]}],"provenance":{"source_corpus":[],"source_references":[],"source_license_status":"no_external_text_copied_repository_license_not_declared","extraction_method":"hand_authored_canonical_reference_control","search_grammar":"one_sorted_signature_with_binary_operation_constant_and_first_order_equations","proposer":{"name":"manual_reference_control_author","version":"1.0"},"seed":null,"compute_budget":{"unit":"not_applicable","limit":0},"stopping_reason":"bounded_schema_fixture_only_no_discovery_search_performed"}},{"schema_id":"UMSD-GEN-CANDIDATE","schema_version":"1.0.0","candidate_id":"GEN-ALG-GROUP-REF-001","candidate_status":"KNOWN_REFERENCE_CONTROL","ambient":{"logic":"first_order_equality","carrier_sort":"Carrier","nonempty_carrier":true},"signature":{"sorts":[{"id":"Carrier","kind":"uninterpreted"}],"symbols":[{"id":"mul","kind":"function","input_sorts":["Carrier","Carrier"],"output_sort":"Carrier"},{"id":"one","kind":"constant","input_sorts":[],"output_sort":"Carrier"},{"id":"inv","kind":"function","input_sorts":["Carrier"],"output_sort":"Carrier"}]},"definition":{"name":"Group","kind":"axiom_characterized_structure","primitive_symbols":["mul","one","inv"],"extends":[]},"axioms":[{"id":"AX-ASSOC","kind":"axiom","label":"Associativity","formula":{"forall":{"variables":["x","y","z"],"body":{"equals":[{"apply":{"symbol":"mul","arguments":[{"apply":{"symbol":"mul","arguments":[{"variable":"x"},{"variable":"y"}]}},{"variable":"z"}]}},{"apply":{"symbol":"mul","arguments":[{"variable":"x"},{"apply":{"symbol":"mul","arguments":[{"variable":"y"},{"variable":"z"}]}}]}}]}}}},{"id":"AX-LEFT-UNIT","kind":"axiom","label":"Left identity","formula":{"forall":{"variables":["x"],"body":{"equals":[{"apply":{"symbol":"mul","arguments":[{"constant":"one"},{"variable":"x"}]}},{"variable":"x"}]}}}},{"id":"AX-RIGHT-UNIT","kind":"axiom","label":"Right identity","formula":{"forall":{"variables":["x"],"body":{"equals":[{"apply":{"symbol":"mul","arguments":[{"variable":"x"},{"constant":"one"}]}},{"variable":"x"}]}}}},{"id":"AX-LEFT-INVERSE","kind":"axiom","label":"Left inverse","formula":{"forall":{"variables":["x"],"body":{"equals":[{"apply":{"symbol":"mul","arguments":[{"apply":{"symbol":"inv","arguments":[{"variable":"x"}]}},{"variable":"x"}]}},{"constant":"one"}]}}}},{"id":"AX-RIGHT-INVERSE","kind":"axiom","label":"Right inverse","formula":{"forall":{"variables":["x"],"body":{"equals":[{"apply":{"symbol":"mul","arguments":[{"variable":"x"},{"apply":{"symbol":"inv","arguments":[{"variable":"x"}]}}]}},{"constant":"one"}]}}}}],"maps":[],"equivalences":[],"derived_constructions":[],"predicted_consequences":[{"id":"CONJ-LEFT-CANCEL","label":"Left cancellation (reference target)","statement":{"forall":{"variables":["a","b","c"],"body":{"implies":{"if":{"equals":[{"apply":{"symbol":"mul","arguments":[{"variable":"a"},{"variable":"b"}]}},{"apply":{"symbol":"mul","arguments":[{"variable":"a"},{"variable":"c"}]}}]},"then":{"equals":[{"variable":"b"},{"variable":"c"}]}}}}},"status":"conjecture","uses_axioms":["AX-ASSOC","AX-LEFT-UNIT","AX-LEFT-INVERSE"]}],"provenance":{"source_corpus":[],"source_references":[],"source_license_status":"no_external_text_copied_repository_license_not_declared","extraction_method":"hand_authored_canonical_reference_control","search_grammar":"one_sorted_signature_with_binary_operation_identity_inverse_and_first_order_equations","proposer":{"name":"manual_reference_control_author","version":"1.0"},"seed":null,"compute_budget":{"unit":"not_applicable","limit":0},"stopping_reason":"bounded_schema_fixture_only_no_discovery_search_performed"}}]}
+{
+  "corpus_id": "UMSD-GEN-001-ALGEBRA-REFERENCE-CONTROLS-V1",
+  "schema_id": "UMSD-GEN-CANDIDATE",
+  "schema_version": "1.0.0",
+  "candidates": [
+    {
+      "schema_id": "UMSD-GEN-CANDIDATE",
+      "schema_version": "1.0.0",
+      "candidate_id": "GEN-ALG-SEMIGROUP-REF-001",
+      "candidate_status": "KNOWN_REFERENCE_CONTROL",
+      "ambient": {
+        "logic": "first_order_equality",
+        "carrier_sort": "Carrier",
+        "nonempty_carrier": true
+      },
+      "signature": {
+        "sorts": [
+          {
+            "id": "Carrier",
+            "kind": "uninterpreted"
+          }
+        ],
+        "symbols": [
+          {
+            "id": "mul",
+            "kind": "function",
+            "input_sorts": [
+              "Carrier",
+              "Carrier"
+            ],
+            "output_sort": "Carrier"
+          }
+        ]
+      },
+      "definition": {
+        "name": "Semigroup",
+        "kind": "axiom_characterized_structure",
+        "primitive_symbols": [
+          "mul"
+        ],
+        "extends": []
+      },
+      "axioms": [
+        {
+          "id": "AX-ASSOC",
+          "kind": "axiom",
+          "label": "Associativity",
+          "formula": {
+            "forall": {
+              "variables": [
+                "x",
+                "y",
+                "z"
+              ],
+              "body": {
+                "equals": [
+                  {
+                    "apply": {
+                      "symbol": "mul",
+                      "arguments": [
+                        {
+                          "apply": {
+                            "symbol": "mul",
+                            "arguments": [
+                              {
+                                "variable": "x"
+                              },
+                              {
+                                "variable": "y"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "variable": "z"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "apply": {
+                      "symbol": "mul",
+                      "arguments": [
+                        {
+                          "variable": "x"
+                        },
+                        {
+                          "apply": {
+                            "symbol": "mul",
+                            "arguments": [
+                              {
+                                "variable": "y"
+                              },
+                              {
+                                "variable": "z"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "maps": [],
+      "equivalences": [],
+      "derived_constructions": [],
+      "predicted_consequences": [
+        {
+          "id": "CONJ-SEMIGROUP-RIGHT-IDENTITY-EXISTS",
+          "label": "False near-miss target: every semigroup has a right identity",
+          "statement": {
+            "exists": {
+              "variables": [
+                "e"
+              ],
+              "body": {
+                "forall": {
+                  "variables": [
+                    "x"
+                  ],
+                  "body": {
+                    "equals": [
+                      {
+                        "apply": {
+                          "symbol": "mul",
+                          "arguments": [
+                            {
+                              "variable": "x"
+                            },
+                            {
+                              "variable": "e"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "variable": "x"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "status": "conjecture",
+          "uses_axioms": [
+            "AX-ASSOC"
+          ]
+        }
+      ],
+      "provenance": {
+        "source_corpus": [],
+        "source_references": [],
+        "source_license_status": "no_external_text_copied_repository_license_not_declared",
+        "extraction_method": "hand_authored_canonical_reference_control",
+        "search_grammar": "one_sorted_signature_with_binary_operation_and_first_order_equations",
+        "proposer": {
+          "name": "manual_reference_control_author",
+          "version": "1.0"
+        },
+        "seed": null,
+        "compute_budget": {
+          "unit": "not_applicable",
+          "limit": 0
+        },
+        "stopping_reason": "bounded_schema_fixture_only_no_discovery_search_performed"
+      }
+    },
+    {
+      "schema_id": "UMSD-GEN-CANDIDATE",
+      "schema_version": "1.0.0",
+      "candidate_id": "GEN-ALG-MONOID-REF-001",
+      "candidate_status": "KNOWN_REFERENCE_CONTROL",
+      "ambient": {
+        "logic": "first_order_equality",
+        "carrier_sort": "Carrier",
+        "nonempty_carrier": true
+      },
+      "signature": {
+        "sorts": [
+          {
+            "id": "Carrier",
+            "kind": "uninterpreted"
+          }
+        ],
+        "symbols": [
+          {
+            "id": "mul",
+            "kind": "function",
+            "input_sorts": [
+              "Carrier",
+              "Carrier"
+            ],
+            "output_sort": "Carrier"
+          },
+          {
+            "id": "one",
+            "kind": "constant",
+            "input_sorts": [],
+            "output_sort": "Carrier"
+          }
+        ]
+      },
+      "definition": {
+        "name": "Monoid",
+        "kind": "axiom_characterized_structure",
+        "primitive_symbols": [
+          "mul",
+          "one"
+        ],
+        "extends": []
+      },
+      "axioms": [
+        {
+          "id": "AX-ASSOC",
+          "kind": "axiom",
+          "label": "Associativity",
+          "formula": {
+            "forall": {
+              "variables": [
+                "x",
+                "y",
+                "z"
+              ],
+              "body": {
+                "equals": [
+                  {
+                    "apply": {
+                      "symbol": "mul",
+                      "arguments": [
+                        {
+                          "apply": {
+                            "symbol": "mul",
+                            "arguments": [
+                              {
+                                "variable": "x"
+                              },
+                              {
+                                "variable": "y"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "variable": "z"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "apply": {
+                      "symbol": "mul",
+                      "arguments": [
+                        {
+                          "variable": "x"
+                        },
+                        {
+                          "apply": {
+                            "symbol": "mul",
+                            "arguments": [
+                              {
+                                "variable": "y"
+                              },
+                              {
+                                "variable": "z"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "AX-LEFT-UNIT",
+          "kind": "axiom",
+          "label": "Left identity",
+          "formula": {
+            "forall": {
+              "variables": [
+                "x"
+              ],
+              "body": {
+                "equals": [
+                  {
+                    "apply": {
+                      "symbol": "mul",
+                      "arguments": [
+                        {
+                          "constant": "one"
+                        },
+                        {
+                          "variable": "x"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "variable": "x"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "AX-RIGHT-UNIT",
+          "kind": "axiom",
+          "label": "Right identity",
+          "formula": {
+            "forall": {
+              "variables": [
+                "x"
+              ],
+              "body": {
+                "equals": [
+                  {
+                    "apply": {
+                      "symbol": "mul",
+                      "arguments": [
+                        {
+                          "variable": "x"
+                        },
+                        {
+                          "constant": "one"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "variable": "x"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "maps": [],
+      "equivalences": [],
+      "derived_constructions": [],
+      "predicted_consequences": [
+        {
+          "id": "CONJ-UNIT-UNIQUE",
+          "label": "Uniqueness of a two-sided identity (reference target)",
+          "statement": {
+            "forall": {
+              "variables": [
+                "e2"
+              ],
+              "body": {
+                "implies": {
+                  "if": {
+                    "and": [
+                      {
+                        "forall": {
+                          "variables": [
+                            "t"
+                          ],
+                          "body": {
+                            "equals": [
+                              {
+                                "apply": {
+                                  "symbol": "mul",
+                                  "arguments": [
+                                    {
+                                      "variable": "e2"
+                                    },
+                                    {
+                                      "variable": "t"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "variable": "t"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "forall": {
+                          "variables": [
+                            "t"
+                          ],
+                          "body": {
+                            "equals": [
+                              {
+                                "apply": {
+                                  "symbol": "mul",
+                                  "arguments": [
+                                    {
+                                      "variable": "t"
+                                    },
+                                    {
+                                      "variable": "e2"
+                                    }
+                                  ]
+                                }
+                              },
+                              {
+                                "variable": "t"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "then": {
+                    "equals": [
+                      {
+                        "variable": "e2"
+                      },
+                      {
+                        "constant": "one"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "status": "conjecture",
+          "uses_axioms": [
+            "AX-RIGHT-UNIT"
+          ]
+        }
+      ],
+      "provenance": {
+        "source_corpus": [],
+        "source_references": [],
+        "source_license_status": "no_external_text_copied_repository_license_not_declared",
+        "extraction_method": "hand_authored_canonical_reference_control",
+        "search_grammar": "one_sorted_signature_with_binary_operation_constant_and_first_order_equations",
+        "proposer": {
+          "name": "manual_reference_control_author",
+          "version": "1.0"
+        },
+        "seed": null,
+        "compute_budget": {
+          "unit": "not_applicable",
+          "limit": 0
+        },
+        "stopping_reason": "bounded_schema_fixture_only_no_discovery_search_performed"
+      }
+    },
+    {
+      "schema_id": "UMSD-GEN-CANDIDATE",
+      "schema_version": "1.0.0",
+      "candidate_id": "GEN-ALG-GROUP-REF-001",
+      "candidate_status": "KNOWN_REFERENCE_CONTROL",
+      "ambient": {
+        "logic": "first_order_equality",
+        "carrier_sort": "Carrier",
+        "nonempty_carrier": true
+      },
+      "signature": {
+        "sorts": [
+          {
+            "id": "Carrier",
+            "kind": "uninterpreted"
+          }
+        ],
+        "symbols": [
+          {
+            "id": "mul",
+            "kind": "function",
+            "input_sorts": [
+              "Carrier",
+              "Carrier"
+            ],
+            "output_sort": "Carrier"
+          },
+          {
+            "id": "one",
+            "kind": "constant",
+            "input_sorts": [],
+            "output_sort": "Carrier"
+          },
+          {
+            "id": "inv",
+            "kind": "function",
+            "input_sorts": [
+              "Carrier"
+            ],
+            "output_sort": "Carrier"
+          }
+        ]
+      },
+      "definition": {
+        "name": "Group",
+        "kind": "axiom_characterized_structure",
+        "primitive_symbols": [
+          "mul",
+          "one",
+          "inv"
+        ],
+        "extends": []
+      },
+      "axioms": [
+        {
+          "id": "AX-ASSOC",
+          "kind": "axiom",
+          "label": "Associativity",
+          "formula": {
+            "forall": {
+              "variables": [
+                "x",
+                "y",
+                "z"
+              ],
+              "body": {
+                "equals": [
+                  {
+                    "apply": {
+                      "symbol": "mul",
+                      "arguments": [
+                        {
+                          "apply": {
+                            "symbol": "mul",
+                            "arguments": [
+                              {
+                                "variable": "x"
+                              },
+                              {
+                                "variable": "y"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "variable": "z"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "apply": {
+                      "symbol": "mul",
+                      "arguments": [
+                        {
+                          "variable": "x"
+                        },
+                        {
+                          "apply": {
+                            "symbol": "mul",
+                            "arguments": [
+                              {
+                                "variable": "y"
+                              },
+                              {
+                                "variable": "z"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "AX-LEFT-UNIT",
+          "kind": "axiom",
+          "label": "Left identity",
+          "formula": {
+            "forall": {
+              "variables": [
+                "x"
+              ],
+              "body": {
+                "equals": [
+                  {
+                    "apply": {
+                      "symbol": "mul",
+                      "arguments": [
+                        {
+                          "constant": "one"
+                        },
+                        {
+                          "variable": "x"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "variable": "x"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "AX-RIGHT-UNIT",
+          "kind": "axiom",
+          "label": "Right identity",
+          "formula": {
+            "forall": {
+              "variables": [
+                "x"
+              ],
+              "body": {
+                "equals": [
+                  {
+                    "apply": {
+                      "symbol": "mul",
+                      "arguments": [
+                        {
+                          "variable": "x"
+                        },
+                        {
+                          "constant": "one"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "variable": "x"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "AX-LEFT-INVERSE",
+          "kind": "axiom",
+          "label": "Left inverse",
+          "formula": {
+            "forall": {
+              "variables": [
+                "x"
+              ],
+              "body": {
+                "equals": [
+                  {
+                    "apply": {
+                      "symbol": "mul",
+                      "arguments": [
+                        {
+                          "apply": {
+                            "symbol": "inv",
+                            "arguments": [
+                              {
+                                "variable": "x"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "variable": "x"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "constant": "one"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "AX-RIGHT-INVERSE",
+          "kind": "axiom",
+          "label": "Right inverse",
+          "formula": {
+            "forall": {
+              "variables": [
+                "x"
+              ],
+              "body": {
+                "equals": [
+                  {
+                    "apply": {
+                      "symbol": "mul",
+                      "arguments": [
+                        {
+                          "variable": "x"
+                        },
+                        {
+                          "apply": {
+                            "symbol": "inv",
+                            "arguments": [
+                              {
+                                "variable": "x"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "constant": "one"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "maps": [],
+      "equivalences": [],
+      "derived_constructions": [],
+      "predicted_consequences": [
+        {
+          "id": "CONJ-LEFT-CANCEL",
+          "label": "Left cancellation (reference target)",
+          "statement": {
+            "forall": {
+              "variables": [
+                "a",
+                "b",
+                "c"
+              ],
+              "body": {
+                "implies": {
+                  "if": {
+                    "equals": [
+                      {
+                        "apply": {
+                          "symbol": "mul",
+                          "arguments": [
+                            {
+                              "variable": "a"
+                            },
+                            {
+                              "variable": "b"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "apply": {
+                          "symbol": "mul",
+                          "arguments": [
+                            {
+                              "variable": "a"
+                            },
+                            {
+                              "variable": "c"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "then": {
+                    "equals": [
+                      {
+                        "variable": "b"
+                      },
+                      {
+                        "variable": "c"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "status": "conjecture",
+          "uses_axioms": [
+            "AX-ASSOC",
+            "AX-LEFT-UNIT",
+            "AX-LEFT-INVERSE"
+          ]
+        }
+      ],
+      "provenance": {
+        "source_corpus": [],
+        "source_references": [],
+        "source_license_status": "no_external_text_copied_repository_license_not_declared",
+        "extraction_method": "hand_authored_canonical_reference_control",
+        "search_grammar": "one_sorted_signature_with_binary_operation_identity_inverse_and_first_order_equations",
+        "proposer": {
+          "name": "manual_reference_control_author",
+          "version": "1.0"
+        },
+        "seed": null,
+        "compute_budget": {
+          "unit": "not_applicable",
+          "limit": 0
+        },
+        "stopping_reason": "bounded_schema_fixture_only_no_discovery_search_performed"
+      }
+    }
+  ]
+}

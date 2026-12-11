@@ -129,6 +129,19 @@ from .polyhedral_equivalence import (
     verify_polyhedral_equivalence,
 )
 
+from .finite_models import (
+    COUNTERMODEL_FOUND,
+    FINITE_MODEL_FOUND,
+    NO_COUNTERMODEL_FOUND_WITHIN_BOUND,
+    NO_MODEL_FOUND_WITHIN_BOUND,
+    UNRESOLVED_BUDGET as FINITE_MODEL_UNRESOLVED_BUDGET,
+    ConsequenceCountermodelResult,
+    FiniteModelSearchError,
+    FiniteModelSearchResult,
+    FiniteModelWitness,
+    search_finite_models,
+)
+
 from .transformation_search import (
     NO_WITNESS_IN_DECLARED_CLASS,
     PROPOSALS_COMPLETE,
@@ -204,4 +217,8 @@ __all__ = [
     "UNRESOLVED_COEFFICIENT_BUDGET", "POLYHEDRAL_UNRESOLVED_ARITHMETIC_BUDGET",
     "LinearDomainCounterexample", "PolyhedralEquivalenceInputError",
     "PolyhedralEquivalenceResult", "verify_polyhedral_equivalence",
+    "COUNTERMODEL_FOUND", "FINITE_MODEL_FOUND", "NO_COUNTERMODEL_FOUND_WITHIN_BOUND",
+    "NO_MODEL_FOUND_WITHIN_BOUND", "FINITE_MODEL_UNRESOLVED_BUDGET",
+    "ConsequenceCountermodelResult", "FiniteModelSearchError",
+    "FiniteModelSearchResult", "FiniteModelWitness", "search_finite_models",
 ]
