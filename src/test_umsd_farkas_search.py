@@ -12,11 +12,15 @@ from umsd.farkas_search import (
     FARKAS_PROPOSALS_FOUND,
     NO_FARKAS_CERTIFICATE_FOUND,
     UNRESOLVED_SEARCH_BUDGET,
+    UNRESOLVED_ARITHMETIC_BUDGET,
+    UNRESOLVED_COEFFICIENT_BUDGET,
     FarkasSearchInputError,
     farkas_support_candidate_count,
     search_farkas_domain_equivalence,
 )
 from umsd.invariants import PolynomialVectorField
+from umsd.rational_budget import CoefficientBitBudgetExceeded, ExactRationalBudget
+from umsd.farkas_search import _solve_independent_columns
 
 
 def zero_field(*names):
@@ -325,3 +329,80 @@ def test_farkas_search_preserves_dynamics_coefficient_budget_abstention():
     assert result.candidate_subsets_examined == 0
     assert result.certificate is None
     assert not result.complete
+
+
+
+def test_farkas_search_abstains_when_elimination_intermediate_exceeds_bit_limit():
+    # Every input coefficient is <= 127 (8 bits), but the first elimination
+    # product is 127 * 127 = 16129 (14 bits).
+    budget = ExactRationalBudget(
+        max_coefficient_bits=8,
+        max_arithmetic_operations=100,
+    )
+    columns = ((1, 127), (127, 1))
+    with pytest.raises(CoefficientBitBudgetExceeded):
+        _solve_independent_columns(
+            columns,
+            (1, 1),
+            budget=budget,
+        )
+    assert budget.largest_coefficient_bits > 8
+
+
+def test_farkas_search_abstains_when_constraint_coefficient_exceeds_bit_limit():
+    source = zero_field("x")
+    target = zero_field("y")
+    large = 2**20
+
+    result = search_farkas_domain_equivalence(
+        source,
+        target,
+        ((1,),),
+        LinearConstraintSet(("x",), (con((large,), "LE", 0),)),
+        LinearConstraintSet(("y",), (con((large,), "LE", 0),)),
+        common_feasible_point=(0,),
+        max_coefficient_bits=16,
+    )
+
+    assert result.status == UNRESOLVED_COEFFICIENT_BUDGET
+    assert result.certificate is None
+    assert result.candidate_subsets_examined == 0
+    assert not result.complete
+    assert result.largest_coefficient_bits > 16
+
+
+def test_farkas_search_abstains_on_arithmetic_operation_budget_without_partial_proof():
+    source = zero_field("x")
+    target = zero_field("y")
+    domain_x = LinearConstraintSet(("x",), (con((1,), "LE", 2),))
+    domain_y = LinearConstraintSet(("y",), (con((1,), "LE", 2),))
+
+    result = search_farkas_domain_equivalence(
+        source,
+        target,
+        ((1,),),
+        domain_x,
+        domain_y,
+        common_feasible_point=(0,),
+        max_arithmetic_operations=1,
+    )
+
+    assert result.status == UNRESOLVED_ARITHMETIC_BUDGET
+    assert result.certificate is None
+    assert result.candidate_subsets_examined == 0
+    assert not result.complete
+    assert result.arithmetic_operations == 2
+    assert result.max_arithmetic_operations == 1
+
+
+def test_farkas_search_validates_rational_budget_configuration():
+    with pytest.raises(FarkasSearchInputError, match="max_arithmetic_operations"):
+        search_farkas_domain_equivalence(
+            zero_field("x"),
+            zero_field("y"),
+            ((1,),),
+            LinearConstraintSet(("x",), ()),
+            LinearConstraintSet(("y",), ()),
+            common_feasible_point=(0,),
+            max_arithmetic_operations=0,
+        )
