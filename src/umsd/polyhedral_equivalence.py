@@ -578,6 +578,14 @@ def verify_polyhedral_equivalence(
         raise PolyhedralEquivalenceInputError(
             "max_coefficient_bits must be a positive integer"
         )
+    if (
+        isinstance(max_arithmetic_operations, bool)
+        or not isinstance(max_arithmetic_operations, int)
+        or max_arithmetic_operations < 1
+    ):
+        raise PolyhedralEquivalenceInputError(
+            "max_arithmetic_operations must be a positive integer"
+        )
     try:
         source_constraints.validate_for(source, "source")
         target_constraints.validate_for(target, "target")
