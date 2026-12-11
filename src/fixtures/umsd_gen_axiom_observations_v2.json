@@ -1,0 +1,191 @@
+{
+  "schema_id": "UMSD-GEN-OBSERVATIONS",
+  "schema_version": "1.0.0",
+  "corpus_id": "UMSD-GEN-AXIOM-PROPOSERS-002",
+  "operation": {
+    "symbol_id": "mul",
+    "arity": 2
+  },
+  "examples": [
+    {
+      "id": "TR-001",
+      "partition": "train",
+      "carrier_size": 2,
+      "operation_table": [
+        0,
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "TR-002",
+      "partition": "train",
+      "carrier_size": 6,
+      "operation_table": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        1,
+        0,
+        4,
+        5,
+        2,
+        3,
+        2,
+        3,
+        0,
+        1,
+        5,
+        4,
+        3,
+        2,
+        5,
+        4,
+        0,
+        1,
+        4,
+        5,
+        1,
+        0,
+        3,
+        2,
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "TR-003",
+      "partition": "train",
+      "carrier_size": 3,
+      "operation_table": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "id": "TR-004",
+      "partition": "train",
+      "carrier_size": 3,
+      "operation_table": [
+        0,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "TR-005",
+      "partition": "train",
+      "carrier_size": 4,
+      "operation_table": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        2,
+        3,
+        2,
+        3,
+        2,
+        3,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "TR-006",
+      "partition": "train",
+      "carrier_size": 3,
+      "operation_table": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "HO-001",
+      "partition": "heldout",
+      "carrier_size": 3,
+      "operation_table": [
+        0,
+        1,
+        2,
+        1,
+        2,
+        0,
+        2,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "HO-002",
+      "partition": "heldout",
+      "carrier_size": 3,
+      "operation_table": [
+        0,
+        2,
+        1,
+        1,
+        0,
+        2,
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "HO-003",
+      "partition": "heldout",
+      "carrier_size": 4,
+      "operation_table": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        3,
+        3,
+        2,
+        1,
+        0,
+        3,
+        3,
+        3,
+        3
+      ]
+    }
+  ]
+}

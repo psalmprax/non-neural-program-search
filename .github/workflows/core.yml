@@ -96,6 +96,14 @@ jobs:
           name: umsd-gen-axiom-proposer-results-001
           path: umsd-gen-axiom-proposer-results-001.json
 
+      - name: Run preregistered UMSD-GEN semigroup-diversity proposer control v0.2
+        run: PYTHONPATH=src python3 -m umsd.axiom_proposers src/fixtures/umsd_gen_axiom_observations_v2.json --max-term-depth 2 --variable-count 3 --max-terms 500 --max-pair-checks 100000 --max-assignment-checks 20000000 --max-proposals 5000 --output umsd-gen-axiom-proposer-results-002.json
+      - name: Upload UMSD-GEN v0.2 semigroup-diversity proposer report
+        uses: actions/upload-artifact@v4
+        with:
+          name: umsd-gen-axiom-proposer-results-002
+          path: umsd-gen-axiom-proposer-results-002.json
+
       - name: Engines, string pipeline, context mixer, superoptimizers, package
         working-directory: src
         run: python -m pytest test_xe.py test_sx.py test_strings.py test_cmx.py test_superopt.py test_hybrid_all.py test_nnps.py test_nnps_search.py test_umsd_invariants.py test_umsd_pde.py test_umsd_pde_discovery.py test_umsd_structure.py test_umsd_invariant_families.py test_umsd_system_equivalence.py test_umsd_transformation_search.py test_umsd_semantic_envelope.py test_umsd_constraint_preservation.py test_umsd_constraint_preservation_oracle.py test_umsd_farkas_preservation.py test_umsd_farkas_search.py test_umsd_rational_budget.py test_umsd_frozen_cross_domain_fixtures.py test_umsd_generative_schema.py test_umsd_lean_importer.py test_umsd_finite_models.py test_umsd_finite_certificate.py test_umsd_axiom_proposers.py test_umsd_polyhedral_equivalence.py test_umsd_polyhedral_crosscheck.py test_umsd_polyhedral_stress.py test_scientia_x.py test_scientia_x_benchmark.py test_scientia_x_adaptive.py test_scientia_x_uncertainty.py test_scientia_x_proposers.py test_scientia_x_verification.py test_scientia_x_memory.py test_scientia_x_allocation.py test_scientia_x_real_allocation.py test_scientia_x_evolutionary_checkpoint.py test_scientia_x_continuous.py -q -rs

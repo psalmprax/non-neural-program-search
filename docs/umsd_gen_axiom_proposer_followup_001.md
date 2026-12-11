@@ -89,3 +89,16 @@ Do not revise the original frozen result after seeing this countermodel. Registe
 ## 6. Assurance boundary
 
 The two-element search is exhaustive only for all total binary operation tables on a two-element carrier under the one-sorted signature and associativity axiom supplied here. The generated Lean certificate checks the particular witness returned by that bounded search. Neither result proves completeness of unbounded semigroup theory, identifies a minimal axiom basis, or establishes novelty. The proposer algorithms still share the same grammar and training evidence, so their agreement is not independent scientific review.
+
+
+## 7. Separate preregistered v0.2 semigroup-diversity control
+
+The false survivor motivated a new protocol, UMSD-GEN-AXIOM-PROP-002, rather than a modification of the frozen v0.1 study. Its neutral-ID corpus adds left-zero, right-zero, rectangular-band and null semigroups to training, and adds a full transformation monoid (T_2) as an associative non-group held-out control. The original cyclic and non-abelian group controls remain, while subtraction modulo three remains the held-out associativity negative control.
+
+The v0.2 protocol fixes the same one-operation grammar and resource budgets as v0.1. It specifically checks whether the squares-commute false identity is now rejected by diverse training evidence, while associativity remains a training-supported conjecture and is tested against both positive associative holdouts and the non-associative subtraction control.
+
+- [UMSD-GEN-AXIOM-PROP-002 preregistration](prereg_umsd_gen_axiom_proposer_002.md)
+- [v0.2 bounded proposer control description](umsd_gen_axiom_proposers_v0.2.md)
+- Machine input: `src/fixtures/umsd_gen_axiom_observations_v2.json`
+
+This is a separate, deliberately curated finite control. It does not revise the v0.1 primary results or turn the post-hoc result into a preregistered outcome. The v0.2 control must be reported on its own and remains only finite-evidence calibration; it cannot establish a universal identity or a new axiom system.
