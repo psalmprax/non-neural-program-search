@@ -64,3 +64,14 @@ def test_rational_budget_rejects_inexact_and_boolean_values():
         budget.check(0.5)
     with pytest.raises(TypeError, match="only integers or Fractions"):
         budget.check(True)
+
+
+
+def test_rational_budget_checks_all_row_coefficients_and_bound():
+    budget = ExactRationalBudget(max_coefficient_bits=8)
+    budget.check_row(((1, Fraction(127, 3)), Fraction(1, 5), False))
+    assert budget.largest_coefficient_bits == 7
+
+    with pytest.raises(CoefficientBitBudgetExceeded):
+        budget.check_row(((1, 2), 257, True))
+    assert budget.largest_coefficient_bits == 9
