@@ -49,4 +49,4 @@
     ]},
     "provenance": {"type": "object", "additionalProperties": false, "required": ["source_corpus", "source_references", "source_license_status", "extraction_method", "search_grammar", "proposer", "seed", "compute_budget", "stopping_reason"], "properties": {"source_corpus": {"type": "array", "items": {"type": "string"}}, "source_references": {"type": "array", "items": {"type": "string"}}, "source_license_status": {"$ref": "#/$defs/nonEmptyString"}, "extraction_method": {"$ref": "#/$defs/nonEmptyString"}, "search_grammar": {"$ref": "#/$defs/nonEmptyString"}, "proposer": {"type": "object", "additionalProperties": false, "required": ["name", "version"], "properties": {"name": {"$ref": "#/$defs/nonEmptyString"}, "version": {"$ref": "#/$defs/nonEmptyString"}}}, "seed": {"type": ["integer", "null"]}, "compute_budget": {"type": "object", "additionalProperties": false, "required": ["unit", "limit"], "properties": {"unit": {"$ref": "#/$defs/nonEmptyString"}, "limit": {"type": "number", "minimum": 0}}}, "stopping_reason": {"$ref": "#/$defs/nonEmptyString"}}
   }
-}
+}}
