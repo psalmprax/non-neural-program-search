@@ -63,7 +63,42 @@ Expected results:
 - STRUCT-009: `POLYHEDRA_EQUIVALENT`;
 - STRUCT-008 followed by STRUCT-007: `FARKAS_PROPOSALS_FOUND` and `FARKAS_DOMAIN_PRESERVED`.
 
-## 3. Negative controls
+## 3. Second positive control POS-002 — two-state scale and permutation
+
+The second positive control checks a non-scalar map. The source system is:
+
+```text
+dx1/dt = -x1
+dx2/dt = -2*x2
+```
+
+The target system is:
+
+```text
+dy1/dt = -2*y1
+dy2/dt = -y2
+```
+
+The declared map is:
+
+```text
+[x1]   [0  2] [y1]
+[x2] = [3  0] [y2]
+```
+
+It permutes the state roles and scales them by different rational factors. Both states in both models are deliberately assigned the same dimensionless quantity-kind and context declarations. The source numeric unit scales are 1/2 and 1/3, while the target scales are both 1, so the SI-scaled map is the exact permutation matrix:
+
+```text
+[0  1]
+[1  0]
+```
+
+The source state box is `0 <= x1 <= 2, 0 <= x2 <= 3`; the target state box is `0 <= y1 <= 1, 0 <= y2 <= 1`. These boxes are exactly mapped into each other. The fixture checks the same four proof gates as POS-001, including bounded Farkas proposal and separate verification.
+
+POS-002 remains a constructed mathematical control. It does not assert that the domain labels describe independently measured systems or that a transfer algorithm discovered the map.
+
+
+## 4. Negative controls
 
 | Fixture | Perturbation | Expected gate |
 |---|---|---|
@@ -74,11 +109,12 @@ Expected results:
 
 NEG-DOMAIN-001 is particularly important. Equality of opaque constraint/admissible-state tags cannot prove equality of the underlying sets. The exact polyhedral check must independently detect that a source state maps into the wider source interval but violates the tightened target bound. The test re-evaluates the returned witness against the original source and target constraints.
 
-## 4. Review and freeze protocol
+## 5. Review and freeze protocol
 
 Before treating v1 as a research fixture set rather than a software regression set, an independent reviewer should confirm:
 
-- the two verbal interpretations are fair descriptions of the single constructed normalized logistic form;
+- the two verbal interpretations in POS-001 are fair descriptions of the single constructed normalized logistic form;
+- POS-002's two-state variable permutation and scale/unit declarations are consistent;
 - the percentage-to-fraction unit conversion and time units are correct;
 - the closed-pool/zero-forcing/normalized-interval assumptions are stated consistently;
 - the redundant target inequality and tightened-domain mutation have the intended set-theoretic meanings;
@@ -86,7 +122,7 @@ Before treating v1 as a research fixture set rather than a software regression s
 
 Record reviewer name, date, findings and any approved revision in a new versioned review record. Do not silently edit v1 after it has been used in any experiment. A substantive revision creates v2, with a new fixture identifier, commit and review.
 
-## 5. What this set does not establish
+## 6. What this set does not establish
 
 This control set does not establish:
 - that two independently measured scientific systems obey the same law;
