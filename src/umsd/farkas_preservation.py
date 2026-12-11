@@ -307,16 +307,16 @@ def verify_farkas_domain_equivalence(
     certificate: FarkasDomainEquivalenceCertificate,
     *,
     max_intermediate_terms: int = 100_000,
+    max_coefficient_bits: int = DEFAULT_MAX_COEFFICIENT_BITS,
+    max_arithmetic_operations: int = DEFAULT_MAX_ARITHMETIC_OPERATIONS,
 ) -> FarkasDomainEquivalenceResult:
     """Verify exact domain equality under a supplied, exactly verified map.
 
-    If x=A*y, the function first verifies F(A*y)=A*G(y) using STRUCT-003.
-    It then checks a common rational point y satisfying both domains and
-    exact Farkas multipliers for each inequality in each direction.
-
-    A pass proves both inclusions for the declared finite conjunctions.
-    Rejection means at least one requested proof object was invalid or
-    incomplete; it does not prove that the sets are unequal.
+    If x=A*y, STRUCT-003 first verifies F(A*y)=A*G(y). This gate then checks
+    a common rational feasible point and bidirectional Farkas multipliers.
+    Every rational input/intermediate and every rational arithmetic operation
+    in the Farkas phase is accounted for. Exhaustion is UNRESOLVED, never a
+    certificate rejection or a domain non-equivalence verdict.
     """
     if not isinstance(source_constraints, LinearConstraintSet):
         raise FarkasCertificateInputError(
@@ -336,11 +336,20 @@ def verify_farkas_domain_equivalence(
     except ConstraintPreservationInputError as exc:
         raise FarkasCertificateInputError(str(exc)) from exc
 
+    try:
+        budget = ExactRationalBudget(
+            max_coefficient_bits=max_coefficient_bits,
+            max_arithmetic_operations=max_arithmetic_operations,
+        )
+    except ValueError as exc:
+        raise FarkasCertificateInputError(str(exc)) from exc
+
     system_result = verify_linear_conjugacy(
         source,
         target,
         transformation_matrix,
         max_intermediate_terms=max_intermediate_terms,
+        max_coefficient_bits=max_coefficient_bits,
     )
     scope = (
         "exact equality of nonempty rational polyhedra represented by finite "
@@ -374,32 +383,99 @@ def verify_farkas_domain_equivalence(
                 "Farkas domain verification was not attempted because the exact "
                 f"dynamical map was not verified or resolved: {system_result.status}"
             ),
+            **{
+                **budget.metrics(),
+                "largest_coefficient_bits": max(
+                    budget.largest_coefficient_bits,
+                    system_result.largest_coefficient_bits,
+                ),
+            },
         )
 
-    transformed_source_rows = _rows_for_domain(
-        source_constraints,
-        source.variables,
-        system_result.transformation_matrix,
-    )
-    target_rows = _rows_for_domain(target_constraints, target.variables)
+    try:
+        transformed_source_rows = _rows_for_domain(
+            source_constraints,
+            source.variables,
+            system_result.transformation_matrix,
+            budget=budget,
+        )
+        target_rows = _rows_for_domain(
+            target_constraints,
+            target.variables,
+            budget=budget,
+        )
 
-    point = certificate.common_feasible_point
-    point_ok = (
-        len(point) == target.dimension
-        and _satisfies(point, transformed_source_rows)
-        and _satisfies(point, target_rows)
-    )
+        point = tuple(budget.check(value) for value in certificate.common_feasible_point)
+        point_ok = (
+            len(point) == target.dimension
+            and _satisfies(point, transformed_source_rows, budget=budget)
+            and _satisfies(point, target_rows, budget=budget)
+        )
 
-    forward_ok, forward_failures = _verify_inclusion(
-        transformed_source_rows,
-        target_rows,
-        certificate.source_to_target,
-    )
-    reverse_ok, reverse_failures = _verify_inclusion(
-        target_rows,
-        transformed_source_rows,
-        certificate.target_to_source,
-    )
+        forward_ok, forward_failures = _verify_inclusion(
+            transformed_source_rows,
+            target_rows,
+            certificate.source_to_target,
+            budget=budget,
+        )
+        reverse_ok, reverse_failures = _verify_inclusion(
+            target_rows,
+            transformed_source_rows,
+            certificate.target_to_source,
+            budget=budget,
+        )
+    except CoefficientBitBudgetExceeded as exc:
+        return FarkasDomainEquivalenceResult(
+            status=FARKAS_UNRESOLVED_COEFFICIENT_BUDGET,
+            system_verification=system_result,
+            transformed_source_rows=(),
+            target_rows=(),
+            common_feasible_point=certificate.common_feasible_point,
+            common_feasible_point_verified=False,
+            source_to_target_verified=False,
+            target_to_source_verified=False,
+            failed_source_to_target_rows=(),
+            failed_target_to_source_rows=(),
+            complete=False,
+            scope=scope,
+            reason=(
+                "Farkas verification exceeded max_coefficient_bits; no proof "
+                f"acceptance or rejection was produced: {exc}"
+            ),
+            **{
+                **budget.metrics(),
+                "largest_coefficient_bits": max(
+                    budget.largest_coefficient_bits,
+                    system_result.largest_coefficient_bits,
+                ),
+            },
+        )
+    except ArithmeticOperationBudgetExceeded as exc:
+        return FarkasDomainEquivalenceResult(
+            status=FARKAS_UNRESOLVED_ARITHMETIC_BUDGET,
+            system_verification=system_result,
+            transformed_source_rows=(),
+            target_rows=(),
+            common_feasible_point=certificate.common_feasible_point,
+            common_feasible_point_verified=False,
+            source_to_target_verified=False,
+            target_to_source_verified=False,
+            failed_source_to_target_rows=(),
+            failed_target_to_source_rows=(),
+            complete=False,
+            scope=scope,
+            reason=(
+                "Farkas verification exceeded max_arithmetic_operations; "
+                f"no proof acceptance or rejection was produced: {exc}"
+            ),
+            **{
+                **budget.metrics(),
+                "largest_coefficient_bits": max(
+                    budget.largest_coefficient_bits,
+                    system_result.largest_coefficient_bits,
+                ),
+            },
+        )
 
     accepted = point_ok and forward_ok and reverse_ok
     return FarkasDomainEquivalenceResult(
@@ -422,4 +498,11 @@ def verify_farkas_domain_equivalence(
             else "one or more exact feasibility or Farkas proof obligations failed; "
             "no domain-equivalence verdict was established"
         ),
+        **{
+            **budget.metrics(),
+            "largest_coefficient_bits": max(
+                budget.largest_coefficient_bits,
+                system_result.largest_coefficient_bits,
+            ),
+        },
     )
