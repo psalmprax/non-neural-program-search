@@ -73,9 +73,9 @@ theorem pos002_domain_equivalence (y : ℚ × ℚ) :
   simp only [sourceDomain2, targetDomain2, map2]
   constructor
   · rintro ⟨h1, h2, h3, h4⟩
-    constructor <;> [nlinarith; constructor <;> [nlinarith; constructor <;> nlinarith]]
+    refine ⟨?_, ?_, ?_, ?_⟩ <;> nlinarith
   · rintro ⟨h1, h2, h3, h4⟩
-    constructor <;> [nlinarith; constructor <;> [nlinarith; constructor <;> nlinarith]]
+    refine ⟨?_, ?_, ?_, ?_⟩ <;> nlinarith
 
 /-! ## Negative controls -/
 
