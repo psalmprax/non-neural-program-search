@@ -319,7 +319,7 @@ def test_frozen_state_domain_negative_control_overrides_matching_metadata_tags()
     # Re-evaluate the original source and target atoms directly. The witness
     # must come from the source image, while violating the tightened target.
     assert Fraction(0) <= x <= Fraction(100)
-    assert Fraction(0) <= y <= Fraction(9, 10) is False
+    assert Fraction(9, 10) < y <= Fraction(1)
     assert witness.source_domain_satisfied
     assert not witness.target_domain_satisfied
     assert domains.complete
