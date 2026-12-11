@@ -1,6 +1,6 @@
 # UMSD-STRUCT-007 — Farkas-certified polyhedral domain equivalence
 
-**Status:** implemented and merged as PR #24; Core and QPhase CI passed.  
+**Status:** implemented as PR #24; exact rational coefficient and operation budgets are being added in PR #34. Baseline Core and QPhase CI passed.  
 **Date:** 10 December 2026  
 **Module:** `src/umsd/farkas_preservation.py`
 
@@ -58,7 +58,7 @@ A common rational point is also required and checked against both domains. This 
 - `FarkasImplicationCertificate`: exact multipliers for one destination inequality.
 - `FarkasInclusionCertificate`: one implication proof per destination inequality.
 - `FarkasDomainEquivalenceCertificate`: forward and reverse inclusion witnesses plus a common feasible point.
-- `verify_farkas_domain_equivalence(...)`: independent exact verifier layered after STRUCT-003.
+- `verify_farkas_domain_equivalence(...)`: independent exact verifier layered after STRUCT-003. It accepts `max_coefficient_bits` (default 16,384) and `max_arithmetic_operations` (default 1,000,000).
 
 ## Statuses
 
@@ -66,19 +66,21 @@ A common rational point is also required and checked against both domains. This 
 - `FARKAS_CERTIFICATE_REJECTED`: at least one requested proof obligation failed. This is not a verdict that the domains differ; it means no equivalence claim was established from the supplied proof object.
 - `DYNAMICAL_MAP_NOT_VERIFIED`: STRUCT-003 completed but did not establish the supplied dynamical map, so the domain certificate was not adjudicated.
 - `DYNAMICAL_MAP_UNRESOLVED_BUDGET`: STRUCT-003 could not complete its exact conjugacy check within its polynomial-term or rational coefficient-bit budget; the domain certificate was not adjudicated.
+- `FARKAS_UNRESOLVED_COEFFICIENT_BUDGET`: a Farkas input or intermediate exceeded the configured numerator/denominator bit ceiling; no certificate acceptance/rejection or domain verdict is produced.
+- `FARKAS_UNRESOLVED_ARITHMETIC_BUDGET`: the Farkas phase exceeded its arithmetic-operation ceiling; no certificate acceptance/rejection or domain verdict is produced.
 
 ## Scope and limitations
 
 The verifier supports finite conjunctions of rational non-strict affine half-spaces and affine equalities under a supplied invertible rational linear map. It can verify implications that combine several constraints, including redundant destination rows.
 
-It does not yet search automatically for multipliers, return counterexample states, certify empty domains, handle strict inequalities, disjunctions, nonlinear/semialgebraic constraints, or transformations beyond the STRUCT-003 map. The STRUCT-003 prerequisite uses its default rational coefficient ceiling (16,384 bits); a budget exhaustion is reported separately from a disproved map. This limit applies to the dynamical verification, not yet to the full Farkas multiplier arithmetic. An external LP or symbolic proposer may suggest multipliers, but only this exact verifier may accept them.
+It does not search automatically for multipliers, return counterexample states, certify empty domains, handle strict inequalities, disjunctions, nonlinear/semialgebraic constraints, or transformations beyond the STRUCT-003 map. The STRUCT-003 prerequisite and Farkas verifier share the caller's configurable coefficient-bit ceiling (default 16,384 bits). The Farkas phase also has a separate arithmetic-operation ceiling (default 1,000,000). Every rational input and intermediate in domain transformation, common-point evaluation, and multiplier verification is checked; every multiplication, addition, subtraction, division and negation is counted. Exhaustion is reported as an unresolved status and never as an invalid certificate or non-equivalent domain. An external LP or symbolic proposer may suggest multipliers, but only this exact verifier may accept them.
 
 This is a sufficient proof interface, not a completeness claim about an automated search procedure. The multipliers are proof data and are not trusted until checked exactly.
 
 ## Tests
 
-The synthetic suite covers positive rational scaling, sign-flip orientation, a two-dimensional triangle with redundant target inequalities proved from combinations of source constraints, equality expansion, variable-order normalization, rejected negative multipliers, invalid common points, failed-dynamics gating, unresolved-dynamics-budget gating, unconstrained nonempty domains, and rejection of floating-point proof weights.
+The synthetic suite covers positive rational scaling, sign-flip orientation, a two-dimensional triangle with redundant target inequalities proved from combinations of source constraints, equality expansion, variable-order normalization, rejected negative multipliers, invalid common points, failed-dynamics gating, unresolved-dynamics-budget gating, unconstrained nonempty domains, rejection of floating-point proof weights, oversized constraint inputs, multiplication-generated coefficient growth, arithmetic-operation exhaustion, and the requirement that budget exhaustion withholds partial rows and verdicts.
 
 ## Next gate
 
-Add a bounded exact Farkas-certificate proposer using support-size bounds from conic Carathéodory, with candidate counts computed before search. Every proposed multiplier set must pass this verifier. Search-budget exhaustion must remain unresolved. Then cross-check proof acceptance against the independent Fourier–Motzkin oracle and add frozen domain fixtures.
+Keep STRUCT-008's bounded proposer under the same coefficient and operation limits, with its own separate budget instance for independent verification. Continue adversarial checks against the Fourier–Motzkin engine and frozen domain fixtures; do not treat synthetic arithmetic tests as evidence of cross-domain transfer.
