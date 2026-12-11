@@ -132,6 +132,7 @@ from .polyhedral_equivalence import (
 from .finite_models import (
     COUNTERMODEL_FOUND,
     FINITE_MODEL_FOUND,
+    NO_AXIOM_MODEL_FOUND_WITHIN_BOUND,
     NO_COUNTERMODEL_FOUND_WITHIN_BOUND,
     NO_MODEL_FOUND_WITHIN_BOUND,
     UNRESOLVED_BUDGET as FINITE_MODEL_UNRESOLVED_BUDGET,
@@ -218,7 +219,7 @@ __all__ = [
     "LinearDomainCounterexample", "PolyhedralEquivalenceInputError",
     "PolyhedralEquivalenceResult", "verify_polyhedral_equivalence",
     "COUNTERMODEL_FOUND", "FINITE_MODEL_FOUND", "NO_COUNTERMODEL_FOUND_WITHIN_BOUND",
-    "NO_MODEL_FOUND_WITHIN_BOUND", "FINITE_MODEL_UNRESOLVED_BUDGET",
+    "NO_AXIOM_MODEL_FOUND_WITHIN_BOUND", "NO_MODEL_FOUND_WITHIN_BOUND", "FINITE_MODEL_UNRESOLVED_BUDGET",
     "ConsequenceCountermodelResult", "FiniteModelSearchError",
     "FiniteModelSearchResult", "FiniteModelWitness", "search_finite_models",
 ]
