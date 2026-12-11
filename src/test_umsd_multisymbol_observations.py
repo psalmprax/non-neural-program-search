@@ -123,6 +123,7 @@ def test_schema_document_describes_the_neutral_signature_and_partition_split():
         (lambda d: d["signature"]["symbols"][1].update({"id": "f0"}), "duplicate symbol identifier"),
         (lambda d: d["examples"][0]["interpretations"][0].update({"symbol_id": "f1"}), "signature order"),
         (lambda d: d["examples"][0].update({"carrier_size": True}), "booleans are not accepted"),
+        (lambda d: d.update({"partition": []}), "must be exactly 'training' or 'evaluation'"),
     ],
 )
 def test_malformed_signature_and_function_tables_fail_closed(mutate, message):
@@ -181,3 +182,5 @@ def test_apply_symbol_rejects_bad_arity_and_out_of_carrier_arguments():
         apply_symbol(artifact, example, "f1", (2,))
     with pytest.raises(MultiSymbolObservationError, match="takes no arguments"):
         apply_symbol(artifact, example, "c0", (0,))
+    with pytest.raises(MultiSymbolObservationError, match="tuple or list"):
+        apply_symbol(artifact, example, "f0", 0)

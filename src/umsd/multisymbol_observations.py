@@ -94,7 +94,7 @@ def validate_observation_artifact(
     corpus_id = _require_identifier(document["corpus_id"], "artifact.corpus_id")
     artifact_id = _require_identifier(document["artifact_id"], "artifact.artifact_id")
     partition = document["partition"]
-    if partition not in {"training", "evaluation"}:
+    if not isinstance(partition, str) or partition not in {"training", "evaluation"}:
         _fail("artifact.partition", "must be exactly 'training' or 'evaluation'")
     if expected_partition is not None and partition != expected_partition:
         _fail(
@@ -288,6 +288,8 @@ def apply_symbol(
     The first argument is the major index and the final argument varies fastest.
     Constants take no arguments; functions require exactly their declared arity.
     """
+    if not isinstance(arguments, (tuple, list)):
+        _fail("arguments", "must be a tuple or list of carrier elements")
     signature = artifact.get("signature")
     if not isinstance(signature, dict) or not isinstance(signature.get("symbols"), list):
         _fail("artifact.signature", "is not a validated signature")
