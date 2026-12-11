@@ -16,6 +16,7 @@ This is a bounded proof-expression dependency audit, not a proof of logical
 independence, minimality, or semantic necessity of an axiom field.
 -/
 
+/-- Check that a proof directly references exactly the declared candidate axiom fields. -/
 syntax (name := umsdAssertCandidateFields)
   "#umsd_assert_candidate_fields " ident " => " "[" ident,* "]" : command
 
@@ -87,6 +88,7 @@ elab_rules : command
       logInfo m!"UMSD_FIELD_DEPENDENCY_AUDIT passed: {declName} => {actual}"
 
 
+/-- Check candidate axiom-field dependencies after expanding local verifier helpers. -/
 syntax (name := umsdAssertCandidateFieldsTransitive)
   "#umsd_assert_candidate_fields_transitive " ident " => " "[" ident,* "]" : command
 

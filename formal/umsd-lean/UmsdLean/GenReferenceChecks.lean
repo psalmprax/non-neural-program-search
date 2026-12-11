@@ -16,6 +16,7 @@ namespace UMSDGenVerification
 
 /-! ## Positive model: the additive monoid of natural numbers -/
 
+/-- Explicit model of the additive monoid of natural numbers for the known-reference control. -/
 def natAddMonoid : UMSDGen.Candidate_GEN_ALG_MONOID_REF_001_a8dc55df37.CandidateStructure Nat where
   carrier_nonempty := ⟨0⟩
   sym_mul_29df0906e1 := Nat.add
@@ -56,6 +57,7 @@ theorem nat_add_monoid_reference_consequence :
 
 /-! ## Positive model: the additive group of integers -/
 
+/-- Explicit model of the additive group of integers for the known-reference control. -/
 def intAddGroup : UMSDGen.Candidate_GEN_ALG_GROUP_REF_001_4868e42ce7.CandidateStructure Int where
   carrier_nonempty := ⟨0⟩
   sym_mul_29df0906e1 := Int.add
@@ -116,6 +118,7 @@ theorem int_add_group_reference_consequence :
 
 /-! ## Negative model: an associative operation with no right identity -/
 
+/-- Associative shifted-addition model used to refute existence of a right identity. -/
 def shiftedNatSemigroup : UMSDGen.Candidate_GEN_ALG_SEMIGROUP_REF_001_978b7aac60.CandidateStructure Nat where
   carrier_nonempty := ⟨0⟩
   sym_mul_29df0906e1 := fun x y => x + y + 1

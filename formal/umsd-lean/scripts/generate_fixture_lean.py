@@ -261,7 +261,12 @@ def semantic_data(model: dict[str, Any], where: str) -> dict[str, Any]:
 
 
 def emit(name: str, typ: str, value: str) -> str:
-    return f"def {name} : {typ} := {value}\n"
+    """Emit one documented Lean constant copied from the canonical fixture."""
+    documentation = (
+        f"/-- Generated fixture field {name}; exact value copied from the "
+        "canonical frozen JSON input. -/"
+    )
+    return f"{documentation}\ndef {name} : {typ} := {value}\n"
 
 
 def render(data: dict[str, Any], raw: bytes) -> str:

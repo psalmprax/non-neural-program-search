@@ -25,19 +25,31 @@ open Generated
 
 /-! ## Typed semantic metadata declarations -/
 
+/-- Typed metadata used to compare the scientific meaning and admissible context of two models. -/
 structure SemanticContext where
+  /-- Quantity-kind identifiers for the state variables. -/
   kinds : List String
+  /-- Seven-component SI base-dimension exponent vectors for the state variables. -/
   dimensions : List (List ℚ)
+  /-- Label for the model's time unit. -/
   timeUnit : String
+  /-- Exact conversion factor from the model's time unit to SI seconds. -/
   timeScale : ℚ
+  /-- Declared assumptions that constrain the model interpretation. -/
   assumptions : List String
+  /-- Declared algebraic or physical constraints on the model. -/
   constraints : List String
+  /-- Declared external forcing conditions. -/
   forcing : List String
+  /-- Declared parameter-context tags. -/
   parameters : List String
+  /-- Tags describing admissible states. -/
   admissible : List String
+  /-- Tags describing boundary and initial-condition context. -/
   boundaries : List String
   deriving DecidableEq, BEq, Repr
 
+/-- Semantic context extracted from the POS-001 source model. -/
 def pos001SourceContext : SemanticContext := {
   kinds := Generated.pos001SourceKinds
   dimensions := Generated.pos001SourceDimensions
@@ -51,6 +63,7 @@ def pos001SourceContext : SemanticContext := {
   boundaries := Generated.pos001SourceBoundaries
 }
 
+/-- Semantic context extracted from the POS-001 target model. -/
 def pos001TargetContext : SemanticContext := {
   kinds := Generated.pos001TargetKinds
   dimensions := Generated.pos001TargetDimensions
@@ -64,6 +77,7 @@ def pos001TargetContext : SemanticContext := {
   boundaries := Generated.pos001TargetBoundaries
 }
 
+/-- Semantic context extracted from the POS-002 source model. -/
 def pos002SourceContext : SemanticContext := {
   kinds := Generated.pos002SourceKinds
   dimensions := Generated.pos002SourceDimensions
@@ -77,6 +91,7 @@ def pos002SourceContext : SemanticContext := {
   boundaries := Generated.pos002SourceBoundaries
 }
 
+/-- Semantic context extracted from the POS-002 target model. -/
 def pos002TargetContext : SemanticContext := {
   kinds := Generated.pos002TargetKinds
   dimensions := Generated.pos002TargetDimensions
@@ -98,9 +113,11 @@ theorem pos002_semantic_declarations_match :
     pos002SourceContext = pos002TargetContext := by
   decide
 
+/-- POS-001 negative-control context with a deliberately altered quantity kind. -/
 def negativeKindContext : SemanticContext :=
   { pos001SourceContext with kinds := [Generated.negativeSemanticKindTarget] }
 
+/-- POS-001 negative-control context with a deliberately altered assumption set. -/
 def negativeAssumptionContext : SemanticContext :=
   { pos001SourceContext with assumptions := Generated.negativeSemanticContextTargetAssumptions }
 
@@ -114,12 +131,15 @@ theorem neg_sem_context_001_rejected :
 
 /-! ## POS-001: normalized logistic coordinate map -/
 
+/-- One-dimensional source logistic vector field from the frozen POS-001 fixture. -/
 def logisticSource (x : ℚ) : ℚ :=
   Generated.pos001SourceLinear * x + Generated.pos001SourceQuadratic * x ^ 2
 
+/-- One-dimensional target logistic vector field from the frozen POS-001 fixture. -/
 def logisticTarget (y : ℚ) : ℚ :=
   Generated.pos001TargetLinear * y + Generated.pos001TargetQuadratic * y ^ 2
 
+/-- Supplied exact rational coordinate map from the POS-001 target coordinate to the source coordinate. -/
 def map1 (y : ℚ) : ℚ := Generated.pos001Map * y
 
 theorem pos001_dynamical_identity (y : ℚ) :
@@ -130,9 +150,11 @@ theorem pos001_dynamical_identity (y : ℚ) :
     Generated.pos001Map]
   ring
 
+/-- Closed source-state interval declared by the POS-001 fixture. -/
 def sourceDomain1 (x : ℚ) : Prop :=
   Generated.pos001SourceLower ≤ x ∧ x ≤ Generated.pos001SourceUpper
 
+/-- Target-state interval declared by the POS-001 fixture, including its redundant bound. -/
 def targetDomain1 (y : ℚ) : Prop :=
   Generated.pos001TargetLower ≤ y ∧
   y ≤ Generated.pos001TargetUpper ∧
@@ -150,6 +172,7 @@ theorem pos001_domain_equivalence (y : ℚ) :
   · rintro ⟨hlo, hhi, _hredundant⟩
     constructor <;> nlinarith
 
+/-- POS-001 coordinate map after exact conversion to SI-scaled coordinates. -/
 def pos001SiScaledMap : List (List ℚ) :=
   [[Generated.pos001SourceUnitScale * Generated.pos001Map /
     Generated.pos001TargetUnitScale]]
@@ -162,18 +185,22 @@ theorem pos001_si_scaled_map :
 
 /-! ## POS-002: two-state exact scale/permutation conjugacy -/
 
+/-- Supplied two-dimensional rational scale/permutation map for POS-002. -/
 def map2 (y : ℚ × ℚ) : ℚ × ℚ :=
   (Generated.pos002Map11 * y.1 + Generated.pos002Map12 * y.2,
    Generated.pos002Map21 * y.1 + Generated.pos002Map22 * y.2)
 
+/-- Exact rational inverse map supplied by the POS-002 fixture. -/
 def inverseMap2 (x : ℚ × ℚ) : ℚ × ℚ :=
   (Generated.pos002Inverse11 * x.1 + Generated.pos002Inverse12 * x.2,
    Generated.pos002Inverse21 * x.1 + Generated.pos002Inverse22 * x.2)
 
+/-- Complete source vector field for the POS-002 two-state control. -/
 def sourceVector2 (x : ℚ × ℚ) : ℚ × ℚ :=
   (Generated.pos002SourceMatrix11 * x.1 + Generated.pos002SourceMatrix12 * x.2,
    Generated.pos002SourceMatrix21 * x.1 + Generated.pos002SourceMatrix22 * x.2)
 
+/-- Complete target vector field for the POS-002 two-state control. -/
 def targetVector2 (y : ℚ × ℚ) : ℚ × ℚ :=
   (Generated.pos002TargetMatrix11 * y.1 + Generated.pos002TargetMatrix12 * y.2,
    Generated.pos002TargetMatrix21 * y.1 + Generated.pos002TargetMatrix22 * y.2)
@@ -204,10 +231,12 @@ theorem pos002_right_inverse (y : ℚ × ℚ) :
     Generated.pos002Inverse11, Generated.pos002Inverse12,
     Generated.pos002Inverse21, Generated.pos002Inverse22] <;> ring
 
+/-- Rectangular source-state domain declared by the POS-002 fixture. -/
 def sourceDomain2 (x : ℚ × ℚ) : Prop :=
   Generated.pos002SourceLower1 ≤ x.1 ∧ x.1 ≤ Generated.pos002SourceUpper1 ∧
   Generated.pos002SourceLower2 ≤ x.2 ∧ x.2 ≤ Generated.pos002SourceUpper2
 
+/-- Rectangular target-state domain declared by the POS-002 fixture. -/
 def targetDomain2 (y : ℚ × ℚ) : Prop :=
   Generated.pos002TargetLower1 ≤ y.1 ∧ y.1 ≤ Generated.pos002TargetUpper1 ∧
   Generated.pos002TargetLower2 ≤ y.2 ∧ y.2 ≤ Generated.pos002TargetUpper2
@@ -228,6 +257,7 @@ theorem pos002_domain_equivalence (y : ℚ × ℚ) :
   · rintro ⟨h1, h2, h3, h4⟩
     refine ⟨?_, ?_, ?_, ?_⟩ <;> nlinarith
 
+/-- POS-002 coordinate map after exact conversion to SI-scaled coordinates. -/
 def pos002SiScaledMap : List (List ℚ) :=
   [
     [Generated.pos002SourceUnitScale1 * Generated.pos002Map11 /
@@ -251,6 +281,7 @@ theorem pos002_si_scaled_map :
 
 /-! ## Negative controls: exact counterexamples -/
 
+/-- Altered POS-001 target vector field used by the dynamical negative control. -/
 def logisticTargetBad (y : ℚ) : ℚ :=
   Generated.pos001NegativeTargetLinear * y +
     Generated.pos001NegativeTargetQuadratic * y ^ 2
@@ -262,6 +293,7 @@ theorem neg_dyn_001_counterexample :
     Generated.pos001NegativeTargetLinear, Generated.pos001NegativeTargetQuadratic,
     Generated.pos001Map]
 
+/-- Deliberately tightened POS-001 target interval used by the domain negative control. -/
 def tightenedTargetDomain (y : ℚ) : Prop :=
   Generated.negDomainTargetLower ≤ y ∧ y ≤ Generated.negDomainTargetUpper
 
@@ -311,12 +343,18 @@ theorem fixture_digest_is_present :
 
 /-! ## Fail-closed proof-status aggregation -/
 
+/-- Overall result of the three independent proof obligations in this fixture. -/
 inductive ProofVerdict where
+  /-- All obligations were positively verified. -/
+  
   | verified
+  /-- At least one required proof obligation was disproved. -/
   | rejected
+  /-- At least one required proof obligation is missing or unresolved. -/
   | abstain
   deriving DecidableEq, Repr
 
+/-- Fail-closed aggregation of dynamics, semantics, and domain verification results. -/
 def aggregateProofs
     (dynamics semantics domain : Option Bool) : ProofVerdict :=
   match dynamics, semantics, domain with

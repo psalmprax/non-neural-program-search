@@ -241,7 +241,10 @@ def _render_symbol_definition(
     carrier_size: int,
 ) -> list[str]:
     if interpretation["kind"] == "constant":
-        return [f"def {name} : {carrier_type} := ({interpretation['value']} : {carrier_type})"]
+        return [
+            "/-- Interpretation of a candidate constant in the certified finite carrier. -/",
+            f"def {name} : {carrier_type} := ({interpretation['value']} : {carrier_type})",
+        ]
 
     arity = interpretation["arity"]
     arguments = [f"(arg{i} : {carrier_type})" for i in range(arity)]
@@ -251,6 +254,7 @@ def _render_symbol_definition(
     values = ", ".join(f"({value} : {carrier_type})" for value in interpretation["values"])
     table = f"([{values}] : List ({carrier_type}))"
     return [
+        "/-- Finite-table interpretation of a candidate operation on the certified carrier. -/",
         f"def {name} {' '.join(arguments)} : {carrier_type} :=",
         f"  {table}.getD ({index}) (0 : {carrier_type})",
     ]
@@ -336,6 +340,7 @@ def _render_certificate(
         "",
         f"namespace UMSDGenFiniteCertificates.{certificate_namespace}",
         "",
+        "/-- Classification of external proof metadata relative to this finite witness. -/",
         f"def {metadata_name} : String := {json.dumps(metadata_assessment)}",
         "",
     ]
@@ -353,6 +358,7 @@ def _render_certificate(
         proof_name = _safe_name(axiom["id"], "model_axiom_")
         formula = _render_formula(axiom["formula"], {}, symbol_names, carrier_type)
         lines.extend([
+            f"/-- Lean-checked proof that the finite witness satisfies candidate axiom {axiom['id']}. -/",
             f"theorem {proof_name} :",
             f"    {formula} := by",
             "  decide",
@@ -360,6 +366,7 @@ def _render_certificate(
         ])
 
     lines.extend([
+        "/-- Concrete finite structure satisfying every declared candidate axiom. -/",
         f"def {model_name} : {model_type} where",
         "  carrier_nonempty := ⟨0⟩",
     ])
@@ -379,6 +386,7 @@ def _render_certificate(
     )
     refutation_name = _safe_name(consequence["id"], "finite_countermodel_")
     lines.extend([
+        "/-- Kernel-checked refutation of the selected consequence in this finite model. -/",
         f"theorem {refutation_name} :",
         f"    ¬ ({proposition_path} {model_name}) := by",
         f"  change ¬ ({consequence_formula})",

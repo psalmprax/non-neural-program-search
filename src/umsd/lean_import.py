@@ -132,7 +132,9 @@ def _render_candidate(candidate: dict[str, Any]) -> list[str]:
     lines = [
         f"namespace {namespace}",
         "",
+        f"/-- Formal model of candidate {candidate['candidate_id']}: its signature and explicit axiom fields. -/",
         "structure CandidateStructure (α : Type u) where",
+        "  /-- Witness that the candidate carrier is non-empty. -/",
         "  carrier_nonempty : Nonempty α",
     ]
     for symbol in candidate["signature"]["symbols"]:
@@ -142,6 +144,7 @@ def _render_candidate(candidate: dict[str, Any]) -> list[str]:
         else:
             arity = len(symbol["input_sorts"])
             lean_type = " → ".join(["α"] * (arity + 1))
+        lines.append(f"  /-- Interpretation of signature symbol {symbol['id']}. -/")
         lines.append(f"  {field} : {lean_type}")
 
     for axiom in candidate["axioms"]:
@@ -149,6 +152,7 @@ def _render_candidate(candidate: dict[str, Any]) -> list[str]:
         formula = _render_formula(
             axiom["formula"], {}, symbol_fields, instance=None
         )
+        lines.append(f"  /-- Explicit candidate assumption {axiom['id']}; it is not a derived theorem. -/")
         lines.append(f"  {field} : {formula}")
 
     lines.extend(["", "variable {α : Type u}", ""])
