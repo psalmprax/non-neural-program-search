@@ -12,11 +12,21 @@ import re
 from pathlib import Path
 from typing import Any
 
-from umsd.generative_schema import (
-    CandidateValidationError,
-    load_candidate_documents,
-    validate_candidate_document,
-)
+if __package__:
+    from .generative_schema import (
+        CandidateValidationError,
+        load_candidate_documents,
+        validate_candidate_document,
+    )
+else:
+    # Direct script execution places src/umsd on sys.path. Import the sibling
+    # standard-library-only module without executing umsd/__init__.py, which
+    # deliberately imports the heavier scientific stack for package users.
+    from generative_schema import (
+        CandidateValidationError,
+        load_candidate_documents,
+        validate_candidate_document,
+    )
 
 
 class LeanImportError(ValueError):
