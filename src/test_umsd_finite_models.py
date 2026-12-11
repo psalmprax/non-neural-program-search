@@ -10,6 +10,7 @@ import pytest
 from umsd.finite_models import (
     COUNTERMODEL_FOUND,
     FINITE_MODEL_FOUND,
+    NO_AXIOM_MODEL_FOUND_WITHIN_BOUND,
     NO_COUNTERMODEL_FOUND_WITHIN_BOUND,
     NO_MODEL_FOUND_WITHIN_BOUND,
     UNRESOLVED_BUDGET,
@@ -116,6 +117,18 @@ def test_equality_only_language_has_trivial_singleton_model():
 
 def test_no_model_in_size_two_range_is_not_reported_as_global_inconsistency():
     candidate = _force_singleton_axiom(read_candidate("Semigroup"))
+    candidate["predicted_consequences"] = [{
+        "id": "CONJ-TRIVIAL-IDENTITY",
+        "label": "Reflexive equality target, deliberately not evaluated without a model",
+        "statement": {
+            "forall": {
+                "variables": ["z"],
+                "body": {"equals": [{"variable": "z"}, {"variable": "z"}]},
+            }
+        },
+        "status": "conjecture",
+        "uses_axioms": ["AX-ASSOC"],
+    }]
     result = search_finite_models(
         candidate,
         min_carrier_size=2,
@@ -126,6 +139,7 @@ def test_no_model_in_size_two_range_is_not_reported_as_global_inconsistency():
     assert result.models_found == 0
     assert result.model_witness is None
     assert result.min_carrier_size == result.max_carrier_size == 2
+    assert result.consequences[0].status == NO_AXIOM_MODEL_FOUND_WITHIN_BOUND
 
 
 def test_interpretation_budget_preserves_found_countermodel_but_marks_search_incomplete():
