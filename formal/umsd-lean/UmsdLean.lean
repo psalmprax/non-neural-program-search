@@ -288,6 +288,18 @@ theorem fixture_has_no_human_review_claim :
     Generated.humanReviewRecorded = false := by
   rfl
 
+theorem fixture_provenance_matches_recorded_status :
+    Generated.fixtureId = "UMSD-FROZEN-XDOMAIN-001" ∧
+    Generated.fixtureStatus = "SYNTHETIC_CONTROL_REVIEWED_BY_AI_AT_OWNER_REQUEST" ∧
+    Generated.humanReviewRecorded = false ∧
+    Generated.reviewDelegatedByOwner = true ∧
+    Generated.provenanceKind = "synthetic_analytic_construction" ∧
+    Generated.sourceDataPresent = false ∧
+    Generated.empiricalValidationRecorded = false ∧
+    Generated.independentDomainDerivationRecorded = false ∧
+    Generated.crossDomainTransferEvidenceRecorded = false := by
+  decide
+
 theorem fixture_digest_is_present :
     Generated.fixtureSha256.length = 64 := by
   decide
