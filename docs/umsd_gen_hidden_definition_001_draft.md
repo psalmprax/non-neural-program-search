@@ -1,0 +1,160 @@
+# UMSD-GEN-HIDDEN-001 — hidden-definition and held-out-consequence pilot
+
+**Status:** design draft only; not a frozen preregistration, implemented benchmark, or experimental result.  
+**Programme:** UMSD-FUNDAMENTAL-001 / UMSD-GEN-001  
+**Design target:** bounded rediscovery of a known algebraic structure from neutral finite-operation observations.  
+**Date:** 11 December 2026
+
+## 1. Research question
+
+Can a bounded system infer a compact, typed axiom package for a familiar algebraic structure from finite operation tables, without being given the structure's name or canonical axioms, and then have that package survive held-out positive and negative controls and independent formal verification?
+
+This is the next step beyond UMSD-GEN-AXIOM-PROP-001/002. Those controls propose individual equations for one binary operation. They do not synthesize a multi-symbol definition or recover a whole axiom package. This pilot adds a binary operation, a unary operation, and a distinguished constant, while keeping the hypothesis language deliberately narrow.
+
+The intended result is **known-structure rediscovery**, not novel mathematics. The group structure is the reference target used to test the discovery pipeline. A successful finite-table run alone would not prove a universal theorem.
+
+## 2. Bounded mathematical signature
+
+Each example is a finite non-empty carrier A with three total interpretations:
+
+- f0: A × A → A (a binary operation);
+- f1: A → A (a unary operation);
+- c0: an element of A (a distinguished constant).
+
+The proposer-facing representation uses only these neutral symbol identifiers and complete operation tables. It receives no words such as group, inverse, identity, multiplication, cyclic, symmetric, or dihedral.
+
+The initial conjecture language is first-order universal equations over one sort:
+
+- terms are variables, c0, f1(t), or f0(t1,t2);
+- at most three variables are available in a formula;
+- each candidate axiom is a universally quantified equality between two terms;
+- candidate packages are finite sets of such equations;
+- no order, inequality, predicate, extra operation, prose label, or external algebra catalogue is available to the proposer.
+
+The maximum term depth, term count, package size, and search budgets are deliberately **not frozen in this draft**. They must be selected in a separate development-only feasibility run, then fixed before the confirmatory corpus is evaluated. Exhaustion must produce an explicit incomplete/unresolved outcome, never an exhaustive-search claim.
+
+## 3. Reference target and formal consequences
+
+The evaluator's known reference presentation is the usual group signature with the following four universal equations:
+
+1. associativity: (x·y)·z = x·(y·z);
+2. left identity: e·x = x;
+3. right identity: x·e = x;
+4. left inverse: inv(x)·x = e.
+
+The right-inverse equation x·inv(x) = e is deliberately treated as a **derived consequence**, not silently inserted as an axiom. Under the monoid laws and a left inverse for every element, it follows by a short algebraic argument. The exact Lean formulation must be checked against the pinned Mathlib version before the protocol is frozen.
+
+The held-back formal consequences should include, at minimum:
+
+- right inverse: x·inv(x) = e;
+- uniqueness of the two-sided identity;
+- uniqueness of inverses;
+- left and right cancellation.
+
+The proposer must not receive these consequence statements or the target's Mathlib structure name. They belong to the evaluator and formal-referee stages.
+
+A candidate package need not match the reference equations textually. Evaluation must account for variable renaming, equation orientation, ordering, and alternative presentations. A stronger equivalence check should translate the candidate into a Lean structure and prove that it induces the corresponding Mathlib group structure, while a reverse construction shows every Mathlib group supplies a model of the candidate package. These are evaluation obligations, not proposer inputs.
+
+## 4. Proposed evidence split
+
+The following split is a **candidate design**, not frozen data. Exact canonical carrier orderings and row-major tables must be generated deterministically, independently verified, hashed, and reviewed before preregistration.
+
+### Training examples
+
+| Neutral ID | Candidate underlying algebra | Purpose |
+|---|---|---|
+| TR-001 | Cyclic group of order 2 | Small positive control |
+| TR-002 | Cyclic group of order 3 | Different order; discourages order-specific memorization |
+| TR-003 | Symmetric group S3 | Non-abelian positive control; rejects commutativity as a necessary law |
+
+### Held-out positive examples
+
+| Neutral ID | Candidate underlying algebra | Purpose |
+|---|---|---|
+| HO-001 | Cyclic group of order 4 | New group order |
+| HO-002 | Cyclic group of order 5 | Odd-prime order not used in training |
+| HO-003 | Dihedral group of order 8 | Non-abelian holdout distinct from S3 |
+
+### Held-out negative examples
+
+| Neutral ID | Candidate underlying algebra | Purpose |
+|---|---|---|
+| HO-004 | Two-element max monoid with c0 = 0 and a total but incorrect inverse map | Preserves a monoid identity while violating the inverse obligation |
+| HO-005 | Two-element left-zero operation with explicit constant and unary table | Rejects a degenerate associative operation lacking the required identity behaviour |
+
+All examples must use the same schema and neutral symbol names. The proposer process receives only the training artifact. The held-out evaluator receives the candidate package and the separately stored held-out artifact after proposal generation has terminated.
+
+Because this repository is public, storing held-out tables in it does **not** make them cryptographically secret. The protocol can enforce process-level non-access and prevent them from entering the proposer input, but it cannot claim secrecy from a reader who can inspect the repository. Any claim of blind evaluation must state that limitation and use a separate evaluator environment or independently controlled data custodian where stronger blinding is required.
+
+## 5. Required pipeline
+
+The pilot should be implemented as distinct stages with immutable inputs and append-only outputs.
+
+1. **Represent:** validate the signature, total tables, carrier bounds, neutral IDs, provenance, and corpus digests.
+2. **Propose:** generate competing candidate axiom packages from training tables only. Record grammar, algorithm version, random seed, compute limits, proposal order, and stop reason.
+3. **Check training fit:** independently evaluate every proposed axiom on every training structure. A package that fails a training table is rejected as a training-supported candidate.
+4. **Evaluate held-out controls:** test the same frozen package on held-out positives and negatives. Do not repair or extend a package after seeing a held-out counterexample.
+5. **Establish nontrivial models:** provide explicit finite interpretations satisfying each surviving package. These witnesses demonstrate satisfiability for those interpretations, not general consistency.
+6. **Formalize:** translate the selected package into a Lean structure. Lean must check the stated consequences and the relation to the reference Mathlib group structure.
+7. **Attack:** search countermodels within explicit finite bounds; perform axiom-ablation and alternative-package comparisons; report budgets and inconclusive outcomes.
+8. **Replicate:** a separate run reconstructs the candidate package and proof obligations from frozen inputs without access to the original proposal trace.
+
+No proposer may certify its own output. A finite countermodel refutes a universal identity for the declared signature. Failure to find a countermodel within finite bounds does not prove the identity.
+
+## 6. Baselines and comparisons
+
+At least four comparisons are required:
+
+- **Fixed-template lookup:** a prewritten group axiom package. This is a useful recovery ceiling and baseline, not a discovery result.
+- **Generalized term-pair enumeration:** enumerate well-typed terms and directly check equations over all training assignments.
+- **Term-function fingerprints:** group terms by their complete output vectors across all training structures, then propose equations only for matching vectors.
+- **Single-example / memorization baseline:** generate hypotheses from one training structure at a time and measure how many survive the other training examples and held-out evaluator.
+
+All adaptive proposal methods must share the same training evidence, term grammar, and comparable resource ceilings. Report candidate-package size and complexity, training coverage, held-out-positive coverage, negative-control false acceptance, proof obligations completed, countermodel-search completeness, runtime, and abstention/incomplete rates separately. Do not collapse these into a single score.
+
+The fixed-template baseline must remain visibly marked as prior knowledge. Agreement between two algorithms that share the same grammar and observations is algorithmic agreement, not independent review.
+
+## 7. Promotion gates
+
+| Gate | Required evidence | Permitted claim |
+|---|---|---|
+| H0 — specified | Frozen signature, input format, grammar, partitions, budgets, controls, baselines | A benchmark is specified |
+| H1 — represented | Strict schema validation, complete tables, provenance and digests | Inputs are represented under the schema |
+| H2 — proposed | Candidate packages generated within declared budgets | A proposer produced candidates |
+| H3 — control-tested | Training fit, held-out positives, negative-control rejection, explicit models | Candidate survived the declared finite controls |
+| H4 — formally derived | Lean-checked consequences with recorded axiom dependencies | The stated consequences follow from the formal package |
+| H5 — reference-equivalent | Bidirectional Lean construction/translation against the reference group structure | The candidate package is equivalent to the reference structure under the checked signature |
+| H6 — replicated | Independent reconstruction of package and proofs | The bounded rediscovery result is reproducible |
+
+No gate establishes empirical cross-domain transfer, novelty, mathematical priority, universal foundations, or logical independence. Axiom ablation is not itself a proof of independence. A prior-art search failure is not a novelty proof.
+
+## 8. Failure conditions and stop rules
+
+The pilot must be reported as failed, incomplete, or unresolved if:
+
+- the proposer reads held-out examples during generation;
+- the result depends on descriptive labels or hidden target metadata;
+- the candidate package fits training tables but admits the negative controls;
+- an equation is accepted only because a budget stopped before a counterexample was evaluated;
+- Lean proofs use the target consequence as an assumption, use unapproved axioms, or depend on an unreviewed translation shortcut;
+- the package is vacuous, degenerate, or fails to admit the required explicit nontrivial models;
+- the candidate does not prove its claimed equivalence with the reference structure;
+- a result cannot be reconstructed from frozen inputs and recorded versions.
+
+A negative result is useful: it may show that the grammar is too weak, finite evidence is insufficient, the package search is not identifiable, or the method has not beaten the template baseline. Such a result must not be repaired post hoc and presented as the same frozen experiment.
+
+## 9. What this pilot would and would not establish
+
+A successful run would demonstrate a bounded pipeline that recovers a known algebraic structure from finite neutral operation tables, rejects selected near-miss controls, and verifies selected consequences and reference equivalence in Lean.
+
+It would **not** demonstrate:
+
+- discovery of a new algebraic structure or new mathematics;
+- universal identification of groups from arbitrary finite samples;
+- uniqueness or minimality of the recovered axiom package;
+- consistency of arbitrary first-order theories;
+- general theorem proving from arbitrary candidate definitions;
+- discovery of a universal mathematical language or principle;
+- cross-domain scientific transfer.
+
+This pilot is a disciplined test of definition-first rediscovery. Only after it passes its stated gates should the project consider broader signatures such as rings, modules, partial orders, actions, categories, or operator structures.
