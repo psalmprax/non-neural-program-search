@@ -28,6 +28,7 @@ and replication contract. The QPhase backend is one domain-specific user of that
 - [Check of pull request head 242bc30](docs/check_242bc30.md): why reopening a continuous-inference ledger failed, the repair, and what it costs (Phase 0 of the specification).
 - [Scientific discovery platform](docs/scientific-platform.md): cross-science mission, adapter architecture, evidence rules, and implementation boundaries.
 - [UMSD research charter](docs/umsd_research_charter.md): the cross-domain mathematical-structure objective, proposed architecture, evidence ladder, falsification rules and staged roadmap.
+- [UMSD generative structure discovery](docs/umsd_generative_structure_discovery.md): proposed definition-first discovery of compact mathematical structures, with Lean proof, countermodel, axiom-ablation, prior-art and replication gates; design only, not implemented functionality.
 - [UMSD v0.1](docs/umsd_v0.1.md): the first exact, degree-bounded polynomial-invariant discovery primitive and its cross-domain validation gates.
 - [UMSD structural equivalence](docs/umsd_structural_equivalence_v0.1.md): exact comparison of polynomial invariants under variable permutation and nonzero rational global scaling.
 - [UMSD invariant-family comparison](docs/umsd_invariant_families_v0.1.md): exact rational row-space comparison that recognizes equivalent invariant families even when their supplied bases differ.
