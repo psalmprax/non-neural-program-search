@@ -384,3 +384,31 @@ def test_farkas_verifier_rejects_invalid_budget_configuration():
             proof(forward=(), reverse=(), point=(0,)),
             max_coefficient_bits=0,
         )
+
+
+
+def test_farkas_verifier_preserves_struct003_arithmetic_budget_abstention():
+    source = PolynomialVectorField(
+        variables=("x",),
+        components=({(200,): 1},),
+    )
+    target = PolynomialVectorField(
+        variables=("y",),
+        components=({(200,): 1},),
+    )
+    result = verify_farkas_domain_equivalence(
+        source,
+        target,
+        ((1,),),
+        LinearConstraintSet(("x",), ()),
+        LinearConstraintSet(("y",), ()),
+        proof(forward=(), reverse=(), point=(0,)),
+        max_intermediate_terms=10,
+        max_arithmetic_operations=10,
+    )
+
+    assert result.status == DYNAMICAL_MAP_UNRESOLVED_BUDGET
+    assert result.system_verification.status == "UNRESOLVED_ARITHMETIC_BUDGET"
+    assert not result.complete
+    assert result.transformed_source_rows == ()
+    assert not result.common_feasible_point_verified
