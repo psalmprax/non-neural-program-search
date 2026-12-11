@@ -116,7 +116,13 @@ def _normalise_rows(
             continue
 
         first = next(value for value in coefficients if value)
-        scale = abs(first)  # positive scaling preserves LE/LT orientation
+        # Positive scaling preserves LE/LT orientation; count the sign
+        # operation when the first coefficient is negative.
+        scale = (
+            coefficient_budget.negate(first)
+            if coefficient_budget is not None and first < 0
+            else abs(first)
+        )
         if coefficient_budget is None:
             normalized_row = (
                 tuple(value / scale for value in coefficients),
