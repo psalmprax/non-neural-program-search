@@ -9,8 +9,13 @@ import json
 from fractions import Fraction
 from pathlib import Path
 
+import pytest
+
 from umsd.constraint_preservation import LinearConstraint, LinearConstraintSet
-from umsd.farkas_preservation import FARKAS_DOMAIN_PRESERVED
+from umsd.farkas_preservation import (
+    FARKAS_DOMAIN_PRESERVED,
+    verify_farkas_domain_equivalence,
+)
 from umsd.farkas_search import FARKAS_PROPOSALS_FOUND, search_farkas_domain_equivalence
 from umsd.invariants import PolynomialVectorField
 from umsd.polyhedral_equivalence import (
@@ -46,8 +51,27 @@ def load_fixture_set():
     assert fixture_set["schema_version"] == 1
     assert fixture_set["fixture_set_id"] == "UMSD-FROZEN-XDOMAIN-001"
     assert fixture_set["status"] == "SYNTHETIC_CONTROL_PENDING_HUMAN_REVIEW"
-    assert fixture_set["provenance"]["empirical_validation"] is False
-    assert fixture_set["provenance"]["cross_domain_transfer_evidence"] is False
+    provenance = fixture_set["provenance"]
+    assert provenance["kind"] == "synthetic_analytic_construction"
+    assert provenance["source_data"] is None
+    assert provenance["empirical_validation"] is False
+    assert provenance["independent_domain_derivation"] is False
+    assert provenance["cross_domain_transfer_evidence"] is False
+
+    control_ids = [
+        fixture_set["positive_control"]["id"],
+        fixture_set["positive_control_variable_permutation"]["id"],
+        *(item["id"] for item in fixture_set["negative_controls"]),
+    ]
+    assert len(control_ids) == len(set(control_ids))
+    assert set(control_ids) == {
+        "POS-001",
+        "POS-002",
+        "NEG-DYN-001",
+        "NEG-SEM-KIND-001",
+        "NEG-SEM-CONTEXT-001",
+        "NEG-DOMAIN-001",
+    }
     return fixture_set
 
 
@@ -61,22 +85,75 @@ def rational(pair):
 
 
 def build_field(model, component_override=None):
+    variables = tuple(model["variables"])
+    if not variables or any(not isinstance(name, str) or not name for name in variables):
+        raise ValueError("model variables must be a non-empty sequence of names")
+
     raw_components = (
         component_override
         if component_override is not None
         else model["components"]
     )
-    components = tuple(
-        {
-            tuple(term["powers"]): rational(term["coefficient"])
-            for term in component["terms"]
-        }
-        for component in raw_components
-    )
+    if len(raw_components) != len(variables):
+        raise ValueError("component count must match the declared variable count")
+
+    components = []
+    for component_index, component in enumerate(raw_components):
+        polynomial = {}
+        for term_index, term in enumerate(component["terms"]):
+            raw_powers = term["powers"]
+            if (
+                not isinstance(raw_powers, (list, tuple))
+                or len(raw_powers) != len(variables)
+                or any(
+                    isinstance(power, bool)
+                    or not isinstance(power, int)
+                    or power < 0
+                    for power in raw_powers
+                )
+            ):
+                raise ValueError(
+                    f"component {component_index} term {term_index} has an invalid exponent vector"
+                )
+            powers = tuple(raw_powers)
+            if powers in polynomial:
+                raise ValueError(
+                    f"component {component_index} contains duplicate monomial {powers}"
+                )
+            polynomial[powers] = rational(term["coefficient"])
+        components.append(polynomial)
+
     return PolynomialVectorField(
-        variables=tuple(model["variables"]),
-        components=components,
+        variables=variables,
+        components=tuple(components),
     )
+
+
+def test_fixture_field_builder_rejects_duplicate_monomials():
+    malformed_model = {
+        "variables": ["x"],
+        "components": [
+            {
+                "terms": [
+                    {"powers": [1], "coefficient": [1, 1]},
+                    {"powers": [1], "coefficient": [-1, 2]},
+                ]
+            }
+        ],
+    }
+    with pytest.raises(ValueError, match="duplicate monomial"):
+        build_field(malformed_model)
+
+
+def test_fixture_field_builder_rejects_invalid_exponent_vectors():
+    malformed_model = {
+        "variables": ["x"],
+        "components": [
+            {"terms": [{"powers": [True], "coefficient": [1, 1]}]}
+        ],
+    }
+    with pytest.raises(ValueError, match="invalid exponent vector"):
+        build_field(malformed_model)
 
 
 def build_semantics(model, *, quantity_kind_override=None, assumption_tags_override=None):
@@ -190,8 +267,22 @@ def test_frozen_positive_control_passes_dynamics_semantics_and_exact_domain_gate
     )
     assert farkas.status == expected["farkas_search_status"] == FARKAS_PROPOSALS_FOUND
     assert farkas.complete
+    assert farkas.certificate is not None
     assert farkas.verification is not None
     assert farkas.verification.status == FARKAS_DOMAIN_PRESERVED
+
+    # Re-run the proof checker directly over the returned proof object. This
+    # makes the proposer/verifier boundary an explicit regression assertion.
+    direct_verification = verify_farkas_domain_equivalence(
+        source,
+        target,
+        matrix,
+        source_domain,
+        target_domain,
+        farkas.certificate,
+    )
+    assert direct_verification.status == FARKAS_DOMAIN_PRESERVED
+    assert direct_verification.complete
 
 
 def test_frozen_negative_dynamics_control_blocks_semantic_verdict():
@@ -382,5 +473,17 @@ def test_frozen_two_state_permutation_control_passes_all_exact_gates():
     )
     assert farkas.status == expected["farkas_search_status"] == FARKAS_PROPOSALS_FOUND
     assert farkas.complete
+    assert farkas.certificate is not None
     assert farkas.verification is not None
     assert farkas.verification.status == FARKAS_DOMAIN_PRESERVED
+
+    direct_verification = verify_farkas_domain_equivalence(
+        source,
+        target,
+        matrix,
+        source_domain,
+        target_domain,
+        farkas.certificate,
+    )
+    assert direct_verification.status == FARKAS_DOMAIN_PRESERVED
+    assert direct_verification.complete
