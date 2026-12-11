@@ -231,6 +231,20 @@ def emit(name: str, typ: str, value: str) -> str:
 def render(data: dict[str, Any], raw: bytes) -> str:
     if data.get("schema_version") != 1 or data.get("fixture_set_id") != "UMSD-FROZEN-XDOMAIN-001":
         fail("unexpected fixture schema or identifier")
+    review = require_dict(data.get("review"), "review")
+    if review.get("human_review") is not False or review.get("delegated_by_repository_owner") is not True:
+        fail("v1 review provenance must remain explicitly AI-delegated, not human-reviewed")
+    if data.get("status") != "SYNTHETIC_CONTROL_REVIEWED_BY_AI_AT_OWNER_REQUEST":
+        fail("fixture status does not match the recorded AI-only review state")
+    provenance = require_dict(data.get("provenance"), "provenance")
+    if (
+        provenance.get("kind") != "synthetic_analytic_construction"
+        or provenance.get("source_data") is not None
+        or provenance.get("empirical_validation") is not False
+        or provenance.get("independent_domain_derivation") is not False
+        or provenance.get("cross_domain_transfer_evidence") is not False
+    ):
+        fail("fixture provenance must remain explicitly synthetic and non-empirical")
     pos1 = require_dict(data.get("positive_control"), "positive_control")
     pos2 = require_dict(data.get("positive_control_variable_permutation"), "positive_control_variable_permutation")
     if pos1.get("id") != "POS-001" or pos2.get("id") != "POS-002":
