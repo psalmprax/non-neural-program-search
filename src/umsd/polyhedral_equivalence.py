@@ -340,14 +340,26 @@ def _back_substitute(
                     return None
                 chosen = lower_value
             else:
-                midpoint_sum = lower_value + upper_value
-                if coefficient_budget is not None:
-                    coefficient_budget.check(midpoint_sum)
-                chosen = midpoint_sum / 2
+                midpoint_sum = (
+                    coefficient_budget.add(lower_value, upper_value)
+                    if coefficient_budget is not None else lower_value + upper_value
+                )
+                chosen = (
+                    coefficient_budget.divide(midpoint_sum, 2)
+                    if coefficient_budget is not None else midpoint_sum / 2
+                )
         elif lower_value is not None:
-            chosen = lower_value + 1 if lower_strict else lower_value
+            chosen = (
+                coefficient_budget.add(lower_value, 1)
+                if coefficient_budget is not None and lower_strict
+                else lower_value + 1 if lower_strict else lower_value
+            )
         elif upper_value is not None:
-            chosen = upper_value - 1 if upper_strict else upper_value
+            chosen = (
+                coefficient_budget.subtract(upper_value, 1)
+                if coefficient_budget is not None and upper_strict
+                else upper_value - 1 if upper_strict else upper_value
+            )
         else:
             chosen = Fraction(0)
 
@@ -375,6 +387,8 @@ def _fourier_motzkin_witness(
         normalized = _normalise_rows(rows, dimension, coefficient_budget)
     except CoefficientBitBudgetExceeded:
         return UNRESOLVED_COEFFICIENT_BUDGET, None, generated
+    except ArithmeticOperationBudgetExceeded:
+        return UNRESOLVED_ARITHMETIC_BUDGET, None, generated
     if generated > max_generated_rows:
         return "UNRESOLVED", None, generated
     if normalized is None:
@@ -400,6 +414,8 @@ def _fourier_motzkin_witness(
             )
         except CoefficientBitBudgetExceeded:
             return UNRESOLVED_COEFFICIENT_BUDGET, None, generated
+        except ArithmeticOperationBudgetExceeded:
+            return UNRESOLVED_ARITHMETIC_BUDGET, None, generated
         if exceeded:
             return "UNRESOLVED", None, generated + count
         generated += count
@@ -416,6 +432,8 @@ def _fourier_motzkin_witness(
         point = _back_substitute(history, dimension, original_rows, coefficient_budget)
     except CoefficientBitBudgetExceeded:
         return UNRESOLVED_COEFFICIENT_BUDGET, None, generated
+    except ArithmeticOperationBudgetExceeded:
+        return UNRESOLVED_ARITHMETIC_BUDGET, None, generated
     if point is None:
         # A failed reconstruction is not evidence of infeasibility.
         return "UNRESOLVED", None, generated
@@ -440,12 +458,15 @@ def _domain_rows(
             for column in range(len(vector_field_order)):
                 total = Fraction(0)
                 for row in range(len(vector_field_order)):
-                    product = ordered[row] * transformation_matrix[row][column]
-                    if coefficient_budget is not None:
-                        coefficient_budget.check(product)
-                    total += product
-                    if coefficient_budget is not None:
-                        coefficient_budget.check(total)
+                    product = (
+                        coefficient_budget.multiply(ordered[row], transformation_matrix[row][column])
+                        if coefficient_budget is not None
+                        else ordered[row] * transformation_matrix[row][column]
+                    )
+                    total = (
+                        coefficient_budget.add(total, product)
+                        if coefficient_budget is not None else total + product
+                    )
                 transformed.append(total)
             coefficients = tuple(transformed)
         else:
@@ -487,8 +508,12 @@ def _check_inclusion(
     for row_index, (coefficients, bound) in enumerate(destination_rows):
         # Violation of c*y <= d is -c*y < -d.
         complement: InequalityRow = (
-            tuple(-value for value in coefficients),
-            -bound,
+            tuple(
+                coefficient_budget.negate(value)
+                if coefficient_budget is not None else -value
+                for value in coefficients
+            ),
+            coefficient_budget.negate(bound) if coefficient_budget is not None else -bound,
             True,
         )
         feasibility_rows = tuple(
@@ -503,7 +528,11 @@ def _check_inclusion(
             coefficient_budget,
         )
         generated += used
-        if status in ("UNRESOLVED", UNRESOLVED_COEFFICIENT_BUDGET):
+        if status in (
+            "UNRESOLVED",
+            UNRESOLVED_COEFFICIENT_BUDGET,
+            UNRESOLVED_ARITHMETIC_BUDGET,
+        ):
             return status, None, generated
         if status == "FEASIBLE":
             assert point is not None
@@ -520,6 +549,8 @@ def _check_inclusion(
                 )
             except CoefficientBitBudgetExceeded:
                 return UNRESOLVED_COEFFICIENT_BUDGET, None, generated
+            except ArithmeticOperationBudgetExceeded:
+                return UNRESOLVED_ARITHMETIC_BUDGET, None, generated
             counterexample = LinearDomainCounterexample(
                 direction=direction,
                 point=point,
