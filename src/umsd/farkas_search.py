@@ -20,6 +20,8 @@ from typing import Sequence
 from .constraint_preservation import LinearConstraintSet
 from .farkas_preservation import (
     FARKAS_DOMAIN_PRESERVED,
+    FARKAS_UNRESOLVED_ARITHMETIC_BUDGET,
+    FARKAS_UNRESOLVED_COEFFICIENT_BUDGET,
     FarkasDomainEquivalenceCertificate,
     FarkasDomainEquivalenceResult,
     FarkasImplicationCertificate,
