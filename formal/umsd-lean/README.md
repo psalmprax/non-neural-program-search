@@ -64,6 +64,19 @@ PYTHONPATH=src python3 src/umsd/lean_import.py src/fixtures/umsd_generative_cand
 
 The generated module contains model structures, with each candidate axiom represented as a structure field. Predicted consequences are emitted as proposition definitions only. Even metadata marked proved_theorem does not become a theorem declaration; the external proof artifact is not checked by this importer. Non-empty map, equivalence, extension and derived-construction metadata cause an explicit import failure.
 
+## UMSD-GEN reference verifier controls
+
+The module `UmsdLean/GenReferenceChecks.lean` is imported by the top-level
+`UmsdLean.lean`. It provides explicit reference instances for the additive
+monoid of natural numbers and the additive group of integers, generic proofs
+of the stored identity-uniqueness and left-cancellation consequences, and a
+negative semigroup control with no right identity. It also runs
+`#print axioms` on these proof constants. This reports global Lean axioms;
+it is not an automatic minimal structure-field dependency extractor.
+
+See [the verifier control document](../../docs/umsd_gen_reference_verifier_v1.md)
+for scope and assurance limits.
+
 ## Run locally
 
 From the repository root:
