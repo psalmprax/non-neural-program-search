@@ -9,6 +9,8 @@ from umsd.farkas_preservation import (
     DYNAMICAL_MAP_UNRESOLVED_BUDGET,
     FARKAS_CERTIFICATE_REJECTED,
     FARKAS_DOMAIN_PRESERVED,
+    FARKAS_UNRESOLVED_ARITHMETIC_BUDGET,
+    FARKAS_UNRESOLVED_COEFFICIENT_BUDGET,
     FarkasCertificateInputError,
     FarkasDomainEquivalenceCertificate,
     FarkasImplicationCertificate,
@@ -295,3 +297,90 @@ def test_farkas_referee_distinguishes_dynamics_coefficient_budget_abstention():
     )
     assert not result.complete
     assert not result.common_feasible_point_verified
+
+
+
+def test_farkas_verifier_abstains_when_multiplier_product_exceeds_coefficient_limit():
+    source = zero_field("x")
+    target = zero_field("y")
+    large = 2**80
+    source_domain = LinearConstraintSet(( "x",), (con((large,), "LE", 0),))
+    target_domain = LinearConstraintSet(( "y",), (con((large,), "LE", 0),))
+
+    result = verify_farkas_domain_equivalence(
+        source,
+        target,
+        ((1,),),
+        source_domain,
+        target_domain,
+        proof(forward=((large,),), reverse=((large,),), point=(0,)),
+        max_coefficient_bits=128,
+    )
+
+    assert result.status == FARKAS_UNRESOLVED_COEFFICIENT_BUDGET
+    assert not result.complete
+    assert result.transformed_source_rows == ()
+    assert result.target_rows == ()
+    assert not result.source_to_target_verified
+    assert not result.target_to_source_verified
+    assert result.largest_coefficient_bits > 128
+    assert result.max_coefficient_bits == 128
+
+
+def test_farkas_verifier_abstains_on_arithmetic_operation_budget_not_certificate_rejection():
+    source = zero_field("x")
+    target = zero_field("y")
+    source_domain = LinearConstraintSet(("x",), (con((1,), "LE", 2),))
+    target_domain = LinearConstraintSet(("y",), (con((1,), "LE", 2),))
+
+    result = verify_farkas_domain_equivalence(
+        source,
+        target,
+        ((1,),),
+        source_domain,
+        target_domain,
+        proof(forward=((1,),), reverse=((1,),), point=(0,)),
+        max_arithmetic_operations=1,
+    )
+
+    assert result.status == FARKAS_UNRESOLVED_ARITHMETIC_BUDGET
+    assert not result.complete
+    assert result.transformed_source_rows == ()
+    assert result.target_rows == ()
+    assert result.arithmetic_operations == 2
+    assert result.max_arithmetic_operations == 1
+
+
+def test_farkas_verifier_bounds_constraint_inputs_even_when_dynamics_are_small():
+    source = zero_field("x")
+    target = zero_field("y")
+    large = 2**20
+    domain_x = LinearConstraintSet(("x",), (con((large,), "LE", 0),))
+    domain_y = LinearConstraintSet(("y",), (con((large,), "LE", 0),))
+
+    result = verify_farkas_domain_equivalence(
+        source,
+        target,
+        ((1,),),
+        domain_x,
+        domain_y,
+        proof(forward=((1,),), reverse=((1,),), point=(0,)),
+        max_coefficient_bits=16,
+    )
+
+    assert result.status == FARKAS_UNRESOLVED_COEFFICIENT_BUDGET
+    assert not result.complete
+    assert result.largest_coefficient_bits > 16
+
+
+def test_farkas_verifier_rejects_invalid_budget_configuration():
+    with pytest.raises(FarkasCertificateInputError, match="max_coefficient_bits"):
+        verify_farkas_domain_equivalence(
+            zero_field("x"),
+            zero_field("y"),
+            ((1,),),
+            LinearConstraintSet(("x",), ()),
+            LinearConstraintSet(("y",), ()),
+            proof(forward=(), reverse=(), point=(0,)),
+            max_coefficient_bits=0,
+        )
