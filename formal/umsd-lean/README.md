@@ -1,40 +1,80 @@
 # UMSD Lean verification
 
-This project is an independent proof layer for the exact synthetic controls in
-`UMSD-FROZEN-XDOMAIN-001`.
+This project supplies a kernel-checked formal layer for the synthetic controls
+in UMSD fixture set `UMSD-FROZEN-XDOMAIN-001`.
 
-## Scope
+## What is proved
 
-- POS-001: rational logistic coordinate identity, exact interval mapping and SI scale.
-- POS-002: rational two-state scale/permutation conjugacy, explicit inverse and box mapping.
-- NEG-DYN-001: a concrete rational counterexample to the altered vector field.
-- NEG-DOMAIN-001: a concrete witness separating the tightened target interval.
-- Semantic checks: exact equality/inequality of caller-supplied kind and assumption declarations.
-- Fail-closed aggregation: missing proof obligations abstain; any disproved obligation rejects.
+- POS-001: the exact rational logistic coordinate identity under the fixture's
+  supplied map; equivalence of the source and target intervals, including the
+  redundant target inequality; and the SI-scaled coordinate map.
+- POS-002: exact two-state linear conjugacy, a two-sided inverse for the supplied
+  rational scale/permutation map, exact mapped-box equivalence, and its SI map.
+- NEG-DYN-001: a rational counterexample for the altered quadratic coefficient.
+- NEG-SEM-KIND-001 and NEG-SEM-CONTEXT-001: incompatibility of the supplied
+  quantity-kind and closed/open context declarations.
+- NEG-DOMAIN-001: a concrete rational witness against the tightened target box.
+- Expected verdict strings and the fixture's explicit `human_review: false`
+  provenance field.
+- Fail-closed verdict aggregation: missing obligations abstain and disproved
+  obligations reject.
 
-## Run
+## JSON-to-Lean binding
 
-With Lean 4.19.0 and Lake installed:
+CI runs `scripts/generate_fixture_lean.py --self-test` against the canonical
+fixture JSON before invoking Lean. The generator:
+
+1. strictly parses exact rational pairs and rejects floating-point values,
+   malformed exponents, duplicate monomials, unsupported polynomial forms,
+   singular transformations, unsupported polyhedra and unexpected control IDs;
+2. extracts the coefficients, matrices, unit scales, domains, semantic
+   declarations and expected statuses from the JSON;
+3. verifies the POS-001 and POS-002 SI-scaled matrices against the expected
+   matrices in the JSON using exact Python fractions;
+4. emits `UmsdLean/FixtureGenerated.lean`, including a SHA-256 digest of the
+   exact input JSON bytes; and
+5. runs mutation checks so changes to a coefficient, map, domain bound or
+   semantic declaration either change the Lean inputs and digest or are
+   explicitly rejected.
+
+The Lean theorems import these generated values. A one-sided edit to the
+fixture therefore cannot leave the old constants in the proof file unchanged.
+The Lean build fails when a changed value breaks a claimed identity, semantic
+equality, expected verdict or domain equivalence. Cross-field inconsistencies
+which the generator can identify are rejected before Lean runs.
+
+The generated module is a build product and is not edited by hand.
+
+## Run locally
+
+From the repository root:
 
 ```sh
+python3 formal/umsd-lean/scripts/generate_fixture_lean.py --self-test
 cd formal/umsd-lean
 lake update
 lake exe cache get
 lake build
 ```
 
-The CI workflow runs the same Lake build.
+The CI workflows run the generator, create the Lake dependency manifest and
+compile the project with the pinned Lean 4.19.0 toolchain.
 
 ## Assurance boundary
 
-Lean checks the propositions formalized here using its kernel. The source fixture
-JSON is not yet parsed by Lean: the theorem statements currently encode the
-fixture's rational constants directly. A later integration step must add a
-strict JSON-to-Lean certificate pipeline and bind the proved terms to a digest
-of the canonical fixture file. Until that is done, these proofs are independent
-mathematical checks of the transcribed controls, not proof that arbitrary JSON
-input has been verified.
+Lean checks the propositions formalized here using its kernel. The generator
+is part of the trusted computing base for connecting JSON fields to Lean
+constants; Python's parser and SHA-256 implementation are not themselves
+proved in Lean. The digest identifies the exact input bytes used for each
+generated module, but does not constitute a formal proof of the Python
+generator's correctness.
 
-Lean also cannot establish that the POS-001 fixed-capacity occupancy
-interpretation is scientifically appropriate. It proves consequences of the
-declared model and assumptions, not the truth of those declarations.
+The semantic theorems establish equality or inequality of caller-supplied
+declarations. They do not prove that the declared scientific interpretation is
+true. In particular, Lean cannot decide whether POS-001's fixed-capacity
+occupancy interpretation is empirically or scientifically appropriate.
+
+This is verification of a synthetic control set, not evidence of empirical
+equivalence, independent cross-domain discovery, or transfer. The recorded
+review remains AI-performed; formal proof does not convert it into a human
+review.
