@@ -286,6 +286,15 @@ def _render_certificate(
         axiom["id"]: _safe_name(axiom["id"], "law_")
         for axiom in candidate["axioms"]
     }
+    metadata_assessment = (
+        PROVED_THEOREM_CONFLICT
+        if consequence["status"] == "proved_theorem"
+        else NO_PROOF_CLAIM
+    )
+    metadata_name = _safe_name(
+        f"{candidate['candidate_id']}:{consequence['id']}",
+        "proof_metadata_assessment_",
+    )
 
     lines = [
         "import UmsdLean.GeneratedCandidates",
@@ -347,15 +356,6 @@ def _render_certificate(
         consequence["statement"], {}, symbol_names, carrier_type
     )
     refutation_name = _safe_name(consequence["id"], "finite_countermodel_")
-    metadata_assessment = (
-        PROVED_THEOREM_CONFLICT
-        if consequence["status"] == "proved_theorem"
-        else NO_PROOF_CLAIM
-    )
-    metadata_name = _safe_name(
-        f"{candidate['candidate_id']}:{consequence['id']}",
-        "proof_metadata_assessment_",
-    )
     lines.extend([
         f"theorem {refutation_name} :",
         f"    ¬ ({proposition_path} {model_name}) := by",
