@@ -7,6 +7,7 @@ from umsd.invariants import PolynomialVectorField
 from umsd.system_equivalence import (
     SYSTEM_EQUIVALENT,
     SYSTEM_NOT_EQUIVALENT,
+    SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET,
     UNRESOLVED_BUDGET,
     SystemEquivalenceInputError,
     verify_linear_conjugacy,
@@ -140,3 +141,109 @@ def test_fractional_rational_coordinate_map_is_exact():
     )
     assert result.status == SYSTEM_EQUIVALENT
     assert result.transformation_matrix[0][0] == Fraction(1, 2)
+
+
+
+def test_coefficient_budget_rejects_oversized_matrix_input_without_verdict():
+    field = PolynomialVectorField(variables=("x",), components=({},))
+    result = verify_linear_conjugacy(
+        field,
+        field,
+        ((2**64,),),
+        max_coefficient_bits=64,
+    )
+    assert result.status == SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET
+    assert not result.complete
+    assert result.largest_coefficient_bits == 65
+    assert result.max_coefficient_bits == 64
+    assert result.residuals == ()
+
+
+def test_coefficient_budget_rejects_oversized_polynomial_coefficient():
+    source = PolynomialVectorField(
+        variables=("x",),
+        components=({(1,): 2**64},),
+    )
+    target = PolynomialVectorField(
+        variables=("y",),
+        components=({(1,): 2**64},),
+    )
+    result = verify_linear_conjugacy(
+        source,
+        target,
+        ((1,),),
+        max_coefficient_bits=64,
+    )
+    assert result.status == SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET
+    assert not result.complete
+    assert result.largest_coefficient_bits == 65
+    assert result.residuals == ()
+
+
+def test_coefficient_budget_catches_growth_during_matrix_rank_elimination():
+    field = PolynomialVectorField(
+        variables=("x", "y"),
+        components=({}, {}),
+    )
+    matrix = (
+        (Fraction(2, 3), Fraction(1, 2)),
+        (Fraction(1, 2), Fraction(2, 5)),
+    )
+    # Every input rational fits in three bits. Exact elimination creates 3/8
+    # while reducing the second row, which needs four denominator bits.
+    result = verify_linear_conjugacy(
+        field,
+        field,
+        matrix,
+        max_coefficient_bits=3,
+    )
+    assert result.status == SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET
+    assert not result.complete
+    assert result.largest_coefficient_bits == 4
+    assert result.reason.startswith("exact rational arithmetic exceeded")
+
+
+def test_coefficient_budget_catches_growth_during_polynomial_substitution():
+    source = PolynomialVectorField(
+        variables=("x",),
+        components=({(2,): 1},),
+    )
+    target = PolynomialVectorField(
+        variables=("y",),
+        components=({(2,): Fraction(7, 5)},),
+    )
+    result = verify_linear_conjugacy(
+        source,
+        target,
+        ((Fraction(7, 5),),),
+        max_coefficient_bits=4,
+    )
+    assert result.status == SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET
+    assert not result.complete
+    assert result.largest_coefficient_bits == 6
+    assert result.residuals == ()
+
+
+def test_coefficient_bit_limit_is_validated_and_success_reports_size():
+    field = oscillator()
+    for invalid in (0, -1, True, 1.5):
+        with pytest.raises(
+            SystemEquivalenceInputError,
+            match="max_coefficient_bits must be a positive integer",
+        ):
+            verify_linear_conjugacy(
+                field,
+                field,
+                ((1, 0), (0, 1)),
+                max_coefficient_bits=invalid,
+            )
+
+    result = verify_linear_conjugacy(
+        field,
+        field,
+        ((1, 0), (0, 1)),
+    )
+    assert result.status == SYSTEM_EQUIVALENT
+    assert result.complete
+    assert result.max_coefficient_bits == 16_384
+    assert 1 <= result.largest_coefficient_bits <= result.max_coefficient_bits

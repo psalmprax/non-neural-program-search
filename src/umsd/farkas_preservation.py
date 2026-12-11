@@ -23,6 +23,8 @@ from .constraint_preservation import (
 from .invariants import PolynomialVectorField
 from .system_equivalence import (
     SYSTEM_EQUIVALENT,
+    UNRESOLVED_BUDGET as SYSTEM_UNRESOLVED_EXPANSION_BUDGET,
+    SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET,
     LinearSystemEquivalenceResult,
     verify_linear_conjugacy,
 )
@@ -30,6 +32,7 @@ from .system_equivalence import (
 FARKAS_DOMAIN_PRESERVED = "FARKAS_DOMAIN_PRESERVED"
 FARKAS_CERTIFICATE_REJECTED = "FARKAS_CERTIFICATE_REJECTED"
 DYNAMICAL_MAP_NOT_VERIFIED = "DYNAMICAL_MAP_NOT_VERIFIED"
+DYNAMICAL_MAP_UNRESOLVED_BUDGET = "DYNAMICAL_MAP_UNRESOLVED_BUDGET"
 
 Rational = int | Fraction
 InequalityRow = tuple[tuple[Fraction, ...], Fraction]
@@ -271,8 +274,16 @@ def verify_farkas_domain_equivalence(
         "polynomial-vector-field conjugacy"
     )
     if system_result.status != SYSTEM_EQUIVALENT:
+        unresolved = system_result.status in (
+            SYSTEM_UNRESOLVED_EXPANSION_BUDGET,
+            SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET,
+        )
         return FarkasDomainEquivalenceResult(
-            status=DYNAMICAL_MAP_NOT_VERIFIED,
+            status=(
+                DYNAMICAL_MAP_UNRESOLVED_BUDGET
+                if unresolved
+                else DYNAMICAL_MAP_NOT_VERIFIED
+            ),
             system_verification=system_result,
             transformed_source_rows=(),
             target_rows=(),
@@ -286,7 +297,7 @@ def verify_farkas_domain_equivalence(
             scope=scope,
             reason=(
                 "Farkas domain verification was not attempted because the exact "
-                f"dynamical map was not verified: {system_result.status}"
+                f"dynamical map was not verified or resolved: {system_result.status}"
             ),
         )
 

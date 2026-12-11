@@ -64,19 +64,20 @@ A common rational point is also required and checked against both domains. This 
 
 - `FARKAS_DOMAIN_PRESERVED`: exact dynamics passed, a common rational feasible point passed, and both inclusion proofs passed.
 - `FARKAS_CERTIFICATE_REJECTED`: at least one requested proof obligation failed. This is not a verdict that the domains differ; it means no equivalence claim was established from the supplied proof object.
-- `DYNAMICAL_MAP_NOT_VERIFIED`: STRUCT-003 did not establish the supplied dynamical map, so the domain certificate was not adjudicated.
+- `DYNAMICAL_MAP_NOT_VERIFIED`: STRUCT-003 completed but did not establish the supplied dynamical map, so the domain certificate was not adjudicated.
+- `DYNAMICAL_MAP_UNRESOLVED_BUDGET`: STRUCT-003 could not complete its exact conjugacy check within its polynomial-term or rational coefficient-bit budget; the domain certificate was not adjudicated.
 
 ## Scope and limitations
 
 The verifier supports finite conjunctions of rational non-strict affine half-spaces and affine equalities under a supplied invertible rational linear map. It can verify implications that combine several constraints, including redundant destination rows.
 
-It does not yet search automatically for multipliers, return counterexample states, certify empty domains, handle strict inequalities, disjunctions, nonlinear/semialgebraic constraints, or transformations beyond the STRUCT-003 map. An external LP or symbolic proposer may suggest multipliers, but only this exact verifier may accept them.
+It does not yet search automatically for multipliers, return counterexample states, certify empty domains, handle strict inequalities, disjunctions, nonlinear/semialgebraic constraints, or transformations beyond the STRUCT-003 map. The STRUCT-003 prerequisite uses its default rational coefficient ceiling (16,384 bits); a budget exhaustion is reported separately from a disproved map. This limit applies to the dynamical verification, not yet to the full Farkas multiplier arithmetic. An external LP or symbolic proposer may suggest multipliers, but only this exact verifier may accept them.
 
 This is a sufficient proof interface, not a completeness claim about an automated search procedure. The multipliers are proof data and are not trusted until checked exactly.
 
 ## Tests
 
-The synthetic suite covers positive rational scaling, sign-flip orientation, a two-dimensional triangle with redundant target inequalities proved from combinations of source constraints, equality expansion, variable-order normalization, rejected negative multipliers, invalid common points, failed dynamics gating, unconstrained nonempty domains, and rejection of floating-point proof weights.
+The synthetic suite covers positive rational scaling, sign-flip orientation, a two-dimensional triangle with redundant target inequalities proved from combinations of source constraints, equality expansion, variable-order normalization, rejected negative multipliers, invalid common points, failed-dynamics gating, unresolved-dynamics-budget gating, unconstrained nonempty domains, and rejection of floating-point proof weights.
 
 ## Next gate
 

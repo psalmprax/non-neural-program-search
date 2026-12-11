@@ -338,3 +338,32 @@ def test_struct006_adapter_preserves_coefficient_budget_abstention():
     # An unresolved exact run must not trigger unbudgeted diagnostic arithmetic.
     assert result.transformed_source_constraints == ()
     assert result.target_constraints == ()
+
+
+
+def test_struct006_adapter_propagates_struct003_coefficient_budget_abstention():
+    source = PolynomialVectorField(
+        variables=("x",),
+        components=({(1,): 2**64},),
+    )
+    target = PolynomialVectorField(
+        variables=("y",),
+        components=({(1,): 2**64},),
+    )
+    result = adjudicate_linear_constraint_preservation(
+        source,
+        target,
+        ((1,),),
+        LinearConstraintSet(("x",), ()),
+        LinearConstraintSet(("y",), ()),
+        max_coefficient_bits=64,
+    )
+    assert result.status == CONSTRAINT_DOMAIN_UNRESOLVED_BUDGET
+    assert not result.complete
+    assert result.polyhedral_verification is not None
+    assert result.polyhedral_verification.status == (
+        "UNRESOLVED_COEFFICIENT_BUDGET"
+    )
+    assert result.generated_rows == 0
+    assert result.transformed_source_constraints == ()
+    assert result.target_constraints == ()

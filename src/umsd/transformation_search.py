@@ -18,6 +18,7 @@ from .system_equivalence import (
     SYSTEM_EQUIVALENT,
     SYSTEM_NOT_EQUIVALENT,
     UNRESOLVED_BUDGET as UNRESOLVED_VERIFIER_BUDGET,
+    SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET,
     LinearSystemEquivalenceResult,
     verify_linear_conjugacy,
 )
@@ -163,6 +164,7 @@ def search_monomial_conjugacy(
     *,
     max_candidates: int = 100_000,
     max_intermediate_terms: int = 100_000,
+    max_coefficient_bits: int = 16_384,
 ) -> BoundedConjugacySearchResult:
     """Propose and independently adjudicate maps in a finite monomial class.
 
@@ -170,7 +172,8 @@ def search_monomial_conjugacy(
     to verify_linear_conjugacy. A verified witness is sufficient for
     WITNESS_FOUND even if earlier candidates were unresolved. A negative
     result is returned only when every matrix in the declared finite class
-    received a complete exact verdict.
+    received a complete exact verdict. Both polynomial-term and rational
+    coefficient-bit limits are forwarded to the independent referee.
     """
     if not isinstance(source, PolynomialVectorField) or not isinstance(
         target, PolynomialVectorField
@@ -186,6 +189,12 @@ def search_monomial_conjugacy(
         or max_intermediate_terms < 1
     ):
         raise TransformationProposalInputError("max_intermediate_terms must be a positive integer")
+    if (
+        isinstance(max_coefficient_bits, bool)
+        or not isinstance(max_coefficient_bits, int)
+        or max_coefficient_bits < 1
+    ):
+        raise TransformationProposalInputError("max_coefficient_bits must be a positive integer")
 
     proposal_set = enumerate_monomial_transformations(
         source.dimension, scales, max_candidates=max_candidates
@@ -214,6 +223,7 @@ def search_monomial_conjugacy(
             target,
             matrix,
             max_intermediate_terms=max_intermediate_terms,
+            max_coefficient_bits=max_coefficient_bits,
         )
         if referee.status == SYSTEM_EQUIVALENT:
             return BoundedConjugacySearchResult(
@@ -232,7 +242,10 @@ def search_monomial_conjugacy(
                     "search stopped at the first verified witness"
                 ),
             )
-        if referee.status == UNRESOLVED_VERIFIER_BUDGET:
+        if referee.status in (
+            UNRESOLVED_VERIFIER_BUDGET,
+            SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET,
+        ):
             unresolved += 1
         elif referee.status != SYSTEM_NOT_EQUIVALENT:
             raise RuntimeError(f"unexpected referee status: {referee.status}")
@@ -251,7 +264,8 @@ def search_monomial_conjugacy(
             scope=proposal_set.scope,
             reason=(
                 f"{unresolved} candidate(s) could not be adjudicated within the exact "
-                "polynomial-expansion budget; non-equivalence is not established"
+                "polynomial-expansion or rational coefficient-bit budget; "
+                "non-equivalence is not established"
             ),
         )
 

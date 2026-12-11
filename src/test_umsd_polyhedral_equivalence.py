@@ -11,6 +11,7 @@ from umsd.polyhedral_equivalence import (
     POLYHEDRA_NOT_EQUIVALENT,
     UNRESOLVED_ELIMINATION_BUDGET,
     UNRESOLVED_COEFFICIENT_BUDGET,
+    UNRESOLVED_DYNAMICAL_BUDGET,
     PolyhedralEquivalenceInputError,
     verify_polyhedral_equivalence,
 )
@@ -456,3 +457,53 @@ def test_coefficient_budget_catches_denominator_growth_created_inside_eliminatio
     assert result.status == UNRESOLVED_COEFFICIENT_BUDGET
     assert not result.complete
     assert result.largest_coefficient_bits == 6
+
+
+
+def test_polyhedral_gate_propagates_struct003_coefficient_budget_abstention():
+    source = PolynomialVectorField(
+        variables=("x",),
+        components=({(1,): 2**64},),
+    )
+    target = PolynomialVectorField(
+        variables=("y",),
+        components=({(1,): 2**64},),
+    )
+    result = verify_polyhedral_equivalence(
+        source,
+        target,
+        ((1,),),
+        LinearConstraintSet(("x",), ()),
+        LinearConstraintSet(("y",), ()),
+        max_coefficient_bits=64,
+    )
+    assert result.status == UNRESOLVED_COEFFICIENT_BUDGET
+    assert result.system_verification.status == (
+        "UNRESOLVED_COEFFICIENT_BUDGET"
+    )
+    assert not result.complete
+    assert result.generated_rows == 0
+    assert result.largest_coefficient_bits == 65
+
+
+def test_polyhedral_gate_distinguishes_struct003_term_budget_from_bad_map():
+    source = PolynomialVectorField(
+        variables=("x", "z"),
+        components=({(1, 1): 1}, {}),
+    )
+    target = PolynomialVectorField(
+        variables=("y", "w"),
+        components=({}, {}),
+    )
+    result = verify_polyhedral_equivalence(
+        source,
+        target,
+        ((1, 1), (1, -1)),
+        LinearConstraintSet(("x", "z"), ()),
+        LinearConstraintSet(("y", "w"), ()),
+        max_intermediate_terms=1,
+    )
+    assert result.status == UNRESOLVED_DYNAMICAL_BUDGET
+    assert result.system_verification.status == "UNRESOLVED_BUDGET"
+    assert not result.complete
+    assert result.generated_rows == 0

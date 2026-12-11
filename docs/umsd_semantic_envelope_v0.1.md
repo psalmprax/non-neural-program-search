@@ -81,7 +81,7 @@ where \(s_i^{(x)}\) and \(s_j^{(y)}\) are the caller-declared numeric-unit-to-SI
 - \`SEMANTIC_METADATA_INCOMPATIBLE\`: the exact dynamical identity passed, but at least one dimension, quantity-kind, or context-tag check failed.
 - \`DYNAMICAL_MAP_NOT_VERIFIED\`: the STRUCT-003 checker did not produce an exact positive result; semantic compatibility is not adjudicated.
 
-An unresolved polynomial-expansion budget remains unresolved. It is never converted into a semantic pass or a non-equivalence claim.
+An unresolved polynomial-expansion or rational coefficient-bit budget remains unresolved. It is never converted into a semantic pass or a non-equivalence claim. The caller may configure `max_coefficient_bits` (default 16,384), which is passed into STRUCT-003 and also guards the SI-scaled coordinate matrix returned by the semantic layer.
 
 ## Scope boundaries
 
