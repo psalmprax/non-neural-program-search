@@ -29,3 +29,5 @@ jobs:
         with:
           build: true
           test: false
+          lake-package-directory: formal/umsd-lean
+          use-mathlib-cache: true
