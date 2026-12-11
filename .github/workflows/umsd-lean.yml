@@ -6,11 +6,17 @@ on:
     paths:
       - "formal/umsd-lean/**"
       - "src/fixtures/umsd_frozen_cross_domain_v1.json"
+      - "src/fixtures/umsd_generative_candidates_v1.json"
+      - "src/umsd/generative_schema.py"
+      - "src/umsd/lean_import.py"
       - ".github/workflows/umsd-lean.yml"
   pull_request:
     branches: [stage, research/umsd-018-frozen-cross-domain-fixtures]
     paths:
       - "formal/umsd-lean/**"
+      - "src/fixtures/umsd_generative_candidates_v1.json"
+      - "src/umsd/generative_schema.py"
+      - "src/umsd/lean_import.py"
       - ".github/workflows/umsd-lean.yml"
 
 permissions:
@@ -28,6 +34,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Generate and mutation-test Lean fixture inputs
         run: python3 formal/umsd-lean/scripts/generate_fixture_lean.py --self-test
+      - name: Generate UMSD-GEN candidate Lean declarations
+        run: PYTHONPATH=src python3 src/umsd/lean_import.py src/fixtures/umsd_generative_candidates_v1.json --output formal/umsd-lean/UmsdLean/GeneratedCandidates.lean
       - name: Generate pinned Lake dependency manifest
         working-directory: formal/umsd-lean
         run: |

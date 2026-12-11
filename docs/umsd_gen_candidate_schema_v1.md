@@ -54,10 +54,14 @@ The Python validator is deliberately stricter than JSON parsing: duplicate objec
 5. The reference controls use conventional algebraic definitions. The fields recording no external text and the repository's undeclared licence status are provenance disclosures, not a licence grant.
 6. A validator pass is not evidence of mathematical novelty, broad generative capability, empirical transfer, or a universal mathematical foundation.
 
+## Lean importer boundary
+
+The bounded JSON-to-Lean importer is documented in [UMSD-GEN-001 JSON-to-Lean importer v1](umsd_gen_lean_importer_v1.md). It translates the schema's one-sorted signatures and axioms into Lean structure fields and translates predicted consequences into proposition definitions only. It does not import proof artifacts or prove those propositions. Maps, equivalences, extensions and derived constructions are deliberately rejected by importer v1.
+
 ## Deliberate exclusions in v1
 
-No multi-sorted logic, dependent types, higher-order quantification, partial operations, relations beyond equality, category-theoretic primitives, automated signature search, LLM proposer, Lean importer, theorem prover, finite-model engine, consistency checker, literature search or blind replication is included. These require explicit extensions and tests; they must not be smuggled in through untyped prose fields.
+No multi-sorted logic, dependent types, higher-order quantification, partial operations, relations beyond equality, category-theoretic primitives, automated signature search, LLM proposer, theorem prover, finite-model engine, consistency checker, literature search or blind replication is included. These require explicit extensions and tests; they must not be smuggled in through untyped prose fields.
 
 ## Promotion state
 
-This delivers a versioned representation and a fail-closed validator for the first bounded reference family. It completes only the schema/fixture portion of GEN-001's first engineering milestone. The next engineering work is a Lean importer plus a verifier that records kernel-checked theorem dependencies and rejects unapproved axioms, `sorry` and `admit`. The current validator does not satisfy those later gates. The corpus loader resolves candidate/map IDs and operation correspondence metadata, but it does not prove a declared homomorphism or isomorphism.
+This delivers a versioned representation, a fail-closed validator, three algebra reference controls, and an initial Lean importer for the first bounded family. It completes the schema/fixture slice and the first translation slice of GEN-001's engineering milestone. The next engineering work is a verifier that records kernel-checked theorem dependencies and rejects unapproved axioms, `sorry` and `admit`. The validator and importer do not satisfy those later gates. The corpus loader resolves candidate/map IDs and operation correspondence metadata, but it does not prove a declared homomorphism or isomorphism.

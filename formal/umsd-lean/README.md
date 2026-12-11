@@ -54,12 +54,23 @@ rejected before Lean runs.
 
 The generated module is a build product and is not edited by hand.
 
+## UMSD-GEN candidate importer
+
+The GEN-001 candidate packages are translated separately from the frozen cross-domain fixture generator. From the repository root, run:
+
+```sh
+PYTHONPATH=src python3 src/umsd/lean_import.py src/fixtures/umsd_generative_candidates_v1.json --output formal/umsd-lean/UmsdLean/GeneratedCandidates.lean
+```
+
+The generated module contains model structures, with each candidate axiom represented as a structure field. Predicted consequences are emitted as proposition definitions only. Even metadata marked proved_theorem does not become a theorem declaration; the external proof artifact is not checked by this importer. Non-empty map, equivalence, extension and derived-construction metadata cause an explicit import failure.
+
 ## Run locally
 
 From the repository root:
 
 ```sh
 python3 formal/umsd-lean/scripts/generate_fixture_lean.py --self-test
+PYTHONPATH=src python3 src/umsd/lean_import.py src/fixtures/umsd_generative_candidates_v1.json --output formal/umsd-lean/UmsdLean/GeneratedCandidates.lean
 cd formal/umsd-lean
 lake update
 lake exe cache get

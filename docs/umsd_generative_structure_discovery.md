@@ -1,6 +1,6 @@
 # UMSD-GEN-001 — definition-first generative structure discovery
 
-**Status:** research track; candidate representation v1 implemented on the consolidated branch, discovery capability not implemented  
+**Status:** candidate representation and bounded JSON-to-Lean importer v1 implemented on the consolidated branch; discovery capability not implemented  
 **Date:** 11 December 2026  
 **Parent objective:** UMSD-FUNDAMENTAL-001 — discovery of generative mathematical structures
 
@@ -201,11 +201,11 @@ No gate implies empirical transfer. No formal proof of a theorem implies novelty
 ## 11. Immediate engineering sequence
 
 1. **Partially implemented:** schema v1, strict corpus validator, and hand-authored semigroup/monoid/group reference controls. This completes the representation slice only; no discovery result is claimed.
-2. Build an importer that maps schema entries to Lean declarations while preserving the distinction between definitions, axioms, conjectures, and theorems.
+2. **Partially implemented:** importer v1 maps the one-sorted signature and axiom grammar to Lean model structures and predicted-consequence propositions. External proof references remain unverified; maps, equivalences, extensions and derived constructions fail closed.
 3. Build a verifier that compiles examples, records axiom dependencies, and runs proof/negative controls.
 4. Implement one bounded symbolic axiom proposer and one independent proposer; keep any LLM proposer optional.
 5. Add finite-model/counterexample checks for the bounded fragment.
 6. Preregister the hidden-definition/held-out-consequence benchmark and baselines.
 7. Run the pilot, publish failures as well as successes, and decide whether the search architecture merits expansion.
 
-**Current status:** the versioned candidate representation, strict Python validator, JSON Schema and three hand-authored algebra reference controls are implemented on this branch. Their tests validate representation and fail-closed parsing only. The Lean importer, proof/axiom-dependency verifier, symbolic proposers, finite-model and countermodel search, preregistered benchmark, blind replication, empirical transfer and prior-art review remain unimplemented. No discovery, consistency, theorem-validity, independence or novelty claim follows from the schema tests.
+**Current status:** the versioned candidate representation, strict Python validator, JSON Schema and three hand-authored algebra reference controls are implemented on this branch. Their tests validate representation, fail-closed parsing, and JSON-to-Lean translation only. The importer is compiled by the pinned Lean CI workflow, but no generated consequence is thereby proved. The proof/axiom-dependency verifier, explicit reference instances and checked consequence proofs, symbolic proposers, finite-model and countermodel search, preregistered benchmark, blind replication, empirical transfer and prior-art review remain unimplemented. No discovery, consistency, theorem-validity, independence or novelty claim follows from the schema tests.

@@ -350,7 +350,7 @@ def _reject_constant(value: str) -> None:
     raise CandidateValidationError(f"non-standard JSON constant {value!r} is not permitted")
 
 
-def load_candidate_corpus(path: str | Path) -> list[dict[str, Any]]:
+def load_candidate_documents(path: str | Path) -> list[dict[str, Any]]:
     """Load a JSON corpus, rejecting duplicate keys, floats and duplicate candidate IDs."""
     try:
         raw = Path(path).read_text(encoding="utf-8")
@@ -420,8 +420,13 @@ def load_candidate_corpus(path: str | Path) -> list[dict[str, Any]]:
             }
             if forward_pairs != inverse_pairs:
                 _fail(path, "inverse map must declare the reverse operation correspondence")
-    return summaries
+    return candidates
 
+
+
+def load_candidate_corpus(path: str | Path) -> list[dict[str, Any]]:
+    """Load a candidate corpus and return validated deterministic summaries."""
+    return [validate_candidate_document(document) for document in load_candidate_documents(path)]
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
