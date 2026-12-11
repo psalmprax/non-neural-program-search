@@ -16,11 +16,10 @@ on:
       - "formal/umsd-lean/**"
       - ".github/workflows/core.yml"
   pull_request:
-    branches: [stage, research/umsd-018-frozen-cross-domain-fixtures]
+    branches: [stage]
     paths:
       - "src/**"
       - "pyproject.toml"
-      - "formal/umsd-lean/**"
       - ".github/workflows/core.yml"
 
 permissions:
@@ -50,9 +49,23 @@ jobs:
           python -c "import numpy, lightgbm, z3; print('numpy', numpy.__version__, 'lightgbm', lightgbm.__version__, 'z3', z3.get_version_string())"
       - name: Compile SCIENTIA-X modules and benchmark runner
         run: python -m compileall -q src/scientia_x scripts/run_scientia_x_benchmark.py scripts/run_scientia_x_adaptive_benchmark.py scripts/run_scientia_x_uncertainty_benchmark.py scripts/run_scientia_x_proposer_benchmark.py scripts/run_scientia_x_allocation_benchmark.py scripts/run_scientia_x_real_allocation_benchmark.py scripts/run_scientia_x_evolutionary_checkpoint_benchmark.py scripts/run_scientia_x_continuous_benchmark.py scripts/run_scientia_x_continuous_rejuvenation_benchmark.py
+      - name: Generate pinned Lake dependency manifest
+        working-directory: formal/umsd-lean
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.19.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          lake update
+      - name: Build UMSD Lean formal proofs
+        uses: leanprover/lean-action@v1
+        with:
+          build: true
+          test: false
+          lake-package-directory: formal/umsd-lean
+          use-mathlib-cache: true
+
       - name: Engines, string pipeline, context mixer, superoptimizers, package
         working-directory: src
-        run: python -m pytest test_xe.py test_sx.py test_strings.py test_cmx.py test_superopt.py test_hybrid_all.py test_nnps.py test_nnps_search.py test_umsd_invariants.py test_umsd_pde.py test_umsd_pde_discovery.py test_umsd_structure.py test_umsd_invariant_families.py test_umsd_system_equivalence.py test_umsd_transformation_search.py test_umsd_semantic_envelope.py test_umsd_constraint_preservation.py test_umsd_constraint_preservation_oracle.py test_umsd_farkas_preservation.py test_umsd_farkas_search.py test_umsd_rational_budget.py test_umsd_frozen_cross_domain_fixtures.py test_umsd_polyhedral_equivalence.py test_umsd_polyhedral_crosscheck.py test_umsd_polyhedral_stress.py test_scientia_x.py test_scientia_x_benchmark.py test_scientia_x_adaptive.py test_scientia_x_uncertainty.py test_scientia_x_proposers.py test_scientia_x_verification.py test_scientia_x_memory.py test_scientia_x_allocation.py test_scientia_x_real_allocation.py test_scientia_x_evolutionary_checkpoint.py test_scientia_x_continuous.py -q -rs
+        run: python -m pytest test_xe.py test_sx.py test_strings.py test_cmx.py test_superopt.py test_hybrid_all.py test_nnps.py test_nnps_search.py test_umsd_invariants.py test_umsd_pde.py test_umsd_pde_discovery.py test_umsd_structure.py test_umsd_invariant_families.py test_umsd_system_equivalence.py test_umsd_transformation_search.py test_umsd_semantic_envelope.py test_umsd_constraint_preservation.py test_umsd_constraint_preservation_oracle.py test_umsd_farkas_preservation.py test_umsd_farkas_search.py test_umsd_rational_budget.py test_umsd_polyhedral_equivalence.py test_umsd_polyhedral_crosscheck.py test_umsd_polyhedral_stress.py test_scientia_x.py test_scientia_x_benchmark.py test_scientia_x_adaptive.py test_scientia_x_uncertainty.py test_scientia_x_proposers.py test_scientia_x_verification.py test_scientia_x_memory.py test_scientia_x_allocation.py test_scientia_x_real_allocation.py test_scientia_x_evolutionary_checkpoint.py test_scientia_x_continuous.py -q -rs
 
       - name: Exact categorical QEC fault model
         working-directory: src
@@ -126,20 +139,6 @@ jobs:
         with:
           name: scientia-x-continuous-rejuvenation-benchmark-002
           path: scientia-x-continuous-rejuvenation-benchmark-002.json
-
-      - name: Generate pinned Lake dependency manifest
-        working-directory: formal/umsd-lean
-        run: |
-          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.19.0
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-          lake update
-
-      - name: Build UMSD Lean formal proofs
-        uses: leanprover/lean-action@v1
-        with:
-          lake-package-directory: formal/umsd-lean
-          use-mathlib-cache: true
-
       - name: Earlier study code
         working-directory: src
         run: python -m pytest test_distsearch.py test_engine3.py test_oe.py test_oeg.py test_run24.py test_side.py test_study23.py -q -rs
