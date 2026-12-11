@@ -523,7 +523,7 @@ def test_polyhedral_operation_budget_covers_fourier_motzkin_not_only_dynamics():
         ((1,),),
         source_domain,
         target_domain,
-        max_arithmetic_operations=3,
+        max_arithmetic_operations=9,
     )
 
     assert result.status == UNRESOLVED_ARITHMETIC_BUDGET
@@ -532,8 +532,8 @@ def test_polyhedral_operation_budget_covers_fourier_motzkin_not_only_dynamics():
     assert result.target_to_source_status == "UNRESOLVED"
     assert result.source_to_target_counterexample is None
     assert result.target_to_source_counterexample is None
-    assert result.arithmetic_operations == 4
-    assert result.max_arithmetic_operations == 3
+    assert result.arithmetic_operations == 10
+    assert result.max_arithmetic_operations == 9
 
 
 def test_polyhedral_operation_budget_is_reported_on_success():
