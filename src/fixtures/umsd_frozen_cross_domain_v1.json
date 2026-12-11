@@ -300,7 +300,7 @@
       }
     },
     "expected": {
-      "dynamical_status": "SYSTEM_EQUIVALENT",
+      "dynamical_status": "EQUIVALENT_UNDER_SUPPLIED_LINEAR_MAP",
       "semantic_status": "SEMANTIC_METADATA_COMPATIBLE",
       "polyhedral_status": "POLYHEDRA_EQUIVALENT",
       "farkas_search_status": "FARKAS_PROPOSALS_FOUND",
@@ -344,7 +344,7 @@
           ]
         }
       ],
-      "expected_dynamical_status": "SYSTEM_NOT_EQUIVALENT",
+      "expected_dynamical_status": "NOT_EQUIVALENT_UNDER_SUPPLIED_LINEAR_MAP",
       "expected_semantic_status": "DYNAMICAL_MAP_NOT_VERIFIED"
     },
     {
@@ -875,7 +875,7 @@
       }
     },
     "expected": {
-      "dynamical_status": "SYSTEM_EQUIVALENT",
+      "dynamical_status": "EQUIVALENT_UNDER_SUPPLIED_LINEAR_MAP",
       "semantic_status": "SEMANTIC_METADATA_COMPATIBLE",
       "polyhedral_status": "POLYHEDRA_EQUIVALENT",
       "farkas_search_status": "FARKAS_PROPOSALS_FOUND",
