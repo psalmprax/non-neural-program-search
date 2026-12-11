@@ -282,6 +282,7 @@ def verify_linear_conjugacy(
     *,
     max_intermediate_terms: int = 100_000,
     max_coefficient_bits: int = 16_384,
+    max_arithmetic_operations: int = DEFAULT_MAX_ARITHMETIC_OPERATIONS,
 ) -> LinearSystemEquivalenceResult:
     """Verify source xdot=F(x) and target ydot=G(y) under x=A y.
 
@@ -289,10 +290,10 @@ def verify_linear_conjugacy(
     rational matrix. The function verifies the supplied witness; it does not
     search for a transformation.
 
-    Distinct monomial count is bounded by max_intermediate_terms. Exact
-    numerator/denominator growth is bounded by max_coefficient_bits, including
-    Gaussian elimination for invertibility, polynomial substitution and
-    residual construction. Exhaustion of either limit returns unresolved.
+    Distinct monomial count, exact numerator/denominator size, and exact
+    rational arithmetic operations have independent limits. The rational
+    budgets cover Gaussian elimination, polynomial substitution, and residual
+    construction. Exhaustion of any limit returns unresolved.
     """
     if not isinstance(source, PolynomialVectorField) or not isinstance(
         target, PolynomialVectorField
@@ -317,14 +318,20 @@ def verify_linear_conjugacy(
     ):
         raise SystemEquivalenceInputError("max_coefficient_bits must be a positive integer")
 
+    try:
+        coefficient_budget = ExactRationalBudget(
+            max_coefficient_bits=max_coefficient_bits,
+            max_arithmetic_operations=max_arithmetic_operations,
+        )
+    except ValueError as exc:
+        raise SystemEquivalenceInputError(str(exc)) from exc
+
     dimension = source.dimension
     matrix = _normalize_matrix(transformation_matrix, dimension)
     scope = (
         "exact polynomial vector-field conjugacy under one supplied invertible "
         "rational linear coordinate map x=A*y; no time rescaling"
     )
-    coefficient_budget = _CoefficientBitBudget(max_coefficient_bits)
-
     try:
         for row in matrix:
             for value in row:
@@ -369,7 +376,7 @@ def verify_linear_conjugacy(
             for _monomial, coefficient in canonical:
                 coefficient_budget.check(coefficient)
             residuals.append(canonical)
-    except _CoefficientBudgetExceeded:
+    except CoefficientBitBudgetExceeded:
         return LinearSystemEquivalenceResult(
             status=SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET,
             transformation_matrix=matrix,
@@ -384,7 +391,28 @@ def verify_linear_conjugacy(
                 "no equivalence or non-equivalence verdict was produced"
             ),
             max_coefficient_bits=max_coefficient_bits,
-            largest_coefficient_bits=coefficient_budget.largest_bits,
+            largest_coefficient_bits=coefficient_budget.largest_coefficient_bits,
+            max_arithmetic_operations=max_arithmetic_operations,
+            arithmetic_operations=coefficient_budget.arithmetic_operations,
+        )
+    except ArithmeticOperationBudgetExceeded:
+        return LinearSystemEquivalenceResult(
+            status=SYSTEM_UNRESOLVED_ARITHMETIC_BUDGET,
+            transformation_matrix=matrix,
+            source_variables=source.variables,
+            target_variables=target.variables,
+            residuals=(),
+            complete=False,
+            scope=scope,
+            reason=(
+                "exact rational arithmetic exceeded max_arithmetic_operations "
+                "during matrix-rank verification or polynomial conjugacy expansion; "
+                "no equivalence or non-equivalence verdict was produced"
+            ),
+            max_coefficient_bits=max_coefficient_bits,
+            largest_coefficient_bits=coefficient_budget.largest_coefficient_bits,
+            max_arithmetic_operations=max_arithmetic_operations,
+            arithmetic_operations=coefficient_budget.arithmetic_operations,
         )
     except _ExpansionBudgetExceeded:
         return LinearSystemEquivalenceResult(
@@ -400,7 +428,9 @@ def verify_linear_conjugacy(
                 "no equivalence or non-equivalence verdict was produced"
             ),
             max_coefficient_bits=max_coefficient_bits,
-            largest_coefficient_bits=coefficient_budget.largest_bits,
+            largest_coefficient_bits=coefficient_budget.largest_coefficient_bits,
+            max_arithmetic_operations=max_arithmetic_operations,
+            arithmetic_operations=coefficient_budget.arithmetic_operations,
         )
 
     residual_tuple = tuple(residuals)
@@ -419,5 +449,7 @@ def verify_linear_conjugacy(
             else "at least one exact coordinate residual is nonzero"
         ),
         max_coefficient_bits=max_coefficient_bits,
-        largest_coefficient_bits=coefficient_budget.largest_bits,
+        largest_coefficient_bits=coefficient_budget.largest_coefficient_bits,
+        max_arithmetic_operations=max_arithmetic_operations,
+        arithmetic_operations=coefficient_budget.arithmetic_operations,
     )
