@@ -346,7 +346,6 @@ theorem fixture_digest_is_present :
 /-- Overall result of the three independent proof obligations in this fixture. -/
 inductive ProofVerdict where
   /-- All obligations were positively verified. -/
-  
   | verified
   /-- At least one required proof obligation was disproved. -/
   | rejected
