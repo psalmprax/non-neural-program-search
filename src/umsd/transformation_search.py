@@ -19,6 +19,8 @@ from .system_equivalence import (
     SYSTEM_NOT_EQUIVALENT,
     UNRESOLVED_BUDGET as UNRESOLVED_VERIFIER_BUDGET,
     SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET,
+    SYSTEM_UNRESOLVED_ARITHMETIC_BUDGET,
+    DEFAULT_MAX_ARITHMETIC_OPERATIONS,
     LinearSystemEquivalenceResult,
     verify_linear_conjugacy,
 )
@@ -165,6 +167,7 @@ def search_monomial_conjugacy(
     max_candidates: int = 100_000,
     max_intermediate_terms: int = 100_000,
     max_coefficient_bits: int = 16_384,
+    max_arithmetic_operations: int = DEFAULT_MAX_ARITHMETIC_OPERATIONS,
 ) -> BoundedConjugacySearchResult:
     """Propose and independently adjudicate maps in a finite monomial class.
 
@@ -172,8 +175,8 @@ def search_monomial_conjugacy(
     to verify_linear_conjugacy. A verified witness is sufficient for
     WITNESS_FOUND even if earlier candidates were unresolved. A negative
     result is returned only when every matrix in the declared finite class
-    received a complete exact verdict. Both polynomial-term and rational
-    coefficient-bit limits are forwarded to the independent referee.
+    received a complete exact verdict. Polynomial-term, rational coefficient-
+    bit, and arithmetic-operation limits are forwarded to the independent referee.
     """
     if not isinstance(source, PolynomialVectorField) or not isinstance(
         target, PolynomialVectorField
@@ -195,6 +198,12 @@ def search_monomial_conjugacy(
         or max_coefficient_bits < 1
     ):
         raise TransformationProposalInputError("max_coefficient_bits must be a positive integer")
+    if (
+        isinstance(max_arithmetic_operations, bool)
+        or not isinstance(max_arithmetic_operations, int)
+        or max_arithmetic_operations < 1
+    ):
+        raise TransformationProposalInputError("max_arithmetic_operations must be a positive integer")
 
     proposal_set = enumerate_monomial_transformations(
         source.dimension, scales, max_candidates=max_candidates
@@ -224,6 +233,7 @@ def search_monomial_conjugacy(
             matrix,
             max_intermediate_terms=max_intermediate_terms,
             max_coefficient_bits=max_coefficient_bits,
+            max_arithmetic_operations=max_arithmetic_operations,
         )
         if referee.status == SYSTEM_EQUIVALENT:
             return BoundedConjugacySearchResult(
@@ -245,6 +255,7 @@ def search_monomial_conjugacy(
         if referee.status in (
             UNRESOLVED_VERIFIER_BUDGET,
             SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET,
+            SYSTEM_UNRESOLVED_ARITHMETIC_BUDGET,
         ):
             unresolved += 1
         elif referee.status != SYSTEM_NOT_EQUIVALENT:
