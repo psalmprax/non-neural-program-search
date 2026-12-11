@@ -253,7 +253,7 @@ def render(data: dict[str, Any], raw: bytes) -> str:
     tgt1 = require_dict(pos1.get("target"), "POS-001.target")
     src1_lin, src1_quad = scalar_poly_coefficients(src1, "POS-001.source")
     tgt1_lin, tgt1_quad = scalar_poly_coefficients(tgt1, "POS-001.target")
-    map1 = parse_matrix(pos1.get("coordinate_map_source_equals_A_target"), 1, "POS-001.map")[0][0]
+    map1 = parse_matrix(data.get("coordinate_map_source_equals_A_target"), 1, "POS-001.map")[0][0]
     s1_lo, s1_hi, _ = box_bounds(src1.get("state_domain"), 1, "POS-001.source.domain")
     t1_lo, t1_hi, t1_constraints = box_bounds(
         tgt1.get("state_domain"), 1, "POS-001.target.domain", allow_redundant_upper=True
@@ -418,7 +418,7 @@ def self_test(data: dict[str, Any], raw: bytes) -> None:
     mutations.append((changed, "pos001SourceQuadratic"))
 
     changed = copy.deepcopy(data)
-    changed["positive_control"]["coordinate_map_source_equals_A_target"] = [[[99, 1]]]
+    changed["coordinate_map_source_equals_A_target"] = [[[99, 1]]]
     mutations.append((changed, "pos001Map"))
 
     changed = copy.deepcopy(data)
