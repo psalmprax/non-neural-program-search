@@ -6,6 +6,7 @@ on:
     paths:
       - "formal/umsd-lean/**"
       - ".github/workflows/umsd-lean.yml"
+      - ".github/workflows/umsd-lean.yml"
   pull_request:
     branches: [stage]
     paths:
