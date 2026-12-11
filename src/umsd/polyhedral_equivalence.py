@@ -214,7 +214,10 @@ def _eliminate_one(
         upper_coefficient = upper[0][selected_position]
         for lower in negative:
             lower_coefficient = lower[0][selected_position]
-            multiplier_upper = -lower_coefficient
+            multiplier_upper = (
+                coefficient_budget.negate(lower_coefficient)
+                if coefficient_budget is not None else -lower_coefficient
+            )
             multiplier_lower = upper_coefficient
             combined_values = []
             for index in range(len(active_variables)):
