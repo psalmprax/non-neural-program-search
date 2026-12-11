@@ -151,10 +151,10 @@ separate from the candidate-field audit above.
 -/
 /-! ## Machine-checked direct candidate-field dependency assertions -/
 
-#umsd_assert_candidate_fields monoid_two_sided_identity_unique_from_fields =>
+#umsd_assert_candidate_fields UMSDGenVerification.monoid_two_sided_identity_unique_from_fields =>
   [law_AX_RIGHT_UNIT_43804a49e8]
 
-#umsd_assert_candidate_fields group_left_cancel_from_fields =>
+#umsd_assert_candidate_fields UMSDGenVerification.group_left_cancel_from_fields =>
   [law_AX_ASSOC_39c32cb63f, law_AX_LEFT_UNIT_b623173513, law_AX_LEFT_INVERSE_4585b62ffa]
 
 #print axioms nat_add_monoid_reference_is_inhabited
