@@ -70,7 +70,10 @@ def require_list(value: Any, where: str) -> list[Any]:
     return value
 
 
-def coefficient_terms(model: dict[str, Any], dimension: int, where: str) -> dict[tuple[int, ...], Fraction]:
+def coefficient_terms(model: dict[str, Any], dimension: int, where: str) -> list[dict[tuple[int, ...], Fraction]]:
+    variables = require_list(model.get("variables"), f"{where}.variables")
+    if len(variables) != dimension or any(not isinstance(v, str) for v in variables) or len(set(variables)) != dimension:
+        fail(f"{where}: invalid or duplicate state variable inventory")
     components = require_list(model.get("components"), f"{where}.components")
     if len(components) != dimension:
         fail(f"{where}: expected {dimension} vector-field components")
@@ -92,10 +95,13 @@ def coefficient_terms(model: dict[str, Any], dimension: int, where: str) -> dict
                 fail(f"{where}: duplicate monomial {key}")
             monomials[key] = rational(term.get("coefficient"), f"{where}.coefficient")
         component_maps.append(monomials)
-    return component_maps  # type: ignore[return-value]
+    return component_maps
 
 
 def scalar_poly_coefficients(model: dict[str, Any], where: str) -> tuple[Fraction, Fraction]:
+    variables = require_list(model.get("variables"), f"{where}.variables")
+    if len(variables) != 1 or not isinstance(variables[0], str):
+        fail(f"{where}: expected one named state variable")
     components = require_list(model.get("components"), f"{where}.components")
     if len(components) != 1:
         fail(f"{where}: POS-001/negative dynamics must be one-dimensional")
@@ -151,9 +157,12 @@ def inverse_2x2(matrix: list[list[Fraction]], where: str) -> list[list[Fraction]
     return [[d / det, -b / det], [-c / det, a / det]]
 
 
-def box_bounds(domain_value: Any, dimension: int, where: str,
+def box_bounds(domain_value: Any, dimension: int, where: str, expected_variables: list[str],
                allow_redundant_upper: bool = False) -> tuple[list[Fraction], list[Fraction], list[list[Fraction]]]:
     domain = require_dict(domain_value, where)
+    variables = require_list(domain.get("variables"), f"{where}.variables")
+    if variables != expected_variables or len(variables) != dimension:
+        fail(f"{where}: state-domain variable order differs from model declaration")
     constraints = require_list(domain.get("constraints"), f"{where}.constraints")
     lows: list[list[Fraction]] = [[] for _ in range(dimension)]
     highs: list[list[Fraction]] = [[] for _ in range(dimension)]
@@ -254,9 +263,10 @@ def render(data: dict[str, Any], raw: bytes) -> str:
     src1_lin, src1_quad = scalar_poly_coefficients(src1, "POS-001.source")
     tgt1_lin, tgt1_quad = scalar_poly_coefficients(tgt1, "POS-001.target")
     map1 = parse_matrix(data.get("coordinate_map_source_equals_A_target"), 1, "POS-001.map")[0][0]
-    s1_lo, s1_hi, _ = box_bounds(src1.get("state_domain"), 1, "POS-001.source.domain")
+    s1_lo, s1_hi, _ = box_bounds(src1.get("state_domain"), 1, "POS-001.source.domain", src1["variables"])
     t1_lo, t1_hi, t1_constraints = box_bounds(
-        tgt1.get("state_domain"), 1, "POS-001.target.domain", allow_redundant_upper=True
+        tgt1.get("state_domain"), 1, "POS-001.target.domain", tgt1["variables"],
+        allow_redundant_upper=True
     )
     target1_upper_bounds = sorted(
         [rational(c["bound"], "POS-001.target.domain.bound") /
@@ -277,8 +287,8 @@ def render(data: dict[str, Any], raw: bytes) -> str:
     map2 = parse_matrix(pos2.get("coordinate_map_source_equals_A_target"), 2, "POS-002.map")
     inv2 = inverse_2x2(map2, "POS-002.map")
     src2_matrix, tgt2_matrix = linear_matrix(src2, 2, "POS-002.source"), linear_matrix(tgt2, 2, "POS-002.target")
-    s2_lo, s2_hi, _ = box_bounds(src2.get("state_domain"), 2, "POS-002.source.domain")
-    t2_lo, t2_hi, _ = box_bounds(tgt2.get("state_domain"), 2, "POS-002.target.domain")
+    s2_lo, s2_hi, _ = box_bounds(src2.get("state_domain"), 2, "POS-002.source.domain", src2["variables"])
+    t2_lo, t2_hi, _ = box_bounds(tgt2.get("state_domain"), 2, "POS-002.target.domain", tgt2["variables"])
     sem2s, sem2t = semantic_data(src2, "POS-002.source"), semantic_data(tgt2, "POS-002.target")
     si2 = [[sem2s["unit_scales"][i] * map2[i][j] / sem2t["unit_scales"][j]
             for j in range(2)] for i in range(2)]
@@ -295,12 +305,12 @@ def render(data: dict[str, Any], raw: bytes) -> str:
         fail("negative-control inventory differs from v1 contract")
     neg_dyn = neg_by_id["NEG-DYN-001"]
     neg_dyn_lin, neg_dyn_quad = scalar_poly_coefficients(
-        {"components": [{"terms": neg_dyn.get("target_component_terms")}]}, "NEG-DYN-001.target"
+        {"variables": ["y"], "components": [{"terms": neg_dyn.get("target_component_terms")}]}, "NEG-DYN-001.target"
     )
     neg_kind = neg_by_id["NEG-SEM-KIND-001"]
     neg_context = neg_by_id["NEG-SEM-CONTEXT-001"]
     neg_domain = neg_by_id["NEG-DOMAIN-001"]
-    nd_lo, nd_hi, _ = box_bounds(neg_domain.get("target_state_domain"), 1, "NEG-DOMAIN-001.target.domain")
+    nd_lo, nd_hi, _ = box_bounds(neg_domain.get("target_state_domain"), 1, "NEG-DOMAIN-001.target.domain", ["y"])
     neg_domain_target_upper = nd_hi[0]
 
     lines = [
