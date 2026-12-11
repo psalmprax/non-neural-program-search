@@ -1,6 +1,6 @@
 # UMSD-STRUCT-005 — Typed scientific-model semantic envelope
 
-**Status:** implemented and merged as PR #21; Core and QPhase CI passed.  
+**Status:** implemented and merged as PR #21; Core and QPhase CI passed. PR #34 extends exact rational operation budgeting through the STRUCT-003 prerequisite and SI-scaled coordinate-matrix construction; Core validation pending.  
 **Date:** 10 December 2026  
 **Module:** \`src/umsd/semantic_envelope.py\`
 
@@ -81,7 +81,7 @@ where \(s_i^{(x)}\) and \(s_j^{(y)}\) are the caller-declared numeric-unit-to-SI
 - \`SEMANTIC_METADATA_INCOMPATIBLE\`: the exact dynamical identity passed, but at least one dimension, quantity-kind, or context-tag check failed.
 - \`DYNAMICAL_MAP_NOT_VERIFIED\`: the STRUCT-003 checker did not produce an exact positive result; semantic compatibility is not adjudicated.
 
-An unresolved polynomial-expansion or rational coefficient-bit budget remains unresolved. It is never converted into a semantic pass or a non-equivalence claim. The caller may configure `max_coefficient_bits` (default 16,384), which is passed into STRUCT-003 and also guards the SI-scaled coordinate matrix returned by the semantic layer.
+An unresolved polynomial-expansion or rational coefficient-bit budget remains unresolved. It is never converted into a semantic pass or a non-equivalence claim. The caller may configure `max_coefficient_bits` (default 16,384) and `max_arithmetic_operations` (default 1,000,000). Both ceilings are passed into STRUCT-003. The semantic layer then creates its own exact-rational budget for the SI-scaled coordinate matrix, checking every matrix product/division and returning `SEMANTIC_METADATA_UNRESOLVED_ARITHMETIC_BUDGET` if the operation ceiling is exhausted. This semantic-layer counter is separate from the STRUCT-003 counter.
 
 ## Scope boundaries
 
@@ -106,7 +106,8 @@ Synthetic tests cover:
 - mismatched model assumptions;
 - blocking semantic checks when the dynamical map is not exactly verified;
 - variable descriptor ordering independent of vector-field coordinate order;
-- invalid dimension signatures, unit scales, duplicate variables/tags, and missing variable declarations.
+- invalid dimension signatures, unit scales, duplicate variables/tags, and missing variable declarations;
+- semantic-layer SI arithmetic-operation exhaustion and successful operation-count reporting.
 
 These tests validate the implementation contract. They do not establish physical truth or empirical cross-domain transfer.
 
