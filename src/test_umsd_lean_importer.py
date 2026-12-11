@@ -128,5 +128,7 @@ def test_identifier_encoding_is_deterministic_and_does_not_emit_schema_names_ver
     candidate["candidate_id"] = "GROUP.namespace-theorem"
     candidate["definition"]["name"] = "theorem / namespace"
     source = render_lean_module([candidate], "3" * 64)
-    assert "namespace Candidate_GROUP_namespace_theorem" not in source
-    assert "namespace Candidate_GROUP_namespace_theorem_" in source
+    assert re.search(
+        r"(?m)^namespace Candidate_GROUP_namespace_theorem_[0-9a-f]{10}$",
+        source,
+    )
