@@ -13,12 +13,14 @@ on:
     paths:
       - "src/**"
       - "pyproject.toml"
+      - "formal/umsd-lean/**"
       - ".github/workflows/core.yml"
   pull_request:
     branches: [stage]
     paths:
       - "src/**"
       - "pyproject.toml"
+      - "formal/umsd-lean/**"
       - ".github/workflows/core.yml"
 
 permissions:
@@ -124,6 +126,13 @@ jobs:
         with:
           name: scientia-x-continuous-rejuvenation-benchmark-002
           path: scientia-x-continuous-rejuvenation-benchmark-002.json
+
+      - name: Build UMSD Lean formal proofs
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: formal/umsd-lean
+          use-mathlib-cache: true
+
       - name: Earlier study code
         working-directory: src
         run: python -m pytest test_distsearch.py test_engine3.py test_oe.py test_oeg.py test_run24.py test_side.py test_study23.py -q -rs
