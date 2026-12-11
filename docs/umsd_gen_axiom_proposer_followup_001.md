@@ -101,4 +101,4 @@ The v0.2 protocol fixes the same one-operation grammar and resource budgets as v
 - [v0.2 bounded proposer control description](umsd_gen_axiom_proposers_v0.2.md)
 - Machine input: `src/fixtures/umsd_gen_axiom_observations_v2.json`
 
-This is a separate, deliberately curated finite control. It does not revise the v0.1 primary results or turn the post-hoc result into a preregistered outcome. The v0.2 control must be reported on its own and remains only finite-evidence calibration; it cannot establish a universal identity or a new axiom system.
+This is a separate, deliberately curated finite control. It does not revise the v0.1 primary results or turn the post-hoc result into a preregistered outcome. The v0.2 control must be reported on its own and remains only finite-evidence calibration; it cannot establish a universal identity or a new axiom system. Its completed execution and counterexample assignments are recorded separately in [the v0.2 results report](results_umsd_gen_axiom_proposer_002.md).

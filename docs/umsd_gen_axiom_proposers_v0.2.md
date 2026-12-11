@@ -1,6 +1,6 @@
 # UMSD-GEN-001 bounded symbolic axiom proposers v0.2
 
-**Status:** new semigroup-diversity control protocol and corpus committed; execution is subject to current-head CI.  
+**Status:** completed on 11 December 2026; preregistered finite-control results and current-head CI are recorded in [the v0.2 results report](results_umsd_gen_axiom_proposer_002.md).  
 **Protocol:** [UMSD-GEN-AXIOM-PROP-002](prereg_umsd_gen_axiom_proposer_002.md)  
 **Implementation:** unchanged v0.1 proposer algorithms in `src/umsd/axiom_proposers.py`.
 
