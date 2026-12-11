@@ -406,3 +406,31 @@ def test_farkas_search_validates_rational_budget_configuration():
             common_feasible_point=(0,),
             max_arithmetic_operations=0,
         )
+
+
+
+def test_farkas_search_preserves_struct003_arithmetic_budget_abstention():
+    source = PolynomialVectorField(
+        variables=("x",),
+        components=({(200,): 1},),
+    )
+    target = PolynomialVectorField(
+        variables=("y",),
+        components=({(200,): 1},),
+    )
+    result = search_farkas_domain_equivalence(
+        source,
+        target,
+        ((1,),),
+        LinearConstraintSet(("x",), ()),
+        LinearConstraintSet(("y",), ()),
+        common_feasible_point=(0,),
+        max_intermediate_terms=10,
+        max_arithmetic_operations=10,
+    )
+
+    assert result.status == DYNAMICAL_MAP_UNRESOLVED_BUDGET
+    assert result.system_verification.status == "UNRESOLVED_ARITHMETIC_BUDGET"
+    assert result.candidate_subsets_examined == 0
+    assert result.certificate is None
+    assert not result.complete
