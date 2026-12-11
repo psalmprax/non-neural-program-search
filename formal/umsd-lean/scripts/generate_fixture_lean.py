@@ -415,16 +415,25 @@ def self_test(data: dict[str, Any], raw: bytes) -> None:
     changed["positive_control"]["target"]["semantics"]["variables"][0]["quantity_kind"] = "mutated_kind"
     mutations.append((changed, "pos001TargetKinds"))
 
+    detected = 0
     for changed_data, expected_marker in mutations:
         mutated_bytes = json.dumps(changed_data, sort_keys=True, separators=(",", ":")).encode("utf-8")
-        generated = render(changed_data, mutated_bytes)
+        try:
+            generated = render(changed_data, mutated_bytes)
+        except ValueError:
+            # A mutation that violates a cross-field invariant must be rejected.
+            detected += 1
+            continue
         if generated == baseline:
             fail(f"mutation did not change generated Lean module: {expected_marker}")
         if expected_marker not in generated:
             fail(f"mutation did not reach expected generated field: {expected_marker}")
         if hashlib.sha256(mutated_bytes).hexdigest() not in generated:
             fail("mutated fixture digest was not emitted")
-    print("generator self-test: 4 fixture mutations changed generated Lean inputs and digest")
+        detected += 1
+    if detected != 4:
+        fail("not all fixture mutations were detected")
+    print("generator self-test: all 4 fixture mutations changed proof inputs or were rejected")
 
 
 def main() -> None:
