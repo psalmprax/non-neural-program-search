@@ -128,11 +128,15 @@ def build_domain(spec):
     )
 
 
-def build_map(fixture_set):
+def build_matrix(matrix_spec):
     return tuple(
         tuple(rational(value) for value in row)
-        for row in fixture_set["coordinate_map_source_equals_A_target"]
+        for row in matrix_spec
     )
+
+
+def build_map(fixture_set):
+    return build_matrix(fixture_set["coordinate_map_source_equals_A_target"])
 
 
 def test_frozen_positive_control_passes_dynamics_semantics_and_exact_domain_gates():
@@ -323,3 +327,60 @@ def test_frozen_state_domain_negative_control_overrides_matching_metadata_tags()
     assert witness.source_domain_satisfied
     assert not witness.target_domain_satisfied
     assert domains.complete
+
+
+
+def test_frozen_two_state_permutation_control_passes_all_exact_gates():
+    fixture_set = load_fixture_set()
+    positive = fixture_set["positive_control_variable_permutation"]
+    source = build_field(positive["source"])
+    target = build_field(positive["target"])
+    matrix = build_matrix(positive["coordinate_map_source_equals_A_target"])
+    source_semantics = build_semantics(positive["source"])
+    target_semantics = build_semantics(positive["target"])
+    source_domain = build_domain(positive["source"]["state_domain"])
+    target_domain = build_domain(positive["target"]["state_domain"])
+    expected = positive["expected"]
+
+    dynamics = verify_linear_conjugacy(source, target, matrix)
+    assert dynamics.status == expected["dynamical_status"] == SYSTEM_EQUIVALENT
+    assert dynamics.complete
+
+    semantics = adjudicate_semantic_correspondence(
+        source,
+        target,
+        matrix,
+        source_semantics,
+        target_semantics,
+    )
+    assert semantics.status == expected["semantic_status"] == SEMANTIC_METADATA_COMPATIBLE
+    assert semantics.si_transformation_matrix == (
+        (Fraction(0), Fraction(1)),
+        (Fraction(1), Fraction(0)),
+    )
+
+    polyhedra = verify_polyhedral_equivalence(
+        source,
+        target,
+        matrix,
+        source_domain,
+        target_domain,
+    )
+    assert polyhedra.status == expected["polyhedral_status"] == POLYHEDRA_EQUIVALENT
+    assert polyhedra.complete
+    assert polyhedra.source_to_target_counterexample is None
+    assert polyhedra.target_to_source_counterexample is None
+
+    farkas = search_farkas_domain_equivalence(
+        source,
+        target,
+        matrix,
+        source_domain,
+        target_domain,
+        common_feasible_point=(Fraction(1, 2), Fraction(1, 2)),
+        max_candidate_subsets=1_000,
+    )
+    assert farkas.status == expected["farkas_search_status"] == FARKAS_PROPOSALS_FOUND
+    assert farkas.complete
+    assert farkas.verification is not None
+    assert farkas.verification.status == FARKAS_DOMAIN_PRESERVED
