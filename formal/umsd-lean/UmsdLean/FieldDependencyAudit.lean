@@ -46,13 +46,13 @@ elab_rules : command
           none
 
       let actual := actualFields.toList.eraseDups
-      let expectedNames := expected.getElems.toList.map fun field => field.getId.toString
-      let expectedSet := expectedNames.eraseDups
+      let expectedNames := expected.toList.map fun field => field.getId.toString
+      let expectedUnique := expectedNames.eraseDups
       let dependencySetsAgree :=
-        actual.length == expectedSet.length &&
-        actual.all (fun fieldName => expectedSet.contains fieldName)
+        actual.length == expectedUnique.length &&
+        actual.all (fun fieldName => expectedUnique.contains fieldName)
 
       if !dependencySetsAgree then
-        throwError m!"candidate field dependency mismatch for {declName}\nexpected: {expectedSet}\nactual: {actual}"
+        throwError m!"candidate field dependency mismatch for {declName}\nexpected: {expectedUnique}\nactual: {actual}"
 
       logInfo m!"UMSD_FIELD_DEPENDENCY_AUDIT passed: {declName} => {actual}"
