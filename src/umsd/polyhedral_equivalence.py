@@ -786,27 +786,55 @@ def verify_polyhedral_equivalence(
             arithmetic_operations=coefficient_budget.arithmetic_operations,
         )
 
-    source_to_target_status, source_to_target_cex, used = _check_inclusion(
-        transformed_source,
-        target_rows,
-        direction="TRANSFORMED_SOURCE_NOT_SUBSET_OF_TARGET",
-        source_domain_rows=transformed_source,
-        target_domain_rows=target_rows,
-        dimension=target.dimension,
-        remaining_budget=max_generated_rows,
-        coefficient_budget=coefficient_budget,
-    )
+    try:
+        source_to_target_status, source_to_target_cex, used = _check_inclusion(
+            transformed_source,
+            target_rows,
+            direction="TRANSFORMED_SOURCE_NOT_SUBSET_OF_TARGET",
+            source_domain_rows=transformed_source,
+            target_domain_rows=target_rows,
+            dimension=target.dimension,
+            remaining_budget=max_generated_rows,
+            coefficient_budget=coefficient_budget,
+        )
+    except CoefficientBitBudgetExceeded:
+        source_to_target_status = UNRESOLVED_COEFFICIENT_BUDGET
+        source_to_target_cex = None
+        used = 0
+    except ArithmeticOperationBudgetExceeded:
+        source_to_target_status = UNRESOLVED_ARITHMETIC_BUDGET
+        source_to_target_cex = None
+        used = 0
 
-    target_to_source_status, target_to_source_cex, used_reverse = _check_inclusion(
-        target_rows,
-        transformed_source,
-        direction="TARGET_NOT_SUBSET_OF_TRANSFORMED_SOURCE",
-        source_domain_rows=transformed_source,
-        target_domain_rows=target_rows,
-        dimension=target.dimension,
-        remaining_budget=max_generated_rows - used,
-        coefficient_budget=coefficient_budget,
-    )
+    if source_to_target_status in (
+        "UNRESOLVED",
+        UNRESOLVED_COEFFICIENT_BUDGET,
+        UNRESOLVED_ARITHMETIC_BUDGET,
+    ):
+        target_to_source_status = "UNRESOLVED"
+        target_to_source_cex = None
+        used_reverse = 0
+    else:
+        try:
+            target_to_source_status, target_to_source_cex, used_reverse = _check_inclusion(
+                target_rows,
+                transformed_source,
+                direction="TARGET_NOT_SUBSET_OF_TRANSFORMED_SOURCE",
+                source_domain_rows=transformed_source,
+                target_domain_rows=target_rows,
+                dimension=target.dimension,
+                remaining_budget=max_generated_rows - used,
+                coefficient_budget=coefficient_budget,
+            )
+        except CoefficientBitBudgetExceeded:
+            target_to_source_status = UNRESOLVED_COEFFICIENT_BUDGET
+            target_to_source_cex = None
+            used_reverse = 0
+        except ArithmeticOperationBudgetExceeded:
+            target_to_source_status = UNRESOLVED_ARITHMETIC_BUDGET
+            target_to_source_cex = None
+            used_reverse = 0
+
     generated = used + used_reverse
 
     has_counterexample = (
