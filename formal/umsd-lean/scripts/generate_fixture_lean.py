@@ -124,8 +124,8 @@ def linear_matrix(model: dict[str, Any], dimension: int, where: str) -> list[lis
             powers = tuple(1 if j == col else 0 for j in range(dimension))
             matrix[row][col] = terms.get(powers, Fraction(0))
         allowed = {tuple(1 if j == col else 0 for j in range(dimension)) for col in range(dimension)}
-        if set(terms) != allowed:
-            fail(f"{where}: expected exactly a homogeneous linear vector field")
+        if not set(terms).issubset(allowed):
+            fail(f"{where}: only homogeneous linear terms are supported")
     return matrix
 
 
@@ -312,6 +312,14 @@ def render(data: dict[str, Any], raw: bytes) -> str:
         ("pos001TimeScale", sem1s["time_scale"]),
         ("pos001NegativeTargetLinear", neg_dyn_lin), ("pos001NegativeTargetQuadratic", neg_dyn_quad),
         ("negDomainTargetLower", nd_lo[0]), ("negDomainTargetUpper", neg_domain_target_upper),
+        ("pos002Map11", map2[0][0]), ("pos002Map12", map2[0][1]),
+        ("pos002Map21", map2[1][0]), ("pos002Map22", map2[1][1]),
+        ("pos002Inverse11", inv2[0][0]), ("pos002Inverse12", inv2[0][1]),
+        ("pos002Inverse21", inv2[1][0]), ("pos002Inverse22", inv2[1][1]),
+        ("pos002SourceMatrix11", src2_matrix[0][0]), ("pos002SourceMatrix12", src2_matrix[0][1]),
+        ("pos002SourceMatrix21", src2_matrix[1][0]), ("pos002SourceMatrix22", src2_matrix[1][1]),
+        ("pos002TargetMatrix11", tgt2_matrix[0][0]), ("pos002TargetMatrix12", tgt2_matrix[0][1]),
+        ("pos002TargetMatrix21", tgt2_matrix[1][0]), ("pos002TargetMatrix22", tgt2_matrix[1][1]),
     ]
     for name, value in scalar_fields:
         lines.append(emit(name, "ℚ", qlit(value)))
