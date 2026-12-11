@@ -29,6 +29,11 @@ from .farkas_preservation import (
     verify_farkas_domain_equivalence,
 )
 from .invariants import PolynomialVectorField
+from .rational_budget import (
+    ArithmeticOperationBudgetExceeded,
+    CoefficientBitBudgetExceeded,
+    ExactRationalBudget,
+)
 from .system_equivalence import (
     SYSTEM_EQUIVALENT,
     UNRESOLVED_BUDGET as SYSTEM_UNRESOLVED_EXPANSION_BUDGET,
@@ -44,6 +49,10 @@ COMMON_FEASIBLE_POINT_INVALID = "COMMON_FEASIBLE_POINT_INVALID"
 DYNAMICAL_MAP_NOT_VERIFIED = "DYNAMICAL_MAP_NOT_VERIFIED"
 DYNAMICAL_MAP_UNRESOLVED_BUDGET = "DYNAMICAL_MAP_UNRESOLVED_BUDGET"
 FARKAS_PROPOSAL_VERIFICATION_FAILED = "FARKAS_PROPOSAL_VERIFICATION_FAILED"
+UNRESOLVED_COEFFICIENT_BUDGET = "UNRESOLVED_COEFFICIENT_BUDGET"
+UNRESOLVED_ARITHMETIC_BUDGET = "UNRESOLVED_ARITHMETIC_BUDGET"
+DEFAULT_MAX_COEFFICIENT_BITS = 16_384
+DEFAULT_MAX_ARITHMETIC_OPERATIONS = 1_000_000
 
 Rational = int | Fraction
 
@@ -96,10 +105,18 @@ def farkas_support_candidate_count(
 def _solve_independent_columns(
     columns: tuple[tuple[Fraction, ...], ...],
     target: tuple[Fraction, ...],
+    *,
+    budget: ExactRationalBudget | None = None,
 ) -> tuple[Fraction, ...] | None:
-    """Solve M*z=target exactly when the selected columns are independent."""
+    """Solve M*z=target exactly, accounting for every elimination operation."""
     dimension = len(target)
     count = len(columns)
+    if budget is not None:
+        for column in columns:
+            for value in column:
+                budget.check(value)
+        for value in target:
+            budget.check(value)
     if count == 0:
         return () if all(value == 0 for value in target) else None
     if count > dimension:
@@ -127,17 +144,28 @@ def _solve_independent_columns(
             return None
         matrix[pivot_row], matrix[selected] = matrix[selected], matrix[pivot_row]
         pivot = matrix[pivot_row][column]
-        matrix[pivot_row] = [value / pivot for value in matrix[pivot_row]]
+        if budget is not None:
+            matrix[pivot_row] = [
+                budget.divide(value, pivot) for value in matrix[pivot_row]
+            ]
+        else:
+            matrix[pivot_row] = [value / pivot for value in matrix[pivot_row]]
 
         for row in range(dimension):
             if row == pivot_row:
                 continue
             factor = matrix[row][column]
             if factor:
-                matrix[row] = [
-                    value - factor * pivot_value
-                    for value, pivot_value in zip(matrix[row], matrix[pivot_row])
-                ]
+                if budget is not None:
+                    matrix[row] = [
+                        budget.subtract(value, budget.multiply(factor, pivot_value))
+                        for value, pivot_value in zip(matrix[row], matrix[pivot_row])
+                    ]
+                else:
+                    matrix[row] = [
+                        value - factor * pivot_value
+                        for value, pivot_value in zip(matrix[row], matrix[pivot_row])
+                    ]
         pivot_rows.append(pivot_row)
         pivot_row += 1
 
@@ -147,6 +175,9 @@ def _solve_independent_columns(
                 return None
 
     solution = tuple(matrix[pivot_rows[column]][count] for column in range(count))
+    if budget is not None:
+        for value in solution:
+            budget.check(value)
     if any(value < 0 for value in solution):
         return None
     return solution
@@ -157,6 +188,8 @@ def _find_implication_certificate(
     destination_row: tuple[tuple[Fraction, ...], Fraction],
     *,
     dimension: int,
+    budget: ExactRationalBudget | None = None,
+    examined_counter: list[int] | None = None,
 ) -> tuple[FarkasImplicationCertificate | None, int]:
     """Find one exact nonnegative conic representation for a destination row."""
     # Lift each source inequality a*y <= b to generator (a,b). The final
@@ -166,14 +199,26 @@ def _find_implication_certificate(
         for coefficients, bound in source_rows
     ) + ((Fraction(0),) * dimension + (Fraction(1),),)
     target = destination_row[0] + (destination_row[1],)
+    if budget is not None:
+        for generator in generators:
+            for value in generator:
+                budget.check(value)
+        for value in target:
+            budget.check(value)
 
     examined = 0
     max_support = min(dimension + 1, len(generators))
     for support_size in range(0, max_support + 1):
         for selected_indices in combinations(range(len(generators)), support_size):
             examined += 1
+            if examined_counter is not None:
+                examined_counter[0] += 1
             selected_columns = tuple(generators[index] for index in selected_indices)
-            solution = _solve_independent_columns(selected_columns, target)
+            solution = _solve_independent_columns(
+                selected_columns,
+                target,
+                budget=budget,
+            )
             if solution is None:
                 continue
 
@@ -189,17 +234,35 @@ def _find_implication_certificate(
                 candidate = FarkasImplicationCertificate(tuple(multipliers))
                 # Recheck the defining implication identity independently of
                 # the conic solve's internal matrix representation.
-                derived_coefficients = tuple(
-                    sum(
-                        candidate.multipliers[i] * source_rows[i][0][column]
+                if budget is not None:
+                    for value in candidate.multipliers:
+                        budget.check(value)
+                    derived_coefficients = tuple(
+                        budget.sum(
+                            budget.multiply(
+                                candidate.multipliers[i],
+                                source_rows[i][0][column],
+                            )
+                            for i in range(len(source_rows))
+                        )
+                        for column in range(dimension)
+                    )
+                    derived_bound = budget.sum(
+                        budget.multiply(candidate.multipliers[i], source_rows[i][1])
                         for i in range(len(source_rows))
                     )
-                    for column in range(dimension)
-                )
-                derived_bound = sum(
-                    candidate.multipliers[i] * source_rows[i][1]
-                    for i in range(len(source_rows))
-                )
+                else:
+                    derived_coefficients = tuple(
+                        sum(
+                            candidate.multipliers[i] * source_rows[i][0][column]
+                            for i in range(len(source_rows))
+                        )
+                        for column in range(dimension)
+                    )
+                    derived_bound = sum(
+                        candidate.multipliers[i] * source_rows[i][1]
+                        for i in range(len(source_rows))
+                    )
                 if (
                     all(weight >= 0 for weight in candidate.multipliers)
                     and derived_coefficients == destination_row[0]
@@ -225,6 +288,10 @@ class FarkasCertificateSearchResult:
     complete: bool
     scope: str
     reason: str
+    max_coefficient_bits: int = DEFAULT_MAX_COEFFICIENT_BITS
+    largest_coefficient_bits: int = 0
+    max_arithmetic_operations: int = DEFAULT_MAX_ARITHMETIC_OPERATIONS
+    arithmetic_operations: int = 0
 
 
 def search_farkas_domain_equivalence(
