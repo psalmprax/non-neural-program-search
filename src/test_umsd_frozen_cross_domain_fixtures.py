@@ -50,7 +50,13 @@ def load_fixture_set():
         fixture_set = json.load(handle)
     assert fixture_set["schema_version"] == 1
     assert fixture_set["fixture_set_id"] == "UMSD-FROZEN-XDOMAIN-001"
-    assert fixture_set["status"] == "SYNTHETIC_CONTROL_PENDING_HUMAN_REVIEW"
+    assert fixture_set["status"] == "SYNTHETIC_CONTROL_REVIEWED_BY_AI_AT_OWNER_REQUEST"
+    review = fixture_set["review"]
+    # The review of 11 December 2026 was done by an AI at the repository owner's request, in place of the independent
+    # human review; the record must keep saying so.
+    assert review["human_review"] is False
+    assert review["delegated_by_repository_owner"] is True
+    assert (Path(__file__).resolve().parent.parent / review["record"]).is_file()
     provenance = fixture_set["provenance"]
     assert provenance["kind"] == "synthetic_analytic_construction"
     assert provenance["source_data"] is None

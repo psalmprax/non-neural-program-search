@@ -3,7 +3,7 @@
 **Fixture set:** `UMSD-FROZEN-XDOMAIN-001`  
 **Data:** `src/fixtures/umsd_frozen_cross_domain_v1.json`  
 **Regression test:** `src/test_umsd_frozen_cross_domain_fixtures.py`  
-**Status:** synthetic control set; **independent human review pending**  
+**Status:** synthetic control set; reviewed on 11 December 2026 by an AI reviewer at the repository owner's request, in place of the independent human review ([record](reviews/umsd_frozen_cross_domain_v1_delegated_review_2026-12-11.md)); **no human has reviewed it**  
 **Intended use:** deterministic calibration of exact UMSD adjudication gates, not a transfer benchmark.
 
 ## 1. Scope and provenance
@@ -17,13 +17,13 @@ This fixture set is an intentionally small, hand-readable collection of exact ra
 
 All coefficients, unit scales, map entries and domain bounds are exact integers or rational pairs `[numerator, denominator]`. There are no floating-point coefficients, sampled trajectories, externally observed data, fitted parameters or external scientific datasets.
 
-The first positive control starts from one normalized logistic polynomial model and writes it in two familiar mathematical vocabularies: population growth as a percentage of carrying capacity, and autocatalytic conversion as a fraction of a closed total pool. The two representations are related by construction. They are **not independently derived empirical models**. Passing this fixture means the exact software gates handle a known coordinate/unit change correctly; it does not demonstrate that ecology and chemical kinetics are physically interchangeable, that UMSD discovered the equation, or that knowledge transferred between independent scientific tasks.
+The first positive control starts from one normalized logistic polynomial model and writes it in two familiar mathematical vocabularies: occupancy of a fixed finite capacity as a percentage (for example occupied habitat sites among a fixed number of sites), and autocatalytic conversion as a fraction of a closed total pool. The two representations are related by construction. They are **not independently derived empirical models**. Passing this fixture means the exact software gates handle a known coordinate/unit change correctly; it does not demonstrate that ecology and chemical kinetics are physically interchangeable, that UMSD discovered the equation, or that knowledge transferred between independent scientific tasks.
 
-Fixture-set status remains `SYNTHETIC_CONTROL_PENDING_HUMAN_REVIEW` until a reviewer independent of the implementation inspects the assumptions, interpretation, constraints and expected outcomes. The set must not be used as evidence in a paper, as a hidden target holdout, or as the basis for a cross-domain performance claim before that review and a separate preregistration.
+The set's assumptions, interpretations, constraints and expected outcomes were reviewed against section 5 on 11 December 2026 by Claude, an AI model, in a session that did not write the fixtures, at the repository owner's request and in place of the independent human review. The fixture-set status is `SYNTHETIC_CONTROL_REVIEWED_BY_AI_AT_OWNER_REQUEST`; the record is [here](reviews/umsd_frozen_cross_domain_v1_delegated_review_2026-12-11.md). No human has reviewed the set. It must not be used as evidence in a paper, as a hidden target holdout, or as the basis for a cross-domain performance claim; a use that calls for human review still needs one, and any experiment needs a separate preregistration.
 
 ## 2. Positive control POS-001 — normalized logistic form
 
-The source state (x) is a numerical population level expressed in percentage points of carrying capacity:
+The source state (x) is the occupied share of a fixed finite capacity, in percent: a fixed number of capacity units (for example habitat sites, or hosts in a closed population), each occupied or vacant, with vacant units part of the same fixed total. Occupied units fill vacant ones at a rate proportional to occupied times vacant, as in the Levins patch-occupancy model without its extinction term, or susceptible-infected spread in a closed population:
 
 [
 \dot x=x-\frac{x^2}{100}, \qquad 0\leq x\leq 100.
@@ -54,6 +54,8 @@ Both state quantities are declared dimensionless. The source numeric unit is a p
 ]
 
 The models carry the same declared single-state, autonomous, closed-pool, zero-forcing and normalized-unit-interval context tags. Their domain labels differ for provenance only. Those tags are caller-supplied declarations, not machine-verified scientific facts.
+
+Under the occupancy reading the closed-pool tag is true: occupied plus vacant capacity is a fixed total, and the state cannot exceed 100 percent. It would be false for a conventional Verhulst population model, in which carrying capacity is a resource-limited equilibrium rather than a conserved pool and a population above it is admissible (it declines back towards it). Such a model is not this control: it would need an open or resource-limited context tag and the domain (x\geq0), so the semantic and state-domain gates should reject its correspondence with the closed-pool target, while the dynamical gate still passes.
 
 The target polyhedron includes a redundant upper bound (y\leq2). This checks that the exact domain referee accepts equivalent but differently represented conjunctions rather than requiring identical atom lists.
 
@@ -121,6 +123,8 @@ Before treating v1 as a research fixture set rather than a software regression s
 - each expected result follows from the equations and proof obligations, not from assumptions copied from implementation internals.
 
 Record reviewer name, date, findings and any approved revision in a new versioned review record. Do not silently edit v1 after it has been used in any experiment. A substantive revision creates v2, with a new fixture identifier, commit and review.
+
+The review of 11 December 2026 ([record](reviews/umsd_frozen_cross_domain_v1_delegated_review_2026-12-11.md)) was done by an AI at the repository owner's request, not by a human. It accepted the set with one clarification, applied with it: POS-001's source state is occupancy of a fixed finite capacity. No polynomial, map, unit, tag, domain bound or expected status changed.
 
 ## 6. What this set does not establish
 

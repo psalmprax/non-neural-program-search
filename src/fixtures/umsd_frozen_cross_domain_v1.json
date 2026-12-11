@@ -1,7 +1,16 @@
 {
   "schema_version": 1,
   "fixture_set_id": "UMSD-FROZEN-XDOMAIN-001",
-  "status": "SYNTHETIC_CONTROL_PENDING_HUMAN_REVIEW",
+  "status": "SYNTHETIC_CONTROL_REVIEWED_BY_AI_AT_OWNER_REQUEST",
+  "review": {
+    "record": "docs/reviews/umsd_frozen_cross_domain_v1_delegated_review_2026-12-11.md",
+    "date": "2026-12-11",
+    "reviewed_head": "cca0d36207396871de650e4f3f0d21d8d63b1876",
+    "reviewer": "Claude (Anthropic AI model), in a session that did not write the fixtures, tests or modules",
+    "human_review": false,
+    "delegated_by_repository_owner": true,
+    "decision": "POS-001 accepted as a positive control with its source state defined as occupancy of a fixed finite capacity; no polynomial, map, unit, tag, domain bound or expected status changed"
+  },
   "provenance": {
     "kind": "synthetic_analytic_construction",
     "created_for": "Exact regression of UMSD dynamical, semantic, and polyhedral adjudication gates",
@@ -21,7 +30,7 @@
   ],
   "positive_control": {
     "id": "POS-001",
-    "interpretation": "Normalized population logistic dynamics and a normalized autocatalytic fraction share the same exact one-state polynomial vector field after percentage-to-fraction scaling.",
+    "interpretation": "Occupancy of a fixed finite capacity, in percent (occupied plus vacant capacity is a fixed total), and a closed-pool autocatalytic fraction share the same exact one-state polynomial vector field after percentage-to-fraction scaling.",
     "source": {
       "model_id": "population-percent",
       "domain": "population_ecology",
@@ -316,7 +325,8 @@
     "limitations": [
       "Synthetic algebraic control only; no observed trajectory or empirical model is included.",
       "Different domain names are labels, not evidence that independently derived scientific models are interchangeable.",
-      "The metadata pass certifies compatibility of the supplied declarations, not truth of those declarations."
+      "The metadata pass certifies compatibility of the supplied declarations, not truth of those declarations.",
+      "The closed_total_pool tag and the 0..100 percent domain hold for occupancy of a fixed finite capacity. A conventional Verhulst population, whose carrying capacity is a resource-limited equilibrium and which may exceed it, has no conserved pool and would need different tags and an unbounded-above domain."
     ]
   },
   "negative_controls": [
