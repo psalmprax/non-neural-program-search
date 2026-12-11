@@ -309,7 +309,28 @@ A human reviewer should explicitly answer:
 
 The reviewer should record name, relevant expertise, date, conflict disclosure, per-question disposition, and any requested v2 changes. A reviewer must not approve a fixture interpretation merely because CI passes.
 
-## 8. Final disposition
+## 8. Follow-up after the review snapshot
+
+The following low-severity test-hardening recommendations from F-03 through F-05 were implemented in PR #35 follow-up commit `cca0d36207396871de650e4f3f0d21d8d63b1876`:
+
+- The test fixture parser now rejects duplicate monomial exponent vectors instead of silently overwriting earlier entries.
+- It rejects invalid exponent vectors, including booleans, negative values, non-integers and dimension mismatches.
+- The fixture loader now checks every synthetic provenance flag, confirms that no source data are attached, and asserts the exact unique inventory of positive and negative control IDs.
+- The POS-001 and POS-002 tests assert that the proposer returned a non-null proof object and call `verify_farkas_domain_equivalence` directly on that object, in addition to checking the verifier result returned by the search orchestration.
+
+The machine-readable fixture JSON remains unchanged (blob `4c6588e...`). No equation, map, semantic tag, expected status, or domain bound was altered by this hardening.
+
+Fresh required workflows were triggered for `cca0d362...`:
+- Core engine tests, run #225 (`48693211201`): in progress at the last status check.
+- Scientific search and QPhase validation, run #312 (`48693211207`): in progress at the last status check.
+
+Therefore these test changes are committed but must not be described as CI-validated until both workflows finish successfully.
+
+A separate empirical source audit was added to the UMSD-FUNDAMENTAL-001 research-architecture branch. It distinguishes publicly downloadable, CC BY 4.0 datasets (the Figshare predator–prey experiments and Zenodo supercapacitor CSV archive) from candidates whose data rights or machine-readable exports still require follow-up (KiMoSys E. coli experimental data and 4TU autocatalytic chemistry data). No empirical model has been frozen.
+
+The independent human review requirement remains unsatisfied. The POS-001 `closed_total_pool` scientific interpretation remains a blocking question, and the fixture-set status remains `SYNTHETIC_CONTROL_PENDING_HUMAN_REVIEW`.
+
+## 9. Final disposition
 
 - **Exact algebraic calculations:** PASS.
 - **Expected coordinate and SI matrices:** PASS.
