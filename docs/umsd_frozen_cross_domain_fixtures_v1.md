@@ -58,7 +58,7 @@ The models carry the same declared single-state, autonomous, closed-pool, zero-f
 The target polyhedron includes a redundant upper bound (y\leq2). This checks that the exact domain referee accepts equivalent but differently represented conjunctions rather than requiring identical atom lists.
 
 Expected results:
-- STRUCT-003: `SYSTEM_EQUIVALENT`;
+- STRUCT-003: `EQUIVALENT_UNDER_SUPPLIED_LINEAR_MAP`;
 - STRUCT-005: `SEMANTIC_METADATA_COMPATIBLE`, SI-scaled matrix ((1));
 - STRUCT-009: `POLYHEDRA_EQUIVALENT`;
 - STRUCT-008 followed by STRUCT-007: `FARKAS_PROPOSALS_FOUND` and `FARKAS_DOMAIN_PRESERVED`.
@@ -102,7 +102,7 @@ POS-002 remains a constructed mathematical control. It does not assert that the 
 
 | Fixture | Perturbation | Expected gate |
 |---|---|---|
-| NEG-DYN-001 | Change the target quadratic coefficient from (-1) to (-3/2), keeping the supplied map and metadata fixed. | STRUCT-003 returns `SYSTEM_NOT_EQUIVALENT`; STRUCT-005 refuses a semantic verdict because dynamics did not pass. |
+| NEG-DYN-001 | Change the target quadratic coefficient from (-1) to (-3/2), keeping the supplied map and metadata fixed. | STRUCT-003 returns `NOT_EQUIVALENT_UNDER_SUPPLIED_LINEAR_MAP`; STRUCT-005 refuses a semantic verdict because dynamics did not pass. |
 | NEG-SEM-KIND-001 | Keep the exact vector fields, map, dimensions, units and context fixed, but change the target quantity-kind identifier. | STRUCT-003 passes; STRUCT-005 returns `SEMANTIC_METADATA_INCOMPATIBLE`. |
 | NEG-SEM-CONTEXT-001 | Keep the exact vector fields and dimensions fixed, but change the declared assumption from closed pool to open pool. | STRUCT-003 passes; STRUCT-005 returns `SEMANTIC_METADATA_INCOMPATIBLE`. |
 | NEG-DOMAIN-001 | Keep dynamics and all opaque metadata tags fixed, but tighten the target state interval to (0\leq y\leq9/10). | STRUCT-005 still reports compatibility of the supplied metadata declarations; STRUCT-009 returns `POLYHEDRA_NOT_EQUIVALENT` with an exact rational witness. |
