@@ -268,6 +268,14 @@ def adjudicate_semantic_correspondence(
         )
     source_semantics.validate_for(source)
     target_semantics.validate_for(target)
+    if (
+        isinstance(max_arithmetic_operations, bool)
+        or not isinstance(max_arithmetic_operations, int)
+        or max_arithmetic_operations < 1
+    ):
+        raise SemanticEnvelopeInputError(
+            "max_arithmetic_operations must be a positive integer"
+        )
 
     system_result = verify_linear_conjugacy(
         source,
