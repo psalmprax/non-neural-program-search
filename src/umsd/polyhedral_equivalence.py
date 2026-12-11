@@ -649,6 +649,8 @@ def verify_polyhedral_equivalence(
         scope=scope,
         max_coefficient_bits=max_coefficient_bits,
         largest_coefficient_bits=system_result.largest_coefficient_bits,
+        max_arithmetic_operations=max_arithmetic_operations,
+        arithmetic_operations=system_result.arithmetic_operations,
     )
 
     if system_result.status == SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET:
@@ -697,7 +699,14 @@ def verify_polyhedral_equivalence(
             **empty,
         )
 
-    coefficient_budget = _CoefficientBitBudget(max_coefficient_bits)
+    try:
+        coefficient_budget = ExactRationalBudget(
+            max_coefficient_bits=max_coefficient_bits,
+            max_arithmetic_operations=max_arithmetic_operations,
+        )
+    except ValueError as exc:
+        raise PolyhedralEquivalenceInputError(str(exc)) from exc
+
     try:
         for constraints in (source_constraints, target_constraints):
             for constraint in constraints.constraints:
@@ -745,6 +754,33 @@ def verify_polyhedral_equivalence(
                 coefficient_budget.largest_coefficient_bits,
                 system_result.largest_coefficient_bits,
             ),
+            max_arithmetic_operations=max_arithmetic_operations,
+            arithmetic_operations=coefficient_budget.arithmetic_operations,
+        )
+    except ArithmeticOperationBudgetExceeded:
+        return PolyhedralEquivalenceResult(
+            status=UNRESOLVED_ARITHMETIC_BUDGET,
+            system_verification=system_result,
+            source_to_target_status="UNRESOLVED",
+            target_to_source_status="UNRESOLVED",
+            source_to_target_counterexample=None,
+            target_to_source_counterexample=None,
+            transformed_source_rows=(),
+            target_rows=(),
+            generated_rows=0,
+            complete=False,
+            scope=scope,
+            reason=(
+                "exact rational operation budget was exhausted while transforming "
+                "the declared domains; no equivalence or non-equivalence verdict was produced"
+            ),
+            max_coefficient_bits=max_coefficient_bits,
+            largest_coefficient_bits=max(
+                coefficient_budget.largest_coefficient_bits,
+                system_result.largest_coefficient_bits,
+            ),
+            max_arithmetic_operations=max_arithmetic_operations,
+            arithmetic_operations=coefficient_budget.arithmetic_operations,
         )
 
     source_to_target_status, source_to_target_cex, used = _check_inclusion(
