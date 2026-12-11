@@ -859,6 +859,16 @@ def verify_polyhedral_equivalence(
             "proved infeasible in both directions by exact Fourier-Motzkin elimination"
         )
     elif (
+        source_to_target_status == UNRESOLVED_ARITHMETIC_BUDGET
+        or target_to_source_status == UNRESOLVED_ARITHMETIC_BUDGET
+    ):
+        status = UNRESOLVED_ARITHMETIC_BUDGET
+        complete = False
+        reason = (
+            "the exact Fourier-Motzkin computation exceeded "
+            "max_arithmetic_operations; no equivalence or non-equivalence verdict was produced"
+        )
+    elif (
         source_to_target_status == UNRESOLVED_COEFFICIENT_BUDGET
         or target_to_source_status == UNRESOLVED_COEFFICIENT_BUDGET
     ):
@@ -894,4 +904,6 @@ def verify_polyhedral_equivalence(
             coefficient_budget.largest_coefficient_bits,
             system_result.largest_coefficient_bits,
         ),
+        max_arithmetic_operations=max_arithmetic_operations,
+        arithmetic_operations=coefficient_budget.arithmetic_operations,
     )
