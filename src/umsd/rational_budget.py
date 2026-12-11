@@ -62,6 +62,19 @@ class ExactRationalBudget:
             )
         return rational
 
+    def check_row(
+        self,
+        row: tuple[tuple[int | Fraction, ...], int | Fraction, bool],
+    ) -> None:
+        """Check all rational coefficients and the bound in an inequality row.
+
+        The Boolean strictness flag is metadata, not an arithmetic operand.
+        """
+        coefficients, bound, _strict = row
+        for value in coefficients:
+            self.check(value)
+        self.check(bound)
+
     def _begin_operation(self) -> None:
         self.arithmetic_operations += 1
         if self.arithmetic_operations > self.max_arithmetic_operations:
