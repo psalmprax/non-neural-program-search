@@ -12,6 +12,7 @@ from umsd.polyhedral_equivalence import (
     UNRESOLVED_ELIMINATION_BUDGET,
     UNRESOLVED_COEFFICIENT_BUDGET,
     UNRESOLVED_DYNAMICAL_BUDGET,
+    UNRESOLVED_ARITHMETIC_BUDGET,
     PolyhedralEquivalenceInputError,
     verify_polyhedral_equivalence,
 )
@@ -507,3 +508,50 @@ def test_polyhedral_gate_distinguishes_struct003_term_budget_from_bad_map():
     assert result.system_verification.status == "UNRESOLVED_BUDGET"
     assert not result.complete
     assert result.generated_rows == 0
+
+
+
+def test_polyhedral_operation_budget_covers_fourier_motzkin_not_only_dynamics():
+    source = zero_field("x")
+    target = zero_field("y")
+    source_domain = LinearConstraintSet(("x",), (con((1,), "LE", 1),))
+    target_domain = LinearConstraintSet(("y",), (con((1,), "LE", 1),))
+
+    result = verify_polyhedral_equivalence(
+        source,
+        target,
+        ((1,),),
+        source_domain,
+        target_domain,
+        max_arithmetic_operations=3,
+    )
+
+    assert result.status == UNRESOLVED_ARITHMETIC_BUDGET
+    assert not result.complete
+    assert result.source_to_target_status == UNRESOLVED_ARITHMETIC_BUDGET
+    assert result.target_to_source_status == "UNRESOLVED"
+    assert result.source_to_target_counterexample is None
+    assert result.target_to_source_counterexample is None
+    assert result.arithmetic_operations == 4
+    assert result.max_arithmetic_operations == 3
+
+
+def test_polyhedral_operation_budget_is_reported_on_success():
+    source = zero_field("x")
+    target = zero_field("y")
+    source_domain = LinearConstraintSet(("x",), (con((1,), "LE", 1),))
+    target_domain = LinearConstraintSet(("y",), (con((1,), "LE", 1),))
+
+    result = verify_polyhedral_equivalence(
+        source,
+        target,
+        ((1,),),
+        source_domain,
+        target_domain,
+        max_arithmetic_operations=100,
+    )
+
+    assert result.status == POLYHEDRA_EQUIVALENT
+    assert result.complete
+    assert result.max_arithmetic_operations == 100
+    assert result.arithmetic_operations > 0
