@@ -1,0 +1,95 @@
+{
+  "schema_id": "UMSD-GEN-MULTISYMBOL-OBSERVATIONS",
+  "schema_version": "0.1.0",
+  "corpus_id": "UMSD-GEN-HIDDEN-001-DRAFT",
+  "artifact_id": "A-EVAL-001",
+  "partition": "evaluation",
+  "signature": {
+    "carrier_sort": "Carrier",
+    "symbols": [
+      {
+        "id": "f0",
+        "kind": "function",
+        "arity": 2
+      },
+      {
+        "id": "f1",
+        "kind": "function",
+        "arity": 1
+      },
+      {
+        "id": "c0",
+        "kind": "constant",
+        "arity": 0
+      }
+    ]
+  },
+  "examples": [
+    {
+      "id": "HO-001",
+      "carrier_size": 4,
+      "interpretations": [
+        {
+          "symbol_id": "f0",
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            1,
+            2,
+            3,
+            0,
+            2,
+            3,
+            0,
+            1,
+            3,
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "symbol_id": "f1",
+          "values": [
+            0,
+            3,
+            2,
+            1
+          ]
+        },
+        {
+          "symbol_id": "c0",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "HO-004",
+      "carrier_size": 2,
+      "interpretations": [
+        {
+          "symbol_id": "f0",
+          "values": [
+            0,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "symbol_id": "f1",
+          "values": [
+            0,
+            1
+          ]
+        },
+        {
+          "symbol_id": "c0",
+          "value": 0
+        }
+      ]
+    }
+  ]
+}

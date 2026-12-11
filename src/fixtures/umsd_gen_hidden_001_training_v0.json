@@ -1,0 +1,149 @@
+{
+  "schema_id": "UMSD-GEN-MULTISYMBOL-OBSERVATIONS",
+  "schema_version": "0.1.0",
+  "corpus_id": "UMSD-GEN-HIDDEN-001-DRAFT",
+  "artifact_id": "A-TRAIN-001",
+  "partition": "training",
+  "signature": {
+    "carrier_sort": "Carrier",
+    "symbols": [
+      {
+        "id": "f0",
+        "kind": "function",
+        "arity": 2
+      },
+      {
+        "id": "f1",
+        "kind": "function",
+        "arity": 1
+      },
+      {
+        "id": "c0",
+        "kind": "constant",
+        "arity": 0
+      }
+    ]
+  },
+  "examples": [
+    {
+      "id": "TR-001",
+      "carrier_size": 2,
+      "interpretations": [
+        {
+          "symbol_id": "f0",
+          "values": [
+            0,
+            1,
+            1,
+            0
+          ]
+        },
+        {
+          "symbol_id": "f1",
+          "values": [
+            0,
+            1
+          ]
+        },
+        {
+          "symbol_id": "c0",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "TR-002",
+      "carrier_size": 3,
+      "interpretations": [
+        {
+          "symbol_id": "f0",
+          "values": [
+            0,
+            1,
+            2,
+            1,
+            2,
+            0,
+            2,
+            0,
+            1
+          ]
+        },
+        {
+          "symbol_id": "f1",
+          "values": [
+            0,
+            2,
+            1
+          ]
+        },
+        {
+          "symbol_id": "c0",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "id": "TR-003",
+      "carrier_size": 6,
+      "interpretations": [
+        {
+          "symbol_id": "f0",
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            1,
+            0,
+            4,
+            5,
+            2,
+            3,
+            2,
+            3,
+            0,
+            1,
+            5,
+            4,
+            3,
+            2,
+            5,
+            4,
+            0,
+            1,
+            4,
+            5,
+            1,
+            0,
+            3,
+            2,
+            5,
+            4,
+            3,
+            2,
+            1,
+            0
+          ]
+        },
+        {
+          "symbol_id": "f1",
+          "values": [
+            0,
+            1,
+            2,
+            4,
+            3,
+            5
+          ]
+        },
+        {
+          "symbol_id": "c0",
+          "value": 0
+        }
+      ]
+    }
+  ]
+}

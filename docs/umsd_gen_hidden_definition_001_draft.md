@@ -1,6 +1,6 @@
 # UMSD-GEN-HIDDEN-001 — hidden-definition and held-out-consequence pilot
 
-**Status:** design draft only; not a frozen preregistration, implemented benchmark, or experimental result.  
+**Status:** design draft; a first strict observation-format slice and synthetic development fixtures are implemented, but this is not a frozen preregistration, complete benchmark, or experimental discovery result.  
 **Programme:** UMSD-FUNDAMENTAL-001 / UMSD-GEN-001  
 **Design target:** bounded rediscovery of a known algebraic structure from neutral finite-operation observations.  
 **Date:** 11 December 2026
@@ -12,6 +12,18 @@ Can a bounded system infer a compact, typed axiom package for a familiar algebra
 This is the next step beyond UMSD-GEN-AXIOM-PROP-001/002. Those controls propose individual equations for one binary operation. They do not synthesize a multi-symbol definition or recover a whole axiom package. This pilot adds a binary operation, a unary operation, and a distinguished constant, while keeping the hypothesis language deliberately narrow.
 
 The intended result is **known-structure rediscovery**, not novel mathematics. The group structure is the reference target used to test the discovery pipeline. A successful finite-table run alone would not prove a universal theorem.
+
+## 2A. Initial observation-format implementation (development slice)
+
+A first representation-only slice now exists alongside this design:
+
+- JSON Schema: `schemas/umsd_gen_multisymbol_observations_v1.schema.json`;
+- strict validator and loaders: `src/umsd/multisymbol_observations.py`;
+- separate development artifacts: `src/fixtures/umsd_gen_hidden_001_training_v0.json` and `src/fixtures/umsd_gen_hidden_001_evaluation_v0.json`.
+
+The signature uses neutral identifiers `f0` (binary function), `f1` (unary function), and `c0` (constant). Function tables use a declared row-major argument order, with the final argument varying fastest. The loader requires an artifact-level partition; the training loader rejects an evaluation artifact and returns only the training artifact's examples. Signature compatibility can be checked by the separate evaluator after both files are independently loaded.
+
+The development training controls are finite group tables of orders 2, 3 and 6. The development evaluation controls contain a group table of order 4 and a two-element monoid with a deliberately non-inverting unary interpretation. These are synthetic software controls, not frozen hidden data, not a held-out secrecy guarantee, and not a proposer result. The public repository exposes both artifacts. The format does not yet include a candidate generator, axiom proposer, Lean importer for this observation signature, or a proof that a package is identifiable from these samples.
 
 ## 2. Bounded mathematical signature
 
