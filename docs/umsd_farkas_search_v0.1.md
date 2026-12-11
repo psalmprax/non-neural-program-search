@@ -1,6 +1,6 @@
 # UMSD-STRUCT-008 — Bounded exact Farkas-certificate proposer
 
-**Status:** implemented and merged as PR #25; Core passed all 30 steps and QPhase passed all 17 steps.  
+**Status:** implemented as PR #25; coefficient and arithmetic-operation budgets are being added in PR #34. Baseline Core passed all 30 steps and QPhase passed all 17 steps.  
 **Date:** 10 December 2026  
 **Module:** `src/umsd/farkas_search.py`
 
@@ -53,13 +53,28 @@ The proposer first requires STRUCT-003 exact dynamical conjugacy and a caller-su
 - `DYNAMICAL_MAP_NOT_VERIFIED`: STRUCT-003 completed but did not establish the supplied map.
 - `DYNAMICAL_MAP_UNRESOLVED_BUDGET`: STRUCT-003 could not complete within its polynomial-term or rational coefficient-bit budget; no Farkas support search is started.
 - `FARKAS_PROPOSAL_VERIFICATION_FAILED`: the separate verifier rejected a constructed proposal; the candidate is not accepted.
+- `UNRESOLVED_COEFFICIENT_BUDGET`: an input or intermediate rational exceeded `max_coefficient_bits`; no partial/accepted certificate is returned.
+- `UNRESOLVED_ARITHMETIC_BUDGET`: multiplier construction exceeded `max_arithmetic_operations`; no partial/accepted certificate is returned.
 
 ## Scope and limits
 
 The search is exact and complete over the declared support class for Farkas multipliers, but the combinatorial count can grow quickly. It does not search for a common feasible point, handle empty domains, return counterexamples, support strict/disjunctive/nonlinear constraints, or discover coordinate maps. The supplied dynamics map remains a prerequisite.
 
-The proposer is a bounded proof-search component, not a heuristic optimizer. Its prerequisite STRUCT-003 call uses the default 16,384-bit rational ceiling; exhaustion remains explicitly unresolved and is never treated as a failed map. This ceiling does not yet bound the Farkas multiplier search arithmetic itself. Search exhaustion is unresolved, and only the independent verifier can issue a preservation result.
+The proposer is a bounded proof-search component, not a heuristic optimizer. It accepts `max_coefficient_bits` (default 16,384) and `max_arithmetic_operations` (default 1,000,000), independently of the precomputed `max_candidate_subsets` limit (default 100,000). The same rational ceilings are passed to STRUCT-003 and to a fresh, separate budget instance in the independent STRUCT-007 verifier. Every Gaussian-elimination division, multiplication and subtraction is checked, as are all candidate proof-identity products and sums. If the proposer or verifier exhausts either rational budget, the result is unresolved and no candidate certificate is exposed as accepted. The result reports the proposer-side operation count and coefficient metrics; the nested verification result reports its own separate metrics.
 
 ## Tests
 
-Synthetic tests cover exact scaled half-spaces, two-dimensional redundant constraints derived by combining source rows, equality expansion, common-point, verified-map and unresolved-dynamical-budget gates, complete budget calculation with no partial output, non-implication abstention, and unconstrained nonempty domains.
+Synthetic tests cover exact scaled half-spaces, two-dimensional redundant constraints derived by combining source rows, equality expansion, common-point, verified-map and unresolved-dynamical-budget gates, complete budget calculation with no partial output, non-implication abstention, unconstrained nonempty domains, Gaussian-elimination intermediate growth, oversized rational inputs, and arithmetic-operation exhaustion.
+
+
+## Exact arithmetic resource accounting
+
+STRUCT-008 uses the shared `umsd.rational_budget.ExactRationalBudget` utility. It checks every rational supplied to or created by the proposer, including lifted generators, the target vector, Gaussian-elimination matrix values, normalized pivots, elimination products/differences, solved multipliers, and the final independently reconstructed implication identities. It tracks the maximum numerator/denominator bit length and the count of exact rational arithmetic operations.
+
+The three independent limits have different meanings:
+
+- `max_candidate_subsets` bounds the complete finite support enumeration and is checked before any subset is searched.
+- `max_coefficient_bits` bounds the size of every rational input and intermediate.
+- `max_arithmetic_operations` bounds the exact rational operation count during proposal generation.
+
+The independent STRUCT-007 verifier runs with the same configured limits but a fresh operation counter. It must complete its own checks before the proposer returns `FARKAS_PROPOSALS_FOUND`. Exhaustion at either stage returns an unresolved status and withholds the proposal.
