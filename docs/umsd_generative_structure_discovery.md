@@ -1,6 +1,6 @@
 # UMSD-GEN-001 — definition-first generative structure discovery
 
-**Status:** proposed research track; design specification, not an implemented discovery capability  
+**Status:** research track; candidate representation v1 implemented on the consolidated branch, discovery capability not implemented  
 **Date:** 11 December 2026  
 **Parent objective:** UMSD-FUNDAMENTAL-001 — discovery of generative mathematical structures
 
@@ -200,7 +200,7 @@ No gate implies empirical transfer. No formal proof of a theorem implies novelty
 
 ## 11. Immediate engineering sequence
 
-1. Freeze the GEN-001 machine-readable candidate schema and a small set of semigroup/monoid/group examples.
+1. **Partially implemented:** schema v1, strict corpus validator, and hand-authored semigroup/monoid/group reference controls. This completes the representation slice only; no discovery result is claimed.
 2. Build an importer that maps schema entries to Lean declarations while preserving the distinction between definitions, axioms, conjectures, and theorems.
 3. Build a verifier that compiles examples, records axiom dependencies, and runs proof/negative controls.
 4. Implement one bounded symbolic axiom proposer and one independent proposer; keep any LLM proposer optional.
@@ -208,4 +208,4 @@ No gate implies empirical transfer. No formal proof of a theorem implies novelty
 6. Preregister the hidden-definition/held-out-consequence benchmark and baselines.
 7. Run the pilot, publish failures as well as successes, and decide whether the search architecture merits expansion.
 
-**Current status:** design only. None of the GEN-001 discovery, axiom-synthesis, or benchmark capabilities described here should be treated as implemented until code, tests, and CI demonstrate them.
+**Current status:** the versioned candidate representation, strict Python validator, JSON Schema and three hand-authored algebra reference controls are implemented on this branch. Their tests validate representation and fail-closed parsing only. The Lean importer, proof/axiom-dependency verifier, symbolic proposers, finite-model and countermodel search, preregistered benchmark, blind replication, empirical transfer and prior-art review remain unimplemented. No discovery, consistency, theorem-validity, independence or novelty claim follows from the schema tests.

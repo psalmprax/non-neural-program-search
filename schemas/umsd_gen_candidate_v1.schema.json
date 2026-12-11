@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:umsd:gen-candidate:1.0.0",
+  "title": "UMSD-GEN-001 Candidate Package v1",
+  "description": "A typed, provenance-bearing candidate definition for the bounded one-sorted first-order algebra pilot. Schema validation checks representation, not truth, consistency, novelty, or proof validity.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_id", "schema_version", "candidate_id", "candidate_status", "ambient", "signature", "definition", "axioms", "maps", "equivalences", "derived_constructions", "predicted_consequences", "provenance"],
+  "properties": {
+    "schema_id": {"const": "UMSD-GEN-CANDIDATE"},
+    "schema_version": {"const": "1.0.0"},
+    "candidate_id": {"$ref": "#/$defs/identifier"},
+    "candidate_status": {"enum": ["KNOWN_REFERENCE_CONTROL", "PROPOSED_CANDIDATE"]},
+    "ambient": {"type": "object", "additionalProperties": false, "required": ["logic", "carrier_sort", "nonempty_carrier"], "properties": {"logic": {"const": "first_order_equality"}, "carrier_sort": {"$ref": "#/$defs/identifier"}, "nonempty_carrier": {"const": true}}},
+    "signature": {"type": "object", "additionalProperties": false, "required": ["sorts", "symbols"], "properties": {"sorts": {"type": "array", "minItems": 1, "maxItems": 1, "items": {"type": "object", "additionalProperties": false, "required": ["id", "kind"], "properties": {"id": {"$ref": "#/$defs/identifier"}, "kind": {"const": "uninterpreted"}}}}, "symbols": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/symbol"}}}},
+    "definition": {"type": "object", "additionalProperties": false, "required": ["name", "kind", "primitive_symbols", "extends"], "properties": {"name": {"$ref": "#/$defs/nonEmptyString"}, "kind": {"const": "axiom_characterized_structure"}, "primitive_symbols": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/identifier"}}, "extends": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/identifier"}}}},
+    "axioms": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/axiom"}},
+    "maps": {"type": "array", "items": {"$ref": "#/$defs/map"}},
+    "equivalences": {"type": "array", "items": {"$ref": "#/$defs/equivalence"}},
+    "derived_constructions": {"type": "array", "items": {"$ref": "#/$defs/derivedConstruction"}},
+    "predicted_consequences": {"type": "array", "items": {"$ref": "#/$defs/consequence"}},
+    "provenance": {"$ref": "#/$defs/provenance"}
+  },
+  "$defs": {
+    "identifier": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.:-]*$"},
+    "nonEmptyString": {"type": "string", "minLength": 1, "pattern": ".*\\S.*"},
+    "symbol": {"type": "object", "additionalProperties": false, "required": ["id", "kind", "input_sorts", "output_sort"], "properties": {"id": {"$ref": "#/$defs/identifier"}, "kind": {"enum": ["constant", "function"]}, "input_sorts": {"type": "array", "items": {"$ref": "#/$defs/identifier"}}, "output_sort": {"$ref": "#/$defs/identifier"}}},
+    "term": {"oneOf": [
+      {"type": "object", "additionalProperties": false, "required": ["variable"], "properties": {"variable": {"$ref": "#/$defs/identifier"}}, "minProperties": 1, "maxProperties": 1},
+      {"type": "object", "additionalProperties": false, "required": ["constant"], "properties": {"constant": {"$ref": "#/$defs/identifier"}}, "minProperties": 1, "maxProperties": 1},
+      {"type": "object", "additionalProperties": false, "required": ["apply"], "properties": {"apply": {"type": "object", "additionalProperties": false, "required": ["symbol", "arguments"], "properties": {"symbol": {"$ref": "#/$defs/identifier"}, "arguments": {"type": "array", "items": {"$ref": "#/$defs/term"}}}}}, "minProperties": 1, "maxProperties": 1}
+    ]},
+    "formula": {"oneOf": [
+      {"type": "object", "additionalProperties": false, "required": ["equals"], "properties": {"equals": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/term"}}}, "minProperties": 1, "maxProperties": 1},
+      {"type": "object", "additionalProperties": false, "required": ["and"], "properties": {"and": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/formula"}}}, "minProperties": 1, "maxProperties": 1},
+      {"type": "object", "additionalProperties": false, "required": ["or"], "properties": {"or": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/formula"}}}, "minProperties": 1, "maxProperties": 1},
+      {"type": "object", "additionalProperties": false, "required": ["implies"], "properties": {"implies": {"type": "object", "additionalProperties": false, "required": ["if", "then"], "properties": {"if": {"$ref": "#/$defs/formula"}, "then": {"$ref": "#/$defs/formula"}}}}, "minProperties": 1, "maxProperties": 1},
+      {"type": "object", "additionalProperties": false, "required": ["forall"], "properties": {"forall": {"$ref": "#/$defs/quantifier"}}, "minProperties": 1, "maxProperties": 1},
+      {"type": "object", "additionalProperties": false, "required": ["exists"], "properties": {"exists": {"$ref": "#/$defs/quantifier"}}, "minProperties": 1, "maxProperties": 1}
+    ]},
+    "quantifier": {"type": "object", "additionalProperties": false, "required": ["variables", "body"], "properties": {"variables": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/identifier"}}, "body": {"$ref": "#/$defs/formula"}}},
+    "axiom": {"type": "object", "additionalProperties": false, "required": ["id", "kind", "label", "formula"], "properties": {"id": {"$ref": "#/$defs/identifier"}, "kind": {"const": "axiom"}, "label": {"$ref": "#/$defs/nonEmptyString"}, "formula": {"$ref": "#/$defs/formula"}}},
+    "map": {"type": "object", "additionalProperties": false, "required": ["id", "kind", "source_candidate_id", "target_candidate_id", "carrier_map_symbol", "preserves_operations"], "properties": {"id": {"$ref": "#/$defs/identifier"}, "kind": {"const": "homomorphism"}, "source_candidate_id": {"$ref": "#/$defs/identifier"}, "target_candidate_id": {"$ref": "#/$defs/identifier"}, "carrier_map_symbol": {"$ref": "#/$defs/identifier"}, "preserves_operations": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["source_symbol_id", "target_symbol_id"], "properties": {"source_symbol_id": {"$ref": "#/$defs/identifier"}, "target_symbol_id": {"$ref": "#/$defs/identifier"}}}}}},
+    "equivalence": {"type": "object", "additionalProperties": false, "required": ["id", "kind", "forward_map_id", "inverse_map_id"], "properties": {"id": {"$ref": "#/$defs/identifier"}, "kind": {"enum": ["isomorphism", "definitional_equivalence"]}, "forward_map_id": {"$ref": "#/$defs/identifier"}, "inverse_map_id": {"$ref": "#/$defs/identifier"}}},
+    "derivedConstruction": {"type": "object", "additionalProperties": false, "required": ["id", "kind", "name", "description", "depends_on_axioms"], "properties": {"id": {"$ref": "#/$defs/identifier"}, "kind": {"enum": ["substructure", "quotient", "product", "generated_substructure", "other"]}, "name": {"$ref": "#/$defs/nonEmptyString"}, "description": {"$ref": "#/$defs/nonEmptyString"}, "depends_on_axioms": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/identifier"}}}},
+    "consequence": {"type": "object", "additionalProperties": false, "required": ["id", "label", "statement", "status", "uses_axioms"], "properties": {"id": {"$ref": "#/$defs/identifier"}, "label": {"$ref": "#/$defs/nonEmptyString"}, "statement": {"$ref": "#/$defs/formula"}, "status": {"enum": ["conjecture", "proved_theorem"]}, "uses_axioms": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/identifier"}}, "proof": {"type": "object", "additionalProperties": false, "required": ["system", "artifact_ref", "axiom_dependencies"], "properties": {"system": {"$ref": "#/$defs/nonEmptyString"}, "artifact_ref": {"$ref": "#/$defs/nonEmptyString"}, "axiom_dependencies": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/identifier"}}}}}, "allOf": [
+      {"if": {"properties": {"status": {"const": "proved_theorem"}}, "required": ["status"]}, "then": {"required": ["proof"]}},
+      {"if": {"properties": {"status": {"const": "conjecture"}}, "required": ["status"]}, "then": {"not": {"required": ["proof"]}}}
+    ]},
+    "provenance": {"type": "object", "additionalProperties": false, "required": ["source_corpus", "source_references", "source_license_status", "extraction_method", "search_grammar", "proposer", "seed", "compute_budget", "stopping_reason"], "properties": {"source_corpus": {"type": "array", "items": {"type": "string"}}, "source_references": {"type": "array", "items": {"type": "string"}}, "source_license_status": {"$ref": "#/$defs/nonEmptyString"}, "extraction_method": {"$ref": "#/$defs/nonEmptyString"}, "search_grammar": {"$ref": "#/$defs/nonEmptyString"}, "proposer": {"type": "object", "additionalProperties": false, "required": ["name", "version"], "properties": {"name": {"$ref": "#/$defs/nonEmptyString"}, "version": {"$ref": "#/$defs/nonEmptyString"}}}, "seed": {"type": ["integer", "null"]}, "compute_budget": {"type": "object", "additionalProperties": false, "required": ["unit", "limit"], "properties": {"unit": {"$ref": "#/$defs/nonEmptyString"}, "limit": {"type": "number", "minimum": 0}}}, "stopping_reason": {"$ref": "#/$defs/nonEmptyString"}}
+  }
+}
