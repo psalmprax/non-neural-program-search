@@ -434,3 +434,29 @@ def test_farkas_search_preserves_struct003_arithmetic_budget_abstention():
     assert result.candidate_subsets_examined == 0
     assert result.certificate is None
     assert not result.complete
+
+
+
+def test_farkas_search_abstains_inside_gaussian_elimination_without_partial_certificate():
+    source = zero_field("x")
+    target = zero_field("y")
+    source_domain = LinearConstraintSet(("x",), (con((1,), "LE", 2),))
+    target_domain = LinearConstraintSet(("y",), (con((1,), "LE", 2),))
+
+    result = search_farkas_domain_equivalence(
+        source,
+        target,
+        ((1,),),
+        source_domain,
+        target_domain,
+        common_feasible_point=(0,),
+        max_candidate_subsets=100,
+        max_arithmetic_operations=8,
+    )
+
+    assert result.status == UNRESOLVED_ARITHMETIC_BUDGET
+    assert result.certificate is None
+    assert result.candidate_subsets_examined == 2
+    assert not result.complete
+    assert result.arithmetic_operations == 9
+    assert result.max_arithmetic_operations == 8
