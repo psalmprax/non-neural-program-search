@@ -72,7 +72,7 @@ def require_list(value: Any, where: str) -> list[Any]:
 
 def coefficient_terms(model: dict[str, Any], dimension: int, where: str) -> list[dict[tuple[int, ...], Fraction]]:
     variables = require_list(model.get("variables"), f"{where}.variables")
-    if len(variables) != dimension or any(not isinstance(v, str) for v in variables) or len(set(variables)) != dimension:
+    if len(variables) != dimension or any(not isinstance(v, str) or not v for v in variables) or len(set(variables)) != dimension:
         fail(f"{where}: invalid or duplicate state variable inventory")
     components = require_list(model.get("components"), f"{where}.components")
     if len(components) != dimension:
@@ -111,7 +111,8 @@ def scalar_poly_coefficients(model: dict[str, Any], where: str) -> tuple[Fractio
     for i, item in enumerate(terms):
         term = require_dict(item, f"{where}.terms[{i}]")
         powers = require_list(term.get("powers"), f"{where}.powers")
-        if len(powers) != 1 or powers[0] not in (1, 2):
+        if (len(powers) != 1 or isinstance(powers[0], bool) or
+                not isinstance(powers[0], int) or powers[0] not in (1, 2)):
             fail(f"{where}: only x and x^2 monomials are supported")
         degree = powers[0]
         if degree in found:
@@ -202,33 +203,59 @@ def box_bounds(domain_value: Any, dimension: int, where: str, expected_variables
 
 
 def semantic_data(model: dict[str, Any], where: str) -> dict[str, Any]:
+    model_variables = require_list(model.get("variables"), f"{where}.model.variables")
+    if (not model_variables or any(not isinstance(v, str) or not v for v in model_variables)
+            or len(set(model_variables)) != len(model_variables)):
+        fail(f"{where}: invalid model variable inventory")
     sem = require_dict(model.get("semantics"), f"{where}.semantics")
     variables = require_list(sem.get("variables"), f"{where}.semantics.variables")
-    if not variables:
-        fail(f"{where}: at least one state variable is required")
+    if len(variables) != len(model_variables):
+        fail(f"{where}: semantic variable count differs from model variable count")
     kinds: list[str] = []
     dimensions: list[list[Fraction]] = []
+    unit_labels: list[str] = []
     unit_scales: list[Fraction] = []
     for i, variable_value in enumerate(variables):
         variable = require_dict(variable_value, f"{where}.variables[{i}]")
-        kinds.append(variable.get("quantity_kind"))
+        if variable.get("name") != model_variables[i]:
+            fail(f"{where}: semantic variable order/name differs from model declaration")
+        quantity_kind = variable.get("quantity_kind")
+        if not isinstance(quantity_kind, str) or not quantity_kind:
+            fail(f"{where}.variables[{i}]: quantity_kind must be a non-empty string")
+        kinds.append(quantity_kind)
         dim_raw = require_list(variable.get("dimension_exponents"), f"{where}.dimension_exponents")
+        if len(dim_raw) != 7:
+            fail(f"{where}.variables[{i}]: expected seven SI base-dimension exponents")
         dimensions.append([rational(v, f"{where}.dimension_exponents[{j}]")
                           for j, v in enumerate(dim_raw)])
-        unit_scales.append(rational(variable.get("unit_to_si_scale"), f"{where}.unit_to_si_scale"))
+        unit_label = variable.get("unit_label")
+        if not isinstance(unit_label, str) or not unit_label:
+            fail(f"{where}.variables[{i}]: unit_label must be a non-empty string")
+        unit_labels.append(unit_label)
+        unit_scale = rational(variable.get("unit_to_si_scale"), f"{where}.unit_to_si_scale")
+        if unit_scale <= 0:
+            fail(f"{where}.variables[{i}]: unit_to_si_scale must be positive")
+        unit_scales.append(unit_scale)
     tags: dict[str, list[str]] = {}
     for key in ("assumption_tags", "constraint_tags", "forcing_tags", "parameter_tags",
                 "admissible_state_tags", "boundary_condition_tags"):
         values = require_list(sem.get(key), f"{where}.{key}")
-        if any(not isinstance(x, str) for x in values):
-            fail(f"{where}.{key}: expected strings")
+        if any(not isinstance(x, str) or not x for x in values):
+            fail(f"{where}.{key}: expected non-empty strings")
         tags[key] = values
+    time_unit_label = sem.get("time_unit_label")
+    if not isinstance(time_unit_label, str) or not time_unit_label:
+        fail(f"{where}: time_unit_label must be a non-empty string")
+    time_scale = rational(sem.get("time_unit_to_si_scale"), f"{where}.time_unit_to_si_scale")
+    if time_scale <= 0:
+        fail(f"{where}: time_unit_to_si_scale must be positive")
     return {
         "kinds": kinds,
         "dimensions": dimensions,
+        "unit_labels": unit_labels,
         "unit_scales": unit_scales,
-        "time_unit_label": sem.get("time_unit_label"),
-        "time_scale": rational(sem.get("time_unit_to_si_scale"), f"{where}.time_unit_to_si_scale"),
+        "time_unit_label": time_unit_label,
+        "time_scale": time_scale,
         "tags": tags,
     }
 
@@ -323,6 +350,12 @@ def render(data: dict[str, Any], raw: bytes) -> str:
         emit("fixtureId", "String", sliteral(data["fixture_set_id"])),
         emit("fixtureStatus", "String", sliteral(data.get("status", ""))),
         emit("humanReviewRecorded", "Bool", "true" if data.get("review", {}).get("human_review") is True else "false"),
+        emit("reviewDelegatedByOwner", "Bool", "true" if review.get("delegated_by_repository_owner") is True else "false"),
+        emit("provenanceKind", "String", sliteral(provenance.get("kind"))),
+        emit("sourceDataPresent", "Bool", "true" if provenance.get("source_data") is not None else "false"),
+        emit("empiricalValidationRecorded", "Bool", "true" if provenance.get("empirical_validation") is True else "false"),
+        emit("independentDomainDerivationRecorded", "Bool", "true" if provenance.get("independent_domain_derivation") is True else "false"),
+        emit("crossDomainTransferEvidenceRecorded", "Bool", "true" if provenance.get("cross_domain_transfer_evidence") is True else "false"),
     ]
 
     scalar_fields = [
@@ -377,6 +410,7 @@ def render(data: dict[str, Any], raw: bytes) -> str:
         lines.append(emit(prefix + "Parameters", "List String", llist(item["tags"]["parameter_tags"])))
         lines.append(emit(prefix + "Admissible", "List String", llist(item["tags"]["admissible_state_tags"])))
         lines.append(emit(prefix + "Boundaries", "List String", llist(item["tags"]["boundary_condition_tags"])))
+        lines.append(emit(prefix + "UnitLabels", "List String", llist(item["unit_labels"])))
         lines.append(emit(prefix + "UnitScales", "List ℚ", qlist(item["unit_scales"])))
 
     append_semantics("pos001Source", sem1s)
@@ -415,38 +449,49 @@ def parse_fixture(raw: bytes) -> dict[str, Any]:
         fail(f"non-standard JSON constant {value} is forbidden")
     def reject_float(value: str) -> None:
         fail(f"floating-point JSON number {value} is forbidden")
-    data = json.loads(raw.decode("utf-8"), parse_constant=reject_constant, parse_float=reject_float)
+    def reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        result: dict[str, Any] = {}
+        for key, value in pairs:
+            if key in result:
+                fail(f"duplicate JSON object key {key!r} is forbidden")
+            result[key] = value
+        return result
+    data = json.loads(
+        raw.decode("utf-8"),
+        parse_constant=reject_constant,
+        parse_float=reject_float,
+        object_pairs_hook=reject_duplicate_keys,
+    )
     return require_dict(data, "fixture")
 
 
 def self_test(data: dict[str, Any], raw: bytes) -> None:
     baseline = render(data, raw)
-    mutations = []
+    changed_inputs = []
 
     changed = copy.deepcopy(data)
     changed["positive_control"]["source"]["components"][0]["terms"][1]["coefficient"] = [-1, 99]
-    mutations.append((changed, "pos001SourceQuadratic"))
+    changed_inputs.append((changed, "pos001SourceQuadratic"))
 
     changed = copy.deepcopy(data)
     changed["coordinate_map_source_equals_A_target"] = [[[99, 1]]]
-    mutations.append((changed, "pos001Map"))
+    changed_inputs.append((changed, "pos001Map"))
 
     changed = copy.deepcopy(data)
     changed["positive_control"]["source"]["state_domain"]["constraints"][1]["bound"] = [101, 1]
-    mutations.append((changed, "pos001SourceUpper"))
+    changed_inputs.append((changed, "pos001SourceUpper"))
 
     changed = copy.deepcopy(data)
     changed["positive_control"]["target"]["semantics"]["variables"][0]["quantity_kind"] = "mutated_kind"
-    mutations.append((changed, "pos001TargetKinds"))
+    changed_inputs.append((changed, "pos001TargetKinds"))
 
-    detected = 0
-    for changed_data, expected_marker in mutations:
+    for changed_data, expected_marker in changed_inputs:
         mutated_bytes = json.dumps(changed_data, sort_keys=True, separators=(",", ":")).encode("utf-8")
         try:
             generated = render(changed_data, mutated_bytes)
         except ValueError:
-            # A mutation that violates a cross-field invariant must be rejected.
-            detected += 1
+            # Cross-field inconsistencies, such as a changed map with a stale SI matrix,
+            # must be rejected before Lean compilation.
             continue
         if generated == baseline:
             fail(f"mutation did not change generated Lean module: {expected_marker}")
@@ -454,10 +499,52 @@ def self_test(data: dict[str, Any], raw: bytes) -> None:
             fail(f"mutation did not reach expected generated field: {expected_marker}")
         if hashlib.sha256(mutated_bytes).hexdigest() not in generated:
             fail("mutated fixture digest was not emitted")
-        detected += 1
-    if detected != 4:
-        fail("not all fixture mutations were detected")
-    print("generator self-test: all 4 fixture mutations changed proof inputs or were rejected")
+
+    rejected_inputs = []
+
+    changed = copy.deepcopy(data)
+    changed["positive_control"]["source"]["semantics"]["variables"][0]["name"] = "wrong_name"
+    rejected_inputs.append((changed, "semantic/model variable name mismatch"))
+
+    changed = copy.deepcopy(data)
+    changed["positive_control"]["source"]["components"][0]["terms"][0]["powers"][0] = True
+    rejected_inputs.append((changed, "boolean exponent"))
+
+    changed = copy.deepcopy(data)
+    changed["positive_control"]["source"]["semantics"]["variables"][0]["unit_to_si_scale"] = [0, 1]
+    rejected_inputs.append((changed, "non-positive unit scale"))
+
+    changed = copy.deepcopy(data)
+    changed["provenance"]["empirical_validation"] = True
+    rejected_inputs.append((changed, "empirical provenance mutation"))
+
+    changed = copy.deepcopy(data)
+    changed["review"]["human_review"] = True
+    rejected_inputs.append((changed, "human-review provenance mutation"))
+
+    for changed_data, label in rejected_inputs:
+        mutated_bytes = json.dumps(changed_data, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        try:
+            render(changed_data, mutated_bytes)
+        except ValueError:
+            continue
+        fail(f"invalid mutation was accepted: {label}")
+
+    try:
+        parse_fixture(b'{"schema_version":1,"schema_version":2}')
+    except ValueError:
+        pass
+    else:
+        fail("duplicate JSON object keys were accepted")
+
+    try:
+        parse_fixture(b'{"schema_version":1.0}')
+    except ValueError:
+        pass
+    else:
+        fail("floating-point JSON values were accepted")
+
+    print("generator self-test: 4 proof-input mutations and 7 invalid-input mutations rejected or detected")
 
 
 def main() -> None:
