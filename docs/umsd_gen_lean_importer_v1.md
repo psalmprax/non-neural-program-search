@@ -4,7 +4,7 @@
 
 ## Purpose
 
-This slice connects the versioned candidate representation to Lean 4 for the restricted one-sorted first-order equality fragment. It is an importer, not a proof-producing search algorithm.
+This slice connects the versioned candidate representation to Lean 4 for the restricted one-sorted first-order equality fragment with logical negation. It is an importer, not a proof-producing search algorithm.
 
 Run from the repository root:
 
@@ -20,6 +20,7 @@ The generated module is a build product. CI regenerates it from the candidate co
 - The schema's non-empty-carrier declaration is represented by a carrier_nonempty : Nonempty α field in the candidate structure.
 - Each constant symbol becomes an α-valued structure field.
 - Each n-ary function symbol becomes a curried Lean function field α → ... → α.
+- The formula grammar supports equality, negation, conjunction, disjunction, implication, and universal/existential quantification. Negation is translated to Lean's logical negation (¬).
 - Each JSON axiom becomes a proposition-valued structure field. It is an assumption carried by any instance of the structure, not a global Lean axiom.
 - Each predicted consequence becomes a def with result type Prop, taking a candidate structure as input. The importer does not emit a theorem or proof term.
 - A consequence whose input metadata says proved_theorem is still emitted only as a proposition. The external proof reference is not imported or trusted by this tool.
@@ -38,3 +39,6 @@ Multi-sorted logic, non-equality relations, partial functions, higher-order/depe
 A generated structure type may be uninhabited. A successful Lean build proves that the generated declarations are well-typed; it does not prove that the candidate admits a model, is consistent in a stronger metatheoretic sense, is nontrivial, or is new. The structure fields express the candidate axioms as requirements on an instance. A consequence declaration is just a proposition, not evidence that it follows.
 
 The next slice is the verifier: construct explicit reference instances, prove the reference consequences in Lean, inspect axiom dependencies, and add positive/negative compilation controls. Only then should a proposer or countermodel engine be connected.
+
+
+Schema v1.1 includes a fourth manually authored reference package, `NontrivialGroup`, with an existential disequality axiom. The importer translates this axiom into a Lean proposition-valued structure field but does not prove it or supply a model automatically.

@@ -27,9 +27,9 @@ def test_importer_emits_structures_for_semigroup_monoid_and_group(tmp_path):
     output = tmp_path / "GeneratedCandidates.lean"
     summaries = generate_lean_module(FIXTURE, output)
     source = output.read_text(encoding="utf-8")
-    assert [item["definition_name"] for item in summaries] == ["Semigroup", "Monoid", "Group"]
-    assert source.count("structure CandidateStructure (α : Type u) where") == 3
-    assert source.count("carrier_nonempty : Nonempty α") == 3
+    assert [item["definition_name"] for item in summaries] == ["Semigroup", "Monoid", "Group", "NontrivialGroup"]
+    assert source.count("structure CandidateStructure (α : Type u) where") == 4
+    assert source.count("carrier_nonempty : Nonempty α") == 4
     assert re.search(r"sym_mul_[0-9a-f]{10} : α → α → α", source)
     assert re.search(r"sym_one_[0-9a-f]{10} : α", source)
     assert re.search(r"sym_inv_[0-9a-f]{10} : α → α", source)
@@ -133,3 +133,11 @@ def test_identifier_encoding_is_deterministic_and_does_not_emit_schema_names_ver
         r"(?m)^namespace Candidate_GROUP_namespace_theorem_[0-9a-f]{10}$",
         source,
     )
+
+
+def test_importer_translates_negation_without_promoting_it_to_a_theorem():
+    source = render_lean_module(read_candidates(), "4" * 64)
+    assert "¬" in source
+    assert "def predicted_CONJ_SEMIGROUP_RIGHT_IDENTITY_EXISTS_" in source
+    assert "def predicted_CONJ_LEFT_CANCEL_" in source
+    assert not re.search(r"(?m)^\s*theorem\s+", source)

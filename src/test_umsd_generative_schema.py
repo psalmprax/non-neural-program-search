@@ -30,11 +30,11 @@ def by_name(corpus, name):
     return next(item for item in corpus["candidates"] if item["definition"]["name"] == name)
 
 
-def test_reference_corpus_contains_semigroup_monoid_and_group_controls():
+def test_reference_corpus_contains_semigroup_monoid_group_and_nontrivial_group_controls():
     summaries = load_candidate_corpus(FIXTURE)
-    assert [item["definition_name"] for item in summaries] == ["Semigroup", "Monoid", "Group"]
-    assert [item["axiom_count"] for item in summaries] == [1, 3, 5]
-    assert [item["predicted_consequence_count"] for item in summaries] == [1, 1, 1]
+    assert [item["definition_name"] for item in summaries] == ["Semigroup", "Monoid", "Group", "NontrivialGroup"]
+    assert [item["axiom_count"] for item in summaries] == [1, 3, 5, 6]
+    assert [item["predicted_consequence_count"] for item in summaries] == [1, 1, 1, 1]
     assert all(item["candidate_status"] == "KNOWN_REFERENCE_CONTROL" for item in summaries)
 
 
@@ -50,8 +50,9 @@ def test_semigroup_false_near_miss_is_recorded_as_a_conjecture_not_an_axiom():
 def test_schema_document_is_valid_json_and_declares_recursive_logic_grammar():
     schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
     assert schema["$schema"] == "https://json-schema.org/draft/2020-12/schema"
-    assert schema["properties"]["schema_version"]["const"] == "1.0.0"
+    assert schema["properties"]["schema_version"]["const"] == "1.1.0"
     assert {"term", "formula", "axiom", "consequence", "provenance"} <= set(schema["$defs"])
+    assert "not" in [next(iter(item["properties"])) for item in schema["$defs"]["formula"]["oneOf"]]
 
 
 def test_axiom_and_consequence_roles_are_separate_and_consequences_list_only_axiom_dependencies():
@@ -186,3 +187,21 @@ def test_duplicate_candidate_ids_are_rejected(tmp_path):
     path.write_text(json.dumps(corpus), encoding="utf-8")
     with pytest.raises(CandidateValidationError, match="candidate IDs must be unique"):
         load_candidate_corpus(path)
+
+
+def test_negation_can_express_nontriviality_and_rejects_unbound_variables():
+    nontrivial_group = by_name(read_corpus(), "NontrivialGroup")
+    axiom = next(item for item in nontrivial_group["axioms"] if item["id"] == "AX-NONTRIVIAL")
+    assert axiom["formula"] == {
+        "exists": {
+            "variables": ["x"],
+            "body": {"not": {"equals": [{"variable": "x"}, {"constant": "one"}]}},
+        }
+    }
+    assert validate_candidate_document(nontrivial_group)["axiom_count"] == 6
+
+    malformed = copy.deepcopy(nontrivial_group)
+    axiom = next(item for item in malformed["axioms"] if item["id"] == "AX-NONTRIVIAL")
+    axiom["formula"]["exists"]["body"]["not"]["equals"][0] = {"variable": "unbound"}
+    with pytest.raises(CandidateValidationError, match="unbound variable"):
+        validate_candidate_document(malformed)

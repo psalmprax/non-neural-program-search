@@ -64,6 +64,9 @@ def _render_formula(formula: dict[str, Any], variables: dict[str, str],
         lhs = _render_term(left, variables, symbol_fields, instance)
         rhs = _render_term(right, variables, symbol_fields, instance)
         return f"({lhs} = {rhs})"
+    if "not" in formula:
+        nested = _render_formula(formula["not"], variables, symbol_fields, instance)
+        return f"(¬{nested})"
     if "and" in formula:
         return "(" + " ∧ ".join(
             _render_formula(item, variables, symbol_fields, instance)

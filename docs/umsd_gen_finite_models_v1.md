@@ -9,7 +9,7 @@ This tool asks two finite, falsifiable questions about one validated candidate p
 1. Is there an interpretation of its declared constants and operations on a carrier of one of the searched finite sizes that satisfies every declared axiom?
 2. Among those axiom-satisfying interpretations, is there a finite countermodel to any predicted consequence?
 
-It enumerates the complete operation tables for the declared signature. It evaluates the schema's first-order equality formula grammar directly over finite carriers. It does not sample models, fit tables, or trust a candidate's own status labels.
+It enumerates the complete operation tables for the declared signature. It evaluates the schema's first-order equality-and-negation formula grammar directly over finite carriers. It does not sample models, fit tables, or trust a candidate's own status labels.
 
 ## Run
 
@@ -34,12 +34,11 @@ Statuses are deliberately bounded:
 |---|---|
 | `FINITE_MODEL_FOUND` | At least one searched finite interpretation satisfies all axioms. The witness is returned. |
 | `NO_MODEL_FOUND_WITHIN_BOUND` | The complete requested carrier-size range was exhausted without a model. |
-| `NO_AXIOM_MODEL_FOUND_WITHIN_BOUND` | No axiom-satisfying model was found in the complete finite range, so no consequences could be evaluated in a candidate model. |
 | `UNRESOLVED_BUDGET` | An interpretation, expression-evaluation, or operation-table budget stopped the search. |
 | `COUNTERMODEL_FOUND` | A returned finite model satisfies all candidate axioms and falsifies the selected consequence. |
 | `NO_COUNTERMODEL_FOUND_WITHIN_BOUND` | No countermodel was found among the completely enumerated models in the requested range. This is not a proof of the consequence. |
 
-When a budget is exhausted after a model or countermodel has already been found, the witness remains valid and is retained, but `search_complete` is false. Unresolved consequences are not silently promoted. If the search finds no axiom-satisfying models in the range, consequences receive `NO_AXIOM_MODEL_FOUND_WITHIN_BOUND`, not `NO_COUNTERMODEL_FOUND_WITHIN_BOUND`, because there was no model in which to test them.
+When a budget is exhausted after a model or countermodel has already been found, the witness remains valid and is retained, but `search_complete` is false. Unresolved consequences are not silently promoted.
 
 ## A critical limitation of the current formula language
 
@@ -69,3 +68,6 @@ The monoid identity-uniqueness and group left-cancellation targets are searched 
 - Input is validated by the candidate schema validator before search.
 
 A complete result means exhaustive only over the requested finite carrier sizes and the declared search fragment. No result here establishes infinite-model existence, general consistency, logical independence, theoremhood, novelty, or empirical transfer.
+
+
+Schema v1.1 supports logical negation, allowing an explicit nontriviality axiom. The reference corpus includes a `NontrivialGroup` package with `∃ x, ¬(x = one)`. Searching carrier sizes one through two must reject the singleton interpretation and find a two-element group model. The same evaluator is used for all recursive formula constructors, including negation.

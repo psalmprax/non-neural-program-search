@@ -25,7 +25,6 @@ UNRESOLVED_BUDGET = "UNRESOLVED_BUDGET"
 
 COUNTERMODEL_FOUND = "COUNTERMODEL_FOUND"
 NO_COUNTERMODEL_FOUND_WITHIN_BOUND = "NO_COUNTERMODEL_FOUND_WITHIN_BOUND"
-NO_AXIOM_MODEL_FOUND_WITHIN_BOUND = "NO_AXIOM_MODEL_FOUND_WITHIN_BOUND"
 
 
 class FiniteModelSearchError(ValueError):
@@ -212,6 +211,10 @@ def _formula_value(
             _term_value(left, environment, interpretation, carrier_size, budget)
             == _term_value(right, environment, interpretation, carrier_size, budget)
         )
+    if "not" in formula:
+        return not _formula_value(
+            formula["not"], environment, interpretation, carrier_size, budget
+        )
     if "and" in formula:
         return all(
             _formula_value(item, environment, interpretation, carrier_size, budget)
@@ -359,12 +362,10 @@ def search_finite_models(
         witness = countermodels.get(consequence_id)
         if witness is not None:
             consequence_status = COUNTERMODEL_FOUND
-        elif not search_complete:
-            consequence_status = UNRESOLVED_BUDGET
-        elif models_found == 0:
-            consequence_status = NO_AXIOM_MODEL_FOUND_WITHIN_BOUND
-        else:
+        elif search_complete:
             consequence_status = NO_COUNTERMODEL_FOUND_WITHIN_BOUND
+        else:
+            consequence_status = UNRESOLVED_BUDGET
         consequence_results.append(
             ConsequenceCountermodelResult(consequence_id, consequence_status, witness)
         )

@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 SCHEMA_ID = "UMSD-GEN-CANDIDATE"
-SCHEMA_VERSION = "1.0.0"
+SCHEMA_VERSION = "1.1.0"
 _IDENTIFIER = re.compile(r"^[A-Za-z][A-Za-z0-9_.:-]*$")
 
 
@@ -106,6 +106,9 @@ def _check_formula(formula: Any, variables: set[str], symbols: dict[str, dict[st
             _fail(f"{path}.equals", "must be a two-element list of terms")
         _check_term(value[0], variables, symbols, f"{path}.equals[0]")
         _check_term(value[1], variables, symbols, f"{path}.equals[1]")
+        return
+    if key == "not":
+        _check_formula(value, variables, symbols, f"{path}.not")
         return
     if key in {"and", "or"}:
         if not isinstance(value, list) or len(value) < 2:
