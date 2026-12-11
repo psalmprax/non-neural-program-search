@@ -9,6 +9,7 @@ from umsd.semantic_envelope import (
     DYNAMICAL_MAP_UNRESOLVED_BUDGET,
     SEMANTIC_METADATA_COMPATIBLE,
     SEMANTIC_METADATA_INCOMPATIBLE,
+    SEMANTIC_METADATA_UNRESOLVED_ARITHMETIC_BUDGET,
     SemanticModelEnvelope,
     SemanticEnvelopeInputError,
     SemanticVariable,
@@ -329,3 +330,41 @@ def test_semantic_si_coordinate_matrix_obeys_rational_bit_budget():
     assert result.si_transformation_matrix is None
     assert result.max_coefficient_bits == 64
     assert result.largest_coefficient_bits == 65
+
+
+
+def test_semantic_si_scaling_has_its_own_arithmetic_operation_budget():
+    source = PolynomialVectorField(variables=("x",), components=({},))
+    target = PolynomialVectorField(variables=("y",), components=({},))
+    result = adjudicate_semantic_correspondence(
+        source,
+        target,
+        ((1,),),
+        semantics("source", "mechanics", "x"),
+        semantics("target", "robotics", "y"),
+        max_arithmetic_operations=1,
+    )
+
+    # STRUCT-003 completes its one matrix-rank operation. The semantic phase
+    # then exceeds its own one-operation budget during SI scale conversion.
+    assert result.status == SEMANTIC_METADATA_UNRESOLVED_ARITHMETIC_BUDGET
+    assert not result.complete
+    assert result.si_transformation_matrix is None
+    assert result.max_arithmetic_operations == 1
+    assert result.arithmetic_operations == 2
+
+
+def test_semantic_success_reports_its_separate_si_arithmetic_count():
+    source = PolynomialVectorField(variables=("x",), components=({},))
+    target = PolynomialVectorField(variables=("y",), components=({},))
+    result = adjudicate_semantic_correspondence(
+        source,
+        target,
+        ((1,),),
+        semantics("source", "mechanics", "x"),
+        semantics("target", "robotics", "y"),
+        max_arithmetic_operations=10,
+    )
+    assert result.status == SEMANTIC_METADATA_COMPATIBLE
+    assert result.max_arithmetic_operations == 10
+    assert result.arithmetic_operations == 2

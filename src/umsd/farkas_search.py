@@ -20,6 +20,8 @@ from typing import Sequence
 from .constraint_preservation import LinearConstraintSet
 from .farkas_preservation import (
     FARKAS_DOMAIN_PRESERVED,
+    FARKAS_UNRESOLVED_ARITHMETIC_BUDGET,
+    FARKAS_UNRESOLVED_COEFFICIENT_BUDGET,
     FarkasDomainEquivalenceCertificate,
     FarkasDomainEquivalenceResult,
     FarkasImplicationCertificate,
@@ -29,10 +31,16 @@ from .farkas_preservation import (
     verify_farkas_domain_equivalence,
 )
 from .invariants import PolynomialVectorField
+from .rational_budget import (
+    ArithmeticOperationBudgetExceeded,
+    CoefficientBitBudgetExceeded,
+    ExactRationalBudget,
+)
 from .system_equivalence import (
     SYSTEM_EQUIVALENT,
     UNRESOLVED_BUDGET as SYSTEM_UNRESOLVED_EXPANSION_BUDGET,
     SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET,
+    SYSTEM_UNRESOLVED_ARITHMETIC_BUDGET,
     LinearSystemEquivalenceResult,
     verify_linear_conjugacy,
 )
@@ -44,6 +52,10 @@ COMMON_FEASIBLE_POINT_INVALID = "COMMON_FEASIBLE_POINT_INVALID"
 DYNAMICAL_MAP_NOT_VERIFIED = "DYNAMICAL_MAP_NOT_VERIFIED"
 DYNAMICAL_MAP_UNRESOLVED_BUDGET = "DYNAMICAL_MAP_UNRESOLVED_BUDGET"
 FARKAS_PROPOSAL_VERIFICATION_FAILED = "FARKAS_PROPOSAL_VERIFICATION_FAILED"
+UNRESOLVED_COEFFICIENT_BUDGET = "UNRESOLVED_COEFFICIENT_BUDGET"
+UNRESOLVED_ARITHMETIC_BUDGET = "UNRESOLVED_ARITHMETIC_BUDGET"
+DEFAULT_MAX_COEFFICIENT_BITS = 16_384
+DEFAULT_MAX_ARITHMETIC_OPERATIONS = 1_000_000
 
 Rational = int | Fraction
 
@@ -96,10 +108,18 @@ def farkas_support_candidate_count(
 def _solve_independent_columns(
     columns: tuple[tuple[Fraction, ...], ...],
     target: tuple[Fraction, ...],
+    *,
+    budget: ExactRationalBudget | None = None,
 ) -> tuple[Fraction, ...] | None:
-    """Solve M*z=target exactly when the selected columns are independent."""
+    """Solve M*z=target exactly, accounting for every elimination operation."""
     dimension = len(target)
     count = len(columns)
+    if budget is not None:
+        for column in columns:
+            for value in column:
+                budget.check(value)
+        for value in target:
+            budget.check(value)
     if count == 0:
         return () if all(value == 0 for value in target) else None
     if count > dimension:
@@ -127,17 +147,28 @@ def _solve_independent_columns(
             return None
         matrix[pivot_row], matrix[selected] = matrix[selected], matrix[pivot_row]
         pivot = matrix[pivot_row][column]
-        matrix[pivot_row] = [value / pivot for value in matrix[pivot_row]]
+        if budget is not None:
+            matrix[pivot_row] = [
+                budget.divide(value, pivot) for value in matrix[pivot_row]
+            ]
+        else:
+            matrix[pivot_row] = [value / pivot for value in matrix[pivot_row]]
 
         for row in range(dimension):
             if row == pivot_row:
                 continue
             factor = matrix[row][column]
             if factor:
-                matrix[row] = [
-                    value - factor * pivot_value
-                    for value, pivot_value in zip(matrix[row], matrix[pivot_row])
-                ]
+                if budget is not None:
+                    matrix[row] = [
+                        budget.subtract(value, budget.multiply(factor, pivot_value))
+                        for value, pivot_value in zip(matrix[row], matrix[pivot_row])
+                    ]
+                else:
+                    matrix[row] = [
+                        value - factor * pivot_value
+                        for value, pivot_value in zip(matrix[row], matrix[pivot_row])
+                    ]
         pivot_rows.append(pivot_row)
         pivot_row += 1
 
@@ -147,6 +178,9 @@ def _solve_independent_columns(
                 return None
 
     solution = tuple(matrix[pivot_rows[column]][count] for column in range(count))
+    if budget is not None:
+        for value in solution:
+            budget.check(value)
     if any(value < 0 for value in solution):
         return None
     return solution
@@ -157,6 +191,8 @@ def _find_implication_certificate(
     destination_row: tuple[tuple[Fraction, ...], Fraction],
     *,
     dimension: int,
+    budget: ExactRationalBudget | None = None,
+    examined_counter: list[int] | None = None,
 ) -> tuple[FarkasImplicationCertificate | None, int]:
     """Find one exact nonnegative conic representation for a destination row."""
     # Lift each source inequality a*y <= b to generator (a,b). The final
@@ -166,14 +202,26 @@ def _find_implication_certificate(
         for coefficients, bound in source_rows
     ) + ((Fraction(0),) * dimension + (Fraction(1),),)
     target = destination_row[0] + (destination_row[1],)
+    if budget is not None:
+        for generator in generators:
+            for value in generator:
+                budget.check(value)
+        for value in target:
+            budget.check(value)
 
     examined = 0
     max_support = min(dimension + 1, len(generators))
     for support_size in range(0, max_support + 1):
         for selected_indices in combinations(range(len(generators)), support_size):
             examined += 1
+            if examined_counter is not None:
+                examined_counter[0] += 1
             selected_columns = tuple(generators[index] for index in selected_indices)
-            solution = _solve_independent_columns(selected_columns, target)
+            solution = _solve_independent_columns(
+                selected_columns,
+                target,
+                budget=budget,
+            )
             if solution is None:
                 continue
 
@@ -189,17 +237,35 @@ def _find_implication_certificate(
                 candidate = FarkasImplicationCertificate(tuple(multipliers))
                 # Recheck the defining implication identity independently of
                 # the conic solve's internal matrix representation.
-                derived_coefficients = tuple(
-                    sum(
-                        candidate.multipliers[i] * source_rows[i][0][column]
+                if budget is not None:
+                    for value in candidate.multipliers:
+                        budget.check(value)
+                    derived_coefficients = tuple(
+                        budget.sum(
+                            budget.multiply(
+                                candidate.multipliers[i],
+                                source_rows[i][0][column],
+                            )
+                            for i in range(len(source_rows))
+                        )
+                        for column in range(dimension)
+                    )
+                    derived_bound = budget.sum(
+                        budget.multiply(candidate.multipliers[i], source_rows[i][1])
                         for i in range(len(source_rows))
                     )
-                    for column in range(dimension)
-                )
-                derived_bound = sum(
-                    candidate.multipliers[i] * source_rows[i][1]
-                    for i in range(len(source_rows))
-                )
+                else:
+                    derived_coefficients = tuple(
+                        sum(
+                            candidate.multipliers[i] * source_rows[i][0][column]
+                            for i in range(len(source_rows))
+                        )
+                        for column in range(dimension)
+                    )
+                    derived_bound = sum(
+                        candidate.multipliers[i] * source_rows[i][1]
+                        for i in range(len(source_rows))
+                    )
                 if (
                     all(weight >= 0 for weight in candidate.multipliers)
                     and derived_coefficients == destination_row[0]
@@ -225,6 +291,10 @@ class FarkasCertificateSearchResult:
     complete: bool
     scope: str
     reason: str
+    max_coefficient_bits: int = DEFAULT_MAX_COEFFICIENT_BITS
+    largest_coefficient_bits: int = 0
+    max_arithmetic_operations: int = DEFAULT_MAX_ARITHMETIC_OPERATIONS
+    arithmetic_operations: int = 0
 
 
 def search_farkas_domain_equivalence(
@@ -237,16 +307,15 @@ def search_farkas_domain_equivalence(
     *,
     max_candidate_subsets: int = 100_000,
     max_intermediate_terms: int = 100_000,
+    max_coefficient_bits: int = DEFAULT_MAX_COEFFICIENT_BITS,
+    max_arithmetic_operations: int = DEFAULT_MAX_ARITHMETIC_OPERATIONS,
 ) -> FarkasCertificateSearchResult:
     """Search the complete bounded-support Farkas class for both inclusions.
 
-    The total number of support subsets across both directions is computed
-    before any enumeration. If it exceeds max_candidate_subsets, the result is
-    UNRESOLVED_SEARCH_BUDGET and no partial certificate is returned.
-
-    Caratheodory makes the support-size bound complete for Farkas
-    representations in R^(dimension+1). The proposer still cannot overrule
-    the exact STRUCT-003 and Farkas certificate referees.
+    Candidate-subset enumeration, exact rational coefficient size, and exact
+    rational arithmetic work have independent limits. The proposer and its
+    separate verifier each receive the declared rational limits. Any resource
+    exhaustion returns an unresolved status and no accepted/partial certificate.
     """
     if not isinstance(source_constraints, LinearConstraintSet):
         raise FarkasSearchInputError("source_constraints must be a LinearConstraintSet")
@@ -264,35 +333,65 @@ def search_farkas_domain_equivalence(
         or max_candidate_subsets < 1
     ):
         raise FarkasSearchInputError("max_candidate_subsets must be a positive integer")
+    try:
+        budget = ExactRationalBudget(
+            max_coefficient_bits=max_coefficient_bits,
+            max_arithmetic_operations=max_arithmetic_operations,
+        )
+    except ValueError as exc:
+        raise FarkasSearchInputError(str(exc)) from exc
 
-    point = _rational_tuple(common_feasible_point, "common_feasible_point")
     system_result = verify_linear_conjugacy(
         source,
         target,
         transformation_matrix,
         max_intermediate_terms=max_intermediate_terms,
+        max_coefficient_bits=max_coefficient_bits,
+        max_arithmetic_operations=max_arithmetic_operations,
     )
     scope = (
         "bounded exact Farkas multiplier proposal over all linearly independent "
-        "supports of size at most dimension+1, with precomputed complete search "
-        "budget and separate exact STRUCT-003/Farkas verification"
+        "supports of size at most dimension+1, with precomputed support-count "
+        "budget, exact-rational coefficient/operation budgets, and separate "
+        "exact STRUCT-003/Farkas verification"
     )
-    empty_result = dict(
+
+    def metrics() -> dict[str, int]:
+        values = budget.metrics()
+        values["largest_coefficient_bits"] = max(
+            budget.largest_coefficient_bits,
+            system_result.largest_coefficient_bits,
+        )
+        return values
+
+    def result_fields(
+        *,
         certificate=None,
         verification=None,
-        system_verification=system_result,
-        candidate_subsets_total=0,
-        candidate_subsets_examined=0,
+        total=0,
+        examined=0,
         failed_direction=None,
         failed_row_index=None,
         complete=False,
-        scope=scope,
-    )
+    ):
+        return dict(
+            certificate=certificate,
+            verification=verification,
+            system_verification=system_result,
+            candidate_subsets_total=total,
+            candidate_subsets_examined=examined,
+            failed_direction=failed_direction,
+            failed_row_index=failed_row_index,
+            complete=complete,
+            scope=scope,
+            **metrics(),
+        )
 
     if system_result.status != SYSTEM_EQUIVALENT:
         unresolved = system_result.status in (
             SYSTEM_UNRESOLVED_EXPANSION_BUDGET,
             SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET,
+            SYSTEM_UNRESOLVED_ARITHMETIC_BUDGET,
         )
         return FarkasCertificateSearchResult(
             status=(
@@ -304,110 +403,139 @@ def search_farkas_domain_equivalence(
                 "Farkas proposal search was not attempted because the exact "
                 f"dynamical map was not verified or resolved: {system_result.status}"
             ),
-            **empty_result,
+            **result_fields(),
         )
 
-    transformed_source_rows = _rows_for_domain(
-        source_constraints,
-        source.variables,
-        system_result.transformation_matrix,
-    )
-    target_rows = _rows_for_domain(target_constraints, target.variables)
-    point_ok = (
-        len(point) == target.dimension
-        and _satisfies(point, transformed_source_rows)
-        and _satisfies(point, target_rows)
-    )
-    if not point_ok:
-        return FarkasCertificateSearchResult(
-            status=COMMON_FEASIBLE_POINT_INVALID,
-            reason=(
-                "the supplied exact rational point does not satisfy both "
-                "the transformed source and target domains"
-            ),
-            **empty_result,
+    total = 0
+    examined_counter = [0]
+    try:
+        transformed_source_rows = _rows_for_domain(
+            source_constraints,
+            source.variables,
+            system_result.transformation_matrix,
+            budget=budget,
         )
-
-    total = (
-        len(target_rows)
-        * farkas_support_candidate_count(len(transformed_source_rows), target.dimension)
-        + len(transformed_source_rows)
-        * farkas_support_candidate_count(len(target_rows), target.dimension)
-    )
-    if total > max_candidate_subsets:
-        return FarkasCertificateSearchResult(
-            status=UNRESOLVED_SEARCH_BUDGET,
-            reason=(
-                f"the complete Farkas support class contains {total} candidate "
-                f"subsets, exceeding max_candidate_subsets={max_candidate_subsets}; "
-                "no partial enumeration or certificate was returned"
-            ),
-            **{
-                **empty_result,
-                "candidate_subsets_total": total,
-            },
+        target_rows = _rows_for_domain(
+            target_constraints,
+            target.variables,
+            budget=budget,
         )
-
-    examined = 0
-    forward: list[FarkasImplicationCertificate] = []
-    for row_index, destination_row in enumerate(target_rows):
-        certificate, count = _find_implication_certificate(
-            transformed_source_rows,
-            destination_row,
-            dimension=target.dimension,
+        point = tuple(
+            budget.check(value)
+            for value in _rational_tuple(common_feasible_point, "common_feasible_point")
         )
-        examined += count
-        if certificate is None:
+        point_ok = (
+            len(point) == target.dimension
+            and _satisfies(point, transformed_source_rows, budget=budget)
+            and _satisfies(point, target_rows, budget=budget)
+        )
+        if not point_ok:
             return FarkasCertificateSearchResult(
-                status=NO_FARKAS_CERTIFICATE_FOUND,
+                status=COMMON_FEASIBLE_POINT_INVALID,
                 reason=(
-                    "no nonnegative Farkas multiplier certificate was found "
-                    "for this destination row after exhaustive support search; "
-                    "this result is not emitted as a domain non-equivalence verdict"
+                    "the supplied exact rational point does not satisfy both "
+                    "the transformed source and target domains"
                 ),
-                **{
-                    **empty_result,
-                    "candidate_subsets_total": total,
-                    "candidate_subsets_examined": examined,
-                    "failed_direction": "SOURCE_TO_TARGET",
-                    "failed_row_index": row_index,
-                    "complete": False,
-                },
+                **result_fields(),
             )
-        forward.append(certificate)
 
-    reverse: list[FarkasImplicationCertificate] = []
-    for row_index, destination_row in enumerate(transformed_source_rows):
-        certificate, count = _find_implication_certificate(
-            target_rows,
-            destination_row,
-            dimension=target.dimension,
+        total = (
+            len(target_rows)
+            * farkas_support_candidate_count(
+                len(transformed_source_rows),
+                target.dimension,
+            )
+            + len(transformed_source_rows)
+            * farkas_support_candidate_count(len(target_rows), target.dimension)
         )
-        examined += count
-        if certificate is None:
+        if total > max_candidate_subsets:
             return FarkasCertificateSearchResult(
-                status=NO_FARKAS_CERTIFICATE_FOUND,
+                status=UNRESOLVED_SEARCH_BUDGET,
                 reason=(
-                    "no nonnegative Farkas multiplier certificate was found "
-                    "for this reverse-inclusion row after exhaustive support search; "
-                    "this result is not emitted as a domain non-equivalence verdict"
+                    f"the complete Farkas support class contains {total} candidate "
+                    f"subsets, exceeding max_candidate_subsets={max_candidate_subsets}; "
+                    "no partial enumeration or certificate was returned"
                 ),
-                **{
-                    **empty_result,
-                    "candidate_subsets_total": total,
-                    "candidate_subsets_examined": examined,
-                    "failed_direction": "TARGET_TO_SOURCE",
-                    "failed_row_index": row_index,
-                    "complete": False,
-                },
+                **result_fields(total=total),
             )
-        reverse.append(certificate)
 
-    proposed = FarkasDomainEquivalenceCertificate(
-        source_to_target=FarkasInclusionCertificate(tuple(forward)),
-        target_to_source=FarkasInclusionCertificate(tuple(reverse)),
-        common_feasible_point=point,
-    )
+        forward: list[FarkasImplicationCertificate] = []
+        for row_index, destination_row in enumerate(target_rows):
+            certificate, _count = _find_implication_certificate(
+                transformed_source_rows,
+                destination_row,
+                dimension=target.dimension,
+                budget=budget,
+                examined_counter=examined_counter,
+            )
+            if certificate is None:
+                return FarkasCertificateSearchResult(
+                    status=NO_FARKAS_CERTIFICATE_FOUND,
+                    reason=(
+                        "no nonnegative Farkas multiplier certificate was found "
+                        "for this destination row after exhaustive support search; "
+                        "this result is not emitted as a domain non-equivalence verdict"
+                    ),
+                    **result_fields(
+                        total=total,
+                        examined=examined_counter[0],
+                        failed_direction="SOURCE_TO_TARGET",
+                        failed_row_index=row_index,
+                    ),
+                )
+            forward.append(certificate)
+
+        reverse: list[FarkasImplicationCertificate] = []
+        for row_index, destination_row in enumerate(transformed_source_rows):
+            certificate, _count = _find_implication_certificate(
+                target_rows,
+                destination_row,
+                dimension=target.dimension,
+                budget=budget,
+                examined_counter=examined_counter,
+            )
+            if certificate is None:
+                return FarkasCertificateSearchResult(
+                    status=NO_FARKAS_CERTIFICATE_FOUND,
+                    reason=(
+                        "no nonnegative Farkas multiplier certificate was found "
+                        "for this reverse-inclusion row after exhaustive support search; "
+                        "this result is not emitted as a domain non-equivalence verdict"
+                    ),
+                    **result_fields(
+                        total=total,
+                        examined=examined_counter[0],
+                        failed_direction="TARGET_TO_SOURCE",
+                        failed_row_index=row_index,
+                    ),
+                )
+            reverse.append(certificate)
+
+        proposed = FarkasDomainEquivalenceCertificate(
+            source_to_target=FarkasInclusionCertificate(tuple(forward)),
+            target_to_source=FarkasInclusionCertificate(tuple(reverse)),
+            common_feasible_point=point,
+        )
+    except CoefficientBitBudgetExceeded as exc:
+        return FarkasCertificateSearchResult(
+            status=UNRESOLVED_COEFFICIENT_BUDGET,
+            reason=(
+                "Farkas proposal search exceeded max_coefficient_bits; no "
+                f"certificate was emitted: {exc}"
+            ),
+            **result_fields(total=total, examined=examined_counter[0]),
+        )
+    except ArithmeticOperationBudgetExceeded as exc:
+        return FarkasCertificateSearchResult(
+            status=UNRESOLVED_ARITHMETIC_BUDGET,
+            reason=(
+                "Farkas proposal search exceeded max_arithmetic_operations; "
+                f"no certificate was emitted: {exc}"
+            ),
+            **result_fields(total=total, examined=examined_counter[0]),
+        )
+
+    # The independent verifier starts a separate budget with the same limits.
     verification = verify_farkas_domain_equivalence(
         source,
         target,
@@ -416,38 +544,61 @@ def search_farkas_domain_equivalence(
         target_constraints,
         proposed,
         max_intermediate_terms=max_intermediate_terms,
+        max_coefficient_bits=max_coefficient_bits,
+        max_arithmetic_operations=max_arithmetic_operations,
     )
+    if verification.status == FARKAS_UNRESOLVED_COEFFICIENT_BUDGET:
+        return FarkasCertificateSearchResult(
+            status=UNRESOLVED_COEFFICIENT_BUDGET,
+            reason=(
+                "the proposed certificate could not be independently adjudicated "
+                "within max_coefficient_bits; the proposal is withheld"
+            ),
+            **result_fields(
+                verification=verification,
+                total=total,
+                examined=examined_counter[0],
+            ),
+        )
+    if verification.status == FARKAS_UNRESOLVED_ARITHMETIC_BUDGET:
+        return FarkasCertificateSearchResult(
+            status=UNRESOLVED_ARITHMETIC_BUDGET,
+            reason=(
+                "the proposed certificate could not be independently adjudicated "
+                "within max_arithmetic_operations; the proposal is withheld"
+            ),
+            **result_fields(
+                verification=verification,
+                total=total,
+                examined=examined_counter[0],
+            ),
+        )
     if verification.status != FARKAS_DOMAIN_PRESERVED:
         return FarkasCertificateSearchResult(
             status=FARKAS_PROPOSAL_VERIFICATION_FAILED,
-            certificate=proposed,
-            verification=verification,
-            system_verification=system_result,
-            candidate_subsets_total=total,
-            candidate_subsets_examined=examined,
-            failed_direction=None,
-            failed_row_index=None,
-            complete=False,
-            scope=scope,
             reason=(
                 "the proposer constructed a proof object but the independent "
-                "Farkas verifier rejected it; the proposal is not accepted"
+                "Farkas verifier rejected it; the candidate is not accepted"
+            ),
+            **result_fields(
+                certificate=proposed,
+                verification=verification,
+                total=total,
+                examined=examined_counter[0],
             ),
         )
 
     return FarkasCertificateSearchResult(
         status=FARKAS_PROPOSALS_FOUND,
-        certificate=proposed,
-        verification=verification,
-        system_verification=system_result,
-        candidate_subsets_total=total,
-        candidate_subsets_examined=examined,
-        failed_direction=None,
-        failed_row_index=None,
-        complete=True,
-        scope=scope,
         reason=(
             "the complete bounded support search produced bidirectional "
             "Farkas certificates and the independent exact verifier accepted them"
+        ),
+        **result_fields(
+            certificate=proposed,
+            verification=verification,
+            total=total,
+            examined=examined_counter[0],
+            complete=True,
         ),
     )

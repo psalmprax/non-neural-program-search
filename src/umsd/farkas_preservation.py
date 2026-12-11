@@ -21,10 +21,16 @@ from .constraint_preservation import (
     LinearConstraintSet,
 )
 from .invariants import PolynomialVectorField
+from .rational_budget import (
+    ArithmeticOperationBudgetExceeded,
+    CoefficientBitBudgetExceeded,
+    ExactRationalBudget,
+)
 from .system_equivalence import (
     SYSTEM_EQUIVALENT,
     UNRESOLVED_BUDGET as SYSTEM_UNRESOLVED_EXPANSION_BUDGET,
     SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET,
+    SYSTEM_UNRESOLVED_ARITHMETIC_BUDGET,
     LinearSystemEquivalenceResult,
     verify_linear_conjugacy,
 )
@@ -33,6 +39,10 @@ FARKAS_DOMAIN_PRESERVED = "FARKAS_DOMAIN_PRESERVED"
 FARKAS_CERTIFICATE_REJECTED = "FARKAS_CERTIFICATE_REJECTED"
 DYNAMICAL_MAP_NOT_VERIFIED = "DYNAMICAL_MAP_NOT_VERIFIED"
 DYNAMICAL_MAP_UNRESOLVED_BUDGET = "DYNAMICAL_MAP_UNRESOLVED_BUDGET"
+FARKAS_UNRESOLVED_COEFFICIENT_BUDGET = "FARKAS_UNRESOLVED_COEFFICIENT_BUDGET"
+FARKAS_UNRESOLVED_ARITHMETIC_BUDGET = "FARKAS_UNRESOLVED_ARITHMETIC_BUDGET"
+DEFAULT_MAX_COEFFICIENT_BITS = 16_384
+DEFAULT_MAX_ARITHMETIC_OPERATIONS = 1_000_000
 
 Rational = int | Fraction
 InequalityRow = tuple[tuple[Fraction, ...], Fraction]
@@ -144,51 +154,95 @@ class FarkasDomainEquivalenceResult:
     complete: bool
     scope: str
     reason: str
+    max_coefficient_bits: int = DEFAULT_MAX_COEFFICIENT_BITS
+    largest_coefficient_bits: int = 0
+    max_arithmetic_operations: int = DEFAULT_MAX_ARITHMETIC_OPERATIONS
+    arithmetic_operations: int = 0
 
 
 def _rows_for_domain(
     constraints: LinearConstraintSet,
     vector_field_order: tuple[str, ...],
     transformation_matrix: tuple[tuple[Fraction, ...], ...] | None = None,
+    *,
+    budget: ExactRationalBudget | None = None,
 ) -> tuple[InequalityRow, ...]:
     """Expand LE/EQ atoms into ordered rational <= rows, optionally map x=A*y."""
     index = {name: position for position, name in enumerate(constraints.variables)}
     rows: list[InequalityRow] = []
     for constraint in constraints.constraints:
         ordered = tuple(
-            constraint.coefficients[index[name]] for name in vector_field_order
+            budget.check(constraint.coefficients[index[name]])
+            if budget is not None else Fraction(constraint.coefficients[index[name]])
+            for name in vector_field_order
+        )
+        bound = (
+            budget.check(constraint.bound)
+            if budget is not None else Fraction(constraint.bound)
         )
         if transformation_matrix is not None:
-            coefficients = tuple(
-                sum(
-                    ordered[row] * transformation_matrix[row][column]
-                    for row in range(len(vector_field_order))
+            if budget is not None:
+                for matrix_row in transformation_matrix:
+                    for value in matrix_row:
+                        budget.check(value)
+                coefficients = tuple(
+                    budget.sum(
+                        budget.multiply(ordered[row], transformation_matrix[row][column])
+                        for row in range(len(vector_field_order))
+                    )
+                    for column in range(len(vector_field_order))
                 )
-                for column in range(len(vector_field_order))
-            )
+            else:
+                coefficients = tuple(
+                    sum(
+                        ordered[row] * transformation_matrix[row][column]
+                        for row in range(len(vector_field_order))
+                    )
+                    for column in range(len(vector_field_order))
+                )
         else:
             coefficients = ordered
-        bound = constraint.bound
+        if budget is not None:
+            for value in coefficients:
+                budget.check(value)
         rows.append((coefficients, bound))
         if constraint.relation == "EQ":
-            rows.append((tuple(-value for value in coefficients), -bound))
+            if budget is not None:
+                rows.append((tuple(budget.negate(value) for value in coefficients), budget.negate(bound)))
+            else:
+                rows.append((tuple(-value for value in coefficients), -bound))
     return tuple(rows)
 
 
 def _satisfies(
     point: tuple[Fraction, ...],
     rows: tuple[InequalityRow, ...],
+    *,
+    budget: ExactRationalBudget | None = None,
 ) -> bool:
-    return all(
-        sum(coefficient * value for coefficient, value in zip(row, point)) <= bound
-        for row, bound in rows
-    )
+    if budget is None:
+        return all(
+            sum(coefficient * value for coefficient, value in zip(row, point)) <= bound
+            for row, bound in rows
+        )
+    for value in point:
+        budget.check(value)
+    for row, bound in rows:
+        lhs = budget.sum(
+            budget.multiply(coefficient, value)
+            for coefficient, value in zip(row, point)
+        )
+        if lhs > budget.check(bound):
+            return False
+    return True
 
 
 def _verify_inclusion(
     source_rows: tuple[InequalityRow, ...],
     destination_rows: tuple[InequalityRow, ...],
     certificate: FarkasInclusionCertificate,
+    *,
+    budget: ExactRationalBudget | None = None,
 ) -> tuple[bool, tuple[int, ...]]:
     """Check all rational multiplier identities for P(source) subset P(dest)."""
     failures: list[int] = []
@@ -202,22 +256,44 @@ def _verify_inclusion(
         if len(multipliers) != len(source_rows):
             failures.append(row_index)
             continue
+        if budget is not None:
+            for value in multipliers:
+                budget.check(value)
         if any(value < 0 for value in multipliers):
             failures.append(row_index)
             continue
 
-        derived_coefficients = tuple(
-            sum(
-                multipliers[source_index] * source_rows[source_index][0][column]
+        if budget is None:
+            derived_coefficients = tuple(
+                sum(
+                    multipliers[source_index] * source_rows[source_index][0][column]
+                    for source_index in range(len(source_rows))
+                )
+                for column in range(len(target_coefficients))
+            )
+            derived_bound = sum(
+                multipliers[source_index] * source_rows[source_index][1]
                 for source_index in range(len(source_rows))
             )
-            for column in range(len(target_coefficients))
-        )
-        derived_bound = sum(
-            multipliers[source_index] * source_rows[source_index][1]
-            for source_index in range(len(source_rows))
-        )
-        if derived_coefficients != target_coefficients or derived_bound > target_bound:
+        else:
+            derived_coefficients = tuple(
+                budget.sum(
+                    budget.multiply(
+                        multipliers[source_index],
+                        source_rows[source_index][0][column],
+                    )
+                    for source_index in range(len(source_rows))
+                )
+                for column in range(len(target_coefficients))
+            )
+            derived_bound = budget.sum(
+                budget.multiply(multipliers[source_index], source_rows[source_index][1])
+                for source_index in range(len(source_rows))
+            )
+        if (
+            derived_coefficients != target_coefficients
+            or derived_bound > target_bound
+        ):
             failures.append(row_index)
 
     return not failures, tuple(failures)
@@ -232,16 +308,16 @@ def verify_farkas_domain_equivalence(
     certificate: FarkasDomainEquivalenceCertificate,
     *,
     max_intermediate_terms: int = 100_000,
+    max_coefficient_bits: int = DEFAULT_MAX_COEFFICIENT_BITS,
+    max_arithmetic_operations: int = DEFAULT_MAX_ARITHMETIC_OPERATIONS,
 ) -> FarkasDomainEquivalenceResult:
     """Verify exact domain equality under a supplied, exactly verified map.
 
-    If x=A*y, the function first verifies F(A*y)=A*G(y) using STRUCT-003.
-    It then checks a common rational point y satisfying both domains and
-    exact Farkas multipliers for each inequality in each direction.
-
-    A pass proves both inclusions for the declared finite conjunctions.
-    Rejection means at least one requested proof object was invalid or
-    incomplete; it does not prove that the sets are unequal.
+    If x=A*y, STRUCT-003 first verifies F(A*y)=A*G(y). This gate then checks
+    a common rational feasible point and bidirectional Farkas multipliers.
+    Every rational input/intermediate and every rational arithmetic operation
+    in the Farkas phase is accounted for. Exhaustion is UNRESOLVED, never a
+    certificate rejection or a domain non-equivalence verdict.
     """
     if not isinstance(source_constraints, LinearConstraintSet):
         raise FarkasCertificateInputError(
@@ -261,11 +337,21 @@ def verify_farkas_domain_equivalence(
     except ConstraintPreservationInputError as exc:
         raise FarkasCertificateInputError(str(exc)) from exc
 
+    try:
+        budget = ExactRationalBudget(
+            max_coefficient_bits=max_coefficient_bits,
+            max_arithmetic_operations=max_arithmetic_operations,
+        )
+    except ValueError as exc:
+        raise FarkasCertificateInputError(str(exc)) from exc
+
     system_result = verify_linear_conjugacy(
         source,
         target,
         transformation_matrix,
         max_intermediate_terms=max_intermediate_terms,
+        max_coefficient_bits=max_coefficient_bits,
+        max_arithmetic_operations=max_arithmetic_operations,
     )
     scope = (
         "exact equality of nonempty rational polyhedra represented by finite "
@@ -277,6 +363,7 @@ def verify_farkas_domain_equivalence(
         unresolved = system_result.status in (
             SYSTEM_UNRESOLVED_EXPANSION_BUDGET,
             SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET,
+            SYSTEM_UNRESOLVED_ARITHMETIC_BUDGET,
         )
         return FarkasDomainEquivalenceResult(
             status=(
@@ -299,32 +386,99 @@ def verify_farkas_domain_equivalence(
                 "Farkas domain verification was not attempted because the exact "
                 f"dynamical map was not verified or resolved: {system_result.status}"
             ),
+            **{
+                **budget.metrics(),
+                "largest_coefficient_bits": max(
+                    budget.largest_coefficient_bits,
+                    system_result.largest_coefficient_bits,
+                ),
+            },
         )
 
-    transformed_source_rows = _rows_for_domain(
-        source_constraints,
-        source.variables,
-        system_result.transformation_matrix,
-    )
-    target_rows = _rows_for_domain(target_constraints, target.variables)
+    try:
+        transformed_source_rows = _rows_for_domain(
+            source_constraints,
+            source.variables,
+            system_result.transformation_matrix,
+            budget=budget,
+        )
+        target_rows = _rows_for_domain(
+            target_constraints,
+            target.variables,
+            budget=budget,
+        )
 
-    point = certificate.common_feasible_point
-    point_ok = (
-        len(point) == target.dimension
-        and _satisfies(point, transformed_source_rows)
-        and _satisfies(point, target_rows)
-    )
+        point = tuple(budget.check(value) for value in certificate.common_feasible_point)
+        point_ok = (
+            len(point) == target.dimension
+            and _satisfies(point, transformed_source_rows, budget=budget)
+            and _satisfies(point, target_rows, budget=budget)
+        )
 
-    forward_ok, forward_failures = _verify_inclusion(
-        transformed_source_rows,
-        target_rows,
-        certificate.source_to_target,
-    )
-    reverse_ok, reverse_failures = _verify_inclusion(
-        target_rows,
-        transformed_source_rows,
-        certificate.target_to_source,
-    )
+        forward_ok, forward_failures = _verify_inclusion(
+            transformed_source_rows,
+            target_rows,
+            certificate.source_to_target,
+            budget=budget,
+        )
+        reverse_ok, reverse_failures = _verify_inclusion(
+            target_rows,
+            transformed_source_rows,
+            certificate.target_to_source,
+            budget=budget,
+        )
+    except CoefficientBitBudgetExceeded as exc:
+        return FarkasDomainEquivalenceResult(
+            status=FARKAS_UNRESOLVED_COEFFICIENT_BUDGET,
+            system_verification=system_result,
+            transformed_source_rows=(),
+            target_rows=(),
+            common_feasible_point=certificate.common_feasible_point,
+            common_feasible_point_verified=False,
+            source_to_target_verified=False,
+            target_to_source_verified=False,
+            failed_source_to_target_rows=(),
+            failed_target_to_source_rows=(),
+            complete=False,
+            scope=scope,
+            reason=(
+                "Farkas verification exceeded max_coefficient_bits; no proof "
+                f"acceptance or rejection was produced: {exc}"
+            ),
+            **{
+                **budget.metrics(),
+                "largest_coefficient_bits": max(
+                    budget.largest_coefficient_bits,
+                    system_result.largest_coefficient_bits,
+                ),
+            },
+        )
+    except ArithmeticOperationBudgetExceeded as exc:
+        return FarkasDomainEquivalenceResult(
+            status=FARKAS_UNRESOLVED_ARITHMETIC_BUDGET,
+            system_verification=system_result,
+            transformed_source_rows=(),
+            target_rows=(),
+            common_feasible_point=certificate.common_feasible_point,
+            common_feasible_point_verified=False,
+            source_to_target_verified=False,
+            target_to_source_verified=False,
+            failed_source_to_target_rows=(),
+            failed_target_to_source_rows=(),
+            complete=False,
+            scope=scope,
+            reason=(
+                "Farkas verification exceeded max_arithmetic_operations; "
+                f"no proof acceptance or rejection was produced: {exc}"
+            ),
+            **{
+                **budget.metrics(),
+                "largest_coefficient_bits": max(
+                    budget.largest_coefficient_bits,
+                    system_result.largest_coefficient_bits,
+                ),
+            },
+        )
 
     accepted = point_ok and forward_ok and reverse_ok
     return FarkasDomainEquivalenceResult(
@@ -347,4 +501,11 @@ def verify_farkas_domain_equivalence(
             else "one or more exact feasibility or Farkas proof obligations failed; "
             "no domain-equivalence verdict was established"
         ),
+        **{
+            **budget.metrics(),
+            "largest_coefficient_bits": max(
+                budget.largest_coefficient_bits,
+                system_result.largest_coefficient_bits,
+            ),
+        },
     )

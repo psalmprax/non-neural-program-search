@@ -169,3 +169,42 @@ def test_search_validates_coefficient_budget():
                 scales=(1,),
                 max_coefficient_bits=invalid,
             )
+
+
+
+def test_search_treats_arithmetic_operation_exhaustion_as_unresolved():
+    source = PolynomialVectorField(
+        variables=("x",),
+        components=({(200,): 1},),
+    )
+    target = PolynomialVectorField(
+        variables=("y",),
+        components=({(200,): 1},),
+    )
+    result = search_monomial_conjugacy(
+        source,
+        target,
+        scales=(1,),
+        max_intermediate_terms=10,
+        max_arithmetic_operations=10,
+    )
+
+    assert result.status == UNRESOLVED_VERIFICATION_BUDGET
+    assert result.candidates_checked == 1
+    assert result.unresolved_candidates == 1
+    assert result.witness_matrix is None
+    assert not result.search_complete
+
+
+def test_transformation_search_validates_arithmetic_budget():
+    field = oscillator()
+    with pytest.raises(
+        TransformationProposalInputError,
+        match="max_arithmetic_operations must be a positive integer",
+    ):
+        search_monomial_conjugacy(
+            field,
+            field,
+            scales=(1,),
+            max_arithmetic_operations=0,
+        )

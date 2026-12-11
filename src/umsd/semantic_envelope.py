@@ -11,10 +11,17 @@ from fractions import Fraction
 from typing import Sequence
 
 from .invariants import PolynomialVectorField
+from .rational_budget import (
+    ArithmeticOperationBudgetExceeded,
+    CoefficientBitBudgetExceeded,
+    ExactRationalBudget,
+)
 from .system_equivalence import (
     SYSTEM_EQUIVALENT,
     UNRESOLVED_BUDGET as SYSTEM_UNRESOLVED_EXPANSION_BUDGET,
     SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET,
+    SYSTEM_UNRESOLVED_ARITHMETIC_BUDGET,
+    DEFAULT_MAX_ARITHMETIC_OPERATIONS,
     LinearSystemEquivalenceResult,
     verify_linear_conjugacy,
 )
@@ -34,12 +41,9 @@ SEMANTIC_METADATA_INCOMPATIBLE = "SEMANTIC_METADATA_INCOMPATIBLE"
 DYNAMICAL_MAP_NOT_VERIFIED = "DYNAMICAL_MAP_NOT_VERIFIED"
 DYNAMICAL_MAP_UNRESOLVED_BUDGET = "DYNAMICAL_MAP_UNRESOLVED_BUDGET"
 SEMANTIC_METADATA_UNRESOLVED_BUDGET = "SEMANTIC_METADATA_UNRESOLVED_BUDGET"
+SEMANTIC_METADATA_UNRESOLVED_ARITHMETIC_BUDGET = "SEMANTIC_METADATA_UNRESOLVED_ARITHMETIC_BUDGET"
 
 DimensionSignature = tuple[Fraction, ...]
-
-
-class _SemanticCoefficientBudgetExceeded(Exception):
-    """Internal sentinel for exact SI-coordinate coefficient growth."""
 
 
 class SemanticEnvelopeInputError(ValueError):
@@ -226,6 +230,8 @@ class SemanticCorrespondenceResult:
     reason: str
     max_coefficient_bits: int = 16_384
     largest_coefficient_bits: int = 0
+    max_arithmetic_operations: int = DEFAULT_MAX_ARITHMETIC_OPERATIONS
+    arithmetic_operations: int = 0
 
 
 def adjudicate_semantic_correspondence(
@@ -237,6 +243,7 @@ def adjudicate_semantic_correspondence(
     *,
     max_intermediate_terms: int = 100_000,
     max_coefficient_bits: int = 16_384,
+    max_arithmetic_operations: int = DEFAULT_MAX_ARITHMETIC_OPERATIONS,
 ) -> SemanticCorrespondenceResult:
     """Verify dynamics, then check explicit dimension/kind/context metadata.
 
@@ -263,6 +270,14 @@ def adjudicate_semantic_correspondence(
         )
     source_semantics.validate_for(source)
     target_semantics.validate_for(target)
+    if (
+        isinstance(max_arithmetic_operations, bool)
+        or not isinstance(max_arithmetic_operations, int)
+        or max_arithmetic_operations < 1
+    ):
+        raise SemanticEnvelopeInputError(
+            "max_arithmetic_operations must be a positive integer"
+        )
 
     system_result = verify_linear_conjugacy(
         source,
@@ -270,6 +285,7 @@ def adjudicate_semantic_correspondence(
         transformation_matrix,
         max_intermediate_terms=max_intermediate_terms,
         max_coefficient_bits=max_coefficient_bits,
+        max_arithmetic_operations=max_arithmetic_operations,
     )
     scope = (
         "exact polynomial vector-field conjugacy plus declared SI-dimension, "
@@ -279,6 +295,7 @@ def adjudicate_semantic_correspondence(
         unresolved = system_result.status in (
             SYSTEM_UNRESOLVED_EXPANSION_BUDGET,
             SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET,
+            SYSTEM_UNRESOLVED_ARITHMETIC_BUDGET,
         )
         return SemanticCorrespondenceResult(
             status=(
@@ -305,6 +322,8 @@ def adjudicate_semantic_correspondence(
             ),
             max_coefficient_bits=max_coefficient_bits,
             largest_coefficient_bits=system_result.largest_coefficient_bits,
+            max_arithmetic_operations=max_arithmetic_operations,
+            arithmetic_operations=system_result.arithmetic_operations,
         )
 
     source_by_name = {item.name: item for item in source_semantics.variables}
@@ -312,18 +331,23 @@ def adjudicate_semantic_correspondence(
     source_order = tuple(source_by_name[name] for name in source.variables)
     target_order = tuple(target_by_name[name] for name in target.variables)
 
+    try:
+        semantic_budget = ExactRationalBudget(
+            max_coefficient_bits=max_coefficient_bits,
+            max_arithmetic_operations=max_arithmetic_operations,
+        )
+    except ValueError as exc:
+        raise SemanticEnvelopeInputError(str(exc)) from exc
+
     largest_coefficient_bits = system_result.largest_coefficient_bits
 
     def check_coefficient(value: Fraction | int) -> Fraction:
+        rational = semantic_budget.check(value)
         nonlocal largest_coefficient_bits
-        rational = Fraction(value)
-        bits = max(
-            abs(rational.numerator).bit_length(),
-            rational.denominator.bit_length(),
+        largest_coefficient_bits = max(
+            largest_coefficient_bits,
+            semantic_budget.largest_coefficient_bits,
         )
-        largest_coefficient_bits = max(largest_coefficient_bits, bits)
-        if bits > max_coefficient_bits:
-            raise _SemanticCoefficientBudgetExceeded
         return rational
 
     edges: list[tuple[str, str, Fraction]] = []
@@ -339,12 +363,13 @@ def adjudicate_semantic_correspondence(
                 check_coefficient(source_variable.unit_to_si_scale)
                 check_coefficient(target_variable.unit_to_si_scale)
                 check_coefficient(coefficient)
-                scaled_product = (
-                    source_variable.unit_to_si_scale * coefficient
+                scaled_product = semantic_budget.multiply(
+                    source_variable.unit_to_si_scale,
+                    coefficient,
                 )
-                check_coefficient(scaled_product)
-                si_coefficient = (
-                    scaled_product / target_variable.unit_to_si_scale
+                si_coefficient = semantic_budget.divide(
+                    scaled_product,
+                    target_variable.unit_to_si_scale,
                 )
                 si_row.append(check_coefficient(si_coefficient))
                 if not coefficient:
@@ -369,7 +394,7 @@ def adjudicate_semantic_correspondence(
                         )
                     )
             si_matrix.append(tuple(si_row))
-    except _SemanticCoefficientBudgetExceeded:
+    except CoefficientBitBudgetExceeded:
         return SemanticCorrespondenceResult(
             status=SEMANTIC_METADATA_UNRESOLVED_BUDGET,
             system_verification=system_result,
@@ -390,7 +415,40 @@ def adjudicate_semantic_correspondence(
                 "max_coefficient_bits; no semantic metadata verdict was produced"
             ),
             max_coefficient_bits=max_coefficient_bits,
-            largest_coefficient_bits=largest_coefficient_bits,
+            largest_coefficient_bits=max(
+                largest_coefficient_bits,
+                semantic_budget.largest_coefficient_bits,
+            ),
+            max_arithmetic_operations=max_arithmetic_operations,
+            arithmetic_operations=semantic_budget.arithmetic_operations,
+        )
+    except ArithmeticOperationBudgetExceeded:
+        return SemanticCorrespondenceResult(
+            status=SEMANTIC_METADATA_UNRESOLVED_ARITHMETIC_BUDGET,
+            system_verification=system_result,
+            source_model_id=source_semantics.model_id,
+            target_model_id=target_semantics.model_id,
+            source_domain=source_semantics.domain,
+            target_domain=target_semantics.domain,
+            mapping_edges=(),
+            si_transformation_matrix=None,
+            dimension_mismatches=(),
+            quantity_kind_mismatches=(),
+            context_mismatches=(),
+            time_unit_mismatch=None,
+            complete=False,
+            scope=scope,
+            reason=(
+                "SI-scaled semantic coordinate computation exceeded "
+                "max_arithmetic_operations; no metadata verdict was produced"
+            ),
+            max_coefficient_bits=max_coefficient_bits,
+            largest_coefficient_bits=max(
+                largest_coefficient_bits,
+                semantic_budget.largest_coefficient_bits,
+            ),
+            max_arithmetic_operations=max_arithmetic_operations,
+            arithmetic_operations=semantic_budget.arithmetic_operations,
         )
 
     context_mismatches = []
@@ -447,4 +505,6 @@ def adjudicate_semantic_correspondence(
         ),
         max_coefficient_bits=max_coefficient_bits,
         largest_coefficient_bits=largest_coefficient_bits,
+        max_arithmetic_operations=max_arithmetic_operations,
+        arithmetic_operations=semantic_budget.arithmetic_operations,
     )

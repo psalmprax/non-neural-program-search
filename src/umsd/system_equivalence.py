@@ -16,11 +16,18 @@ from itertools import product
 from typing import Mapping, Sequence
 
 from .invariants import PolynomialVectorField
+from .rational_budget import (
+    ArithmeticOperationBudgetExceeded,
+    CoefficientBitBudgetExceeded,
+    ExactRationalBudget,
+)
 
 SYSTEM_EQUIVALENT = "EQUIVALENT_UNDER_SUPPLIED_LINEAR_MAP"
 SYSTEM_NOT_EQUIVALENT = "NOT_EQUIVALENT_UNDER_SUPPLIED_LINEAR_MAP"
 UNRESOLVED_BUDGET = "UNRESOLVED_BUDGET"
 SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET = "UNRESOLVED_COEFFICIENT_BUDGET"
+SYSTEM_UNRESOLVED_ARITHMETIC_BUDGET = "UNRESOLVED_ARITHMETIC_BUDGET"
+DEFAULT_MAX_ARITHMETIC_OPERATIONS = 1_000_000
 
 Monomial = tuple[int, ...]
 Polynomial = dict[Monomial, Fraction]
@@ -33,28 +40,6 @@ class SystemEquivalenceInputError(ValueError):
 
 class _ExpansionBudgetExceeded(Exception):
     """Internal sentinel: exact expansion exceeded the declared term budget."""
-
-
-class _CoefficientBudgetExceeded(Exception):
-    """Internal sentinel: exact rational size exceeded the declared bit ceiling."""
-
-
-@dataclass
-class _CoefficientBitBudget:
-    """Track maximum exact numerator/denominator bit length during one check."""
-
-    max_bits: int
-    largest_bits: int = 0
-
-    def check(self, value: Fraction | int) -> None:
-        rational = Fraction(value)
-        bits = max(
-            abs(rational.numerator).bit_length(),
-            rational.denominator.bit_length(),
-        )
-        self.largest_bits = max(self.largest_bits, bits)
-        if bits > self.max_bits:
-            raise _CoefficientBudgetExceeded
 
 
 @dataclass(frozen=True)
@@ -75,6 +60,8 @@ class LinearSystemEquivalenceResult:
     reason: str
     max_coefficient_bits: int = 16_384
     largest_coefficient_bits: int = 0
+    max_arithmetic_operations: int = DEFAULT_MAX_ARITHMETIC_OPERATIONS
+    arithmetic_operations: int = 0
 
 
 def _normalize_matrix(
@@ -112,7 +99,7 @@ def _normalize_matrix(
 
 def _matrix_rank(
     matrix: Sequence[Sequence[Fraction]],
-    coefficient_budget: _CoefficientBitBudget | None = None,
+    coefficient_budget: ExactRationalBudget | None = None,
 ) -> int:
     """Compute exact rank while checking every rational Gaussian-elimination step."""
     if not matrix:
@@ -133,9 +120,10 @@ def _matrix_rank(
         rows[pivot_row], rows[selected] = rows[selected], rows[pivot_row]
         pivot = rows[pivot_row][column]
         for index, value in enumerate(rows[pivot_row]):
-            divided = value / pivot
-            if coefficient_budget is not None:
-                coefficient_budget.check(divided)
+            divided = (
+                coefficient_budget.divide(value, pivot)
+                if coefficient_budget is not None else value / pivot
+            )
             rows[pivot_row][index] = divided
 
         for r in range(n_rows):
@@ -145,12 +133,14 @@ def _matrix_rank(
             if factor:
                 updated = []
                 for value, pivot_value in zip(rows[r], rows[pivot_row]):
-                    product_value = factor * pivot_value
-                    if coefficient_budget is not None:
-                        coefficient_budget.check(product_value)
-                    difference = value - product_value
-                    if coefficient_budget is not None:
-                        coefficient_budget.check(difference)
+                    product_value = (
+                        coefficient_budget.multiply(factor, pivot_value)
+                        if coefficient_budget is not None else factor * pivot_value
+                    )
+                    difference = (
+                        coefficient_budget.subtract(value, product_value)
+                        if coefficient_budget is not None else value - product_value
+                    )
                     updated.append(difference)
                 rows[r] = updated
 
@@ -165,16 +155,17 @@ def _add_term(
     monomial: Monomial,
     coefficient: Fraction,
     max_terms: int,
-    coefficient_budget: _CoefficientBitBudget | None = None,
+    coefficient_budget: ExactRationalBudget | None = None,
 ) -> None:
     if coefficient_budget is not None:
         coefficient_budget.check(coefficient)
     if not coefficient:
         return
     previous = polynomial.get(monomial, Fraction(0))
-    updated = previous + coefficient
-    if coefficient_budget is not None:
-        coefficient_budget.check(updated)
+    updated = (
+        coefficient_budget.add(previous, coefficient)
+        if coefficient_budget is not None else previous + coefficient
+    )
     if updated:
         polynomial[monomial] = updated
         if len(polynomial) > max_terms:
@@ -187,7 +178,7 @@ def _multiply(
     left: Mapping[Monomial, Fraction],
     right: Mapping[Monomial, Fraction],
     max_terms: int,
-    coefficient_budget: _CoefficientBitBudget | None = None,
+    coefficient_budget: ExactRationalBudget | None = None,
 ) -> Polynomial:
     output: Polynomial = {}
     if not left or not right:
@@ -196,9 +187,10 @@ def _multiply(
         left.items(), right.items()
     ):
         monomial = tuple(a + b for a, b in zip(left_monomial, right_monomial))
-        product_coefficient = left_coefficient * right_coefficient
-        if coefficient_budget is not None:
-            coefficient_budget.check(product_coefficient)
+        product_coefficient = (
+            coefficient_budget.multiply(left_coefficient, right_coefficient)
+            if coefficient_budget is not None else left_coefficient * right_coefficient
+        )
         _add_term(
             output,
             monomial,
@@ -214,16 +206,17 @@ def _add_scaled(
     source: Mapping[Monomial, Fraction],
     scale: Fraction,
     max_terms: int,
-    coefficient_budget: _CoefficientBitBudget | None = None,
+    coefficient_budget: ExactRationalBudget | None = None,
 ) -> None:
     if coefficient_budget is not None:
         coefficient_budget.check(scale)
     if not scale:
         return
     for monomial, coefficient in source.items():
-        product_coefficient = scale * coefficient
-        if coefficient_budget is not None:
-            coefficient_budget.check(product_coefficient)
+        product_coefficient = (
+            coefficient_budget.multiply(scale, coefficient)
+            if coefficient_budget is not None else scale * coefficient
+        )
         _add_term(
             target,
             monomial,
@@ -238,7 +231,7 @@ def _substitute_linear(
     matrix: tuple[tuple[Fraction, ...], ...],
     dimension: int,
     max_terms: int,
-    coefficient_budget: _CoefficientBitBudget | None = None,
+    coefficient_budget: ExactRationalBudget | None = None,
 ) -> Polynomial:
     """Return p(A y), expanding exactly in the target variables y."""
     zero = (0,) * dimension
@@ -289,6 +282,7 @@ def verify_linear_conjugacy(
     *,
     max_intermediate_terms: int = 100_000,
     max_coefficient_bits: int = 16_384,
+    max_arithmetic_operations: int = DEFAULT_MAX_ARITHMETIC_OPERATIONS,
 ) -> LinearSystemEquivalenceResult:
     """Verify source xdot=F(x) and target ydot=G(y) under x=A y.
 
@@ -296,10 +290,10 @@ def verify_linear_conjugacy(
     rational matrix. The function verifies the supplied witness; it does not
     search for a transformation.
 
-    Distinct monomial count is bounded by max_intermediate_terms. Exact
-    numerator/denominator growth is bounded by max_coefficient_bits, including
-    Gaussian elimination for invertibility, polynomial substitution and
-    residual construction. Exhaustion of either limit returns unresolved.
+    Distinct monomial count, exact numerator/denominator size, and exact
+    rational arithmetic operations have independent limits. The rational
+    budgets cover Gaussian elimination, polynomial substitution, and residual
+    construction. Exhaustion of any limit returns unresolved.
     """
     if not isinstance(source, PolynomialVectorField) or not isinstance(
         target, PolynomialVectorField
@@ -324,14 +318,20 @@ def verify_linear_conjugacy(
     ):
         raise SystemEquivalenceInputError("max_coefficient_bits must be a positive integer")
 
+    try:
+        coefficient_budget = ExactRationalBudget(
+            max_coefficient_bits=max_coefficient_bits,
+            max_arithmetic_operations=max_arithmetic_operations,
+        )
+    except ValueError as exc:
+        raise SystemEquivalenceInputError(str(exc)) from exc
+
     dimension = source.dimension
     matrix = _normalize_matrix(transformation_matrix, dimension)
     scope = (
         "exact polynomial vector-field conjugacy under one supplied invertible "
         "rational linear coordinate map x=A*y; no time rescaling"
     )
-    coefficient_budget = _CoefficientBitBudget(max_coefficient_bits)
-
     try:
         for row in matrix:
             for value in row:
@@ -376,7 +376,7 @@ def verify_linear_conjugacy(
             for _monomial, coefficient in canonical:
                 coefficient_budget.check(coefficient)
             residuals.append(canonical)
-    except _CoefficientBudgetExceeded:
+    except CoefficientBitBudgetExceeded:
         return LinearSystemEquivalenceResult(
             status=SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET,
             transformation_matrix=matrix,
@@ -391,7 +391,28 @@ def verify_linear_conjugacy(
                 "no equivalence or non-equivalence verdict was produced"
             ),
             max_coefficient_bits=max_coefficient_bits,
-            largest_coefficient_bits=coefficient_budget.largest_bits,
+            largest_coefficient_bits=coefficient_budget.largest_coefficient_bits,
+            max_arithmetic_operations=max_arithmetic_operations,
+            arithmetic_operations=coefficient_budget.arithmetic_operations,
+        )
+    except ArithmeticOperationBudgetExceeded:
+        return LinearSystemEquivalenceResult(
+            status=SYSTEM_UNRESOLVED_ARITHMETIC_BUDGET,
+            transformation_matrix=matrix,
+            source_variables=source.variables,
+            target_variables=target.variables,
+            residuals=(),
+            complete=False,
+            scope=scope,
+            reason=(
+                "exact rational arithmetic exceeded max_arithmetic_operations "
+                "during matrix-rank verification or polynomial conjugacy expansion; "
+                "no equivalence or non-equivalence verdict was produced"
+            ),
+            max_coefficient_bits=max_coefficient_bits,
+            largest_coefficient_bits=coefficient_budget.largest_coefficient_bits,
+            max_arithmetic_operations=max_arithmetic_operations,
+            arithmetic_operations=coefficient_budget.arithmetic_operations,
         )
     except _ExpansionBudgetExceeded:
         return LinearSystemEquivalenceResult(
@@ -407,7 +428,9 @@ def verify_linear_conjugacy(
                 "no equivalence or non-equivalence verdict was produced"
             ),
             max_coefficient_bits=max_coefficient_bits,
-            largest_coefficient_bits=coefficient_budget.largest_bits,
+            largest_coefficient_bits=coefficient_budget.largest_coefficient_bits,
+            max_arithmetic_operations=max_arithmetic_operations,
+            arithmetic_operations=coefficient_budget.arithmetic_operations,
         )
 
     residual_tuple = tuple(residuals)
@@ -426,5 +449,7 @@ def verify_linear_conjugacy(
             else "at least one exact coordinate residual is nonzero"
         ),
         max_coefficient_bits=max_coefficient_bits,
-        largest_coefficient_bits=coefficient_budget.largest_bits,
+        largest_coefficient_bits=coefficient_budget.largest_coefficient_bits,
+        max_arithmetic_operations=max_arithmetic_operations,
+        arithmetic_operations=coefficient_budget.arithmetic_operations,
     )

@@ -8,6 +8,7 @@ from umsd.system_equivalence import (
     SYSTEM_EQUIVALENT,
     SYSTEM_NOT_EQUIVALENT,
     SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET,
+    SYSTEM_UNRESOLVED_ARITHMETIC_BUDGET,
     UNRESOLVED_BUDGET,
     SystemEquivalenceInputError,
     verify_linear_conjugacy,
@@ -247,3 +248,52 @@ def test_coefficient_bit_limit_is_validated_and_success_reports_size():
     assert result.complete
     assert result.max_coefficient_bits == 16_384
     assert 1 <= result.largest_coefficient_bits <= result.max_coefficient_bits
+
+
+
+def test_arithmetic_operation_budget_bounds_high_degree_single_monomial():
+    # The monomial remains one term throughout substitution, so a term-count
+    # cap alone cannot bound the number of repeated exact multiplications.
+    source = PolynomialVectorField(
+        variables=("x",),
+        components=({(200,): 1},),
+    )
+    target = PolynomialVectorField(
+        variables=("y",),
+        components=({(200,): 1},),
+    )
+
+    result = verify_linear_conjugacy(
+        source,
+        target,
+        ((1,),),
+        max_intermediate_terms=10,
+        max_arithmetic_operations=10,
+    )
+
+    assert result.status == SYSTEM_UNRESOLVED_ARITHMETIC_BUDGET
+    assert not result.complete
+    assert result.residuals == ()
+    assert result.max_arithmetic_operations == 10
+    assert result.arithmetic_operations == 11
+
+
+def test_arithmetic_operation_limit_is_validated_and_reported_on_success():
+    field = PolynomialVectorField(variables=("x",), components=({},))
+    with pytest.raises(SystemEquivalenceInputError, match="max_arithmetic_operations"):
+        verify_linear_conjugacy(
+            field,
+            field,
+            ((1,),),
+            max_arithmetic_operations=0,
+        )
+
+    result = verify_linear_conjugacy(
+        field,
+        field,
+        ((1,),),
+        max_arithmetic_operations=100,
+    )
+    assert result.status == SYSTEM_EQUIVALENT
+    assert result.max_arithmetic_operations == 100
+    assert result.arithmetic_operations > 0
