@@ -146,6 +146,15 @@ from .finite_models import (
     search_finite_models,
 )
 
+from .axiom_proposers import (
+    AxiomProposerError,
+    load_observation_corpus,
+    propose_fingerprints,
+    propose_pairwise,
+    run_proposer_comparison,
+    validate_observation_corpus,
+)
+
 from .transformation_search import (
     NO_WITNESS_IN_DECLARED_CLASS,
     PROPOSALS_COMPLETE,
@@ -221,6 +230,9 @@ __all__ = [
     "UNRESOLVED_COEFFICIENT_BUDGET", "POLYHEDRAL_UNRESOLVED_ARITHMETIC_BUDGET",
     "LinearDomainCounterexample", "PolyhedralEquivalenceInputError",
     "PolyhedralEquivalenceResult", "verify_polyhedral_equivalence",
+    "AxiomProposerError", "load_observation_corpus",
+    "propose_fingerprints", "propose_pairwise",
+    "run_proposer_comparison", "validate_observation_corpus",
     "COUNTERMODEL_FOUND", "FINITE_MODEL_FOUND", "NO_COUNTERMODEL_FOUND_WITHIN_BOUND",
     "NO_AXIOM_MODEL_FOUND_WITHIN_BOUND", "NO_MODEL_FOUND_WITHIN_BOUND", "FINITE_MODEL_UNRESOLVED_BUDGET",
     "NO_PROOF_CLAIM", "PROVED_THEOREM_CONFLICT", "UNVERIFIED_PROOF_METADATA",

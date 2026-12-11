@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:umsd:gen-observations:1.0.0",
+  "title": "UMSD-GEN finite algebra observation corpus v1",
+  "description": "Complete finite operation-table observations for the bounded one-binary-operation axiom-proposer pilot. Structural schema only; semantic table bounds and split requirements are checked by the Python validator.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_id", "schema_version", "corpus_id", "operation", "examples"],
+  "properties": {
+    "schema_id": {"const": "UMSD-GEN-OBSERVATIONS"},
+    "schema_version": {"const": "1.0.0"},
+    "corpus_id": {"type": "string", "minLength": 1},
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["symbol_id", "arity"],
+      "properties": {
+        "symbol_id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.:-]*$"},
+        "arity": {"const": 2}
+      }
+    },
+    "examples": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "partition", "carrier_size", "operation_table"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "partition": {"enum": ["train", "heldout"]},
+          "carrier_size": {"type": "integer", "minimum": 1, "maximum": 12},
+          "operation_table": {
+            "type": "array",
+            "items": {"type": "integer", "minimum": 0, "maximum": 11}
+          }
+        }
+      }
+    }
+  }
+}

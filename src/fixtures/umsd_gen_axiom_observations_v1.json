@@ -1,0 +1,39 @@
+{
+  "schema_id": "UMSD-GEN-OBSERVATIONS",
+  "schema_version": "1.0.0",
+  "corpus_id": "UMSD-GEN-AXIOM-PROPOSERS-001",
+  "operation": {"symbol_id": "mul", "arity": 2},
+  "examples": [
+    {
+      "id": "TRAIN-C2-ADD",
+      "partition": "train",
+      "carrier_size": 2,
+      "operation_table": [0, 1, 1, 0]
+    },
+    {
+      "id": "TRAIN-S3-COMPOSITION",
+      "partition": "train",
+      "carrier_size": 6,
+      "operation_table": [
+        0, 1, 2, 3, 4, 5,
+        1, 0, 4, 5, 2, 3,
+        2, 3, 0, 1, 5, 4,
+        3, 2, 5, 4, 0, 1,
+        4, 5, 1, 0, 3, 2,
+        5, 4, 3, 2, 1, 0
+      ]
+    },
+    {
+      "id": "HELDOUT-C3-ADD",
+      "partition": "heldout",
+      "carrier_size": 3,
+      "operation_table": [0, 1, 2, 1, 2, 0, 2, 0, 1]
+    },
+    {
+      "id": "HELDOUT-C3-SUBTRACTION",
+      "partition": "heldout",
+      "carrier_size": 3,
+      "operation_table": [0, 2, 1, 1, 0, 2, 2, 1, 0]
+    }
+  ]
+}
