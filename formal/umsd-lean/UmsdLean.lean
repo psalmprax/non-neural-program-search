@@ -353,7 +353,7 @@ inductive ProofVerdict where
   | abstain
   deriving DecidableEq, Repr
 
-/-- Fail-closed aggregation of dynamics, semantics, and domain verification results. -/
+/-- Fail-closed aggregation of dynamics, semantics, and domain verification results; any missing obligation abstains unless another obligation is already disproved. -/
 def aggregateProofs
     (dynamics semantics domain : Option Bool) : ProofVerdict :=
   match dynamics, semantics, domain with
