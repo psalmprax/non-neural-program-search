@@ -364,7 +364,13 @@ def test_v2_known_associativity_split_includes_non_group_semigroups_and_t2():
     # semigroup with noncommuting idempotents, unlike the group-heavy v1 split.
     t2 = examples["HO-003"]
     assert t2["carrier_size"] == 4
-    assert all(_v2_example_operation(t2, x, x) == x for x in range(4))
+    # Under composition, T2 has three idempotents: the two constant maps
+    # and the identity. The swap map (index 2) is an involution, not an
+    # idempotent. The idempotents do not all commute.
+    idempotents = [
+        x for x in range(4) if _v2_example_operation(t2, x, x) == x
+    ]
+    assert idempotents == [0, 1, 3]
     assert _v2_example_operation(t2, 0, 3) != _v2_example_operation(t2, 3, 0)
 
 
