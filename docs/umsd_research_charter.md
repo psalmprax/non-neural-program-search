@@ -3,10 +3,12 @@
 **Project:** Universal Mathematical Structure Discovery (UMSD)  
 **Repository:** [psalmprax/non-neural-program-search](https://github.com/psalmprax/non-neural-program-search)  
 **Status:** staged research programme; individual primitives are implemented, but the universal objective remains unproven.  
-**Charter date:** 10 December 2026  
+**Charter date:** 11 December 2026  
 **Governing rule:** a mathematical discovery is a claim that must earn evidence, not a label assigned by a proposer.
 
 ## 1. The research question
+
+**Overarching objective — UMSD-FUNDAMENTAL-001:** discover and validate generative mathematical structures that explain families of mathematical objects or scientific systems, while allowing the possibility that no single universal structure exists.
 
 Can a computer system discover, compare, and validate reusable mathematical structures that appear in different scientific disciplines?
 
@@ -40,11 +42,11 @@ Identify when structures from different domains are equivalent under a declared 
 
 This is the central research target. Similar-looking equations are not enough: equivalence must be demonstrated under explicit transformations, with units, variable roles, constraints, and boundary assumptions accounted for.
 
-### Level C — genuinely novel mathematics
+### Level C — generative structures and genuinely novel mathematics
 
-Generate conjectures or structures that are not already encoded in the input grammar, verify them independently, and establish their significance through proof, counterexample search, or reproducible experiments.
+In addition to conjecturing new results, investigate whether the system can discover compact mathematical definitions or axiom packages from which multiple objects and nontrivial theorems follow. This is definition-first discovery, not merely equation fitting or theorem proving from a supplied theory. The proposed UMSD-GEN-001 track is specified in [docs/umsd_generative_structure_discovery.md](umsd_generative_structure_discovery.md); it is currently a design, not an implemented capability.
 
-This is the highest-risk goal. It should not be claimed until Levels A and B have produced reliable evidence. Novelty requires literature review and independent mathematical assessment; the system's own confidence score is not a novelty certificate.
+Generate conjectures or structures that are not already encoded in the input grammar, verify them independently, and establish their significance through proof, counterexample search, or reproducible experiments. The highest-risk claims require nontrivial models, adversarial countermodel search, axiom-ablation analysis, formal proof of stated consequences, prior-art review, and independent mathematical assessment. A failed search is not a consistency or novelty proof.
 
 ## 3. What UMSD is — and is not
 
@@ -267,9 +269,13 @@ Add variable coefficients, flux/divergence forms, forcing, boundary/initial cond
 
 Build reproducible Lean verification adapters for selected public theorem benchmarks such as HYM080/HYM092. Pin source commit, Lean/toolchain versions, imports, build output, theorem statements, and axiom dependencies. Reproduce upstream artifacts before claiming verification.
 
+### UMSD-GEN-001 — definition-first generative structure discovery
+
+Design specification added in [docs/umsd_generative_structure_discovery.md](umsd_generative_structure_discovery.md). This is a proposed Level C research track, not implemented discovery functionality. Start with a bounded finite-algebraic pilot (semigroups, monoids, groups, and homomorphisms); represent definitions separately from axioms and theorems; use independent proposers, Lean-checked consequences, finite-model/counterexample checks, axiom ablation, formal-library/literature comparison, and blind replication. Do not claim consistency from failed contradiction search or novelty from failed prior-art search. Do not begin with an unrestricted search for a universal object.
+
 ### UMSD-NOVEL-001 — novel conjectures
 
-Only after earlier gates: generate conjectures not entailed by the current grammar, seek counterexamples, prove surviving candidates, search literature, and obtain independent mathematical review.
+Only after the relevant structure and evidence gates: generate conjectures not entailed by the current grammar, seek counterexamples, prove surviving candidates, search literature, and obtain independent mathematical review. GEN-001 is one possible source of validated structures, not a prerequisite for every conjecture project.
 
 ## 8. Experimental protocol
 
