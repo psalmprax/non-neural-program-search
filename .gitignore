@@ -8,3 +8,9 @@ nohup.out
 
 # Metadata that an editable install (pip install -e .) writes next to the sources
 *.egg-info/
+
+# UMSD Lean modules and Lake metadata generated from canonical JSON inputs.
+formal/umsd-lean/UmsdLean/FixtureGenerated.lean
+formal/umsd-lean/UmsdLean/GeneratedCandidates.lean
+formal/umsd-lean/UmsdLean/GeneratedFiniteChecks.lean
+formal/umsd-lean/lake-manifest.json

@@ -9,6 +9,8 @@ on:
       - "src/fixtures/umsd_generative_candidates_v1.json"
       - "src/umsd/generative_schema.py"
       - "src/umsd/lean_import.py"
+      - "src/umsd/finite_models.py"
+      - "src/umsd/lean_finite_certificate.py"
       - ".github/workflows/umsd-lean.yml"
   pull_request:
     branches: [stage, research/umsd-018-frozen-cross-domain-fixtures]
@@ -17,6 +19,8 @@ on:
       - "src/fixtures/umsd_generative_candidates_v1.json"
       - "src/umsd/generative_schema.py"
       - "src/umsd/lean_import.py"
+      - "src/umsd/finite_models.py"
+      - "src/umsd/lean_finite_certificate.py"
       - ".github/workflows/umsd-lean.yml"
 
 permissions:
@@ -36,6 +40,10 @@ jobs:
         run: python3 formal/umsd-lean/scripts/generate_fixture_lean.py --self-test
       - name: Generate UMSD-GEN candidate Lean declarations
         run: PYTHONPATH=src python3 src/umsd/lean_import.py src/fixtures/umsd_generative_candidates_v1.json --output formal/umsd-lean/UmsdLean/GeneratedCandidates.lean
+      - name: Search the semigroup reference control for a finite countermodel
+        run: PYTHONPATH=src python3 src/umsd/finite_models.py src/fixtures/umsd_generative_candidates_v1.json --candidate-id GEN-ALG-SEMIGROUP-REF-001 --min-carrier-size 2 --max-carrier-size 2 --output /tmp/umsd-gen-semigroup-search.json
+      - name: Generate Lean-kernel-checkable finite countermodel certificate
+        run: PYTHONPATH=src python3 src/umsd/lean_finite_certificate.py src/fixtures/umsd_generative_candidates_v1.json /tmp/umsd-gen-semigroup-search.json --candidate-id GEN-ALG-SEMIGROUP-REF-001 --consequence-id CONJ-SEMIGROUP-RIGHT-IDENTITY-EXISTS --output formal/umsd-lean/UmsdLean/GeneratedFiniteChecks.lean
       - name: Generate pinned Lake dependency manifest
         working-directory: formal/umsd-lean
         run: |

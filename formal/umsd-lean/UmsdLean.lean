@@ -2,6 +2,7 @@ import Mathlib
 import UmsdLean.FixtureGenerated
 import UmsdLean.GeneratedCandidates
 import UmsdLean.GenReferenceChecks
+import UmsdLean.GeneratedFiniteChecks
 
 /-!
 # UMSD frozen cross-domain fixture v1: Lean verification kernel.

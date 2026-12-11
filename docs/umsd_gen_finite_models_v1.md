@@ -47,6 +47,12 @@ Schema v1.1 is one-sorted, non-empty first-order logic with equality and total f
 
 The finite search is still bounded. A complete search with no model in sizes 1 through N does not establish inconsistency, because a larger finite or infinite model may exist. Likewise, no countermodel in the searched range is not a proof of the predicted consequence. The language still has no additional predicate or relation symbols beyond equality; extending that signature requires a separately reviewed schema/importer/verifier change.
 
+## Independent Lean certificate for a returned countermodel
+
+CI also checks the size-2 semigroup countermodel using a separate certificate generator. The generator validates the complete table against the candidate signature, emits the table as a concrete function on `Fin 2`, constructs an instance of the generated candidate structure, proves every axiom field by computation, and proves the selected predicted consequence false in that instance. Lean compiles the generated module with the kernel.
+
+This makes the **witness** independently checkable even if the Python searcher's formula evaluator is wrong. The Python process still proposes the witness and the certificate generator remains part of the trusted translation boundary; Lean checks the resulting mathematical statements. The certificate does not prove that the Python search enumerated every interpretation, that the selected witness is minimal, or that no other models exist. See [finite countermodel certificates](umsd_gen_finite_certificates_v1.md).
+
 ## Reference controls
 
 The semigroup candidate includes the intentionally false near-miss conjecture that every semigroup has a right identity. At carrier size 2, the constant-zero binary operation is associative and has no right identity; the checker must return it as a countermodel.

@@ -58,6 +58,10 @@ jobs:
         run: python3 formal/umsd-lean/scripts/generate_fixture_lean.py --self-test
       - name: Generate UMSD-GEN candidate Lean declarations
         run: PYTHONPATH=src python3 src/umsd/lean_import.py src/fixtures/umsd_generative_candidates_v1.json --output formal/umsd-lean/UmsdLean/GeneratedCandidates.lean
+      - name: Search the semigroup reference control for a finite countermodel
+        run: PYTHONPATH=src python3 src/umsd/finite_models.py src/fixtures/umsd_generative_candidates_v1.json --candidate-id GEN-ALG-SEMIGROUP-REF-001 --min-carrier-size 2 --max-carrier-size 2 --output /tmp/umsd-gen-semigroup-search.json
+      - name: Generate Lean-kernel-checkable finite countermodel certificate
+        run: PYTHONPATH=src python3 src/umsd/lean_finite_certificate.py src/fixtures/umsd_generative_candidates_v1.json /tmp/umsd-gen-semigroup-search.json --candidate-id GEN-ALG-SEMIGROUP-REF-001 --consequence-id CONJ-SEMIGROUP-RIGHT-IDENTITY-EXISTS --output formal/umsd-lean/UmsdLean/GeneratedFiniteChecks.lean
       - name: Generate pinned Lake dependency manifest
         working-directory: formal/umsd-lean
         run: |
@@ -75,7 +79,7 @@ jobs:
 
       - name: Engines, string pipeline, context mixer, superoptimizers, package
         working-directory: src
-        run: python -m pytest test_xe.py test_sx.py test_strings.py test_cmx.py test_superopt.py test_hybrid_all.py test_nnps.py test_nnps_search.py test_umsd_invariants.py test_umsd_pde.py test_umsd_pde_discovery.py test_umsd_structure.py test_umsd_invariant_families.py test_umsd_system_equivalence.py test_umsd_transformation_search.py test_umsd_semantic_envelope.py test_umsd_constraint_preservation.py test_umsd_constraint_preservation_oracle.py test_umsd_farkas_preservation.py test_umsd_farkas_search.py test_umsd_rational_budget.py test_umsd_frozen_cross_domain_fixtures.py test_umsd_generative_schema.py test_umsd_lean_importer.py test_umsd_finite_models.py test_umsd_polyhedral_equivalence.py test_umsd_polyhedral_crosscheck.py test_umsd_polyhedral_stress.py test_scientia_x.py test_scientia_x_benchmark.py test_scientia_x_adaptive.py test_scientia_x_uncertainty.py test_scientia_x_proposers.py test_scientia_x_verification.py test_scientia_x_memory.py test_scientia_x_allocation.py test_scientia_x_real_allocation.py test_scientia_x_evolutionary_checkpoint.py test_scientia_x_continuous.py -q -rs
+        run: python -m pytest test_xe.py test_sx.py test_strings.py test_cmx.py test_superopt.py test_hybrid_all.py test_nnps.py test_nnps_search.py test_umsd_invariants.py test_umsd_pde.py test_umsd_pde_discovery.py test_umsd_structure.py test_umsd_invariant_families.py test_umsd_system_equivalence.py test_umsd_transformation_search.py test_umsd_semantic_envelope.py test_umsd_constraint_preservation.py test_umsd_constraint_preservation_oracle.py test_umsd_farkas_preservation.py test_umsd_farkas_search.py test_umsd_rational_budget.py test_umsd_frozen_cross_domain_fixtures.py test_umsd_generative_schema.py test_umsd_lean_importer.py test_umsd_finite_models.py test_umsd_finite_certificate.py test_umsd_polyhedral_equivalence.py test_umsd_polyhedral_crosscheck.py test_umsd_polyhedral_stress.py test_scientia_x.py test_scientia_x_benchmark.py test_scientia_x_adaptive.py test_scientia_x_uncertainty.py test_scientia_x_proposers.py test_scientia_x_verification.py test_scientia_x_memory.py test_scientia_x_allocation.py test_scientia_x_real_allocation.py test_scientia_x_evolutionary_checkpoint.py test_scientia_x_continuous.py -q -rs
 
       - name: Exact categorical QEC fault model
         working-directory: src
