@@ -27,6 +27,8 @@ The development training controls are finite group tables of orders 2, 3 and 6. 
 
 This adds term construction, not identity proposal or package synthesis. The grammar ceiling is a development default, not a frozen pilot grammar. The held-out artifact remains public in the repository and therefore is not secret from repository readers.
 
+A separate proposer module, `src/umsd/multisymbol_proposers.py`, now contains two bounded, training-only proposal paths: direct pairwise term checking and grouping by complete term-function fingerprints. Both emit normalized equality conjectures only, record search/assignment budgets, and return incomplete status on budget exhaustion. `run_training_proposers` accepts a training artifact and its digest, never an evaluation artifact. The separate `evaluate_proposals` referee accepts an evaluation artifact after proposal generation has terminated. This is a bounded identity proposer prototype, not an axiom-package synthesizer or theorem prover.
+
 ## 2. Bounded mathematical signature
 
 Each example is a finite non-empty carrier A with three total interpretations:
