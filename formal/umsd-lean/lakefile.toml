@@ -1,6 +1,9 @@
 name = "umsd_lean"
 version = "0.1.0"
 defaultTargets = ["UmsdLean"]
+lintDriver = "batteries/runLinter"
+lintDriverArgs = ["UmsdLean"]
+builtinLint = true
 
 [[require]]
 name = "mathlib"
