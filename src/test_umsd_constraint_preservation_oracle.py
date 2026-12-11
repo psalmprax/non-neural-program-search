@@ -1,0 +1,282 @@
+"""Independent exact Z3 linear-real-arithmetic oracle for STRUCT-006.
+
+The production referee uses rational Fourier-Motzkin elimination. This test
+oracle uses Z3's exact linear real arithmetic solver instead, so the two
+implementations do not share the elimination algorithm or production helpers.
+All constants are constructed as exact rational RealVal terms.
+"""
+from fractions import Fraction
+
+from z3 import And, Not, Or, Real, RealVal, Solver, unsat
+
+from umsd.constraint_preservation import (
+    CONSTRAINT_DOMAIN_NOT_PRESERVED,
+    CONSTRAINT_DOMAIN_PRESERVED,
+    LinearConstraint,
+    LinearConstraintSet,
+    adjudicate_linear_constraint_preservation,
+)
+from umsd.invariants import PolynomialVectorField
+
+
+def _zero_field(name):
+    return PolynomialVectorField(variables=(name,), components=({},))
+
+
+def _constraint(coefficients, relation, bound):
+    return LinearConstraint(
+        coefficients=tuple(coefficients),
+        relation=relation,
+        bound=bound,
+    )
+
+
+def _q(value):
+    value = Fraction(value)
+    return RealVal(f"{value.numerator}/{value.denominator}")
+
+
+def _domain_formula(domain, coordinate_expressions):
+    atoms = []
+    for item in domain.constraints:
+        lhs = sum(
+            (_q(coefficient) * coordinate_expressions[name]
+             for name, coefficient in zip(domain.variables, item.coefficients)),
+            _q(0),
+        )
+        rhs = _q(item.bound)
+        atoms.append(lhs <= rhs if item.relation == "LE" else lhs == rhs)
+    return And(*atoms) if atoms else And()
+
+
+def _z3_formulas_equal(left_formula, right_formula):
+    """Check both inclusions by exact satisfiability of P and not-Q."""
+    solver = Solver()
+    solver.add(left_formula, Not(right_formula))
+    left_not_right = solver.check()
+    if left_not_right != unsat:
+        return False
+
+    solver = Solver()
+    solver.add(right_formula, Not(left_formula))
+    right_not_left = solver.check()
+    return right_not_left == unsat
+
+
+def _domain_rows(domain, matrix=None):
+    """Compatibility helper for STRUCT-009 randomized oracle cross-checks."""
+    rows = []
+    n = len(domain.variables)
+    for item in domain.constraints:
+        coefficients = tuple(Fraction(value) for value in item.coefficients)
+        if matrix is not None:
+            coefficients = tuple(
+                sum(coefficients[i] * Fraction(matrix[i][j]) for i in range(n))
+                for j in range(n)
+            )
+        bound = Fraction(item.bound)
+        rows.append((coefficients, bound))
+        if item.relation == "EQ":
+            rows.append((tuple(-value for value in coefficients), -bound))
+    return tuple(rows)
+
+
+def _rows_formula(rows, coordinates):
+    atoms = [
+        sum(
+            (_q(coefficient) * coordinates[index]
+             for index, coefficient in enumerate(coefficients)),
+            _q(0),
+        ) <= _q(bound)
+        for coefficients, bound in rows
+    ]
+    return And(*atoms)
+
+
+def _polyhedra_equal(left_rows, right_rows, dimension):
+    """Independent exact LRA equality check retained for STRUCT-009 cross-tests."""
+    coordinates = [Real(f"_polyhedral_oracle_{index}") for index in range(dimension)]
+    left = _rows_formula(left_rows, coordinates)
+    right = _rows_formula(right_rows, coordinates)
+
+    solver = Solver()
+    solver.add(left, Not(right))
+    if solver.check() != unsat:
+        return False
+
+    solver = Solver()
+    solver.add(right, Not(left))
+    return solver.check() == unsat
+
+
+def _compare(source_domain, target_domain, scale):
+    source = _zero_field(source_domain.variables[0])
+    target = _zero_field(target_domain.variables[0])
+    matrix = ((Fraction(scale),),)
+    y = Real("y_oracle")
+    source_coordinates = {
+        source.variables[0]: matrix[0][0] * y,
+    }
+    target_coordinates = {target.variables[0]: y}
+    production = adjudicate_linear_constraint_preservation(
+        source,
+        target,
+        matrix,
+        source_domain,
+        target_domain,
+    )
+    oracle = _z3_formulas_equal(
+        _domain_formula(source_domain, source_coordinates),
+        _domain_formula(target_domain, target_coordinates),
+    )
+    return production, oracle
+
+
+def test_exact_oracle_confirms_preserved_scaled_halfspace():
+    source_domain = LinearConstraintSet(
+        ("x",), (_constraint((1,), "LE", 2),)
+    )
+    target_domain = LinearConstraintSet(
+        ("y",), (_constraint((3,), "LE", 3),)
+    )
+    production, oracle = _compare(source_domain, target_domain, 2)
+    assert oracle
+    assert production.status == CONSTRAINT_DOMAIN_PRESERVED
+
+
+def test_exact_oracle_confirms_sign_flip_domain_orientation():
+    source_domain = LinearConstraintSet(
+        ("x",), (_constraint((-1,), "LE", 0),)  # x >= 0
+    )
+    target_domain = LinearConstraintSet(
+        ("y",), (_constraint((1,), "LE", 0),)  # y <= 0
+    )
+    production, oracle = _compare(source_domain, target_domain, -1)
+    assert oracle
+    assert production.status == CONSTRAINT_DOMAIN_PRESERVED
+
+
+def test_exact_oracle_rejects_sign_flip_false_match():
+    source_domain = LinearConstraintSet(
+        ("x",), (_constraint((-1,), "LE", 0),)  # x >= 0
+    )
+    target_domain = LinearConstraintSet(
+        ("y",), (_constraint((-1,), "LE", 0),)  # y >= 0, wrong side
+    )
+    production, oracle = _compare(source_domain, target_domain, -1)
+    assert not oracle
+    assert production.status == CONSTRAINT_DOMAIN_NOT_PRESERVED
+
+
+def test_exact_oracle_handles_equalities_as_two_sided_constraints():
+    source_domain = LinearConstraintSet(
+        ("x",), (_constraint((1,), "EQ", 2),)
+    )
+    target_domain = LinearConstraintSet(
+        ("y",), (_constraint((-3,), "EQ", -3),)
+    )
+    production, oracle = _compare(source_domain, target_domain, 2)
+    assert oracle
+    assert production.status == CONSTRAINT_DOMAIN_PRESERVED
+
+
+def test_exact_oracle_confirms_redundant_atom_does_not_change_domain():
+    source_domain = LinearConstraintSet(
+        ("x",), (_constraint((1,), "LE", 1),)
+    )
+    target_domain = LinearConstraintSet(
+        ("y",),
+        (
+            _constraint((1,), "LE", 1),
+            _constraint((1,), "LE", 2),  # redundant given y <= 1
+        ),
+    )
+    production, oracle = _compare(source_domain, target_domain, 1)
+    assert oracle
+    assert production.status == CONSTRAINT_DOMAIN_PRESERVED
+
+
+def test_exact_oracle_rejects_distinct_nonempty_intervals():
+    source_domain = LinearConstraintSet(
+        ("x",),
+        (
+            _constraint((1,), "LE", 1),
+            _constraint((-1,), "LE", 1),
+        ),
+    )  # -1 <= x <= 1
+    target_domain = LinearConstraintSet(
+        ("y",),
+        (
+            _constraint((1,), "LE", 2),
+            _constraint((-1,), "LE", 1),
+        ),
+    )  # -1 <= y <= 2
+    production, oracle = _compare(source_domain, target_domain, 1)
+    assert not oracle
+    assert production.status == CONSTRAINT_DOMAIN_NOT_PRESERVED
+
+
+def test_exact_oracle_confirms_differently_described_empty_domains():
+    source_domain = LinearConstraintSet(
+        ("x",),
+        (
+            _constraint((1,), "LE", 0),
+            _constraint((-1,), "LE", -1),
+        ),
+    )  # x <= 0 and x >= 1: empty
+    target_domain = LinearConstraintSet(
+        ("y",),
+        (
+            _constraint((1,), "LE", 2),
+            _constraint((-1,), "LE", -3),
+        ),
+    )  # y <= 2 and y >= 3: empty
+    production, oracle = _compare(source_domain, target_domain, 1)
+    assert oracle
+    assert production.status == CONSTRAINT_DOMAIN_PRESERVED
+
+
+def test_two_dimensional_oracle_confirms_combination_derived_redundancy():
+    source = PolynomialVectorField(
+        variables=("x", "y"),
+        components=({}, {}),
+    )
+    target = PolynomialVectorField(
+        variables=("u", "v"),
+        components=({}, {}),
+    )
+    identity = ((Fraction(1), Fraction(0)), (Fraction(0), Fraction(1)))
+    source_domain = LinearConstraintSet(
+        ("x", "y"),
+        (
+            _constraint((-1, 0), "LE", 0),  # x >= 0
+            _constraint((0, -1), "LE", 0),  # y >= 0
+            _constraint((1, 1), "LE", 1),  # x + y <= 1
+        ),
+    )
+    target_domain = LinearConstraintSet(
+        ("u", "v"),
+        (
+            _constraint((-1, 0), "LE", 0),  # u >= 0
+            _constraint((0, -1), "LE", 0),  # v >= 0
+            _constraint((1, 1), "LE", 1),  # u + v <= 1
+            _constraint((1, 0), "LE", 1),  # redundant: follows from v >= 0
+            _constraint((0, 1), "LE", 1),  # redundant: follows from u >= 0
+        ),
+    )
+    u, v = Real("u_oracle"), Real("v_oracle")
+    source_coordinates = {"x": u, "y": v}
+    target_coordinates = {"u": u, "v": v}
+    production = adjudicate_linear_constraint_preservation(
+        source,
+        target,
+        identity,
+        source_domain,
+        target_domain,
+    )
+    oracle = _z3_formulas_equal(
+        _domain_formula(source_domain, source_coordinates),
+        _domain_formula(target_domain, target_coordinates),
+    )
+    assert oracle
+    assert production.status == CONSTRAINT_DOMAIN_PRESERVED

@@ -27,6 +27,20 @@ and replication contract. The QPhase backend is one domain-specific user of that
 - [SCIENTIA-X](docs/scientia-x.md): an independent hypothesis archive, information-gain experiment selection, and durable evidence ledger. Initial implementation only; this is not yet a complete scientific discovery platform.
 - [Check of pull request head 242bc30](docs/check_242bc30.md): why reopening a continuous-inference ledger failed, the repair, and what it costs (Phase 0 of the specification).
 - [Scientific discovery platform](docs/scientific-platform.md): cross-science mission, adapter architecture, evidence rules, and implementation boundaries.
+- [UMSD research charter](docs/umsd_research_charter.md): the cross-domain mathematical-structure objective, proposed architecture, evidence ladder, falsification rules and staged roadmap.
+- [UMSD v0.1](docs/umsd_v0.1.md): the first exact, degree-bounded polynomial-invariant discovery primitive and its cross-domain validation gates.
+- [UMSD structural equivalence](docs/umsd_structural_equivalence_v0.1.md): exact comparison of polynomial invariants under variable permutation and nonzero rational global scaling.
+- [UMSD invariant-family comparison](docs/umsd_invariant_families_v0.1.md): exact rational row-space comparison that recognizes equivalent invariant families even when their supplied bases differ.
+- [UMSD revised research direction](docs/umsd_revised_research_direction_2026-12-10.md): why the project distinguishes expression, invariant-family, dynamical and scientific-model equivalence before attempting transfer.
+- [UMSD system equivalence](docs/umsd_system_equivalence_v0.1.md): exact polynomial-vector-field conjugacy verification under a supplied invertible rational linear map.
+- [UMSD transformation search](docs/umsd_transformation_search_v0.1.md): exhaustive bounded search over monomial rational coordinate maps, with every candidate checked by the independent exact verifier.
+- [UMSD semantic envelope](docs/umsd_semantic_envelope_v0.1.md): typed SI dimensions, quantity-kind and model-context checks layered on exact dynamical equivalence; it deliberately does not claim physical equivalence.
+- [UMSD constraint preservation](docs/umsd_constraint_preservation_v0.1.md): exact, bounded verification that a supplied linear coordinate map preserves explicit affine state constraints.
+- [UMSD Farkas domain equivalence](docs/umsd_farkas_preservation_v0.1.md): exact bidirectional rational Farkas-certificate verification for polyhedral domain equivalence under a supplied dynamical map.
+- [UMSD bounded Farkas proposer](docs/umsd_farkas_search_v0.1.md): bounded exact support search for Farkas multipliers, with a precomputed Carathéodory search budget and independent verification.
+- [UMSD polyhedral equivalence](docs/umsd_polyhedral_equivalence_v0.1.md): exact Fourier–Motzkin set comparison with rational counterexample states and explicit elimination budgets.
+- [UMSD PDE foundation](docs/umsd_pde_foundation.md): exact differential-polynomial algebra, advection–diffusion and reaction–diffusion representations, and formal/numerical validation gates.
+- [UMSD PDE discovery](docs/umsd_pde_discovery_v0.1.md): bounded sparse PDE-RHS proposals using precomputed field jets, train-only fitting, held-out validation and fail-closed identifiability checks.
 - [What goes into the final system](docs/final_system.md): every tested component in one of five categories.
 - [Project log](docs/project_log.md): the path from the opening question to thirty-three studies.
 - [Architecture](docs/architecture.md): the system drawn as a layered network, and where each part
