@@ -5,10 +5,10 @@ on:
     branches: [stage, research/umsd-018-frozen-cross-domain-fixtures]
     paths:
       - "formal/umsd-lean/**"
-      - ".github/workflows/umsd-lean.yml"
+      - "src/fixtures/umsd_frozen_cross_domain_v1.json"
       - ".github/workflows/umsd-lean.yml"
   pull_request:
-    branches: [stage]
+    branches: [stage, research/umsd-018-frozen-cross-domain-fixtures]
     paths:
       - "formal/umsd-lean/**"
       - ".github/workflows/umsd-lean.yml"
@@ -26,6 +26,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Generate and mutation-test Lean fixture inputs
+        run: python3 formal/umsd-lean/scripts/generate_fixture_lean.py --self-test
       - name: Generate pinned Lake dependency manifest
         working-directory: formal/umsd-lean
         run: |
