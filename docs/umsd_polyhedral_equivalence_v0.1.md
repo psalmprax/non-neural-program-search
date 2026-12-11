@@ -1,6 +1,6 @@
 # UMSD-STRUCT-009 — Exact polyhedral equivalence with rational counterexamples
 
-**Status:** exact polyhedral core merged as PR #26; deterministic validation merged as PR #28; polyhedral coefficient guard merged as PR #31. The current STRUCT-003 hardening also bounds the prerequisite dynamical conjugacy calculation and propagates its unresolved status.  
+**Status:** exact polyhedral core merged as PR #26; deterministic validation merged as PR #28; polyhedral coefficient guard merged as PR #31; STRUCT-003 coefficient-growth protection merged as PR #32. Adversarial stress and independent witness-recheck tests are being rebased onto the current `stage` head after their original branch diverged.
 **Date:** 10 December 2026  
 **Module:** `src/umsd/polyhedral_equivalence.py`
 
@@ -86,6 +86,8 @@ The regression set uses a fixed random seed to generate small rational two-dimen
 
 These are deterministic synthetic algebraic tests. They do not measure scientific-domain transfer, establish physical validity of metadata, or generalize the supported linear H-representation to nonlinear or integer domains.
 
+The adversarial stress suite adds 192-bit integer coefficient systems with balanced positive/negative rows to exercise Fourier–Motzkin pair-product growth. A deliberately insufficient cumulative row budget must return `UNRESOLVED_ELIMINATION_BUDGET` without a positive or negative verdict. A separate exact checker evaluates original `LinearConstraintSet` atoms directly and rechecks a counterexample after a nontrivial rational coordinate map and reordered variable declarations. A large-denominator mutation checks that the reconstructed rational witness is strictly beyond the altered boundary while remaining inside the wider source interval. These tests are synthetic software verification, not evidence of high-dimensional scalability.
+
 ## Next gate
 
-Completed the first deterministic validation layer in PR #28: compare seeded small rational polyhedra against the independent STRUCT-006 test oracle and the STRUCT-007/008 Farkas path; mutate destination bounds to test strict-complement orientation; and recheck rational witnesses against original domain constraints. Remaining before transfer: add a frozen, human-reviewed cross-domain fixture set and continue adversarial witness-reconstruction testing across higher-dimensional and ill-conditioned rational systems. Do not treat synthetic algebraic cross-checks as physical-transfer evidence.
+Completed deterministic oracle/Farkas cross-checks in PR #28 and the first adversarial stress/witness-recheck suite in the rebased PR #33 candidate. Remaining before transfer: freeze a human-reviewed cross-domain fixture set, then run it through the exact dynamical, semantic, polyhedral and independent witness gates. Do not treat synthetic algebraic cross-checks as physical-transfer evidence.
