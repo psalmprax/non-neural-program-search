@@ -29,13 +29,13 @@ def natAddMonoid : MonoidCandidate Nat where
   sym_one_7692c3ad35 := 0
   law_AX_ASSOC_39c32cb63f := by
     intro x y z
-    omega
+    exact add_assoc x y z
   law_AX_LEFT_UNIT_b623173513 := by
     intro x
-    omega
+    exact zero_add x
   law_AX_RIGHT_UNIT_43804a49e8 := by
     intro x
-    omega
+    exact add_zero x
 
 theorem nat_add_monoid_reference_is_inhabited :
     Nonempty (MonoidCandidate Nat) :=
@@ -70,19 +70,19 @@ def intAddGroup : GroupCandidate Int where
   sym_inv_89270a5034 := Int.neg
   law_AX_ASSOC_39c32cb63f := by
     intro x y z
-    omega
+    exact add_assoc x y z
   law_AX_LEFT_UNIT_b623173513 := by
     intro x
-    omega
+    exact zero_add x
   law_AX_RIGHT_UNIT_43804a49e8 := by
     intro x
-    omega
+    exact add_zero x
   law_AX_LEFT_INVERSE_4585b62ffa := by
     intro x
-    omega
+    exact neg_add_cancel x
   law_AX_RIGHT_INVERSE_a60e5fcb75 := by
     intro x
-    omega
+    exact add_neg_cancel x
 
 theorem int_add_group_reference_is_inhabited :
     Nonempty (GroupCandidate Int) :=
