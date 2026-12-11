@@ -415,7 +415,10 @@ def adjudicate_semantic_correspondence(
                 "max_coefficient_bits; no semantic metadata verdict was produced"
             ),
             max_coefficient_bits=max_coefficient_bits,
-            largest_coefficient_bits=largest_coefficient_bits,
+            largest_coefficient_bits=max(
+                largest_coefficient_bits,
+                semantic_budget.largest_coefficient_bits,
+            ),
             max_arithmetic_operations=max_arithmetic_operations,
             arithmetic_operations=semantic_budget.arithmetic_operations,
         )
@@ -440,7 +443,10 @@ def adjudicate_semantic_correspondence(
                 "max_arithmetic_operations; no metadata verdict was produced"
             ),
             max_coefficient_bits=max_coefficient_bits,
-            largest_coefficient_bits=largest_coefficient_bits,
+            largest_coefficient_bits=max(
+                largest_coefficient_bits,
+                semantic_budget.largest_coefficient_bits,
+            ),
             max_arithmetic_operations=max_arithmetic_operations,
             arithmetic_operations=semantic_budget.arithmetic_operations,
         )
