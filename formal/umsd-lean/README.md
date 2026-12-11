@@ -68,6 +68,8 @@ PYTHONPATH=src python3 src/umsd/lean_finite_certificate.py src/fixtures/umsd_gen
 
 The generated module contains model structures, with each candidate axiom represented as a structure field. Predicted consequences are emitted as proposition definitions only. Even metadata marked proved_theorem does not become a theorem declaration; the external proof artifact is not checked by this importer. Non-empty map, equivalence, extension and derived-construction metadata cause an explicit import failure.
 
+The finite-model search separately records the candidate's declared consequence status and proof-metadata assessment. A countermodel against a `proved_theorem` label is marked `PROVED_THEOREM_CONFLICT`; no bounded countermodel leaves the external proof metadata `UNVERIFIED_PROOF_METADATA`. The finite certificate preserves that assessment in its generated Lean module. Neither process imports or authenticates the external proof artifact.
+
 ## UMSD-GEN direct field-dependency audit
 
 `UmsdLean/FieldDependencyAudit.lean` defines `#umsd_assert_candidate_fields`. It reads the stored Lean proof value, collects directly referenced generated `CandidateStructure.law_*` projection constants, and fails compilation if they do not match an expected field set. It currently audits monoid identity uniqueness (right-identity field only) and group left cancellation (associativity, left identity, left inverse).

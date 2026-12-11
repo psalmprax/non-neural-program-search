@@ -27,6 +27,10 @@ COUNTERMODEL_FOUND = "COUNTERMODEL_FOUND"
 NO_COUNTERMODEL_FOUND_WITHIN_BOUND = "NO_COUNTERMODEL_FOUND_WITHIN_BOUND"
 NO_AXIOM_MODEL_FOUND_WITHIN_BOUND = "NO_AXIOM_MODEL_FOUND_WITHIN_BOUND"
 
+NO_PROOF_CLAIM = "NO_PROOF_CLAIM"
+UNVERIFIED_PROOF_METADATA = "UNVERIFIED_PROOF_METADATA"
+PROVED_THEOREM_CONFLICT = "PROVED_THEOREM_CONFLICT"
+
 
 class FiniteModelSearchError(ValueError):
     """Raised for invalid search budgets or unsupported candidate input."""
@@ -81,12 +85,16 @@ class ConsequenceCountermodelResult:
     consequence_id: str
     status: str
     witness: FiniteModelWitness | None
+    declared_consequence_status: str
+    proof_metadata_assessment: str
 
     def as_dict(self) -> dict[str, Any]:
         return {
             "consequence_id": self.consequence_id,
             "status": self.status,
             "countermodel": self.witness.as_dict() if self.witness else None,
+            "declared_consequence_status": self.declared_consequence_status,
+            "proof_metadata_assessment": self.proof_metadata_assessment,
         }
 
 
@@ -119,7 +127,8 @@ class FiniteModelSearchResult:
             "assurance_boundary": (
                 "Results are exhaustive only for the searched finite carrier sizes and declared budgets. "
                 "No finite countermodel found is not a proof of a consequence; no model in this size range "
-                "is not a consistency or inconsistency theorem."
+                "is not a consistency or inconsistency theorem. A proved_theorem label is unverified metadata; "
+                "a finite witness that falsifies it is reported as a proof-metadata conflict."
             ),
         }
 
@@ -370,8 +379,22 @@ def search_finite_models(
             consequence_status = NO_AXIOM_MODEL_FOUND_WITHIN_BOUND
         else:
             consequence_status = NO_COUNTERMODEL_FOUND_WITHIN_BOUND
+        declared_status = consequence["status"]
+        if declared_status == "proved_theorem":
+            proof_metadata_assessment = (
+                PROVED_THEOREM_CONFLICT if witness is not None
+                else UNVERIFIED_PROOF_METADATA
+            )
+        else:
+            proof_metadata_assessment = NO_PROOF_CLAIM
         consequence_results.append(
-            ConsequenceCountermodelResult(consequence_id, consequence_status, witness)
+            ConsequenceCountermodelResult(
+                consequence_id,
+                consequence_status,
+                witness,
+                declared_status,
+                proof_metadata_assessment,
+            )
         )
 
     return FiniteModelSearchResult(

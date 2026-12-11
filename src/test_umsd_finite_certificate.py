@@ -62,6 +62,8 @@ def test_semigroup_countermodel_is_translated_into_a_kernel_checkable_structure(
     assert "#print axioms" in source
     assert "Candidate corpus SHA-256:" in source
     assert "Finite-search result SHA-256:" in source
+    assert "Proof-metadata assessment: NO_PROOF_CLAIM." in source
+    assert ':= "NO_PROOF_CLAIM"' in source
     assert not any(line.lstrip().startswith(("axiom ", "sorry", "admit ")) for line in source.splitlines())
 
 
@@ -186,4 +188,58 @@ def test_certificate_renderer_fails_closed_for_metadata_only_map_declarations(tm
         generate_finite_countermodel_certificate(
             altered_corpus, search_path, candidate_id=CANDIDATE_ID,
             consequence_id=CONSEQUENCE_ID, output_path=tmp_path / "out.lean",
+        )
+
+
+
+def test_certificate_records_conflict_when_countermodel_falsifies_proved_theorem_metadata(tmp_path):
+    corpus = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    candidate = next(item for item in corpus["candidates"] if item["candidate_id"] == CANDIDATE_ID)
+    consequence = next(item for item in candidate["predicted_consequences"] if item["id"] == CONSEQUENCE_ID)
+    consequence["status"] = "proved_theorem"
+    consequence["proof"] = {
+        "system": "Lean",
+        "artifact_ref": "unverified/external-proof-reference",
+        "axiom_dependencies": list(consequence["uses_axioms"]),
+    }
+    altered_corpus = tmp_path / "proved-theorem-metadata-corpus.json"
+    altered_corpus.write_text(json.dumps(corpus, indent=2), encoding="utf-8")
+
+    from umsd.finite_models import search_finite_models
+
+    search_result = search_finite_models(
+        candidate,
+        min_carrier_size=2,
+        max_carrier_size=2,
+    ).as_dict()
+    assert search_result["consequences"][0]["proof_metadata_assessment"] == "PROVED_THEOREM_CONFLICT"
+    search_path = tmp_path / "proved-theorem-search.json"
+    search_path.write_text(json.dumps(search_result, indent=2, sort_keys=True), encoding="utf-8")
+
+    source = generate_finite_countermodel_certificate(
+        altered_corpus,
+        search_path,
+        candidate_id=CANDIDATE_ID,
+        consequence_id=CONSEQUENCE_ID,
+        output_path=tmp_path / "proved-theorem-conflict.lean",
+    )
+    assert "Candidate declaration status: proved_theorem." in source
+    assert "Proof-metadata assessment: PROVED_THEOREM_CONFLICT." in source
+    assert ':= "PROVED_THEOREM_CONFLICT"' in source
+    assert "External proof-artifact references are metadata and are not imported or authenticated." in source
+    assert "A metadata conflict is scoped to the encoded candidate axioms and proposition." in source
+
+
+def test_certificate_rejects_proof_metadata_assessment_that_disagrees_with_candidate(tmp_path):
+    search_path = tmp_path / "search.json"
+    result = write_search_result(search_path)
+    result["consequences"][0]["proof_metadata_assessment"] = "PROVED_THEOREM_CONFLICT"
+    search_path.write_text(json.dumps(result), encoding="utf-8")
+    with pytest.raises(FiniteCertificateError, match="does not match the verified witness and candidate metadata"):
+        generate_finite_countermodel_certificate(
+            FIXTURE,
+            search_path,
+            candidate_id=CANDIDATE_ID,
+            consequence_id=CONSEQUENCE_ID,
+            output_path=tmp_path / "out.lean",
         )

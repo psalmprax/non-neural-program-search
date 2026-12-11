@@ -13,6 +13,9 @@ from umsd.finite_models import (
     NO_AXIOM_MODEL_FOUND_WITHIN_BOUND,
     NO_COUNTERMODEL_FOUND_WITHIN_BOUND,
     NO_MODEL_FOUND_WITHIN_BOUND,
+    NO_PROOF_CLAIM,
+    PROVED_THEOREM_CONFLICT,
+    UNVERIFIED_PROOF_METADATA,
     UNRESOLVED_BUDGET,
     FiniteModelSearchError,
     search_finite_models,
@@ -48,6 +51,8 @@ def test_finite_search_finds_nontrivial_semigroup_and_refutes_identity_conjectur
     counterexample = result.consequences[0]
     assert counterexample.consequence_id == "CONJ-SEMIGROUP-RIGHT-IDENTITY-EXISTS"
     assert counterexample.status == COUNTERMODEL_FOUND
+    assert counterexample.declared_consequence_status == "conjecture"
+    assert counterexample.proof_metadata_assessment == NO_PROOF_CLAIM
     assert counterexample.witness is not None
     assert counterexample.witness.carrier_size == 2
     assert counterexample.witness.symbols[0].values == (0, 0, 0, 0)
@@ -239,3 +244,45 @@ def test_nontrivial_group_axiom_rejects_singleton_and_finds_two_element_model():
     assert result.model_witness.carrier_size == 2
     assert result.models_found > 0
     assert result.consequences[0].status == NO_COUNTERMODEL_FOUND_WITHIN_BOUND
+
+
+
+def _attach_unverified_proof_metadata(candidate: dict) -> dict:
+    consequence = candidate["predicted_consequences"][0]
+    consequence["status"] = "proved_theorem"
+    consequence["proof"] = {
+        "system": "Lean",
+        "artifact_ref": "unverified/external-proof-reference",
+        "axiom_dependencies": list(consequence["uses_axioms"]),
+    }
+    return candidate
+
+
+def test_finite_countermodel_flags_conflict_with_proved_theorem_metadata():
+    candidate = _attach_unverified_proof_metadata(read_candidate("Semigroup"))
+    result = search_finite_models(
+        candidate,
+        min_carrier_size=2,
+        max_carrier_size=2,
+    )
+    consequence = result.as_dict()["consequences"][0]
+    assert consequence["status"] == COUNTERMODEL_FOUND
+    assert consequence["declared_consequence_status"] == "proved_theorem"
+    assert consequence["proof_metadata_assessment"] == PROVED_THEOREM_CONFLICT
+    assert consequence["countermodel"] is not None
+    # The search records a conflict against the encoded candidate axioms and
+    # statement; it does not inspect or authenticate the external proof file.
+
+
+def test_absence_of_bounded_countermodel_does_not_verify_proof_metadata():
+    candidate = _attach_unverified_proof_metadata(read_candidate("Monoid"))
+    result = search_finite_models(
+        candidate,
+        min_carrier_size=2,
+        max_carrier_size=2,
+    )
+    consequence = result.as_dict()["consequences"][0]
+    assert consequence["status"] == NO_COUNTERMODEL_FOUND_WITHIN_BOUND
+    assert consequence["declared_consequence_status"] == "proved_theorem"
+    assert consequence["proof_metadata_assessment"] == UNVERIFIED_PROOF_METADATA
+    assert consequence["countermodel"] is None

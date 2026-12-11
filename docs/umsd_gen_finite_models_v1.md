@@ -39,7 +39,17 @@ Statuses are deliberately bounded:
 | `COUNTERMODEL_FOUND` | A returned finite model satisfies all candidate axioms and falsifies the selected consequence. |
 | `NO_COUNTERMODEL_FOUND_WITHIN_BOUND` | No countermodel was found among the completely enumerated models in the requested range. This is not a proof of the consequence. |
 
+Each consequence record also contains its `declared_consequence_status` and a separate `proof_metadata_assessment`:
+
+| Assessment | Meaning |
+|---|---|
+| `NO_PROOF_CLAIM` | The candidate labels the item as a conjecture; no external proof claim is made. |
+| `UNVERIFIED_PROOF_METADATA` | The candidate labels the item `proved_theorem`, but no countermodel was found in this finite search. The external proof artifact remains unverified; this result does not validate it. |
+| `PROVED_THEOREM_CONFLICT` | A finite model satisfies every encoded candidate axiom and falsifies a consequence labelled `proved_theorem`. This is a concrete conflict with that metadata claim under the encoded signature, axioms and proposition. The external proof artifact is not imported or authenticated; its scope and assumptions still require independent review. |
+
 When a budget is exhausted after a model or countermodel has already been found, the witness remains valid and is retained, but `search_complete` is false. Unresolved consequences are not silently promoted. A complete search with zero axiom-satisfying models reports `NO_AXIOM_MODEL_FOUND_WITHIN_BOUND` for each consequence; it does not misleadingly report that no countermodel was found.
+
+The metadata assessment is intentionally separate from the logical search status. The finite search does not authenticate a claimed proof artifact. If a countermodel is found against an item labelled `proved_theorem`, the result records `PROVED_THEOREM_CONFLICT`; if no countermodel is found, the assessment stays `UNVERIFIED_PROOF_METADATA`, not “proved”.
 
 ## Logical scope and bounded-result limits
 

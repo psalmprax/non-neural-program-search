@@ -18,12 +18,21 @@ from typing import Any
 if __package__:
     from .generative_schema import CandidateValidationError, load_candidate_documents, validate_candidate_document
     from .lean_import import _candidate_namespace, _safe_name
+    from .finite_models import (
+        COUNTERMODEL_FOUND,
+        FINITE_MODEL_FOUND,
+        NO_PROOF_CLAIM,
+        PROVED_THEOREM_CONFLICT,
+    )
 else:
     from generative_schema import CandidateValidationError, load_candidate_documents, validate_candidate_document
     from lean_import import _candidate_namespace, _safe_name
-
-COUNTERMODEL_FOUND = "COUNTERMODEL_FOUND"
-FINITE_MODEL_FOUND = "FINITE_MODEL_FOUND"
+    from finite_models import (
+        COUNTERMODEL_FOUND,
+        FINITE_MODEL_FOUND,
+        NO_PROOF_CLAIM,
+        PROVED_THEOREM_CONFLICT,
+    )
 
 
 class FiniteCertificateError(ValueError):
@@ -287,10 +296,16 @@ def _render_certificate(
         f"Finite-search result SHA-256: {search_digest}",
         "All candidate axioms are checked by Lean while constructing the model.",
         "The selected predicted consequence is proved false in this model.",
+        f"Candidate declaration status: {consequence['status']}.",
+        f"Proof-metadata assessment: {metadata_assessment}.",
+        "External proof-artifact references are metadata and are not imported or authenticated.",
+        "A metadata conflict is scoped to the encoded candidate axioms and proposition.",
         "This certificate does not attest to search exhaustiveness or novelty.",
         "-/",
         "",
         "namespace UMSDGenFiniteCertificates",
+        "",
+        f"def {metadata_name} : String := {json.dumps(metadata_assessment)}",
         "",
     ]
     carrier_type = f"Fin {carrier_size}"
@@ -332,6 +347,15 @@ def _render_certificate(
         consequence["statement"], {}, symbol_names, carrier_type
     )
     refutation_name = _safe_name(consequence["id"], "finite_countermodel_")
+    metadata_assessment = (
+        PROVED_THEOREM_CONFLICT
+        if consequence["status"] == "proved_theorem"
+        else NO_PROOF_CLAIM
+    )
+    metadata_name = _safe_name(
+        f"{candidate['candidate_id']}:{consequence['id']}",
+        "proof_metadata_assessment_",
+    )
     lines.extend([
         f"theorem {refutation_name} :",
         f"    ¬ ({proposition_path} {model_name}) := by",
@@ -393,21 +417,38 @@ def generate_finite_countermodel_certificate(
     result = results[0]
     if result.get("status") != COUNTERMODEL_FOUND:
         _fail("search_result.consequence.status", "must equal COUNTERMODEL_FOUND")
+    consequence_matches = [
+        item for item in candidate["predicted_consequences"] if item["id"] == consequence_id
+    ]
+    if len(consequence_matches) != 1:
+        _fail("consequence_id", "is not declared in the selected candidate")
+    selected_consequence = consequence_matches[0]
+    declared_status = selected_consequence["status"]
+    expected_assessment = (
+        PROVED_THEOREM_CONFLICT
+        if declared_status == "proved_theorem"
+        else NO_PROOF_CLAIM
+    )
+    if result.get("declared_consequence_status") != declared_status:
+        _fail(
+            "search_result.consequence.declared_consequence_status",
+            "does not match the candidate's declared consequence status",
+        )
+    if result.get("proof_metadata_assessment") != expected_assessment:
+        _fail(
+            "search_result.consequence.proof_metadata_assessment",
+            "does not match the verified witness and candidate metadata",
+        )
     carrier_size, parsed_witness = validate_witness(
         candidate,
         result.get("countermodel"),
         min_carrier_size=lower,
         max_carrier_size=upper,
     )
-    consequence_matches = [
-        item for item in candidate["predicted_consequences"] if item["id"] == consequence_id
-    ]
-    if len(consequence_matches) != 1:
-        _fail("consequence_id", "is not declared in the selected candidate")
 
     rendered = _render_certificate(
         candidate,
-        consequence_matches[0],
+        selected_consequence,
         parsed_witness,
         carrier_size,
         hashlib.sha256(corpus_bytes).hexdigest(),

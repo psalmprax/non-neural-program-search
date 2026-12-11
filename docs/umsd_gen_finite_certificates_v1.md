@@ -15,7 +15,8 @@ This certificate layer takes one serialized countermodel and asks Lean to recons
 5. Prove each candidate axiom for those functions using Lean.
 6. Instantiate the imported generated candidate structure using those functions and proofs.
 7. Prove that the selected generated consequence proposition is false for that exact instance.
-8. Compile the generated module in the pinned Lean project.
+8. Record whether the candidate labelled the consequence as a conjecture or a proved theorem. A countermodel against `proved_theorem` metadata is marked `PROVED_THEOREM_CONFLICT`; it is not silently described as an ordinary conjecture refutation.
+9. Compile the generated module in the pinned Lean project.
 
 The Python finite-model search is not trusted to establish whether the supplied witness is a model. Lean proves the axioms and the refutation. The search process still proposes which witness and consequence to check.
 
@@ -52,6 +53,7 @@ Generate the candidate declarations first, then run the certificate commands, th
 The generator rejects:
 - a candidate/result ID mismatch or an unknown consequence;
 - a result without FINITE_MODEL_FOUND and the selected COUNTERMODEL_FOUND verdict;
+- a declared consequence status or proof-metadata assessment that disagrees with the candidate corpus and returned witness;
 - a carrier outside the recorded search bounds;
 - an incorrect carrier list or nontriviality flag;
 - missing, duplicated, reordered, or unknown symbols;
@@ -59,7 +61,7 @@ The generator rejects:
 - unsupported candidate extensions, maps, equivalences, or derived constructions;
 - duplicate JSON keys, floating-point values, and non-standard JSON constants.
 
-The generated Lean file records SHA-256 digests of the exact candidate corpus and search-result bytes. These digests identify the source artifacts; they do not prove that the Python generator is correct.
+The generated Lean file records SHA-256 digests of the exact candidate corpus and search-result bytes. It also emits a small string-valued metadata assessment into the generated module. For a `proved_theorem` label, the certificate records `PROVED_THEOREM_CONFLICT` when the selected witness falsifies that proposition. The source proof artifact is still not imported, authenticated, or independently checked by this step. These digests identify the source artifacts; they do not prove that the Python generator is correct.
 
 ## Assurance boundary
 
@@ -67,7 +69,7 @@ A successful Lean build establishes, for the explicit finite interpretation enco
 - every axiom field of the generated candidate structure is inhabited by a kernel-checked proof; and
 - the selected predicted consequence is false in that same structure.
 
-This is stronger than accepting the Python evaluator's Boolean verdict. It is still bounded:
+This is stronger than accepting the Python evaluator's Boolean verdict. If the candidate labels the consequence `proved_theorem`, the generated certificate also records that its finite witness conflicts with the proof-status metadata under the encoded formalization. That is a falsification signal, not authentication or a scope review of the external proof reference. It is still bounded:
 
 - It does not prove that the Python search enumerated every interpretation or stopped correctly.
 - It does not prove minimality of the countermodel or absence of other models.
