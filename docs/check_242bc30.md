@@ -444,6 +444,9 @@ on `stage`. Both are repaired.
 `test_xe.py::test_time_limit_integer_lists` failed, and again in 3 of 3 runs on its own: the compiled engine
 overran its 1 s time limit by up to 0.37 s on that task. It passed in the runs above, so whether it fails
 depends on the machine's speed. It skips on CI. See [`open_questions.md`](open_questions.md), section 15.
+Repaired the same day: the value store's table no longer hashes every stored value again when it grows
+(360 of 360 searches identical to the earlier build; overruns now at most 0.025 s;
+[`results/phase1/xe_time_limit.txt`](../results/phase1/xe_time_limit.txt)).
 
 Six files named like tests, `test_chain.py`, `test_codec.py`,
 `test_fchain.py`, `test_featsynth.py`, `test_lab.py` and `test_study3.py`, are

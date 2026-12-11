@@ -1,0 +1,22 @@
+Memory and CPU of the state model's preparation at the registered sizes (9 December 2026)
+
+Peak resident memory of one process, by stage (src: /proc/self/statm and getrusage; development seed 100, a
+DeepCoderDomain with 20 test tasks, the package at the head of Phase 1):
+  domain made (30,000 training and 2,000 validation tasks)      0.13 GB
+  per-line guide trained                                        1.04 GB
+  hand state model, traces kept with raw states (as before)     1.42 GB
+  generated state model (relation selection and fit)            3.50 GB
+The generated relations' selection is what needs memory: two preparations of both kinds side by side exceed the
+6.44 GB this machine allows a process group (study 32's seed 51 was stopped that way).
+
+Change: the hand state model now collects its traces without the raw states and values that only the generated
+relations need (DeepCoderDomain.state_guide; traces kept with raw states still serve both kinds).
+
+Full-size check on test seed 50 of study 32: the hand model trained by the changed package against the model study
+32 trained (s32_model_50_hand.npz, traces with raw states):
+  model identical: true (every array of the flattened trees)
+  rows 197,977 and 197,977; on path 9,488 and 9,488; trees 507 and 507; held-out AUC 0.8839 and 0.8839
+  CPU: guide for the trace tasks 319 s, traces 425 s, fit 12 s; 761 s in all
+  peak resident memory 1.08 GB (the domain, the per-line guide and the hand model; no test tasks to speak of)
+src/test_nnps_search.py::test_the_hand_state_model_learns_from_the_same_rows_without_raw_states checks the same
+at small sizes on every run.

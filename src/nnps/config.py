@@ -31,7 +31,8 @@ class Config:
     seq_lambda: float = 0.25
     # state-aware search (studies 20-22; Phase 1 of docs/implementation_and_validation_spec.md): a second model scores
     # the state a partial program has reached next to the target, trained on the search's own traces.
-    #   "off"        the guide alone (studies 11-16): the package's search before Phase 1
+    #   "off"        the guide alone (studies 11-16): the package's search before Phase 1. The default: on another
+    #                group's tasks the hand model lost 5.1 points on 2-line tasks (study 33, registered rule failed)
     #   "hand"       study 20's relations, written by hand for the DeepCoder-style language
     #   "generated"  relations the system selects itself from a generic pool (study 22: target side only, compiled)
     state_model: str = "off"
@@ -104,7 +105,9 @@ def _state_search(cfg: Config, R: list, domain: str, has_training_data: bool) ->
     if cfg.state_model == "hand":
         R.append("state model on the relations written by hand for this language, trained on the search's own traces "
                  "(study 20: D1 passed, 37.6% -> 69.1% of 4- and 5-line tasks within 10,000 candidates; D2 passed at "
-                 "equal CPU time, 37.9% -> 63.2%; the same system on the twelve test seeds of studies 20 to 23: 64.8% to 69.1%; study 32, through this package at 1 s of CPU per task: 77.0% right against 57.2%, Q1 passed)")
+                 "equal CPU time, 37.9% -> 63.2%; the same system on the twelve test seeds of studies 20 to 23: 64.8% to 69.1%; study 32, through this package at 1 s of CPU per task: 77.0% right against 57.2%, Q1 passed; study 33, on "
+                 "another group's tasks with 3 examples each: 51.9% against 43.4%, but 5.1 points behind on 2-line "
+                 "tasks, Q1 failed)")
     else:
         R.append("state model on relations the system selects itself from a generic pool (graded, target side only, "
                  "compiled; study 22: F3 passed, 57.2% against 35.4% without a state model at equal CPU time; "

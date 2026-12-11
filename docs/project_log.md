@@ -1,6 +1,6 @@
 # Project log
 
-How the project got from its opening question to thirty-two studies, and what each step settled.
+How the project got from its opening question to thirty-three studies, and what each step settled.
 Full tables are in the [README](../README.md); this page is the short path through them.
 
 ## The opening question
@@ -27,7 +27,7 @@ Four parts, none of them neural. The deciding experiment was chosen up front: ca
 | A program library that grows | Study 2: mined sequences used as extra actions, without a learned guide, hurt (414 against 527 solved). Study 5: the same library used as feature programs gives the loop a head start. Study 7: as actions with a learned guide it helps on tasks with recurring structure (+23 to +32 of 1,000). |
 | Gated self-rewriting | Not built. What exists is narrower: each round the loop rebuilds its own features, trees and library from its own solutions. It does not rewrite its own code. |
 
-## The thirty-two studies
+## The thirty-three studies
 
 Every study fixed its pass/fail criteria before running on fresh seeds, and every reported solution
 was re-executed.
@@ -304,6 +304,13 @@ reopens on another. Both CI workflows were green before the work went into `stag
    points) and none lost on 3-line tasks (+2.2). All four registered tests passed. It is a replication through
    the package rather than a new method, and it says nothing about C engines, which study 25 found far faster
    per CPU second ([results_study32.md](results_study32.md)).
+33. **Study 33: the state model on another group's tasks, before it could become the default.** The same
+   comparison on the ExeDec benchmark's 6,000 DeepCoder tasks (another generator; 3 examples per task), with the
+   package trained as it ships. The state model was right on 51.9% against 43.4% (+8.6 points), ahead on 3- to
+   5-line tasks and in all six files, but 5.1 points behind on 2-line tasks (-6.5 to -3.7). There it found a
+   program that fits the 3 examples as often as the default search and picked a wrong one more often. The
+   registered rule counts a loss that clear as a failure, so the default stays off
+   ([results_study33.md](results_study33.md)).
 
 ## What the project supports, and what it does not
 

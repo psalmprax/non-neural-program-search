@@ -1,0 +1,32 @@
+Checks of commit c415104 (branch work/state-model-default), 9 December 2026, on this machine
+Python 3.12.3; the data caches and study 28's task files are present, so tests that skip on a CI runner ran here.
+
+1. scripts/check_242bc30/run_ci_locally.sh: the commands of both CI workflows, then the whole test directory (broad_suite).
+   Each line: step, verdict, seconds, last summary line of its log.
+   core_compile ok 0s | 
+   core_tests ok 188s | 271 passed, 3 warnings in 187.06s (0:03:07)
+   core_categorical ok 1s | 9 passed in 0.37s
+   bench_001 ok 6s | 
+   bench_002 ok 0s |   "acceptance_passed": true,
+   bench_003 ok 0s |   "acceptance_passed": true,
+   bench_proposers ok 1s |     "acceptance_passed": true,
+   bench_allocation ok 3s |     "acceptance_passed": true,
+   bench_real_allocation ok 10s |     "acceptance_passed": true,
+   bench_checkpoint ok 1s |     "acceptance_passed": true,
+   bench_continuous ok 1s |   "acceptance_passed": true,
+   bench_rejuvenation ok 0s |   "acceptance_passed": true,
+   core_earlier_studies ok 46s | 30 passed in 45.07s
+   qphase_tests ok 71s | 405 passed, 2 warnings in 70.77s (0:01:10)
+   qec_general_search ok 5s | 
+   qec_general_circuit ok 77s | 
+   qphase_benchmark ok 0s | 
+   qphase_synthesis ok 0s | 
+   qphase_n_scaling ok 0s | 
+   broad_suite ok 278s | 706 passed, 5 warnings in 276.90s (0:04:36)
+   done
+
+2. scripts/phase1/regress_deepcoder.py src results (the DeepCoder-style checks now name state_model="off"):
+   trees, study 11's search, seed 3, 300 tasks: IDENTICAL
+   per-line guide, study 16's search, seed 3, 300 tasks: IDENTICAL
+   per-line guide through LineSearchEngine, seed 3, 300 tasks: IDENTICAL
+   ALL IDENTICAL

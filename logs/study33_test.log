@@ -1,0 +1,72 @@
+[17:12:17] guide lines ready in 299s
+[17:12:17] seed 60: per-line guide for 2000 tasks, 302s CPU
+[17:19:03] state model 'hand': 195,808 rows from 3000 trace tasks, 598 trees, held-out AUC 0.891, 406s CPU
+[17:19:03] seed 60: state model hand: 598 trees, AUC 0.891, CPU {'guide_for_traces': 11.63689673700003, 'traces': 381.910103238, 'relations': 0.001403855000035037, 'fit': 12.473155111999972, 'guide_for_test_tasks_and_training': 301.73925997500004}, peak memory 1.09 GB
+[17:20:38] seed 60: 100/2000 tasks; right within 1.0s: P 0.470; H 0.540
+[17:21:51] seed 60: 200/2000 tasks; right within 1.0s: P 0.530; H 0.555
+[17:23:27] seed 60: 300/2000 tasks; right within 1.0s: P 0.517; H 0.557
+[17:26:13] seed 60: 400/2000 tasks; right within 1.0s: P 0.432; H 0.487
+[17:29:39] seed 60: 500/2000 tasks; right within 1.0s: P 0.346; H 0.404
+[17:33:07] seed 60: 600/2000 tasks; right within 1.0s: P 0.288; H 0.342
+[17:36:04] seed 60: 700/2000 tasks; right within 1.0s: P 0.271; H 0.327
+[17:37:25] seed 60: 800/2000 tasks; right within 1.0s: P 0.310; H 0.370
+[17:38:56] seed 60: 900/2000 tasks; right within 1.0s: P 0.331; H 0.389
+[17:40:21] seed 60: 1000/2000 tasks; right within 1.0s: P 0.348; H 0.413
+[17:41:38] seed 60: 1100/2000 tasks; right within 1.0s: P 0.365; H 0.424
+[17:43:11] seed 60: 1200/2000 tasks; right within 1.0s: P 0.376; H 0.437
+[17:44:41] seed 60: 1300/2000 tasks; right within 1.0s: P 0.387; H 0.448
+[17:46:15] seed 60: 1400/2000 tasks; right within 1.0s: P 0.394; H 0.458
+[17:47:53] seed 60: 1500/2000 tasks; right within 1.0s: P 0.399; H 0.467
+[17:49:37] seed 60: 1600/2000 tasks; right within 1.0s: P 0.405; H 0.476
+[17:51:09] seed 60: 1700/2000 tasks; right within 1.0s: P 0.412; H 0.482
+[17:52:28] seed 60: 1800/2000 tasks; right within 1.0s: P 0.420; H 0.496
+[17:53:56] seed 60: 1900/2000 tasks; right within 1.0s: P 0.426; H 0.505
+[17:55:27] seed 60: 2000/2000 tasks; right within 1.0s: P 0.432; H 0.510
+[18:00:21] guide lines ready in 290s
+[18:00:21] seed 61: per-line guide for 2000 tasks, 294s CPU
+[18:07:11] state model 'hand': 198,532 rows from 3000 trace tasks, 463 trees, held-out AUC 0.901, 410s CPU
+[18:07:11] seed 61: state model hand: 463 trees, AUC 0.901, CPU {'guide_for_traces': 11.40950104899997, 'traces': 387.83784175500006, 'relations': 0.0011316759999999704, 'fit': 10.28702031599994, 'guide_for_test_tasks_and_training': 293.710053362}, peak memory 1.10 GB
+[18:08:37] seed 61: 100/2000 tasks; right within 1.0s: P 0.540; H 0.630
+[18:10:09] seed 61: 200/2000 tasks; right within 1.0s: P 0.525; H 0.575
+[18:11:31] seed 61: 300/2000 tasks; right within 1.0s: P 0.533; H 0.590
+[18:14:26] seed 61: 400/2000 tasks; right within 1.0s: P 0.432; H 0.497
+[18:17:52] seed 61: 500/2000 tasks; right within 1.0s: P 0.346; H 0.414
+[18:21:16] seed 61: 600/2000 tasks; right within 1.0s: P 0.288; H 0.367
+[18:24:12] seed 61: 700/2000 tasks; right within 1.0s: P 0.271; H 0.344
+[18:25:28] seed 61: 800/2000 tasks; right within 1.0s: P 0.305; H 0.380
+[18:26:40] seed 61: 900/2000 tasks; right within 1.0s: P 0.334; H 0.410
+[18:28:09] seed 61: 1000/2000 tasks; right within 1.0s: P 0.341; H 0.421
+[18:29:40] seed 61: 1100/2000 tasks; right within 1.0s: P 0.360; H 0.439
+[18:30:52] seed 61: 1200/2000 tasks; right within 1.0s: P 0.382; H 0.454
+[18:32:25] seed 61: 1300/2000 tasks; right within 1.0s: P 0.392; H 0.467
+[18:34:02] seed 61: 1400/2000 tasks; right within 1.0s: P 0.399; H 0.474
+[18:35:36] seed 61: 1500/2000 tasks; right within 1.0s: P 0.401; H 0.481
+[18:37:17] seed 61: 1600/2000 tasks; right within 1.0s: P 0.407; H 0.490
+[18:38:42] seed 61: 1700/2000 tasks; right within 1.0s: P 0.414; H 0.498
+[18:40:07] seed 61: 1800/2000 tasks; right within 1.0s: P 0.421; H 0.505
+[18:41:21] seed 61: 1900/2000 tasks; right within 1.0s: P 0.431; H 0.515
+[18:42:34] seed 61: 2000/2000 tasks; right within 1.0s: P 0.440; H 0.523
+[18:47:09] guide lines ready in 272s
+[18:47:09] seed 62: per-line guide for 2000 tasks, 274s CPU
+[18:53:13] state model 'hand': 194,833 rows from 3000 trace tasks, 436 trees, held-out AUC 0.889, 364s CPU
+[18:53:13] seed 62: state model hand: 436 trees, AUC 0.889, CPU {'guide_for_traces': 10.148077552000018, 'traces': 344.76839019299996, 'relations': 0.0007275069999650441, 'fit': 9.309087814000009, 'guide_for_test_tasks_and_training': 274.415957103}, peak memory 1.18 GB
+[18:54:38] seed 62: 100/2000 tasks; right within 1.0s: P 0.570; H 0.630
+[18:56:16] seed 62: 200/2000 tasks; right within 1.0s: P 0.525; H 0.600
+[18:57:36] seed 62: 300/2000 tasks; right within 1.0s: P 0.533; H 0.623
+[19:00:29] seed 62: 400/2000 tasks; right within 1.0s: P 0.443; H 0.520
+[19:03:55] seed 62: 500/2000 tasks; right within 1.0s: P 0.354; H 0.434
+[19:07:21] seed 62: 600/2000 tasks; right within 1.0s: P 0.295; H 0.372
+[19:10:01] seed 62: 700/2000 tasks; right within 1.0s: P 0.281; H 0.357
+[19:11:44] seed 62: 800/2000 tasks; right within 1.0s: P 0.302; H 0.379
+[19:13:03] seed 62: 900/2000 tasks; right within 1.0s: P 0.327; H 0.408
+[19:14:26] seed 62: 1000/2000 tasks; right within 1.0s: P 0.343; H 0.428
+[19:16:09] seed 62: 1100/2000 tasks; right within 1.0s: P 0.354; H 0.437
+[19:17:33] seed 62: 1200/2000 tasks; right within 1.0s: P 0.368; H 0.448
+[19:18:55] seed 62: 1300/2000 tasks; right within 1.0s: P 0.379; H 0.458
+[19:20:30] seed 62: 1400/2000 tasks; right within 1.0s: P 0.387; H 0.464
+[19:22:05] seed 62: 1500/2000 tasks; right within 1.0s: P 0.395; H 0.475
+[19:23:46] seed 62: 1600/2000 tasks; right within 1.0s: P 0.394; H 0.484
+[19:25:12] seed 62: 1700/2000 tasks; right within 1.0s: P 0.403; H 0.495
+[19:26:19] seed 62: 1800/2000 tasks; right within 1.0s: P 0.413; H 0.508
+[19:27:49] seed 62: 1900/2000 tasks; right within 1.0s: P 0.419; H 0.515
+[19:29:07] seed 62: 2000/2000 tasks; right within 1.0s: P 0.428; H 0.524

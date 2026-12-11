@@ -15,9 +15,9 @@ from nnps import Config, System, SearchBudget                 # noqa: E402
 results = sys.argv[2]
 ok = True
 checks = (
-    ("trees, study 11's search", Config(depth_guides="off"), 10000, "results11_3_hyb.json", "trees"),
-    ("per-line guide, study 16's search", Config(), 10000, "results16_scale_3.json", "lines"),
-    ("per-line guide through LineSearchEngine", Config(), SearchBudget(max_evaluations=10000), "results16_scale_3.json", "lines"),
+    ("trees, study 11's search", Config(depth_guides="off", state_model="off"), 10000, "results11_3_hyb.json", "trees"),
+    ("per-line guide, study 16's search", Config(state_model="off"), 10000, "results16_scale_3.json", "lines"),
+    ("per-line guide through LineSearchEngine", Config(state_model="off"), SearchBudget(max_evaluations=10000), "results16_scale_3.json", "lines"),
 )
 for label, cfg, budget, file, arm in checks:
     want = json.load(open(os.path.join(results, file)))["results"][arm]
