@@ -1,0 +1,31 @@
+name: UMSD Lean formal verification
+
+on:
+  push:
+    branches: [stage, research/umsd-018-frozen-cross-domain-fixtures]
+    paths:
+      - "formal/umsd-lean/**"
+      - ".github/workflows/umsd-lean.yml"
+  pull_request:
+    branches: [stage]
+    paths:
+      - "formal/umsd-lean/**"
+      - ".github/workflows/umsd-lean.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: umsd-lean-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          build: true
+          test: false
