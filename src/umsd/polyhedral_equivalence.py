@@ -27,6 +27,8 @@ from .system_equivalence import (
     SYSTEM_EQUIVALENT,
     UNRESOLVED_BUDGET as SYSTEM_UNRESOLVED_EXPANSION_BUDGET,
     SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET,
+    SYSTEM_UNRESOLVED_ARITHMETIC_BUDGET,
+    DEFAULT_MAX_ARITHMETIC_OPERATIONS,
     LinearSystemEquivalenceResult,
     verify_linear_conjugacy,
 )
@@ -36,6 +38,7 @@ POLYHEDRA_NOT_EQUIVALENT = "POLYHEDRA_NOT_EQUIVALENT"
 UNRESOLVED_ELIMINATION_BUDGET = "UNRESOLVED_ELIMINATION_BUDGET"
 UNRESOLVED_DYNAMICAL_BUDGET = "UNRESOLVED_DYNAMICAL_BUDGET"
 UNRESOLVED_COEFFICIENT_BUDGET = "UNRESOLVED_COEFFICIENT_BUDGET"
+UNRESOLVED_ARITHMETIC_BUDGET = "UNRESOLVED_ARITHMETIC_BUDGET"
 DYNAMICAL_MAP_NOT_VERIFIED = "DYNAMICAL_MAP_NOT_VERIFIED"
 
 Rational = int | Fraction
@@ -539,6 +542,7 @@ def verify_polyhedral_equivalence(
     max_generated_rows: int = 100_000,
     max_intermediate_terms: int = 100_000,
     max_coefficient_bits: int = 16_384,
+    max_arithmetic_operations: int = DEFAULT_MAX_ARITHMETIC_OPERATIONS,
 ) -> PolyhedralEquivalenceResult:
     """Exactly compare nonempty or empty rational polyhedra under x=A*y.
 
@@ -547,7 +551,8 @@ def verify_polyhedral_equivalence(
     A feasible complement returns a rational counterexample state. If every
     complement is infeasible in both directions, the polyhedra are equal,
     including the case where both are empty. Exact rational growth is bounded
-    by max_coefficient_bits; exceeding it returns unresolved, never a verdict.
+    by max_coefficient_bits and max_arithmetic_operations in the prerequisite
+    STRUCT-003 verifier; exhaustion returns unresolved, never a verdict.
     """
     if not isinstance(source_constraints, LinearConstraintSet):
         raise PolyhedralEquivalenceInputError(
@@ -585,6 +590,7 @@ def verify_polyhedral_equivalence(
         transformation_matrix,
         max_intermediate_terms=max_intermediate_terms,
         max_coefficient_bits=max_coefficient_bits,
+        max_arithmetic_operations=max_arithmetic_operations,
     )
     scope = (
         "exact equality of rational polyhedra represented by finite conjunctions "
@@ -616,6 +622,17 @@ def verify_polyhedral_equivalence(
             ),
             largest_coefficient_bits=system_result.largest_coefficient_bits,
             **{key: value for key, value in empty.items() if key != "largest_coefficient_bits"},
+        )
+
+    if system_result.status == SYSTEM_UNRESOLVED_ARITHMETIC_BUDGET:
+        return PolyhedralEquivalenceResult(
+            status=UNRESOLVED_ARITHMETIC_BUDGET,
+            system_verification=system_result,
+            reason=(
+                "polyhedral comparison was not attempted because STRUCT-003 "
+                "exceeded max_arithmetic_operations during exact rational computation"
+            ),
+            **empty,
         )
 
     if system_result.status == SYSTEM_UNRESOLVED_EXPANSION_BUDGET:
