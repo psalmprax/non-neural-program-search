@@ -12,7 +12,12 @@
     "notice": "The positive control is one normalized logistic polynomial model represented in two domain vocabularies and coordinate units. It is not evidence that independently derived physical systems are equivalent."
   },
   "coordinate_map_source_equals_A_target": [
-    [[100, 1]]
+    [
+      [
+        100,
+        1
+      ]
+    ]
   ],
   "positive_control": {
     "id": "POS-001",
@@ -20,12 +25,30 @@
     "source": {
       "model_id": "population-percent",
       "domain": "population_ecology",
-      "variables": ["x"],
+      "variables": [
+        "x"
+      ],
       "components": [
         {
           "terms": [
-            {"powers": [1], "coefficient": [1, 1]},
-            {"powers": [2], "coefficient": [-1, 100]}
+            {
+              "powers": [
+                1
+              ],
+              "coefficient": [
+                1,
+                1
+              ]
+            },
+            {
+              "powers": [
+                2
+              ],
+              "coefficient": [
+                -1,
+                100
+              ]
+            }
           ]
         }
       ],
@@ -34,37 +57,130 @@
           {
             "name": "x",
             "quantity_kind": "normalized_occupancy_fraction",
-            "dimension_exponents": [[0, 1], [0, 1], [0, 1], [0, 1], [0, 1], [0, 1], [0, 1]],
+            "dimension_exponents": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ]
+            ],
             "unit_label": "percent_of_capacity",
-            "unit_to_si_scale": [1, 100]
+            "unit_to_si_scale": [
+              1,
+              100
+            ]
           }
         ],
         "time_unit_label": "second",
-        "time_unit_to_si_scale": [1, 1],
-        "assumption_tags": ["autonomous", "closed_total_pool", "single_state"],
-        "constraint_tags": ["normalized_fraction_in_unit_interval"],
-        "forcing_tags": ["zero_forcing"],
-        "parameter_tags": ["intrinsic_rate_1_per_second"],
-        "admissible_state_tags": ["fraction_between_zero_and_one_after_unit_conversion"],
-        "boundary_condition_tags": ["no_spatial_boundary"]
+        "time_unit_to_si_scale": [
+          1,
+          1
+        ],
+        "assumption_tags": [
+          "autonomous",
+          "closed_total_pool",
+          "single_state"
+        ],
+        "constraint_tags": [
+          "normalized_fraction_in_unit_interval"
+        ],
+        "forcing_tags": [
+          "zero_forcing"
+        ],
+        "parameter_tags": [
+          "intrinsic_rate_1_per_second"
+        ],
+        "admissible_state_tags": [
+          "fraction_between_zero_and_one_after_unit_conversion"
+        ],
+        "boundary_condition_tags": [
+          "no_spatial_boundary"
+        ]
       },
       "state_domain": {
-        "variables": ["x"],
+        "variables": [
+          "x"
+        ],
         "constraints": [
-          {"coefficients": [[-1, 1]], "relation": "LE", "bound": [0, 1]},
-          {"coefficients": [[1, 1]], "relation": "LE", "bound": [100, 1]}
+          {
+            "coefficients": [
+              [
+                -1,
+                1
+              ]
+            ],
+            "relation": "LE",
+            "bound": [
+              0,
+              1
+            ]
+          },
+          {
+            "coefficients": [
+              [
+                1,
+                1
+              ]
+            ],
+            "relation": "LE",
+            "bound": [
+              100,
+              1
+            ]
+          }
         ]
       }
     },
     "target": {
       "model_id": "autocatalytic-fraction",
       "domain": "autocatalytic_kinetics",
-      "variables": ["y"],
+      "variables": [
+        "y"
+      ],
       "components": [
         {
           "terms": [
-            {"powers": [1], "coefficient": [1, 1]},
-            {"powers": [2], "coefficient": [-1, 1]}
+            {
+              "powers": [
+                1
+              ],
+              "coefficient": [
+                1,
+                1
+              ]
+            },
+            {
+              "powers": [
+                2
+              ],
+              "coefficient": [
+                -1,
+                1
+              ]
+            }
           ]
         }
       ],
@@ -73,26 +189,113 @@
           {
             "name": "y",
             "quantity_kind": "normalized_occupancy_fraction",
-            "dimension_exponents": [[0, 1], [0, 1], [0, 1], [0, 1], [0, 1], [0, 1], [0, 1]],
+            "dimension_exponents": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ]
+            ],
             "unit_label": "fraction_of_capacity",
-            "unit_to_si_scale": [1, 1]
+            "unit_to_si_scale": [
+              1,
+              1
+            ]
           }
         ],
         "time_unit_label": "second",
-        "time_unit_to_si_scale": [1, 1],
-        "assumption_tags": ["autonomous", "closed_total_pool", "single_state"],
-        "constraint_tags": ["normalized_fraction_in_unit_interval"],
-        "forcing_tags": ["zero_forcing"],
-        "parameter_tags": ["intrinsic_rate_1_per_second"],
-        "admissible_state_tags": ["fraction_between_zero_and_one_after_unit_conversion"],
-        "boundary_condition_tags": ["no_spatial_boundary"]
+        "time_unit_to_si_scale": [
+          1,
+          1
+        ],
+        "assumption_tags": [
+          "autonomous",
+          "closed_total_pool",
+          "single_state"
+        ],
+        "constraint_tags": [
+          "normalized_fraction_in_unit_interval"
+        ],
+        "forcing_tags": [
+          "zero_forcing"
+        ],
+        "parameter_tags": [
+          "intrinsic_rate_1_per_second"
+        ],
+        "admissible_state_tags": [
+          "fraction_between_zero_and_one_after_unit_conversion"
+        ],
+        "boundary_condition_tags": [
+          "no_spatial_boundary"
+        ]
       },
       "state_domain": {
-        "variables": ["y"],
+        "variables": [
+          "y"
+        ],
         "constraints": [
-          {"coefficients": [[-1, 1]], "relation": "LE", "bound": [0, 1]},
-          {"coefficients": [[1, 1]], "relation": "LE", "bound": [1, 1]},
-          {"coefficients": [[1, 1]], "relation": "LE", "bound": [2, 1]}
+          {
+            "coefficients": [
+              [
+                -1,
+                1
+              ]
+            ],
+            "relation": "LE",
+            "bound": [
+              0,
+              1
+            ]
+          },
+          {
+            "coefficients": [
+              [
+                1,
+                1
+              ]
+            ],
+            "relation": "LE",
+            "bound": [
+              1,
+              1
+            ]
+          },
+          {
+            "coefficients": [
+              [
+                1,
+                1
+              ]
+            ],
+            "relation": "LE",
+            "bound": [
+              2,
+              1
+            ]
+          }
         ]
       }
     },
@@ -101,7 +304,14 @@
       "semantic_status": "SEMANTIC_METADATA_COMPATIBLE",
       "polyhedral_status": "POLYHEDRA_EQUIVALENT",
       "farkas_search_status": "FARKAS_PROPOSALS_FOUND",
-      "si_scaled_coordinate_matrix": [[[1, 1]]]
+      "si_scaled_coordinate_matrix": [
+        [
+          [
+            1,
+            1
+          ]
+        ]
+      ]
     },
     "limitations": [
       "Synthetic algebraic control only; no observed trajectory or empirical model is included.",
@@ -115,8 +325,24 @@
       "kind": "dynamical_mismatch",
       "description": "Change the target quadratic coefficient while keeping the map and all metadata declarations fixed.",
       "target_component_terms": [
-        {"powers": [1], "coefficient": [1, 1]},
-        {"powers": [2], "coefficient": [-3, 2]}
+        {
+          "powers": [
+            1
+          ],
+          "coefficient": [
+            1,
+            1
+          ]
+        },
+        {
+          "powers": [
+            2
+          ],
+          "coefficient": [
+            -3,
+            2
+          ]
+        }
       ],
       "expected_dynamical_status": "SYSTEM_NOT_EQUIVALENT",
       "expected_semantic_status": "DYNAMICAL_MAP_NOT_VERIFIED"
@@ -132,7 +358,11 @@
       "id": "NEG-SEM-CONTEXT-001",
       "kind": "assumption_context_mismatch",
       "description": "Preserve exact dynamics and dimensions but declare an open pool instead of the source's closed total pool.",
-      "target_assumption_tags": ["autonomous", "open_total_pool", "single_state"],
+      "target_assumption_tags": [
+        "autonomous",
+        "open_total_pool",
+        "single_state"
+      ],
       "expected_semantic_status": "SEMANTIC_METADATA_INCOMPATIBLE"
     },
     {
@@ -140,15 +370,541 @@
       "kind": "state_domain_mismatch",
       "description": "Keep all dynamics and semantic tags fixed, but tighten the target upper bound from one to nine-tenths. Metadata equality must not override exact set comparison.",
       "target_state_domain": {
-        "variables": ["y"],
+        "variables": [
+          "y"
+        ],
         "constraints": [
-          {"coefficients": [[-1, 1]], "relation": "LE", "bound": [0, 1]},
-          {"coefficients": [[1, 1]], "relation": "LE", "bound": [9, 10]}
+          {
+            "coefficients": [
+              [
+                -1,
+                1
+              ]
+            ],
+            "relation": "LE",
+            "bound": [
+              0,
+              1
+            ]
+          },
+          {
+            "coefficients": [
+              [
+                1,
+                1
+              ]
+            ],
+            "relation": "LE",
+            "bound": [
+              9,
+              10
+            ]
+          }
         ]
       },
       "expected_semantic_status": "SEMANTIC_METADATA_COMPATIBLE",
       "expected_polyhedral_status": "POLYHEDRA_NOT_EQUIVALENT",
       "expected_counterexample_direction": "TRANSFORMED_SOURCE_NOT_SUBSET_OF_TARGET"
     }
-  ]
+  ],
+  "positive_control_variable_permutation": {
+    "id": "POS-002",
+    "interpretation": "A two-state linear system in two domain vocabularies, related by exact rational variable permutation and state-unit scaling.",
+    "coordinate_map_source_equals_A_target": [
+      [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      [
+        [
+          3,
+          1
+        ],
+        [
+          0,
+          1
+        ]
+      ]
+    ],
+    "source": {
+      "model_id": "two-compartment-source",
+      "domain": "compartment_dynamics",
+      "variables": [
+        "x1",
+        "x2"
+      ],
+      "components": [
+        {
+          "terms": [
+            {
+              "powers": [
+                1,
+                0
+              ],
+              "coefficient": [
+                -1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "terms": [
+            {
+              "powers": [
+                0,
+                1
+              ],
+              "coefficient": [
+                -2,
+                1
+              ]
+            }
+          ]
+        }
+      ],
+      "semantics": {
+        "variables": [
+          {
+            "name": "x1",
+            "quantity_kind": "normalized_occupancy",
+            "dimension_exponents": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            "unit_label": "half_state_unit",
+            "unit_to_si_scale": [
+              1,
+              2
+            ]
+          },
+          {
+            "name": "x2",
+            "quantity_kind": "normalized_occupancy",
+            "dimension_exponents": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            "unit_label": "third_state_unit",
+            "unit_to_si_scale": [
+              1,
+              3
+            ]
+          }
+        ],
+        "time_unit_label": "second",
+        "time_unit_to_si_scale": [
+          1,
+          1
+        ],
+        "assumption_tags": [
+          "autonomous",
+          "linear_decay",
+          "two_state"
+        ],
+        "constraint_tags": [
+          "nonnegative_state_box"
+        ],
+        "forcing_tags": [
+          "zero_forcing"
+        ],
+        "parameter_tags": [
+          "decay_rates_1_and_2_per_second"
+        ],
+        "admissible_state_tags": [
+          "bounded_nonnegative_normalized_states"
+        ],
+        "boundary_condition_tags": [
+          "no_spatial_boundary"
+        ]
+      },
+      "state_domain": {
+        "variables": [
+          "x1",
+          "x2"
+        ],
+        "constraints": [
+          {
+            "coefficients": [
+              [
+                -1,
+                1
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            "relation": "LE",
+            "bound": [
+              0,
+              1
+            ]
+          },
+          {
+            "coefficients": [
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            "relation": "LE",
+            "bound": [
+              2,
+              1
+            ]
+          },
+          {
+            "coefficients": [
+              [
+                0,
+                1
+              ],
+              [
+                -1,
+                1
+              ]
+            ],
+            "relation": "LE",
+            "bound": [
+              0,
+              1
+            ]
+          },
+          {
+            "coefficients": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "relation": "LE",
+            "bound": [
+              3,
+              1
+            ]
+          }
+        ]
+      }
+    },
+    "target": {
+      "model_id": "two-pool-target",
+      "domain": "two_pool_kinetics",
+      "variables": [
+        "y1",
+        "y2"
+      ],
+      "components": [
+        {
+          "terms": [
+            {
+              "powers": [
+                1,
+                0
+              ],
+              "coefficient": [
+                -2,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "terms": [
+            {
+              "powers": [
+                0,
+                1
+              ],
+              "coefficient": [
+                -1,
+                1
+              ]
+            }
+          ]
+        }
+      ],
+      "semantics": {
+        "variables": [
+          {
+            "name": "y1",
+            "quantity_kind": "normalized_occupancy",
+            "dimension_exponents": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            "unit_label": "fraction",
+            "unit_to_si_scale": [
+              1,
+              1
+            ]
+          },
+          {
+            "name": "y2",
+            "quantity_kind": "normalized_occupancy",
+            "dimension_exponents": [
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            "unit_label": "fraction",
+            "unit_to_si_scale": [
+              1,
+              1
+            ]
+          }
+        ],
+        "time_unit_label": "second",
+        "time_unit_to_si_scale": [
+          1,
+          1
+        ],
+        "assumption_tags": [
+          "autonomous",
+          "linear_decay",
+          "two_state"
+        ],
+        "constraint_tags": [
+          "nonnegative_state_box"
+        ],
+        "forcing_tags": [
+          "zero_forcing"
+        ],
+        "parameter_tags": [
+          "decay_rates_1_and_2_per_second"
+        ],
+        "admissible_state_tags": [
+          "bounded_nonnegative_normalized_states"
+        ],
+        "boundary_condition_tags": [
+          "no_spatial_boundary"
+        ]
+      },
+      "state_domain": {
+        "variables": [
+          "y1",
+          "y2"
+        ],
+        "constraints": [
+          {
+            "coefficients": [
+              [
+                -1,
+                1
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            "relation": "LE",
+            "bound": [
+              0,
+              1
+            ]
+          },
+          {
+            "coefficients": [
+              [
+                1,
+                1
+              ],
+              [
+                0,
+                1
+              ]
+            ],
+            "relation": "LE",
+            "bound": [
+              1,
+              1
+            ]
+          },
+          {
+            "coefficients": [
+              [
+                0,
+                1
+              ],
+              [
+                -1,
+                1
+              ]
+            ],
+            "relation": "LE",
+            "bound": [
+              0,
+              1
+            ]
+          },
+          {
+            "coefficients": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                1
+              ]
+            ],
+            "relation": "LE",
+            "bound": [
+              1,
+              1
+            ]
+          }
+        ]
+      }
+    },
+    "expected": {
+      "dynamical_status": "SYSTEM_EQUIVALENT",
+      "semantic_status": "SEMANTIC_METADATA_COMPATIBLE",
+      "polyhedral_status": "POLYHEDRA_EQUIVALENT",
+      "farkas_search_status": "FARKAS_PROPOSALS_FOUND",
+      "si_scaled_coordinate_matrix": [
+        [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            1,
+            1
+          ],
+          [
+            0,
+            1
+          ]
+        ]
+      ]
+    },
+    "limitations": [
+      "This is a constructed positive coordinate-permutation control, not an independently discovered physical correspondence.",
+      "All state variables are deliberately assigned the same dimension and quantity-kind declarations so the mixed coordinate edges are semantically admissible within this synthetic example."
+    ]
+  }
 }
