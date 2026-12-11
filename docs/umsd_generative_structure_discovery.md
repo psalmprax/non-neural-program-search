@@ -200,11 +200,11 @@ No gate implies empirical transfer. No formal proof of a theorem implies novelty
 
 ## 11. Immediate engineering sequence
 
-1. **Partially implemented:** schema v1, strict corpus validator, and hand-authored semigroup/monoid/group reference controls. This completes the representation slice only; no discovery result is claimed.
+1. **Partially implemented:** schema v1.1, strict corpus validator, and hand-authored semigroup/monoid/group/nontrivial-group reference controls. This completes the representation slice only; no discovery result is claimed.
 2. **Partially implemented:** importer v1 maps the one-sorted signature and axiom grammar to Lean model structures and predicted-consequence propositions. External proof references remain unverified; maps, equivalences, extensions and derived constructions fail closed.
 3. **Partially implemented:** Lean reference verifier controls construct explicit Nat-additive monoid and Int-additive group models, prove the stored identity-uniqueness and left-cancellation consequences from selected candidate fields, and provide an associative semigroup countermodel without a right identity. Automated structure-field dependency extraction and general proof/countermodel verification remain future work.
 4. Implement one bounded symbolic axiom proposer and one independent proposer; keep any LLM proposer optional.
-5. **Partially implemented:** deterministic exhaustive finite-table enumeration and consequence-countermodel search for schema v1, with explicit interpretation/evaluation/table budgets. It starts at carrier size 2 by default; the equality-only one-sorted grammar always admits a trivial singleton model, so this tool does not test general consistency.
+5. **Partially implemented:** deterministic exhaustive finite-table enumeration and consequence-countermodel search for schema v1.1, including logical negation and explicit interpretation/evaluation/table budgets. The NontrivialGroup reference control demonstrates an axiom package that excludes the singleton model. A no-model result remains bounded to the requested carrier sizes and is not a general inconsistency proof.
 6. Preregister the hidden-definition/held-out-consequence benchmark and baselines.
 7. Run the pilot, publish failures as well as successes, and decide whether the search architecture merits expansion.
 

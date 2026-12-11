@@ -1,6 +1,6 @@
-# UMSD-GEN-001 bounded finite-model search v1
+# UMSD-GEN-001 bounded finite-model search v1.1
 
-**Status:** bounded finite interpretation and consequence-countermodel search implemented for candidate schema v1; not a consistency oracle or theorem prover.
+**Status:** bounded finite interpretation and consequence-countermodel search implemented for candidate schema v1.1; not a general consistency oracle or theorem prover.
 
 ## Purpose
 
@@ -34,24 +34,18 @@ Statuses are deliberately bounded:
 |---|---|
 | `FINITE_MODEL_FOUND` | At least one searched finite interpretation satisfies all axioms. The witness is returned. |
 | `NO_MODEL_FOUND_WITHIN_BOUND` | The complete requested carrier-size range was exhausted without a model. |
+| `NO_AXIOM_MODEL_FOUND_WITHIN_BOUND` | No axiom-satisfying model was found in the complete finite range, so no consequence could be evaluated in a candidate model. |
 | `UNRESOLVED_BUDGET` | An interpretation, expression-evaluation, or operation-table budget stopped the search. |
 | `COUNTERMODEL_FOUND` | A returned finite model satisfies all candidate axioms and falsifies the selected consequence. |
 | `NO_COUNTERMODEL_FOUND_WITHIN_BOUND` | No countermodel was found among the completely enumerated models in the requested range. This is not a proof of the consequence. |
 
-When a budget is exhausted after a model or countermodel has already been found, the witness remains valid and is retained, but `search_complete` is false. Unresolved consequences are not silently promoted.
+When a budget is exhausted after a model or countermodel has already been found, the witness remains valid and is retained, but `search_complete` is false. Unresolved consequences are not silently promoted. A complete search with zero axiom-satisfying models reports `NO_AXIOM_MODEL_FOUND_WITHIN_BOUND` for each consequence; it does not misleadingly report that no countermodel was found.
 
-## A critical limitation of the current formula language
+## Logical scope and bounded-result limits
 
-Schema v1 is one-sorted, non-empty first-order equality logic. Its terms are built only from variables, constants, and total functions; its atomic formulae are equalities; and its connectives/quantifiers are positive equality logic (`and`, `or`, `implies`, `forall`, `exists`).
+Schema v1.1 is one-sorted, non-empty first-order logic with equality and total function symbols. It supports recursive negation in addition to conjunction, disjunction, implication, and universal/existential quantification. Unlike v1.0, it can state inequalities and exclude singleton interpretations. The reference package `NontrivialGroup` includes the axiom `∃ x, ¬(x = one)`; the search over carrier sizes one through two must reject the singleton interpretation and find a two-element model.
 
-Every such candidate package has a trivial one-element model: on a singleton carrier every term has the same value, every equality is true, and therefore every formula in this grammar is true. Consequently:
-
-- the default search starts at carrier size 2 to look for **nontrivial** finite models;
-- a result saying no model was found for sizes 2 through (N) does not establish inconsistency, because the singleton model remains;
-- the current fragment cannot use finite model search to establish that an axiom package is inconsistent;
-- future rejection of inconsistent packages requires extending the logical grammar with properly typed relations, negation/disequality, or richer semantics, with corresponding importer and verifier changes.
-
-This singleton fact is a limitation of the present formal language, not an implementation bug. It must remain visible in every interpretation of search results.
+The finite search is still bounded. A complete search with no model in sizes 1 through N does not establish inconsistency, because a larger finite or infinite model may exist. Likewise, no countermodel in the searched range is not a proof of the predicted consequence. The language still has no additional predicate or relation symbols beyond equality; extending that signature requires a separately reviewed schema/importer/verifier change.
 
 ## Reference controls
 
@@ -69,5 +63,3 @@ The monoid identity-uniqueness and group left-cancellation targets are searched 
 
 A complete result means exhaustive only over the requested finite carrier sizes and the declared search fragment. No result here establishes infinite-model existence, general consistency, logical independence, theoremhood, novelty, or empirical transfer.
 
-
-Schema v1.1 supports logical negation, allowing an explicit nontriviality axiom. The reference corpus includes a `NontrivialGroup` package with `∃ x, ¬(x = one)`. Searching carrier sizes one through two must reject the singleton interpretation and find a two-element group model. The same evaluator is used for all recursive formula constructors, including negation.

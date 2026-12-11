@@ -1,4 +1,4 @@
-"""Bounded finite-model and countermodel controls for UMSD-GEN v1."""
+"""Bounded finite-model and countermodel controls for UMSD-GEN schema v1.1."""
 from __future__ import annotations
 
 import copy
@@ -10,6 +10,7 @@ import pytest
 from umsd.finite_models import (
     COUNTERMODEL_FOUND,
     FINITE_MODEL_FOUND,
+    NO_AXIOM_MODEL_FOUND_WITHIN_BOUND,
     NO_COUNTERMODEL_FOUND_WITHIN_BOUND,
     NO_MODEL_FOUND_WITHIN_BOUND,
     UNRESOLVED_BUDGET,
@@ -126,7 +127,15 @@ def test_no_model_in_size_two_range_is_not_reported_as_global_inconsistency():
     assert result.models_found == 0
     assert result.model_witness is None
     assert result.min_carrier_size == result.max_carrier_size == 2
+    assert len(result.consequences) == 1
+    assert result.consequences[0].status == NO_AXIOM_MODEL_FOUND_WITHIN_BOUND
 
+
+
+def test_no_axiom_model_status_is_exported_from_public_umsd_package():
+    import umsd
+
+    assert umsd.NO_AXIOM_MODEL_FOUND_WITHIN_BOUND == NO_AXIOM_MODEL_FOUND_WITHIN_BOUND
 
 def test_interpretation_budget_preserves_found_countermodel_but_marks_search_incomplete():
     result = search_finite_models(

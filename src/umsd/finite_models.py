@@ -1,4 +1,4 @@
-"""Bounded finite-model and consequence-countermodel search for UMSD-GEN v1.
+"""Bounded finite-model and consequence-countermodel search for UMSD-GEN schema v1.1.
 
 The search is exhaustive only over the declared carrier-size interval and
 within explicit interpretation/evaluation/table budgets. It does not prove
@@ -25,6 +25,7 @@ UNRESOLVED_BUDGET = "UNRESOLVED_BUDGET"
 
 COUNTERMODEL_FOUND = "COUNTERMODEL_FOUND"
 NO_COUNTERMODEL_FOUND_WITHIN_BOUND = "NO_COUNTERMODEL_FOUND_WITHIN_BOUND"
+NO_AXIOM_MODEL_FOUND_WITHIN_BOUND = "NO_AXIOM_MODEL_FOUND_WITHIN_BOUND"
 
 
 class FiniteModelSearchError(ValueError):
@@ -267,9 +268,10 @@ def search_finite_models(
 ) -> FiniteModelSearchResult:
     """Search all finite interpretations in a bounded one-sorted candidate fragment.
 
-    The default starts at carrier size 2 because every package in the current
-    equality-only one-sorted language has a trivial singleton interpretation.
-    A singleton is still available explicitly by setting min_carrier_size=1.
+    The default starts at carrier size 2 to prioritize nontrivial finite models.
+    Schema v1.1 supports negation, so candidate axioms can exclude singleton
+    interpretations (for example, an existential disequality axiom). Set
+    min_carrier_size=1 to test singleton models explicitly.
     """
     try:
         validate_candidate_document(candidate)
@@ -362,10 +364,12 @@ def search_finite_models(
         witness = countermodels.get(consequence_id)
         if witness is not None:
             consequence_status = COUNTERMODEL_FOUND
-        elif search_complete:
-            consequence_status = NO_COUNTERMODEL_FOUND_WITHIN_BOUND
-        else:
+        elif not search_complete:
             consequence_status = UNRESOLVED_BUDGET
+        elif models_found == 0:
+            consequence_status = NO_AXIOM_MODEL_FOUND_WITHIN_BOUND
+        else:
+            consequence_status = NO_COUNTERMODEL_FOUND_WITHIN_BOUND
         consequence_results.append(
             ConsequenceCountermodelResult(consequence_id, consequence_status, witness)
         )
