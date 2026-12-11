@@ -135,6 +135,9 @@ from .finite_models import (
     NO_AXIOM_MODEL_FOUND_WITHIN_BOUND,
     NO_COUNTERMODEL_FOUND_WITHIN_BOUND,
     NO_MODEL_FOUND_WITHIN_BOUND,
+    NO_PROOF_CLAIM,
+    PROVED_THEOREM_CONFLICT,
+    UNVERIFIED_PROOF_METADATA,
     UNRESOLVED_BUDGET as FINITE_MODEL_UNRESOLVED_BUDGET,
     ConsequenceCountermodelResult,
     FiniteModelSearchError,
@@ -220,6 +223,7 @@ __all__ = [
     "PolyhedralEquivalenceResult", "verify_polyhedral_equivalence",
     "COUNTERMODEL_FOUND", "FINITE_MODEL_FOUND", "NO_COUNTERMODEL_FOUND_WITHIN_BOUND",
     "NO_AXIOM_MODEL_FOUND_WITHIN_BOUND", "NO_MODEL_FOUND_WITHIN_BOUND", "FINITE_MODEL_UNRESOLVED_BUDGET",
+    "NO_PROOF_CLAIM", "PROVED_THEOREM_CONFLICT", "UNVERIFIED_PROOF_METADATA",
     "ConsequenceCountermodelResult", "FiniteModelSearchError",
     "FiniteModelSearchResult", "FiniteModelWitness", "search_finite_models",
 ]

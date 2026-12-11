@@ -286,3 +286,12 @@ def test_absence_of_bounded_countermodel_does_not_verify_proof_metadata():
     assert consequence["declared_consequence_status"] == "proved_theorem"
     assert consequence["proof_metadata_assessment"] == UNVERIFIED_PROOF_METADATA
     assert consequence["countermodel"] is None
+
+
+
+def test_proof_metadata_assessment_constants_are_publicly_exported():
+    import umsd
+
+    assert umsd.NO_PROOF_CLAIM == NO_PROOF_CLAIM
+    assert umsd.PROVED_THEOREM_CONFLICT == PROVED_THEOREM_CONFLICT
+    assert umsd.UNVERIFIED_PROOF_METADATA == UNVERIFIED_PROOF_METADATA
