@@ -247,7 +247,7 @@ Implemented and merged as PR #26. Under a STRUCT-003-verified map, decide both d
 
 ### UMSD-FROZEN-XDOMAIN-001 — exact cross-domain control fixtures
 
-A v1 synthetic fixture set is defined in `src/fixtures/umsd_frozen_cross_domain_v1.json` and documented in `docs/umsd_frozen_cross_domain_fixtures_v1.md`. It includes a constructed positive percentage-to-fraction logistic-form correspondence, plus negative controls for changed dynamics, quantity-kind mismatch, assumption-context mismatch, and a tightened state domain despite matching metadata tags. Core regression tests exercise STRUCT-003, STRUCT-005, STRUCT-007/008 and STRUCT-009.
+A v1 synthetic fixture set is defined in `src/fixtures/umsd_frozen_cross_domain_v1.json` and documented in `docs/umsd_frozen_cross_domain_fixtures_v1.md`. It includes a constructed positive percentage-to-fraction logistic-form correspondence, a two-state rational scale/permutation correspondence, and negative controls for changed dynamics, quantity-kind mismatch, assumption-context mismatch, and a tightened state domain despite matching metadata tags. Core regression tests exercise STRUCT-003, STRUCT-005, STRUCT-007/008 and STRUCT-009.
 
 The fixture set is marked `SYNTHETIC_CONTROL_PENDING_HUMAN_REVIEW`. The positive pair is the same normalized polynomial model expressed in two vocabularies; it is not an independently discovered or empirically validated correspondence. Do not use v1 as a transfer benchmark, target holdout, or evidence of cross-domain generalization. Obtain independent human review of its scientific interpretations, units, assumptions and expected outcomes before freezing it as a reviewed control set. Empirical cross-domain fixtures must be sourced and reviewed separately.
 
