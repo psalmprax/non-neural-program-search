@@ -70,3 +70,5 @@ jobs:
           test: false
           lake-package-directory: formal/umsd-lean
           use-mathlib-cache: true
+      - name: Test transitive Lean field-audit fail-closed controls
+        run: python3 formal/umsd-lean/scripts/test_field_dependency_audit_fail_closed.py

@@ -87,6 +87,8 @@ jobs:
           test: false
           lake-package-directory: formal/umsd-lean
           use-mathlib-cache: true
+      - name: Test transitive Lean field-audit fail-closed controls
+        run: python3 formal/umsd-lean/scripts/test_field_dependency_audit_fail_closed.py
 
       - name: Run preregistered UMSD-GEN bounded symbolic axiom-proposer control
         run: PYTHONPATH=src python3 -m umsd.axiom_proposers src/fixtures/umsd_gen_axiom_observations_v1.json --max-term-depth 2 --variable-count 3 --max-terms 500 --max-pair-checks 100000 --max-assignment-checks 20000000 --max-proposals 5000 --output umsd-gen-axiom-proposer-results-001.json

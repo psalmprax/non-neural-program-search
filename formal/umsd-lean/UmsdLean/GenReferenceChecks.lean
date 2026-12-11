@@ -132,9 +132,39 @@ theorem shifted_semigroup_has_no_right_identity :
   omega
 
 /-!
+The next helper chain deliberately delegates the group cancellation proof
+through two local theorem declarations. The transitive audit below must walk
+both helper bodies to find the candidate fields in the root proof's dependency
+closure; a one-level or direct-only scan must not pass this assertion.
+-/
+
+theorem group_left_cancel_through_helper_one
+    {α : Type u} (G : UMSDGen.Candidate_GEN_ALG_GROUP_REF_001_4868e42ce7.CandidateStructure α)
+    (a b c : α)
+    (h : G.sym_mul_29df0906e1 a b = G.sym_mul_29df0906e1 a c) :
+    b = c := by
+  exact group_left_cancel_from_fields G a b c h
+
+theorem group_left_cancel_through_helper_two
+    {α : Type u} (G : UMSDGen.Candidate_GEN_ALG_GROUP_REF_001_4868e42ce7.CandidateStructure α)
+    (a b c : α)
+    (h : G.sym_mul_29df0906e1 a b = G.sym_mul_29df0906e1 a c) :
+    b = c := by
+  exact group_left_cancel_through_helper_one G a b c h
+
+/-! 
+The transitive audit expands both local helper theorems and must recover the
+same three candidate fields used by the underlying generic proof.
+-/
+
+#umsd_assert_candidate_fields_transitive
+  UMSDGenVerification.group_left_cancel_through_helper_two =>
+  [law_AX_ASSOC_39c32cb63f, law_AX_LEFT_UNIT_b623173513, law_AX_LEFT_INVERSE_4585b62ffa]
+
+/-!
 The following direct field audits read the elaborated proof values and check
 the candidate axiom projections they reference. They do not prove logical
-independence or compute transitive helper-theorem dependency closure.
+independence.
 -/
 
 /-!

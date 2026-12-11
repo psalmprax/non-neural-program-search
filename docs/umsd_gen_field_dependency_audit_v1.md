@@ -44,3 +44,8 @@ The existing `#print axioms` statements remain in place. They report the global 
 ## CI
 
 The assertions live in `formal/umsd-lean/UmsdLean/GenReferenceChecks.lean`, which is compiled by the pinned Lean workflow and the Core workflow. A changed proof that starts using an additional candidate axiom field causes the Lean build to fail until the expected dependency record is reviewed and updated.
+
+
+## v2 extension
+
+The direct-only command remains available. A separately implemented bounded extension now expands nested local declarations under `UMSDGenVerification` and checks their candidate-field closure. See [UMSD-GEN-001 transitive Lean candidate-field dependency audit v2](umsd_gen_field_dependency_audit_v2.md). The extension fails closed when a local declaration has no inspectable value and does not recurse into arbitrary imported/global declarations.
