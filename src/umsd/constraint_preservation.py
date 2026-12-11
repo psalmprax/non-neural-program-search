@@ -235,6 +235,7 @@ def adjudicate_linear_constraint_preservation(
     max_intermediate_terms: int = 100_000,
     max_generated_rows: int = 100_000,
     max_coefficient_bits: int = 16_384,
+    max_arithmetic_operations: int = 1_000_000,
 ) -> ConstraintPreservationResult:
     """Verify exact domain preservation using STRUCT-009 after STRUCT-003.
 
@@ -262,6 +263,7 @@ def adjudicate_linear_constraint_preservation(
         UNRESOLVED_ELIMINATION_BUDGET,
         UNRESOLVED_DYNAMICAL_BUDGET,
         UNRESOLVED_COEFFICIENT_BUDGET,
+        UNRESOLVED_ARITHMETIC_BUDGET,
         PolyhedralEquivalenceInputError,
         verify_polyhedral_equivalence,
     )
@@ -276,6 +278,7 @@ def adjudicate_linear_constraint_preservation(
             max_generated_rows=max_generated_rows,
             max_intermediate_terms=max_intermediate_terms,
             max_coefficient_bits=max_coefficient_bits,
+            max_arithmetic_operations=max_arithmetic_operations,
         )
     except PolyhedralEquivalenceInputError as exc:
         raise ConstraintPreservationInputError(str(exc)) from exc
@@ -288,6 +291,7 @@ def adjudicate_linear_constraint_preservation(
         UNRESOLVED_ELIMINATION_BUDGET,
         UNRESOLVED_DYNAMICAL_BUDGET,
         UNRESOLVED_COEFFICIENT_BUDGET,
+        UNRESOLVED_ARITHMETIC_BUDGET,
     ):
         status = CONSTRAINT_DOMAIN_UNRESOLVED_BUDGET
     elif verification.status == POLYHEDRAL_DYNAMICS_NOT_VERIFIED:
