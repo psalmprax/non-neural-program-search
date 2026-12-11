@@ -23,6 +23,11 @@ from .constraint_preservation import (
     LinearConstraintSet,
 )
 from .invariants import PolynomialVectorField
+from .rational_budget import (
+    ArithmeticOperationBudgetExceeded,
+    CoefficientBitBudgetExceeded,
+    ExactRationalBudget,
+)
 from .system_equivalence import (
     SYSTEM_EQUIVALENT,
     UNRESOLVED_BUDGET as SYSTEM_UNRESOLVED_EXPANSION_BUDGET,
@@ -79,31 +84,8 @@ class PolyhedralEquivalenceResult:
     reason: str
     max_coefficient_bits: int = 16_384
     largest_coefficient_bits: int = 0
-
-
-class _CoefficientBudgetExceeded(Exception):
-    """Internal sentinel: an exact rational exceeds the declared bit ceiling."""
-
-
-@dataclass
-class _CoefficientBitBudget:
-    """Tracks exact numerator/denominator bit growth across one equivalence run."""
-
-    max_bits: int
-    largest_bits: int = 0
-
-    def check(self, value: Fraction | int) -> None:
-        rational = Fraction(value)
-        bits = max(abs(rational.numerator).bit_length(), rational.denominator.bit_length())
-        self.largest_bits = max(self.largest_bits, bits)
-        if bits > self.max_bits:
-            raise _CoefficientBudgetExceeded
-
-    def check_row(self, row: InequalityRow) -> None:
-        coefficients, bound, _strict = row
-        for value in coefficients:
-            self.check(value)
-        self.check(bound)
+    max_arithmetic_operations: int = DEFAULT_MAX_ARITHMETIC_OPERATIONS
+    arithmetic_operations: int = 0
 
 
 def _exact(value: Rational, label: str) -> Fraction:
@@ -117,7 +99,7 @@ def _exact(value: Rational, label: str) -> Fraction:
 def _normalise_rows(
     rows: Sequence[InequalityRow],
     dimension: int,
-    coefficient_budget: _CoefficientBitBudget | None = None,
+    coefficient_budget: ExactRationalBudget | None = None,
 ) -> tuple[InequalityRow, ...] | None:
     """Drop tautologies, detect constant contradictions, and deduplicate rows."""
     normalized: set[InequalityRow] = set()
@@ -135,11 +117,18 @@ def _normalise_rows(
 
         first = next(value for value in coefficients if value)
         scale = abs(first)  # positive scaling preserves LE/LT orientation
-        normalized_row = (
-            tuple(value / scale for value in coefficients),
-            bound / scale,
-            bool(strict),
-        )
+        if coefficient_budget is None:
+            normalized_row = (
+                tuple(value / scale for value in coefficients),
+                bound / scale,
+                bool(strict),
+            )
+        else:
+            normalized_row = (
+                tuple(coefficient_budget.divide(value, scale) for value in coefficients),
+                coefficient_budget.divide(bound, scale),
+                bool(strict),
+            )
         if coefficient_budget is not None:
             coefficient_budget.check_row(normalized_row)
         normalized.add(normalized_row)
@@ -158,7 +147,7 @@ def _row_satisfied(
 def _rows_satisfied(
     point: tuple[Fraction, ...],
     rows: Sequence[InequalityRow],
-    coefficient_budget: _CoefficientBitBudget | None = None,
+    coefficient_budget: ExactRationalBudget | None = None,
 ) -> bool:
     for value in point:
         if coefficient_budget is not None:
@@ -169,12 +158,14 @@ def _rows_satisfied(
             if coefficient_budget is not None:
                 coefficient_budget.check(coefficient)
                 coefficient_budget.check(value)
-            product = coefficient * value
-            if coefficient_budget is not None:
-                coefficient_budget.check(product)
-            total += product
-            if coefficient_budget is not None:
-                coefficient_budget.check(total)
+            product = (
+                coefficient_budget.multiply(coefficient, value)
+                if coefficient_budget is not None else coefficient * value
+            )
+            total = (
+                coefficient_budget.add(total, product)
+                if coefficient_budget is not None else total + product
+            )
         if total >= bound if strict else total > bound:
             return False
     return True
@@ -185,7 +176,7 @@ def _eliminate_one(
     active_variables: tuple[int, ...],
     selected_position: int,
     remaining_budget: int,
-    coefficient_budget: _CoefficientBitBudget | None = None,
+    coefficient_budget: ExactRationalBudget | None = None,
 ) -> tuple[
     tuple[InequalityRow, ...] | None,
     int,
@@ -229,24 +220,24 @@ def _eliminate_one(
             for index in range(len(active_variables)):
                 if index == selected_position:
                     continue
-                left_product = multiplier_upper * upper[0][index]
-                right_product = multiplier_lower * lower[0][index]
                 if coefficient_budget is not None:
-                    coefficient_budget.check(left_product)
-                    coefficient_budget.check(right_product)
-                combined_value = left_product + right_product
-                if coefficient_budget is not None:
-                    coefficient_budget.check(combined_value)
+                    left_product = coefficient_budget.multiply(multiplier_upper, upper[0][index])
+                    right_product = coefficient_budget.multiply(multiplier_lower, lower[0][index])
+                    combined_value = coefficient_budget.add(left_product, right_product)
+                else:
+                    left_product = multiplier_upper * upper[0][index]
+                    right_product = multiplier_lower * lower[0][index]
+                    combined_value = left_product + right_product
                 combined_values.append(combined_value)
             combined = tuple(combined_values)
-            left_bound = multiplier_upper * upper[1]
-            right_bound = multiplier_lower * lower[1]
             if coefficient_budget is not None:
-                coefficient_budget.check(left_bound)
-                coefficient_budget.check(right_bound)
-            combined_bound = left_bound + right_bound
-            if coefficient_budget is not None:
-                coefficient_budget.check(combined_bound)
+                left_bound = coefficient_budget.multiply(multiplier_upper, upper[1])
+                right_bound = coefficient_budget.multiply(multiplier_lower, lower[1])
+                combined_bound = coefficient_budget.add(left_bound, right_bound)
+            else:
+                left_bound = multiplier_upper * upper[1]
+                right_bound = multiplier_lower * lower[1]
+                combined_bound = left_bound + right_bound
             projected.append(
                 (
                     combined,
@@ -286,7 +277,7 @@ def _back_substitute(
     ],
     dimension: int,
     original_rows: Sequence[InequalityRow],
-    coefficient_budget: _CoefficientBitBudget | None = None,
+    coefficient_budget: ExactRationalBudget | None = None,
 ) -> tuple[Fraction, ...] | None:
     """Reconstruct a rational point from the saved exact elimination stages."""
     assigned: dict[int, Fraction] = {}
@@ -304,12 +295,15 @@ def _back_substitute(
             for position, variable in enumerate(active_variables):
                 if position == selected_position:
                     continue
-                product = coefficients[position] * assigned[variable]
-                if coefficient_budget is not None:
-                    coefficient_budget.check(product)
-                rest += product
-                if coefficient_budget is not None:
-                    coefficient_budget.check(rest)
+                product = (
+                    coefficient_budget.multiply(coefficients[position], assigned[variable])
+                    if coefficient_budget is not None
+                    else coefficients[position] * assigned[variable]
+                )
+                rest = (
+                    coefficient_budget.add(rest, product)
+                    if coefficient_budget is not None else rest + product
+                )
 
             if coefficient == 0:
                 valid = rest < bound if strict else rest <= bound
@@ -317,12 +311,14 @@ def _back_substitute(
                     return None
                 continue
 
-            numerator = bound - rest
-            if coefficient_budget is not None:
-                coefficient_budget.check(numerator)
-            endpoint = numerator / coefficient
-            if coefficient_budget is not None:
-                coefficient_budget.check(endpoint)
+            numerator = (
+                coefficient_budget.subtract(bound, rest)
+                if coefficient_budget is not None else bound - rest
+            )
+            endpoint = (
+                coefficient_budget.divide(numerator, coefficient)
+                if coefficient_budget is not None else numerator / coefficient
+            )
             if coefficient > 0:
                 if upper_value is None or endpoint < upper_value:
                     upper_value = endpoint
@@ -371,13 +367,13 @@ def _fourier_motzkin_witness(
     rows: Sequence[InequalityRow],
     dimension: int,
     max_generated_rows: int,
-    coefficient_budget: _CoefficientBitBudget | None = None,
+    coefficient_budget: ExactRationalBudget | None = None,
 ) -> tuple[str, tuple[Fraction, ...] | None, int]:
     """Return FEASIBLE/INFEASIBLE/UNRESOLVED plus a checked rational witness."""
     generated = len(rows)
     try:
         normalized = _normalise_rows(rows, dimension, coefficient_budget)
-    except _CoefficientBudgetExceeded:
+    except CoefficientBitBudgetExceeded:
         return UNRESOLVED_COEFFICIENT_BUDGET, None, generated
     if generated > max_generated_rows:
         return "UNRESOLVED", None, generated
@@ -402,7 +398,7 @@ def _fourier_motzkin_witness(
                 max_generated_rows - generated,
                 coefficient_budget,
             )
-        except _CoefficientBudgetExceeded:
+        except CoefficientBitBudgetExceeded:
             return UNRESOLVED_COEFFICIENT_BUDGET, None, generated
         if exceeded:
             return "UNRESOLVED", None, generated + count
@@ -418,7 +414,7 @@ def _fourier_motzkin_witness(
 
     try:
         point = _back_substitute(history, dimension, original_rows, coefficient_budget)
-    except _CoefficientBudgetExceeded:
+    except CoefficientBitBudgetExceeded:
         return UNRESOLVED_COEFFICIENT_BUDGET, None, generated
     if point is None:
         # A failed reconstruction is not evidence of infeasibility.
@@ -430,7 +426,7 @@ def _domain_rows(
     constraints: LinearConstraintSet,
     vector_field_order: tuple[str, ...],
     transformation_matrix: tuple[tuple[Fraction, ...], ...] | None = None,
-    coefficient_budget: _CoefficientBitBudget | None = None,
+    coefficient_budget: ExactRationalBudget | None = None,
 ) -> tuple[tuple[tuple[Fraction, ...], Fraction], ...]:
     """Build ordered <= rows and transform source coefficients by x=A*y."""
     index = {name: position for position, name in enumerate(constraints.variables)}
@@ -459,9 +455,14 @@ def _domain_rows(
         if coefficient_budget is not None:
             coefficient_budget.check_row((coefficients, constraint.bound, False))
         if constraint.relation == "EQ":
-            opposite = (tuple(-value for value in coefficients), -constraint.bound)
             if coefficient_budget is not None:
+                opposite = (
+                    tuple(coefficient_budget.negate(value) for value in coefficients),
+                    coefficient_budget.negate(constraint.bound),
+                )
                 coefficient_budget.check_row((opposite[0], opposite[1], False))
+            else:
+                opposite = (tuple(-value for value in coefficients), -constraint.bound)
             rows.append(opposite)
     return tuple(rows)
 
@@ -475,7 +476,7 @@ def _check_inclusion(
     target_domain_rows: tuple[tuple[tuple[Fraction, ...], Fraction], ...],
     dimension: int,
     remaining_budget: int,
-    coefficient_budget: _CoefficientBitBudget | None = None,
+    coefficient_budget: ExactRationalBudget | None = None,
 ) -> tuple[
     str,
     LinearDomainCounterexample | None,
@@ -517,7 +518,7 @@ def _check_inclusion(
                     tuple((a, b, False) for a, b in target_domain_rows),
                     coefficient_budget,
                 )
-            except _CoefficientBudgetExceeded:
+            except CoefficientBitBudgetExceeded:
                 return UNRESOLVED_COEFFICIENT_BUDGET, None, generated
             counterexample = LinearDomainCounterexample(
                 direction=direction,
@@ -691,7 +692,7 @@ def verify_polyhedral_equivalence(
             coefficient_budget.check_row((row[0], row[1], False))
         for row in target_rows:
             coefficient_budget.check_row((row[0], row[1], False))
-    except _CoefficientBudgetExceeded:
+    except CoefficientBitBudgetExceeded:
         return PolyhedralEquivalenceResult(
             status=UNRESOLVED_COEFFICIENT_BUDGET,
             system_verification=system_result,
@@ -710,7 +711,7 @@ def verify_polyhedral_equivalence(
             ),
             max_coefficient_bits=max_coefficient_bits,
             largest_coefficient_bits=max(
-                coefficient_budget.largest_bits,
+                coefficient_budget.largest_coefficient_bits,
                 system_result.largest_coefficient_bits,
             ),
         )
@@ -792,7 +793,7 @@ def verify_polyhedral_equivalence(
         reason=reason,
         max_coefficient_bits=max_coefficient_bits,
         largest_coefficient_bits=max(
-            coefficient_budget.largest_bits,
+            coefficient_budget.largest_coefficient_bits,
             system_result.largest_coefficient_bits,
         ),
     )
