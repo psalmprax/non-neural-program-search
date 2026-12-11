@@ -1,0 +1,154 @@
+{
+  "schema_version": 1,
+  "fixture_set_id": "UMSD-FROZEN-XDOMAIN-001",
+  "status": "SYNTHETIC_CONTROL_PENDING_HUMAN_REVIEW",
+  "provenance": {
+    "kind": "synthetic_analytic_construction",
+    "created_for": "Exact regression of UMSD dynamical, semantic, and polyhedral adjudication gates",
+    "source_data": null,
+    "empirical_validation": false,
+    "independent_domain_derivation": false,
+    "cross_domain_transfer_evidence": false,
+    "notice": "The positive control is one normalized logistic polynomial model represented in two domain vocabularies and coordinate units. It is not evidence that independently derived physical systems are equivalent."
+  },
+  "coordinate_map_source_equals_A_target": [
+    [[100, 1]]
+  ],
+  "positive_control": {
+    "id": "POS-001",
+    "interpretation": "Normalized population logistic dynamics and a normalized autocatalytic fraction share the same exact one-state polynomial vector field after percentage-to-fraction scaling.",
+    "source": {
+      "model_id": "population-percent",
+      "domain": "population_ecology",
+      "variables": ["x"],
+      "components": [
+        {
+          "terms": [
+            {"powers": [1], "coefficient": [1, 1]},
+            {"powers": [2], "coefficient": [-1, 100]}
+          ]
+        }
+      ],
+      "semantics": {
+        "variables": [
+          {
+            "name": "x",
+            "quantity_kind": "normalized_occupancy_fraction",
+            "dimension_exponents": [[0, 1], [0, 1], [0, 1], [0, 1], [0, 1], [0, 1], [0, 1]],
+            "unit_label": "percent_of_capacity",
+            "unit_to_si_scale": [1, 100]
+          }
+        ],
+        "time_unit_label": "second",
+        "time_unit_to_si_scale": [1, 1],
+        "assumption_tags": ["autonomous", "closed_total_pool", "single_state"],
+        "constraint_tags": ["normalized_fraction_in_unit_interval"],
+        "forcing_tags": ["zero_forcing"],
+        "parameter_tags": ["intrinsic_rate_1_per_second"],
+        "admissible_state_tags": ["fraction_between_zero_and_one_after_unit_conversion"],
+        "boundary_condition_tags": ["no_spatial_boundary"]
+      },
+      "state_domain": {
+        "variables": ["x"],
+        "constraints": [
+          {"coefficients": [[-1, 1]], "relation": "LE", "bound": [0, 1]},
+          {"coefficients": [[1, 1]], "relation": "LE", "bound": [100, 1]}
+        ]
+      }
+    },
+    "target": {
+      "model_id": "autocatalytic-fraction",
+      "domain": "autocatalytic_kinetics",
+      "variables": ["y"],
+      "components": [
+        {
+          "terms": [
+            {"powers": [1], "coefficient": [1, 1]},
+            {"powers": [2], "coefficient": [-1, 1]}
+          ]
+        }
+      ],
+      "semantics": {
+        "variables": [
+          {
+            "name": "y",
+            "quantity_kind": "normalized_occupancy_fraction",
+            "dimension_exponents": [[0, 1], [0, 1], [0, 1], [0, 1], [0, 1], [0, 1], [0, 1]],
+            "unit_label": "fraction_of_capacity",
+            "unit_to_si_scale": [1, 1]
+          }
+        ],
+        "time_unit_label": "second",
+        "time_unit_to_si_scale": [1, 1],
+        "assumption_tags": ["autonomous", "closed_total_pool", "single_state"],
+        "constraint_tags": ["normalized_fraction_in_unit_interval"],
+        "forcing_tags": ["zero_forcing"],
+        "parameter_tags": ["intrinsic_rate_1_per_second"],
+        "admissible_state_tags": ["fraction_between_zero_and_one_after_unit_conversion"],
+        "boundary_condition_tags": ["no_spatial_boundary"]
+      },
+      "state_domain": {
+        "variables": ["y"],
+        "constraints": [
+          {"coefficients": [[-1, 1]], "relation": "LE", "bound": [0, 1]},
+          {"coefficients": [[1, 1]], "relation": "LE", "bound": [1, 1]},
+          {"coefficients": [[1, 1]], "relation": "LE", "bound": [2, 1]}
+        ]
+      }
+    },
+    "expected": {
+      "dynamical_status": "SYSTEM_EQUIVALENT",
+      "semantic_status": "SEMANTIC_METADATA_COMPATIBLE",
+      "polyhedral_status": "POLYHEDRA_EQUIVALENT",
+      "farkas_search_status": "FARKAS_PROPOSALS_FOUND",
+      "si_scaled_coordinate_matrix": [[[1, 1]]]
+    },
+    "limitations": [
+      "Synthetic algebraic control only; no observed trajectory or empirical model is included.",
+      "Different domain names are labels, not evidence that independently derived scientific models are interchangeable.",
+      "The metadata pass certifies compatibility of the supplied declarations, not truth of those declarations."
+    ]
+  },
+  "negative_controls": [
+    {
+      "id": "NEG-DYN-001",
+      "kind": "dynamical_mismatch",
+      "description": "Change the target quadratic coefficient while keeping the map and all metadata declarations fixed.",
+      "target_component_terms": [
+        {"powers": [1], "coefficient": [1, 1]},
+        {"powers": [2], "coefficient": [-3, 2]}
+      ],
+      "expected_dynamical_status": "SYSTEM_NOT_EQUIVALENT",
+      "expected_semantic_status": "DYNAMICAL_MAP_NOT_VERIFIED"
+    },
+    {
+      "id": "NEG-SEM-KIND-001",
+      "kind": "quantity_kind_mismatch",
+      "description": "Preserve exact dynamics, dimensions, unit conversion, and context tags but change the caller-declared quantity-kind identifier.",
+      "target_quantity_kind": "normalized_reactant_fraction",
+      "expected_semantic_status": "SEMANTIC_METADATA_INCOMPATIBLE"
+    },
+    {
+      "id": "NEG-SEM-CONTEXT-001",
+      "kind": "assumption_context_mismatch",
+      "description": "Preserve exact dynamics and dimensions but declare an open pool instead of the source's closed total pool.",
+      "target_assumption_tags": ["autonomous", "open_total_pool", "single_state"],
+      "expected_semantic_status": "SEMANTIC_METADATA_INCOMPATIBLE"
+    },
+    {
+      "id": "NEG-DOMAIN-001",
+      "kind": "state_domain_mismatch",
+      "description": "Keep all dynamics and semantic tags fixed, but tighten the target upper bound from one to nine-tenths. Metadata equality must not override exact set comparison.",
+      "target_state_domain": {
+        "variables": ["y"],
+        "constraints": [
+          {"coefficients": [[-1, 1]], "relation": "LE", "bound": [0, 1]},
+          {"coefficients": [[1, 1]], "relation": "LE", "bound": [9, 10]}
+        ]
+      },
+      "expected_semantic_status": "SEMANTIC_METADATA_COMPATIBLE",
+      "expected_polyhedral_status": "POLYHEDRA_NOT_EQUIVALENT",
+      "expected_counterexample_direction": "TRANSFORMED_SOURCE_NOT_SUBSET_OF_TARGET"
+    }
+  ]
+}
