@@ -20,6 +20,7 @@ on:
     paths:
       - "src/**"
       - "pyproject.toml"
+      - "formal/umsd-lean/**"
       - ".github/workflows/core.yml"
 
 permissions:
