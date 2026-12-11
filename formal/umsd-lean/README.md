@@ -14,8 +14,10 @@ in UMSD fixture set `UMSD-FROZEN-XDOMAIN-001`.
 - NEG-SEM-KIND-001 and NEG-SEM-CONTEXT-001: incompatibility of the supplied
   quantity-kind and closed/open context declarations.
 - NEG-DOMAIN-001: a concrete rational witness against the tightened target box.
-- Expected verdict strings and the fixture's explicit `human_review: false`
-  provenance field.
+- Expected verdict strings and a Lean theorem binding the fixture ID, AI-only
+  review status, delegated-review marker, synthetic provenance kind, absence
+  of source data, and explicit false empirical/independent-derivation/transfer
+  evidence flags.
 - Fail-closed verdict aggregation: missing obligations abstain and disproved
   obligations reject.
 
@@ -24,9 +26,11 @@ in UMSD fixture set `UMSD-FROZEN-XDOMAIN-001`.
 CI runs `scripts/generate_fixture_lean.py --self-test` against the canonical
 fixture JSON before invoking Lean. The generator:
 
-1. strictly parses exact rational pairs and rejects floating-point values,
-   malformed exponents, duplicate monomials, unsupported polynomial forms,
-   singular transformations, unsupported polyhedra and unexpected control IDs;
+1. strictly parses exact rational pairs, rejects duplicate JSON object keys and
+   floating-point values, validates model/semantic/domain variable alignment,
+   rejects boolean or malformed exponents and duplicate monomials, checks
+   positive SI scales, and rejects unsupported polynomial forms, singular
+   transformations, unsupported polyhedra and unexpected control IDs;
 2. extracts the coefficients, matrices, unit scales, domains, semantic
    declarations and expected statuses from the JSON;
 3. verifies the POS-001 and POS-002 SI-scaled matrices against the expected
@@ -35,13 +39,18 @@ fixture JSON before invoking Lean. The generator:
    exact input JSON bytes; and
 5. runs mutation checks so changes to a coefficient, map, domain bound or
    semantic declaration either change the Lean inputs and digest or are
-   explicitly rejected.
+   explicitly rejected; malformed variable alignment, non-positive scales,
+   provenance changes, review-status changes, duplicate JSON keys and
+   floating-point values are also rejected.
 
 The Lean theorems import these generated values. A one-sided edit to the
 fixture therefore cannot leave the old constants in the proof file unchanged.
-The Lean build fails when a changed value breaks a claimed identity, semantic
-equality, expected verdict or domain equivalence. Cross-field inconsistencies
-which the generator can identify are rejected before Lean runs.
+The Lean build also checks a theorem over the generated provenance fields, so
+the recorded AI-only review and non-empirical status are explicit in the
+formal artifact. The Lean build fails when a changed value breaks a claimed
+identity, semantic equality, expected verdict, provenance assertion or domain
+equivalence. Cross-field inconsistencies which the generator can identify are
+rejected before Lean runs.
 
 The generated module is a build product and is not edited by hand.
 
