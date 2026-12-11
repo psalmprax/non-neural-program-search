@@ -2,7 +2,7 @@ name: UMSD Lean formal verification
 
 on:
   push:
-    branches: [stage]
+    branches: [stage, research/umsd-018-frozen-cross-domain-fixtures]
     paths:
       - "formal/umsd-lean/**"
       - ".github/workflows/umsd-lean.yml"
