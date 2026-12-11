@@ -18,6 +18,9 @@ ROOT = Path(__file__).resolve().parent
 FIXTURE = ROOT / "fixtures" / "umsd_generative_candidates_v1.json"
 CANDIDATE_ID = "GEN-ALG-SEMIGROUP-REF-001"
 CONSEQUENCE_ID = "CONJ-SEMIGROUP-RIGHT-IDENTITY-EXISTS"
+POSTHOC_FIXTURE = ROOT / "fixtures" / "umsd_gen_posthoc_square_commutation_v1.json"
+POSTHOC_CANDIDATE_ID = "GEN-POSTHOC-SQUARE-COMMUTATION-SEMIGROUP-001"
+POSTHOC_CONSEQUENCE_ID = "CONJ-SQUARES-COMMUTE"
 
 
 def read_candidate():
@@ -242,4 +245,47 @@ def test_certificate_rejects_proof_metadata_assessment_that_disagrees_with_candi
             candidate_id=CANDIDATE_ID,
             consequence_id=CONSEQUENCE_ID,
             output_path=tmp_path / "out.lean",
+        )
+
+
+def test_posthoc_square_commutation_certificate_imports_its_separate_candidate_module(tmp_path):
+    corpus = json.loads(POSTHOC_FIXTURE.read_text(encoding="utf-8"))
+    candidate, = corpus["candidates"]
+    search_path = tmp_path / "posthoc-square-search.json"
+    output_path = tmp_path / "GeneratedPosthocSquareChecks.lean"
+    result = search_finite_models(
+        candidate,
+        min_carrier_size=2,
+        max_carrier_size=2,
+    ).as_dict()
+    search_path.write_text(json.dumps(result, indent=2, sort_keys=True), encoding="utf-8")
+
+    source = generate_finite_countermodel_certificate(
+        POSTHOC_FIXTURE,
+        search_path,
+        candidate_id=POSTHOC_CANDIDATE_ID,
+        consequence_id=POSTHOC_CONSEQUENCE_ID,
+        output_path=output_path,
+        candidate_module="UmsdLean.GeneratedPosthocSquareCandidate",
+    )
+
+    assert result["search_complete"] is True
+    assert result["consequences"][0]["status"] == "COUNTERMODEL_FOUND"
+    assert source.startswith("import UmsdLean.GeneratedPosthocSquareCandidate")
+    assert "model_axiom_AX_ASSOC_" in source
+    assert "finite_countermodel_CONJ_SQUARES_COMMUTE_" in source
+    assert source == output_path.read_text(encoding="utf-8")
+
+
+def test_certificate_rejects_unsafe_candidate_module_path(tmp_path):
+    search_path = tmp_path / "semigroup-search.json"
+    write_search_result(search_path)
+    with pytest.raises(FiniteCertificateError, match="candidate_module"):
+        generate_finite_countermodel_certificate(
+            FIXTURE,
+            search_path,
+            candidate_id=CANDIDATE_ID,
+            consequence_id=CONSEQUENCE_ID,
+            output_path=tmp_path / "Unsafe.lean",
+            candidate_module="../Unsafe",
         )

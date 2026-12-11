@@ -1,0 +1,219 @@
+{
+  "corpus_id": "UMSD-GEN-POSTHOC-SQUARE-COMMUTATION-COUNTERMODEL-001",
+  "schema_id": "UMSD-GEN-CANDIDATE",
+  "schema_version": "1.1.0",
+  "candidates": [
+    {
+      "schema_id": "UMSD-GEN-CANDIDATE",
+      "schema_version": "1.1.0",
+      "candidate_id": "GEN-POSTHOC-SQUARE-COMMUTATION-SEMIGROUP-001",
+      "candidate_status": "KNOWN_REFERENCE_CONTROL",
+      "ambient": {
+        "logic": "first_order_equality",
+        "carrier_sort": "Carrier",
+        "nonempty_carrier": true
+      },
+      "signature": {
+        "sorts": [
+          {
+            "id": "Carrier",
+            "kind": "uninterpreted"
+          }
+        ],
+        "symbols": [
+          {
+            "id": "mul",
+            "kind": "function",
+            "input_sorts": [
+              "Carrier",
+              "Carrier"
+            ],
+            "output_sort": "Carrier"
+          }
+        ]
+      },
+      "definition": {
+        "name": "Semigroup square-commutation negative control",
+        "kind": "axiom_characterized_structure",
+        "primitive_symbols": [
+          "mul"
+        ],
+        "extends": []
+      },
+      "axioms": [
+        {
+          "id": "AX-ASSOC",
+          "kind": "axiom",
+          "label": "Associativity",
+          "formula": {
+            "forall": {
+              "variables": [
+                "x",
+                "y",
+                "z"
+              ],
+              "body": {
+                "equals": [
+                  {
+                    "apply": {
+                      "symbol": "mul",
+                      "arguments": [
+                        {
+                          "apply": {
+                            "symbol": "mul",
+                            "arguments": [
+                              {
+                                "variable": "x"
+                              },
+                              {
+                                "variable": "y"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "variable": "z"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "apply": {
+                      "symbol": "mul",
+                      "arguments": [
+                        {
+                          "variable": "x"
+                        },
+                        {
+                          "apply": {
+                            "symbol": "mul",
+                            "arguments": [
+                              {
+                                "variable": "y"
+                              },
+                              {
+                                "variable": "z"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "maps": [],
+      "equivalences": [],
+      "derived_constructions": [],
+      "predicted_consequences": [
+        {
+          "id": "CONJ-SQUARES-COMMUTE",
+          "label": "Squares commute: (x*x)*(y*y)=(y*y)*(x*x)",
+          "statement": {
+            "forall": {
+              "variables": [
+                "x",
+                "y"
+              ],
+              "body": {
+                "equals": [
+                  {
+                    "apply": {
+                      "symbol": "mul",
+                      "arguments": [
+                        {
+                          "apply": {
+                            "symbol": "mul",
+                            "arguments": [
+                              {
+                                "variable": "x"
+                              },
+                              {
+                                "variable": "x"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "apply": {
+                            "symbol": "mul",
+                            "arguments": [
+                              {
+                                "variable": "y"
+                              },
+                              {
+                                "variable": "y"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "apply": {
+                      "symbol": "mul",
+                      "arguments": [
+                        {
+                          "apply": {
+                            "symbol": "mul",
+                            "arguments": [
+                              {
+                                "variable": "y"
+                              },
+                              {
+                                "variable": "y"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "apply": {
+                            "symbol": "mul",
+                            "arguments": [
+                              {
+                                "variable": "x"
+                              },
+                              {
+                                "variable": "x"
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "status": "conjecture",
+          "uses_axioms": [
+            "AX-ASSOC"
+          ]
+        }
+      ],
+      "provenance": {
+        "source_corpus": [],
+        "source_references": [],
+        "source_license_status": "no_external_text_copied_repository_license_not_declared",
+        "extraction_method": "posthoc_adversarial_countermodel_control_from_proposer_followup",
+        "search_grammar": "one_sorted_signature_with_binary_operation_and_first_order_equations",
+        "proposer": {
+          "name": "posthoc_adversarial_control_author",
+          "version": "1.0"
+        },
+        "seed": null,
+        "compute_budget": {
+          "unit": "not_applicable",
+          "limit": 0
+        },
+        "stopping_reason": "explicit_negative_control_only_not_a_discovery_or_preregistered_result"
+      }
+    }
+  ]
+}

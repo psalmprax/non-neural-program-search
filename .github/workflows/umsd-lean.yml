@@ -7,6 +7,7 @@ on:
       - "formal/umsd-lean/**"
       - "src/fixtures/umsd_frozen_cross_domain_v1.json"
       - "src/fixtures/umsd_generative_candidates_v1.json"
+      - "src/fixtures/umsd_gen_posthoc_square_commutation_v1.json"
       - "src/umsd/generative_schema.py"
       - "src/umsd/lean_import.py"
       - "src/umsd/finite_models.py"
@@ -17,6 +18,7 @@ on:
     paths:
       - "formal/umsd-lean/**"
       - "src/fixtures/umsd_generative_candidates_v1.json"
+      - "src/fixtures/umsd_gen_posthoc_square_commutation_v1.json"
       - "src/umsd/generative_schema.py"
       - "src/umsd/lean_import.py"
       - "src/umsd/finite_models.py"
@@ -44,6 +46,17 @@ jobs:
         run: PYTHONPATH=src python3 src/umsd/finite_models.py src/fixtures/umsd_generative_candidates_v1.json --candidate-id GEN-ALG-SEMIGROUP-REF-001 --min-carrier-size 2 --max-carrier-size 2 --output /tmp/umsd-gen-semigroup-search.json
       - name: Generate Lean-kernel-checkable finite countermodel certificate
         run: PYTHONPATH=src python3 src/umsd/lean_finite_certificate.py src/fixtures/umsd_generative_candidates_v1.json /tmp/umsd-gen-semigroup-search.json --candidate-id GEN-ALG-SEMIGROUP-REF-001 --consequence-id CONJ-SEMIGROUP-RIGHT-IDENTITY-EXISTS --output formal/umsd-lean/UmsdLean/GeneratedFiniteChecks.lean
+      - name: Generate post-hoc UMSD-GEN square-commutation candidate Lean declarations
+        run: PYTHONPATH=src python3 src/umsd/lean_import.py src/fixtures/umsd_gen_posthoc_square_commutation_v1.json --output formal/umsd-lean/UmsdLean/GeneratedPosthocSquareCandidate.lean
+      - name: Search all two-element semigroups for a square-commutation countermodel
+        run: PYTHONPATH=src python3 src/umsd/finite_models.py src/fixtures/umsd_gen_posthoc_square_commutation_v1.json --candidate-id GEN-POSTHOC-SQUARE-COMMUTATION-SEMIGROUP-001 --min-carrier-size 2 --max-carrier-size 2 --output /tmp/umsd-gen-posthoc-square-search.json
+      - name: Generate Lean-kernel-checkable post-hoc square-commutation countermodel certificate
+        run: PYTHONPATH=src python3 src/umsd/lean_finite_certificate.py src/fixtures/umsd_gen_posthoc_square_commutation_v1.json /tmp/umsd-gen-posthoc-square-search.json --candidate-id GEN-POSTHOC-SQUARE-COMMUTATION-SEMIGROUP-001 --consequence-id CONJ-SQUARES-COMMUTE --candidate-module UmsdLean.GeneratedPosthocSquareCandidate --output formal/umsd-lean/UmsdLean/GeneratedPosthocSquareChecks.lean
+      - name: Upload post-hoc UMSD-GEN square-commutation countermodel search
+        uses: actions/upload-artifact@v4
+        with:
+          name: umsd-gen-posthoc-square-countermodel-001
+          path: /tmp/umsd-gen-posthoc-square-search.json
       - name: Generate pinned Lake dependency manifest
         working-directory: formal/umsd-lean
         run: |

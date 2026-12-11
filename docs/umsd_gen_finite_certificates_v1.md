@@ -48,6 +48,12 @@ PYTHONPATH=src python3 src/umsd/lean_finite_certificate.py src/fixtures/umsd_gen
 
 Generate the candidate declarations first, then run the certificate commands, then run lake build inside formal/umsd-lean.
 
+## Additional post-hoc semigroup countermodel control
+
+The CI also imports `src/fixtures/umsd_gen_posthoc_square_commutation_v1.json` into the separate module `GeneratedPosthocSquareCandidate.lean`. It searches the complete set of two-element binary operation tables under associativity and emits `GeneratedPosthocSquareChecks.lean`. This refutes the proposed identity `(x*x)*(y*y) = (y*y)*(x*x)`, which survived the original finite training and held-out examples.
+
+The candidate corpus and generated module are separate from the frozen proposer-observation split. The control is explicitly post-hoc and does not change the original preregistered result. The certificate generator accepts a validated `--candidate-module` argument so the generated proof imports the exact Lean module created from this separate candidate corpus.
+
 ## Fail-closed validation
 
 The generator rejects:

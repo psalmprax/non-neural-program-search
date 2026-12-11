@@ -256,6 +256,16 @@ def _render_symbol_definition(
     ]
 
 
+def _validate_lean_module_path(value: str) -> str:
+    if not isinstance(value, str) or not re.fullmatch(
+        r"[A-Z][A-Za-z0-9_]*(?:\.[A-Z][A-Za-z0-9_]*)*", value
+    ):
+        raise FiniteCertificateError(
+            "candidate_module must be a dotted Lean module path with capitalized segments"
+        )
+    return value
+
+
 def _render_certificate(
     candidate: dict[str, Any],
     consequence: dict[str, Any],
@@ -263,8 +273,10 @@ def _render_certificate(
     carrier_size: int,
     source_digest: str,
     search_digest: str,
+    candidate_module: str = "UmsdLean.GeneratedCandidates",
 ) -> str:
     validate_candidate_document(candidate)
+    candidate_module = _validate_lean_module_path(candidate_module)
     if candidate["definition"]["extends"]:
         raise FiniteCertificateError("definition.extends is not supported by certificate v1")
     for field in ("maps", "equivalences", "derived_constructions"):
@@ -297,7 +309,7 @@ def _render_certificate(
     )
 
     lines = [
-        "import UmsdLean.GeneratedCandidates",
+        f"import {candidate_module}",
         "",
         "/-",
         "Generated finite countermodel certificate.",
@@ -380,8 +392,13 @@ def generate_finite_countermodel_certificate(
     candidate_id: str,
     consequence_id: str,
     output_path: str | Path,
+    candidate_module: str = "UmsdLean.GeneratedCandidates",
 ) -> str:
-    """Validate a search witness and emit a Lean proof certificate."""
+    """Validate a search witness and emit a Lean proof certificate.
+
+    candidate_module names the Lean module generated from the same candidate
+    corpus. The default retains the original shared GeneratedCandidates module.
+    """
     _, corpus_bytes = _load_strict_json(corpus_path, "candidate corpus")
     search_result, search_bytes = _load_strict_json(search_result_path, "finite-search result")
     try:
@@ -453,6 +470,7 @@ def generate_finite_countermodel_certificate(
         carrier_size,
         hashlib.sha256(corpus_bytes).hexdigest(),
         hashlib.sha256(search_bytes).hexdigest(),
+        _validate_lean_module_path(candidate_module),
     )
     output = Path(output_path)
     try:
@@ -470,6 +488,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--candidate-id", required=True)
     parser.add_argument("--consequence-id", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--candidate-module",
+        default="UmsdLean.GeneratedCandidates",
+        help="Lean module containing the candidate structures generated from corpus",
+    )
     args = parser.parse_args(argv)
     generate_finite_countermodel_certificate(
         args.corpus,
@@ -477,6 +500,7 @@ def main(argv: list[str] | None = None) -> int:
         candidate_id=args.candidate_id,
         consequence_id=args.consequence_id,
         output_path=args.output,
+        candidate_module=args.candidate_module,
     )
     print(
         f"Generated Lean certificate for {args.candidate_id}/{args.consequence_id}; "

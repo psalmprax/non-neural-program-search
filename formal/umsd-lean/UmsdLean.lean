@@ -3,6 +3,8 @@ import UmsdLean.FixtureGenerated
 import UmsdLean.GeneratedCandidates
 import UmsdLean.GenReferenceChecks
 import UmsdLean.GeneratedFiniteChecks
+import UmsdLean.GeneratedPosthocSquareCandidate
+import UmsdLean.GeneratedPosthocSquareChecks
 
 /-!
 # UMSD frozen cross-domain fixture v1: Lean verification kernel.

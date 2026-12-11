@@ -78,6 +78,10 @@ The JSON result contains the input digest, exact training/held-out IDs, grammar 
 
 Any exhausted budget is explicit. Fingerprinting refuses to produce proposals from partial term-function vectors. Pairwise checking retains any already checked proposals but sets `complete=false` on an incomplete run.
 
+## Post-hoc adversarial follow-up
+
+The original preregistered run had one additional survivor, `EQ-382cf3be06f741b4`: `(x*x)*(y*y) = (y*y)*(x*x)`. It held on both training algebras and both selected held-out examples. A separate bounded search over two-element semigroups found a left-zero semigroup countermodel under associativity. The post-hoc result and limits are documented in [UMSD-GEN-AXIOM-PROP-001 post-hoc follow-up](umsd_gen_axiom_proposer_followup_001.md). The frozen data and original primary outcomes remain unchanged.
+
 ## What this does not establish
 
 - A finite set of examples does not entail a universal identity.

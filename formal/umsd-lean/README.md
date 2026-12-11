@@ -105,6 +105,12 @@ lake build
 The CI workflows run the generator, create the Lake dependency manifest and
 compile the project with the pinned Lean 4.19.0 toolchain.
 
+## Post-hoc GEN countermodel control
+
+In addition to the right-identity semigroup control, CI imports the separate post-hoc candidate corpus `src/fixtures/umsd_gen_posthoc_square_commutation_v1.json`, searches the complete size-two semigroup signature under associativity, and generates a second certificate. The top-level Lean project imports `UmsdLean.GeneratedPosthocSquareCandidate` and `UmsdLean.GeneratedPosthocSquareChecks`. The latter checks that the returned associative operation-table structure falsifies the squares-commute identity that survived the original finite-example split.
+
+This is a post-hoc adversarial extension. It does not modify the preregistered observation corpus or its primary outcomes.
+
 ## Assurance boundary
 
 Lean checks the propositions formalized here using its kernel. The generator

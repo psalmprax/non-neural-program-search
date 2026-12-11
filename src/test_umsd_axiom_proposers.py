@@ -18,6 +18,7 @@ from umsd.axiom_proposers import (
     run_proposer_comparison,
     validate_observation_corpus,
 )
+from umsd.finite_models import COUNTERMODEL_FOUND, search_finite_models
 
 ROOT = Path(__file__).resolve().parent
 FIXTURE = ROOT / "fixtures" / "umsd_gen_axiom_observations_v1.json"
@@ -196,7 +197,7 @@ def test_invalid_proposer_budgets_are_rejected():
     corpus, digest = load_observation_corpus(FIXTURE)
     with pytest.raises(AxiomProposerError, match="variable_count"):
         run_proposer_comparison(corpus, digest, variable_count=4)
-    with pytest.raises(AxiomProposerError, match="term depth"):
+    with pytest.raises(AxiomProposerError, match="max_term_depth"):
         run_proposer_comparison(corpus, digest, max_term_depth=3)
     with pytest.raises(AxiomProposerError, match="SHA-256"):
         run_proposer_comparison(corpus, "not-a-digest")
@@ -225,3 +226,58 @@ def test_duplicate_json_keys_and_floating_point_observation_values_are_rejected(
     floating.write_text('{"x":0.5}', encoding="utf-8")
     with pytest.raises(AxiomProposerError, match="floating-point"):
         load_observation_corpus(floating)
+
+
+def test_posthoc_finite_semigroup_countermodel_refutes_square_commutation_survivor():
+    """Post-hoc adversarial follow-up; not part of the frozen preregistered split."""
+    corpus, digest = load_observation_corpus(FIXTURE)
+    proposer_result = run_proposer_comparison(corpus, digest)
+    survivor_id = "EQ-382cf3be06f741b4"
+    survivor = next(
+        item for item in proposer_result["proposers"][0]["proposals"]
+        if item["proposal_id"] == survivor_id
+    )
+    assert survivor["status"] == "CONJECTURE_SUPPORTED_ON_TRAIN"
+    heldout_status = next(
+        item["status"] for item in proposer_result["heldout_evaluation"]["results"]
+        if item["proposal_id"] == survivor_id
+    )
+    assert heldout_status == "SUPPORTED_ON_ALL_HELDOUT_EXAMPLES"
+
+    posthoc_corpus = json.loads(
+        (ROOT / "fixtures" / "umsd_gen_posthoc_square_commutation_v1.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    candidate, = posthoc_corpus["candidates"]
+    result = search_finite_models(
+        candidate,
+        min_carrier_size=2,
+        max_carrier_size=2,
+    )
+    serialized = result.as_dict()
+    consequence = serialized["consequences"][0]
+    assert result.search_complete is True
+    assert consequence["status"] == COUNTERMODEL_FOUND
+    witness = consequence["countermodel"]
+    assert witness is not None
+    assert witness["carrier_size"] == 2
+
+    symbol = next(item for item in witness["symbols"] if item["symbol_id"] == "mul")
+    table = {
+        tuple(row["arguments"]): row["value"]
+        for row in symbol["table"]
+    }
+
+    def multiply(left, right):
+        return table[(left, right)]
+
+    assert any(
+        multiply(multiply(x, x), multiply(y, y))
+        != multiply(multiply(y, y), multiply(x, x))
+        for x in witness["carrier"]
+        for y in witness["carrier"]
+    )
+    # The deterministic enumerator's first size-two semigroup countermodel is
+    # the left-zero table x*y=x, recorded in row-major order.
+    assert [row["value"] for row in symbol["table"]] == [0, 0, 1, 1]
