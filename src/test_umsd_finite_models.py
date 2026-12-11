@@ -117,6 +117,18 @@ def test_equality_only_language_has_trivial_singleton_model():
 
 def test_no_model_in_size_two_range_is_not_reported_as_global_inconsistency():
     candidate = _force_singleton_axiom(read_candidate("Semigroup"))
+    candidate["predicted_consequences"] = [{
+        "id": "CONJ-REFLEXIVE-EQUALITY",
+        "label": "Reflexive equality control",
+        "statement": {
+            "forall": {
+                "variables": ["z"],
+                "body": {"equals": [{"variable": "z"}, {"variable": "z"}]},
+            }
+        },
+        "status": "conjecture",
+        "uses_axioms": ["AX-ASSOC"],
+    }]
     result = search_finite_models(
         candidate,
         min_carrier_size=2,
