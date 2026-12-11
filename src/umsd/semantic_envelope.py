@@ -15,6 +15,8 @@ from .system_equivalence import (
     SYSTEM_EQUIVALENT,
     UNRESOLVED_BUDGET as SYSTEM_UNRESOLVED_EXPANSION_BUDGET,
     SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET,
+    SYSTEM_UNRESOLVED_ARITHMETIC_BUDGET,
+    DEFAULT_MAX_ARITHMETIC_OPERATIONS,
     LinearSystemEquivalenceResult,
     verify_linear_conjugacy,
 )
@@ -226,6 +228,8 @@ class SemanticCorrespondenceResult:
     reason: str
     max_coefficient_bits: int = 16_384
     largest_coefficient_bits: int = 0
+    max_arithmetic_operations: int = DEFAULT_MAX_ARITHMETIC_OPERATIONS
+    arithmetic_operations: int = 0
 
 
 def adjudicate_semantic_correspondence(
@@ -237,6 +241,7 @@ def adjudicate_semantic_correspondence(
     *,
     max_intermediate_terms: int = 100_000,
     max_coefficient_bits: int = 16_384,
+    max_arithmetic_operations: int = DEFAULT_MAX_ARITHMETIC_OPERATIONS,
 ) -> SemanticCorrespondenceResult:
     """Verify dynamics, then check explicit dimension/kind/context metadata.
 
@@ -270,6 +275,7 @@ def adjudicate_semantic_correspondence(
         transformation_matrix,
         max_intermediate_terms=max_intermediate_terms,
         max_coefficient_bits=max_coefficient_bits,
+        max_arithmetic_operations=max_arithmetic_operations,
     )
     scope = (
         "exact polynomial vector-field conjugacy plus declared SI-dimension, "
@@ -279,6 +285,7 @@ def adjudicate_semantic_correspondence(
         unresolved = system_result.status in (
             SYSTEM_UNRESOLVED_EXPANSION_BUDGET,
             SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET,
+            SYSTEM_UNRESOLVED_ARITHMETIC_BUDGET,
         )
         return SemanticCorrespondenceResult(
             status=(
@@ -305,6 +312,8 @@ def adjudicate_semantic_correspondence(
             ),
             max_coefficient_bits=max_coefficient_bits,
             largest_coefficient_bits=system_result.largest_coefficient_bits,
+            max_arithmetic_operations=max_arithmetic_operations,
+            arithmetic_operations=system_result.arithmetic_operations,
         )
 
     source_by_name = {item.name: item for item in source_semantics.variables}
