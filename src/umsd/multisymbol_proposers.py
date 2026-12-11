@@ -18,6 +18,7 @@ from typing import Any
 
 from .multisymbol_observations import (
     MultiSymbolObservationError,
+    assert_compatible_signatures,
     validate_observation_artifact,
 )
 from .multisymbol_terms import (
@@ -25,6 +26,7 @@ from .multisymbol_terms import (
     MultiSymbolTermError,
     Term,
     enumerate_terms,
+    validate_term,
 )
 
 PAIRWISE = "MULTISYMBOL_TERM_PAIR_ENUMERATOR"
@@ -105,8 +107,6 @@ def _canonical_equation(
     constant_ids: set[str],
 ) -> tuple[str, dict[str, Any], Term, Term, tuple[str, ...]]:
     """Canonicalize variable names and side orientation without changing semantics."""
-    from .multisymbol_terms import _normalize_variables
-
     names = tuple(sorted(_variable_support(left) | _variable_support(right)))
     canonical_names = ("x", "y", "z")[:len(names)]
     if len(names) > 3:
@@ -365,7 +365,7 @@ def _compile_postfix(term: Term, variable_index: dict[str, int]) -> list[tuple[s
         elif node[0] == "constant":
             program.append(("constant", node[1]))
         else:
-            stack.append(("emit", ("apply", node[1], len(node[2]))))
+            stack.append(("emit", ("apply", (node[1], len(node[2])))))
             for argument in reversed(node[2]):
                 stack.append(("visit", argument))
     return program
@@ -383,14 +383,16 @@ def _eval_postfix(
             stack.append(values[operand])
         elif opcode == "constant":
             stack.append(tables[operand]["value"])
-        else:
-            arity = operand[1]
+        elif opcode == "apply":
+            symbol_id, arity = operand
             args = stack[-arity:]
             del stack[-arity:]
             index = 0
             for value in args:
                 index = index * size + value
-            stack.append(tables[operand[0]]["values"][index])
+            stack.append(tables[symbol_id]["values"][index])
+        else:
+            raise MultiSymbolProposerError(f"unknown postfix opcode {opcode!r}")
     if len(stack) != 1:
         raise MultiSymbolProposerError("compiled term program left an invalid evaluation stack")
     return stack[0]
@@ -563,17 +565,22 @@ def _json_term_to_tuple(term: dict[str, Any]) -> Term:
 
 def evaluate_proposals(
     proposals: list[dict[str, Any]],
+    training_artifact: dict[str, Any],
     evaluation_artifact: dict[str, Any],
     *,
     max_assignment_checks: int = DEFAULT_MAX_ASSIGNMENT_CHECKS,
 ) -> dict[str, Any]:
-    """Separate referee: test frozen proposals on an evaluation artifact only."""
+    """Separate referee: compare artifact signatures, then test proposals on evaluation data."""
     try:
+        training = validate_observation_artifact(
+            training_artifact, expected_partition="training"
+        )
         artifact = validate_observation_artifact(
             evaluation_artifact, expected_partition="evaluation"
         )
+        assert_compatible_signatures(training, artifact)
     except MultiSymbolObservationError as exc:
-        raise MultiSymbolProposerError(f"referee requires a validated evaluation artifact: {exc}") from exc
+        raise MultiSymbolProposerError(f"referee artifact validation failed: {exc}") from exc
 
     max_assignment_checks = _require_int(
         max_assignment_checks, "max_assignment_checks", 1
@@ -586,6 +593,11 @@ def evaluate_proposals(
             _fail("proposal.formula", "must be an object")
         variables, left_json, right_json = _formula_terms(formula)
         left, right = _json_term_to_tuple(left_json), _json_term_to_tuple(right_json)
+        try:
+            left = validate_term(left, artifact, variables=variables)
+            right = validate_term(right, artifact, variables=variables)
+        except MultiSymbolTermError as exc:
+            raise MultiSymbolProposerError(f"referee rejected an ill-typed proposal: {exc}") from exc
         refuted = False
         unresolved = False
         counterexample = None

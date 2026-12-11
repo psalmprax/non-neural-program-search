@@ -123,7 +123,9 @@ def test_evaluator_is_separate_and_refutes_group_identity_in_negative_monoid_con
     compatible = result["proposals"]
     if not compatible:
         pytest.skip("bounded depth-one control produced no proposals")
-    judged = evaluate_proposals(compatible, evaluation, max_assignment_checks=1_000_000)
+    judged = evaluate_proposals(
+        compatible, training, evaluation, max_assignment_checks=1_000_000
+    )
     assert all(item["status"] in {
         "SUPPORTED_ON_ALL_EVALUATION_EXAMPLES",
         "REFUTED_BY_EVALUATION_EXAMPLE",
@@ -175,3 +177,11 @@ def test_source_digest_must_be_a_sha256():
     training, _ = _c3_training()
     with pytest.raises(MultiSymbolProposerError, match="SHA-256"):
         run_training_proposers(training, source_sha256="bad")
+
+
+def test_referee_rejects_mismatched_training_and_evaluation_signatures():
+    training, _ = _c3_training()
+    evaluation, _ = load_evaluation_input(EVALUATION)
+    evaluation["signature"]["symbols"][0]["arity"] = 1
+    with pytest.raises(MultiSymbolProposerError, match="referee artifact validation failed"):
+        evaluate_proposals([], training, evaluation)
