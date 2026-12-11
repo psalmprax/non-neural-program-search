@@ -21,6 +21,11 @@ from .constraint_preservation import (
     LinearConstraintSet,
 )
 from .invariants import PolynomialVectorField
+from .rational_budget import (
+    ArithmeticOperationBudgetExceeded,
+    CoefficientBitBudgetExceeded,
+    ExactRationalBudget,
+)
 from .system_equivalence import (
     SYSTEM_EQUIVALENT,
     UNRESOLVED_BUDGET as SYSTEM_UNRESOLVED_EXPANSION_BUDGET,
@@ -33,6 +38,10 @@ FARKAS_DOMAIN_PRESERVED = "FARKAS_DOMAIN_PRESERVED"
 FARKAS_CERTIFICATE_REJECTED = "FARKAS_CERTIFICATE_REJECTED"
 DYNAMICAL_MAP_NOT_VERIFIED = "DYNAMICAL_MAP_NOT_VERIFIED"
 DYNAMICAL_MAP_UNRESOLVED_BUDGET = "DYNAMICAL_MAP_UNRESOLVED_BUDGET"
+FARKAS_UNRESOLVED_COEFFICIENT_BUDGET = "FARKAS_UNRESOLVED_COEFFICIENT_BUDGET"
+FARKAS_UNRESOLVED_ARITHMETIC_BUDGET = "FARKAS_UNRESOLVED_ARITHMETIC_BUDGET"
+DEFAULT_MAX_COEFFICIENT_BITS = 16_384
+DEFAULT_MAX_ARITHMETIC_OPERATIONS = 1_000_000
 
 Rational = int | Fraction
 InequalityRow = tuple[tuple[Fraction, ...], Fraction]
@@ -144,51 +153,95 @@ class FarkasDomainEquivalenceResult:
     complete: bool
     scope: str
     reason: str
+    max_coefficient_bits: int = DEFAULT_MAX_COEFFICIENT_BITS
+    largest_coefficient_bits: int = 0
+    max_arithmetic_operations: int = DEFAULT_MAX_ARITHMETIC_OPERATIONS
+    arithmetic_operations: int = 0
 
 
 def _rows_for_domain(
     constraints: LinearConstraintSet,
     vector_field_order: tuple[str, ...],
     transformation_matrix: tuple[tuple[Fraction, ...], ...] | None = None,
+    *,
+    budget: ExactRationalBudget | None = None,
 ) -> tuple[InequalityRow, ...]:
     """Expand LE/EQ atoms into ordered rational <= rows, optionally map x=A*y."""
     index = {name: position for position, name in enumerate(constraints.variables)}
     rows: list[InequalityRow] = []
     for constraint in constraints.constraints:
         ordered = tuple(
-            constraint.coefficients[index[name]] for name in vector_field_order
+            budget.check(constraint.coefficients[index[name]])
+            if budget is not None else Fraction(constraint.coefficients[index[name]])
+            for name in vector_field_order
+        )
+        bound = (
+            budget.check(constraint.bound)
+            if budget is not None else Fraction(constraint.bound)
         )
         if transformation_matrix is not None:
-            coefficients = tuple(
-                sum(
-                    ordered[row] * transformation_matrix[row][column]
-                    for row in range(len(vector_field_order))
+            if budget is not None:
+                for matrix_row in transformation_matrix:
+                    for value in matrix_row:
+                        budget.check(value)
+                coefficients = tuple(
+                    budget.sum(
+                        budget.multiply(ordered[row], transformation_matrix[row][column])
+                        for row in range(len(vector_field_order))
+                    )
+                    for column in range(len(vector_field_order))
                 )
-                for column in range(len(vector_field_order))
-            )
+            else:
+                coefficients = tuple(
+                    sum(
+                        ordered[row] * transformation_matrix[row][column]
+                        for row in range(len(vector_field_order))
+                    )
+                    for column in range(len(vector_field_order))
+                )
         else:
             coefficients = ordered
-        bound = constraint.bound
+        if budget is not None:
+            for value in coefficients:
+                budget.check(value)
         rows.append((coefficients, bound))
         if constraint.relation == "EQ":
-            rows.append((tuple(-value for value in coefficients), -bound))
+            if budget is not None:
+                rows.append((tuple(budget.negate(value) for value in coefficients), budget.negate(bound)))
+            else:
+                rows.append((tuple(-value for value in coefficients), -bound))
     return tuple(rows)
 
 
 def _satisfies(
     point: tuple[Fraction, ...],
     rows: tuple[InequalityRow, ...],
+    *,
+    budget: ExactRationalBudget | None = None,
 ) -> bool:
-    return all(
-        sum(coefficient * value for coefficient, value in zip(row, point)) <= bound
-        for row, bound in rows
-    )
+    if budget is None:
+        return all(
+            sum(coefficient * value for coefficient, value in zip(row, point)) <= bound
+            for row, bound in rows
+        )
+    for value in point:
+        budget.check(value)
+    for row, bound in rows:
+        lhs = budget.sum(
+            budget.multiply(coefficient, value)
+            for coefficient, value in zip(row, point)
+        )
+        if lhs > budget.check(bound):
+            return False
+    return True
 
 
 def _verify_inclusion(
     source_rows: tuple[InequalityRow, ...],
     destination_rows: tuple[InequalityRow, ...],
     certificate: FarkasInclusionCertificate,
+    *,
+    budget: ExactRationalBudget | None = None,
 ) -> tuple[bool, tuple[int, ...]]:
     """Check all rational multiplier identities for P(source) subset P(dest)."""
     failures: list[int] = []
@@ -202,22 +255,44 @@ def _verify_inclusion(
         if len(multipliers) != len(source_rows):
             failures.append(row_index)
             continue
+        if budget is not None:
+            for value in multipliers:
+                budget.check(value)
         if any(value < 0 for value in multipliers):
             failures.append(row_index)
             continue
 
-        derived_coefficients = tuple(
-            sum(
-                multipliers[source_index] * source_rows[source_index][0][column]
+        if budget is None:
+            derived_coefficients = tuple(
+                sum(
+                    multipliers[source_index] * source_rows[source_index][0][column]
+                    for source_index in range(len(source_rows))
+                )
+                for column in range(len(target_coefficients))
+            )
+            derived_bound = sum(
+                multipliers[source_index] * source_rows[source_index][1]
                 for source_index in range(len(source_rows))
             )
-            for column in range(len(target_coefficients))
-        )
-        derived_bound = sum(
-            multipliers[source_index] * source_rows[source_index][1]
-            for source_index in range(len(source_rows))
-        )
-        if derived_coefficients != target_coefficients or derived_bound > target_bound:
+        else:
+            derived_coefficients = tuple(
+                budget.sum(
+                    budget.multiply(
+                        multipliers[source_index],
+                        source_rows[source_index][0][column],
+                    )
+                    for source_index in range(len(source_rows))
+                )
+                for column in range(len(target_coefficients))
+            )
+            derived_bound = budget.sum(
+                budget.multiply(multipliers[source_index], source_rows[source_index][1])
+                for source_index in range(len(source_rows))
+            )
+        if (
+            derived_coefficients != target_coefficients
+            or derived_bound > target_bound
+        ):
             failures.append(row_index)
 
     return not failures, tuple(failures)
