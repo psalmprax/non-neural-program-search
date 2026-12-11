@@ -412,3 +412,30 @@ def test_farkas_verifier_preserves_struct003_arithmetic_budget_abstention():
     assert not result.complete
     assert result.transformed_source_rows == ()
     assert not result.common_feasible_point_verified
+
+
+
+def test_farkas_verifier_abstains_when_multiplier_identity_exhausts_operation_budget():
+    source = zero_field("x")
+    target = zero_field("y")
+    source_domain = LinearConstraintSet(("x",), (con((1,), "LE", 2),))
+    target_domain = LinearConstraintSet(("y",), (con((1,), "LE", 2),))
+
+    result = verify_farkas_domain_equivalence(
+        source,
+        target,
+        ((1,),),
+        source_domain,
+        target_domain,
+        proof(forward=((1,),), reverse=((1,),), point=(0,)),
+        max_arithmetic_operations=8,
+    )
+
+    assert result.status == FARKAS_UNRESOLVED_ARITHMETIC_BUDGET
+    assert not result.complete
+    assert result.transformed_source_rows == ()
+    assert result.target_rows == ()
+    assert not result.source_to_target_verified
+    assert not result.target_to_source_verified
+    assert result.arithmetic_operations == 9
+    assert result.max_arithmetic_operations == 8
