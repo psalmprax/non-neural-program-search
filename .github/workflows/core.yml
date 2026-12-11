@@ -16,7 +16,7 @@ on:
       - "formal/umsd-lean/**"
       - ".github/workflows/core.yml"
   pull_request:
-    branches: [stage]
+    branches: [stage, research/umsd-018-frozen-cross-domain-fixtures]
     paths:
       - "src/**"
       - "pyproject.toml"
