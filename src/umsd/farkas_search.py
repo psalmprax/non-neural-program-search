@@ -40,6 +40,7 @@ from .system_equivalence import (
     SYSTEM_EQUIVALENT,
     UNRESOLVED_BUDGET as SYSTEM_UNRESOLVED_EXPANSION_BUDGET,
     SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET,
+    SYSTEM_UNRESOLVED_ARITHMETIC_BUDGET,
     LinearSystemEquivalenceResult,
     verify_linear_conjugacy,
 )
@@ -346,6 +347,7 @@ def search_farkas_domain_equivalence(
         transformation_matrix,
         max_intermediate_terms=max_intermediate_terms,
         max_coefficient_bits=max_coefficient_bits,
+        max_arithmetic_operations=max_arithmetic_operations,
     )
     scope = (
         "bounded exact Farkas multiplier proposal over all linearly independent "
@@ -389,6 +391,7 @@ def search_farkas_domain_equivalence(
         unresolved = system_result.status in (
             SYSTEM_UNRESOLVED_EXPANSION_BUDGET,
             SYSTEM_UNRESOLVED_COEFFICIENT_BUDGET,
+            SYSTEM_UNRESOLVED_ARITHMETIC_BUDGET,
         )
         return FarkasCertificateSearchResult(
             status=(
