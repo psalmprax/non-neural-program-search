@@ -158,10 +158,13 @@ def test_malformed_signature_and_function_tables_fail_closed(mutate, message):
         validate_observation_artifact(document, expected_partition="training")
 
 
-def test_unknown_fields_and_mixed_partition_rows_are_rejected():
+def test_unknown_fields_are_rejected_at_artifact_and_example_levels():
     document = _training()
-    document["examples"][0]["partition"] = "evaluation"
-    with pytest.raises(MultiSymbolObservationError, match="fields must be exactly"):
+    document["examples"][0]["unexpected"] = "not part of the example schema"
+    with pytest.raises(
+        MultiSymbolObservationError,
+        match="must contain exactly id, carrier_size and interpretations",
+    ):
         validate_observation_artifact(document)
     document = _training()
     document["unexpected"] = True
