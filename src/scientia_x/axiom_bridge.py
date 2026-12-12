@@ -12,6 +12,13 @@ import os
 import subprocess
 from typing import Callable, Mapping, Protocol, Sequence
 
+def _plain(value):
+    if isinstance(value, Mapping):
+        return {key: _plain(part) for key, part in value.items()}
+    if isinstance(value, (tuple,list)):
+        return [_plain(part) for part in value]
+    return value
+
 from .core import EvidenceLedger, Experiment, ExperimentScore, Hypothesis, HypothesisArchive, PosteriorSnapshot
 
 _MAX_EXACT_FLOAT_INTEGER = 2 ** 52
@@ -204,13 +211,19 @@ class AxiomScientiaSession:
         value = float(measurement)
         if not math.isfinite(value):
             raise ValueError("measurement must be finite")
-        # Selected experiment must be a ledger-recorded planning decision.
+        # Bind the complete likelihood table and discretisation to the ledger.
+        model = selection.experiment.metadata
+        if (model.get("x") != selection.x
+                or model.get("noise_sigma") != selection.noise_sigma
+                or list(model.get("thresholds", ())) != list(selection.thresholds)
+                or dict(model.get("predictions", {})) != dict(selection.predictions)):
+            raise ValueError("selected experiment metadata was modified")
         if not any(
             event.event_type == HypothesisArchive.SELECTION_EVENT
-            and event.payload["experiment"]["experiment_id"] == selection.experiment.experiment_id
+            and _plain(event.payload["experiment"]) == selection.experiment.to_dict()
             for event in self.archive.ledger.events
         ):
-            raise ValueError("experiment selection is not recorded")
+            raise ValueError("selected likelihood model does not match the recorded plan")
         outcome = f"bin:{bisect_right(selection.thresholds,value)}"
         return self.archive.observe(selection.experiment, outcome, observation_id=observation_id,
             details={"x":selection.x,"measurement":value,"source":source,
