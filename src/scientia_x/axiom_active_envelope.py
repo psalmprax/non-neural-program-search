@@ -3,11 +3,11 @@
 4x4 binary matrices, rank <=3 envelope, disjoint source/query/reserved cells.
 No promotion or rank-ceiling certification beyond declared assumptions.
 """
-from functools import lru_cache
+from fractions import Fraction
 from itertools import product, permutations
 from .axiom_partial_structure import digest
 
-ARMS=("none","fixed","entropy","rank","target","exact")
+ARMS=("none","fixed","entropy","rank","target","exact","expected")
 CAP=100000
 N=16
 
@@ -92,11 +92,35 @@ class Planner:
                     best=(value,q)
         self.memo[key]=best
         return best
+    def expected(self,ms,qs,budget):
+        # Uniform weighting of distinct full completions is a declared
+        # decision prior, not empirical calibration or rank probabilities.
+        key=("expected",ms,qs,budget)
+        if key in self.memo:
+            return self.memo[key]
+        self.charge()
+        coverage,negative_classes=self.score(ms)
+        best=((Fraction(coverage),Fraction(negative_classes),Fraction(0)),None)
+        if budget:
+            for q in qs:
+                parts=self.split(ms,q)
+                if not all(parts):
+                    continue
+                values=[self.expected(p,tuple(k for k in qs if k!=q),budget-1)[0] for p in parts]
+                score=tuple(sum(Fraction(len(p),len(ms))*v[i] for p,v in zip(parts,values))
+                            for i in range(3))
+                score=(score[0],score[1],score[2]-1)
+                if score>best[0]:
+                    best=(score,q)
+        self.memo[key]=best
+        return best
     def choose(self,ms,qs,arm,budget):
         if arm=="none" or not budget:
             return None
         if arm=="exact":
             return self.exact(ms,qs,budget)[1]
+        if arm=="expected":
+            return self.expected(ms,qs,budget)[1]
         scores=[]
         for q in qs:
             parts=self.split(ms,q)
