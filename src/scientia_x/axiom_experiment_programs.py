@@ -3,7 +3,6 @@
 Public finite laboratory; parity queries, known cost schedule, at most one lie.
 No novelty or scientific verdict authority.
 """
-from functools import lru_cache
 from itertools import combinations
 from fractions import Fraction
 from .axiom_obstruction_transfer import digest
@@ -152,12 +151,13 @@ def execute(arm,errors,measure,budget,program=None,cap=CAP):
     trace=[]
     spent=0
     node=program
+    design=precheck(errors)["fixed_design"] if arm=="fixed_code" else ()
     status="AMBIGUOUS"
     try:
         while (a|b).bit_count()>1:
             remaining=budget-spent
             if arm=="fixed_code":
-                q=next((q for q in precheck(errors)["fixed_design"] if not used&(1<<q)),None)
+                q=next((q for q in design if not used&(1<<q)),None)
             elif arm=="online_exact":
                 _,q=planner.optimal(a,b,used)
             elif arm=="compiled_exact":
