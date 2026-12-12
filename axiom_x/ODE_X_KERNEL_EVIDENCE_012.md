@@ -31,3 +31,30 @@ Run:
 python -m unittest discover -s src -p 'test_axiom_x_kernel_evidence.py' -v
 python -m scientia_x.axiom_kernel_evidence_benchmark
 ```
+
+## Independent reference results and fault-identifiability limit — 2026-12-12
+
+An independent JavaScript reference enumerated all source-consistent 4x4 matrices, generated the probe catalog using outcome partitions, implemented the five policies (integer-weighted expected-utility recursion for the exact control), and evaluated each transcript. The reference obtained the following results on the 15 reserved cells of the five truthful cases. Total cost is across those five cases, not a per-case budget.
+
+| Policy | Matches, budget 8 | Total cost | Matches, budget 16 | Total cost | Robust matches, budget 16 |
+|---|---:|---:|---:|---:|---:|
+| Entry only | 0 | 25 | 0 | 25 | 0 |
+| Fixed mixed | 0 | 25 | 10 | 49 | 2 |
+| Balance | 0 | 25 | 10 | 49 | 2 |
+| Structural | 5 | 39 | 8 | 65 | 2 |
+| Exact expected | 8 | 33 | 10 | 45 | 2 |
+
+No mismatches on truthful cases. All policies abstained on all 15 reserved cells under one-fault sensitivity at budget 8. At budget 16, fixed, balance and exact expected each gave two correct and one incorrect prediction on the corrupted-probe control; the one-fault sensitivity report abstained on all three. The structural policy abstained on all three even without the widened fault envelope. Entry-only did not execute a probe, so the corruption was not applied. The structural policy acquired two independent kernel witnesses for the rank-two case at cost eight; this implies a rank bound of two, but only under truthful measurements. Its predictive coverage and cost do not beat exact expected planning. These figures are independent reference calculations, not a claim that the Python CI benchmark has passed.
+
+The fault-sensitivity coverage loss has an information-theoretic explanation. For each target bit, consider every matrix that agrees with all initial and permitted entry observations but differs at that target. Compute the minimum Hamming distance between its complete permitted kernel-probe response vector and the true response vector. If the distance is zero, even all truthful probes cannot distinguish the target; if it is one, a clean transcript is ambiguous when one fault is admitted; if it is at most two, the radius-one Hamming balls intersect and no no-repeat adaptive procedure restricted to this catalog can guarantee identifying that target for every allowed fault. This follows because an ambiguous full transcript restricts to an ambiguous transcript for any subset of the queries, including an adaptive path. The independent enumeration obtained:
+
+| Case | Minimum distances (reserved order) | Identifiable with exact full catalog | Identifiable on clean transcript under one-fault envelope | Guaranteed under any one fault |
+|---|---|---:|---:|---:|
+| Rank 3 | 0,1,1 | 2 | 0 | 0 |
+| Rank 2 | 2,1,1 | 3 | 1 | 0 |
+| Rank 1 | 1,0,1 | 2 | 0 | 0 |
+| Rank 4 | 0,0,0 | 0 | 0 | 0 |
+| Zero | 3,2,2 | 3 | 3 | 1 |
+| Total | | 10 | 4 | 1 |
+
+The full-catalog check ignores the measurement budget, giving a diagnostic information upper bound. Only one of fifteen bits can be guaranteed under every one-fault outcome even if every permitted probe is made once. Repeating measurements or introducing a genuinely different structural observation interface changes that bound, at additional cost. Therefore the next experiment must precheck a fault-distinguishing catalog with repeated or independent measurements and compare cost-aware robust planning against conventional error-correcting acquisition. Do not equate wider abstention with restored usefulness. External instrument authentication and independent forward evaluation remain unresolved; the synthetic measurements indirectly depend on the reserved bits. The structural heuristic has no demonstrated separation from exact expected planning. Stages 3–7 remain gated.
