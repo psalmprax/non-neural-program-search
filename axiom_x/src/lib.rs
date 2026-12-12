@@ -16,6 +16,7 @@ pub mod alignment;
 pub mod inheritance;
 pub mod knowledge;
 pub mod counterexample;
+pub mod synthesis;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Op { Const(i64), Load(usize), Add, Mul, Neg }
 
