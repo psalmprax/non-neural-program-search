@@ -6,7 +6,9 @@ pub enum Expr {
     Mul(Box<Expr>, Box<Expr>), Neg(Box<Expr>),
 }
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Error { Budget, MissingVariable, Overflow, InvalidProgram }
+pub enum Error { Budget, MissingVariable, Overflow, InvalidProgram, ZeroDenominator }
+pub mod rational;
+pub mod representation;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Op { Const(i64), Load(usize), Add, Mul, Neg }
 
