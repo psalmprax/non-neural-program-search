@@ -1,0 +1,2 @@
+# Authenticated evidence inbox
+SQLite unique nonce and record digest prevent duplicate acceptance across restarts. Verify HMAC, approved executable digest, expected input and nonce before inserting. The caller must maintain trusted outstanding requests and keys. This is a staging inbox, not an atomic posterior transaction; no automatic posterior update or APEDP-X verdict. Database-owner tampering and key compromise remain outside the protection model. Test fixtures are synthetic. CI required.
