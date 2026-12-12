@@ -6,6 +6,7 @@ on:
       - 'src/**'
       - 'scripts/bench_partner_projection.py'
       - 'scripts/bench_residual.py'
+      - 'scripts/bench_sparse.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   pull_request:
@@ -14,6 +15,7 @@ on:
       - 'src/**'
       - 'scripts/bench_partner_projection.py'
       - 'scripts/bench_residual.py'
+      - 'scripts/bench_sparse.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   workflow_dispatch:
@@ -38,7 +40,10 @@ jobs:
           gcc --version | head -1
           python -VV
       - name: Run geometric, residual and active discovery regression suites
-        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py -q -rs --junitxml=geometric-regressions.xml
+        run: |
+          python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py \
+            src/test_scientia_x_discovery.py src/test_scientia_x_transfer.py \
+            src/test_scientia_x_sparse.py -q -rs --junitxml=geometric-regressions.xml
       - name: Replay paired 64-bit search benchmark
         env:
           PYTHONPATH: src
@@ -47,6 +52,10 @@ jobs:
         env:
           PYTHONPATH: src
         run: python scripts/bench_residual.py > residual-benchmark.json
+      - name: Replay sparse recovery on shared measurements and active probes
+        env:
+          PYTHONPATH: src
+        run: python scripts/bench_sparse.py > sparse-benchmark.json
       - name: Verify bounded benchmark contracts
         run: |
           python - <<'PY'
@@ -55,6 +64,14 @@ jobs:
               projection = json.load(f)
           with open("residual-benchmark.json") as f:
               residual = json.load(f)
+          with open("sparse-benchmark.json") as f:
+              sparse = json.load(f)
+          assert sparse["targets"] == 12 and sparse["heldout_rows"] == 27
+          assert sparse["verified"]["enumeration"] >= 6
+          assert sparse["verified"]["sparse"] == sparse["verified"]["active"] == 12
+          for case in sparse["results"]:
+              assert case["sparse"]["queries"] == 0
+              assert 0 < case["active"]["queries"] <= 2 * len(case["terms"])
           assert projection["cases"] == 1500 and projection["repeats"] == 3
           assert projection["execution_limit_per_case"] == 250000
           assert 0 < projection["rejections_per_pass"] <= projection["checks_per_pass"]
@@ -79,5 +96,6 @@ jobs:
             geometric-regressions.xml
             projection-benchmark.json
             residual-benchmark.json
+            sparse-benchmark.json
           if-no-files-found: warn
           retention-days: 30
