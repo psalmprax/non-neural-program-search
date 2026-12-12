@@ -1,0 +1,83 @@
+name: Geometric and residual reasoning validation
+on:
+  push:
+    branches: [stage]
+    paths:
+      - 'src/**'
+      - 'scripts/bench_partner_projection.py'
+      - 'scripts/bench_residual.py'
+      - 'pyproject.toml'
+      - '.github/workflows/geometric-reasoning.yml'
+  pull_request:
+    branches: [stage]
+    paths:
+      - 'src/**'
+      - 'scripts/bench_partner_projection.py'
+      - 'scripts/bench_residual.py'
+      - 'pyproject.toml'
+      - '.github/workflows/geometric-reasoning.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: geometric-reasoning-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install native and Python test dependencies
+        run: |
+          python -m pip install -e ".[core-tests]"
+          gcc --version | head -1
+          python -VV
+      - name: Run geometric and residual regression suites
+        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py -q -rs --junitxml=geometric-regressions.xml
+      - name: Replay paired 64-bit search benchmark
+        env:
+          PYTHONPATH: src
+        run: python scripts/bench_partner_projection.py --repeats 3 > projection-benchmark.json
+      - name: Replay matched-work residual benchmark
+        env:
+          PYTHONPATH: src
+        run: python scripts/bench_residual.py > residual-benchmark.json
+      - name: Verify bounded benchmark contracts
+        run: |
+          python - <<'PY'
+          import json
+          with open("projection-benchmark.json") as f:
+              projection = json.load(f)
+          with open("residual-benchmark.json") as f:
+              residual = json.load(f)
+          assert projection["cases"] == 1500 and projection["repeats"] == 3
+          assert projection["execution_limit_per_case"] == 250000
+          assert 0 < projection["rejections_per_pass"] <= projection["checks_per_pass"]
+          assert len(projection["unfiltered_cpu_seconds"]) == len(projection["filtered_cpu_seconds"]) == 3
+          assert residual["targets"] == 112 and residual["rows"] == 25
+          assert residual["evaluation_budget"] == 2000
+          expected = [(1250, 12, 14), (2500, 12, 19), (3750, 22, 25),
+                      (5000, 25, 77), (7500, 25, 102), (12500, 30, 112),
+                      (25000, 45, 112)]
+          actual = [(r["work_budget"], r["exhaustive"], r["residual"]) for r in residual["results"]]
+          assert actual == expected, (actual, expected)
+          print("PROJECTION", json.dumps(projection, sort_keys=True))
+          print("RESIDUAL", json.dumps(residual, sort_keys=True))
+          # Timings are recorded, not thresholded: shared-runner CPU is variable.
+          PY
+      - name: Publish reproduction evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: geometric-reasoning-validation
+          path: |
+            geometric-regressions.xml
+            projection-benchmark.json
+            residual-benchmark.json
+          if-no-files-found: warn
+          retention-days: 30
