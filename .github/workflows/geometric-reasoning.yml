@@ -20,6 +20,7 @@ on:
       - 'scripts/bench_fused_residual.py'
       - 'scripts/bench_persistent_fused.py'
       - 'scripts/bench_physical_profiles.py'
+      - 'scripts/bench_stochastic_acquisition.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   pull_request:
@@ -42,6 +43,7 @@ on:
       - 'scripts/bench_fused_residual.py'
       - 'scripts/bench_persistent_fused.py'
       - 'scripts/bench_physical_profiles.py'
+      - 'scripts/bench_stochastic_acquisition.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   workflow_dispatch:
@@ -66,7 +68,7 @@ jobs:
           gcc --version | head -1
           python -VV
       - name: Run geometric, residual and active discovery regression suites
-        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py src/test_global_batch_plan.py src/test_meta_residual_plan.py src/test_cost_profiles.py src/test_analytical_cost.py src/test_resumable_catalog.py src/test_continuation.py src/test_retention_plan.py src/test_fused_residual.py src/test_persistent_fused.py src/test_budgeted_fused.py src/test_physical_fused.py src/test_metered_fused.py src/test_physical_profiles.py src/test_acquisition.py -q -rs --junitxml=geometric-regressions.xml
+        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py src/test_global_batch_plan.py src/test_meta_residual_plan.py src/test_cost_profiles.py src/test_analytical_cost.py src/test_resumable_catalog.py src/test_continuation.py src/test_retention_plan.py src/test_fused_residual.py src/test_persistent_fused.py src/test_budgeted_fused.py src/test_physical_fused.py src/test_metered_fused.py src/test_physical_profiles.py src/test_acquisition.py src/test_stochastic_acquisition.py -q -rs --junitxml=geometric-regressions.xml
       - name: Replay paired 64-bit search benchmark
         env:
           PYTHONPATH: src
@@ -431,6 +433,27 @@ jobs:
               assert r["account"]["wall_accounted_us"]==sum(o["wall_us"] for o in cal+[ev,*r["baselines"].values()])
               print(r["size"],r["grid"],label,mode,r["calibration_cpu_us"],ev["cpu_us"])
           PY
+      - name: Reproduce bounded stochastic experiment design
+        env:
+          PYTHONPATH: src
+        run: python scripts/bench_stochastic_acquisition.py > stochastic-acquisition.json
+      - name: Verify synthetic model-conformance accounting
+        run: |
+          python - <<'PY'
+          import json
+          with open("stochastic-acquisition.json") as f:
+              r=json.load(f)
+          assert r["protocol"]=="015C3B-synthetic-model-conformance"
+          assert (r["seed"],r["episodes"],r["jobs"],r["penalty"])==(153204,4000,3,15)
+          a,b=r["arms"]["0"],r["arms"]["1"]
+          assert a["expected_loss"]==[4209,250] and b["expected_loss"]==[17459,1250]
+          assert a["expected_failures"]==b["expected_failures"]==[3,10]
+          assert a["proxy_calls"]==0 and b["proxy_calls"]==4000
+          assert a["first_action"]=="compact" and b["first_action"]=="proxy"
+          assert (a["total_loss"],b["total_loss"])==(67930,55972)
+          assert (a["total_failures"],b["total_failures"])==(1218,1199)
+          print("Exact stochastic model and seeded synthetic accounting reproduced")
+          PY
       - name: Publish reproduction evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -452,6 +475,7 @@ jobs:
             retention-plan.json
             fused-residual.json
             physical-profiles.json
+            stochastic-acquisition.json
           if-no-files-found: warn
           retention-days: 30
 
