@@ -19,6 +19,7 @@ pub mod counterexample;
 pub mod synthesis;
 pub mod experiment;
 pub mod concept;
+pub mod grammar;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Op { Const(i64), Load(usize), Add, Mul, Neg }
 
