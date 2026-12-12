@@ -70,6 +70,9 @@ class ObstructionTests(unittest.TestCase):
         train=(0,1,1,2,3,5,8,13)
         r=discover(train)
         self.assertEqual(r["status"],"CONSISTENT")
+        incomplete=dict(r,complete=False)
+        with self.assertRaises(ValueError):
+            audit_result(incomplete,train,(21,))
         r["candidate"]=[0,1,0]
         with self.assertRaises(ValueError):
             audit_result(r,train,(21,))
