@@ -2,6 +2,7 @@
 from collections import defaultdict
 from fractions import Fraction
 from .multiplicative_index import MultiplicativeIndex, ProbeLimit
+from .global_residual_plan import make_plan, execute
 
 OPS = ('add', 'sub', 'mul')
 
@@ -52,7 +53,7 @@ def _bounded(x, limit):
 
 
 def search(rows, target, *, max_nodes, cap, inverse, first=False, tolerance=0,
-           inverse_multiply=False, adaptive_multiply=False):
+           inverse_multiply=False, adaptive_multiply=False, global_plan=False, index_capacity=4096):
     """Enumerate minimal exact polynomial representatives lazily by AST size.
 
     A complete inverse run enumerates all compatible polynomials, not all
@@ -81,6 +82,10 @@ def search(rows, target, *, max_nodes, cap, inverse, first=False, tolerance=0,
         raise ValueError('inverse multiplication requires exact inverse mode')
     if type(adaptive_multiply) is not bool or (adaptive_multiply and not inverse_multiply):
         raise ValueError('adaptive multiplication requires inverse multiplication')
+    if type(global_plan) is not bool or type(index_capacity) is not int or not 0 <= index_capacity <= 20000:
+        raise ValueError('global planner configuration')
+    if global_plan and (not inverse or not inverse_multiply or adaptive_multiply or first or tolerance):
+        raise ValueError('global planner requires complete exact inverse search')
     if tolerance and inverse:
         raise ValueError('exact inverse is not an interval solver')
     target=tuple(target)
@@ -88,13 +93,16 @@ def search(rows, target, *, max_nodes, cap, inverse, first=False, tolerance=0,
     attempts=probes=generated=0
     multiply_probes=multiply_insertions=multiply_impossible=0
     adaptive_scans=adaptive_indexes=adaptive_reuses=0
+    planning_attempts=0
+    certificate=None
 
     def result(status):
         return dict(status=status, attempts=attempts, probes=probes, generated=generated,
                     unique_visited=len(seen), fits=tuple(fits), complete=status=='COMPLETE',
                     multiply_probes=multiply_probes, multiply_insertions=multiply_insertions,
                     multiply_impossible=multiply_impossible, adaptive_scans=adaptive_scans,
-                    adaptive_indexes=adaptive_indexes, adaptive_reuses=adaptive_reuses)
+                    adaptive_indexes=adaptive_indexes, adaptive_reuses=adaptive_reuses,
+                    planning_attempts=planning_attempts, global_certificate=certificate)
 
     def tick():
         nonlocal attempts
@@ -126,6 +134,28 @@ def search(rows, target, *, max_nodes, cap, inverse, first=False, tolerance=0,
                     return result('FIRST_FIT')
             continue
         last=size==max_nodes
+        if last and global_plan:
+            partitions = [(layers[l],layers[size-1-l]) for l in range(1,size,2) if l<=size-1-l]
+            start = attempts
+            try:
+                queries, selected, certificate = make_plan(partitions,target,index_capacity,tick)
+            except ProbeLimit:
+                planning_attempts = attempts-start
+                return result('LIMIT')
+            planning_attempts = attempts-start
+            if certificate['execution_cost'] > cap-attempts:
+                return result('LIMIT')
+            start = attempts
+            for op,(a,ap,av),(b,bp,bv) in execute(partitions,queries,selected,tick):
+                if not tick():
+                    raise AssertionError('certified execution exceeded budget')
+                if op=='rsub':
+                    e=('sub',b,a); p=combine(bp,ap,'sub'); v=vector(bv,av,'sub')
+                else:
+                    e=(op,a,b); p=combine(ap,bp,op); v=vector(av,bv,op)
+                accept(e,p,v,None)
+            assert attempts-start == certificate['execution_cost']
+            return result('COMPLETE')
         for l in range(1,size,2):
             r=size-1-l
             if l>r:
