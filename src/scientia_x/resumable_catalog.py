@@ -165,19 +165,46 @@ def read_complete(path,n,ceiling):
     return layers,spent,validated
 
 
-def query(path,rows,targets,size,*,budget,mode):
-    """Reuse a complete catalog across grids; or share lower layers across strategies.
+class CatalogSession:
+    """Validated immutable snapshot for repeated queries in one process.
 
-    catalog mode uses a catalog at size; scan/global modes use size-2.
-    Restoration work is reported separately. Each vector materialization is
-    charged one unit, distinct from a candidate combination or planner action.
-    No partial fit set is returned on budget exhaustion.
+    Load and validate once; no checkpoint writes or implicit reloading.
+    Caller must reopen to see another checkpoint generation. A session is
+    bound to the engine and grammar at construction, not to target rows.
+    """
+    def __init__(self,path,n,ceiling):
+        raw,self.build_attempts,self.restored_polynomials=read_complete(path,n,ceiling)
+        self.n,self.ceiling=n,ceiling
+        self._raw={s:tuple(L) for s,L in raw.items()}
+
+    def query(self,rows,targets,size,*,budget,mode):
+        return _query(self,rows,targets,size,budget=budget,mode=mode)
+
+
+def query(path,rows,targets,size,*,budget,mode):
+    """One-off query, including restoration; use CatalogSession for reuse."""
+    rows,targets,_=workload(rows,targets,size)
+    if mode not in ('catalog','scan','global'):
+        raise ValueError('query mode')
+    session=CatalogSession(path,len(rows[0]),size if mode=='catalog' else size-2)
+    r=session.query(rows,targets,size,budget=budget,mode=mode)
+    r['restored_polynomials']=session.restored_polynomials
+    return r
+
+
+def _query(session,rows,targets,size,*,budget,mode):
+    """Each vector materialization costs one unit, separate from restoration.
+
+    No partial fit set is returned on budget exhaustion. Query modes use
+    immutable grammar layers, but target-specific plans are not checkpointed.
     """
     rows,targets,_=workload(rows,targets,size)
     if type(budget) is not int or not 1<=budget<=2000000 or mode not in ('catalog','scan','global'):
         raise ValueError('query configuration')
     ceiling=size if mode=='catalog' else size-2
-    raw,build,validated=read_complete(path,len(rows[0]),ceiling)
+    if session.n!=len(rows[0]) or session.ceiling!=ceiling:
+        raise CheckpointError('session grammar mismatch')
+    raw,build,validated=session._raw,session.build_attempts,0
     seen=set(); layers={}; fits=[[] for _ in targets]; positions={t:i for i,t in enumerate(targets)}
     spent=materialized=planning=execution=0; cert=None
     def tick():
