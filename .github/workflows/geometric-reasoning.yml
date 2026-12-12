@@ -12,6 +12,7 @@ on:
       - 'scripts/bench_global_residual_plan.py'
       - 'scripts/bench_global_batch_plan.py'
       - 'scripts/bench_meta_residual_plan.py'
+      - 'scripts/bench_cost_profiles.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   pull_request:
@@ -26,6 +27,7 @@ on:
       - 'scripts/bench_global_residual_plan.py'
       - 'scripts/bench_global_batch_plan.py'
       - 'scripts/bench_meta_residual_plan.py'
+      - 'scripts/bench_cost_profiles.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   workflow_dispatch:
@@ -50,7 +52,7 @@ jobs:
           gcc --version | head -1
           python -VV
       - name: Run geometric, residual and active discovery regression suites
-        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py src/test_global_batch_plan.py src/test_meta_residual_plan.py -q -rs --junitxml=geometric-regressions.xml
+        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py src/test_global_batch_plan.py src/test_meta_residual_plan.py src/test_cost_profiles.py -q -rs --junitxml=geometric-regressions.xml
       - name: Replay paired 64-bit search benchmark
         env:
           PYTHONPATH: src
@@ -202,6 +204,30 @@ jobs:
           assert trial["evaluation_attempts"] == 2488
           print("Meta calibration, finite-model guarantees and evaluation counts verified")
           PY
+      - name: Reproduce persistent cost profile calibration and reuse
+        env:
+          PYTHONPATH: src
+        run: python scripts/bench_cost_profiles.py > cost-profiles.json
+      - name: Verify cold, incremental and warm accounting
+        run: |
+          python - <<'PY'
+          import json
+          with open("cost-profiles.json") as f:
+              report = json.load(f)
+          assert report["protocol"] == "RESIDUAL-ABLATION-008-exact-profile-reuse"
+          expected = {"single7": (822,7347,822), "pair9": (10635,51502,6989),
+                      "sparse7": (3294,14975,2688)}
+          records = report["records"]
+          assert len(records) == 3 and {r["case"] for r in records} == set(expected)
+          for r in records:
+              assert (r["cold_attempts"],r["incremental_calibration"],r["warm_attempts"]) == expected[r["case"]]
+              assert r["replay_calibration"] == 0
+              assert r["full_calibration"] == r["cold_attempts"] + r["incremental_calibration"]
+              assert len(r["arm_attempts"]) == 5
+              assert r["warm_attempts"] == 1 + min(r["arm_attempts"].values())
+              assert r["unseen_attempts"] == r["cold_attempts"]
+          print("Persistent exact-profile accounting verified")
+          PY
       - name: Publish reproduction evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -216,6 +242,7 @@ jobs:
             masked-residual.json
             global-residual.json
             meta-residual.json
+            cost-profiles.json
           if-no-files-found: warn
           retention-days: 30
 
