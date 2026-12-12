@@ -4,6 +4,8 @@ import hashlib
 import json
 import math
 import time
+import os
+import subprocess
 from .axiom_baselines import interpolate,evaluate
 from .axiom_regression import fit
 
@@ -24,6 +26,7 @@ def run(task, method):
     start=time.perf_counter_ns()
     cpu=time.process_time_ns()
     predictor=None
+    native_metrics=None
     status="ABSTAIN"
     try:
         if method=="exact":
@@ -32,13 +35,26 @@ def run(task, method):
                 status=result.status
                 if result.coefficients is not None:
                     predictor=lambda x:evaluate(result.coefficients,x)
+        elif method=="native":
+            if task.degree<=2 and all(type(x) is int and type(y) is int for x,y in task.training):
+                path=os.environ.get("AXIOM_X_SEARCH")
+                if not path:
+                    status="UNAVAILABLE"
+                else:
+                    p=subprocess.run([path]+[f"{x}:{y}" for x,y in task.training],capture_output=True,text=True,timeout=10,check=True)
+                    native_metrics=json.loads(p.stdout)
+                    status=native_metrics["status"]
+                    if native_metrics["coefficients"] is not None:
+                        predictor=lambda x:evaluate(native_metrics["coefficients"],x)
+            else:
+                status="OUTSIDE_GRAMMAR"
         elif method=="qr":
             model=fit(task.training,task.degree)
             predictor=model.predict
             status="FITTED"
         else:
             raise ValueError("unknown method")
-    except (ArithmeticError,ValueError) as exc:
+    except (ArithmeticError,ValueError,OSError,subprocess.SubprocessError) as exc:
         status="ERROR:"+type(exc).__name__
     fit_wall=time.perf_counter_ns()-start
     fit_cpu=time.process_time_ns()-cpu
@@ -60,7 +76,7 @@ def run(task, method):
             "evaluation_wall_ns":time.perf_counter_ns()-start,"evaluation_cpu_ns":time.process_time_ns()-cpu,
             "rmse":math.sqrt(math.fsum(e*e for e in errors)/len(errors)) if errors else None,
             "mae":math.fsum(abs(e) for e in errors)/len(errors) if errors else None,
-            "peak_rss":None,"acquisition_cost":None,"blind":False}
+            "native_metrics":native_metrics,"fit_cpu_scope":"parent_only","peak_rss":None,"acquisition_cost":None,"blind":False}
 
 def fixtures():
     for name,degree,f in (("affine",1,lambda x:2*x+1),("quadratic",2,lambda x:x*x+x),("nested",4,lambda x:x**4+2*x**3+2*x*x+x)):
@@ -70,4 +86,4 @@ def fixtures():
     yield Task("contradictory",2,((0,0),(0,1),(1,2),(2,6)),((3,12),))
 
 if __name__=="__main__":
-    print(json.dumps([run(t,m) for t in fixtures() for m in ("exact","qr")],allow_nan=False,indent=2))
+    print(json.dumps([run(t,m) for t in fixtures() for m in ("exact","qr","native")],allow_nan=False,indent=2))

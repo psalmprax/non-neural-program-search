@@ -21,7 +21,7 @@ jobs:
       - run: cargo test --offline --release
 
       - name: Compile checked polynomial predictor
-        run: cargo build --offline --bin axiom_oracle
+        run: cargo build --offline --bin axiom_oracle --bin axiom_search
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -31,6 +31,7 @@ jobs:
       - name: Test AXIOM-X and SCIENTIA-X integration with native arithmetic
         working-directory: .
         env:
+          AXIOM_X_SEARCH: axiom_x/target/debug/axiom_search
           AXIOM_X_ORACLE: axiom_x/target/debug/axiom_oracle
         run: |
           python -m unittest discover -s src -p 'test_axiom_x_scientia_bridge.py' -v
@@ -43,6 +44,11 @@ jobs:
           python -m unittest discover -s src -p 'test_axiom_x_regression.py' -v
           python -m unittest discover -s src -p 'test_axiom_x_benchmark.py' -v
 
+      - name: Public common benchmark
+        working-directory: .
+        env:
+          AXIOM_X_SEARCH: axiom_x/target/debug/axiom_search
+        run: python -m scientia_x.axiom_benchmark > axiom_x/common-benchmark.json
       - name: Record development-only transfer and acquisition timing
         run: |
           /usr/bin/time -v cargo run --offline --release --bin transfer_benchmark > transfer-benchmark.json 2> transfer-resource-report.txt
@@ -52,6 +58,7 @@ jobs:
         with:
           name: axiom-x-transfer-development-timing
           path: |
+            axiom_x/common-benchmark.json
             axiom_x/transfer-benchmark.json
             axiom_x/transfer-resource-report.txt
           retention-days: 30
