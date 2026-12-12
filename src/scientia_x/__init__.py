@@ -219,3 +219,7 @@ __all__.extend([
     "run_particle_rejuvenation_benchmark",
     "score_continuous_experiments",
 ])
+
+from .discovery import DiscoveryResult, Observation, PolynomialDiscovery
+
+__all__.extend(["DiscoveryResult", "Observation", "PolynomialDiscovery"])
