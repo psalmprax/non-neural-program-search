@@ -8,6 +8,8 @@ from scientia_x.axiom_bridge import (
     AxiomScientiaSession, NativePolynomialPredictor, PolynomialCandidate,
 )
 from scientia_x.core import EvidenceLedger
+from scientia_x.axiom_bridge import SelectedExperiment
+from scientia_x.axiom_verification import check_polynomial_identity
 
 
 class PurePredictor:
@@ -58,6 +60,32 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(len([e for e in s.archive.ledger.events if e.event_type.endswith("observation_recorded")]),0)
         with self.assertRaises(ValueError):
             s.plan([(2,1.0)],sigma=0.0)
+        s.archive.ledger.close()
+
+    def test_verified_identity_and_nonidentity(self):
+        ledger=EvidenceLedger()
+        x=("var","x")
+        target=("mul",x,("add",x,("const",1)))
+        verified=check_polynomial_identity(CANDIDATES[1],target,ledger=ledger)
+        self.assertEqual(verified.status,"VERIFIED_EQUIVALENT")
+        rejected=check_polynomial_identity(CANDIDATES[0],target,ledger=ledger)
+        self.assertEqual(rejected.status,"NOT_EQUIVALENT")
+        self.assertTrue(ledger.verify())
+        ledger.close()
+
+    def test_likelihood_forgery_is_rejected(self):
+        from scientia_x.core import Experiment
+        s=AxiomScientiaSession(CANDIDATES,PurePredictor())
+        selected=s.plan([(2,1.0)],sigma=0.25).selected
+        original=selected.experiment
+        forged=Experiment(original.experiment_id,original.description,original.cost,
+                          {hid:{"bin:0":0.5,"bin:1":0.5} for hid in selected.predictions},
+                          metadata=original.metadata)
+        tampered=SelectedExperiment(selected.x,selected.noise_sigma,
+            selected.thresholds,selected.predictions,forged,selected.score)
+        with self.assertRaisesRegex(ValueError,"recorded plan"):
+            s.observe(tampered,5.9,observation_id="forgery",source="fixture")
+        self.assertEqual(dict(s.posterior),{"linear":0.25,"quadratic":0.75})
         s.archive.ledger.close()
 
     def test_native_checked_execution(self):
