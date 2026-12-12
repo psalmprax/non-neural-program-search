@@ -25,3 +25,15 @@ Run:
 python -m unittest discover -s src -p 'test_axiom_x_amortization.py' -v
 python -m scientia_x.axiom_amortization_benchmark
 ```
+
+## Measured result (2026-12-12)
+Implementation commit 14a077d0334bfc1bb8f72c05b19f392755262ac2; native CI #65 https://github.com/psalmprax/non-neural-program-search/actions/runs/48926366489 passed all six new test methods and benchmark. All paired outcomes matched. Median ODE-X CPU ratios to fastest control, from actual job log:
+
+| Prefix | Repeated design | Changing design |
+|---|---:|---:|
+| 8 | 2.1623 | 2.9968 |
+| 16 | 1.5803 | 2.6059 |
+| 32 | 1.2529 | 2.4072 |
+| 64 | 0.9942 | 2.3001 |
+
+All eight gates failed the predeclared <=0.80 threshold. This is negative evidence, not a superiority claim. The cached learned arms inherit the same two features. Preserve this result and investigate structural representations rather than retuning these fixtures. Stage 3–7 remain gated.
