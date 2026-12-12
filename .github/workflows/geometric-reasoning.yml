@@ -13,6 +13,7 @@ on:
       - 'scripts/bench_global_batch_plan.py'
       - 'scripts/bench_meta_residual_plan.py'
       - 'scripts/bench_cost_profiles.py'
+      - 'scripts/bench_analytical_cost.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   pull_request:
@@ -28,6 +29,7 @@ on:
       - 'scripts/bench_global_batch_plan.py'
       - 'scripts/bench_meta_residual_plan.py'
       - 'scripts/bench_cost_profiles.py'
+      - 'scripts/bench_analytical_cost.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   workflow_dispatch:
@@ -52,7 +54,7 @@ jobs:
           gcc --version | head -1
           python -VV
       - name: Run geometric, residual and active discovery regression suites
-        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py src/test_global_batch_plan.py src/test_meta_residual_plan.py src/test_cost_profiles.py -q -rs --junitxml=geometric-regressions.xml
+        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py src/test_global_batch_plan.py src/test_meta_residual_plan.py src/test_cost_profiles.py src/test_analytical_cost.py -q -rs --junitxml=geometric-regressions.xml
       - name: Replay paired 64-bit search benchmark
         env:
           PYTHONPATH: src
@@ -228,6 +230,37 @@ jobs:
               assert r["unseen_attempts"] == r["cold_attempts"]
           print("Persistent exact-profile accounting verified")
           PY
+      - name: Validate analytical cost bounds and bounded calibration
+        env:
+          PYTHONPATH: src
+        run: python scripts/bench_analytical_cost.py > analytical-cost.json
+      - name: Verify portfolio certification and total calibration accounting
+        run: |
+          python - <<'PY'
+          import json
+          with open("analytical-cost.json") as f:
+              report = json.load(f)
+          assert report["protocol"] == "RESIDUAL-ABLATION-009-structural-bounds-development"
+          assert report["action_cap"] == 200000 and report["budget"] == 2000000
+          expected = {
+              "single7": (7584,1430,714), "pair9": (57287,6460,6459),
+              "single11": (272030,115763,29663), "batch11": (777867,43002,43001),
+              "batch7-many": (50045,7553,3845), "univariate9": (15493,1862,1861),
+              "rational7": (11901,5301,1725), "outside7": (8164,1660,819)}
+          records = report["records"]
+          assert len(records) == 8 and {r["case"] for r in records} == set(expected)
+          for r in records:
+              assert (r["full_calibration"],r["bounded_calibration"],r["best_cost"]) == expected[r["case"]]
+              assert r["status"] == "CERTIFIED_PORTFOLIO_MINIMUM" and not r["unresolved"]
+              assert len(r["reference_costs"]) == 5
+              assert r["best_cost"] == min(x["attempts"] for x in r["reference_costs"].values() if x["complete"])
+              assert r["full_calibration"] == sum(1+x["attempts"] for x in r["reference_costs"].values())
+              assert r["bounded_calibration"] == sum(1+x["attempts"] for x in r["trace"])
+          assert sum(r["full_calibration"] for r in records) == 1200371
+          assert sum(r["bounded_calibration"] for r in records) == 183031
+          assert sum(len(r["trace"]) for r in records) == 16
+          print("Analytical bounds, exclusion audits and calibration costs verified")
+          PY
       - name: Publish reproduction evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -243,6 +276,7 @@ jobs:
             global-residual.json
             meta-residual.json
             cost-profiles.json
+            analytical-cost.json
           if-no-files-found: warn
           retention-days: 30
 
