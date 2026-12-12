@@ -69,6 +69,7 @@ from .proposers import (
     expression_complexity,
     expression_text,
 )
+from .residual import ResidualExpressionProposer
 from .proposer_benchmark import (
     PROTOCOL_ID as PROPOSER_BENCHMARK_PROTOCOL_ID,
     run_proposer_benchmark,
@@ -88,6 +89,7 @@ __all__.extend([
     "ProposalBatch",
     "ProposerContractError",
     "RandomProgramProposer",
+    "ResidualExpressionProposer",
     "WORK_UNIT_MODEL",
     "evaluate_expression",
     "expression_complexity",

@@ -307,11 +307,16 @@ def evaluate_expression(expression: Expression, row: Mapping[str, float]) -> flo
     return result
 
 
-def _training_mse(problem: DiscoveryProblem, expression: Expression) -> float | None:
+def _training_mse(
+    problem: DiscoveryProblem, expression: Expression,
+    output_column: list[float] | None = None,
+) -> float | None:
     errors: list[float] = []
     try:
         for row, expected in zip(problem.train_x, problem.train_y):
             predicted = evaluate_expression(expression, row)
+            if output_column is not None:
+                output_column.append(predicted)
             error = predicted - expected
             errors.append(error * error)
     except (ArithmeticError, KeyError, OverflowError, ValueError):
@@ -328,8 +333,9 @@ def _candidate(
     evaluation_index: int,
     seed: int,
     metadata: Mapping[str, Any] | None = None,
+    output_column: list[float] | None = None,
 ) -> ExpressionCandidate | None:
-    score = _training_mse(problem, expression)
+    score = _training_mse(problem, expression, output_column)
     if score is None:
         return None
     text = expression_text(expression)

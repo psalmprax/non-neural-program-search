@@ -63,16 +63,66 @@ void xe_dom_setup(long p0, long p1) { (void)p0; (void)p1; }
 #define NPARTNER 4
 static const int PARTNER_F[NPARTNER] = {23, 25, 26, 26};            /* XOR, ADD, SUB (a first), SUB (a second) */
 static const int PARTNER_ROLE[NPARTNER] = {0, 0, 0, 1};
+static inline uint64_t partner_word(int k, uint64_t y, uint64_t a) {
+    switch (k) {
+    case 0: return y ^ a;
+    case 1: return y - a;
+    case 2: return a - y;                                          /* a - b = y */
+    default: return y + a;                                         /* b - a = y */
+    }
+}
 static int dom_partner(int k, const cell *y, const cell *a, cell *b) {
     memset(b, 0, sizeof(cell));
-    uint64_t Y = (uint64_t)y->v[0], A = (uint64_t)a->v[0], B;
-    switch (k) {
-    case 0: B = Y ^ A; break;
-    case 1: B = Y - A; break;
-    case 2: B = A - Y; break;                                       /* a - b = y */
-    default: B = Y + A; break;                                      /* b - a = y */
-    }
-    b->len = 1; b->v[0] = (int64_t)B;
+    b->len = 1;
+    b->v[0] = (int64_t)partner_word(k, (uint64_t)y->v[0], (uint64_t)a->v[0]);
     return 1;
+}
+
+/* A column's weighted sum respects addition and subtraction modulo 2^64.
+ * The XOR of rotated words respects XOR. Each inverse needs only one of
+ * these projections. A bit hit always goes through the full exact lookup. */
+#define DOM_PARTNER_PROJECTION 1
+enum { PROJECTION_BITS = 1u << 19 };
+typedef struct { uint64_t sum, parity; } dom_signature;
+typedef struct {
+    uint64_t bits[2][PROJECTION_BITS / 64];
+    dom_signature target;
+    long long checks, rejections;
+} dom_projection;
+
+static inline dom_signature dom_project(const cell *column, int n) {
+    dom_signature s = {0, 0};
+    uint64_t weight = UINT64_C(0xe7037ed1a0b428db);
+    for (int i = 0; i < n; i++) {
+        uint64_t v = (uint64_t)column[i].v[0];
+        unsigned r = (13u * (unsigned)i + 7u) & 63u;
+        s.sum += weight * v;
+        s.parity ^= (v << r) | (v >> ((64u - r) & 63u));
+        weight = UINT64_C(6364136223846793005) * weight + UINT64_C(1442695040888963407);
+    }
+    return s;
+}
+static inline unsigned projection_bucket(uint64_t x) {
+    x ^= x >> 32;
+    x *= UINT64_C(0xd6e8feb86659fd93);
+    x ^= x >> 32;
+    return (unsigned)x & (PROJECTION_BITS - 1);
+}
+static inline dom_signature dom_project_insert(dom_projection *p, const cell *column, int n) {
+    dom_signature s = dom_project(column, n);
+    unsigned i = projection_bucket(s.sum), j = projection_bucket(s.parity);
+    p->bits[0][i >> 6] |= UINT64_C(1) << (i & 63);
+    p->bits[1][j >> 6] |= UINT64_C(1) << (j & 63);
+    return s;
+}
+static inline int dom_partner_possible(dom_projection *p, int k, dom_signature s) {
+    int parity = k == 0;
+    uint64_t required = parity ? partner_word(k, p->target.parity, s.parity)
+                               : partner_word(k, p->target.sum, s.sum);
+    unsigned i = projection_bucket(required);
+    p->checks++;
+    if (p->bits[parity][i >> 6] & (UINT64_C(1) << (i & 63))) return 1;
+    p->rejections++;
+    return 0;
 }
 #endif
