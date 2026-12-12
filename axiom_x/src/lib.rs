@@ -10,6 +10,7 @@ pub enum Error { Budget, MissingVariable, Overflow, InvalidProgram, ZeroDenomina
 pub mod rational;
 pub mod representation;
 pub mod search;
+pub mod cell;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Op { Const(i64), Load(usize), Add, Mul, Neg }
 
