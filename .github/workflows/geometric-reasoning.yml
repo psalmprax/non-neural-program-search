@@ -14,6 +14,7 @@ on:
       - 'scripts/bench_meta_residual_plan.py'
       - 'scripts/bench_cost_profiles.py'
       - 'scripts/bench_analytical_cost.py'
+      - 'scripts/bench_resumable_catalog.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   pull_request:
@@ -30,6 +31,7 @@ on:
       - 'scripts/bench_meta_residual_plan.py'
       - 'scripts/bench_cost_profiles.py'
       - 'scripts/bench_analytical_cost.py'
+      - 'scripts/bench_resumable_catalog.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   workflow_dispatch:
@@ -54,7 +56,7 @@ jobs:
           gcc --version | head -1
           python -VV
       - name: Run geometric, residual and active discovery regression suites
-        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py src/test_global_batch_plan.py src/test_meta_residual_plan.py src/test_cost_profiles.py src/test_analytical_cost.py -q -rs --junitxml=geometric-regressions.xml
+        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py src/test_global_batch_plan.py src/test_meta_residual_plan.py src/test_cost_profiles.py src/test_analytical_cost.py src/test_resumable_catalog.py -q -rs --junitxml=geometric-regressions.xml
       - name: Replay paired 64-bit search benchmark
         env:
           PYTHONPATH: src
@@ -261,6 +263,40 @@ jobs:
           assert sum(len(r["trace"]) for r in records) == 16
           print("Analytical bounds, exclusion audits and calibration costs verified")
           PY
+      - name: Reproduce persistent catalog resume and shared computation
+        env:
+          PYTHONPATH: src
+        run: python scripts/bench_resumable_catalog.py > resumable-catalog.json
+      - name: Verify resume accounting and cross-grid parity
+        run: |
+          python - <<'PY'
+          import json
+          with open("resumable-catalog.json") as f:
+              report = json.load(f)
+          assert report["protocol"] == "RESIDUAL-ABLATION-010-resumable-catalog-development"
+          expected = {
+              7: (505,3845,555,5422,6096),
+              9: (3845,19665,3029,17431,23456),
+              11: (19665,134861,17240,98534,128777)}
+          records = report["records"]
+          assert len(records)==3 and {r["size"] for r in records}==set(expected)
+          for r in records:
+              lo,full,count,reuse,baseline=expected[r["size"]]
+              assert r["lower_build"]["attempts"]==lo
+              assert r["full_build"]["attempts"]==full
+              assert sum(r["full_build"]["counts"])==count
+              assert r["total_including_build"]["global"]==reuse
+              assert r["total_including_build"]["shared_global"]==baseline
+              assert len(r["cases"])==3 and {c["grid"] for c in r["cases"]}=={0,1,2}
+              for build in (r["lower_build"],r["full_build"]):
+                  assert build["chunks"][-1]["complete"]
+                  assert sum(x["attempts"] for x in build["chunks"])==build["attempts"]
+              for c in r["cases"]:
+                  for mode,v in c["reuse"].items():
+                      assert v["complete"]
+                      assert v["attempts"]==v["materialized"]+v["planning_attempts"]+v["execution_attempts"]
+          print("Persistent resume and reusable prepared-layer accounting verified")
+          PY
       - name: Publish reproduction evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -277,6 +313,7 @@ jobs:
             meta-residual.json
             cost-profiles.json
             analytical-cost.json
+            resumable-catalog.json
           if-no-files-found: warn
           retention-days: 30
 
