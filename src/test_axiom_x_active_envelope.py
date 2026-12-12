@@ -1,7 +1,8 @@
 import copy
 import unittest
+from fractions import Fraction
 from scientia_x.axiom_active_envelope import (
-    ARMS,rank,independent_rank,discover,audit,digest,candidates,predictions,
+    ARMS,rank,independent_rank,discover,audit,digest,candidates,predictions,Planner,CAP,
 )
 from scientia_x.axiom_active_envelope_benchmark import (
     CASES,DESIGNS,fixture,session,isolated,MEMORY_LIMIT,CPU_LIMIT,
@@ -68,6 +69,29 @@ class ActiveEnvelopeTests(unittest.TestCase):
         self.assertEqual(audit(source,qs,ts,exhausted,ev)["abstentions"],3)
         with self.assertRaises(ValueError):
             discover(source,qs+(ts[0],),ts,execute,"target",3)
+
+    def test_expected_policy_independent_small_decision_tree(self):
+        # Independent recursion enumerates completions and all possible
+        # first queries; check the stated lexicographic expected objective.
+        source,qs,ts,_=fixture(DESIGNS[-1])
+        ms=candidates(source)
+        def brute(models,remaining,budget):
+            rows=[m for m,r in models]
+            forced=sum(len({m>>i&1 for m in rows})==1 for i in ts)
+            base=(Fraction(forced),Fraction(-len({r for m,r in models})),Fraction(0))
+            options=[base]
+            if budget:
+                for q in remaining:
+                    parts=[[p for p in models if p[0]>>q&1==v] for v in (0,1)]
+                    if not all(parts):
+                        continue
+                    values=[brute(p,tuple(k for k in remaining if k!=q),budget-1) for p in parts]
+                    z=tuple(sum(Fraction(len(p),len(models))*v[i] for p,v in zip(parts,values)) for i in range(3))
+                    options.append((z[0],z[1],z[2]-1))
+            return max(options)
+        self.assertEqual(Planner(ts,CAP).expected(ms,qs,2)[0],brute(ms,qs,2))
+        r=session(DESIGNS[-1],"expected",5)
+        self.assertEqual(r["counts"],dict(matches=3,mismatches=0,abstentions=0))
 
     def test_isolated_resource_limits(self):
         r=isolated(DESIGNS[-1],"target",5)
