@@ -100,6 +100,37 @@ At 1,250 units, four targets were solved only by exhaustive search. Enumeration 
 4. Use UMSD canonical forms to detect valid symmetries and mine reusable subprograms. Record the domain, assumptions, proof and cost for each learned operation. Check transfer on unseen families and replay old tasks to catch regressions.
 5. Compare against strong baselines on held-out families, noisy inputs and larger programs. Track proved solutions, false accepts, abstentions, time, peak memory and observations. A tenfold reduction in evaluations at equal correctness is a research goal.
 
+## Active polynomial discovery
+
+```python
+from scientia_x import DiscoveryProblem, PolynomialDiscovery
+
+search = PolynomialDiscovery()
+task = DiscoveryProblem("area", ("x",), ({"x": 0}, {"x": 1}), (0, 1))
+x = ("var", "x")
+square = ("mul", x, x)
+measured = search.solve(task, oracle=lambda row: row["x"] ** 2, max_nodes=3)
+proved = search.solve(task, reference=square, max_nodes=3)
+assert measured.observations[0].point == (2,)
+assert proved.observations[0].kind == "counterexample"
+assert proved.status == "VERIFIED_EQUIVALENT"
+```
+
+Both runs distinguish the identity from squaring. An optional `experiments`
+pool lets the search minimize expected remaining candidates under a uniform
+prior. Without a pool it constructs a witness for two disagreeing polynomials.
+The verifier supplies a difference polynomial after a failed proof. Each
+observation removes every conflicting candidate.
+
+Reuse the same search instance across tasks. It binds proved operations to
+new variable names and counts each instance as one leaf. Returned programs
+expand those leaves for independent verification. A finite fit alone never
+teaches an operation. Transfer assumes compatible arithmetic and units.
+The search covers integer examples, addition, subtraction and multiplication.
+It prunes equal polynomial normal forms before growing larger expressions.
+Check `truncated` for exhausted enumeration budgets and `status` before using
+the first surviving program.
+
 ## Lessons from Sophontic AI
 
 The [interview](https://www.youtube.com/watch?v=4S8I22ybG2c&t=147s) and [demo](https://www.youtube.com/watch?v=DiklpJYqHH8&t=1146s) discuss learned representations and paired evaluation. The [public scorer](https://github.com/SophonticAI/Geometric-Reasoner-124M/blob/df9caf53b5a0f43f6fa61e9fd96b1a74fd497b60/perturbation_paradigm/scoring.py) asks for both answers to be correct. Include changes that should alter the answer and changes that should preserve it. Also construct deliberately wrong implementations that each test must reject, as in [QSD's operator checks](https://github.com/SophonticAI/Quantitative-Symbolic-Dynamics/blob/main/qsd/cells.py#L2070).
