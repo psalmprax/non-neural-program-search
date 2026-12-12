@@ -3,7 +3,7 @@
 The cost model charges query setup, scans, builds, batch probes and hits.
 Profiling and optimization are separately charged; physical costs differ.
 """
-from collections import defaultdict
+from collections import Counter
 import hashlib
 from pathlib import Path
 
@@ -26,36 +26,50 @@ def optimal_schedule(queries, *, capacity, charge):
     """
     if type(capacity) is not int or capacity < 0:
         raise ValueError('capacity')
-    states = {None: (0, ())}
-    for group, entries, scan, hits in queries:
+    queries = tuple(queries)
+    # All states can scan, so their scan-relative costs stay unchanged.
+    # Only the current query's group can acquire a cheaper state. Track the
+    # global best in O(1) instead of visiting every retained state each time.
+    states = {None: (0, 0)}  # (relative cost, negative index-choice bit mask)
+    best = (0, 0)
+    baseline = forced = 0
+    def tick():
+        if not charge():
+            raise PlanLimit('optimization budget')
+    for i, (group, entries, scan, hits) in enumerate(queries):
         if type(entries) is not int or type(scan) is not int or entries < 0 or scan < 0:
             raise ValueError('query cost')
         if hits is not None and (type(hits) is not int or not 0 <= hits <= scan):
             raise ValueError('hit count')
-        nxt = {}
-        def offer(state, value):
-            if not charge():
-                raise PlanLimit('optimization budget')
-            old = nxt.get(state)
-            if old is None or value < old:
-                nxt[state] = value
-        for retained, (cost, path) in states.items():
-            if hits is None:
-                offer(retained, (cost + 1, path + ('index',)))
-                continue
-            offer(retained, (cost + 1 + scan, path + ('scan',)))
-            if group is not None and entries <= capacity:
-                build = 0 if retained == group else entries
-                offer(group, (cost + 2 + build + hits, path + ('index',)))
-        states = nxt
-    return min(states.values())
+        tick()
+        bit = 1 << (len(queries)-1-i)
+        baseline += 1
+        if hits is None:
+            forced |= bit
+            continue
+        baseline += scan
+        if group is None or entries > capacity:
+            continue
+        delta = 1+hits-scan
+        tick()
+        candidate = (best[0]+entries+delta, best[1]-bit)
+        old = states.get(group)
+        if old is not None:
+            tick()
+            candidate = min(old, candidate, (old[0]+delta, old[1]-bit))
+        states[group] = candidate
+        best = min(best, candidate)
+    mask = -best[1] | forced
+    schedule = tuple('index' if mask & (1 << (len(queries)-1-i)) else 'scan'
+                     for i in range(len(queries)))
+    return baseline+best[0], schedule
 
 
 def compile_schedule(session, rows, targets, size, *, capacity=4096, planning_cap=200000):
     """Profile exact union hit counts and solve the fixed-order retention model.
 
     Profiles are transient, not execution indexes. No solution is claimed if
-    the profile or DP budget expires. Vector, histogram-entry, key, hit and
+    the profile or DP budget expires. Vector, histogram-entry, key and
     transition charges are separate from execution and checkpoint restore.
     """
     from . import resumable_catalog as rc
@@ -105,18 +119,17 @@ def compile_schedule(session, rows, targets, size, *, capacity=4096, planning_ca
                         queries.append((None, n, n, 0))
                         continue
                     if support not in profiles:
-                        profile = defaultdict(list)
-                        for j, b in enumerate(B):
+                        profile = Counter()
+                        for b in B:
                             tick()
-                            profile[tuple(b[i] for i in support)].append(j)
+                            profile[tuple(b[i] for i in support)] += 1
                         profiles[support] = profile
-                    hits = set()
+                    # Distinct projected keys refer to disjoint buckets.
+                    hits = 0
                     for key in set(keys):
                         tick()
-                        for j in profiles[support].get(key, ()):
-                            tick()
-                            hits.add(j)
-                    queries.append(((part, support), n, n, len(hits)))
+                        hits += profiles[support][key]
+                    queries.append(((part, support), n, n, hits))
         cost, schedule = optimal_schedule(queries, capacity=capacity, charge=charge)
     except PlanLimit:
         return dict(status='PLANNING_LIMIT', planning_attempts=work, schedule=(), execution_cost=None)
