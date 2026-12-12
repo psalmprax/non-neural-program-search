@@ -18,6 +18,7 @@ on:
       - 'scripts/bench_continuation.py'
       - 'scripts/bench_retention_plan.py'
       - 'scripts/bench_fused_residual.py'
+      - 'scripts/bench_persistent_fused.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   pull_request:
@@ -38,6 +39,7 @@ on:
       - 'scripts/bench_continuation.py'
       - 'scripts/bench_retention_plan.py'
       - 'scripts/bench_fused_residual.py'
+      - 'scripts/bench_persistent_fused.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   workflow_dispatch:
@@ -62,7 +64,7 @@ jobs:
           gcc --version | head -1
           python -VV
       - name: Run geometric, residual and active discovery regression suites
-        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py src/test_global_batch_plan.py src/test_meta_residual_plan.py src/test_cost_profiles.py src/test_analytical_cost.py src/test_resumable_catalog.py src/test_continuation.py src/test_retention_plan.py src/test_fused_residual.py -q -rs --junitxml=geometric-regressions.xml
+        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py src/test_global_batch_plan.py src/test_meta_residual_plan.py src/test_cost_profiles.py src/test_analytical_cost.py src/test_resumable_catalog.py src/test_continuation.py src/test_retention_plan.py src/test_fused_residual.py src/test_persistent_fused.py -q -rs --junitxml=geometric-regressions.xml
       - name: Replay paired 64-bit search benchmark
         env:
           PYTHONPATH: src
@@ -513,5 +515,73 @@ jobs:
         with:
           name: shared-global-residual-validation
           path: shared-global-residual.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  persistent-fused-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PYTHONPATH: src
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install research dependencies
+        run: python -m pip install -e ".[core-tests]"
+      - name: Run matched isolated persistent fused comparisons
+        run: python scripts/bench_persistent_fused.py > persistent-fused.json
+      - name: Verify workload coverage and deterministic accounting
+        run: |
+          python - <<'PY'
+          import json
+          from statistics import median
+          with open("persistent-fused.json") as f:
+              report=json.load(f)
+          assert report["protocol"]=="RESIDUAL-ABLATION-014-persistent-fused-development"
+          assert report["repeats"]==3 and report["attempt_cap"]==200000
+          assert report["cpu_limit_seconds"]==15 and report["wall_limit_seconds"]==30
+          assert report["memory_limit_bytes"]==512*1024**2
+          expected={(7,"dense"):(663,663),(7,"sparse"):(1072,1072),
+                    (7,"collision"):(2045,2029),(7,"zero"):(1996,1996),
+                    (9,"dense"):(2442,2442),(9,"sparse"):(4261,4111),
+                    (9,"collision"):(9377,9251),(9,"zero"):(9194,9194),
+                    (11,"dense"):(13518,13518),(11,"sparse"):(26461,24691),
+                    (11,"collision"):(66029,65099),(11,"zero"):(64961,64961)}
+          arms={"ordinary","compact","ordinary_resume","compact_resume"}
+          records=report["records"]
+          assert len(records)==144
+          assert {(r["size"],r["grid"],r["arm"],r["repeat"]) for r in records}=={
+              (s,g,a,i) for s,g in expected for a in arms for i in range(3)}
+          for s,g in sorted(expected):
+              rs=[r for r in records if (r["size"],r["grid"])==(s,g)]
+              done=[r for r in rs if r["status"]=="COMPLETE"]
+              assert {r["arm"] for r in done}==arms
+              assert len({r["signature"] for r in done})==1
+              for a in sorted(arms):
+                  matches=[r for r in done if r["arm"]==a]
+                  assert matches
+                  for r in matches:
+                      assert r["attempts"]==expected[s,g][int(a.startswith("compact"))]
+                      assert r["attempts"]==sum(r["counts"].values())<=200000
+                      assert r["peak_index_entries"]<=4096
+                      assert r["peak_projection_refs"]<=512
+                  assert len({json.dumps(r["counts"],sort_keys=True) for r in matches})==1
+                  print(s,g,a,len(matches),median(r["search_cpu_ns"] for r in matches),
+                        median(r["peak_rss_kib"] for r in matches))
+              for a in ("ordinary","compact"):
+                  assert next(r["counts"] for r in done if r["arm"]==a)==next(
+                      r["counts"] for r in done if r["arm"]==a+"_resume")
+          PY
+      - name: Publish physical-cost and recovery evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: persistent-fused-validation
+          path: persistent-fused.json
           if-no-files-found: warn
           retention-days: 30
