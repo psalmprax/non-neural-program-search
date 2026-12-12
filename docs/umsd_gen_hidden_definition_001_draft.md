@@ -27,7 +27,7 @@ The development training controls are finite group tables of orders 2, 3 and 6. 
 
 The grammar itself adds term construction, not package synthesis. The grammar ceiling is a development default, not a frozen pilot grammar. The held-out artifact remains public in the repository and therefore is not secret from repository readers.
 
-The current integration control now exercises the next layer without presenting it as discovery. The CI script explicitly selects the known associativity equation from both proposer outputs, packages it as a `PROPOSED_CANDIDATE`, independently rechecks it against training assignments, and searches for a nontrivial model of carrier size two. A separate positive finite-model certificate generator validates the serialized witness, re-evaluates every candidate axiom, and emits Lean declarations proving each axiom on that concrete finite carrier and constructing a `Nonempty` candidate structure. Lean CI compiles both the candidate module and the positive-model certificate. Because associativity is deliberately supplied as a known reference target for this plumbing test, the run is **not** a mathematical discovery result. A concrete finite model establishes satisfiability for that one interpretation only; it does not prove group characterization, model uniqueness, general consistency, or reference equivalence.
+The current integration control exercises proposal-to-candidate-to-model plumbing without presenting it as discovery. CI explicitly selects the known associativity equation from both proposer outputs, packages it as a `PROPOSED_CANDIDATE`, independently rechecks it against training assignments, searches for a nontrivial model of carrier size two, and uses a separate certificate generator to emit Lean-kernel-checked proofs that the finite witness satisfies the candidate and yields a `Nonempty` structure. The second control explicitly selects three known reference equations—associativity, left identity, and left inverse for every element. Right identity and right inverse are retained as separate predicted consequences, not axioms, and both are derived in Lean for an arbitrary model of those three fields. An additional ablation control removes each of the three assumptions in turn, exhausts every interpretation on a two-element carrier, and emits a Lean countermodel certificate showing that the other two assumptions do not entail the omitted equation. The resulting finite witnesses are semantic counterexamples to entailment, not discovery results. This establishes independence of the three equations relative to the encoded first-order signature, while making no novelty or external-library-equivalence claim.
 
 A separate proposer module, `src/umsd/multisymbol_proposers.py`, now contains two bounded, training-only proposal paths: direct pairwise term checking and grouping by complete term-function fingerprints. Both emit normalized equality conjectures only, record search/assignment budgets, and return incomplete status on budget exhaustion. `run_training_proposers` accepts a training artifact and its digest, never an evaluation artifact. The separate `evaluate_proposals` referee accepts an evaluation artifact after proposal generation has terminated. This is a bounded identity proposer prototype, not an axiom-package synthesizer or theorem prover.
 
@@ -55,14 +55,13 @@ The maximum term depth, term count, package size, and search budgets are deliber
 
 ## 3. Reference target and formal consequences
 
-The evaluator's known reference presentation is the usual group signature with the following four universal equations:
+The evaluator's known reference presentation is intentionally reduced to three universal equations in the one-sorted signature:
 
 1. associativity: (x·y)·z = x·(y·z);
 2. left identity: e·x = x;
-3. right identity: x·e = x;
-4. left inverse: inv(x)·x = e.
+3. left inverse: inv(x)·x = e.
 
-The right-inverse equation x·inv(x) = e is deliberately treated as a **derived consequence**, not silently inserted as an axiom. Under the monoid laws and a left inverse for every element, it follows by a short algebraic argument. The exact Lean formulation must be checked against the pinned Mathlib version before the protocol is frozen.
+Both right identity, x·e = x, and right inverse, x·inv(x) = e, are treated as **derived consequences**, not inserted as axioms. For right identity, choose y = inv(x) and z = inv(y). Associativity and the left-inverse law give x = e·x = (z·y)·x = z·(y·x) = z·e; associativity and e·e=e then give x·e = (z·e)·e = z·(e·e) = z·e = x. The right-inverse derivation is separately encoded and checked in Lean. This makes the reference package smaller and exposes a useful axiom-minimality question.
 
 The held-back formal consequences should include, at minimum:
 
@@ -74,6 +73,10 @@ The held-back formal consequences should include, at minimum:
 The proposer must not receive these consequence statements or the target's Mathlib structure name. They belong to the evaluator and formal-referee stages.
 
 A candidate package need not match the reference equations textually. Evaluation must account for variable renaming, equation orientation, ordering, and alternative presentations. A stronger equivalence check should translate the candidate into a Lean structure and prove that it induces the corresponding Mathlib group structure, while a reverse construction shows every Mathlib group supplies a model of the candidate package. These are evaluation obligations, not proposer inputs.
+
+## 3A. Three-law ablation controls
+
+The development pipeline now searches for a finite countermodel after dropping each of the three retained laws in turn. It tests all binary-operation, unary-operation, and constant interpretations on a two-element carrier. Each witness must satisfy the two remaining laws and falsify the omitted one; a separate Lean certificate checks the witness. These witnesses refute first-order entailment of each omitted law by the other two. They are finite semantic counterexamples, not an algorithmic discovery or a claim that the three equations are new.
 
 ## 4. Proposed evidence split
 

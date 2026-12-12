@@ -10,6 +10,13 @@ import UmsdLean.GeneratedHidden001FiniteModel
 import UmsdLean.GeneratedHidden001GroupCandidate
 import UmsdLean.GeneratedHidden001GroupFiniteModel
 import UmsdLean.GeneratedHidden001RightInverseProof
+import UmsdLean.GeneratedHidden001RightIdentityProof
+import UmsdLean.GeneratedHidden001AblateAssociativityCandidate
+import UmsdLean.GeneratedHidden001AblateAssociativityCountermodel
+import UmsdLean.GeneratedHidden001AblateLeftIdentityCandidate
+import UmsdLean.GeneratedHidden001AblateLeftIdentityCountermodel
+import UmsdLean.GeneratedHidden001AblateLeftInverseCandidate
+import UmsdLean.GeneratedHidden001AblateLeftInverseCountermodel
 
 /-!
 # UMSD frozen cross-domain fixture v1: Lean verification kernel.

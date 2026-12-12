@@ -16,6 +16,8 @@ on:
       - "docs/umsd_gen_candidate_schema_v1.md"
       - "pyproject.toml"
       - "formal/umsd-lean/**"
+      - "scripts/run_umsd_hidden001_development_pipeline.py"
+      - "scripts/run_umsd_hidden001_axiom_minimality.py"
       - ".github/workflows/core.yml"
   pull_request:
     branches: [stage, research/umsd-018-frozen-cross-domain-fixtures]
@@ -25,6 +27,8 @@ on:
       - "docs/umsd_gen_candidate_schema_v1.md"
       - "pyproject.toml"
       - "formal/umsd-lean/**"
+      - "scripts/run_umsd_hidden001_development_pipeline.py"
+      - "scripts/run_umsd_hidden001_axiom_minimality.py"
       - ".github/workflows/core.yml"
 
 permissions:
@@ -60,6 +64,8 @@ jobs:
         run: PYTHONPATH=src python3 src/umsd/lean_import.py src/fixtures/umsd_generative_candidates_v1.json --output formal/umsd-lean/UmsdLean/GeneratedCandidates.lean
       - name: Run HIDDEN-001 proposal-to-finite-model development control
         run: PYTHONPATH=src python3 scripts/run_umsd_hidden001_development_pipeline.py --training-artifact src/fixtures/umsd_gen_hidden_001_training_v0.json --output-dir formal/umsd-lean/UmsdLean
+      - name: Run HIDDEN-001 three-law axiom-minimality ablations
+        run: PYTHONPATH=src python3 scripts/run_umsd_hidden001_axiom_minimality.py --group-candidate formal/umsd-lean/UmsdLean/GeneratedHidden001GroupCandidate.json --output-dir formal/umsd-lean/UmsdLean
       - name: Upload HIDDEN-001 candidate, finite-model and Lean-proof evidence
         uses: actions/upload-artifact@v4
         with:
@@ -77,6 +83,20 @@ jobs:
             formal/umsd-lean/UmsdLean/GeneratedHidden001GroupCandidate.lean
             formal/umsd-lean/UmsdLean/GeneratedHidden001GroupFiniteModel.lean
             formal/umsd-lean/UmsdLean/GeneratedHidden001RightInverseProof.lean
+            formal/umsd-lean/UmsdLean/GeneratedHidden001RightIdentityProof.lean
+            formal/umsd-lean/UmsdLean/GeneratedHidden001AxiomAblationReport.json
+            formal/umsd-lean/UmsdLean/GeneratedHidden001AblateAssociativityCandidate.json
+            formal/umsd-lean/UmsdLean/GeneratedHidden001AblateAssociativityCandidate.lean
+            formal/umsd-lean/UmsdLean/GeneratedHidden001AblateAssociativityCandidateSearch.json
+            formal/umsd-lean/UmsdLean/GeneratedHidden001AblateAssociativityCountermodel.lean
+            formal/umsd-lean/UmsdLean/GeneratedHidden001AblateLeftIdentityCandidate.json
+            formal/umsd-lean/UmsdLean/GeneratedHidden001AblateLeftIdentityCandidate.lean
+            formal/umsd-lean/UmsdLean/GeneratedHidden001AblateLeftIdentityCandidateSearch.json
+            formal/umsd-lean/UmsdLean/GeneratedHidden001AblateLeftIdentityCountermodel.lean
+            formal/umsd-lean/UmsdLean/GeneratedHidden001AblateLeftInverseCandidate.json
+            formal/umsd-lean/UmsdLean/GeneratedHidden001AblateLeftInverseCandidate.lean
+            formal/umsd-lean/UmsdLean/GeneratedHidden001AblateLeftInverseCandidateSearch.json
+            formal/umsd-lean/UmsdLean/GeneratedHidden001AblateLeftInverseCountermodel.lean
       - name: Search the semigroup reference control for a finite countermodel
         run: PYTHONPATH=src python3 src/umsd/finite_models.py src/fixtures/umsd_generative_candidates_v1.json --candidate-id GEN-ALG-SEMIGROUP-REF-001 --min-carrier-size 2 --max-carrier-size 2 --output /tmp/umsd-gen-semigroup-search.json
       - name: Generate Lean-kernel-checkable finite countermodel certificate

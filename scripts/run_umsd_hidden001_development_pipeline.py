@@ -233,7 +233,10 @@ def _render_right_inverse_derivation(candidate: dict[str, Any]) -> str:
         else f"exact ({left_inverse_call} a).symm"
     )
 
-    consequence = candidate["predicted_consequences"][0]
+    consequence = next(
+        item for item in candidate["predicted_consequences"]
+        if item["id"] == "CONJ-RIGHT-INVERSE"
+    )
     consequence_id = consequence["id"]
     consequence_name = _safe_name(consequence_id, "predicted_")
     right_inverse_left, right_inverse_right = expected["right_inverse"]
@@ -321,6 +324,163 @@ end UMSDGenHidden001Derived
 """
 
 
+
+def _render_right_identity_derivation(candidate: dict[str, Any]) -> str:
+    """Emit a Lean proof of right identity from associativity, left identity and left inverse."""
+    validate_candidate_document(candidate)
+    namespace = _candidate_namespace(candidate)
+    symbols = {
+        item["id"]: _safe_name(item["id"], "sym_")
+        for item in candidate["signature"]["symbols"]
+    }
+    formulas = _canonical_reference_formulas()
+    required_laws = ("associativity", "left_identity", "left_inverse")
+    selected_axioms: dict[str, dict[str, Any]] = {}
+    for law_name in required_laws:
+        matches = [
+            item for item in candidate["axioms"]
+            if item["formula"] == formulas[law_name]
+        ]
+        if len(matches) != 1:
+            raise RuntimeError(
+                f"three-law candidate has {len(matches)} axiom fields for {law_name}"
+            )
+        selected_axioms[law_name] = matches[0]
+    fields = {
+        law_name: _safe_name(item["id"], "law_")
+        for law_name, item in selected_axioms.items()
+    }
+
+    expected = _reference_equations()
+    directions: dict[str, bool] = {}
+    for law_name in required_laws:
+        left, right = expected[law_name]
+        _key, _formula, canonical_left, canonical_right, _variables = _canonical_equation(
+            left, right, FUNCTION_IDS, CONSTANT_IDS
+        )
+        directions[law_name] = (
+            _term_shape(canonical_left) == _term_shape(left)
+            and _term_shape(canonical_right) == _term_shape(right)
+        )
+
+    assoc_left, assoc_right = expected["associativity"]
+    (
+        _assoc_key, _assoc_formula, canonical_assoc_left,
+        _canonical_assoc_right, canonical_assoc_variables,
+    ) = _canonical_equation(
+        assoc_left, assoc_right, FUNCTION_IDS, CONSTANT_IDS
+    )
+    occurrence_order = _variables_in_term(canonical_assoc_left)
+    if set(occurrence_order) != set(canonical_assoc_variables) or len(occurrence_order) != 3:
+        raise RuntimeError("canonical associativity candidate has an unexpected variable layout")
+    role_values = dict(zip(occurrence_order, ("a", "b", "c")))
+    assoc_arguments = " ".join(
+        role_values[name] for name in canonical_assoc_variables
+    )
+
+    assoc_body = (
+        f"exact G.{fields['associativity']} {assoc_arguments}"
+        if directions["associativity"]
+        else f"exact (G.{fields['associativity']} {assoc_arguments}).symm"
+    )
+    left_unit_body = (
+        f"exact G.{fields['left_identity']} a"
+        if directions["left_identity"]
+        else f"exact (G.{fields['left_identity']} a).symm"
+    )
+    left_inverse_body = (
+        f"exact G.{fields['left_inverse']} a"
+        if directions["left_inverse"]
+        else f"exact (G.{fields['left_inverse']} a).symm"
+    )
+
+    consequence = next(
+        item for item in candidate["predicted_consequences"]
+        if item["id"] == "CONJ-RIGHT-IDENTITY"
+    )
+    consequence_name = _safe_name(consequence["id"], "predicted_")
+    right_left, right_right = expected["right_identity"]
+    _key, _formula, canonical_left, canonical_right, _vars = _canonical_equation(
+        right_left, right_right, FUNCTION_IDS, CONSTANT_IDS
+    )
+    standard_orientation = (
+        _term_shape(canonical_left) == _term_shape(right_left)
+        and _term_shape(canonical_right) == _term_shape(right_right)
+    )
+    final_term = (
+        "h_right_identity x"
+        if standard_orientation else "(h_right_identity x).symm"
+    )
+
+    mul_field = symbols["f0"]
+    inverse_field = symbols["f1"]
+    one_field = symbols["c0"]
+    return f"""import UmsdLean.GeneratedHidden001GroupCandidate
+
+universe u
+
+namespace UMSDGenHidden001Derived
+
+/--
+Derive the right-identity equation from associativity, left identity, and
+left inverse for every element. No right-identity field is assumed.
+-/
+theorem right_identity_from_group_fields
+    {{α : Type u}}
+    (G : UMSDGen.{namespace}.CandidateStructure α) :
+    UMSDGen.{namespace}.{consequence_name} G := by
+  have h_assoc (a b c : α) :
+      G.{mul_field} (G.{mul_field} a b) c =
+        G.{mul_field} a (G.{mul_field} b c) := by
+    {assoc_body}
+  have h_left_unit (a : α) :
+      G.{mul_field} G.{one_field} a = a := by
+    {left_unit_body}
+  have h_left_inverse (a : α) :
+      G.{mul_field} (G.{inverse_field} a) a = G.{one_field} := by
+    {left_inverse_body}
+  have h_right_identity (x : α) :
+      G.{mul_field} x G.{one_field} = x := by
+    have h_x :
+        x = G.{mul_field}
+          (G.{inverse_field} (G.{inverse_field} x)) G.{one_field} := by
+      calc
+        x = G.{mul_field} G.{one_field} x := (h_left_unit x).symm
+        _ = G.{mul_field}
+              (G.{mul_field}
+                (G.{inverse_field} (G.{inverse_field} x))
+                (G.{inverse_field} x)) x := by
+                  rw [h_left_inverse (G.{inverse_field} x)]
+        _ = G.{mul_field}
+              (G.{inverse_field} (G.{inverse_field} x))
+              (G.{mul_field} (G.{inverse_field} x) x) :=
+                h_assoc _ _ _
+        _ = G.{mul_field}
+              (G.{inverse_field} (G.{inverse_field} x)) G.{one_field} := by
+                rw [h_left_inverse x]
+    calc
+      G.{mul_field} x G.{one_field}
+          = G.{mul_field}
+              (G.{mul_field}
+                (G.{inverse_field} (G.{inverse_field} x)) G.{one_field})
+              G.{one_field} :=
+                congrArg (fun value => G.{mul_field} value G.{one_field}) h_x
+      _ = G.{mul_field}
+            (G.{inverse_field} (G.{inverse_field} x))
+            (G.{mul_field} G.{one_field} G.{one_field}) :=
+              h_assoc _ _ _
+      _ = G.{mul_field}
+            (G.{inverse_field} (G.{inverse_field} x)) G.{one_field} := by
+              rw [h_left_unit G.{one_field}]
+      _ = x := h_x.symm
+  intro x
+  exact {final_term}
+
+#print axioms right_identity_from_group_fields
+
+end UMSDGenHidden001Derived
+"""
+
 def run(training_path: Path, output_dir: Path) -> dict[str, Any]:
     training, training_digest = load_training_input(training_path)
     proposal_result = run_training_proposers(
@@ -387,10 +547,12 @@ def run(training_path: Path, output_dir: Path) -> dict[str, Any]:
 
     # Control B: four explicitly selected known group laws. Right inverse is
     # recorded as a predicted consequence, never silently inserted as an axiom.
+    # Three-law package: associativity, a left identity, and a left inverse
+    # for every element. Both right identity and right inverse are consequences,
+    # not axioms. The proposer must still produce all five reference equations.
     selected_group_axiom_ids = [
         proposal_ids["associativity"],
         proposal_ids["left_identity"],
-        proposal_ids["right_identity"],
         proposal_ids["left_inverse"],
     ]
     group_candidate = assemble_candidate_document(
@@ -398,40 +560,63 @@ def run(training_path: Path, output_dir: Path) -> dict[str, Any]:
         proposal_result,
         selected_proposal_ids=selected_group_axiom_ids,
         source_sha256=training_digest,
-        candidate_id="HIDDEN001-GROUP-REFERENCE-INTEGRATION-001",
-        definition_name="Explicitly selected four-law group reference control",
+        candidate_id="HIDDEN001-GROUP-THREE-LAW-INTEGRATION-001",
+        definition_name="Explicitly selected three-law group reference control",
         source_license_status="synthetic_repository_fixture_no_external_data",
-        source_references=["HIDDEN-001-known-group-reference-integration-control"],
+        source_references=["HIDDEN-001-known-three-law-group-reference-integration-control"],
         max_recheck_assignment_checks=1_000_000,
     )
-    group_candidate["predicted_consequences"] = [{
-        "id": "CONJ-RIGHT-INVERSE",
-        "label": "Right inverse derived from the four-law candidate package",
-        "statement": _canonical_reference_formulas()["right_inverse"],
-        "status": "conjecture",
-        "uses_axioms": [item["id"] for item in group_candidate["axioms"]],
-    }]
-    right_inverse_sources = [
-        proposer_name
-        for proposer_name in (PAIRWISE, FINGERPRINT)
-        if proposal_ids["right_inverse"] in {
-            item["proposal_id"]
-            for item in next(
-                run_item for run_item in proposal_result["proposers"]
-                if run_item["proposer"] == proposer_name
-            )["proposals"]
-        }
+    formulas = _canonical_reference_formulas()
+    group_candidate["predicted_consequences"] = [
+        {
+            "id": "CONJ-RIGHT-IDENTITY",
+            "label": "Right identity derived from associativity, left identity and left inverse",
+            "statement": formulas["right_identity"],
+            "status": "conjecture",
+            "uses_axioms": [item["id"] for item in group_candidate["axioms"]],
+        },
+        {
+            "id": "CONJ-RIGHT-INVERSE",
+            "label": "Right inverse derived from associativity, left identity and left inverse",
+            "statement": formulas["right_inverse"],
+            "status": "conjecture",
+            "uses_axioms": [item["id"] for item in group_candidate["axioms"]],
+        },
     ]
+
+    def _proposal_sources(law_name: str) -> list[str]:
+        return [
+            proposer_name
+            for proposer_name in (PAIRWISE, FINGERPRINT)
+            if proposal_ids[law_name] in {
+                item["proposal_id"]
+                for item in next(
+                    run_item for run_item in proposal_result["proposers"]
+                    if run_item["proposer"] == proposer_name
+                )["proposals"]
+            }
+        ]
+
+    right_identity_sources = _proposal_sources("right_identity")
+    right_inverse_sources = _proposal_sources("right_inverse")
+    if set(right_identity_sources) != {PAIRWISE, FINGERPRINT}:
+        raise RuntimeError(
+            "right-identity consequence candidate was not produced by both bounded proposer paths"
+        )
     if set(right_inverse_sources) != {PAIRWISE, FINGERPRINT}:
         raise RuntimeError(
             "right-inverse consequence candidate was not produced by both bounded proposer paths"
         )
-    group_candidate["provenance"]["source_references"].append(
+    group_candidate["provenance"]["source_references"].extend([
+        "predicted_consequence_proposal:"
+        + proposal_ids["right_identity"]
+        + ";sources=" + ",".join(sorted(right_identity_sources))
+        + ";not_selected_as_axiom=true",
         "predicted_consequence_proposal:"
         + proposal_ids["right_inverse"]
         + ";sources=" + ",".join(sorted(right_inverse_sources))
-        + ";not_selected_as_axiom=true"
-    )
+        + ";not_selected_as_axiom=true",
+    ])
     validate_candidate_document(group_candidate)
 
     group_corpus = _candidate_corpus(
@@ -466,6 +651,10 @@ def run(training_path: Path, output_dir: Path) -> dict[str, Any]:
         output_path=output_dir / "GeneratedHidden001GroupFiniteModel.lean",
         candidate_module="UmsdLean.GeneratedHidden001GroupCandidate",
     )
+    (output_dir / "GeneratedHidden001RightIdentityProof.lean").write_text(
+        _render_right_identity_derivation(group_candidate),
+        encoding="utf-8",
+    )
     (output_dir / "GeneratedHidden001RightInverseProof.lean").write_text(
         _render_right_inverse_derivation(group_candidate),
         encoding="utf-8",
@@ -490,18 +679,32 @@ def run(training_path: Path, output_dir: Path) -> dict[str, Any]:
             "selected_axiom_ids": [item["id"] for item in group_candidate["axioms"]],
             "selected_proposal_ids": selected_group_axiom_ids,
             "proposal_sources": sorted((PAIRWISE, FINGERPRINT)),
+            "right_identity_proposal_id": proposal_ids["right_identity"],
+            "right_identity_proposal_sources": sorted(right_identity_sources),
             "right_inverse_proposal_id": proposal_ids["right_inverse"],
             "right_inverse_proposal_sources": sorted(right_inverse_sources),
+            "right_identity_remains_conjecture_in_candidate_json": (
+                next(item for item in group_candidate["predicted_consequences"]
+                     if item["id"] == "CONJ-RIGHT-IDENTITY")["status"] == "conjecture"
+            ),
             "right_inverse_remains_conjecture_in_candidate_json": (
-                group_candidate["predicted_consequences"][0]["status"] == "conjecture"
+                next(item for item in group_candidate["predicted_consequences"]
+                     if item["id"] == "CONJ-RIGHT-INVERSE")["status"] == "conjecture"
             ),
             "finite_model_status": group_search.status,
             "finite_model_search_complete": group_search.search_complete,
             "finite_model_carrier_size": group_search.model_witness.carrier_size,
-            "right_inverse_bounded_countermodel_status": (
-                group_search.consequences[0].status
+            "right_identity_bounded_countermodel_status": next(
+                item.status for item in group_search.consequences
+                if item.consequence_id == "CONJ-RIGHT-IDENTITY"
             ),
+            "right_inverse_bounded_countermodel_status": next(
+                item.status for item in group_search.consequences
+                if item.consequence_id == "CONJ-RIGHT-INVERSE"
+            ),
+            "generic_right_identity_lean_proof_generated": True,
             "generic_right_inverse_lean_proof_generated": True,
+            "axiom_count_reduction_from_four_law_reference": 1,
         },
         "pairwise_complete": next(
             item for item in proposal_result["proposers"] if item["proposer"] == PAIRWISE
@@ -512,8 +715,9 @@ def run(training_path: Path, output_dir: Path) -> dict[str, Any]:
         "assurance_boundary": (
             "All group equations are known reference laws, explicitly selected as a development control. "
             "The proposer outputs and algorithmic agreement test integration, not mathematical discovery. "
-            "The right-inverse formula is kept in predicted_consequences and is derived in Lean from the "
-            "candidate's assumption fields. A size-two finite witness proves satisfiability only for that "
+            "The right-identity and right-inverse formulas are kept in predicted_consequences and "
+            "both are derived in Lean from the three candidate assumption fields. A size-two finite witness "
+            "proves satisfiability only for that "
             "interpretation; bounded absence of a countermodel is not theorem evidence. No Mathlib "
             "equivalence, uniqueness, novelty, or blind held-out evaluation is claimed."
         ),
