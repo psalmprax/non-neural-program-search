@@ -31,3 +31,21 @@ python -m scientia_x.axiom_active_envelope_benchmark
 The initial independent JavaScript reference enumerated 65,536 complete matrices using generated row-span cardinality to obtain exact rank. The source constraints restrict the candidate archive; the reference directly partitions candidates by permitted observations and computes reserved consensus after each choice. At budget zero every arm abstained on all 15 in-envelope reserved cells. At budget three fixed obtained one correct in-envelope prediction, while entropy, rank, target and worst-case exact obtained none. At budget five fixed, entropy, rank and target each obtained all six attainable in-envelope predictions across the three rank-three cases; fixed used 29 queries across all six cases, the other three used 30. Each of these four policies made one wrong conditional prediction on the rank-four control. The worst-case exact policy stopped on most cases because every available strategy has worst-case reserved coverage zero, obtaining no correct in-envelope reserved predictions. Its behavior is rational for its specified worst-case objective; this exposes the inadequacy of that objective for measuring attainable predictive usefulness.
 
 Follow-up commits 293c88388c64e2469838c032c1bf516f95f25022 through e203bf9f4a3da2e55c24b011ec3edd7ceb386800 add the exact expected-coverage control, an independent small decision-tree objective check, and consistent terminal coverage stopping. This retains the worst-case result rather than hiding it. Uniform completion weighting does not resolve the scientific question of which prior is applicable; it only provides a strong conventional optimization control. No scientific superiority or novelty claim; pending CI validation of the final code.
+
+## Verified seven-policy result — 2026-12-12
+
+Native CI #139 https://github.com/psalmprax/non-neural-program-search/actions/runs/48933910654 passed all six regression methods, all 126 isolated sessions, and artifact publication at commit e203bf9f4a3da2e55c24b011ec3edd7ceb386800. The independent integer-weighted reference for expected planning agreed with CI. In-envelope reserved matches and total acquired measurement expenditure across all six cases:
+
+| Policy | Matches at budget 3 | Measurements at budget 3 | Matches at budget 5 | Measurements at budget 5 |
+|---|---:|---:|---:|---:|
+| None | 0 | 0 | 0 | 0 |
+| Fixed | 1 | 18 | 6 | 29 |
+| Entropy | 0 | 18 | 6 | 30 |
+| Rank disagreement | 0 | 18 | 6 | 30 |
+| Target disagreement | 0 | 18 | 6 | 30 |
+| Exact worst-case | 0 | 3 | 0 | 4 |
+| Exact expected | 2 | 16 | 6 | 24 |
+
+Each coverage count is out of 15 in-envelope reserved entries. No in-envelope mismatch. At both nonzero budgets, fixed, entropy, rank, target and exact expected each produced one wrong conditional prediction and two abstentions on the rank-four control. None and exact worst-case abstained on all three outside-envelope entries. At budget zero all arms abstained on all 18 reserved entries. The expected planner is a conventional control: its 17.2% lower synthetic expenditure than fixed at budget five is not a new AXIOM-X mechanism or a scientific guarantee, nor a CPU speedup. It recovered six in-envelope predictions but could not overcome the low-rank perturbation impossibility or the incorrect upper-rank assumption.
+
+**Disposition:** retain exact expected planning as the strongest measured observation-efficiency control in this small laboratory; demote the rank/target heuristics as having no demonstrated advantage. The objective degeneracy is addressed, the mathematical impossibility is established, and the broader scientific applicability limitation is unresolved. A next test must acquire independently justified global structure evidence under an explicitly separate observation model and cost contract. An asserted upper rank, a simulator oracle revealing the true rank for free, or a full factorization that discloses held-out values is not an adequate scientific test. Do not equate any finite fit with an externally certified law. Preserve prior negative results, no new promotion authority, no Stage 3–7 advancement.
