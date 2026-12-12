@@ -26,7 +26,7 @@ def observations(xs, terms, bias):
                   sum(c*x[i]*x[j] for i,j,c in terms)) for x in xs)
 
 def sources():
-    specs=(((0,2,2),),((0,2,-3),),((1,3,4),),((1,3,-2),(),((0,2,1),(1,3,1)))
+    specs=(((0,2,2),),((0,2,-3),),((1,3,4),),((1,3,-2),),(),((0,2,1),(1,3,1)))
     return tuple(observations(points(i-3),terms,i) for i,terms in enumerate(specs))
 
 def fixtures():
