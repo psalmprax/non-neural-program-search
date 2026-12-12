@@ -38,3 +38,62 @@ Run:
 python -m unittest discover -s src -p 'test_axiom_x_coevolution.py' -v
 python -m scientia_x.axiom_coevolution_benchmark
 ```
+
+## Measured result — 2026-12-12
+
+Implementation commit e92d2252a1c0a49b4877d3eefa1d6745026b1b7f; AXIOM-X CI #99 https://github.com/psalmprax/non-neural-program-search/actions/runs/48930320776. All six new regression methods passed in 0.685 seconds, and the benchmark and artifact publication steps succeeded. Actual CI log:
+
+| Arm | Matches | Mismatches | Abstentions | Extra discovery queries | Median logical work | Median discovery CPU ns | Median total CPU ns |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Enumeration + grid | 24 | 3 | 3 | 30 | 5262 | 2436130.5 | 5151622 |
+| Elimination + grid | 24 | 3 | 3 | 30 | 1508 | 1075399 | 3779915 |
+| Relation + witness | 24 | 3 | 3 | 30 | 1018 | 830862 | 3549084 |
+
+Ten distinct constructed cases were repeated three times per arm. Every arm matched the eight in-class positive cases, rejected the outside-envelope cubic, and detected the reserved regime shift. No wrong unique operator relative to the generating in-class discovery function. Every case used one additional query; the two initial observations and three reserved evaluations per case are separate. Shared one-time canonical grammar compilation took 20,386,818 CPU ns, excluded from per-task times but reported in the artifact. The witness arm used 32.5% fewer charged logical operations, 22.7% less median discovery CPU, and 6.1% less median end-to-end CPU than elimination + grid. These are ratios of descriptive medians, not paired estimates, confidence bounds, or a novelty claim.
+
+### Independent exhaustive finite-space stress check
+
+A separate local Python reference enumerated all coefficient tuples, computed complete exact response vectors over x=0..31, deduplicated by those vectors, grouped on x=0,1 and recursively visited all outcome branches. The grid policy minimizes the largest remaining class over every unused input; the witness policy considers the union of the first distinguishing unused input of each pair. The deterministic tie-break is the smallest input. This reference did not import the production solver or its cross-product code.
+
+The complete grammar has 349 distinct functions, 97 initial classes and maximum initial class size 13. Both policies identify 20 functions without an extra observation and 329 with exactly one, with no function requiring two or more. Thus the finite laboratory has no observation-efficiency separation to discover. Reproduction:
+
+```python
+from fractions import Fraction as F
+from itertools import product, combinations
+from collections import defaultdict, Counter
+
+signatures = sorted({
+    tuple(F(a+b*x+c*x*x, 1+d*x) for x in range(32))
+    for a,b,c in product(range(-2,3), repeat=3) for d in range(3)
+})
+groups = defaultdict(list)
+for i,s in enumerate(signatures):
+    groups[s[:2]].append(i)
+assert (len(signatures), len(groups), max(map(len,groups.values()))) == (349,97,13)
+
+for policy in ("grid","witness"):
+    counts = Counter()
+    def visit(ids, used):
+        if len(ids) == 1:
+            counts[len(used)-2] += 1
+            return
+        xs = [x for x in range(32) if x not in used]
+        if policy == "witness":
+            xs = sorted({next(x for x in xs if signatures[a][x] != signatures[b][x])
+                         for a,b in combinations(ids,2)})
+        choices = []
+        for x in xs:
+            bins = defaultdict(list)
+            for i in ids:
+                bins[signatures[i][x]].append(i)
+            if len(bins) > 1:
+                choices.append((max(map(len,bins.values())), x, bins))
+        _,x,bins = min(choices, key=lambda v:v[:2])
+        for bucket in bins.values():
+            visit(bucket, used | {x})
+    for ids in groups.values():
+        visit(ids, {0,1})
+    assert counts == {0:20,1:329}
+```
+
+**Decision:** accept bounded implicit-relation synthesis, exact operator equivalence, and certificate-bearing experiment generation as functional development capabilities. Reject a claim of distinctive representation or experimental-efficiency advantage on this envelope. Do not privilege the witness heuristic merely because the small descriptive CPU median improves. Ordinary rational interpolation and algebraic separating witnesses are established tools. Further enlargement of this same toy grammar is not sufficient to satisfy the architectural gate. The next experimental design must precheck nontrivial ambiguity depth and the failure of cheap fixed experiments, then compare multi-step experiment synthesis against strong matched adaptive baselines on independent families. It must include costed measurement domains, incomplete or noisy observations and a fixed independently checked applicability boundary. No stages 3–7 progression.
