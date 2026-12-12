@@ -72,6 +72,12 @@ jobs:
           python -m unittest discover -s src -p 'test_axiom_x_obstruction_transfer.py' -v
           python -m scientia_x.axiom_obstruction_transfer_benchmark > axiom_x/obstruction-transfer-benchmark.json
           python -c 'import json; print("ODE-X TRANSFER SUMMARY", json.dumps(json.load(open("axiom_x/obstruction-transfer-benchmark.json"))["summary"], sort_keys=True))'
+      - name: Test ODE-X amortization against cached exact solvers
+        working-directory: .
+        run: |
+          python -m unittest discover -s src -p 'test_axiom_x_amortization.py' -v
+          python -m scientia_x.axiom_amortization_benchmark > axiom_x/amortization-benchmark.json
+          python -c 'import json; d=json.load(open("axiom_x/amortization-benchmark.json")); print("ODE-X AMORTIZATION SUMMARY", json.dumps(d["summary"], sort_keys=True)); print("ODE-X AMORTIZATION GATES", json.dumps(d["gates"], sort_keys=True))'
       - name: Record development-only transfer and acquisition timing
         run: |
           /usr/bin/time -v cargo run --offline --release --bin transfer_benchmark > transfer-benchmark.json 2> transfer-resource-report.txt
@@ -85,6 +91,7 @@ jobs:
             axiom_x/inheritance-benchmark.json
             axiom_x/obstruction-benchmark.json
             axiom_x/obstruction-transfer-benchmark.json
+            axiom_x/amortization-benchmark.json
             axiom_x/transfer-benchmark.json
             axiom_x/transfer-resource-report.txt
           retention-days: 30
