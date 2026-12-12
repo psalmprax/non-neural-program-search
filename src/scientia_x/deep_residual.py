@@ -1,6 +1,7 @@
 """Bounded exact polynomial synthesis; research harness, not a production verdict."""
 from collections import defaultdict
 from fractions import Fraction
+from .multiplicative_index import MultiplicativeIndex, ProbeLimit
 
 OPS = ('add', 'sub', 'mul')
 
@@ -50,7 +51,8 @@ def _bounded(x, limit):
             and Fraction(x).denominator.bit_length() <= 80)
 
 
-def search(rows, target, *, max_nodes, cap, inverse, first=False, tolerance=0):
+def search(rows, target, *, max_nodes, cap, inverse, first=False, tolerance=0,
+           inverse_multiply=False):
     """Enumerate minimal exact polynomial representatives lazily by AST size.
 
     A complete inverse run enumerates all compatible polynomials, not all
@@ -75,15 +77,20 @@ def search(rows, target, *, max_nodes, cap, inverse, first=False, tolerance=0):
         raise ValueError('tolerance')
     if type(inverse) is not bool or type(first) is not bool:
         raise ValueError('boolean mode required')
+    if type(inverse_multiply) is not bool or (inverse_multiply and not inverse):
+        raise ValueError('inverse multiplication requires exact inverse mode')
     if tolerance and inverse:
         raise ValueError('exact inverse is not an interval solver')
     target=tuple(target)
     layers, seen, fits = {}, set(), []
     attempts=probes=generated=0
+    multiply_probes=multiply_insertions=multiply_impossible=0
 
     def result(status):
         return dict(status=status, attempts=attempts, probes=probes, generated=generated,
-                    unique_visited=len(seen), fits=tuple(fits), complete=status=='COMPLETE')
+                    unique_visited=len(seen), fits=tuple(fits), complete=status=='COMPLETE',
+                    multiply_probes=multiply_probes, multiply_insertions=multiply_insertions,
+                    multiply_impossible=multiply_impossible)
 
     def tick():
         nonlocal attempts
@@ -127,6 +134,7 @@ def search(rows, target, *, max_nodes, cap, inverse, first=False, tolerance=0):
                     if not tick():
                         return result('LIMIT')
                     index[b[2]].append(b)
+            mul_index = MultiplicativeIndex(B, tick) if last and inverse_multiply else None
             for op in ('add','sub','rsub','mul'):
                 for a,ap,av in A:
                     if index is not None and op!='mul':
@@ -135,6 +143,19 @@ def search(rows, target, *, max_nodes, cap, inverse, first=False, tolerance=0):
                         probes+=1
                         key=vector(target,av,'sub') if op=='add' else (vector(av,target,'sub') if op=='sub' else vector(target,av,'add'))
                         partners=index.get(key,())
+                    elif op=='mul' and mul_index is not None:
+                        before = (mul_index.probes, mul_index.insertions, mul_index.impossible)
+                        exhausted = False
+                        try:
+                            partners = mul_index.lookup(av, target)
+                        except ProbeLimit:
+                            exhausted = True
+                        multiply_probes += mul_index.probes - before[0]
+                        multiply_insertions += mul_index.insertions - before[1]
+                        multiply_impossible += mul_index.impossible - before[2]
+                        probes += mul_index.probes - before[0]
+                        if exhausted:
+                            return result('LIMIT')
                     else:
                         partners=B
                     for b,bp,bv in partners:
