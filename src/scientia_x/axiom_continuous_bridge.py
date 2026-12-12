@@ -10,10 +10,11 @@ from typing import Mapping, Sequence
 
 from .axiom_bridge import PolynomialCandidate, Predictor, _integer, _positive
 from .core import EvidenceLedger
+from .axiom_calibration import Calibration
 from .continuous import (
     ContinuousExperiment, ContinuousInferenceArchive,
     CorrelatedGaussianParameterBelief, score_continuous_experiments,
-    ContinuousExperimentScore, ContinuousPosteriorSnapshot,
+    ContinuousExperimentScore, ContinuousPosteriorSnapshot, IntervalCensoredMeasurement,
 )
 
 
@@ -28,7 +29,7 @@ class ContinuousAxiomSession:
     """Fixed Gaussian noise, exact continuous observations and persistent replay."""
     def __init__(self, candidates: Sequence[PolynomialCandidate], predictor: Predictor,
                  inputs: Sequence[tuple[int,float]], *, sigma: float,
-                 ledger: EvidenceLedger | None = None):
+                 ledger: EvidenceLedger | None = None, calibration: Calibration | None = None):
         if not 2 <= len(candidates) <= 256:
             raise ValueError("requires 2..256 competing candidates")
         if not 1 <= len(inputs) <= 64:
@@ -37,6 +38,7 @@ class ContinuousAxiomSession:
         if len({c.hypothesis_id for c in self.candidates})!=len(self.candidates):
             raise ValueError("duplicate hypothesis_id")
         self.sigma=_positive(sigma,"sigma")
+        self.calibration=calibration
         prior={c.hypothesis_id:c.prior for c in self.candidates}
         self.inputs:dict[str,int]={}
         bank=[]
@@ -56,7 +58,8 @@ class ContinuousAxiomSession:
                 # Two identical support particles represent a deterministic
                 # parameter belief. This intentionally omits parameter uncertainty.
                 beliefs[c.hypothesis_id]=CorrelatedGaussianParameterBelief(
-                    particles=(point,point),weights=(0.5,0.5))
+                    particles=(point,point) if calibration is None else tuple((float(prediction),math.log(v)) for v in calibration.sigmas),
+                    weights=(0.5,0.5) if calibration is None else calibration.weights)
             bank.append(ContinuousExperiment(
                 experiment_id=key,description=f"Checked AXIOM-X prediction x={x}",
                 cost=cost,likelihood_beliefs=beliefs))
@@ -94,9 +97,9 @@ class ContinuousAxiomSession:
             raise ValueError("source identifier must be nonempty and contain no |")
         if not isinstance(observation_id,str) or not observation_id.strip() or "|" in observation_id:
             raise ValueError("observation identifier must be nonempty and contain no |")
-        if isinstance(measurement,bool) or not isinstance(measurement,(int,float)) or not math.isfinite(measurement):
+        if not isinstance(measurement,IntervalCensoredMeasurement) and (isinstance(measurement,bool) or not isinstance(measurement,(int,float)) or not math.isfinite(measurement)):
             raise ValueError("measurement must be finite")
         # The source label is embedded in the observation ID so it participates
         # in the continuous archive's canonical hash-chained observation record.
-        return self.archive.observe(choice.experiment_id,float(measurement),
+        return self.archive.observe(choice.experiment_id,measurement,
             observation_id=f"{source}|{observation_id}")

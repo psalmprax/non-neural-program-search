@@ -53,6 +53,21 @@ class ContinuousBridgeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ContinuousAxiomSession(CANDIDATES,PurePredictor(),[(2,1.0),(2,2.0)],sigma=.3)
 
+    def test_calibration_and_censoring(self):
+        from scientia_x.axiom_calibration import calibrate
+        from scientia_x.continuous import IntervalCensoredMeasurement
+        c=calibrate([-.2,.2,-.3,.3]*10,[.05,.25,2.0],source="synthetic-reference-fixture")
+        self.assertGreater(c.weights[1],.99)
+        self.assertAlmostEqual(sum(c.weights),1)
+        s=ContinuousAxiomSession(CANDIDATES,PurePredictor(),[(2,1.0)],sigma=.3,calibration=c)
+        best=s.plan(draws=200,seed=17)
+        self.assertIsNotNone(best)
+        result=s.observe(best,IntervalCensoredMeasurement(5.5,6.5),observation_id="censored",source="fixture")
+        self.assertGreater(result.probabilities["quadratic"],.75)
+        s.archive.ledger.close()
+        with self.assertRaises(ValueError):
+            calibrate([float("nan"),0],[.1,1],source="fixture")
+
     def test_native_checked_predictor(self):
         exe=os.environ.get("AXIOM_X_ORACLE")
         if not exe:
