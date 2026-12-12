@@ -19,6 +19,7 @@ on:
       - 'scripts/bench_retention_plan.py'
       - 'scripts/bench_fused_residual.py'
       - 'scripts/bench_persistent_fused.py'
+      - 'scripts/bench_physical_profiles.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   pull_request:
@@ -40,6 +41,7 @@ on:
       - 'scripts/bench_retention_plan.py'
       - 'scripts/bench_fused_residual.py'
       - 'scripts/bench_persistent_fused.py'
+      - 'scripts/bench_physical_profiles.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   workflow_dispatch:
@@ -64,7 +66,7 @@ jobs:
           gcc --version | head -1
           python -VV
       - name: Run geometric, residual and active discovery regression suites
-        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py src/test_global_batch_plan.py src/test_meta_residual_plan.py src/test_cost_profiles.py src/test_analytical_cost.py src/test_resumable_catalog.py src/test_continuation.py src/test_retention_plan.py src/test_fused_residual.py src/test_persistent_fused.py src/test_budgeted_fused.py src/test_physical_fused.py src/test_metered_fused.py -q -rs --junitxml=geometric-regressions.xml
+        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py src/test_global_batch_plan.py src/test_meta_residual_plan.py src/test_cost_profiles.py src/test_analytical_cost.py src/test_resumable_catalog.py src/test_continuation.py src/test_retention_plan.py src/test_fused_residual.py src/test_persistent_fused.py src/test_budgeted_fused.py src/test_physical_fused.py src/test_metered_fused.py src/test_physical_profiles.py -q -rs --junitxml=geometric-regressions.xml
       - name: Replay paired 64-bit search benchmark
         env:
           PYTHONPATH: src
@@ -384,6 +386,51 @@ jobs:
               print(r["size"],r["grid"],r["fused_attempts"],r["modes"])
           assert sum(r["fused_attempts"] for r in records)==48417
           PY
+      - name: Reproduce bounded physical profiling and fresh evaluation
+        env:
+          PYTHONPATH: src
+        run: python scripts/bench_physical_profiles.py > physical-profiles.json
+      - name: Verify measured profile coverage and selection boundaries
+        run: |
+          python - <<'PY'
+          import json
+          with open("physical-profiles.json") as f:
+              report=json.load(f)
+          assert report["protocol"]=="RESIDUAL-ABLATION-015C2-exact-physical-profiles-development"
+          expected={(7,"dense"):(663,663),(7,"collision"):(2045,2029),
+                    (9,"sparse"):(4261,4111),(11,"sparse"):(26461,24691)}
+          records=report["records"]
+          assert len(records)==4 and {(r["size"],r["grid"]) for r in records}==set(expected)
+          for r in records:
+              cal=r["calibration"]; ev=r["evaluation"]; choice=r["decision"]
+              assert len(cal)==6 and {(o["arm"],o["repeat"]) for o in cal}=={
+                  (a,i) for a in ("ordinary","compact") for i in range(3)}
+              assert set(r["baselines"])=={"ordinary","compact"}
+              assert all(o["complete"] and o["status"]=="COMPLETE" for o in cal+[ev,*r["baselines"].values()])
+              assert len({o["signature"] for o in cal+[ev,*r["baselines"].values()]})==1
+              costs=expected[r["size"],r["grid"]]
+              for a in ("ordinary","compact"):
+                  v=[o for o in cal if o["arm"]==a]
+                  assert all(o["attempts"]==costs[int(a=="compact")] for o in v+[r["baselines"][a]])
+                  assert choice["profiles"][a]["samples"]==3 and choice["profiles"][a]["uncertain"]==0
+                  assert choice["profiles"][a]["observed_range"]==[min(o["cpu_us"] for o in v),max(o["cpu_us"] for o in v)]
+              ranges={a:choice["profiles"][a]["observed_range"] for a in ("ordinary","compact")}
+              mode="compact"; label="OVERLAPPING_OR_INSUFFICIENT_EVIDENCE"
+              for a,b in (("ordinary","compact"),("compact","ordinary")):
+                  if ranges[a][1]*10500<ranges[b][0]*10000:
+                      mode=a; label="SEPARATED_OBSERVED_RANGES"; break
+              assert choice["mode"]==ev["mode"]==mode and choice["selection"]==label
+              assert ev["attempts"]==costs[int(mode=="compact")]
+              assert r["calibration_cpu_us"]==sum(o["cpu_us"] for o in cal)
+              assert r["calibration_elapsed_us"]==sum(o["elapsed_us"] for o in cal)
+              assert r["total_selected_cpu_us"]==r["calibration_cpu_us"]+ev["cpu_us"]
+              assert r["total_selected_elapsed_us"]==r["calibration_elapsed_us"]+ev["elapsed_us"]
+              assert r["unseen_selection"]=="UNMEASURED_STATIC_FALLBACK"
+              assert choice["trials"]==6 and r["account"]["trials"]==9
+              assert r["account"]["cpu_accounted_us"]==sum(o["cpu_us"] for o in cal+[ev,*r["baselines"].values()])
+              assert r["account"]["wall_accounted_us"]==sum(o["wall_us"] for o in cal+[ev,*r["baselines"].values()])
+              print(r["size"],r["grid"],label,mode,r["calibration_cpu_us"],ev["cpu_us"])
+          PY
       - name: Publish reproduction evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -404,6 +451,7 @@ jobs:
             continuation.json
             retention-plan.json
             fused-residual.json
+            physical-profiles.json
           if-no-files-found: warn
           retention-days: 30
 
