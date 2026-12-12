@@ -251,6 +251,15 @@ class AxiomScientiaSession:
             for event in self.archive.ledger.events
         ):
             raise ValueError("selected likelihood model does not match the recorded plan")
+        # A saturated extreme outlier is not informative about which supplied
+        # model is true: record suspected misspecification without conditioning.
+        if min(abs(value - predicted) for predicted in selection.predictions.values()) > 8 * selection.noise_sigma:
+            self.archive.ledger.append("axiom_x.out_of_model_support",{
+                "observation_id":observation_id,"experiment_id":selection.experiment.experiment_id,
+                "x":selection.x,"measurement":value,"source":source,
+                "noise_sigma":selection.noise_sigma,"status":"UNRESOLVED_MODEL_MISSPECIFICATION",
+            })
+            raise ValueError("measurement outside all model predictions; posterior not updated")
         outcome = f"bin:{bisect_right(selection.thresholds,value)}"
         return self.archive.observe(selection.experiment, outcome, observation_id=observation_id,
             details={"x":selection.x,"measurement":value,"source":source,
