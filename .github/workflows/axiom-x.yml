@@ -102,6 +102,12 @@ jobs:
           python -m unittest discover -s src -p 'test_axiom_x_graph_discovery.py' -v
           python -m scientia_x.axiom_graph_benchmark > axiom_x/graph-benchmark.json
           python -c 'import json; d=json.load(open("axiom_x/graph-benchmark.json")); print("ODE-X GRAPH SUMMARY", json.dumps(d["summary"], sort_keys=True))'
+      - name: Test algebraic operator and experiment co-synthesis
+        working-directory: .
+        run: |
+          python -m unittest discover -s src -p 'test_axiom_x_coevolution.py' -v
+          python -m scientia_x.axiom_coevolution_benchmark > axiom_x/coevolution-benchmark.json
+          python -c 'import json; d=json.load(open("axiom_x/coevolution-benchmark.json")); print("ODE-X COEVOLUTION GRAMMAR", d["grammar_size"], d["shared_grammar_compilation_cpu_ns"]); print("ODE-X COEVOLUTION SUMMARY", json.dumps(d["summary"], sort_keys=True))'
       - name: Record development-only transfer and acquisition timing
         run: |
           /usr/bin/time -v cargo run --offline --release --bin transfer_benchmark > transfer-benchmark.json 2> transfer-resource-report.txt
@@ -120,6 +126,7 @@ jobs:
             axiom_x/quotient-controls-benchmark.json
             axiom_x/relations-benchmark.json
             axiom_x/graph-benchmark.json
+            axiom_x/coevolution-benchmark.json
             axiom_x/transfer-benchmark.json
             axiom_x/transfer-resource-report.txt
           retention-days: 30
