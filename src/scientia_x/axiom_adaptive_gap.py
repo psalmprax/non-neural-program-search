@@ -4,7 +4,6 @@ Given a complete binary prediction matrix, acquire a tree of private witnesses.
 Not inference of a physical hidden-variable model; no scientific verdict authority.
 Only unit-cost queries and at most one detectable erasure are supported.
 """
-from functools import lru_cache
 from itertools import combinations
 import hashlib
 import json
@@ -233,6 +232,7 @@ def precheck(matrix):
     return {"status":"STRICT_GAP" if optimum<len(design) else "NO_GAP",
             "fixed_clean":len(design),"adaptive_clean":optimum,
             "fixed_erasure":2*len(design),"adaptive_erasure":optimum+1,
+            "strict_clean_gap":optimum<len(design),"strict_erasure_gap":optimum+1<2*len(design),
             "information_floor":(len(rows)-1).bit_length(),"exact_work":exact.work}
 
 def run(matrix,arm,measure,erasures,budget,program=None,design=None):
@@ -278,6 +278,8 @@ def run(matrix,arm,measure,erasures,budget,program=None,design=None):
 
 def audit(matrix,report,reserved):
     rows=validate(matrix)
+    if report["arm"] not in ARMS or type(report["erasures"]) is not int or report["erasures"] not in (0,1) or type(report["budget"]) is not int or not 0<=report["budget"]<=2*MAX_QUERIES:
+        raise ValueError("invalid reported execution contract")
     if report["matrix_sha256"]!=digest(rows) or digest({k:v for k,v in report.items() if k!="sha256"})!=report["sha256"]:
         raise ValueError("report binding")
     if type(reserved) is not int or not 0<=reserved<len(rows):
