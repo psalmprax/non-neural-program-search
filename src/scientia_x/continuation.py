@@ -34,7 +34,13 @@ def key_for(op, av, target, support):
     return tuple(quotient(target[i],av[i]) for i in support)
 
 
-def advance(path, session, rows, targets, size, *, budget, mode, capacity=4096):
+def checkpoint_identity(session, task, capacity):
+    return hashlib.sha256(rc.encoded((task,capacity,rc.fingerprint(),
+        hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        [e for L in session._raw.values() for e,p in L]))).hexdigest()
+
+
+def advance(path, session, rows, targets, size, *, budget, mode, capacity=4096, plan=None):
     """Advance at most budget charged actions and atomically save progress.
 
     One query setup, one vector, one index insertion, one batch probe or one
@@ -45,14 +51,14 @@ def advance(path, session, rows, targets, size, *, budget, mode, capacity=4096):
     rows,targets,task=workload(rows,targets,size)
     if session.n!=len(rows[0]) or session.ceiling!=size-2:
         raise rc.CheckpointError('session grammar mismatch')
-    if type(budget) is not int or not 1<=budget<=200000 or mode not in ('scan','index') or type(capacity) is not int or not 0<=capacity<=4096:
+    if type(budget) is not int or not 1<=budget<=200000 or mode not in ('scan','index','planned') or type(capacity) is not int or not 0<=capacity<=4096:
         raise ValueError('continuation configuration')
     raw=session._raw
     flat=[item for L in raw.values() for item in L]
     ids={s:list(range(sum(len(raw[t]) for t in raw if t<s),sum(len(raw[t]) for t in raw if t<=s))) for s in raw}
     parts=rc.parts(ids,size)
     queries=[(p,op,a) for p,(A,B) in enumerate(parts) for op in rc.OPS for a in A]
-    identity=hashlib.sha256(rc.encoded((task,capacity,rc.fingerprint(),hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),[e for e,p in flat]))).hexdigest()
+    identity=checkpoint_identity(session,task,capacity)
     db=sqlite3.connect(path,timeout=10)
     try:
         db.execute('CREATE TABLE IF NOT EXISTS continuation (id INTEGER PRIMARY KEY CHECK(id=1), body BLOB NOT NULL, digest TEXT NOT NULL)')
@@ -68,6 +74,27 @@ def advance(path, session, rows, targets, size, *, budget, mode, capacity=4096):
                 if d['identity']!=identity: raise rc.CheckpointError('continuation identity')
             else:
                 d=dict(identity=identity,v=[],fits=[[] for _ in targets],q=0,pos=0,phase='setup',index=None,hits=[],counts=dict.fromkeys(COUNTERS,0),switches=0,last_mode=None)
+            stored=d.get('plan')
+            if mode=='planned':
+                from .retention_plan import planner_id
+                if stored is None:
+                    if row or plan is None:
+                        raise rc.CheckpointError('planned execution requires a fresh checkpoint and plan')
+                    stored=plan
+                    d['plan']=stored
+                elif plan is not None and rc.encoded(plan)!=rc.encoded(stored):
+                    raise rc.CheckpointError('plan replacement')
+                if (stored.get('status')!='OPTIMAL_ORDERED_ONE_INDEX_MODEL'
+                    or stored.get('identity')!=identity or stored.get('planner_id')!=planner_id()
+                    or stored.get('task')!=task or stored.get('capacity')!=capacity
+                    or stored.get('vectors')!=len(flat)
+                    or len(stored.get('schedule',()))!=len(queries)
+                    or any(m not in ('scan','index') for m in stored['schedule'])
+                    or type(stored.get('execution_cost')) is not int or stored['execution_cost']<len(flat)
+                    or type(stored.get('planning_attempts')) is not int or not 1<=stored['planning_attempts']<=2000000):
+                    raise rc.CheckpointError('invalid plan')
+            elif stored is not None or plan is not None:
+                raise rc.CheckpointError('planned checkpoint mode mismatch')
             vs=[unpack(v) for v in d['v']]
             if len(vs)>len(flat) or any(len(v)!=len(rows) for v in vs) or not 0<=d['q']<=len(queries) or set(d['counts'])!=set(COUNTERS) or any(type(c) is not int or c<0 for c in d['counts'].values()) or d['counts']['vectors']!=len(vs):
                 raise rc.CheckpointError('continuation accounting')
@@ -112,11 +139,12 @@ def advance(path, session, rows, targets, size, *, budget, mode, capacity=4096):
                 phase=d['phase']
                 if phase=='setup':
                     if not tick('setup'): break
-                    if d['last_mode'] is not None and d['last_mode']!=mode: d['switches']+=1
-                    d['last_mode']=mode
-                    if mode=='index' and op=='mul' and not any(key_for(op,av,t,support) is not None for t in targets):
+                    chosen=stored['schedule'][d['q']] if stored is not None else mode
+                    if d['last_mode'] is not None and d['last_mode']!=chosen: d['switches']+=1
+                    d['last_mode']=chosen
+                    if chosen=='index' and op=='mul' and not any(key_for(op,av,t,support) is not None for t in targets):
                         finish(); continue
-                    if mode=='scan' or not support or len(B)>capacity:
+                    if chosen=='scan' or not support or len(B)>capacity:
                         d['phase']='scan'
                     else:
                         if ix is None or ix['group']!=group:
@@ -146,11 +174,13 @@ def advance(path, session, rows, targets, size, *, budget, mode, capacity=4096):
                 if phase=='hits' and v not in positions: raise rc.CheckpointError('false index hit')
                 accept(e,poly,v); d['pos']+=1
             complete=len(vs)==len(flat) and d['q']==len(queries)
+            if complete and stored is not None and sum(d['counts'].values())!=stored['execution_cost']:
+                raise rc.CheckpointError('planned execution cost mismatch')
             d['fits']=fits
             body=rc.encoded(d)
             if len(body)>MAX_BYTES: raise rc.CheckpointError('continuation size limit')
             db.execute('INSERT OR REPLACE INTO continuation VALUES (1,?,?)',(body,hashlib.sha256(body).hexdigest()))
             cumulative=sum(d['counts'].values())
-            return dict(complete=complete,status='COMPLETE' if complete else 'LIMIT',attempts=cumulative-start,cumulative=cumulative,counts=dict(d['counts']),query=d['q'],queries=len(queries),phase=d['phase'],switches=d['switches'],index_entries=len(ix['keys']) if ix else 0,restored=restored,checkpoint_bytes=len(body),fits=tuple(tuple(f) for f in fits) if complete else ())
+            return dict(complete=complete,status='COMPLETE' if complete else 'LIMIT',attempts=cumulative-start,cumulative=cumulative,counts=dict(d['counts']),query=d['q'],queries=len(queries),phase=d['phase'],switches=d['switches'],index_entries=len(ix['keys']) if ix else 0,restored=restored,checkpoint_bytes=len(body),planning_attempts=stored['planning_attempts'] if stored is not None else 0,planned_execution_cost=stored['execution_cost'] if stored is not None else None,fits=tuple(tuple(f) for f in fits) if complete else ())
     finally:
         db.close()
