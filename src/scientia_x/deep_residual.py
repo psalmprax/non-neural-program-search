@@ -1,0 +1,149 @@
+"""Bounded exact polynomial synthesis; research harness, not a production verdict."""
+from collections import defaultdict
+from fractions import Fraction
+
+OPS = ('add', 'sub', 'mul')
+
+
+def combine(a, b, op):
+    out = {} if op == 'mul' else dict(a)
+    if op == 'mul':
+        for p, c in a:
+            for q, d in b:
+                k = tuple(x+y for x, y in zip(p, q))
+                out[k] = out.get(k, 0) + c*d
+    else:
+        for p, c in b:
+            out[p] = out.get(p, 0) + (c if op == 'add' else -c)
+    return tuple(sorted((p, c) for p, c in out.items() if c))
+
+
+def normal(expr, n):
+    if expr[0] == 'var':
+        return ((tuple(int(i == expr[1]) for i in range(n)), 1),)
+    if expr[0] == 'const':
+        return (((0,)*n, expr[1]),) if expr[1] else ()
+    return combine(normal(expr[1], n), normal(expr[2], n), expr[0])
+
+
+def evaluate(expr, row):
+    op = expr[0]
+    if op == 'var':
+        return row[expr[1]]
+    if op == 'const':
+        return expr[1]
+    a, b = evaluate(expr[1], row), evaluate(expr[2], row)
+    return a+b if op == 'add' else a-b if op == 'sub' else a*b
+
+
+def vector(a, b, op):
+    if op == 'add':
+        return tuple(x+y for x,y in zip(a,b))
+    if op == 'sub':
+        return tuple(x-y for x,y in zip(a,b))
+    return tuple(x*y for x,y in zip(a,b))
+
+
+def _bounded(x, limit):
+    return (type(x) in (int, Fraction) and abs(x) <= limit
+            and Fraction(x).numerator.bit_length() <= 80
+            and Fraction(x).denominator.bit_length() <= 80)
+
+
+def search(rows, target, *, max_nodes, cap, inverse, first=False, tolerance=0):
+    """Enumerate minimal exact polynomial representatives lazily by AST size.
+
+    A complete inverse run enumerates all compatible polynomials, not all
+    incompatible final-layer polynomials. FIRST_FIT and LIMIT are incomplete.
+    Attempt units count leaves, combinations, index insertions and probes;
+    they are not equal CPU costs. No returned fit is an epistemic verdict.
+    """
+    if type(max_nodes) is not int or max_nodes not in (3,5,7,9,11):
+        raise ValueError('node limit')
+    if type(cap) is not int or not 1 <= cap <= 200000:
+        raise ValueError('attempt cap')
+    if not rows or len(rows) != len(target) or not 1 <= len(rows[0]) <= 2 or len(rows)>64:
+        raise ValueError('rows')
+    n = len(rows[0])
+    if any(len(r)!=n for r in rows):
+        raise ValueError('row width')
+    if any(not _bounded(x, 100) for r in rows for x in r):
+        raise ValueError('exact bounded inputs')
+    if any(not _bounded(x, 10**12) for x in target):
+        raise ValueError('exact bounded target')
+    if not _bounded(tolerance, 10**12) or tolerance<0:
+        raise ValueError('tolerance')
+    if type(inverse) is not bool or type(first) is not bool:
+        raise ValueError('boolean mode required')
+    if tolerance and inverse:
+        raise ValueError('exact inverse is not an interval solver')
+    target=tuple(target)
+    layers, seen, fits = {}, set(), []
+    attempts=probes=generated=0
+
+    def result(status):
+        return dict(status=status, attempts=attempts, probes=probes, generated=generated,
+                    unique_visited=len(seen), fits=tuple(fits), complete=status=='COMPLETE')
+
+    def tick():
+        nonlocal attempts
+        if attempts>=cap:
+            return False
+        attempts+=1
+        return True
+
+    def accept(expr,p,v,layer):
+        nonlocal generated
+        generated+=1
+        if p in seen:
+            return False
+        seen.add(p)
+        if layer is not None:
+            layer.append((expr,p,v))
+        if all(abs(a-b)<=tolerance for a,b in zip(v,target)):
+            fits.append(expr)
+            return first
+        return False
+
+    for size in range(1,max_nodes+1,2):
+        layer=layers[size]=[]
+        if size==1:
+            for e in [('var',i) for i in range(n)]+[('const',c) for c in (-1,0,1)]:
+                if not tick():
+                    return result('LIMIT')
+                if accept(e,normal(e,n),tuple(evaluate(e,r) for r in rows),layer):
+                    return result('FIRST_FIT')
+            continue
+        last=size==max_nodes
+        for l in range(1,size,2):
+            r=size-1-l
+            if l>r:
+                continue
+            A,B=layers[l],layers[r]
+            index=None
+            if last and inverse:
+                index=defaultdict(list)
+                for b in B:
+                    if not tick():
+                        return result('LIMIT')
+                    index[b[2]].append(b)
+            for op in ('add','sub','rsub','mul'):
+                for a,ap,av in A:
+                    if index is not None and op!='mul':
+                        if not tick():
+                            return result('LIMIT')
+                        probes+=1
+                        key=vector(target,av,'sub') if op=='add' else (vector(av,target,'sub') if op=='sub' else vector(target,av,'add'))
+                        partners=index.get(key,())
+                    else:
+                        partners=B
+                    for b,bp,bv in partners:
+                        if not tick():
+                            return result('LIMIT')
+                        if op=='rsub':
+                            e=('sub',b,a); p=combine(bp,ap,'sub'); v=vector(bv,av,'sub')
+                        else:
+                            e=(op,a,b); p=combine(ap,bp,op); v=vector(av,bv,op)
+                        if accept(e,p,v,None if last else layer):
+                            return result('FIRST_FIT')
+    return result('COMPLETE')
