@@ -6,6 +6,7 @@ on:
       - 'src/**'
       - 'scripts/bench_partner_projection.py'
       - 'scripts/bench_residual.py'
+      - 'scripts/bench_residual_ablation.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   pull_request:
@@ -14,6 +15,7 @@ on:
       - 'src/**'
       - 'scripts/bench_partner_projection.py'
       - 'scripts/bench_residual.py'
+      - 'scripts/bench_residual_ablation.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   workflow_dispatch:
@@ -38,7 +40,7 @@ jobs:
           gcc --version | head -1
           python -VV
       - name: Run geometric, residual and active discovery regression suites
-        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py -q -rs --junitxml=geometric-regressions.xml
+        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py -q -rs --junitxml=geometric-regressions.xml
       - name: Replay paired 64-bit search benchmark
         env:
           PYTHONPATH: src
@@ -70,6 +72,42 @@ jobs:
           print("RESIDUAL", json.dumps(residual, sort_keys=True))
           # Timings are recorded, not thresholded: shared-runner CPU is variable.
           PY
+      - name: Run isolated six-arm residual ablation
+        run: python scripts/bench_residual_ablation.py > residual-ablation.json
+      - name: Check ablation reproduction and accounting
+        run: |
+          python - <<'PY'
+          import json
+          with open("residual-ablation.json") as f:
+              report = json.load(f)
+          arms = ["raw_forward", "dedup_forward", "raw_inverse", "dedup_inverse",
+                  "raw_mul_first", "dedup_mul_first"]
+          expected = {
+              1250: (14, 14, 14, 14, 10, 10),
+              2500: (19, 19, 19, 19, 19, 19),
+              3750: (25, 25, 25, 25, 23, 23),
+              5000: (30, 31, 77, 77, 29, 31),
+              7500: (35, 42, 99, 102, 38, 46),
+              12500: (44, 57, 106, 112, 46, 60),
+              25000: (57, 80, 112, 112, 60, 88),
+          }
+          assert report["cases"] == 112 and report["rows"] == 25
+          actual = {}
+          for r in report["results"]:
+              key = (r["budget"], r["arm"])
+              assert key not in actual
+              actual[key] = r["solved"]
+              assert len(r["records"]) == 112
+              assert {x["case"] for x in r["records"]} == set(range(112))
+              assert sum(x["verified"] for x in r["records"]) == r["solved"]
+              assert all(x["verified"] == (x["program"] is not None) for x in r["records"])
+              assert all(0 <= x["work"] <= r["budget"] for x in r["records"])
+              assert sum(x["work"] for x in r["records"]) == r["total_work"]
+          assert len(actual) == 42
+          for budget, counts in expected.items():
+              assert tuple(actual[budget, a] for a in arms) == counts
+              print(budget, counts)
+          PY
       - name: Publish reproduction evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -79,5 +117,6 @@ jobs:
             geometric-regressions.xml
             projection-benchmark.json
             residual-benchmark.json
+            residual-ablation.json
           if-no-files-found: warn
           retention-days: 30
