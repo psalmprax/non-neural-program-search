@@ -35,6 +35,7 @@ jobs:
         run: |
           python -m unittest discover -s src -p 'test_axiom_x_scientia_bridge.py' -v
           python -m unittest discover -s src -p 'test_axiom_x_continuous_bridge.py' -v
+          python -m unittest discover -s src -p 'test_axiom_x_execution.py' -v
 
       - name: Record development-only transfer and acquisition timing
         run: |
