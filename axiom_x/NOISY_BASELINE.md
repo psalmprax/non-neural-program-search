@@ -1,0 +1,2 @@
+# Noisy regression baseline
+Scaled Vandermonde least squares via Householder QR, degrees 0..8, at most 4096 observations. No normal equations or external dependencies. Coefficients are in centered/scaled coordinates. Rank-deficient inputs rejected. RSS is training residual sum of squares, not independent evidence. Public deterministic development tests only. Homoscedastic least squares; no uncertainty intervals, robust loss, model selection or censored likelihood. Matched acquisition budgets and held-out comparisons remain outstanding.
