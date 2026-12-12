@@ -10,6 +10,7 @@ on:
       - 'scripts/bench_deep_residual.py'
       - 'scripts/bench_masked_residual.py'
       - 'scripts/bench_global_residual_plan.py'
+      - 'scripts/bench_global_batch_plan.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   pull_request:
@@ -22,6 +23,7 @@ on:
       - 'scripts/bench_deep_residual.py'
       - 'scripts/bench_masked_residual.py'
       - 'scripts/bench_global_residual_plan.py'
+      - 'scripts/bench_global_batch_plan.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   workflow_dispatch:
@@ -46,7 +48,7 @@ jobs:
           gcc --version | head -1
           python -VV
       - name: Run geometric, residual and active discovery regression suites
-        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py -q -rs --junitxml=geometric-regressions.xml
+        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py src/test_global_batch_plan.py -q -rs --junitxml=geometric-regressions.xml
       - name: Replay paired 64-bit search benchmark
         env:
           PYTHONPATH: src
@@ -233,5 +235,56 @@ jobs:
         with:
           name: adaptive-residual-validation
           path: adaptive-residual.json
+          if-no-files-found: warn
+          retention-days: 30
+
+  shared-global-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env:
+      PYTHONPATH: src
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install research dependencies
+        run: python -m pip install -e ".[core-tests]"
+      - name: Compare shared and separate complete-search strategies
+        run: python scripts/bench_global_batch_plan.py > shared-global-residual.json
+      - name: Verify workload coverage and exact hypothesis parity
+        run: |
+          python - <<'PY'
+          import json
+          with open("shared-global-residual.json") as f:
+              report = json.load(f)
+          assert report["protocol"] == "RESIDUAL-ABLATION-006-shared-global-development"
+          assert report["cases"] == 6 and report["repeats"] == 3
+          assert report["attempt_cap"] == 2000000
+          assert report["cpu_limit_seconds"] == 15 and report["wall_limit_seconds"] == 30
+          assert report["memory_limit_bytes"] == 512*1024**2
+          records = report["records"]
+          cases = {"degree7-batch4","degree9-batch7","degree11-batch10","degree11-single",
+                   "degree11-pair","sparse7-batch4"}
+          arms = {"separate_fixed","separate_global","shared_scan","shared_global"}
+          assert len(records) == 72
+          assert {(r["case"],r["arm"],r["repeat"]) for r in records} == {
+              (c,a,i) for c in cases for a in arms for i in range(3)}
+          for case in sorted(cases):
+              done = [r for r in records if r["case"] == case and r["status"] == "COMPLETE"]
+              assert {r["arm"] for r in done} == arms
+              assert len({r["signature"] for r in done}) == 1
+              assert all(r["attempts"] <= report["attempt_cap"] for r in done)
+              print(case, [(r["arm"],r["attempts"],r["planning_attempts"]) for r in done])
+          PY
+      - name: Publish shared planning evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shared-global-residual-validation
+          path: shared-global-residual.json
           if-no-files-found: warn
           retention-days: 30
