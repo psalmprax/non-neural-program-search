@@ -17,6 +17,7 @@ on:
       - 'scripts/bench_resumable_catalog.py'
       - 'scripts/bench_continuation.py'
       - 'scripts/bench_retention_plan.py'
+      - 'scripts/bench_fused_residual.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   pull_request:
@@ -36,6 +37,7 @@ on:
       - 'scripts/bench_resumable_catalog.py'
       - 'scripts/bench_continuation.py'
       - 'scripts/bench_retention_plan.py'
+      - 'scripts/bench_fused_residual.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   workflow_dispatch:
@@ -60,7 +62,7 @@ jobs:
           gcc --version | head -1
           python -VV
       - name: Run geometric, residual and active discovery regression suites
-        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py src/test_global_batch_plan.py src/test_meta_residual_plan.py src/test_cost_profiles.py src/test_analytical_cost.py src/test_resumable_catalog.py src/test_continuation.py src/test_retention_plan.py -q -rs --junitxml=geometric-regressions.xml
+        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py src/test_global_batch_plan.py src/test_meta_residual_plan.py src/test_cost_profiles.py src/test_analytical_cost.py src/test_resumable_catalog.py src/test_continuation.py src/test_retention_plan.py src/test_fused_residual.py -q -rs --junitxml=geometric-regressions.xml
       - name: Replay paired 64-bit search benchmark
         env:
           PYTHONPATH: src
@@ -356,6 +358,30 @@ jobs:
               assert all(modes[m]["total_attempts"]==modes[m]["attempts"] for m in ("scan","index"))
               print(r["size"],r["grid"],r["planning_attempts"],p["attempts"],p["total_attempts"])
           PY
+      - name: Reproduce fused grouped search and compare full costs
+        env:
+          PYTHONPATH: src
+        run: python scripts/bench_fused_residual.py > fused-residual.json
+      - name: Verify fused search accounting and compatible sets
+        run: |
+          python - <<'PY'
+          import json
+          with open("fused-residual.json") as f:
+              report = json.load(f)
+          assert report["protocol"] == "RESIDUAL-ABLATION-013-fused-development"
+          expected = {(7,"dense"):663,(7,"sparse"):1072,(9,"dense"):2442,
+                      (9,"sparse"):4261,(11,"dense"):13518,(11,"sparse"):26461}
+          records = report["records"]
+          assert len(records)==6 and {(r["size"],r["grid"]) for r in records}==set(expected)
+          for r in records:
+              assert r["fused_attempts"]==expected[r["size"],r["grid"]]
+              assert r["fused_attempts"]==sum(r["counts"].values())
+              assert r["peak_index_entries"]<=4096
+              assert r["fused_attempts"]<r["modes"]["index"]["total_attempts"]
+              assert r["fused_attempts"]<r["modes"]["planned"]["total_attempts"]
+              print(r["size"],r["grid"],r["fused_attempts"],r["modes"])
+          assert sum(r["fused_attempts"] for r in records)==48417
+          PY
       - name: Publish reproduction evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -375,6 +401,7 @@ jobs:
             resumable-catalog.json
             continuation.json
             retention-plan.json
+            fused-residual.json
           if-no-files-found: warn
           retention-days: 30
 
