@@ -38,7 +38,7 @@ Eight public development workloads, including changed geometries, rational spars
 | univariate9 | 15493 | 1862 | 1861 |
 | rational7 | 11901 | 5301 | 1725 |
 | outside7 | 8164 | 1660 | 819 |
-| total | 1200371 | 183031 | 88170 |
+| total | 1200371 | 183031 | 88087 |
 
 All counts include dispatches for calibration, not for individual best execution cost. 37 of the 40 full-calibration actions completed; three were unavailable within their action cap. Bounded mode launched 16 (13 complete and three censored), avoided 24 launches, and reduced charged calibration attempts by 84.75%. Every completed arm agreed on its workload's complete compatible set. The 16-target case retained five single compatible expressions and eleven empty sets; rational sparse control retained one and seven hypotheses; outside7 returned an empty complete set. The eleven-node singleton still needs expensive challenger trials (115763 attempts vs 29663 cheapest direct execution). Three workloads certified after one launch; no claim that the certification cost itself is globally minimal. One in-process CPU observation is recorded, not a matched physical-resource comparison. Hashing, analytical arithmetic, signature checking and database work are not included in the static attempt model.
 
