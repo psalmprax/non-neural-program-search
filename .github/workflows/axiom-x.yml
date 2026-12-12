@@ -150,6 +150,12 @@ jobs:
           python -m unittest discover -s src -p 'test_axiom_x_robust_evidence.py' -v
           python -m scientia_x.axiom_robust_evidence_benchmark > axiom_x/robust-evidence-benchmark.json
           python -c 'import json; d=json.load(open("axiom_x/robust-evidence-benchmark.json")); print("ODE-X ROBUST EVIDENCE", json.dumps(d["summary"], sort_keys=True))'
+      - name: Test bounded measurement operator synthesis
+        working-directory: .
+        run: |
+          python -m unittest discover -s src -p 'test_axiom_x_operator_synthesis.py' -v
+          python -m scientia_x.axiom_operator_synthesis_benchmark > axiom_x/operator-synthesis-benchmark.json
+          python -c 'import json; d=json.load(open("axiom_x/operator-synthesis-benchmark.json")); print("ODE-X OPERATOR SYNTHESIS", json.dumps(d["summary"], sort_keys=True))'
       - name: Record development-only transfer and acquisition timing
         run: |
           /usr/bin/time -v cargo run --offline --release --bin transfer_benchmark > transfer-benchmark.json 2> transfer-resource-report.txt
@@ -176,6 +182,7 @@ jobs:
             axiom_x/active-envelope-benchmark.json
             axiom_x/kernel-evidence-benchmark.json
             axiom_x/robust-evidence-benchmark.json
+            axiom_x/operator-synthesis-benchmark.json
             axiom_x/transfer-benchmark.json
             axiom_x/transfer-resource-report.txt
           retention-days: 30
