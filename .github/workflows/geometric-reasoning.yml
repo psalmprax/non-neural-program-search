@@ -21,6 +21,7 @@ on:
       - 'scripts/bench_persistent_fused.py'
       - 'scripts/bench_physical_profiles.py'
       - 'scripts/bench_stochastic_acquisition.py'
+      - 'scripts/bench_empirical_cost.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   pull_request:
@@ -44,6 +45,7 @@ on:
       - 'scripts/bench_persistent_fused.py'
       - 'scripts/bench_physical_profiles.py'
       - 'scripts/bench_stochastic_acquisition.py'
+      - 'scripts/bench_empirical_cost.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   workflow_dispatch:
@@ -68,7 +70,7 @@ jobs:
           gcc --version | head -1
           python -VV
       - name: Run geometric, residual and active discovery regression suites
-        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py src/test_global_batch_plan.py src/test_meta_residual_plan.py src/test_cost_profiles.py src/test_analytical_cost.py src/test_resumable_catalog.py src/test_continuation.py src/test_retention_plan.py src/test_fused_residual.py src/test_persistent_fused.py src/test_budgeted_fused.py src/test_physical_fused.py src/test_metered_fused.py src/test_physical_profiles.py src/test_acquisition.py src/test_stochastic_acquisition.py -q -rs --junitxml=geometric-regressions.xml
+        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py src/test_global_batch_plan.py src/test_meta_residual_plan.py src/test_cost_profiles.py src/test_analytical_cost.py src/test_resumable_catalog.py src/test_continuation.py src/test_retention_plan.py src/test_fused_residual.py src/test_persistent_fused.py src/test_budgeted_fused.py src/test_physical_fused.py src/test_metered_fused.py src/test_physical_profiles.py src/test_acquisition.py src/test_stochastic_acquisition.py src/test_empirical_cost.py -q -rs --junitxml=geometric-regressions.xml
       - name: Replay paired 64-bit search benchmark
         env:
           PYTHONPATH: src
@@ -454,6 +456,66 @@ jobs:
           assert (a["total_failures"],b["total_failures"])==(1218,1199)
           print("Exact stochastic model and seeded synthetic accounting reproduced")
           PY
+      - name: Reproduce scoped empirical completion deadline forecasts
+        env:
+          PYTHONPATH: src
+        run: python scripts/bench_empirical_cost.py > empirical-cost.json
+      - name: Verify chronological split and empirical forecast accounting
+        run: |
+          python - <<'PY'
+          import json
+          from fractions import Fraction
+          from math import ceil
+          with open("empirical-cost.json") as f:
+              r=json.load(f)
+          assert r["protocol"]=="015C3B2-empirical-completion-deadline-development"
+          ds=r["deadlines_us"]
+          assert ds==[50000,100000,200000,500000]
+          assert r["config"]=={"cpu":5,"wall_ms":10000}
+          assert {c["case"] for c in r["cases"]}=={"regular","capped"} and len(r["cases"])==2
+          for c in r["cases"]:
+              n,m,k=(6,12,6) if c["case"]=="regular" else (2,9,2)
+              assert c["splits"]==[n,m,k] and c["budget"]==(10000 if c["case"]=="regular" else 50)
+              rs=c["records"]; model=c["model"]; ev=c["evaluation"]
+              assert len(rs)==2*(n+m+k)
+              assert [row[0] for row in rs]==list(range(1,len(rs)+1))
+              assert model["train_end"]==2*n and model["calibration_end"]==2*(n+m)
+              assert model["alpha"]==[1,10] and model["deadlines_us"]==ds
+              assert all(row[1]==model["scope"] and row[3:5]==[5000000,10000000] for row in rs)
+              assert ev["model_digest"]==model["digest"]
+              assert c["account"]["trials"]==len(rs) and not c["account"]["blocked"]
+              assert c["account"]["cpu_accounted_us"]==sum(v["cpu_us"] if v and v["complete"] else cpu for _,_,_,cpu,_,v in rs)
+              assert c["account"]["wall_accounted_us"]==sum(v["wall_us"] if v and v["complete"] else wall for _,_,_,_,wall,v in rs)
+              for a in ("ordinary","compact"):
+                  rows=[row for row in rs if row[2]==a]
+                  assert len(rows)==n+m+k
+                  assert all(row[-1] is not None for row in rows)
+                  assert all(not row[-1]["complete"] or row[-1]["signature"]==r["reference_signature"] for row in rows)
+                  scores=[v["cpu_us"] if v["complete"] else None for *_,v in rows]
+                  train,cal,test=scores[:n],scores[n:n+m],scores[n+m:]
+                  if c["case"]=="capped":
+                      assert all(x is None for x in scores)
+                      assert all(row[-1]["status"]=="STRUCTURAL_INFEASIBLE" for row in rows)
+                  rank=ceil((m+1)*Fraction(9,10))
+                  ordered=sorted(cal,key=lambda x:(x is None,0 if x is None else x))
+                  upper=ordered[rank-1] if rank<=m else None
+                  f=model["arms"][a]; e=ev["arms"][a]
+                  assert f["rank"]==rank and f["upper_cpu_us"]==upper
+                  assert f["train_count"]==n and f["calibration_count"]==m
+                  assert f["train_noncompletion"]==train.count(None) and f["calibration_noncompletion"]==cal.count(None)
+                  assert e["evaluation_count"]==k and e["completed"]==k-test.count(None)
+                  assert e["finite_bound"]==(upper is not None)
+                  covered=sum(x is not None and x<=upper for x in test) if upper is not None else None
+                  assert e["covered"]==covered
+                  assert (e["coverage"] is None if upper is None else Fraction(*e["coverage"])==Fraction(covered,k))
+                  for i,d in enumerate(ds):
+                      p=Fraction(1+sum(x is not None and x<=d for x in train),n+2)
+                      labels=[int(x is not None and x<=d) for x in test]
+                      assert Fraction(*f["probabilities"][i])==p
+                      assert e["successes_by_deadline"][i]==sum(labels)
+                      assert Fraction(*e["brier_by_deadline"][i])==sum((p-y)**2 for y in labels)/k
+                  print(c["case"],a,"upper_cpu_us",upper,"coverage",covered,"of",k,"completed",e["completed"])
+          PY
       - name: Publish reproduction evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -476,6 +538,7 @@ jobs:
             fused-residual.json
             physical-profiles.json
             stochastic-acquisition.json
+            empirical-cost.json
           if-no-files-found: warn
           retention-days: 30
 
