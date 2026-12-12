@@ -61,9 +61,6 @@ def prod_power(x,p):
 def fit(rows,degree,work):
     dim=len(rows[0][0])
     keys=monomials(dim,degree)
-    if len(rows)<len(keys):
-        # Still check consistency; underdetermination is not a fit certificate.
-        pass
     equations=[]
     for i,(x,y) in enumerate(rows):
         work.charge("row_checks",len(keys)*dim)
@@ -173,7 +170,24 @@ def replay(memory,panels):
         raise ValueError("relation replay mismatch")
     if memory["status"]=="SOURCE_CONSISTENT":
         verify_certificate(memory)
+        verify_local_observations(memory,panels)
     return memory
+
+def verify_local_observations(memory,panels):
+    rules={n["output"]:n for n in memory["graph"]}
+    for panel in panels_checked(panels):
+        node=rules.get(panel["output"])
+        if node is None or tuple(node["inputs"])!=panel["inputs"]:
+            raise ValueError("unbound source relation")
+        c=tuple(Fraction(v) for v in node["coefficients"])
+        for x,y in panel["rows"]:
+            if len(x)==1:
+                value=c[0]+c[1]*x[0]+c[2]*x[0]**2
+            else:
+                a,b=x
+                value=c[0]+c[1]*b+c[2]*a+c[3]*b*b+c[4]*a*b+c[5]*a*a
+            if value!=y:
+                raise ValueError("source relation mismatch")
 
 def verify_certificate(memory):
     """Independent coefficient expansion, no production multiply/substitute.
