@@ -37,8 +37,8 @@ jobs:
           python -m pip install -e ".[core-tests]"
           gcc --version | head -1
           python -VV
-      - name: Run geometric and residual regression suites
-        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py -q -rs --junitxml=geometric-regressions.xml
+      - name: Run geometric, residual and active discovery regression suites
+        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py -q -rs --junitxml=geometric-regressions.xml
       - name: Replay paired 64-bit search benchmark
         env:
           PYTHONPATH: src
