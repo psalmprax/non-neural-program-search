@@ -8,6 +8,7 @@ on:
       - 'scripts/bench_residual.py'
       - 'scripts/bench_residual_ablation.py'
       - 'scripts/bench_deep_residual.py'
+      - 'scripts/bench_masked_residual.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   pull_request:
@@ -18,6 +19,7 @@ on:
       - 'scripts/bench_residual.py'
       - 'scripts/bench_residual_ablation.py'
       - 'scripts/bench_deep_residual.py'
+      - 'scripts/bench_masked_residual.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   workflow_dispatch:
@@ -42,7 +44,7 @@ jobs:
           gcc --version | head -1
           python -VV
       - name: Run geometric, residual and active discovery regression suites
-        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py -q -rs --junitxml=geometric-regressions.xml
+        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py -q -rs --junitxml=geometric-regressions.xml
       - name: Replay paired 64-bit search benchmark
         env:
           PYTHONPATH: src
@@ -116,6 +118,12 @@ jobs:
           OPENBLAS_NUM_THREADS: '1'
           OMP_NUM_THREADS: '1'
         run: python scripts/bench_deep_residual.py > deep-residual.json
+      - name: Compare exact masked multiplication under matched physical ceilings
+        env:
+          PYTHONPATH: src
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: python scripts/bench_masked_residual.py > masked-residual.json
       - name: Publish reproduction evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -127,5 +135,6 @@ jobs:
             residual-benchmark.json
             residual-ablation.json
             deep-residual.json
+            masked-residual.json
           if-no-files-found: warn
           retention-days: 30
