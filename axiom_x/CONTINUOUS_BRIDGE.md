@@ -1,0 +1,9 @@
+# AXIOM-X continuous inference development adapter
+
+`src/scientia_x/axiom_continuous_bridge.py` couples exact checked-i64 predictions from a caller-selected `Predictor` to the existing SCIENTIA-X `ContinuousInferenceArchive`. It evaluates Gaussian measurement densities in log space, maintains a prior-weighted competing-hypothesis posterior, supports fixed per-experiment costs and Monte Carlo estimated EIG/cost, and replays observations from the existing hash-chained SQLite ledger.
+
+**Deliberate modelling limitations:** The adapter supplies a pair of identical support particles per hypothesis; these represent a **point parameter belief**, not independent parameter uncertainty. The positive measurement sigma and costs are caller-specified, not empirically calibrated. Large predicted outputs beyond exactly representable binary64 magnitude cause an error. Observations remain unverified external reports and their source label is embedded in the observation identifier only, without an authenticated signature. The continuous adapter currently has no out-of-model abstention record (the categorical bridge has a provisional 8-sigma rule). No physical device connection is implemented. No result should be promoted as a mathematically verified scientific law.
+
+The categorical bridge remains available when observations are actually categorical or explicitly discretised, but it loses measurement information. The two archives are **alternative models**, not jointly updated views of one calibrated posterior. Do not mix or compare their posteriors without an explicit cross-model calibration procedure.
+
+Tests: `python -m unittest discover -s src -p 'test_axiom_x_continuous_bridge.py' -v` (included in the native integration workflow alongside checked Rust execution). They cover fixed-sigma inference, posterior replay, experiment cost constraints, invalid input and predictor errors. All samples are development fixtures, not independent evaluation.
