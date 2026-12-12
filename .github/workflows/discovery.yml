@@ -1,0 +1,84 @@
+name: Sparse and scientific discovery
+on:
+  push:
+    branches: [stage]
+    paths:
+      - 'src/**'
+      - 'scripts/bench_sparse.py'
+      - 'scripts/bench_discovery_portfolio.py'
+      - 'pyproject.toml'
+      - '.github/workflows/discovery.yml'
+  pull_request:
+    branches: [stage]
+    paths:
+      - 'src/**'
+      - 'scripts/bench_sparse.py'
+      - 'scripts/bench_discovery_portfolio.py'
+      - 'pyproject.toml'
+      - '.github/workflows/discovery.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: discovery-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -e ".[core-tests]"
+      - name: Run discovery and acquisition tests
+        run: |
+          python -m pytest -q -rs src/test_scientia_x_sparse*.py src/test_scientia_x_transfer.py \
+            src/test_scientia_x_grid.py src/test_scientia_x_scientific.py \
+            src/test_scientia_x_portfolio.py src/test_stochastic_acquisition.py \
+            --junitxml=discovery-regressions.xml
+      - name: Replay sparse recovery and blind validation
+        run: |
+          python scripts/bench_sparse.py > sparse-benchmark.json
+          python scripts/bench_discovery_portfolio.py > portfolio-benchmark.json
+          python - <<'PY'
+          import json
+          with open("sparse-benchmark.json") as f:
+              sparse = json.load(f)
+          assert sparse["targets"] == 12 and sparse["heldout_rows"] == 27
+          assert sparse["verified"]["enumeration"] >= 6
+          assert sparse["verified"]["sparse"] == sparse["verified"]["active"] == 12
+          for case in sparse["results"]:
+              assert case["sparse"]["queries"] == 0
+              assert 0 < case["active"]["queries"] <= 2 * len(case["terms"])
+          with open("portfolio-benchmark.json") as f:
+              report = json.load(f)
+          assert report["targets"] == report["validated"] == len(report["results"]) == 18
+          assert set(report["groups"]) == {"sparse", "grid", "residual", "transfer", "scientific"}
+          assert all(g["validated"] == (6 if k == "transfer" else 3)
+                     for k, g in report["groups"].items())
+          assert report["queries"] <= 67
+          for row in report["results"]:
+              assert row["strategy"] == row["group"]
+              assert row["holdout_rows"] >= 16 and row["max_error"] <= row["tolerance"]
+              if row["group"] == "transfer":
+                  assert row["queries"] == row["cold_queries"] == 0
+                  print(row["id"], "with library", row["status"], "without", row["cold_status"])
+          print(report["groups"])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: discovery-validation
+          path: |
+            discovery-regressions.xml
+            sparse-benchmark.json
+            portfolio-benchmark.json
+          if-no-files-found: warn
+          retention-days: 30

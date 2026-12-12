@@ -10,7 +10,7 @@ from math import prod
 from operator import add, mul, sub
 from typing import Callable, Mapping, Sequence
 
-from ._sparse import prime_bases, recover
+from ._sparse import SparseLimitExceeded, SparseLimits, prime_bases, recover
 from .proposers import (
     DEFAULT_CONSTANTS, DiscoveryProblem, Expression, _leaf_nodes, expression_complexity,
 )
@@ -44,17 +44,19 @@ class DiscoveryResult:
         """Execute the AST with exact integers, independent of proof normalization."""
         if self.program is None:
             raise ValueError("no program to evaluate")
-        ops = {"add": add, "mul": mul, "sub": sub}
+        return Fraction(_execute(self.program, row))
 
-        def execute(expr: Expression) -> int:
-            if expr[0] == "const":
-                return expr[1]
-            if expr[0] == "var":
-                value = row[expr[1]]
-                return value if type(value) is int else _integer(value)
-            return ops[expr[0]](execute(expr[1]), execute(expr[2]))
 
-        return Fraction(execute(self.program))
+_OPS = {"add": add, "mul": mul, "sub": sub}
+
+
+def _execute(expr: Expression, row: Mapping[str, int | float], limits=SparseLimits()) -> int:
+    if expr[0] == "const":
+        return limits.check(expr[1])
+    if expr[0] == "var":
+        value = row[expr[1]]
+        return limits.check(value if type(value) is int else _integer(value))
+    return limits.check(_OPS[expr[0]](_execute(expr[1], row, limits), _execute(expr[2], row, limits)))
 
 
 def _integer(value: float) -> int:
@@ -214,6 +216,7 @@ class PolynomialDiscovery:
         oracle: Callable[[dict[str, int]], int] | None = None,
         reference: Expression | None = None,
         max_terms: int = 4, max_degree: int = 12, max_queries: int = 8,
+        max_bits: int | None = None, max_coordinate: int | None = None,
     ) -> DiscoveryResult:
         """Recover an integer polynomial from geometric measurements.
 
@@ -222,6 +225,11 @@ class PolynomialDiscovery:
         powers. Without a proof, require all 2 * max_terms measurements and
         report only consistency. A reference can certify a smaller model early.
         Attempts count interpolation orders, not enumerated expression trees.
+        max_coordinate bounds generated probes. max_bits bounds inputs,
+        measurements, and normalized integer and rational values during
+        interpolation and replay. It excludes the external oracle, reference
+        verifier, and temporary storage inside arithmetic operations. A blocked
+        solve reports RESOURCE_LIMIT and records every completed measurement.
 
         >>> task = DiscoveryProblem("gain", ("x",), ({"x": 0},), (1,))
         >>> result = PolynomialDiscovery().solve_sparse(
@@ -234,6 +242,8 @@ class PolynomialDiscovery:
                 or type(max_degree) is not int or not 0 <= max_degree <= 64
                 or type(max_queries) is not int or max_queries < 0 or len(names) > 64):
             raise ValueError("invalid sparse bounds (1–16 terms, 0–64 degree, ≤64 variables)")
+        limits = SparseLimits(max_bits, max_coordinate)
+        predict = _predict if max_bits is None else limits.predict
         bases = prime_bases(len(names))
         indices = {name: i for i, name in enumerate(names)}
         measured: dict[Point, int] = {}
@@ -242,11 +252,15 @@ class PolynomialDiscovery:
 
         def finish(status, program=None, proof=None):
             return DiscoveryResult(status, program, proof, tuple(history),
-                                   int(program is not None), attempts, 0, status == "QUERY_LIMIT")
+                                   int(program is not None), attempts, 0,
+                                   status in {"QUERY_LIMIT", "RESOURCE_LIMIT"})
 
         for row, y in zip(problem.train_x, problem.train_y):
-            point = tuple(_integer(row[name]) for name in names)
-            value = _integer(y)
+            try:
+                point = tuple(limits.check(_integer(row[name])) for name in names)
+                value = limits.check(_integer(y))
+            except SparseLimitExceeded:
+                return finish("RESOURCE_LIMIT")
             if measured.setdefault(point, value) != value:
                 return finish("INCONSISTENT_DATA")
 
@@ -254,8 +268,13 @@ class PolynomialDiscovery:
         samples = []
         queries = 0
         fit = None
+        point = (1,) * len(names)
         for k in range(2 * max_terms):
-            point = tuple(p**k for p in bases)
+            if k:
+                try:
+                    point = limits.advance(point, bases)
+                except SparseLimitExceeded:
+                    return finish("RESOURCE_LIMIT")
             if point not in measured:
                 if oracle is None:
                     return finish("INSUFFICIENT_DATA")
@@ -267,26 +286,25 @@ class PolynomialDiscovery:
                 measured[point] = value
                 queries += 1
                 history.append(Observation("experiment", point, Fraction(value), 0))
+                if max_bits is not None and value.bit_length() > max_bits:
+                    return finish("RESOURCE_LIMIT")
             if point in constraints and measured[point] != constraints[point]:
                 return finish("INCONSISTENT_DATA")
             samples.append(measured[point])
-            if len(samples) % 2:
-                continue
-            if fit is not None:
-                # A lower-order model is unique at its order. Keep it only
-                # while it predicts both new measurements exactly.
-                program, poly = fit
-                if all(_predict(poly, tuple(p**j for p in bases)) == samples[j]
-                       for j in (k - 1, k)):
+            try:
+                if fit is not None and predict(fit[1], point) != samples[-1]:
+                    fit = None
+                if len(samples) % 2 or fit is not None:
                     continue
-                fit = None
-            attempts += 1
-            program = recover(samples, bases, names, max_degree)
-            if program is None:
-                continue
-            poly = _compile_expression(program, names, indices)
-            if any(_predict(poly, x) != y for x, y in chain(measured.items(), constraints.items())):
-                continue
+                attempts += 1
+                program = recover(samples, bases, names, max_degree, limits=limits)
+                if program is None:
+                    continue
+                poly = _compile_expression(program, names, indices)
+                if any(predict(poly, x) != y for x, y in chain(measured.items(), constraints.items())):
+                    continue
+            except SparseLimitExceeded:
+                return finish("RESOURCE_LIMIT")
             if reference is None:
                 fit = program, poly
                 continue

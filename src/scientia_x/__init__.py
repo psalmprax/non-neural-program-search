@@ -223,3 +223,7 @@ __all__.extend([
 from .discovery import DiscoveryResult, Observation, PolynomialDiscovery
 
 __all__.extend(["DiscoveryResult", "Observation", "PolynomialDiscovery"])
+
+from .portfolio import DiscoveryBudget, DiscoveryPortfolio, PortfolioResult, ProbePolicy
+
+__all__.extend(["DiscoveryBudget", "DiscoveryPortfolio", "PortfolioResult", "ProbePolicy"])
