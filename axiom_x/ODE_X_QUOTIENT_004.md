@@ -35,3 +35,19 @@ Run:
 python -m unittest discover -s src -p 'test_axiom_x_quotient.py' -v
 python -m scientia_x.axiom_quotient_benchmark
 ```
+
+## Measured result — 2026-12-12
+
+Implementation commit 520ee88a4dab754d1ddc2d0b6c08ac131dd6589a; AXIOM-X CI #71 https://github.com/psalmprax/non-neural-program-search/actions/runs/48927249583 passed all six new test methods and the full benchmark. Actual log summary:
+
+| Arm | Matches | Ridge matches | Mismatches | Abstentions | Median acquisition CPU ns | Median total CPU ns |
+|---|---:|---:|---:|---:|---:|---:|
+| Dense | 9 | 0 | 0 | 99 | 1703 | 16787691 |
+| Direct ridge | 63 | 54 | 9 | 36 | 1632 | 32325723 |
+| Successful library | 9 | 0 | 0 | 99 | 20149484 | 37484370 |
+| Joint ridge | 81 | 72 | 9 | 18 | 20640545 | 30506236 |
+| Obstruction | 81 | 72 | 9 | 18 | 1783714 | 11756665 |
+
+Each arm has 108 records repeating 36 distinct tasks three times. No training mismatches. ODE-X recovered all three planted directions, as did joint ridge recovery; the successful library recovered none. All 24 distinct ridge targets matched the obstruction and joint arms. The direct ridge arm matched 18/24; dense and successful-library arms matched 0/24. Negative controls remained mismatches or abstentions as intended in the obstruction arm. The matched-outcome paired median CPU ratio of obstruction to joint ridge was 0.383738 (61.6% lower), but the joint implementation scans all directions independently in each source. A progressively pruned joint search and a conventional collision-nullspace method are required before attributing any advantage to an intrinsically different discovery process. The other arms have different outcome coverage, so their CPU ratios do not support equal-work speed claims.
+
+Decision: a representation-access advantage over the implemented independent successful-expression library is demonstrated on these constructed sparse sources. No representational advantage over joint ridge recovery is demonstrated. The architectural novelty gate remains open. Conventional ridge recovery and invariant learning are established; see https://doi.org/10.1137/18M1168571 and https://proceedings.mlr.press/v336/soleymani26a.html for related work (not direct benchmarks). Keep stages 3–7 gated.
