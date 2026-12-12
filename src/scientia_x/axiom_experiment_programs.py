@@ -11,7 +11,7 @@ H=tuple(range(8))
 Q=tuple(range(1,8))
 ALL=(1<<len(H))-1
 MASK={q:sum(1<<h for h in H if (h&q).bit_count()%2) for q in Q}
-ARMS=("fixed_code","minimax","pair_deficit","online_exact","compiled_exact")
+ARMS=("fixed_code","minimax","pair_deficit","online_exact","cached_exact","compiled_exact")
 CAP=100000
 INF=1000
 
@@ -143,22 +143,25 @@ def verify_program(program,errors):
     visit(program,[],0)
     return dict(worst_cost=worst,leaves=leaves,sha256=digest(program))
 
-def execute(arm,errors,measure,budget,program=None,cap=CAP):
+def execute(arm,errors,measure,budget,program=None,cap=CAP,shared_planner=None,fixed_design=None):
     if arm not in ARMS or type(budget) is not int or not 0<=budget<=20:
         raise ValueError("invalid experiment configuration")
-    planner=Planner(errors,cap)
+    planner=shared_planner if shared_planner is not None else Planner(errors,cap)
+    if planner.errors!=errors or planner.cap!=cap or (shared_planner is not None and arm!="cached_exact"):
+        raise ValueError("invalid shared planner")
+    start_work=planner.work
     a,b,used=ALL,0,0
     trace=[]
     spent=0
     node=program
-    design=precheck(errors)["fixed_design"] if arm=="fixed_code" else ()
+    design=(fixed_design if fixed_design is not None else precheck(errors)["fixed_design"]) if arm=="fixed_code" else ()
     status="AMBIGUOUS"
     try:
         while (a|b).bit_count()>1:
             remaining=budget-spent
             if arm=="fixed_code":
                 q=next((q for q in design if not used&(1<<q)),None)
-            elif arm=="online_exact":
+            elif arm in ("online_exact","cached_exact"):
                 _,q=planner.optimal(a,b,used)
             elif arm=="compiled_exact":
                 q=node.get("query") if isinstance(node,dict) else None
@@ -187,7 +190,7 @@ def execute(arm,errors,measure,budget,program=None,cap=CAP):
         status="UNRESOLVED_PLANNER"
     body=dict(arm=arm,errors=errors,budget=budget,cap=cap,spent=spent,status=status,
               model=(a|b).bit_length()-1 if status=="UNIQUE_BOUNDED" else None,
-              survivors=[h for h in H if (a|b)&(1<<h)],trace=trace,planner_work=planner.work)
+              survivors=[h for h in H if (a|b)&(1<<h)],trace=trace,planner_work=planner.work-start_work)
     return dict(body,sha256=digest(body))
 
 def audit(report,reserved):
