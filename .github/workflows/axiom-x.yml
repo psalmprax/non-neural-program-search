@@ -60,6 +60,11 @@ jobs:
         run: |
           python -m unittest discover -s src -p 'test_axiom_x_inheritance_benchmark.py' -v
           python -m scientia_x.axiom_inheritance_benchmark > axiom_x/inheritance-benchmark.json
+      - name: Test ODE-X obstruction-driven representation experiment
+        working-directory: .
+        run: |
+          python -m unittest discover -s src -p 'test_axiom_x_obstruction.py' -v
+          python -m scientia_x.axiom_obstruction_benchmark > axiom_x/obstruction-benchmark.json
       - name: Record development-only transfer and acquisition timing
         run: |
           /usr/bin/time -v cargo run --offline --release --bin transfer_benchmark > transfer-benchmark.json 2> transfer-resource-report.txt
@@ -71,6 +76,7 @@ jobs:
           path: |
             axiom_x/common-benchmark.json
             axiom_x/inheritance-benchmark.json
+            axiom_x/obstruction-benchmark.json
             axiom_x/transfer-benchmark.json
             axiom_x/transfer-resource-report.txt
           retention-days: 30
