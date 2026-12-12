@@ -94,6 +94,8 @@ def audit_result(report, training, evaluation):
         if report["candidate"] is not None or report["complete"]:
             raise ValueError("budget-exhausted candidate promoted")
         return "ABSTAIN"
+    if report["complete"] != (report["status"]!="INSUFFICIENT"):
+        raise ValueError("inconsistent search completion claim")
     expected=independent_oracle(training)
     if (report["status"],report["order"],report["candidate"])!=expected:
         raise ValueError("independent bounded audit disagreement")
