@@ -33,3 +33,12 @@ jobs:
         env:
           AXIOM_X_ORACLE: axiom_x/target/debug/axiom_oracle
         run: python -m unittest discover -s src -p 'test_axiom_x_scientia_bridge.py' -v
+
+      - name: Record development-only transfer and acquisition timing
+        run: cargo run --offline --release --bin transfer_benchmark > transfer-benchmark.json
+      - name: Publish scoped development timing report
+        uses: actions/upload-artifact@v4
+        with:
+          name: axiom-x-transfer-development-timing
+          path: axiom_x/transfer-benchmark.json
+          retention-days: 30
