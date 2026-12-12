@@ -207,6 +207,12 @@ def audit(report,initial,evaluation):
         a,b,c,d=m
         return all(y*(1+d*x)==a+b*x+c*x*x for x,y in rows)
     ms=tuple(m for m in independent_universe() if consistent(m))
+    poly_count=sum(m[3]==0 for m in ms)
+    expected_language=[dict(operator="polynomial",status="CONSISTENT" if poly_count else "REFUTED",count=poly_count),
+                       dict(operator="linear_in_output_relation",status="EXPANDED",
+                            trigger="REFUTATION" if not poly_count else "OPEN_WORLD_CHECK",count=len(ms))]
+    if report["language"]!=expected_language[:len(report["language"])] or (report["complete"] and report["language"]!=expected_language):
+        raise ValueError("language expansion evidence mismatch")
     if report["spent"]!=len(report["trace"]) or report["spent"]>report["budget"]:
         raise ValueError("intervention accounting")
     for e in report["trace"]:
@@ -236,6 +242,10 @@ def audit(report,initial,evaluation):
         ms=tuple(m for m in ms if consistent(m))
         if e["after"] is not None and e["after"]!=len(ms):
             raise ValueError("archive replay")
+    if report["status"] not in ("UNIQUE_BOUNDED","NO_MODEL","AMBIGUOUS","UNRESOLVED_COMPUTATION") or not 0<=report["work"]["units"]<=report["cap"]:
+        raise ValueError("invalid result status or work")
+    if report["status"]=="AMBIGUOUS" and (not report["complete"] or len(ms)<2):
+        raise ValueError("invalid ambiguity claim")
     if report["complete"] and report["survivors"]!=[list(m) for m in ms]:
         raise ValueError("surviving operators mismatch")
     if not report["complete"] and report["survivors"] is not None:
