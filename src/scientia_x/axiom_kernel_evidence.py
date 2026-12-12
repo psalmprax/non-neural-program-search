@@ -225,3 +225,48 @@ def audit(source,entries,targets,report,evaluation):
     for p,(_,v) in zip(report["prediction"] or [None]*len(targets),evaluation):
         counts["abstentions" if p is None else "matches" if p==v else "mismatches"]+=1
     return counts
+
+
+def fault_sensitivity(source,entries,targets,report):
+    """Same paid transcript, tolerate at most one incorrect kernel response.
+
+    Entry observations are assumed exact. This is post-acquisition sensitivity,
+    not an optimal fault-aware measurement policy.
+    """
+    source,entries,targets=checked(source,entries,targets)
+    if report["sha256"]!=digest({k:v for k,v in report.items() if k!="sha256"}) or report["source_sha256"]!=digest([source,entries,targets]):
+        raise ValueError("unbound transcript")
+    ms=tuple(m for m in universe(source) if all(
+        response(m,tuple(e["query"]))==e["value"] for e in report["trace"] if e["query"][0]=="entry")
+        and sum(response(m,tuple(e["query"]))!=e["value"] for e in report["trace"] if e["query"][0]=="kernel")<=1)
+    complete=report["status"]!="UNRESOLVED_PLANNER"
+    body=dict(scope="at_most_one_kernel_flip_exact_entries",source_report_sha256=report["sha256"],
+              survivors=len(ms),status=("UNRESOLVED_PLANNER" if not complete else "COMPLETE_BOUNDED" if ms else "NO_MODEL"),
+              upper_rank=max(map(rank,ms)) if ms and complete else None,
+              common_kernel=[v for v in range(16) if all(response(m,("kernel",v)) for m in ms)] if ms and complete else None,
+              prediction=consensus(ms,targets) if ms and complete else None)
+    return dict(body,sha256=digest(body))
+
+def audit_fault_sensitivity(source,entries,targets,report,sensitivity,evaluation):
+    # Validate the original transcript and use independent full-space replay.
+    audit(source,entries,targets,report,evaluation)
+    if sensitivity["sha256"]!=digest({k:v for k,v in sensitivity.items() if k!="sha256"}) or sensitivity["source_report_sha256"]!=report["sha256"] or sensitivity["scope"]!="at_most_one_kernel_flip_exact_entries":
+        raise ValueError("fault report binding")
+    ms=[]
+    for m in range(65536):
+        if any(m>>i&1!=v for i,v in source):
+            continue
+        bad=[e for e in report["trace"] if independent_response(m,tuple(e["query"]))!=e["value"]]
+        if len(bad)<=1 and all(e["query"][0]=="kernel" for e in bad):
+            ms.append(m)
+    complete=report["status"]!="UNRESOLVED_PLANNER"
+    expected_status="UNRESOLVED_PLANNER" if not complete else "COMPLETE_BOUNDED" if ms else "NO_MODEL"
+    pred=[next(iter(s)) if len(s)==1 else None for i in targets for s in ({m>>i&1 for m in ms},)] if ms and complete else None
+    upper=max(map(independent_rank,ms)) if ms and complete else None
+    kernel=[v for v in range(16) if all(independent_response(m,("kernel",v)) for m in ms)] if ms and complete else None
+    if (sensitivity["survivors"],sensitivity["status"],sensitivity["prediction"],sensitivity["upper_rank"],sensitivity["common_kernel"])!=(len(ms),expected_status,pred,upper,kernel):
+        raise ValueError("fault sensitivity disagreement")
+    counts=dict(matches=0,mismatches=0,abstentions=0)
+    for p,(_,v) in zip(pred or [None]*len(targets),evaluation):
+        counts["abstentions" if p is None else "matches" if p==v else "mismatches"]+=1
+    return counts
