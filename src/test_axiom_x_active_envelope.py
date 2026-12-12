@@ -80,7 +80,7 @@ class ActiveEnvelopeTests(unittest.TestCase):
             forced=sum(len({m>>i&1 for m in rows})==1 for i in ts)
             base=(Fraction(forced),Fraction(-len({r for m,r in models})),Fraction(0))
             options=[base]
-            if budget:
+            if budget and forced<len(ts):
                 for q in remaining:
                     parts=[[p for p in models if p[0]>>q&1==v] for v in (0,1)]
                     if not all(parts):
