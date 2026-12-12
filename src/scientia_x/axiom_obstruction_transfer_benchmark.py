@@ -6,7 +6,7 @@ import json
 import statistics
 import time
 from .axiom_obstruction_transfer import (
-    DIM, ARMS, acquire, replay, solve, verify, validate, digest,
+    DIM, ARMS, acquire, replay, solve, verify, validate, digest, source_id,
 )
 
 PROTOCOL="ODE-X-TRANSFER-DEVELOPMENT-002"
@@ -56,7 +56,7 @@ def session(arm,source_rows,tasks):
         raise ValueError("invalid task set")
     if any({x for x,_ in train}&{x for x,_ in test} for _,train,test in tasks):
         raise ValueError("training/evaluation overlap")
-    if {digest(r) for r in source_rows}&{digest(train) for _,train,_ in tasks}:
+    if {source_id(r) for r in source_rows}&{source_id(train) for _,train,_ in tasks}:
         raise ValueError("source/target duplication")
     start,cpu=time.perf_counter_ns(),time.process_time_ns()
     selected=()
