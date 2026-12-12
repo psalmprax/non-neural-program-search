@@ -7,6 +7,9 @@ import UmsdLean.GeneratedPosthocSquareCandidate
 import UmsdLean.GeneratedPosthocSquareChecks
 import UmsdLean.GeneratedHidden001Candidate
 import UmsdLean.GeneratedHidden001FiniteModel
+import UmsdLean.GeneratedHidden001GroupCandidate
+import UmsdLean.GeneratedHidden001GroupFiniteModel
+import UmsdLean.GeneratedHidden001RightInverseProof
 
 /-!
 # UMSD frozen cross-domain fixture v1: Lean verification kernel.

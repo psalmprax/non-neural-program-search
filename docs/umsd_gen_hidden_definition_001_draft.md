@@ -178,3 +178,12 @@ It would **not** demonstrate:
 - cross-domain scientific transfer.
 
 This pilot is a disciplined test of definition-first rediscovery. Only after it passes its stated gates should the project consider broader signatures such as rings, modules, partial orders, actions, categories, or operator structures.
+
+## 10. Four-law group-package integration control (development-only)
+
+The current implementation extends the software integration control from a single associativity equation to the four familiar group reference laws: associativity, left identity, right identity, and left inverse. Both bounded training-only proposers must return the same normalized proposal ID for each equation before the package assembler receives those four explicitly selected IDs. The assembler independently rechecks every selected equation over all training assignments and writes them as the candidate's four axiom fields.
+
+The right-inverse equation is searched as a fifth training-supported proposal but is **not** selected as an axiom. It is written to `predicted_consequences` as a conjecture with explicit dependencies on the four selected axioms. A generated Lean proof then derives the right-inverse statement for an arbitrary model of the candidate package. Its derivation uses associativity, left identity, and left inverse; the right-identity axiom remains in the reference package but is not needed by this particular derivation. A separate bounded search also supplies a nontrivial size-two model, and a Lean certificate checks each of the four axiom fields on that concrete finite carrier.
+
+This is still a known-reference integration control. The proposer is being asked to recover familiar equations from synthetic finite groups, and the expected reference laws are known to the evaluator. Agreement between the two proposers is algorithmic agreement over shared observations and grammar, not independent review. The finite model witnesses one model only; the Lean derivation proves the stated right-inverse consequence from the encoded candidate fields, not that the candidate is equivalent to Mathlib's group structure, unique, minimal, or novel. The public development evaluator is not secret.
+
