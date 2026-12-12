@@ -239,16 +239,18 @@ def independent_predict(model,q=()):
     survivors=[]
     for w in WORLDS:
         if all(w[j]==v for j,v in q) and all(
-            w[j]==((model[j]>>(2*w[(j+1)%3]+w[(j+2)%3] if j!=1 else 2*w[0]+w[2]))&1)
+            w[j]==((model[j]>>sum(v*b for v,b in zip((w[k] for k in NODES if k!=j),(2,1))))&1)
             for j in NODES if j not in forced):
             survivors.append(w)
-    # Node 2's other-channel order is 0,1; node 0's is 1,2.
     if len(survivors)!=1:
         raise ValueError("nonunique independent prediction")
     return survivors[0]
 
 def audit(report,passive,evaluation):
     passive=validate_world(passive)
+    evaluation=tuple((q,validate_world(w,q)) for q,w in evaluation)
+    if tuple(q for q,_ in evaluation)!=HOLDOUT:
+        raise ValueError("evaluation catalog mismatch")
     survivors=[m for m in independent_models() if independent_predict(m)==passive]
     previous=digest(dict(passive=passive,arm=report["arm"],budget=report["budget"]))
     spent=0
@@ -267,6 +269,8 @@ def audit(report,passive,evaluation):
         previous=item["sha256"]
     if spent!=report["spent"] or spent>report["budget"] or previous!=report["trace_head"] or [list(m) for m in survivors]!=report["survivors"]:
         raise ValueError("archive replay mismatch")
+    if type(report["plan_work"]) is not int or not 0<=report["plan_work"]<=report["plan_cap"]:
+        raise ValueError("invalid reported planner work")
     if report["graph_count"]!=len({graph(m) for m in survivors}):
         raise ValueError("graph count mismatch")
     if len(survivors)==1:
