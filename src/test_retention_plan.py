@@ -1,0 +1,96 @@
+"""Independent exhaustive retention oracle and persistent execution checks."""
+from itertools import product
+import random
+
+import pytest
+
+from scientia_x import continuation as c, resumable_catalog as rc
+from scientia_x.cost_profiles import signature
+from scientia_x.meta_residual_plan import run_arm
+from scientia_x.retention_plan import optimal_schedule, compile_schedule, PlanLimit
+
+
+def exhaustive(queries, capacity):
+    results=[]
+    for choices in product(('scan','index'),repeat=len(queries)):
+        retained=None; cost=0
+        for (group,n,scan,hits),mode in zip(queries,choices):
+            cost+=1
+            if hits is None:
+                if mode!='index': break
+            elif mode=='scan':
+                cost+=scan
+            elif group is None or n>capacity:
+                break
+            else:
+                cost+=1+hits+(n if retained!=group else 0)
+                retained=group
+        else:
+            results.append((cost,choices))
+    return min(results)
+
+
+def test_exact_ordered_retention():
+    rng=random.Random(1212)
+    for _ in range(500):
+        sizes={g:rng.randint(1,8) for g in range(3)}
+        qs=[]
+        for i in range(rng.randint(1,8)):
+            g=rng.choice((0,1,2,None)); n=sizes[g] if g is not None else rng.randint(1,8)
+            qs.append((g,n,n,rng.choice((None,*range(n+1)))))
+        cap=rng.randint(0,8)
+        assert optimal_schedule(qs,capacity=cap,charge=lambda:True)==exhaustive(qs,cap)
+    # Keeping an index across a scan avoids a second build.
+    qs=[('a',10,10,0),(None,5,5,0),('a',10,10,0)]
+    assert optimal_schedule(qs,capacity=10,charge=lambda:True)==(20,('index','scan','index'))
+    with pytest.raises(PlanLimit):
+        optimal_schedule(qs,capacity=10,charge=lambda:False)
+
+
+@pytest.mark.parametrize('capacity',[0,4096])
+@pytest.mark.parametrize('rows',[tuple(product(range(-2,3),repeat=2)),((0,0),(1,0),(0,1))])
+def test_planned_continuation(tmp_path,capacity,rows):
+    cat=tmp_path/'catalog.db'
+    rc.advance(cat,2,5,budget=200000)
+    s=rc.CatalogSession(cat,2,5)
+    targets=tuple(dict.fromkeys((tuple(x+y for x,y in rows),tuple(x*y for x,y in rows))))
+    plan=compile_schedule(s,rows,targets,7,capacity=capacity)
+    assert plan['status']=='OPTIMAL_ORDERED_ONE_INDEX_MODEL'
+    path=tmp_path/'resume.db'
+    a=c.advance(path,s,rows,targets,7,budget=113,mode='planned',capacity=capacity,plan=plan)
+    assert not a['complete'] and not a['fits']
+    assert a['planned_execution_cost']==plan['execution_cost']
+    with pytest.raises(rc.CheckpointError):
+        c.advance(path,s,rows,targets,7,budget=1,mode='scan',capacity=capacity)
+    changed=dict(plan,execution_cost=plan['execution_cost']+1)
+    with pytest.raises(rc.CheckpointError):
+        c.advance(path,s,rows,targets,7,budget=1,mode='planned',capacity=capacity,plan=changed)
+    b=c.advance(path,s,rows,targets,7,budget=200000,mode='planned',capacity=capacity)
+    assert b['complete'] and a['attempts']+b['attempts']==b['cumulative']==plan['execution_cost']
+    assert b['planning_attempts']==plan['planning_attempts']
+    ref=run_arm('shared_scan',rows,targets,7,200000)
+    assert ref['complete'] and signature(b,rows,targets)==signature(ref,rows,targets)
+    for mode in ('scan','index'):
+        other=c.advance(tmp_path/f'{mode}.db',s,rows,targets,7,budget=200000,mode=mode,capacity=capacity)
+        assert other['complete'] and signature(other,rows,targets)==signature(ref,rows,targets)
+        assert plan['execution_cost']<=other['cumulative']
+    assert c.advance(path,s,rows,targets,7,budget=1,mode='planned',capacity=capacity)['attempts']==0
+
+
+def test_plan_limit_binding_and_reconciliation(tmp_path):
+    cat=tmp_path/'catalog.db'
+    rc.advance(cat,1,5,budget=200000)
+    s=rc.CatalogSession(cat,1,5)
+    rows=((0,),(1,),(2,)); targets=((0,1,4),)
+    limited=compile_schedule(s,rows,targets,7,planning_cap=1)
+    assert limited['status']=='PLANNING_LIMIT' and limited['planning_attempts']==1 and not limited['schedule']
+    with pytest.raises(rc.CheckpointError):
+        c.advance(tmp_path/'limited.db',s,rows,targets,7,budget=100,mode='planned',plan=limited)
+    plan=compile_schedule(s,rows,targets,7)
+    with pytest.raises(rc.CheckpointError):
+        c.advance(tmp_path/'wrong.db',s,rows,((0,1,2),),7,budget=100,mode='planned',plan=plan)
+    with pytest.raises(rc.CheckpointError):
+        c.advance(tmp_path/'bad.db',s,rows,targets,7,budget=200000,mode='planned',
+                  plan=dict(plan,execution_cost=plan['execution_cost']+1))
+    with pytest.raises(rc.CheckpointError):
+        c.advance(tmp_path/'missing.db',s,rows,targets,7,budget=100,mode='planned')
