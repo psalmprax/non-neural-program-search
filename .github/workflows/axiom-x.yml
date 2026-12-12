@@ -32,7 +32,9 @@ jobs:
         working-directory: .
         env:
           AXIOM_X_ORACLE: axiom_x/target/debug/axiom_oracle
-        run: python -m unittest discover -s src -p 'test_axiom_x_scientia_bridge.py' -v
+        run: |
+          python -m unittest discover -s src -p 'test_axiom_x_scientia_bridge.py' -v
+          python -m unittest discover -s src -p 'test_axiom_x_continuous_bridge.py' -v
 
       - name: Record development-only transfer and acquisition timing
         run: |
