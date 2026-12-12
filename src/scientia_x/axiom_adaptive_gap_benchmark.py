@@ -46,7 +46,20 @@ def fixture(name,n,seed):
     flip=[rng.randrange(2) for _ in order]
     return tuple(tuple(cols[q][i]^v for q,v in zip(order,flip)) for i in rows)
 
+def proc_memory():
+    """Linux executable RSS/high-water measurements; never estimate if unavailable."""
+    if sys.platform!="linux":
+        return {"rss_kib":None,"hwm_kib":None}
+    try:
+        with open("/proc/self/status",encoding="ascii") as f:
+            vals={line.split(":",1)[0]:int(line.split()[1]) for line in f
+                  if line.startswith(("VmRSS:","VmHWM:"))}
+        return {"rss_kib":vals.get("VmRSS"),"hwm_kib":vals.get("VmHWM")}
+    except (OSError,ValueError,IndexError):
+        return {"rss_kib":None,"hwm_kib":None}
+
 def session(arm,matrix,erasures,bound):
+    initial_memory=proc_memory()
     start,cpu=time.perf_counter_ns(),time.process_time_ns()
     tree=None
     program=None
@@ -97,7 +110,9 @@ def session(arm,matrix,erasures,bound):
                 exact_work=work,acquisition_cpu_ns=acquisition_cpu,
                 total_cpu_ns=time.process_time_ns()-cpu,
                 total_wall_ns=time.perf_counter_ns()-start,
-                peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss if sys.platform=="linux" else None,
+                peak_rss_kib=proc_memory()["hwm_kib"],
+                initial_memory=initial_memory,
+                rusage_peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss if sys.platform=="linux" else None,
                 records=records)
 
 def isolated(arm,matrix,erasures,bound):
@@ -158,7 +173,8 @@ def benchmark(rounds=2):
                 "structural compiler is balanced split on an acquired tree, generic balanced control has same inputs",
                 "fixed lower bound certified only when every query has a private witness",
                 "exact planner cap and subprocess timeout; no hard memory enforcement",
-                "Linux child peak RSS includes interpreter/imports, no energy or physical intervention cost",
+                "Linux /proc/self/status VmHWM measures executable high-water RSS including imports; rusage high-water is reported separately",
+                "no energy or physical intervention cost",
                 "public synthetic families and repeated scenarios, no external blind evaluation"])
 
 if __name__=="__main__":
