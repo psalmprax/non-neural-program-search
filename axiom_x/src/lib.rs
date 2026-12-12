@@ -11,6 +11,7 @@ pub mod rational;
 pub mod representation;
 pub mod search;
 pub mod cell;
+pub mod abstraction;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Op { Const(i64), Load(usize), Add, Mul, Neg }
 
