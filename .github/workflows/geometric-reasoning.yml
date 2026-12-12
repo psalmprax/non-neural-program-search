@@ -15,6 +15,7 @@ on:
       - 'scripts/bench_cost_profiles.py'
       - 'scripts/bench_analytical_cost.py'
       - 'scripts/bench_resumable_catalog.py'
+      - 'scripts/bench_continuation.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   pull_request:
@@ -32,6 +33,7 @@ on:
       - 'scripts/bench_cost_profiles.py'
       - 'scripts/bench_analytical_cost.py'
       - 'scripts/bench_resumable_catalog.py'
+      - 'scripts/bench_continuation.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   workflow_dispatch:
@@ -56,7 +58,7 @@ jobs:
           gcc --version | head -1
           python -VV
       - name: Run geometric, residual and active discovery regression suites
-        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py src/test_global_batch_plan.py src/test_meta_residual_plan.py src/test_cost_profiles.py src/test_analytical_cost.py src/test_resumable_catalog.py -q -rs --junitxml=geometric-regressions.xml
+        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py src/test_global_batch_plan.py src/test_meta_residual_plan.py src/test_cost_profiles.py src/test_analytical_cost.py src/test_resumable_catalog.py src/test_continuation.py -q -rs --junitxml=geometric-regressions.xml
       - name: Replay paired 64-bit search benchmark
         env:
           PYTHONPATH: src
@@ -297,6 +299,37 @@ jobs:
                       assert v["attempts"]==v["materialized"]+v["planning_attempts"]+v["execution_attempts"]
           print("Persistent resume and reusable prepared-layer accounting verified")
           PY
+      - name: Reproduce target-specific checkpoint and cross-strategy continuation
+        env:
+          PYTHONPATH: src
+        run: python scripts/bench_continuation.py > continuation.json
+      - name: Verify continuation parity and charged work
+        run: |
+          python - <<'PY'
+          import json
+          with open("continuation.json") as f:
+              report = json.load(f)
+          assert report["protocol"] == "RESIDUAL-ABLATION-011-continuation-development"
+          expected = {(7,"dense"):(3552,895,1149,1207),
+                      (7,"sparse"):(3552,1406,1643,1718),
+                      (9,"dense"):(16475,3403,3845,4158),
+                      (9,"sparse"):(16475,5863,6262,6618),
+                      (11,"dense"):(118673,20188,22661,23417),
+                      (11,"sparse"):(118673,38238,40495,41467)}
+          records=report["records"]
+          assert len(records)==6 and {(r["size"],r["case"]) for r in records}==set(expected)
+          for r in records:
+              a=r["arms"]
+              assert (a["direct_scan"]["attempts"],a["direct_index"]["attempts"],
+                      a["switch"]["attempts"],a["switch"]["restart_attempts"])==expected[r["size"],r["case"]]
+              assert a["resume_index"]["counts"]==a["direct_index"]["counts"]
+              assert a["resume_index"]["restart_attempts"]==a["resume_index"]["attempts"]+a["resume_index"]["prefix"]
+              assert a["switch"]["switches"]==1
+              assert all(x["attempts"]==sum(x["counts"].values()) for x in a.values())
+          assert sum(r["arms"]["switch"]["attempts"] for r in records)==76055
+          assert sum(r["arms"]["switch"]["restart_attempts"] for r in records)==78585
+          print("Target-specific continuation and restart comparison reproduced")
+          PY
       - name: Publish reproduction evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -314,6 +347,7 @@ jobs:
             cost-profiles.json
             analytical-cost.json
             resumable-catalog.json
+            continuation.json
           if-no-files-found: warn
           retention-days: 30
 
