@@ -106,6 +106,18 @@ class BridgeTests(unittest.TestCase):
         self.assertTrue(s.archive.ledger.verify())
         s.archive.ledger.close()
 
+    def test_out_of_model_support_is_not_promoted(self):
+        s=AxiomScientiaSession(CANDIDATES,PurePredictor())
+        selected=s.plan([(2,1.0)],sigma=0.25).selected
+        with self.assertRaisesRegex(ValueError,"outside all model predictions"):
+            s.observe(selected,1000,observation_id="outlier-001",source="fixture")
+        self.assertEqual(dict(s.posterior),{"linear":0.25,"quadratic":0.75})
+        events=[e for e in s.archive.ledger.events
+                if e.event_type=="axiom_x.out_of_model_support"]
+        self.assertEqual(len(events),1)
+        self.assertTrue(s.archive.ledger.verify())
+        s.archive.ledger.close()
+
     def test_native_checked_execution(self):
         path=os.environ.get("AXIOM_X_ORACLE")
         if not path:
