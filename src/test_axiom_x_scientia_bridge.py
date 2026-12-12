@@ -88,6 +88,24 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(dict(s.posterior),{"linear":0.25,"quadratic":0.75})
         s.archive.ledger.close()
 
+    def test_multistep_policy_and_failed_execution_evidence(self):
+        s=AxiomScientiaSession(CANDIDATES,PurePredictor())
+        policy=s.plan_adaptive([(2,1.0),(3,2.0)],sigma=0.25,
+                               total_budget=2.0,max_search_nodes=200)
+        self.assertIn(policy["status"],("PLANNED","NO_INFORMATIVE_PLAN"))
+        self.assertEqual(policy["status"],"PLANNED")
+        selected=s.plan([(2,1.0)],sigma=0.25).selected
+        def fail(_x):
+            raise OSError("fixture simulator is unavailable")
+        with self.assertRaises(OSError):
+            s.execute(selected,fail,observation_id="failed-001",source="fixture")
+        self.assertEqual(dict(s.posterior),{"linear":0.25,"quadratic":0.75})
+        failures=[event for event in s.archive.ledger.events
+                  if event.event_type=="axiom_x.experiment_execution_failed"]
+        self.assertEqual(len(failures),1)
+        self.assertTrue(s.archive.ledger.verify())
+        s.archive.ledger.close()
+
     def test_native_checked_execution(self):
         path=os.environ.get("AXIOM_X_ORACLE")
         if not path:
