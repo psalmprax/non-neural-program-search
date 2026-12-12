@@ -33,3 +33,42 @@ Run:
 python -m unittest discover -s src -p 'test_axiom_x_adaptive_gap.py' -v
 python -m scientia_x.axiom_adaptive_gap_benchmark
 ```
+
+## Measured result — 2026-12-12
+
+Implementation commit e3badfc6ba58310266a95a7a2ad57b99e0e53a58; AXIOM-X CI #115 https://github.com/psalmprax/non-neural-program-search/actions/runs/48931873548. All six initial regression tests and the benchmark step passed.
+
+| Family | Fixed clean | Exact adaptive clean | Fixed one erasure | Exact adaptive one erasure |
+|---|---:|---:|---:|---:|
+| Balanced 8 | 7 | 3 | 14 | 4 |
+| Balanced 16 | 15 | 4 | 30 | 5 |
+| Path 8 | 7 | 3 | 14 | 4 |
+| Irregular 8 | 7 | 4 | 14 | 5 |
+| Star 8 (negative control) | 7 | 7 | 14 | 8 |
+
+The star fails the required clean gap and was excluded from comparative timing by the predeclared rule; its erasure gap is reported separately. Four comparison families, four arms, two measurement envelopes, two budget levels and two rounds yielded 14,336 records, including repeated trajectories. No evaluation mismatches in any arm. Every arm solved all 1,792 records per arm under the generous budgets. At the tight adaptive budgets, every adaptive arm solved 1,792/1,792; fixed solved 18/80 clean and 272/1,712 erasure records, total 290/1,792. Unsolved fixed cases abstained. These are constructed exhaustive scenarios, not independent discoveries.
+
+Measured median total CPU per isolated session, one-erasure regime (ms, includes both budget levels and independent replay):
+
+| Family | Fixed | Generic balanced | Exact adaptive | Acquired structural |
+|---|---:|---:|---:|---:|
+| Balanced 8 | 27.834 | 21.116 | 21.026 | 21.321 |
+| Balanced 16 | 321.855 | 182.313 | 199.281 | 193.413 |
+| Path 8 | 27.988 | 21.125 | 22.012 | 22.063 |
+| Irregular 8 | 28.467 | 20.825 | 21.833 | 22.141 |
+
+The structural compiler has identical programs to the generic balanced control and higher descriptive CPU medians in every family in both regimes. Fixed arm CPU is not an equal-coverage comparison at tight budgets; the table includes generous and tight runs. The measured adaptive/fixed cost gap cannot be attributed to an ODE-X-specific mechanism.
+
+## Stronger mathematical disposition: structural equivalence
+
+For a certified tree and a connected surviving vertex set S, a cut induced by edge (u,v) partitions S nontrivially if and only if both u and v belong to S: if S intersects both sides, the unique tree path between those vertices crosses (u,v) and lies in S. Conversely, if both endpoints are in S the cut necessarily splits S. Either response restricts S to a connected component, preserving the invariant by induction. Hence the structural edge compiler and generic matrix compiler consider precisely the same informative queries at each node, apply the same balance score and query-ID tie break, and generate identical decision trees. This conclusion is independent of CPU timing.
+
+A separate local exhaustive check enumerated all connected vertex subsets of the five generating trees and compared these two query-eligibility predicates: balanced8 392, balanced16 28,140, path8 252, irregular8 371, star8 945 comparisons, total 30,100, without disagreement. The proof, not the finite checks alone, establishes equivalence within the specified tree class.
+
+## Resource-accounting correction
+
+Initial run #115 reported rusage peak RSS per subprocess. Some smaller later sessions had higher values than larger earlier sessions; this may reflect interpreter/startup or inherited process high-water effects and retained benchmark data, so do not interpret those values as algorithm-only memory or a reliable memory advantage. Follow-up commits 5a436636761b315e8865164d5b9c27e1dd17f21f and 66f0b4bf3325f7adc34247b82702fd6bfc4d3ce9 separate Linux executable VmHWM from rusage peak, record initial VmRSS/VmHWM, and add parser and missing-metric regressions. The revised memory metric remains inclusive of imports and retained records; no hard memory enforcement or energy measurement. Revised CI is separate from run #115; do not claim those follow-up tests passed until verified.
+
+**Decision:** accept the strict adaptive-gap precheck, tree-cut certificates, independent replay and isolated CPU measurement as bounded capabilities. Demote the structural balanced compiler to a certificate-producing alternative, not a distinctive discovery policy. The generic balanced compiler is the simpler preferred method for these fixtures. This resolves the 008 no-gap limitation in the specified families, not the broader representation-separation problem. Detectable erasure handling does not establish robustness to unknown corruption or continuous noise.
+
+**Next gate:** stop iterating on supplied complete prediction matrices as a proxy for autonomous intelligence. Require a task where the prediction structure itself must be acquired from incomplete source observations, with independently sealed target evidence, a competitive generic representation learner and a matched exact or symbolic control. Test whether the acquired representation enables a capability unavailable to those controls under the same evidence and resource bounds. Register missing physical costs, calibration, external adjudication and scientific novelty as open blockers. No stage 3–7 advancement or governance changes.
