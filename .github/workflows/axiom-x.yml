@@ -4,6 +4,8 @@ on:
     paths:
       - 'axiom_x/**'
       - '.github/workflows/axiom-x.yml'
+      - 'src/scientia_x/axiom_*.py'
+      - 'src/test_axiom_x_*.py'
   workflow_dispatch:
 permissions:
   contents: read
@@ -49,6 +51,15 @@ jobs:
         env:
           AXIOM_X_SEARCH: axiom_x/target/debug/axiom_search
         run: python -m scientia_x.axiom_benchmark > axiom_x/common-benchmark.json
+      - name: Build release inheritance session
+        run: cargo build --offline --release --bin inheritance_session
+      - name: Test and measure acquisition-inclusive public sessions
+        working-directory: .
+        env:
+          AXIOM_X_INHERITANCE: axiom_x/target/release/inheritance_session
+        run: |
+          python -m unittest discover -s src -p 'test_axiom_x_inheritance_benchmark.py' -v
+          python -m scientia_x.axiom_inheritance_benchmark > axiom_x/inheritance-benchmark.json
       - name: Record development-only transfer and acquisition timing
         run: |
           /usr/bin/time -v cargo run --offline --release --bin transfer_benchmark > transfer-benchmark.json 2> transfer-resource-report.txt
@@ -59,6 +70,7 @@ jobs:
           name: axiom-x-transfer-development-timing
           path: |
             axiom_x/common-benchmark.json
+            axiom_x/inheritance-benchmark.json
             axiom_x/transfer-benchmark.json
             axiom_x/transfer-resource-report.txt
           retention-days: 30
