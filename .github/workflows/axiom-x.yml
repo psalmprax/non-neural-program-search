@@ -114,6 +114,12 @@ jobs:
           python -m unittest discover -s src -p 'test_axiom_x_experiment_programs.py' -v
           python -m scientia_x.axiom_experiment_programs_benchmark > axiom_x/experiment-programs-benchmark.json
           python -c 'import json; d=json.load(open("axiom_x/experiment-programs-benchmark.json")); print("ODE-X PROGRAM PRECHECK", json.dumps(d["prechecks"], sort_keys=True)); print("ODE-X PROGRAM SUMMARY", json.dumps(d["summary"], sort_keys=True)); print("ODE-X PROGRAM CONTROLS", json.dumps(d["controls"], sort_keys=True))'
+      - name: Test prechecked adaptive gaps and isolated structural compilation
+        working-directory: .
+        run: |
+          python -m unittest discover -s src -p 'test_axiom_x_adaptive_gap.py' -v
+          python -m scientia_x.axiom_adaptive_gap_benchmark > axiom_x/adaptive-gap-benchmark.json
+          python -c 'import json; d=json.load(open("axiom_x/adaptive-gap-benchmark.json")); print("ODE-X ADAPTIVE GAP PRECHECK", json.dumps(d["prechecks"], sort_keys=True)); print("ODE-X ADAPTIVE GAP SUMMARY", json.dumps(d["summary"], sort_keys=True))'
       - name: Record development-only transfer and acquisition timing
         run: |
           /usr/bin/time -v cargo run --offline --release --bin transfer_benchmark > transfer-benchmark.json 2> transfer-resource-report.txt
@@ -134,6 +140,7 @@ jobs:
             axiom_x/graph-benchmark.json
             axiom_x/coevolution-benchmark.json
             axiom_x/experiment-programs-benchmark.json
+            axiom_x/adaptive-gap-benchmark.json
             axiom_x/transfer-benchmark.json
             axiom_x/transfer-resource-report.txt
           retention-days: 30
