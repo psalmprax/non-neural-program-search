@@ -80,7 +80,7 @@ class BridgeTests(unittest.TestCase):
         original=selected.experiment
         forged=Experiment(original.experiment_id,original.description,original.cost,
                           {hid:{"bin:0":0.5,"bin:1":0.5} for hid in selected.predictions},
-                          metadata=original.metadata)
+                          metadata=original.to_dict()["metadata"])
         tampered=SelectedExperiment(selected.x,selected.noise_sigma,
             selected.thresholds,selected.predictions,forged,selected.score)
         with self.assertRaisesRegex(ValueError,"recorded plan"):
