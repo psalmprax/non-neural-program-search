@@ -23,6 +23,7 @@ on:
       - 'scripts/bench_stochastic_acquisition.py'
       - 'scripts/bench_empirical_cost.py'
       - 'scripts/bench_deadline_monitor.py'
+      - 'scripts/bench_regime_audit.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   pull_request:
@@ -48,6 +49,7 @@ on:
       - 'scripts/bench_stochastic_acquisition.py'
       - 'scripts/bench_empirical_cost.py'
       - 'scripts/bench_deadline_monitor.py'
+      - 'scripts/bench_regime_audit.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   workflow_dispatch:
@@ -72,7 +74,7 @@ jobs:
           gcc --version | head -1
           python -VV
       - name: Run geometric, residual and active discovery regression suites
-        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py src/test_global_batch_plan.py src/test_meta_residual_plan.py src/test_cost_profiles.py src/test_analytical_cost.py src/test_resumable_catalog.py src/test_continuation.py src/test_retention_plan.py src/test_fused_residual.py src/test_persistent_fused.py src/test_budgeted_fused.py src/test_physical_fused.py src/test_metered_fused.py src/test_physical_profiles.py src/test_acquisition.py src/test_stochastic_acquisition.py src/test_empirical_cost.py src/test_deadline_monitor.py -q -rs --junitxml=geometric-regressions.xml
+        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py src/test_global_batch_plan.py src/test_meta_residual_plan.py src/test_cost_profiles.py src/test_analytical_cost.py src/test_resumable_catalog.py src/test_continuation.py src/test_retention_plan.py src/test_fused_residual.py src/test_persistent_fused.py src/test_budgeted_fused.py src/test_physical_fused.py src/test_metered_fused.py src/test_physical_profiles.py src/test_acquisition.py src/test_stochastic_acquisition.py src/test_empirical_cost.py src/test_deadline_monitor.py src/test_regime_audit.py -q -rs --junitxml=geometric-regressions.xml
       - name: Replay paired 64-bit search benchmark
         env:
           PYTHONPATH: src
@@ -572,6 +574,47 @@ jobs:
           assert z["account"]["blocked"]==(z["status"]=="ENVELOPE_OVERRUN")
           print("Separate physical watchdog endpoint:",z["status"])
           PY
+      - name: Reproduce bounded paired computational regime comparison
+        env:
+          PYTHONPATH: src
+        run: python scripts/bench_regime_audit.py > regime-audit.json
+      - name: Verify paired loss and randomization reference
+        run: |
+          python - <<'PY'
+          import json, random
+          from fractions import Fraction as F
+          from itertools import product
+          with open("regime-audit.json") as f: r=json.load(f)
+          assert r["protocol"]=="015C3B2B2-paired-contention-development"
+          p=r["plan"]; rows=r["records"]; helper=r["helper"]; a=r["report"]
+          assert p["pairs"]==12 and p["arm"]=="compact" and p["seed"]==153221 and p["cap_us"]==500000
+          assert p["alpha"]==[1,20] and p["intervention"]=="same-core-busy-helper-v1"
+          rng=random.Random(p["seed"])
+          assert p["order"]==[rng.getrandbits(1) for _ in range(12)]
+          assert len(rows)==len(helper)==24 and [x[0] for x in rows]==list(range(1,25))
+          assert [h["treated"] for h in helper]==[t for b in p["order"] for t in ((True,False) if b else (False,True))]
+          assert all(h["helper_cpu_us"]>0 and h["helper_elapsed_us"]>0 if h["treated"] else h["helper_cpu_us"]==h["helper_elapsed_us"]==0 for h in helper)
+          assert all(x[1]==p["scope"] and x[2]=="compact" and x[3:5]==[5000000,10000000] for x in rows)
+          assert all(x[-1] is not None and (not x[-1]["complete"] or x[-1]["signature"]==r["reference_signature"]) for x in rows)
+          assert r["account"]["trials"]==24
+          assert r["account"]["cpu_accounted_us"]==sum(v["cpu_us"] if v["complete"] else c for _,_,_,c,_,v in rows)
+          assert r["account"]["wall_accounted_us"]==sum(v["wall_us"] if v["complete"] else w for _,_,_,w,v in rows)
+          if r["account"]["blocked"]:
+              assert a["status"]=="PROFILE_BLOCKED" and not a["promote"]
+          else:
+              losses=[min(p["cap_us"],x[-1]["wall_us"]) if x[-1]["complete"] else p["cap_us"] for x in rows]
+              control=[v for v,h in zip(losses,helper) if not h["treated"]]
+              treated=[v for v,h in zip(losses,helper) if h["treated"]]
+              ds=[b-a for a,b in zip(control,treated)]
+              prob=F(sum(sum(s*d for s,d in zip(signs,ds))>=sum(ds) for signs in product((-1,1),repeat=12)),4096)
+              assert a["control_losses_us"]==control and a["intervention_losses_us"]==treated and a["differences_us"]==ds
+              assert F(*a["pvalue"])==prob and F(*a["mean_difference_us"])==F(sum(ds),12)
+              assert a["noncompletions"]==sum(not x[-1]["complete"] for x in rows)
+              assert a["plan_digest"]==p["digest"] and not a["promote"]
+              assert a["status"]==("INTERVENTION_DEGRADATION_SUPPORTED_IF_DESIGN_HOLDS" if prob<=F(1,20) else "DEGRADATION_NOT_ESTABLISHED")
+              print("paired control/treated mean us",sum(control)/12,sum(treated)/12,"reference p",float(prob))
+          print("helper CPU us",sum(h["helper_cpu_us"] for h in helper))
+          PY
       - name: Publish reproduction evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -596,6 +639,7 @@ jobs:
             stochastic-acquisition.json
             empirical-cost.json
             deadline-monitor.json
+            regime-audit.json
           if-no-files-found: warn
           retention-days: 30
 
