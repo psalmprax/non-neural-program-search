@@ -4,7 +4,7 @@ import resource
 import subprocess
 import sys
 import time
-from .axiom_kernel_evidence import ARMS,discover,audit,response,catalog,universe,consensus,digest
+from .axiom_kernel_evidence import ARMS,discover,audit,response,catalog,universe,consensus,digest,fault_sensitivity,audit_fault_sensitivity
 from .axiom_active_envelope import rank
 from .axiom_partial_structure_benchmark import limits,MEMORY_LIMIT,CPU_LIMIT,WALL_LIMIT
 from .axiom_adaptive_gap_benchmark import proc_memory
@@ -47,6 +47,10 @@ def session(case,arm,budget):
     learner_cpu=time.process_time_ns()-start
     frozen=digest(report)
     counts=audit(source,entries,targets,report,evaluation)
+    sensitivity=fault_sensitivity(source,entries,targets,report)
+    robust_counts=audit_fault_sensitivity(source,entries,targets,report,sensitivity,evaluation)
+    if robust_counts['mismatches']:
+        raise ValueError('wrong prediction within one-probe fault envelope')
     if calls!=[tuple(e["query"]) for e in report["trace"]] or frozen!=digest(report):
         raise ValueError("measurement accounting")
     if name!="corrupted_probe" and counts["mismatches"]:
@@ -54,7 +58,7 @@ def session(case,arm,budget):
     if name!="corrupted_probe" and report["certified_upper_rank"]<rank(m):
         raise ValueError("false upper rank")
     return dict(case=name,true_rank=rank(m),arm=arm,budget=budget,report=report,counts=counts,
-                corrupted=corrupted,learner_cpu_ns=learner_cpu,total_cpu_ns=time.process_time_ns()-start,
+                corrupted=corrupted,sensitivity=sensitivity,robust_counts=robust_counts,learner_cpu_ns=learner_cpu,total_cpu_ns=time.process_time_ns()-start,
                 initial_memory=initial_memory,peak_rss_kib=proc_memory()["hwm_kib"],
                 limits=dict(address_space_bytes=resource.getrlimit(resource.RLIMIT_AS)[0],
                             cpu_seconds=resource.getrlimit(resource.RLIMIT_CPU)[0]),
@@ -82,8 +86,9 @@ def benchmark():
             bad=next(r for r in rr if r["case"]=="corrupted_probe")
             summary[str(budget)][arm]=dict(
                 clean={k:sum(r["counts"][k] for r in clean) for k in ("matches","mismatches","abstentions")},
+                robust_clean={k:sum(r["robust_counts"][k] for r in clean) for k in ("matches","mismatches","abstentions")},
                 clean_spent=sum(r["report"]["spent"] for r in clean),
-                corrupted=dict(counts=bad["counts"],applied=bad["corrupted"],status=bad["report"]["status"]),
+                corrupted=dict(counts=bad["counts"],applied=bad["corrupted"],robust_counts=bad["robust_counts"],status=bad["report"]["status"]),
                 cases={r["case"]:dict(counts=r["counts"],upper=r["report"]["certified_upper_rank"],
                         ranks=r["report"]["possible_ranks"],spent=r["report"]["spent"],
                         status=r["report"]["status"]) for r in rr})
@@ -93,6 +98,7 @@ def benchmark():
                              "global probes indirectly depend on reserved values; not independent held-out evidence",
                              "declared row-parity cost, not measured physical expense",
                              "uniform completion prior uncalibrated",
+                             "one-fault sensitivity is post-acquisition, not fault-aware adaptive optimization",
                              "independent implementation audit, not independently authenticated measurement",
                              "no rank envelope assumed; fixed 4x4 binary semantics remain supplied"])
 
