@@ -23,9 +23,11 @@ class MultiplicativeIndex:
     nonzero. All index entries and probes are charged before execution.
     """
 
-    def __init__(self, partners, charge):
+    def __init__(self, partners, charge, *, full_index=None):
         self.partners = partners
         self.charge = charge
+        # Reuse the caller's already charged, identical full-vector index.
+        self.full_index = full_index
         self.indexes = {}
         self.probes = self.insertions = self.impossible = 0
 
@@ -42,6 +44,9 @@ class MultiplicativeIndex:
             return ()
         if not support:
             return self.partners
+        if len(support) == len(factor) and self.full_index is not None:
+            key = tuple(quotient(y, a) for a, y in zip(factor, target))
+            return self.full_index.get(key, ())
         if support not in self.indexes:
             index = defaultdict(list)
             for b in self.partners:
