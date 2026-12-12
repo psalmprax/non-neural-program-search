@@ -198,6 +198,33 @@ class AxiomScientiaSession:
         return PlanningResult("SELECTED",
             SelectedExperiment(x, sigma, thresholds, predictions, experiment, chosen))
 
+    def plan_adaptive(self, inputs: Sequence[tuple[int,float]], *, sigma: float,
+                      total_budget: float, max_search_nodes: int = 20000,
+                      max_depth: int | None = None) -> dict:
+        """Reuse SCIENTIA-X exact finite-budget policy search (no execution)."""
+        if len(inputs)>20:
+            return {"status":"UNRESOLVED_SEARCH_BUDGET","reason":"experiment bank cap"}
+        if isinstance(total_budget,bool) or not isinstance(total_budget,(int,float)) or not math.isfinite(total_budget) or total_budget<0:
+            raise ValueError("total_budget must be finite and nonnegative")
+        seen=self._seen_inputs()
+        used=set()
+        bank=[]
+        for x,cost in inputs:
+            _integer(x)
+            if x in used:
+                return {"status":"INVALID_INPUT","reason":"duplicate input"}
+            used.add(x)
+            if x in seen:
+                continue
+            try:
+                built=self._build(x,cost,sigma)
+            except (ArithmeticError,RuntimeError,OverflowError,ValueError) as exc:
+                return {"status":"UNRESOLVED_PREDICTION","reason":str(exc)}
+            if built is not None:
+                bank.append(built[0])
+        return self.archive.plan_adaptive_experiments(bank,total_budget=total_budget,
+                        max_search_nodes=max_search_nodes,max_depth=max_depth)
+
     def observe(self, selection: SelectedExperiment, measurement: float, *,
                 observation_id: str, source: str) -> PosteriorSnapshot:
         if not isinstance(selection, SelectedExperiment):
@@ -237,5 +264,13 @@ class AxiomScientiaSession:
             raise TypeError("executor must be callable")
         if selection.x in self._seen_inputs():
             raise ValueError("input already observed")
-        value = executor(selection.x)  # exceptions propagate; failed experiments are not observations
+        try:
+            value = executor(selection.x)
+        except Exception as exc:
+            self.archive.ledger.append("axiom_x.experiment_execution_failed",{
+                "observation_id":observation_id,"experiment_id":selection.experiment.experiment_id,
+                "x":selection.x,"source":source,"error_type":type(exc).__name__,
+                "status":"EXECUTION_FAILED_NO_MEASUREMENT",
+            })
+            raise
         return self.observe(selection, value, observation_id=observation_id, source=source)
