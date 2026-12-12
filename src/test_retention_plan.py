@@ -94,3 +94,35 @@ def test_plan_limit_binding_and_reconciliation(tmp_path):
                   plan=dict(plan,execution_cost=plan['execution_cost']+1))
     with pytest.raises(rc.CheckpointError):
         c.advance(tmp_path/'missing.db',s,rows,targets,7,budget=100,mode='planned')
+
+
+def slow_dp(queries,capacity):
+    states={None:(0,())}
+    for group,n,scan,hits in queries:
+        nxt={}
+        def offer(k,v): nxt[k]=min(nxt.get(k,v),v)
+        for g,(cost,path) in states.items():
+            if hits is None:
+                offer(g,(cost+1,path+('index',)))
+                continue
+            offer(g,(cost+1+scan,path+('scan',)))
+            if group is not None and n<=capacity:
+                offer(group,(cost+2+hits+(n if g!=group else 0),path+('index',)))
+        states=nxt
+    return min(states.values())
+
+
+def test_linear_transition_bound():
+    rng=random.Random(1213)
+    for _ in range(200):
+        sizes={g:rng.randint(1,20) for g in range(12)}
+        qs=[]
+        for i in range(64):
+            g=rng.choice((*sizes,None)); n=sizes[g] if g is not None else rng.randint(1,20)
+            qs.append((g,n,n,rng.choice((None,*range(n+1)))))
+        cap=rng.randint(0,20); charges=0
+        def charge():
+            nonlocal charges
+            charges+=1; return True
+        assert optimal_schedule(qs,capacity=cap,charge=charge)==slow_dp(qs,cap)
+        assert charges<=3*len(qs)
