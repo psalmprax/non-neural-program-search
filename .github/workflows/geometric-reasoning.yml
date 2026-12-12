@@ -11,6 +11,7 @@ on:
       - 'scripts/bench_masked_residual.py'
       - 'scripts/bench_global_residual_plan.py'
       - 'scripts/bench_global_batch_plan.py'
+      - 'scripts/bench_meta_residual_plan.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   pull_request:
@@ -24,6 +25,7 @@ on:
       - 'scripts/bench_masked_residual.py'
       - 'scripts/bench_global_residual_plan.py'
       - 'scripts/bench_global_batch_plan.py'
+      - 'scripts/bench_meta_residual_plan.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   workflow_dispatch:
@@ -48,7 +50,7 @@ jobs:
           gcc --version | head -1
           python -VV
       - name: Run geometric, residual and active discovery regression suites
-        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py src/test_global_batch_plan.py -q -rs --junitxml=geometric-regressions.xml
+        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py src/test_global_batch_plan.py src/test_meta_residual_plan.py -q -rs --junitxml=geometric-regressions.xml
       - name: Replay paired 64-bit search benchmark
         env:
           PYTHONPATH: src
@@ -162,6 +164,44 @@ jobs:
         env:
           PYTHONPATH: src
         run: python scripts/bench_global_residual_plan.py > global-residual.json
+      - name: Verify finite-model meta optimization and calibration transfer
+        env:
+          PYTHONPATH: src
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: python scripts/bench_meta_residual_plan.py > meta-residual.json
+      - name: Check meta-policy coverage and accounting
+        run: |
+          python - <<'PY'
+          import json
+          with open("meta-residual.json") as f:
+              report = json.load(f)
+          assert report["protocol"] == "RESIDUAL-ABLATION-007-meta-development"
+          assert report["arms"] == ["separate_fixed","separate_global","shared_scan","shared_global"]
+          expected = {"7-1":952,"7-3":2021,"9-1":5628,"9-3":7254,"11-1":29664,
+                      "11-3":38223,"sparse-3":2488}
+          records = report["records"]
+          assert len(records) == 7 and {r["workload"] for r in records} == set(expected)
+          for r in records:
+              assert r["meta_attempts"] == expected[r["workload"]]
+              assert r["regret"] == r["meta_attempts"] - min(r["eval_costs"]) == 1
+              assert r["calibration_attempts"] == sum(map(sum,r["calibration_costs"]))
+              assert r["policy"]["status"] == "OPTIMAL_FINITE_REGRET_MODEL"
+              assert r["policy"]["required_budget"] <= 2000000
+              assert r["meta_attempts"] == sum(1+t["attempts"] for t in r["trace"])
+              assert r["rigid_attempts"] == sum(1+t["attempts"] for t in r["rigid_trace"])
+              assert r["scheduled_path"] and len(r["trace"]) == 1
+          assert sum(r["calibration_attempts"] for r in records) == 1468376
+          assert sum(r["policy"]["planning_attempts"] for r in records) == 52
+          assert sum(r["meta_attempts"] for r in records) == 86230
+          assert sum(r["rigid_attempts"] for r in records) == 120261
+          trial = report["cap_sensitive_trial"]
+          assert len(trial["actions"]) == 9 and any(a[0]==4 for a in trial["actions"])
+          assert trial["calibration_attempts"] == 41744
+          assert trial["policy"]["status"] == "OPTIMAL_FINITE_REGRET_MODEL"
+          assert trial["evaluation_attempts"] == 2488
+          print("Meta calibration, finite-model guarantees and evaluation counts verified")
+          PY
       - name: Publish reproduction evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -175,6 +215,7 @@ jobs:
             deep-residual.json
             masked-residual.json
             global-residual.json
+            meta-residual.json
           if-no-files-found: warn
           retention-days: 30
 
