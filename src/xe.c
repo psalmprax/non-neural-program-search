@@ -984,6 +984,10 @@ double xe_score(const float *x) { XE_ENSURE(); return NT ? score(x) : 0.0; }
 typedef struct {
     int PARTNER;
     long long NPARTNERHIT;
+#ifdef DOM_PARTNER_PROJECTION
+    int projection_disabled;
+    dom_projection *projection;
+#endif
     uint8_t *PREC;
     size_t precsz;
     uint8_t *TCELLS;                                  /* trace: where to copy each kept value's record, or NULL */
@@ -999,12 +1003,43 @@ void xe_set_trace_cells(uint8_t *buf) { XE_ENSURE(); TCELLS = buf; }
 size_t xe_record_size(void) { XE_ENSURE(); return RS; }
 size_t xe_record_offset(void) { return OFF; }
 void xe_set_partner(int on) { XE_ENSURE(); PARTNER = on; }
+void xe_set_partner_projection(int on) {
+#ifdef DOM_PARTNER_PROJECTION
+    XE_ENSURE();
+    XG(xgp).projection_disabled = !on;
+#else
+    (void)on;
+#endif
+}
+#ifdef DOM_PARTNER_PROJECTION
+static inline dom_projection *active_projection(void) {
+    return XG(xgp).projection_disabled ? NULL : XG(xgp).projection;
+}
+static void reset_projection(void) {
+    if (XG(xgp).projection_disabled) return;
+    if (!XG(xgp).projection) XG(xgp).projection = malloc(sizeof(dom_projection));
+    dom_projection *p = XG(xgp).projection;
+    if (!p) return;  /* Optional index. Exact lookup still works. */
+    memset(p, 0, sizeof(*p));
+    p->target = dom_project((const cell *)(TARGET + OFF), NEX);
+    for (size_t i = 0; i < nval; i++) dom_project_insert(p, vcell((uint32_t)i, 0), NEX);
+}
+#endif
 static int partner_check(uint32_t a) {
 #ifdef DOM_PARTNERS
+#ifdef DOM_PARTNER_PROJECTION
+    dom_projection *p = active_projection();
+    dom_signature signature = {0};
+    /* Insert before probing because both arguments can be the same value. */
+    if (p) signature = dom_project_insert(p, vcell(a, 0), NEX);
+#endif
     if (precsz < RS) { free(PREC); PREC = xr(calloc(1, RS)); precsz = RS; }
     for (int k = 0; k < NPARTNER; k++) {
         int f = PARTNER_F[k], role = PARTNER_ROLE[k];
         if (RT[f] != TT || vtype(a) != (role == 0 ? T0[f] : T1[f])) continue;
+#ifdef DOM_PARTNER_PROJECTION
+        if (p && !dom_partner_possible(p, k, signature)) continue;
+#endif
         memset(PREC, 0, RS);
         PREC[0] = (uint8_t)(role == 0 ? T1[f] : T0[f]);
         cell *pc = (cell *)(PREC + OFF);
@@ -1310,6 +1345,9 @@ int xe_search(int nin, const int8_t *in_types, const cell *in_cells, int ttype, 
     }
     FAM = 0; CURBF[0] = CURBF[1] = 0; NCHEAPER = NFASTSKIP = NROOMSKIP = NDUP = NSWITCH = 0; NPARTNERHIT = 0;
     ALT = ALT_NEXT && USE_MODEL;
+#ifdef DOM_PARTNER_PROJECTION
+    if (PARTNER) reset_projection();
+#endif
     for (int x = 0; x < NIN; x++) {
         uint32_t id = VARS[x]; GN[id] = 0; LM[id] = 0; GBA[id] = 0; GPR[id] = 0; GFN[id] = 255; GPA[id][0] = GPA[id][1] = -1;
         pool_addf(0, 0, vtype(id), id);
@@ -1358,6 +1396,12 @@ int xe_search(int nin, const int8_t *in_types, const cell *in_cells, int ttype, 
     out[49] = (long long)(__rdtsc() - TSC0);
 #endif
     out[57] = CAPHIT; out[58] = NPARTNERHIT;                                  /* stopped by the cap on stored values */
+#ifdef DOM_PARTNER_PROJECTION
+    if (PARTNER && active_projection()) {
+        out[59] = active_projection()->checks;
+        out[60] = active_projection()->rejections;
+    }
+#endif
     if (r == 1) { prog_out(out); out[2] = NEXEC; }
     *cpu_out = cpu() - T0CPU;
     XJ = NULL;
@@ -1381,6 +1425,9 @@ static void free_growing(void) {
     free(POSREC); POSREC = NULL;
     free(TARGET); TARGET = NULL; free(REC); REC = NULL;
     free(PREC); PREC = NULL; precsz = 0;
+#ifdef DOM_PARTNER_PROJECTION
+    free(XG(xgp).projection); XG(xgp).projection = NULL;
+#endif
 }
 
 /* ---- contexts */

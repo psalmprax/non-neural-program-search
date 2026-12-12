@@ -73,6 +73,8 @@ class Engine:
         lib.xe_set_dupl.argtypes = [I]
         lib.xe_set_max_values.argtypes = [LL]
         lib.xe_set_partner.argtypes = [I]
+        lib.xe_set_partner_projection.argtypes = [I]
+        lib.xe_set_partner_projection.restype = None
         lib.xe_set_trace_cells.argtypes = [ctypes.c_void_p]
         lib.xe_record_offset.restype = ctypes.c_size_t
         lib.xe_score.argtypes = [P(F)]
@@ -176,6 +178,7 @@ class Engine:
         r["copies"], r["switches"] = int(out[54]), int(out[55])
         r["error"] = {0: None, 1: "out of memory", 2: "bad arguments"}[int(out[56])]
         r["value_cap_hit"], r["partner_hits"] = bool(out[57]), int(out[58])
+        r["projection_checks"], r["projection_rejections"] = int(out[59]), int(out[60])
         return r
 
     def width(self):
@@ -300,6 +303,14 @@ class Engine:
 
     def free_context(self, c):
         self.lib.xe_free(c)
+
+    def set_partner(self, on):
+        """Enable exact inverse lookup in bit-vector searches (off by default)."""
+        self.lib.xe_set_partner(int(on))
+
+    def set_partner_projection(self, on):
+        """Filter impossible b64 partners before exact lookup (on by default)."""
+        self.lib.xe_set_partner_projection(int(on))
 
     def set_dupl(self, on):
         """Study 29: keep a second copy of a value found again with fewer lines (off: study 28's store)."""
