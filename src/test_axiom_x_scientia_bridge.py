@@ -1,0 +1,77 @@
+"""Developed controls for the AXIOM-X/SCIENTIA-X boundary."""
+import math
+import os
+import tempfile
+import unittest
+
+from scientia_x.axiom_bridge import (
+    AxiomScientiaSession, NativePolynomialPredictor, PolynomialCandidate,
+)
+from scientia_x.core import EvidenceLedger
+
+
+class PurePredictor:
+    def predict(self,c,x):
+        return c.a*x*x+c.b*x+c.c
+
+
+CANDIDATES = (
+    PolynomialCandidate("linear",0,2,0,prior=0.25),
+    PolynomialCandidate("quadratic",1,1,0,prior=0.75),
+)
+
+
+class BridgeTests(unittest.TestCase):
+    def test_bayesian_cost_noise_and_replay(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path=os.path.join(directory,"evidence.sqlite3")
+            ledger=EvidenceLedger(path)
+            s=AxiomScientiaSession(CANDIDATES,PurePredictor(),ledger=ledger)
+            plan=s.plan([(2,1.0),(3,10.0)],sigma=0.2,max_cost=2.0)
+            self.assertEqual(plan.status,"SELECTED")
+            self.assertEqual(plan.selected.x,2)
+            self.assertGreater(plan.selected.score.expected_information_gain_bits,0.0)
+            before=dict(s.posterior)
+            snapshot=s.execute(plan.selected,lambda x: 5.9,observation_id="measurement-001",source="simulator-fixture-v1")
+            self.assertGreater(snapshot.probabilities["quadratic"],before["quadratic"])
+            self.assertLess(snapshot.probabilities["quadratic"],1.0)
+            self.assertEqual(s.plan([(2,1.0)],sigma=0.2).status,"NO_DISTINCTION")
+            self.assertTrue(ledger.verify())
+            ledger.close()
+            again=EvidenceLedger(path)
+            restored=AxiomScientiaSession(CANDIDATES,PurePredictor(),ledger=again)
+            self.assertAlmostEqual(restored.posterior["quadratic"],snapshot.probabilities["quadratic"])
+            self.assertTrue(again.verify())
+            again.close()
+
+    def test_fail_closed_missing_observation_and_invalid_models(self):
+        s=AxiomScientiaSession(CANDIDATES,PurePredictor())
+        self.assertEqual(s.plan([(0,1.0)],sigma=0.2).status,"NO_DISTINCTION")
+        self.assertEqual(s.plan([(2,1.0)],sigma=0.2,max_cost=0.5).status,
+                         "NO_AFFORDABLE_INFORMATIVE_EXPERIMENT")
+        self.assertEqual(s.plan([(2,1.0)],sigma=0.2).status,"SELECTED")
+        result=s.plan([(2,1.0),(2,2.0)],sigma=0.2)
+        self.assertEqual(result.status,"INVALID_INPUT")
+        with self.assertRaises(ValueError):
+            s.observe(s.plan([(3,1.0)],sigma=0.2).selected,float("nan"),
+                      observation_id="bad",source="test")
+        self.assertEqual(len([e for e in s.archive.ledger.events if e.event_type.endswith("observation_recorded")]),0)
+        with self.assertRaises(ValueError):
+            s.plan([(2,1.0)],sigma=0.0)
+        s.archive.ledger.close()
+
+    def test_native_checked_execution(self):
+        path=os.environ.get("AXIOM_X_ORACLE")
+        if not path:
+            self.skipTest("AXIOM_X_ORACLE not available")
+        p=NativePolynomialPredictor(path)
+        self.assertEqual(p.predict(CANDIDATES[1],4),20)
+        with self.assertRaises(RuntimeError):
+            p.predict(PolynomialCandidate("large",1,0,0),2**63-1)
+        s=AxiomScientiaSession(CANDIDATES,p)
+        self.assertEqual(s.plan([(2,1.0)],sigma=0.3).status,"SELECTED")
+        s.archive.ledger.close()
+
+
+if __name__=="__main__":
+    unittest.main()
