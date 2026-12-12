@@ -134,7 +134,7 @@ def search(rows, target, *, max_nodes, cap, inverse, first=False, tolerance=0,
                     if not tick():
                         return result('LIMIT')
                     index[b[2]].append(b)
-            mul_index = MultiplicativeIndex(B, tick) if last and inverse_multiply else None
+            mul_index = MultiplicativeIndex(B, tick, full_index=index) if last and inverse_multiply else None
             for op in ('add','sub','rsub','mul'):
                 for a,ap,av in A:
                     if index is not None and op!='mul':
