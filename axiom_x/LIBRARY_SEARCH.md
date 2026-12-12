@@ -1,0 +1,5 @@
+# Concept-aware synthesis development baseline
+
+Breadth-first enumeration from x using unary constructors t+1, t*x, -t, and calls to registered definitions. Bound depth, attempted terms, queue length and observation evaluations. Deduplicate expanded expressions for evaluation only; retain generation paths. Report all consistent representatives, unresolved evaluations and incomplete search; never certify a law. Complete means traversal of this restricted grammar, not exhaustive mathematical search or resolution of every candidate.
+
+Designed transfer control: extract Phi(x)=x(x+1) from three renamed trees; search for Phi(Phi(x)) using observations (2,42),(3,156), then check x=4 ->420. Compare primitive-only, manual Phi, and learned Phi at identical depth/attempt/evaluation caps. Manual and learned search reports must be identical; this separates vocabulary effects from acquisition. Primitive constructors are deliberately restricted, so this is not a strong general symbolic synthesis baseline. Acquisition and expansion costs, elapsed time, memory, blind families and independent verification are not measured. No superiority claim.
