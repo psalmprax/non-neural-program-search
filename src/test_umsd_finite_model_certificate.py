@@ -83,7 +83,7 @@ def test_certificate_rejects_a_mismatched_candidate_and_tampered_witness(tmp_pat
     with pytest.raises(FiniteModelCertificateError, match="exactly one candidate"):
         generate_finite_model_certificate(
             corpus_path,
-            tmp_path / "not-created.json",
+            search_path,
             candidate_id="SOME-OTHER-CANDIDATE",
             output_path=tmp_path / "WrongCandidate.lean",
         )
