@@ -47,6 +47,15 @@ def configure_adaptive():
         return (rng.choice(('add','sub','mul')),tree(left),tree(size-1-left))
     CASES = CASES + tuple((f'seeded{size}-{i}',size,tree(size),GRID,True)
                          for size in (7,9,11) for i in range(3))
+    # Degree d needs at least d variable leaves, hence >= 2*d-1 nodes.
+    def monomial(xs):
+        if len(xs)==1:
+            return xs[0]
+        mid=len(xs)//2
+        return ('mul',monomial(xs[:mid]),monomial(xs[mid:]))
+    CASES = CASES + tuple((f'degree{d}-{i}',2*d-1,monomial(xs),GRID,True)
+                         for d in (4,5,6)
+                         for i,xs in enumerate(((X,)*d,(X,)*(d-2)+(Y,)*2)))
     ARMS['adaptive'] = (True,True)
 
 
