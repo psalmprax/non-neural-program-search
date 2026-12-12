@@ -84,7 +84,7 @@ def advance(path, session, rows, targets, size, *, budget, mode, capacity=4096, 
                     d['plan']=stored
                 elif plan is not None and rc.encoded(plan)!=rc.encoded(stored):
                     raise rc.CheckpointError('plan replacement')
-                if (stored.get('status')!='OPTIMAL_ORDERED_ONE_INDEX_MODEL'
+                if (not isinstance(stored,dict) or stored.get('status')!='OPTIMAL_ORDERED_ONE_INDEX_MODEL'
                     or stored.get('identity')!=identity or stored.get('planner_id')!=planner_id()
                     or stored.get('task')!=task or stored.get('capacity')!=capacity
                     or stored.get('vectors')!=len(flat)
@@ -181,6 +181,6 @@ def advance(path, session, rows, targets, size, *, budget, mode, capacity=4096, 
             if len(body)>MAX_BYTES: raise rc.CheckpointError('continuation size limit')
             db.execute('INSERT OR REPLACE INTO continuation VALUES (1,?,?)',(body,hashlib.sha256(body).hexdigest()))
             cumulative=sum(d['counts'].values())
-            return dict(complete=complete,status='COMPLETE' if complete else 'LIMIT',attempts=cumulative-start,cumulative=cumulative,counts=dict(d['counts']),query=d['q'],queries=len(queries),phase=d['phase'],switches=d['switches'],index_entries=len(ix['keys']) if ix else 0,restored=restored,checkpoint_bytes=len(body),planning_attempts=stored['planning_attempts'] if stored is not None else 0,planned_execution_cost=stored['execution_cost'] if stored is not None else None,fits=tuple(tuple(f) for f in fits) if complete else ())
+            return dict(complete=complete,status='COMPLETE' if complete else 'LIMIT',attempts=cumulative-start,cumulative=cumulative,counts=dict(d['counts']),query=d['q'],queries=len(queries),phase=d['phase'],switches=d['switches'],index_entries=len(ix['keys']) if ix else 0,restored=restored,checkpoint_bytes=len(body),total_attempts=cumulative+(stored['planning_attempts'] if stored is not None else 0),planning_attempts=stored['planning_attempts'] if stored is not None else 0,planned_execution_cost=stored['execution_cost'] if stored is not None else None,fits=tuple(tuple(f) for f in fits) if complete else ())
     finally:
         db.close()
