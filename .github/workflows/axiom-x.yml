@@ -126,6 +126,12 @@ jobs:
           python -m unittest discover -s src -p 'test_axiom_x_partial_structure.py' -v
           python -m scientia_x.axiom_partial_structure_benchmark > axiom_x/partial-structure-benchmark.json
           python -c 'import json; d=json.load(open("axiom_x/partial-structure-benchmark.json")); print("ODE-X PARTIAL STRUCTURE MATCHED", d["matched_rank_predictions"]); print("ODE-X PARTIAL STRUCTURE SUMMARY", json.dumps(d["summary"], sort_keys=True))'
+      - name: Test prediction rank-assumption sensitivity
+        working-directory: .
+        run: |
+          python -m unittest discover -s src -p 'test_axiom_x_partial_structure_sensitivity.py' -v
+          python -m scientia_x.axiom_partial_structure_sensitivity > axiom_x/rank-sensitivity-benchmark.json
+          python -c 'import json; d=json.load(open("axiom_x/rank-sensitivity-benchmark.json")); print("ODE-X RANK SENSITIVITY", json.dumps({k:{"counts":v["counts"],"subspaces":[r["feasible_subspaces"] for r in v["report"]["results"]]} for k,v in d["results"].items()}, sort_keys=True))'
       - name: Record development-only transfer and acquisition timing
         run: |
           /usr/bin/time -v cargo run --offline --release --bin transfer_benchmark > transfer-benchmark.json 2> transfer-resource-report.txt
@@ -148,6 +154,7 @@ jobs:
             axiom_x/experiment-programs-benchmark.json
             axiom_x/adaptive-gap-benchmark.json
             axiom_x/partial-structure-benchmark.json
+            axiom_x/rank-sensitivity-benchmark.json
             axiom_x/transfer-benchmark.json
             axiom_x/transfer-resource-report.txt
           retention-days: 30
