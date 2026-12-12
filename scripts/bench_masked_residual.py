@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import random
 import resource
 import signal
 import subprocess
@@ -34,6 +35,21 @@ ARMS={'forward':(False,False),'add_inverse':(True,False),'full_inverse':(True,Tr
 CAP,CPU,WALL,MEMORY,REPEATS=200000,3,10,512*1024**2,3
 
 
+def configure_adaptive():
+    """Fixed-seed public development extensions, not independent holdouts."""
+    global CASES
+    rng = random.Random(20261212)
+    leaves = (X, Y, ('const',-1), ('const',0), O)
+    def tree(size):
+        if size == 1:
+            return rng.choice(leaves)
+        left = rng.choice(tuple(range(1,size-1,2)))
+        return (rng.choice(('add','sub','mul')),tree(left),tree(size-1-left))
+    CASES = CASES + tuple((f'seeded{size}-{i}',size,tree(size),GRID,True)
+                         for size in (7,9,11) for i in range(3))
+    ARMS['adaptive'] = (True,True)
+
+
 def independent_eval(e,row):
     op=e[0]
     if op=='var': return row[e[1]]
@@ -59,7 +75,7 @@ def worker(index,arm):
         target=tuple(independent_eval(ref,r) for r in rows)
         inv,mul=ARMS[arm]
         start=time.process_time_ns()
-        result=search(rows,target,max_nodes=size,cap=CAP,inverse=inv,inverse_multiply=mul,first=first)
+        result=search(rows,target,max_nodes=size,cap=CAP,inverse=inv,inverse_multiply=mul,adaptive_multiply=(arm=='adaptive'),first=first)
         cpu=time.process_time_ns()-start
         fits=result.pop('fits')
         sigs=sorted({signature(e) for e in fits})
@@ -74,11 +90,11 @@ def worker(index,arm):
         return dict(case=CASES[index][0],arm=arm,status='MEMORY_LIMIT')
 
 
-def run(index,arm):
+def run(index,arm,*,adaptive=False):
     start=time.monotonic_ns()
     env=dict(os.environ,OPENBLAS_NUM_THREADS='1',OMP_NUM_THREADS='1')
     try:
-        p=subprocess.run([sys.executable,__file__,'--worker',str(index),arm],
+        p=subprocess.run([sys.executable,__file__,'--worker',str(index),arm]+(['--adaptive'] if adaptive else []),
                          capture_output=True,text=True,timeout=WALL,env=env)
     except subprocess.TimeoutExpired:
         result=dict(case=CASES[index][0],arm=arm,status='WALL_LIMIT')
@@ -93,13 +109,13 @@ def run(index,arm):
     return dict(parent_wall_ns=time.monotonic_ns()-start,**result)
 
 
-def benchmark():
+def benchmark(repeats=REPEATS,*,adaptive=False):
     records=[]
-    for repeat in range(REPEATS):
+    for repeat in range(repeats):
         for i in range(len(CASES)):
             modes=tuple(ARMS)
             for arm in modes[repeat:]+modes[:repeat]:
-                records.append(dict(repeat=repeat,**run(i,arm)))
+                records.append(dict(repeat=repeat,**run(i,arm,adaptive=adaptive)))
     for name,*_ in CASES:
         complete=[r['signatures'] for r in records if r['case']==name and r.get('complete')]
         assert not complete or all(s==complete[0] for s in complete)
@@ -113,13 +129,17 @@ def benchmark():
                 median_search_cpu_ns=median(r['cpu_ns'] for r in observed) if observed else None,
                 median_attempts=median(r['attempts'] for r in observed) if observed else None,
                 median_peak_rss_kib=median(r['peak_rss_kib'] for r in observed) if observed else None))
-    return dict(protocol='RESIDUAL-ABLATION-003-development',attempt_cap=CAP,cpu_limit_seconds=CPU,
-                wall_limit_seconds=WALL,memory_limit_bytes=MEMORY,repeats=REPEATS,cases=len(CASES),
+    return dict(protocol=('RESIDUAL-ABLATION-004-development' if adaptive else 'RESIDUAL-ABLATION-003-development'),attempt_cap=CAP,cpu_limit_seconds=CPU,
+                wall_limit_seconds=WALL,memory_limit_bytes=MEMORY,repeats=repeats,cases=len(CASES),
                 summary=summary,records=records)
 
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--worker',nargs=2)
+    parser.add_argument('--adaptive',action='store_true')
+    parser.add_argument('--repeats',type=int,choices=(1,2,3),default=REPEATS)
     args=parser.parse_args()
-    print(json.dumps(worker(int(args.worker[0]),args.worker[1]) if args.worker else benchmark(),indent=2))
+    if args.adaptive:
+        configure_adaptive()
+    print(json.dumps(worker(int(args.worker[0]),args.worker[1]) if args.worker else benchmark(args.repeats,adaptive=args.adaptive),indent=2))
