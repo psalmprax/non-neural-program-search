@@ -50,3 +50,20 @@ Run:
 python -m unittest discover -s src -p 'test_axiom_x_obstruction.py' -v
 python -m scientia_x.axiom_obstruction_benchmark
 ```
+
+## Measured result: first execution (2026-12-12)
+
+Code/workflow commit: `e999105d56f3394868531ef745c3fc819e7c0e8c`.
+AXIOM-X run #45: https://github.com/psalmprax/non-neural-program-search/actions/runs/48924257064 .
+Artifact ID 16595065355, `obstruction-benchmark.json`, downloaded and inspected.
+Five unittest methods passed, including 24 seeded randomized cases with three solver arms.
+
+| Arm | Evaluation matches | Evaluation mismatches | Abstentions | Median round logical work | Median round CPU (ns) |
+|---|---:|---:|---:|---:|---:|
+| Exhaustive | 18 | 3 | 9 | 13840 | 7481154 |
+| Direct elimination | 18 | 3 | 9 | 5145 | 6571984 |
+| Obstruction | 18 | 3 | 9 | 4660 | 8709967 |
+
+Three rounds repeat the same ten public tasks per arm; these are not 30 independent tasks. Each arm matched six of ten distinct tasks, abstained on three, and mismatched the future regime-change control. No scientific promotion is permitted. ODE-X reduced the declared logical work count by 66.3% versus enumeration and 9.4% versus direct elimination, but used 32.5% more end-to-end CPU than direct elimination. Three rounds on tiny public fixtures do not establish timing significance. The measured result is **negative for a CPU-superiority claim**. The mismatch must remain in the report.
+
+Do not proceed to Stage 3 on the strength of this result. A new experiment must separate repeated elimination overhead from the actual research hypothesis: whether recurring obstructions can induce reusable representations across tasks and amortize their cost. Include strong direct and incremental exact solvers, static feature grammars, an ordinary successful-expression library, and acquisition-inclusive matched controls. If transfer does not beat those baselines on independent families, reject or revise the proposed mechanism. The existing result remains preserved; do not retune its fixture or retroactively declare its work counter the primary success criterion.
