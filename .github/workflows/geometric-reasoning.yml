@@ -22,6 +22,7 @@ on:
       - 'scripts/bench_physical_profiles.py'
       - 'scripts/bench_stochastic_acquisition.py'
       - 'scripts/bench_empirical_cost.py'
+      - 'scripts/bench_deadline_monitor.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   pull_request:
@@ -46,6 +47,7 @@ on:
       - 'scripts/bench_physical_profiles.py'
       - 'scripts/bench_stochastic_acquisition.py'
       - 'scripts/bench_empirical_cost.py'
+      - 'scripts/bench_deadline_monitor.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   workflow_dispatch:
@@ -70,7 +72,7 @@ jobs:
           gcc --version | head -1
           python -VV
       - name: Run geometric, residual and active discovery regression suites
-        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py src/test_global_batch_plan.py src/test_meta_residual_plan.py src/test_cost_profiles.py src/test_analytical_cost.py src/test_resumable_catalog.py src/test_continuation.py src/test_retention_plan.py src/test_fused_residual.py src/test_persistent_fused.py src/test_budgeted_fused.py src/test_physical_fused.py src/test_metered_fused.py src/test_physical_profiles.py src/test_acquisition.py src/test_stochastic_acquisition.py src/test_empirical_cost.py -q -rs --junitxml=geometric-regressions.xml
+        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py src/test_global_batch_plan.py src/test_meta_residual_plan.py src/test_cost_profiles.py src/test_analytical_cost.py src/test_resumable_catalog.py src/test_continuation.py src/test_retention_plan.py src/test_fused_residual.py src/test_persistent_fused.py src/test_budgeted_fused.py src/test_physical_fused.py src/test_metered_fused.py src/test_physical_profiles.py src/test_acquisition.py src/test_stochastic_acquisition.py src/test_empirical_cost.py src/test_deadline_monitor.py -q -rs --junitxml=geometric-regressions.xml
       - name: Replay paired 64-bit search benchmark
         env:
           PYTHONPATH: src
@@ -516,6 +518,60 @@ jobs:
                       assert Fraction(*e["brier_by_deadline"][i])==sum((p-y)**2 for y in labels)/k
                   print(c["case"],a,"upper_cpu_us",upper,"coverage",covered,"of",k,"completed",e["completed"])
           PY
+      - name: Reproduce fixed deadline audit and sequential monitoring
+        env:
+          PYTHONPATH: src
+        run: python scripts/bench_deadline_monitor.py > deadline-monitor.json
+      - name: Verify risk accounting and physical noncompletion
+        run: |
+          python - <<'PY'
+          import json
+          from math import comb
+          from fractions import Fraction as F
+          with open("deadline-monitor.json") as f: r=json.load(f)
+          assert r["protocol"]=="015C3B2B1-deadline-monitor-development"
+          assert r["splits"]==[2,2,6,4] and r["deadline_us"]==500000
+          model,frozen,report=r["model"],r["frozen"],r["monitor"]
+          assert model["train_end"]==4 and model["calibration_end"]==8 and frozen["baseline_end"]==20
+          assert frozen["risk"]==[1,10] and frozen["alpha"]==[1,20] and frozen["per_test_alpha"]==[1,80]
+          assert frozen["model_digest"]==model["digest"] and report["monitor_digest"]==frozen["digest"]
+          rows=r["records"]
+          assert len(rows)==28 and [v[0] for v in rows]==list(range(1,29))
+          assert all(v[1]==model["scope"] and v[3:5]==[5000000,10000000] for v in rows)
+          assert all(v[-1] is not None and (not v[-1]["complete"] or v[-1]["signature"]==r["reference_signature"]) for v in rows)
+          assert r["account"]["trials"]==28 and not r["account"]["blocked"]
+          assert r["account"]["cpu_accounted_us"]==sum(v["cpu_us"] if v["complete"] else c for _,_,_,c,_,v in rows)
+          assert r["account"]["wall_accounted_us"]==sum(v["wall_us"] if v["complete"] else w for _,_,_,_,w,v in rows)
+          for arm in ("ordinary","compact"):
+              audit=[v for i,s,a,c,w,v in rows if a==arm and 8<i<=20]
+              stream=[(i,v) for i,s,a,c,w,v in rows if a==arm and i>20]
+              assert len(audit)==6 and len(stream)==4
+              fails=sum(not v["complete"] or v["cpu_us"]>500000 for v in audit)
+              prob=sum(F(comb(6,k)*9**(6-k),10**6) for k in range(fails+1))
+              b=frozen["arms"][arm]
+              assert b["failures"]==fails and b["count"]==6 and b["pending"]==0 and F(*b["pvalue"])==prob
+              assert b["status"]=="BASELINE_NOT_ESTABLISHED"
+              first=None; failures=late=noncomplete=0
+              for i,v in stream:
+                  failures+=not v["complete"] or v["cpu_us"]>500000
+                  late+=v["complete"] and v["cpu_us"]>500000
+                  noncomplete+=not v["complete"]
+                  n=next(j for j,(ix,_) in enumerate(stream,1) if ix==i)
+                  e=sum((p/F(1,10))**failures*((1-p)/F(9,10))**(n-failures) for p in (F(13,40),F(11,20),F(31,40)))/3
+                  if first is None and e>=80: first=i
+              m=report["arms"][arm]
+              assert m["processed"]==4 and m["failures"]==failures and m["late_completions"]==late and m["noncompletions"]==noncomplete
+              assert F(*m["evalue"])==e and m["first_alarm_trial"]==first
+              assert m["status"]==("RISK_ALARM" if first is not None else "NO_ALARM_YET")
+              print(arm,"audit_failures",fails,"pvalue",float(prob),"monitor_failures",failures,"alarm",first)
+          z=r["timeout"]
+          assert z["endpoint"]=="NONCOMPLETION" and z["status"] in ("WORKER_TERMINATED","ENVELOPE_OVERRUN","WATCHDOG_LIMIT")
+          assert z["account"]["trials"]==1 and z["account"]["cpu_accounted_us"]==5000000 and z["account"]["wall_accounted_us"]==1000
+          assert len(z["records"])==1 and z["records"][0][1]!=model["scope"]
+          assert not z["records"][0][-1]["complete"] and z["records"][0][-1]["status"]==z["status"]
+          assert z["account"]["blocked"]==(z["status"]=="ENVELOPE_OVERRUN")
+          print("Separate physical watchdog endpoint:",z["status"])
+          PY
       - name: Publish reproduction evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -539,6 +595,7 @@ jobs:
             physical-profiles.json
             stochastic-acquisition.json
             empirical-cost.json
+            deadline-monitor.json
           if-no-files-found: warn
           retention-days: 30
 
