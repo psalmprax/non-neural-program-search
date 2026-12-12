@@ -1,4 +1,5 @@
 """Direct-product oracle and full compatible-set regression controls."""
+from collections import defaultdict
 from fractions import Fraction
 from itertools import product
 import pytest
@@ -6,18 +7,22 @@ from scientia_x.deep_residual import search, normal
 from scientia_x.multiplicative_index import MultiplicativeIndex, ProbeLimit
 
 
+@pytest.mark.parametrize('reuse',[False,True])
 @pytest.mark.parametrize('alphabet',[(-1,0,1),(Fraction(-1,2),0,Fraction(2,3))])
-def test_exhaustive_masked_partner_oracle(alphabet):
+def test_exhaustive_masked_partner_oracle(alphabet,reuse):
     cols=list(product(alphabet,repeat=3))
     partners=[(i,i,v) for i,v in enumerate(cols)]+[('duplicate','duplicate',cols[0])]
-    index=MultiplicativeIndex(partners,lambda:True)
+    full=defaultdict(list)
+    for p in partners:
+        full[p[2]].append(p)
+    index=MultiplicativeIndex(partners,lambda:True,full_index=full if reuse else None)
     targets=set(cols)|{tuple(a*b for a,b in zip(x,y)) for x in cols for y in cols}
     for factor in cols:
         for target in targets:
             expected=[b for b in partners if tuple(a*c for a,c in zip(factor,b[2]))==target]
             assert list(index.lookup(factor,target))==expected
     assert index.probes==len(cols)*len(targets)
-    assert index.insertions==7*len(partners)
+    assert index.insertions==(6 if reuse else 7)*len(partners)
 
 
 def test_partial_index_is_not_cached():
