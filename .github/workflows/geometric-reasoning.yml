@@ -124,6 +124,36 @@ jobs:
           OPENBLAS_NUM_THREADS: '1'
           OMP_NUM_THREADS: '1'
         run: python scripts/bench_masked_residual.py > masked-residual.json
+      - name: Check coverage of masked comparison and report censored outcomes
+        run: |
+          python - <<'PY'
+          import json
+          from collections import Counter
+          with open("masked-residual.json") as f:
+              report = json.load(f)
+          assert report["cases"] == 12 and report["repeats"] == 3
+          assert report["attempt_cap"] == 200000
+          assert report["cpu_limit_seconds"] == 3 and report["wall_limit_seconds"] == 10
+          assert report["memory_limit_bytes"] == 512*1024**2
+          records = report["records"]
+          assert len(records) == 108
+          expected_cases = {"sum7","product7","difference7","offset9","product9","signed9",
+                            "product11","shift11","mixed11","sparse7","zero7","outside7"}
+          arms = {"forward","add_inverse","full_inverse"}
+          assert {(r["case"],r["arm"],r["repeat"]) for r in records} == {
+              (c,a,i) for c in expected_cases for a in arms for i in range(3)}
+          controls = {"sparse7":51,"zero7":335,"outside7":0}
+          for c in expected_cases:
+              for a in arms:
+                  rs = [r for r in records if r["case"] == c and r["arm"] == a]
+                  assert all(r.get("attempts",0) <= report["attempt_cap"] for r in rs)
+                  if c in controls:
+                      complete = [r for r in rs if r.get("complete")]
+                      assert complete and all(r["compatible_count"] == controls[c] for r in complete)
+                  else:
+                      assert any(r.get("verified_fit") for r in rs), (c,a,rs)
+          print("Masked benchmark outcomes:", dict(Counter(r["status"] for r in records)))
+          PY
       - name: Publish reproduction evidence
         if: always()
         uses: actions/upload-artifact@v4
