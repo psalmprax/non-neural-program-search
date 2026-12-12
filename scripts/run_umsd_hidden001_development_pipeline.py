@@ -3,8 +3,8 @@
 
 This pipeline contains two explicitly labelled integration controls:
 (1) associativity-to-candidate-to-finite-model plumbing; and
-(2) a four-law known group reference package, with right inverse retained as
-    a predicted consequence and derived in Lean from the candidate fields.
+(2) a three-law known group reference package, with right identity and right
+    inverse retained as predicted consequences and derived in Lean.
 
 Neither control is a blind experiment, a discovery claim, a novelty claim, or
 an equivalence proof against a reference library structure.
@@ -147,10 +147,10 @@ def _variables_in_term(term: tuple[Any, ...]) -> tuple[str, ...]:
 def _render_right_inverse_derivation(candidate: dict[str, Any]) -> str:
     """Emit a generic proof using only associativity, left identity, left inverse.
 
-    The proof derives mul(x, inv(x)) = one. Right identity is retained in the
-    four-law candidate package as a reference axiom, but is not needed by this
-    derivation. The candidate's predicted-consequence orientation is handled
-    explicitly below.
+    The proof derives mul(x, inv(x)) = one. Right identity is a separate
+    predicted consequence of the three-law package, not an assumed field, and
+    is not needed by this derivation. The candidate's predicted-consequence
+    orientation is handled explicitly below.
     """
     validate_candidate_document(candidate)
     namespace = _candidate_namespace(candidate)
@@ -263,9 +263,9 @@ universe u
 namespace UMSDGenHidden001Derived
 
 /--
-Derive the right-inverse equation from the explicit group candidate fields.
-The proof uses associativity, left identity, and left inverse. The right
-identity field is retained in the reference package but is not needed here.
+Derive the right-inverse equation from the three explicit candidate fields.
+The proof uses associativity, left identity, and left inverse. Right identity
+is separately derived and is not assumed by this proof.
 -/
 theorem right_inverse_from_group_fields
     {{α : Type u}}
@@ -641,7 +641,7 @@ def run(training_path: Path, output_dir: Path) -> dict[str, Any]:
     _write_json(group_search_path, group_search.as_dict())
     if group_search.model_witness is None:
         raise RuntimeError(
-            f"four-law group control found no nontrivial finite model: "
+            f"three-law group control found no nontrivial finite model: "
             f"{group_search.status}; {group_search.stop_reason}"
         )
     generate_finite_model_certificate(

@@ -84,16 +84,16 @@ def test_pipeline_constructs_explicit_candidate_and_nontrivial_model_without_eva
             line.lstrip().startswith(("axiom ", "sorry", "admit "))
             for line in proof.splitlines()
         )
-    assert (tmp_path / "GeneratedHidden001AxiomAblationReport.json").is_file()
-    assert (tmp_path / "GeneratedHidden001AblateAssociativityCountermodel.lean").is_file()
-    assert (tmp_path / "GeneratedHidden001AblateLeftIdentityCountermodel.lean").is_file()
-    assert (tmp_path / "GeneratedHidden001AblateLeftInverseCountermodel.lean").is_file()
     assert (tmp_path / "GeneratedHidden001PipelineReport.json").is_file()
 
     minimality = run_minimality(
         tmp_path / "GeneratedHidden001GroupCandidate.json",
         tmp_path,
     )
+    assert (tmp_path / "GeneratedHidden001AxiomAblationReport.json").is_file()
+    assert (tmp_path / "GeneratedHidden001AblateAssociativityCountermodel.lean").is_file()
+    assert (tmp_path / "GeneratedHidden001AblateLeftIdentityCountermodel.lean").is_file()
+    assert (tmp_path / "GeneratedHidden001AblateLeftInverseCountermodel.lean").is_file()
     assert minimality["status"] == "THREE_LAW_ABLATION_CONTROLS_COMPLETE"
     assert minimality["base_axiom_count"] == 3
     assert set(minimality["ablation_results"]) == {
