@@ -33,3 +33,23 @@ Run:
 python -m unittest discover -s src -p 'test_axiom_x_obstruction_transfer.py' -v
 python -m scientia_x.axiom_obstruction_transfer_benchmark
 ```
+
+## Measured result — first implementation run, 2026-12-12
+
+Code/workflow commit: `efb15d27f92728e319c5b786535b895aaf0f9e99`.
+AXIOM-X CI #56: https://github.com/psalmprax/non-neural-program-search/actions/runs/48925288236 .
+The five new regression tests passed (including 12 seeded shuffled-data trials with full and partial designs); the summary below is from the actual workflow job log.
+
+| Arm | Matches | Mismatches | Abstentions | Fallbacks | Median acquisition wall ns | Median total CPU ns |
+|---|---:|---:|---:|---:|---:|---:|
+| Direct | 40 | 5 | 10 | 0 | 274 | 19011617 |
+| Incremental | 40 | 5 | 10 | 0 | 317 | 15663931 |
+| Static sparse | 40 | 5 | 10 | 40 | 269 | 18751095 |
+| Successful library | 40 | 5 | 10 | 25 | 16712580 | 30177155 |
+| Obstruction library | 40 | 5 | 10 | 25 | 8234947 | 21730427 |
+
+No training mismatches were reported. Counts repeat eleven public tasks five times, not 55 independent tasks per arm. Both acquired libraries selected zero-based coordinate products (0,2) and (1,3), and each used fallback on five of eleven tasks per round. The obstruction approach had approximately 50.7% lower median acquisition wall time and 28.0% lower total CPU than the successful-expression acquisition control, but approximately 38.7% higher total CPU than the incremental full solver and 14.3% higher than direct elimination. These are descriptive point estimates for this run, not statistical significance or proof of general improvement. The learned language is identical for both learned arms; this does not demonstrate a uniquely obstruction-derived mathematical representation. The fastest method in this experiment is the incremental exact solver.
+
+Follow-up hardening: source IDs are now invariant to row permutation for duplicate detection, while ordered-input digests still bind replay. A distinct digest does not establish independent scientific provenance; affine translations of a common synthetic family can still count as different datasets. Do not equate this vote threshold with independent replication.
+
+**Decision:** keep Stage 3–7 blocked. The next comparison must test larger independently frozen task streams and a reused-design-factorization/preconditioned exact baseline. Measure cumulative acquisition-inclusive CPU across stream prefixes, with equal predictive coverage, and precommit a threshold before observing new evaluation results. Distinguish a faster way to acquire known features from an actual discovery of an otherwise unavailable representation. Reject the proposed mechanism if it fails these gates; do not hide the present negative comparison with the incremental solver.
