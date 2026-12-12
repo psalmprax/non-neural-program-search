@@ -52,7 +52,7 @@ def _bounded(x, limit):
 
 
 def search(rows, target, *, max_nodes, cap, inverse, first=False, tolerance=0,
-           inverse_multiply=False):
+           inverse_multiply=False, adaptive_multiply=False):
     """Enumerate minimal exact polynomial representatives lazily by AST size.
 
     A complete inverse run enumerates all compatible polynomials, not all
@@ -79,18 +79,22 @@ def search(rows, target, *, max_nodes, cap, inverse, first=False, tolerance=0,
         raise ValueError('boolean mode required')
     if type(inverse_multiply) is not bool or (inverse_multiply and not inverse):
         raise ValueError('inverse multiplication requires exact inverse mode')
+    if type(adaptive_multiply) is not bool or (adaptive_multiply and not inverse_multiply):
+        raise ValueError('adaptive multiplication requires inverse multiplication')
     if tolerance and inverse:
         raise ValueError('exact inverse is not an interval solver')
     target=tuple(target)
     layers, seen, fits = {}, set(), []
     attempts=probes=generated=0
     multiply_probes=multiply_insertions=multiply_impossible=0
+    adaptive_scans=adaptive_indexes=adaptive_reuses=0
 
     def result(status):
         return dict(status=status, attempts=attempts, probes=probes, generated=generated,
                     unique_visited=len(seen), fits=tuple(fits), complete=status=='COMPLETE',
                     multiply_probes=multiply_probes, multiply_insertions=multiply_insertions,
-                    multiply_impossible=multiply_impossible)
+                    multiply_impossible=multiply_impossible, adaptive_scans=adaptive_scans,
+                    adaptive_indexes=adaptive_indexes, adaptive_reuses=adaptive_reuses)
 
     def tick():
         nonlocal attempts
@@ -134,7 +138,7 @@ def search(rows, target, *, max_nodes, cap, inverse, first=False, tolerance=0,
                     if not tick():
                         return result('LIMIT')
                     index[b[2]].append(b)
-            mul_index = MultiplicativeIndex(B, tick, full_index=index) if last and inverse_multiply else None
+            mul_index = MultiplicativeIndex(B, tick, full_index=index, remaining=lambda: cap-attempts) if last and inverse_multiply else None
             for op in ('add','sub','rsub','mul'):
                 for a,ap,av in A:
                     if index is not None and op!='mul':
@@ -144,15 +148,19 @@ def search(rows, target, *, max_nodes, cap, inverse, first=False, tolerance=0,
                         key=vector(target,av,'sub') if op=='add' else (vector(av,target,'sub') if op=='sub' else vector(target,av,'add'))
                         partners=index.get(key,())
                     elif op=='mul' and mul_index is not None:
-                        before = (mul_index.probes, mul_index.insertions, mul_index.impossible)
+                        before = (mul_index.probes, mul_index.insertions, mul_index.impossible,
+                                  mul_index.adaptive_scans, mul_index.adaptive_indexes, mul_index.adaptive_reuses)
                         exhausted = False
                         try:
-                            partners = mul_index.lookup(av, target)
+                            partners = mul_index.lookup(av, target, adaptive=adaptive_multiply)
                         except ProbeLimit:
                             exhausted = True
                         multiply_probes += mul_index.probes - before[0]
                         multiply_insertions += mul_index.insertions - before[1]
                         multiply_impossible += mul_index.impossible - before[2]
+                        adaptive_scans += mul_index.adaptive_scans - before[3]
+                        adaptive_indexes += mul_index.adaptive_indexes - before[4]
+                        adaptive_reuses += mul_index.adaptive_reuses - before[5]
                         probes += mul_index.probes - before[0]
                         if exhausted:
                             return result('LIMIT')
