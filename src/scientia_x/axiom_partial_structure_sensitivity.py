@@ -119,6 +119,10 @@ def audit_sensitivity(matrix,report,evaluation):
 def benchmark():
     from .axiom_partial_structure_benchmark import FAMILIES,fixture
     import time
+    import resource
+    from .axiom_adaptive_gap_benchmark import proc_memory
+    initial_memory=proc_memory()
+    started=time.process_time_ns()
     results={}
     for name in FAMILIES:
         partial,evaluation=fixture(name)
@@ -128,10 +132,36 @@ def benchmark():
         results[name]=dict(report=report,counts=counts,total_cpu_ns=time.process_time_ns()-start,
                            reserved_sha256=digest(evaluation))
     return dict(protocol="ODE-X-RANK-SENSITIVITY-DEVELOPMENT-010B",blind=False,
-                results=results,limits=["nested rank ceilings are supplied, not learned",
+                results=results,total_cpu_ns=time.process_time_ns()-started,
+                initial_memory=initial_memory,peak_rss_kib=proc_memory()["hwm_kib"],
+                resource_limits=dict(address_space_bytes=resource.getrlimit(resource.RLIMIT_AS)[0],
+                                     cpu_seconds=resource.getrlimit(resource.RLIMIT_CPU)[0]),
+                limits=["nested rank ceilings are supplied, not learned",
                     "conservative robustness means consensus within rank <=3 only",
                     "withheld cells are public development evidence, not independent review"])
 
+def isolated_benchmark():
+    import json
+    import subprocess
+    import sys
+    import time
+    from .axiom_partial_structure_benchmark import limits,WALL_LIMIT
+    if sys.platform!="linux":
+        raise RuntimeError("resource-limited sensitivity benchmark requires Linux")
+    start=time.perf_counter_ns()
+    p=subprocess.run([sys.executable,"-m","scientia_x.axiom_partial_structure_sensitivity","--worker"],
+                     capture_output=True,text=True,check=True,timeout=WALL_LIMIT,preexec_fn=limits)
+    result=json.loads(p.stdout)
+    result["parent_elapsed_ns"]=time.perf_counter_ns()-start
+    return result
+
 if __name__=="__main__":
     import json
-    print(json.dumps(benchmark(),indent=2,allow_nan=False))
+    import sys
+    if sys.argv[1:]==["--worker"]:
+        report=benchmark()
+    elif not sys.argv[1:]:
+        report=isolated_benchmark()
+    else:
+        raise SystemExit("unknown arguments")
+    print(json.dumps(report,indent=2,allow_nan=False))
