@@ -16,6 +16,7 @@ on:
       - 'scripts/bench_analytical_cost.py'
       - 'scripts/bench_resumable_catalog.py'
       - 'scripts/bench_continuation.py'
+      - 'scripts/bench_retention_plan.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   pull_request:
@@ -34,6 +35,7 @@ on:
       - 'scripts/bench_analytical_cost.py'
       - 'scripts/bench_resumable_catalog.py'
       - 'scripts/bench_continuation.py'
+      - 'scripts/bench_retention_plan.py'
       - 'pyproject.toml'
       - '.github/workflows/geometric-reasoning.yml'
   workflow_dispatch:
@@ -58,7 +60,7 @@ jobs:
           gcc --version | head -1
           python -VV
       - name: Run geometric, residual and active discovery regression suites
-        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py src/test_global_batch_plan.py src/test_meta_residual_plan.py src/test_cost_profiles.py src/test_analytical_cost.py src/test_resumable_catalog.py src/test_continuation.py -q -rs --junitxml=geometric-regressions.xml
+        run: python -m pytest src/test_partner_projection.py src/test_scientia_x_residual.py src/test_scientia_x_discovery.py src/test_residual_ablation.py src/test_deep_residual.py src/test_multiplicative_index.py src/test_adaptive_multiply.py src/test_global_residual_plan.py src/test_global_batch_plan.py src/test_meta_residual_plan.py src/test_cost_profiles.py src/test_analytical_cost.py src/test_resumable_catalog.py src/test_continuation.py src/test_retention_plan.py -q -rs --junitxml=geometric-regressions.xml
       - name: Replay paired 64-bit search benchmark
         env:
           PYTHONPATH: src
@@ -330,6 +332,30 @@ jobs:
           assert sum(r["arms"]["switch"]["restart_attempts"] for r in records)==78585
           print("Target-specific continuation and restart comparison reproduced")
           PY
+      - name: Reproduce globally planned index retention and continuation
+        env:
+          PYTHONPATH: src
+        run: python scripts/bench_retention_plan.py > retention-plan.json
+      - name: Verify ordered retention coverage and total costs
+        run: |
+          python - <<'PY'
+          import json
+          with open("retention-plan.json") as f:
+              report = json.load(f)
+          assert report["protocol"] == "RESIDUAL-ABLATION-012-ordered-retention-development"
+          records = report["records"]
+          assert len(records)==6 and {(r["size"],r["grid"]) for r in records}=={
+              (s,g) for s in (7,9,11) for g in ("dense","sparse")}
+          for r in records:
+              modes=r["modes"]
+              assert set(modes)=={"scan","index","planned"}
+              p=modes["planned"]
+              assert p["attempts"]<=min(modes[m]["attempts"] for m in ("scan","index"))
+              assert p["attempts"]==r["resume_attempts"]==sum(p["counts"].values())
+              assert p["total_attempts"]==p["attempts"]+r["planning_attempts"]
+              assert all(modes[m]["total_attempts"]==modes[m]["attempts"] for m in ("scan","index"))
+              print(r["size"],r["grid"],r["planning_attempts"],p["attempts"],p["total_attempts"])
+          PY
       - name: Publish reproduction evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -348,6 +374,7 @@ jobs:
             analytical-cost.json
             resumable-catalog.json
             continuation.json
+            retention-plan.json
           if-no-files-found: warn
           retention-days: 30
 
