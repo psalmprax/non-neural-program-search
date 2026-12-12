@@ -2,12 +2,13 @@ import copy
 import unittest
 from functools import lru_cache
 from itertools import combinations
+from unittest.mock import patch, mock_open
 
 from scientia_x.axiom_adaptive_gap import (
     ARMS, Exact, acquire_tree, verify_tree, structural_compile, balanced_compile,
     verify_program, fixed_optimum, precheck, run, audit, digest, Exhausted,
 )
-from scientia_x.axiom_adaptive_gap_benchmark import FAMILIES, fixture, session, isolated
+from scientia_x.axiom_adaptive_gap_benchmark import FAMILIES, fixture, session, isolated, proc_memory
 
 
 class AdaptiveGapTests(unittest.TestCase):
@@ -102,11 +103,22 @@ class AdaptiveGapTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             audit(rows,r,0)
 
+    def test_executable_memory_accounting(self):
+        target="scientia_x.axiom_adaptive_gap_benchmark"
+        with patch(target+".sys.platform","linux"), patch("builtins.open",mock_open(read_data="VmRSS: 1234 kB\nVmHWM: 2345 kB\n")):
+            self.assertEqual(proc_memory(),{"rss_kib":1234,"hwm_kib":2345})
+        with patch(target+".sys.platform","linux"), patch("builtins.open",side_effect=OSError):
+            self.assertEqual(proc_memory(),{"rss_kib":None,"hwm_kib":None})
+
     def test_isolated_worker(self):
         rows=fixture(*FAMILIES[0])
         r=isolated("structural",rows,0,precheck(rows))
         self.assertGreater(r["parent_elapsed_ns"],0)
         self.assertGreater(r["total_cpu_ns"],0)
+        self.assertIn("initial_memory",r)
+        self.assertIn("rusage_peak_rss_kib",r)
+        if r["peak_rss_kib"] is not None:
+            self.assertGreater(r["peak_rss_kib"],0)
         self.assertTrue(all(t["verification"]=="EVALUATION_MATCH" for t in r["records"]))
 
 if __name__=="__main__":
