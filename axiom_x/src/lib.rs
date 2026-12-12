@@ -12,6 +12,7 @@ pub mod representation;
 pub mod search;
 pub mod cell;
 pub mod abstraction;
+pub mod alignment;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Op { Const(i64), Load(usize), Add, Mul, Neg }
 
