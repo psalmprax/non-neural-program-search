@@ -1,9 +1,9 @@
 import copy
 import unittest
 from scientia_x.axiom_partial_structure import Work,CAP,digest,learn
-from scientia_x.axiom_partial_structure_benchmark import FAMILIES,fixture
+from scientia_x.axiom_partial_structure_benchmark import FAMILIES,fixture,MEMORY_LIMIT,CPU_LIMIT
 from scientia_x.axiom_partial_structure_sensitivity import (
-    rref_spaces,independent_spaces,learn_sensitivity,audit_sensitivity,benchmark,
+    rref_spaces,independent_spaces,learn_sensitivity,audit_sensitivity,benchmark,isolated_benchmark,
 )
 
 class RankSensitivityTests(unittest.TestCase):
@@ -49,8 +49,10 @@ class RankSensitivityTests(unittest.TestCase):
         self.assertIsNone(r["results"][1]["prediction"])
         self.assertEqual(r["robust_prediction"],[list(x) for x in matrix])
         self.assertEqual(audit_sensitivity(matrix,r,()),dict(matches=0,mismatches=0,abstentions=0))
-        b=benchmark()
+        b=isolated_benchmark()
         self.assertEqual(sum(r["counts"]["abstentions"] for r in b["results"].values()),107)
+        self.assertEqual(b["resource_limits"],dict(address_space_bytes=MEMORY_LIMIT,cpu_seconds=CPU_LIMIT))
+        self.assertGreater(b["parent_elapsed_ns"],0)
 
 if __name__=="__main__":
     unittest.main()
