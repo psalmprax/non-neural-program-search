@@ -1,0 +1,43 @@
+# AXIOM-X gate before recursive strategy synthesis
+
+Status: **NOT READY** (12 December 2026). Governing PR: #39 -> `stage`, retained as draft. This file records *implemented controls*, *unverified features*, and *scientific evidence still missing*. An authored fixture or passing CI is not an independent discovery.
+
+## Verified implementation mapping
+
+| Requirement | Reused or implemented location | Status/limitation |
+|---|---|---|
+| Mathematical execution and overflow | `axiom_x/src/lib.rs`, `axiom_x/src/bin/axiom_oracle.rs` | Checked i64, fixed nine-node polynomial. CLI subprocess latency not optimised. |
+| Candidate proposal | `axiom_x/src/synthesis.rs`, `axiom_x/src/library_search.rs` | Bounded quadratic and restricted unary grammar. Not state of art. |
+| Concept extraction/composition | `axiom_x/src/concept.rs`, `grammar.rs` | Structural extraction and macro expansion, no native call VM or unbounded recursion. |
+| Bayesian hypothesis probabilities | `src/scientia_x/core.py` via `axiom_bridge.py` | Categorical posterior conditional on supplied priors/likelihoods. Never mathematical proof. |
+| Cost-aware experiment choice | `HypothesisArchive.select_next_experiment` | EIG/caller-specified positive cost, not measured physical cost. |
+| Adaptive experiment policy | `HypothesisArchive.plan_adaptive_experiments` via `plan_adaptive` | Bounded exact finite outcome tree, no execution. |
+| Noisy measurements | Bridge Gaussian bin probabilities; `src/scientia_x/continuous.py` separate | Bridge quantises continuous evidence and uses an explicit contamination floor; not integrated continuous inference. |
+| Uncertain measurement model | `src/scientia_x/uncertainty.py` | Existing Dirichlet categorical model; not yet coupled to the AXIOM-X bridge. |
+| External experiment execution | Bridge caller-injected `execute` and native executable predictor | Caller-trusted callback and subprocess; no authenticated physical instrument, sandbox or callback timeout. Failed callbacks are logged. |
+| Evidence replay | SCIENTIA-X hash-chained SQLite ledger | Tests replay. No external signature/trust anchor. Database owner rewrite cannot be ruled out. |
+| Planning-evidence binding | Bridge `observe` verifies exact selected likelihood model | Test deliberately forges likelihoods. External observations remain untrusted. |
+| Misspecification | >8 supplied sigma from all predicted values -> unresolved ledger event | Chosen heuristic, not validated statistical test. |
+| Independent identity verification | `axiom_verification.py` -> SCIENTIA-X exact polynomial checker | Exact rational polynomial identity of two supplied expressions, not validation of physical law or checked-i64 overflow semantics. APEDP-X not integrated. |
+| Acquisition-inclusive runtime metrics | `axiom_x/src/bin/transfer_benchmark.rs` | Public development fixture; median setup/search wall time, counts, overall process CPU/RSS from CI resource log. Not a blind benchmark. |
+
+## Blockers to remove before starting recursive strategy synthesis
+
+1. **Revalidate CI:** dedicated native Rust and Python bridge tests (including release); full Core/Lean/scientific workflows must pass on the final head. Past green native CI is insufficient.
+2. **Statistical calibration:** integrate SCIENTIA-X continuous/censored models without information-losing bins where relevant; retain model uncertainty, validate noise parameters, log-sum-exp stability and outlier/negative controls. The 8-sigma rule and contamination floor are provisional.
+3. **Provenance and repeatability:** seal immutable protocol/data/environment/commit and an external evidence digest; distinguish generated observations, real instrument measurements, and simulator fixtures. Add simulated executor with sandbox/timeout and external dataset adapters. Existing Python callback is trusted external code.
+4. **Strong matched-budget baselines:** restricted primitive, manual and learned operator arms are development controls only. Add full primitive enumeration, symbolic regression/e-graph and contemporary tool-augmented baselines appropriate to each task; count acquisition/verification/failed search and all computation equally. No invented outcomes.
+5. **Blind generalisation and OOD:** preregister sealed unseen families, held-out parameters/representations/domains, multiple seeds, confidence intervals, negative controls and measurement-shift tests. Public fixture x=4 is not blind.
+6. **Performance validity:** report wall/CPU time, peak RSS, CPU threads, platform, compiler, energy if available, counts, graph/program memory, subprocess overhead, experimental cost. Restrict conclusions to measured conditions. Per-arm RSS and energy still missing.
+7. **Independent scientific referee:** integrate a documented read-only APEDP-X submission boundary, immutable candidate IDs/evidence, negative controls and separate adjudicator. Never allow the generator to mark its own discovery VERIFIED.
+8. **Search/representation breadth:** grammar-aware synthesis must be compared fairly against equivalent expressive primitives; support more than unary structural macros only when bounded and independently tested.
+9. **Concurrency/security:** thread-safe orchestrator, approved tool/instrument registry, timeout/isolation, permission checks, ledger checkpoints and crash replay. Callback adapter currently lacks sandbox/timeout.
+10. **Governance:** no claim of novelty or superiority without frozen independent evaluation. Keep PR draft; only human-authorised governance re-signing can resolve separate APEDP-X manifest mismatch.
+
+## Non-negotiable decision rule
+
+Do not start recursive strategy synthesis merely because an implementation exists or native CI passed. First satisfy the measurable baseline and evidence gates above. New strategies must remain deterministic, typed, resource-bounded and **advisory only** until independently verified. An `UNRESOLVED` result is a valid outcome.
+
+## Development experiment interpretation
+
+The fixture trains on structurally renamed examples of `x(x+1)`, then tests `Phi(Phi(x))` using published points at x=2,3 and a published held-out x=4. Manual and learned vocabulary arms must match; primitive-only is deliberately impoverished. `transfer_benchmark.rs` records timing and counts **only for this development fixture**. Results do not imply superior equation discovery, computational inheritance in unseen domains, or reduced end-to-end cost.
