@@ -29,6 +29,10 @@ def validate(rows):
         raise ValueError("duplicate observation inputs")
     return rows
 
+def source_id(rows):
+    # Reordering the same observations does not create another supporting source.
+    return digest(sorted(validate(rows)))
+
 def feature(x,key):
     if not key:
         return 1
@@ -135,7 +139,7 @@ def acquire(sources,method):
     if method not in ("successful","obstruction"):
         raise ValueError("unknown acquisition method")
     sources=tuple(validate(r) for r in sources)
-    if not 1<=len(sources)<=16 or len({digest(r) for r in sources})!=len(sources):
+    if not 1<=len(sources)<=16 or len({source_id(r) for r in sources})!=len(sources):
         raise ValueError("invalid or duplicate sources")
     work=Work(CAP)
     events=[]
@@ -151,7 +155,7 @@ def acquire(sources,method):
             evidence=dict(status=status,features=features)
         for k in features:
             votes[tuple(k)]+=1
-        event=dict(source_sha256=digest(source),evidence=evidence)
+        event=dict(source_sha256=source_id(source),ordered_input_sha256=digest(source),evidence=evidence)
         h=digest([previous,event])
         events.append(dict(previous=previous,event=event,sha256=h))
         previous=h
