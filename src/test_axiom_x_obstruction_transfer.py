@@ -28,6 +28,8 @@ class TransferTests(unittest.TestCase):
                 replay(memory,src[::-1])
             with self.assertRaises(ValueError):
                 acquire((src[0],src[0]),method)
+            with self.assertRaises(ValueError):
+                acquire((src[0],src[0][::-1]),method)
         self.assertEqual(acquire(src,"obstruction")["events"][4]["event"]["evidence"]["status"],
                          "NO_AFFINE_OBSTRUCTION")
         self.assertEqual(acquire(src,"obstruction")["events"][5]["event"]["evidence"]["status"],
