@@ -35,3 +35,21 @@ Run:
 python -m unittest discover -s src -p 'test_axiom_x_graph_discovery.py' -v
 python -m scientia_x.axiom_graph_benchmark
 ```
+
+## Measured result — 2026-12-12
+
+Implementation commit 5ed7608a621b7893629eb01e25701f698a58bcad; AXIOM-X CI #92 https://github.com/psalmprax/non-neural-program-search/actions/runs/48929383152. All six graph-discovery regression test methods passed in 9.670 seconds; the full benchmark emitted the following actual results.
+
+| Policy | Matches | Mismatches | Abstentions | Unique bounded before evaluation | Total discovery cost units | Median planner work | Median end-to-end CPU ns |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Fixed | 21 | 3 | 6 | 24 | 174 | 16.5 | 86051118.5 |
+| Entropy | 21 | 3 | 6 | 24 | 177 | 56 | 86074789 |
+| Minimax | 21 | 3 | 6 | 24 | 177 | 56 | 86042808 |
+| Obstruction | 21 | 3 | 6 | 24 | 177 | 110.5 | 86600309 |
+| Exact policy | 21 | 3 | 6 | 24 | 186 | 10395 | 96454222.5 |
+
+These counts repeat ten distinct cases three times per policy. All five policies had identical case-level verification outcomes. Seven distinct in-class discovery cases passed reserved evaluation; the independent-channel case remained ambiguous, the feedback case eliminated all candidates, and the held-out shift contradicted a bounded-unique candidate. There were zero wrong unique outputs relative to the generating in-class discovery model, but the held-out regime shift produced a mismatch on every policy; uniqueness must never be treated as promotion. The fixed six-unit evaluation charge per task is separate from the discovery expenditure above.
+
+ODE-X had no advantage in predictive coverage or intervention cost over entropy or minimax; its median logical planner work was almost twice as high. Fixed order spent 58 rather than 59 discovery units per ten-case round. The exact policy spent 62, which is not a contradiction of its optimality objective: it minimizes worst-case catalog resolution cost, not average expenditure on this particular public fixture set. CPU includes common full enumeration, prediction and independent audit; timing differences between inexpensive policies are descriptive and small.
+
+**Decision:** accept bounded autonomous graph construction and intervention/replay as functional development capabilities. Reject any claim that the current structural-disagreement criterion produces a distinctive or superior discovery policy on this evidence. Do not privilege it over existing policies. Next, test whether the system can acquire an executable compositional relation not supplied in a fixed hypothesis grammar and then construct a previously unavailable discriminating experiment. Use independently frozen non-binary/hidden-structure families and matched generic symbolic synthesis, algebraic elimination, causal structure learning and adaptive experiment controls. Require explicit applicability certificates, intervention cost measurement, resource isolation, and external verification. The previous negative results and Stage 3–7 gate remain binding.
