@@ -82,7 +82,7 @@ class Planner:
             return self.memo[key]
         self.charge()
         best=(self.score(ms),None)
-        if budget:
+        if budget and best[0][0]<len(self.targets):
             for q in qs:
                 parts=self.split(ms,q)
                 if not all(parts):
@@ -101,7 +101,7 @@ class Planner:
         self.charge()
         coverage,negative_classes=self.score(ms)
         best=((Fraction(coverage),Fraction(negative_classes),Fraction(0)),None)
-        if budget:
+        if budget and coverage<len(self.targets):
             for q in qs:
                 parts=self.split(ms,q)
                 if not all(parts):
