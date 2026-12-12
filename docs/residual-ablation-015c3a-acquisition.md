@@ -50,3 +50,8 @@ The actual required-solve integration was also exercised using the same independ
 This is bounded acquisition-cost reasoning, not full physical-resource-aware meta-optimization. No statistically calibrated stochastic cost model, empirical cross-workload transfer, real exploration-policy speedup, cheaper informative proxy experiment selection or drift detection has been established. The exact finite model assumes fixed repeatable costs and complete results and must not be used as if variable physical timings satisfied those assumptions. Integrate explicit acquisition of comparable evidence under measured uncertainty, resume-aware profiles, unified earlier portfolio engines, delta checkpoints and whole-system physical budget controls. Preserve independent frozen evaluation and negative evidence. Scientific uncertainty, verified operation invention, autonomous representation invention, APEDP-X boundary and OMLE-X 015 remain gated. Stage and production defaults unchanged.
 
 Reproduce: python -m pytest src/test_acquisition.py -q.
+
+
+## Deferred extension: SEMANTIA-X
+
+Owner sequencing decision (12 December 2026): [SEMANTIA-X](semantia-x-roadmap.md), the proposed non-neural semantic understanding and evidence-grounded world-knowledge subsystem, is `PLANNED` / deferred. All SEM-01–SEM-12 milestones remain unimplemented. Finish and review the existing NNPS / SCIENTIA-X / AXIOM-X² programme and its declared validation gates first; the next active increment remains RESIDUAL-ABLATION-015C3B. Do not start semantic implementation without an explicit owner release of the sequencing gate. This addition changes no existing acceptance criteria, verifier contracts, production defaults or prior research status.
