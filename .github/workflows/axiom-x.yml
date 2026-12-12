@@ -78,6 +78,12 @@ jobs:
           python -m unittest discover -s src -p 'test_axiom_x_amortization.py' -v
           python -m scientia_x.axiom_amortization_benchmark > axiom_x/amortization-benchmark.json
           python -c 'import json; d=json.load(open("axiom_x/amortization-benchmark.json")); print("ODE-X AMORTIZATION SUMMARY", json.dumps(d["summary"], sort_keys=True)); print("ODE-X AMORTIZATION GATES", json.dumps(d["gates"], sort_keys=True))'
+      - name: Test ODE-X structural quotient representation discovery
+        working-directory: .
+        run: |
+          python -m unittest discover -s src -p 'test_axiom_x_quotient.py' -v
+          python -m scientia_x.axiom_quotient_benchmark > axiom_x/quotient-benchmark.json
+          python -c 'import json; d=json.load(open("axiom_x/quotient-benchmark.json")); print("ODE-X QUOTIENT SUMMARY", json.dumps(d["summary"], sort_keys=True)); print("ODE-X QUOTIENT COMPARISONS", json.dumps(d["comparisons"], sort_keys=True))'
       - name: Record development-only transfer and acquisition timing
         run: |
           /usr/bin/time -v cargo run --offline --release --bin transfer_benchmark > transfer-benchmark.json 2> transfer-resource-report.txt
@@ -92,6 +98,7 @@ jobs:
             axiom_x/obstruction-benchmark.json
             axiom_x/obstruction-transfer-benchmark.json
             axiom_x/amortization-benchmark.json
+            axiom_x/quotient-benchmark.json
             axiom_x/transfer-benchmark.json
             axiom_x/transfer-resource-report.txt
           retention-days: 30
