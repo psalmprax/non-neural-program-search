@@ -536,6 +536,121 @@ def propose_fingerprints(
     }
 
 
+
+def fixed_group_template_baseline(
+    training_artifact: dict[str, Any],
+    *,
+    max_assignment_checks: int = DEFAULT_MAX_ASSIGNMENT_CHECKS,
+) -> dict[str, Any]:
+    """Evaluate the four known group equations as an explicit prior baseline.
+
+    This routine performs no discovery or template search. Its equations are
+    supplied by the evaluator as prior knowledge and are always labelled as
+    such. It checks them against training observations only.
+    """
+    artifact = _validate_training(training_artifact)
+    max_assignment_checks = _require_int(
+        max_assignment_checks, "max_assignment_checks", 1
+    )
+    symbols = {item["id"]: item for item in artifact["signature"]["symbols"]}
+    required = {
+        "f0": ("function", 2),
+        "f1": ("function", 1),
+        "c0": ("constant", 0),
+    }
+    for symbol_id, expected in required.items():
+        found = symbols.get(symbol_id)
+        if found is None or (found["kind"], found["arity"]) != expected:
+            _fail(
+                "training_artifact.signature",
+                "fixed group template requires f0:Carrier^2->Carrier, "
+                "f1:Carrier->Carrier and c0:Carrier",
+            )
+
+    x: Term = ("variable", "x")
+    y: Term = ("variable", "y")
+    z: Term = ("variable", "z")
+    c0: Term = ("constant", "c0")
+    f0 = lambda left, right: ("apply", "f0", (left, right))
+    f1 = lambda value: ("apply", "f1", (value,))
+
+    templates = (
+        (
+            "TEMPLATE-AX-ASSOC",
+            f0(f0(x, y), z),
+            f0(x, f0(y, z)),
+        ),
+        (
+            "TEMPLATE-AX-LEFT-UNIT",
+            f0(c0, x),
+            x,
+        ),
+        (
+            "TEMPLATE-AX-RIGHT-UNIT",
+            f0(x, c0),
+            x,
+        ),
+        (
+            "TEMPLATE-AX-LEFT-INVERSE",
+            f0(f1(x), x),
+            c0,
+        ),
+    )
+    assignment_checks = 0
+    complete = True
+    proposals: list[dict[str, Any]] = []
+    for proposal_id, left, right in templates:
+        _key, formula, canonical_left, canonical_right, variables = _canonical_equation(
+            left,
+            right,
+            {"f0", "f1"},
+            {"c0"},
+        )
+        outcome, checks = _direct_pair_holds(
+            canonical_left,
+            canonical_right,
+            variables,
+            artifact["examples"],
+            assignment_budget_remaining=max_assignment_checks - assignment_checks,
+        )
+        assignment_checks += checks
+        if outcome is True:
+            training_status = "SUPPORTED_ON_ALL_TRAINING_EXAMPLES"
+        elif outcome is False:
+            training_status = "REFUTED_BY_TRAINING_EXAMPLE"
+        else:
+            training_status = "UNRESOLVED_TEMPLATE_BUDGET"
+            complete = False
+        proposals.append({
+            "proposal_id": proposal_id,
+            "proposer": LOOKUP,
+            "formula": formula,
+            "status": "KNOWN_TEMPLATE_PRIOR_NOT_DISCOVERED",
+            "training_status": training_status,
+            "training_assignment_checks": checks,
+        })
+        if outcome is None:
+            break
+
+    return {
+        "baseline": LOOKUP,
+        "baseline_kind": "KNOWN_TEMPLATE_PRIOR",
+        "discovery_claim": False,
+        "search_performed": False,
+        "complete": complete,
+        "stop_reason": (
+            "all four fixed reference equations checked"
+            if complete else "max_assignment_checks exhausted"
+        ),
+        "training_assignment_checks": assignment_checks,
+        "proposals": proposals,
+        "assurance_boundary": (
+            "The four equations are supplied prior knowledge, not discovered "
+            "by the multi-symbol proposers. Training support is finite-table "
+            "evidence only and is not a universal proof."
+        ),
+    }
+
 def _formula_terms(formula: dict[str, Any]) -> tuple[tuple[str, ...], dict[str, Any], dict[str, Any]]:
     if set(formula) == {"forall"}:
         quantified = formula["forall"]

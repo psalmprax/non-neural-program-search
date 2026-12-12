@@ -1,6 +1,6 @@
 # UMSD-GEN-HIDDEN-001 — hidden-definition and held-out-consequence pilot
 
-**Status:** design draft; a first strict observation-format slice and synthetic development fixtures are implemented, but this is not a frozen preregistration, complete benchmark, or experimental discovery result.  
+**Status:** design draft; strict multi-symbol observations, bounded term construction, training-only identity proposers, a fixed-template prior baseline, and explicit-selection candidate assembly have development implementations, but this is not a frozen preregistration, complete benchmark, or experimental discovery result.  
 **Programme:** UMSD-FUNDAMENTAL-001 / UMSD-GEN-001  
 **Design target:** bounded rediscovery of a known algebraic structure from neutral finite-operation observations.  
 **Date:** 11 December 2026
@@ -25,9 +25,11 @@ The signature uses neutral identifiers `f0` (binary function), `f1` (unary funct
 
 The development training controls are finite group tables of orders 2, 3 and 6. The development evaluation controls contain a group table of order 4 and a two-element monoid with a deliberately non-inverting unary interpretation. These are synthetic software controls, not frozen hidden data, not a held-out secrecy guarantee, and not a proposer result. The public repository exposes both artifacts. A bounded syntax-tree term grammar is now implemented in `src/umsd/multisymbol_terms.py`. It enumerates variables, declared constants, unary applications and binary applications deterministically through depth two, with explicit term/composition ceilings; it validates typed terms, serializes them into the first-order term grammar, and evaluates them against only the supplied artifact. Evaluation refuses to enumerate from a held-out artifact, and symbol application verifies that the example belongs to the supplied partition artifact.
 
-This adds term construction, not identity proposal or package synthesis. The grammar ceiling is a development default, not a frozen pilot grammar. The held-out artifact remains public in the repository and therefore is not secret from repository readers.
+The grammar itself adds term construction, not package synthesis. The grammar ceiling is a development default, not a frozen pilot grammar. The held-out artifact remains public in the repository and therefore is not secret from repository readers.
 
 A separate proposer module, `src/umsd/multisymbol_proposers.py`, now contains two bounded, training-only proposal paths: direct pairwise term checking and grouping by complete term-function fingerprints. Both emit normalized equality conjectures only, record search/assignment budgets, and return incomplete status on budget exhaustion. `run_training_proposers` accepts a training artifact and its digest, never an evaluation artifact. The separate `evaluate_proposals` referee accepts an evaluation artifact after proposal generation has terminated. This is a bounded identity proposer prototype, not an axiom-package synthesizer or theorem prover.
+
+A fixed group-reference template baseline is now implemented separately. It supplies four familiar group equations as **known prior knowledge**, checks them on training tables, and labels them `KNOWN_TEMPLATE_PRIOR_NOT_DISCOVERED`; it is not counted as discovery. The separate candidate-package assembler in `src/umsd/multisymbol_candidate_package.py` requires explicit proposal IDs, validates their source/run metadata, independently rechecks every selected equation against every training assignment, and emits a `PROPOSED_CANDIDATE` only after that finite recheck passes. It does not open the evaluation artifact, automatically rank or select proposals, claim theoremhood, or prove that the selected axioms characterize a group. The candidate is passed through the existing v1.1 schema validator and can be rendered by the Lean importer, where selected equations remain structure assumption fields.
 
 ## 2. Bounded mathematical signature
 

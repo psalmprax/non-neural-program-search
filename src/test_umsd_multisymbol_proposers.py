@@ -11,9 +11,11 @@ import pytest
 from umsd.multisymbol_observations import load_evaluation_input, load_training_input
 from umsd.multisymbol_proposers import (
     FINGERPRINT,
+    LOOKUP,
     PAIRWISE,
     MultiSymbolProposerError,
     evaluate_proposals,
+    fixed_group_template_baseline,
     propose_fingerprints,
     propose_pairwise,
     run_training_proposers,
@@ -107,31 +109,47 @@ def test_fingerprint_evaluation_budget_stops_before_partial_vectors_are_used():
     assert result["proposals"] == []
 
 
-def test_evaluator_is_separate_and_refutes_group_identity_in_negative_monoid_control():
-    training, _digest = _c3_training()
-    result = propose_pairwise(
-        training,
-        max_depth=1,
-        variables=("x", "y"),
-        max_terms=100,
-        max_combinations=1_000,
-        max_pair_checks=10_000,
-        max_assignment_checks=1_000_000,
-        max_proposals=10_000,
+def test_fixed_group_template_is_prior_and_refutes_inverse_on_negative_monoid():
+    training, _digest = load_training_input(TRAINING)
+    baseline = fixed_group_template_baseline(
+        training, max_assignment_checks=1_000_000
     )
-    evaluation, _ = load_evaluation_input(EVALUATION)
-    compatible = result["proposals"]
-    if not compatible:
-        pytest.skip("bounded depth-one control produced no proposals")
-    judged = evaluate_proposals(
-        compatible, training, evaluation, max_assignment_checks=1_000_000
+    assert baseline["baseline"] == LOOKUP
+    assert baseline["baseline_kind"] == "KNOWN_TEMPLATE_PRIOR"
+    assert baseline["discovery_claim"] is False
+    assert baseline["search_performed"] is False
+    assert baseline["complete"] is True
+    assert len(baseline["proposals"]) == 4
+    assert all(
+        item["status"] == "KNOWN_TEMPLATE_PRIOR_NOT_DISCOVERED"
+        and item["training_status"] == "SUPPORTED_ON_ALL_TRAINING_EXAMPLES"
+        for item in baseline["proposals"]
     )
-    assert all(item["status"] in {
-        "SUPPORTED_ON_ALL_EVALUATION_EXAMPLES",
-        "REFUTED_BY_EVALUATION_EXAMPLE",
-        "UNRESOLVED_EVALUATION_BUDGET",
-    } for item in judged["results"])
 
+    evaluation, _ = load_evaluation_input(EVALUATION)
+    judged = evaluate_proposals(
+        baseline["proposals"], training, evaluation, max_assignment_checks=1_000_000
+    )
+    by_id = {item["proposal_id"]: item for item in judged["results"]}
+    for proposal_id in (
+        "TEMPLATE-AX-ASSOC",
+        "TEMPLATE-AX-LEFT-UNIT",
+        "TEMPLATE-AX-RIGHT-UNIT",
+    ):
+        assert by_id[proposal_id]["status"] == "SUPPORTED_ON_ALL_EVALUATION_EXAMPLES"
+    inverse = by_id["TEMPLATE-AX-LEFT-INVERSE"]
+    assert inverse["status"] == "REFUTED_BY_EVALUATION_EXAMPLE"
+    assert inverse["counterexample"]["example_id"] == "HO-004"
+
+
+
+def test_fixed_group_template_budget_exhaustion_is_never_complete():
+    training, _digest = load_training_input(TRAINING)
+    result = fixed_group_template_baseline(training, max_assignment_checks=1)
+    assert result["baseline_kind"] == "KNOWN_TEMPLATE_PRIOR"
+    assert result["complete"] is False
+    assert result["stop_reason"] == "max_assignment_checks exhausted"
+    assert result["proposals"][0]["training_status"] == "UNRESOLVED_TEMPLATE_BUDGET"
 
 def test_training_proposer_rejects_an_evaluation_artifact():
     evaluation, digest = load_evaluation_input(EVALUATION)
