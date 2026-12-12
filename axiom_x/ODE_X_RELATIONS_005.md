@@ -33,3 +33,18 @@ Run:
 python -m unittest discover -s src -p 'test_axiom_x_relations.py' -v
 python -m scientia_x.axiom_relations_benchmark
 ```
+
+## Measured result — 2026-12-12
+
+Implementation commit c7bd6704756d6a5178f8fb105ac91a64465f320c; AXIOM-X CI #85 https://github.com/psalmprax/non-neural-program-search/actions/runs/48928609029 passed all five new test methods and the benchmark step.
+
+| Arm | Matches | Mismatches | Abstentions | Median acquisition CPU ns | Median total CPU ns |
+|---|---:|---:|---:|---:|---:|
+| Dense degree 4 | 0 | 0 | 81 | 1162 | 4003067 |
+| Dense degree 8 | 0 | 0 | 81 | 1122 | 10491049 |
+| Relation DAG | 54 | 9 | 18 | 3354857 | 14141828 |
+| Flat polynomial | 54 | 9 | 18 | 3289826 | 9783920 |
+
+Counts represent 27 distinct tasks repeated three times per arm. Both composition arms matched all eighteen distinct intended degree-eight targets, detected each evaluation regime change, and abstained on insufficient observations and out-of-link cases. No training mismatches. The dense controls saw only target observations and abstained on every task; they are not matched-information competitors. The two matched-source arms achieved identical per-task outcomes and canonical polynomial representations. The paired median CPU ratio of DAG to flat was 1.424260, i.e. DAG was 42.4% more expensive on this workload. These are descriptive timing results, not an inferential speed claim.
+
+**Decision:** the bounded compositional mechanism is functional, but the representation-separation and computational superiority hypotheses fail against the ordinary polynomial substitution control. Do not privilege the DAG over flat evaluation on this evidence. Do not claim that discovering degree-eight expressions from sparse data establishes a new mathematical intelligence; the source panels explicitly supply the local channel roles and the degree ceiling. The next research hypothesis must acquire relation structure without supplied input/output signatures and select experiments to discriminate competing graphs, comparing with matched-information exact algebraic elimination and joint symbolic synthesis. Preserve this negative result and keep stage 3–7 gated.
