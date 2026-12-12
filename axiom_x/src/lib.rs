@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 //! Bounded exact integer expression execution. No theorem or discovery claims.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Expr {
     Const(i64), Var(usize), Add(Box<Expr>, Box<Expr>),
     Mul(Box<Expr>, Box<Expr>), Neg(Box<Expr>),
@@ -9,6 +9,7 @@ pub enum Expr {
 pub enum Error { Budget, MissingVariable, Overflow, InvalidProgram, ZeroDenominator }
 pub mod rational;
 pub mod representation;
+pub mod search;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Op { Const(i64), Load(usize), Add, Mul, Neg }
 
