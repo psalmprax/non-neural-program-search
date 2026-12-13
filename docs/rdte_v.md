@@ -175,3 +175,26 @@ location and commit, and requires the previously skipped VTX wave control
 to execute rather than skip. It does not modify APEDP or disable its gates.
 This is one pinned integration case, not full APEDP-X independent referee
 integration. The result is not claimed before the job completes.
+
+
+## Stronger finite optimization baselines
+
+optimize_label_network performs exact dynamic programming on the connected
+component partition (at most Bell(6) = 203 states). Any connected hyperedge
+set contains a sequence of strict component merges reaching connectivity;
+nonnegative prices permit removal of all redundant edges. The DP therefore
+minimizes the same rounded upper-price objective as exhaustive search in
+the binary shared-label equality-map model. Check the final contraction.
+It does not optimize general tensor networks or exact irrational prices.
+
+search_restriction searches a finite user-supplied grammar of integer local
+maps (at most 16 per site) on bounded general tensors. The optional rank
+screen rejects a partial contraction if a target cut rank exceeds the
+current one. The cold comparison enumerates the same grammar in the same
+order with the same contraction cap. Separate rank and contraction counters
+and actual CPU timings expose pruning overhead. An exact leaf witness is
+checked independently. NO_WITNESS_IN_GRAMMAR excludes only the specified
+finite grammar, OBSTRUCTED excludes all local linear maps under the cut
+model, and resource exhaustion is unresolved. The benchmark includes
+rank-compatible failures rather than equating a passed rank screen with
+feasibility. No claim of superiority on arbitrary tensors follows.
