@@ -1,0 +1,332 @@
+name: Sparse and scientific discovery
+on:
+  push:
+    branches: [stage]
+    paths:
+      - 'src/**'
+      - 'scripts/bench_sparse.py'
+      - 'scripts/bench_discovery_portfolio.py'
+      - 'scripts/bench_integrated_discovery.py'
+      - 'scripts/bench_blind_discovery.py'
+      - 'scripts/bench_composition.py'
+      - 'scripts/bench_rdte.py'
+      - 'scripts/bench_rdte_arbitration.py'
+      - 'scripts/bench_inverse_evolution.py'
+      - 'scripts/bench_operator_discovery.py'
+      - 'scripts/operator_*.py'
+      - 'docs/rdte_iii.md'
+      - 'data/rdte_iv/**'
+      - 'docs/rdte_iv.md'
+      - 'scripts/bench_rdte_iv.py'
+      - 'scripts/bench_latent_geometry.py'
+      - 'scripts/transition_challenges.py'
+      - 'scripts/bench_vtx.py'
+      - 'scripts/bench_vtx_ii.py'
+      - 'axiom_x/tests/vtx.rs'
+      - 'scripts/bench_representation_evolution.py'
+      - 'docs/representation_evolution.md'
+      - 'docs/rdte.md'
+      - 'docs/rdte_ii.md'
+      - 'scripts/bench_self_improvement.py'
+      - 'scripts/discovery_*.py'
+      - 'docs/discovery_examples.md'
+      - 'pyproject.toml'
+      - '.github/workflows/discovery.yml'
+  pull_request:
+    branches: [stage]
+    paths:
+      - 'src/**'
+      - 'scripts/bench_sparse.py'
+      - 'scripts/bench_discovery_portfolio.py'
+      - 'scripts/bench_integrated_discovery.py'
+      - 'scripts/bench_blind_discovery.py'
+      - 'scripts/bench_composition.py'
+      - 'scripts/bench_rdte.py'
+      - 'scripts/bench_rdte_arbitration.py'
+      - 'scripts/bench_inverse_evolution.py'
+      - 'scripts/bench_operator_discovery.py'
+      - 'scripts/operator_*.py'
+      - 'docs/rdte_iii.md'
+      - 'data/rdte_iv/**'
+      - 'docs/rdte_iv.md'
+      - 'scripts/bench_rdte_iv.py'
+      - 'scripts/bench_latent_geometry.py'
+      - 'scripts/transition_challenges.py'
+      - 'scripts/bench_vtx.py'
+      - 'scripts/bench_vtx_ii.py'
+      - 'axiom_x/tests/vtx.rs'
+      - 'scripts/bench_representation_evolution.py'
+      - 'docs/representation_evolution.md'
+      - 'docs/rdte.md'
+      - 'docs/rdte_ii.md'
+      - 'scripts/bench_self_improvement.py'
+      - 'scripts/discovery_*.py'
+      - 'docs/discovery_examples.md'
+      - 'pyproject.toml'
+      - '.github/workflows/discovery.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: discovery-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      PYTHONPATH: src
+      ELAN_TOOLCHAIN: leanprover/lean4:v4.24.0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -e ".[core-tests]" "gplearn==0.4.3"
+      - name: Install Lean for independent integer identity checks
+        shell: bash
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh |
+            sh -s -- -y --default-toolchain "$ELAN_TOOLCHAIN"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lean" --version | grep -F 'version 4.24.0,'
+      - name: Run discovery and acquisition tests
+        run: |
+          python -m pytest -q -rs src/test_scientia_x_sparse*.py src/test_scientia_x_transfer.py \
+            src/test_scientia_x_grid.py src/test_scientia_x_scientific.py \
+            src/test_scientia_x_portfolio.py src/test_stochastic_acquisition.py \
+            src/test_scientia_x_operation_memory.py src/test_scientia_x_isolation.py \
+            src/test_scientia_x_integration.py src/test_scientia_x_api*.py \
+            src/test_scientia_x_rdte*.py src/test_scientia_x_coordinate_edits.py \
+            src/test_scientia_x_lean*.py src/test_scientia_x_inverse*.py \
+            src/test_scientia_x_operator*.py \
+            src/test_scientia_x_hidden_structure.py src/test_scientia_x_latent_geometry.py \
+            src/test_scientia_x_transition_challenges.py src/test_scientia_x_witness_data.py \
+            src/test_scientia_x_vtx*.py \
+            src/test_scientia_x_representation_evolution.py src/test_scientia_x_evolution_bench.py \
+            src/test_scientia_x_domains.py src/test_scientia_x_history.py \
+            src/test_scientia_x_isolation_resources.py src/test_scientia_x_science.py \
+            src/test_scientia_x_ranking.py src/test_scientia_x_self_improvement.py \
+            src/test_scientia_x_scorecard.py src/test_scientia_x_composition.py \
+            --junitxml=discovery-regressions.xml
+      - name: Replay sparse recovery and blind validation
+        run: |
+          python scripts/bench_sparse.py > sparse-benchmark.json
+          python scripts/bench_discovery_portfolio.py > portfolio-benchmark.json
+          python scripts/bench_integrated_discovery.py > integrated-benchmark.json
+          python - <<'PY'
+          import json
+          with open("sparse-benchmark.json") as f:
+              sparse = json.load(f)
+          assert sparse["targets"] == 12 and sparse["heldout_rows"] == 27
+          assert sparse["verified"]["enumeration"] >= 6
+          assert sparse["verified"]["sparse"] == sparse["verified"]["active"] == 12
+          for case in sparse["results"]:
+              assert case["sparse"]["queries"] == 0
+              assert 0 < case["active"]["queries"] <= 2 * len(case["terms"])
+          with open("portfolio-benchmark.json") as f:
+              report = json.load(f)
+          assert report["targets"] == report["validated"] == len(report["results"]) == 18
+          assert set(report["groups"]) == {"sparse", "grid", "residual", "transfer", "scientific"}
+          assert all(g["validated"] == (6 if k == "transfer" else 3)
+                     for k, g in report["groups"].items())
+          assert report["queries"] <= 67
+          for row in report["results"]:
+              assert row["strategy"] == row["group"]
+              assert row["holdout_rows"] >= 16 and row["max_error"] <= row["tolerance"]
+              if row["group"] == "transfer":
+                  assert row["queries"] == row["cold_queries"] == 0
+                  print(row["id"], "with library", row["status"], "without", row["cold_status"])
+          print(report["groups"])
+          with open("integrated-benchmark.json") as f:
+              paired = json.load(f)
+          assert paired["cases"] == 16 and len(paired["results"]) == 48
+          assert paired["validated"]["combined"] >= 13
+          for row in paired["results"]:
+              assert row["queries"] == 0
+              if row["validated"]:
+                  assert row["submission"] and row["case"] != "unsupported"
+          print(paired["validated"])
+          PY
+      - name: Reproduce executable examples and paired discovery trials
+        run: |
+          python scripts/discovery_examples.py --check
+          digest=$(python scripts/bench_blind_discovery.py run blind-trials.json)
+          python scripts/bench_blind_discovery.py replay blind-trials.json --digest "$digest" > blind-summary.json
+          python scripts/discovery_scorecard.py --junit discovery-regressions.xml \
+            --results blind-summary.json --output discovery-scorecard
+      - name: Compare autonomous and fixed scientific grammars
+        run: |
+          python scripts/bench_composition.py > composition.json
+          python - <<'PY'
+          import json
+          with open("composition.json") as f:
+              trials = json.load(f)
+          summary = trials["summary"]
+          for outcome in summary.values():
+              assert not outcome["noise_accepted"] and outcome["queries"] == 0
+              assert outcome["validated"] == outcome["replayed"]
+          assert summary["autonomous"]["validated"] == summary["autonomous"]["targets"] == 10
+          assert summary["autonomous"]["validated"] >= summary["legacy"]["validated"]
+          for case in trials["cases"]:
+              for arm in ("legacy", "autonomous"):
+                  assert case[arm]["status"] in ("VALIDATED", "VALIDATION_FAILED")
+          print(summary)
+          PY
+      - name: Compare fixed and adaptive ranking proposals
+        run: |
+          python scripts/bench_self_improvement.py --archive-dir ranking-runs > ranking-comparison.json
+          python - <<'PY'
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+          result = json.loads(Path("ranking-comparison.json").read_text())
+          assert result["frozen"]["trials"] == result["adaptive"]["trials"] == 32
+          for arm in ("frozen", "adaptive"):
+              run = result[arm]
+              archive = Path(f"ranking-runs/{arm}.json").read_bytes()
+              assert sha256(archive).hexdigest() == run["digest"]
+              assert len(run["history"]) == 2 and run["audit"]["final"]["total"] == 4
+              assert all(not row["losses"] for row in run["history"] if row["promoted"])
+              print(arm, run["audit"]["wins"], run["audit"]["losses"], run["cpu_us"])
+          PY
+      - name: Check representation discovery and mixed-probe controls
+        run: |
+          python -m doctest docs/rdte.md
+          python scripts/bench_rdte.py > rdte.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("rdte.json").read_text())
+          assert report["measurements"] == 12 and report["heldout"] == 20
+          arm = report["arms"]["rdte"]
+          assert arm["matches"] == report["targets"] == 50
+          assert arm["control_abstentions"] == report["controls"] == 50
+          assert arm["mismatches"] == arm["control_mismatches"] == 0
+          print(report)
+          PY
+      - name: Replay five generations of representation discovery
+        run: |
+          python scripts/bench_representation_evolution.py --verify --archive representation-evolution.json > representation-evolution.sha256
+          python - <<'PY'
+          from pathlib import Path
+          from scientia_x.representation_evolution import load
+          digest = Path("representation-evolution.sha256").read_text().strip()
+          run = load("representation-evolution.json", digest)
+          audit = run.audit
+          assert len(run.history) == audit["longest_streak"] == 5
+          assert all(not g["promotion"]["losses"] for g in run.history)
+          assert not audit["losses"] and audit["final"]["solved"] >= 10
+          assert audit["final"]["total"] == 11 and len(run.policy.sources) == 5
+          print({k: audit[k]["solved"] for k in ("baseline", "memory_only", "routing_only", "final")})
+          print(audit["curve"], audit["fixed_edits"]["trial_ratio"])
+          PY
+      - name: Compare guarded and unguarded representation selection
+        run: |
+          python scripts/bench_rdte_arbitration.py --seed 16382 19576 731929 > rdte-arbitration.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("rdte-arbitration.json").read_text())
+          assert report["seeds"] == [16382, 19576, 731929]
+          arms = report["arms"]
+          guarded = arms["guarded"]
+          assert guarded["losses"] == 0 and guarded["solved"] == 36
+          assert guarded["solved"] > arms["unguarded"]["solved"]
+          assert guarded["grid_solved"] == 3
+          for arm in arms.values():
+              assert arm["total"] == 36 and arm["queries"] == 0
+              assert arm["replayed"] == arm["solved"] + arm["grid_solved"]
+              assert arm["shift_rejected"] == 3
+          print(arms)
+          PY
+      - name: Replay inverse procedure evolution and Lean proofs
+        run: |
+          python scripts/bench_inverse_evolution.py --archive inverse-library.json \
+            --proof-dir inverse-proofs > inverse-benchmark.json
+      - name: Verify induced operators and compare calibrated and cold solvers
+        run: |
+          python scripts/bench_operator_discovery.py --output operator-proofs > operator-benchmark.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          result = json.loads(Path("operator-benchmark.json").read_text())
+          assert result["lookup_same_coverage"]
+          assert [g["checked"] for g in result["induction"]] == [20, 20, 20]
+          for name, arm in result["arms"].items():
+              assert not arm["false_accepts"]
+              print(name, len(arm["solved"]), arm["total"], arm["overhead"])
+          PY
+      - name: Evaluate RDTE IV hidden structures and published measurements offline
+        run: |
+          python scripts/bench_rdte_iv.py > rdte-iv.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("rdte-iv.json").read_text())
+          for trial in report["simulation"]:
+              assert trial["recovered"] == trial["targets"] == 6
+              assert trial["controls"] == 6 and trial["false_positives"] == 0
+          for trial in report["geometry"]:
+              assert trial["recovered"] == trial["targets"] == 4
+              assert trial["rejected"] == trial["controls"] == 3
+              assert trial["frozen_fit"] and trial["ledger_checked"]
+          real = report["witness"]
+          for name, trial in real["curves"].items():
+              assert trial["scored"] == 51 and trial["validated_folds"] == 5
+              result = real["frozen_transfer"][name]["result"]
+              assert result["improves_reciprocal"]
+              print(name, result["proposal"]["transition"]["knot"], trial["prediction_mae"], result["mae"])
+          print({k: r["status"] for k, r in real["noise_power"].items()}, report["cost"])
+          PY
+      - name: Check physical baselines and rational controls
+        run: |
+          cargo test --offline --manifest-path axiom_x/Cargo.toml --test vtx
+          python scripts/bench_vtx.py --geometry > vtx-baselines.json
+          python scripts/bench_vtx_ii.py benchmark > vtx-ii.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          run = json.loads(Path("vtx-ii.json").read_text())
+          assert run["site_measurements"] == 0
+          assert set(run["site_mechanisms"].values()) == {"UNRESOLVED"}
+          assert set(run["synthetic_controls"]) == {"clock", "force", "energy"}
+          for domain in run["synthetic_controls"].values():
+              assert domain["artifact"] == "CONVENTIONALLY_EXPLAINED"
+              assert domain["injection"] == "SUPPORTED" and domain["null"] == "REFUTED"
+              assert list(domain.values()).count("UNRESOLVED") == 4
+          study = run["synthetic_alternatives"]
+          assert study["replayed"] and study["arms"]["final"]["anomaly_control"] == "VALIDATION_FAILED"
+          print(run["synthetic_controls"], study["curve"])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: discovery-validation
+          path: |
+            discovery-regressions.xml
+            sparse-benchmark.json
+            portfolio-benchmark.json
+            integrated-benchmark.json
+            blind-*.json
+            composition.json
+            rdte.json
+            rdte-arbitration.json
+            inverse-library.json
+            inverse-benchmark.json
+            inverse-proofs/*.lean
+            operator-proofs/*
+            operator-benchmark.json
+            rdte-iv.json
+            vtx-baselines.json
+            vtx-ii.json
+            representation-evolution.json
+            representation-evolution.sha256
+            ranking-comparison.json
+            ranking-runs/*.json
+            discovery-scorecard.*
+          if-no-files-found: warn
+          retention-days: 30

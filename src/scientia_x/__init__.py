@@ -223,3 +223,21 @@ __all__.extend([
 from .discovery import DiscoveryResult, Observation, PolynomialDiscovery
 
 __all__.extend(["DiscoveryResult", "Observation", "PolynomialDiscovery"])
+
+from .portfolio import DiscoveryBudget, DiscoveryPortfolio, PortfolioResult, ProbePolicy
+
+__all__.extend(["DiscoveryBudget", "DiscoveryPortfolio", "PortfolioResult", "ProbePolicy"])
+
+from .operation_memory import OperationMemory
+from .residual_adapter import ResidualEngine, ResidualReceipt
+from .strategy_history import AcquisitionHistory
+from .validation import SealedHoldout, ValidationReceipt
+
+__all__.extend(["OperationMemory", "ResidualEngine", "ResidualReceipt",
+                "AcquisitionHistory", "SealedHoldout", "ValidationReceipt"])
+
+from .api import Evidence, Report, STRATEGIES, StrategyRegistry, discover, replay
+from .science import ScienceOptions, fit_science, prepare_science
+
+__all__.extend(["Evidence", "Report", "STRATEGIES", "StrategyRegistry", "discover",
+                "replay", "ScienceOptions", "fit_science", "prepare_science"])
