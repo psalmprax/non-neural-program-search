@@ -295,3 +295,7 @@ finite grammar, OBSTRUCTED excludes all local linear maps under the cut
 model, and resource exhaustion is unresolved. The benchmark includes
 rank-compatible failures rather than equating a passed rank screen with
 feasibility. No claim of superiority on arbitrary tensors follows.
+
+## V.1 pinned predictive protocol
+
+See [pinned prediction protocol](rdte_v_pinned_prediction.md) for opt-in commitment and declared sampling-unit checks. Authentication, chronology, single-use authorization and actual data separation remain external gates.
