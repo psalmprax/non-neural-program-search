@@ -109,8 +109,29 @@ def test_legacy_science_receipt_replays_with_original_schedule():
 
 @pytest.mark.parametrize("changes", [
     {"invent": 1}, {"max_features": True}, {"max_features": 0}, {"max_features": 1025},
-    {"max_depth": 0}, {"max_depth": 6},
+    {"max_depth": 0}, {"max_depth": 6}, {"ranking": "unknown"},
 ])
 def test_invalid_bounds(changes):
     with pytest.raises(ValueError):
         ScienceOptions(**changes)
+
+
+@pytest.mark.parametrize("seed", [4, 6, 8, 9])
+def test_nonlinear_projection_survives_weak_correlation(seed):
+    rng = Random(seed)
+    xs = [dict(x=rng.uniform(-1.9, 1.9), z=rng.uniform(-1.9, 1.9)) for _ in range(60)]
+    ys = [sin((r["x"] - r["z"])**2) for r in xs]
+    train = DiscoveryProblem("nonlinear", ("x", "z"), xs[:40], ys[:40])
+    fit = fit_science(train, ScienceOptions(folds=3))
+    assert fit.cv_error < 1e-10
+    assert [fit.predict(row) for row in xs[40:]] == pytest.approx(ys[40:], abs=1e-8)
+
+
+def test_second_version_replays_linear_feature_priority():
+    train, evidence = samples(lambda x: exp(sin(x*x)))
+    report = discover(train, DiscoveryBudget(), evidence, options={"ranking": "linear"})
+    record = json.loads(report.certificate)
+    record["schema"] = 2
+    del record["options"]["ranking"]
+    old = json.dumps(record)
+    assert replay(train, evidence, old, sha256(old.encode()).hexdigest())

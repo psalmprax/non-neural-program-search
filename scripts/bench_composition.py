@@ -3,7 +3,7 @@
 import argparse
 from collections import Counter
 import json
-from math import exp, sin
+from math import cos, exp, sin
 from pathlib import Path
 from random import Random
 import sys
@@ -41,6 +41,50 @@ def _tasks(seed):
         yield family, train, Evidence(test, tolerance=1e-7)
 
 
+def _trial(train, evidence, budget, **options):
+    report = discover(train, budget, evidence, options=options)
+    if report.queries or report.status not in {"VALIDATED", "VALIDATION_FAILED"}:
+        raise RuntimeError(f"Unexpected result on {train.problem_id} with {options}: {report.status}")
+    accepted = report.status == "VALIDATED"
+    if accepted and not replay(train, evidence, report.certificate, report.digest):
+        raise RuntimeError(f"Replay failure on {train.problem_id}")
+    # Rejected candidates do not expose their terms or screening counts.
+    screened = report.candidate["parameters"].get("features_screened", 0) if accepted else None
+    return dict(status=report.status, queries=report.queries, replayed=accepted,
+                features_screened=screened)
+
+
+def compare_rankings(seed):
+    """Compare two feature orderings with the same depth and screening cap."""
+    rng = Random(seed)
+    unary = (abs, sin, cos, lambda x: x*x, lambda x: exp(-x*x))
+    budget = DiscoveryBudget(max_models=32, max_queries=0)
+    cases = []
+    for k in range(40):
+        family = "nested" if k < 20 else "additive"
+        a, b, c = (rng.uniform(0.3, 1.9) for _ in range(3))
+        f, g = rng.choices(unary, k=2)
+
+        def sample(n):
+            xs = [dict(x=rng.uniform(-1.7, 1.7), z=rng.uniform(-1.7, 1.7)) for _ in range(n)]
+            if family == "nested":
+                ys = [a*f(g(r["x"] - r["z"])) + c for r in xs]
+            else:
+                ys = [a*f(r["x"]) + b*g(r["z"]) + c for r in xs]
+            return DiscoveryProblem(str(k), ("x", "z"), xs, ys)
+
+        train, evidence = sample(48), Evidence(sample(80), tolerance=1e-7)
+        case = dict(family=family, index=k)
+        for ranking in ("linear", "hybrid"):
+            case[ranking] = _trial(train, evidence, budget, folds=3, seed=k, ranking=ranking,
+                                   max_depth=5, max_features=1024)
+        cases.append(case)
+    return dict(seed=seed, max_models=budget.max_models, max_queries=budget.max_queries,
+                max_features=1024, max_depth=5, train_points=48, test_points=80,
+                validated={r: sum(row[r]["replayed"] for row in cases) for r in ("linear", "hybrid")},
+                cases=cases)
+
+
 def run(seed=314159):
     budget = DiscoveryBudget(max_models=48, max_queries=0)
     cases = []
@@ -48,16 +92,7 @@ def run(seed=314159):
     for family, train, evidence in _tasks(seed):
         case = {"family": family}
         for arm, invent in arms.items():
-            report = discover(train, budget, evidence, options=dict(folds=3, seed=seed, invent=invent))
-            accepted = report.status == "VALIDATED"
-            checked = accepted and replay(train, evidence, report.certificate, report.digest)
-            if report.queries or accepted != checked:
-                raise RuntimeError(f"Budget or replay failure for {arm} on {family}")
-            # Only validated reports expose the feature count. The paired
-            # model caps do not imply equal computational work.
-            screened = report.candidate["parameters"].get("features_screened", 0) if checked else None
-            case[arm] = dict(status=report.status, queries=report.queries, replayed=checked,
-                             features_screened=screened)
+            case[arm] = _trial(train, evidence, budget, folds=3, seed=seed, invent=invent)
         cases.append(case)
 
     summary = {}
@@ -76,4 +111,6 @@ def run(seed=314159):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, default=314159)
-    print(json.dumps(run(parser.parse_args().seed), sort_keys=True))
+    parser.add_argument("--ranking", action="store_true", help="compare two-variable feature rankings")
+    args = parser.parse_args()
+    print(json.dumps((compare_rankings if args.ranking else run)(args.seed), sort_keys=True))

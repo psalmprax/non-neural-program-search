@@ -39,6 +39,7 @@ class ScienceOptions:
     invent: bool = True
     max_features: int = 384
     max_depth: int = 3
+    ranking: str = "hybrid"
 
     @property
     def composition_slots(self):
@@ -55,6 +56,8 @@ class ScienceOptions:
                 or not 1 <= self.max_features <= 1024 or type(self.max_depth) is not int
                 or not 1 <= self.max_depth <= 5):
             raise ValueError("expected boolean invent, 1–1024 features and depth 1–5")
+        if self.ranking not in ("linear", "hybrid"):
+            raise ValueError("expected linear or hybrid feature ranking")
         object.__setattr__(self, "units", _units(self.units))
 
 
@@ -305,7 +308,8 @@ def fit_science(problem: DiscoveryProblem, options: ScienceOptions = ScienceOpti
         candidates.extend([(None, False)] * (base - len(candidates)))
         if slots:
             invented, count = compose(data, dimensionless, slots=slots,
-                                      max_features=options.max_features, max_depth=options.max_depth)
+                                      max_features=options.max_features, max_depth=options.max_depth,
+                                      ranking=options.ranking)
             screened += count
             candidates.extend((model, False) for model, _ in invented)
         if k == options.folds:

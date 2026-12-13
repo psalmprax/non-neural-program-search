@@ -28,7 +28,7 @@ from .science import ScienceOptions, fit_science
 from .validation import SealedHoldout, _encode, _error, calibration_rank
 from .verification import _compile_expression, verify_polynomial_equivalence
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 _EXACT = ("residual", "transfer", "metered", "sparse", "grid")
 STRATEGIES = ("auto", *_EXACT, "science", *DOMAINS)
 
@@ -411,12 +411,15 @@ def replay(problem: DiscoveryProblem, evidence: Evidence, certificate: str, expe
             return False
         record = json.loads(certificate)
         inputs, binding, _ = _splits(problem, evidence)
-        if record["schema"] not in (1, SCHEMA_VERSION) or record["binding"] != binding:
+        if record["schema"] not in (1, 2, SCHEMA_VERSION) or record["binding"] != binding:
             return False
         # Version one predates autonomous features. Replay its original
         # learning rule even when the caller supplied no explicit options.
-        if record["schema"] == 1 and record["candidate"]["strategy"] == "science":
-            record["options"]["invent"] = False
+        if record["candidate"]["strategy"] == "science":
+            if record["schema"] == 1:
+                record["options"]["invent"] = False
+            elif record["schema"] == 2:
+                record["options"]["ranking"] = "linear"
         receipt = record["receipt"]
         labels = evidence.holdout.train_y
         commitment = sha256(bytes.fromhex(record["opening"]) + _encode(labels)).hexdigest()
