@@ -39,7 +39,7 @@ def extract(training):
     """Fit a complete unit-spaced grid, independently of any holdout."""
     rows, width = _rows(training)
     axes = [sorted({x[j] for x in rows}) for j in range(width-1)]
-    if any(not 2 <= len(a) <= 8 or a != list(range(a[0], a[-1]+1)) for a in axes):
+    if any(not 2 <= len(a) <= 8 or a[-1]-a[0] != len(a)-1 for a in axes):
         raise ValueError("expected contiguous unit-spaced axes of length 2–8")
     shape = tuple(map(len, axes))
     origin = tuple(a[0] for a in axes)
