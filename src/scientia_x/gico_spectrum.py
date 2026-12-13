@@ -141,7 +141,7 @@ def synthesize_label_network(points,*,max_arity=3,allowed=None):
     start=process_time_ns()
     pts=g._points(points)
     n=g._int(len(pts),2,6)
-    max_arity=g._int(max_arity,2,min(3,n))
+    max_arity=min(n,g._int(max_arity,2,3))
     if allowed is None:
         es=tuple(e for k in range(2,max_arity+1) for e in combinations(range(n),k))
     else:

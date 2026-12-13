@@ -156,3 +156,22 @@ knowledge and bounded proposals. General tensor restrictions, asymptotic
 spectrum discovery, verified transfer to external tensors, independent
 workload families, metered whole-system costs and sustained recursive
 geometry remain unresolved.
+
+
+## Matched calibration comparator and APEDP bridge
+
+The limitations benchmark now shares the same Lean-verified calibration
+library with independently implemented dense latent prediction baselines.
+One uses a 0..1024 prefix; another combines the prefix with exact monotone
+binary decoding up to 1e6. Both freeze the first exact training fit and
+repeat successful predictions. This compares information-matched predictive
+work, but RDTE still emits richer AST/replay certificates. Charge prefix
+construction, shared proof setup and all predictions separately; do not
+infer long-term amortization from one constructed batch.
+
+A dedicated workflow checks out the public psalmprax/science repository at
+5ad5bb228d682bf1c184fe7d60c26685f8c65c86, validates the actual import
+location and commit, and requires the previously skipped VTX wave control
+to execute rather than skip. It does not modify APEDP or disable its gates.
+This is one pinned integration case, not full APEDP-X independent referee
+integration. The result is not claimed before the job completes.

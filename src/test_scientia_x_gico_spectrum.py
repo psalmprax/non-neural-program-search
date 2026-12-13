@@ -79,6 +79,7 @@ def test_symbolic_power_obstruction_and_pinned_memory(tmp_path):
 
 
 def test_synthesized_networks_and_matched_optima():
+    assert synthesize_label_network([(0,0),(3,4)])["upper_price"]==5*g.SCALE
     p=[(0,0),(4,0),(0,3)]
     result=synthesize_label_network(p)
     assert result["status"]=="VALIDATED" and result["upper_price"]==6*g.SCALE
