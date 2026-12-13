@@ -54,3 +54,7 @@ The original grid validator now checks span without materializing a potentially 
 ## V.1 certified robust operator optimization
 
 `robust_annihilator.minimize_l1` uses a bounded HiGHS proposal followed by exact rational primal feasibility, dual feasibility and objective equality checks. Certified solutions globally minimize uniform bounded-error amplification; failed reconstruction returns UNRESOLVED. `minimize_spectral` accepts bounded rational covariance entries and a nonnegative rational uncertainty radius. For PSD covariance matrices within a spectral-norm ball around an SPD nominal matrix V, V+rho I attains the worst-case quadratic form for every weight vector. Exact stationarity therefore certifies the minimax solution. The uncertainty radius is supplied rather than estimated. Neither arbitrary covariance uncertainty sets nor general continuous Pareto optimization are solved. The numerical LP time limit is not OS resource isolation. Independent calibration, Lean kernel proof, scalability benchmarks and regression validation remain required.
+
+## Parallel architecture TODOs: RME
+
+See [RME I–VIII roadmap](rme_roadmap.md) for proof-carrying reasoning graphs, persistent recurrent mathematical state, obstruction-driven feedback, knowledge consolidation, meta-operator and strategy synthesis, governed recursive evolution and independent RSI evaluation. These are outstanding research gates. Continue RDTE V.1 remediation and validation before advancing RDTE V.2; do not treat recurrence as evidence of improvement.
