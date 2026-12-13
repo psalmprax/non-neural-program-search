@@ -15,7 +15,7 @@ import mmap
 from math import isfinite
 from time import monotonic
 
-from . import rdte
+from . import _inverse, rdte
 from ._rdte_arithmetic import fit_arithmetic, verify_arithmetic
 from ._rdte_tensor import fit_tensor, verify_tensor
 from ._sparse import SparseLimits
@@ -35,7 +35,7 @@ SCHEMA_VERSION = 3
 _EXACT = ("residual", "transfer", "metered", "sparse", "grid")
 _REPRESENTATIONS = {"prime_exponents": (fit_arithmetic, verify_arithmetic),
                     "tensor_factorization": (fit_tensor, verify_tensor)}
-STRATEGIES = ("auto", *_EXACT, "science", *DOMAINS, "rdte", *_REPRESENTATIONS)
+STRATEGIES = ("auto", *_EXACT, "science", *DOMAINS, "rdte", "arbitrate", "inverse", *_REPRESENTATIONS)
 
 
 @dataclass(frozen=True)
@@ -160,6 +160,31 @@ def _fit(problem, strategy, options, budget, library, registry):
 
 
 def _propose(problem, reserved, budget, strategy, options, portfolio, registry, oracle, history, policy, attempts):
+    if strategy == "inverse":
+        return _inverse.propose(problem, budget, options)
+    if strategy == "arbitrate":
+        # One isolated proposal worker, one shared work cap and one submission.
+        # Neither the label set nor the grader is available to this decision.
+        first = options["preferred"]
+        cap = budget.domain_work // 2
+        signed = first == "signed_divisors"
+        if signed:
+            cap = min(cap, 256)
+        trace = []
+        if cap:
+            _, candidate = _fit(problem, "prime_exponents" if signed else first,
+                                {"signed_divisors": True} if signed else {}, replace(budget, domain_work=cap),
+                                portfolio.library, registry)
+            if candidate:
+                return dict(status="CANDIDATE", candidate=candidate,
+                            trace=[[first, "CANDIDATE"]], measurements=[])
+            trace.append([first, "NO_FIT"])
+        else:
+            trace.append([first, "NO_BUDGET"])
+        outcome = rdte.propose(problem, reserved, replace(budget, domain_work=budget.domain_work-cap),
+                               {"edits": options["edits"]}, portfolio.library, None, None)
+        outcome["trace"] = trace + outcome["trace"]
+        return dict(outcome, measurements=[])
     if strategy not in ("auto", "rdte", *_EXACT):
         _, candidate = _fit(problem, strategy, options, budget, portfolio.library, registry)
         status = "CANDIDATE" if candidate else "NO_FIT"
@@ -223,7 +248,7 @@ def _proof_work(expression, budget):
 def _verify(problem, inputs, cal, alpha, reference, candidate, samples, budget, options, library, registry):
     """Refit deterministic models or independently execute an exact AST."""
     strategy = candidate["strategy"]
-    exact = strategy in _EXACT or strategy == "rdte"
+    exact = strategy in _EXACT or strategy in ("rdte", "inverse")
     rows = len(problem.train_x) + len(inputs.train_x) + len(samples) + (len(cal.train_x) if cal else 0)
     proof = None
     warnings = set()
@@ -236,6 +261,20 @@ def _verify(problem, inputs, cal, alpha, reference, candidate, samples, budget, 
         work = expression_complexity(program) * rows
         if reference is not None:
             work += _proof_work(program, budget) + _proof_work(reference, budget)
+        if strategy == "inverse":
+            # Reproduce the derivation as well as independently executing the
+            # result. Reserve work for a bounded refit before starting it.
+            if samples or not _inverse.check_candidate(candidate, problem.variable_names, program):
+                return dict(status="REPLAY_MISMATCH")
+            units = candidate["work_bound"]
+            if type(units) is not int or not 1 <= units <= budget.domain_work:
+                return dict(status="REPLAY_MISMATCH")
+            work += units * len(problem.train_x)
+            if work > budget.verifier_work:
+                return dict(status="VERIFIER_LIMIT")
+            derived = _inverse.propose(problem, replace(budget, domain_work=units), options)
+            if _digest(derived["candidate"]) != _digest(candidate):
+                return dict(status="REPLAY_MISMATCH")
         if work > budget.verifier_work:
             return dict(status="VERIFIER_LIMIT")
         if strategy == "rdte" and not rdte.check_candidate(candidate, problem.variable_names, program):
@@ -339,9 +378,23 @@ def discover(problem: DiscoveryProblem, budget: DiscoveryBudget, evidence: Evide
         raise ValueError("unregistered strategy")
     if isinstance(options, ScienceOptions):
         options = asdict(options)
+    if strategy == "inverse":
+        _inverse.bound_options(options)
     options = json.loads(_canonical_json(options or {}))
     if not isinstance(options, dict) or (strategy in ("auto", *_EXACT) and options):
         raise ValueError("invalid strategy options")
+    if strategy == "inverse" and oracle is not None:
+        raise ValueError("inverse procedures require a fixed dataset")
+    if strategy == "arbitrate":
+        from ._coordinate_edits import EDITS
+        if (set(options) != {"preferred", "edits"} or not isinstance(options["preferred"], str)
+                or options["preferred"] not in (*_REPRESENTATIONS, "signed_divisors") or not isinstance(options["edits"], list)
+                or any(e not in EDITS for e in options["edits"])
+                or len(set(options["edits"])) != len(options["edits"]) or oracle is not None):
+            raise ValueError("arbitration requires a fixed specialist and edit order without an oracle")
+        if evidence.reference is not None:
+            # Only the exact program arm can supply an identity certificate.
+            strategy, options = "rdte", {"edits": options["edits"]}
     portfolio = DiscoveryPortfolio(library, residual_engine=residual_engine)
     rows = inputs.train_x + (evidence.calibration.train_x if evidence.calibration else ())
     forbidden = replace(inputs, train_x=rows)
@@ -370,13 +423,17 @@ def discover(problem: DiscoveryProblem, budget: DiscoveryBudget, evidence: Evide
             if proposal["status"] != "CANDIDATE":
                 return finish(proposal["status"])
             candidate = proposal["candidate"]
+            fit_options = options
+            if strategy == "arbitrate":
+                signed = options["preferred"] == "signed_divisors" and candidate["strategy"] == "prime_exponents"
+                fit_options = {"signed_divisors": True} if signed else {}
             checked = _run(_verify, problem, inputs, evidence.calibration, evidence.alpha,
                            evidence.reference, candidate, measurements + witnesses, budget,
-                           options, library, registry, deadline=deadline, budget=budget, usage=usage)
+                           fit_options, library, registry, deadline=deadline, budget=budget, usage=usage)
             if checked["status"] == "CHECKED":
                 break
             trace.append([candidate["strategy"], checked["status"]])
-            if not checked.get("witness"):
+            if strategy == "inverse" or not checked.get("witness"):
                 return finish(checked["status"])
             point, y = checked["witness"]
             if tuple(point) in reserved or any(point == p for p, _ in measurements):
@@ -402,7 +459,7 @@ def discover(problem: DiscoveryProblem, budget: DiscoveryBudget, evidence: Evide
             if receipt.max_error > evidence.tolerance:
                 return finish("VALIDATION_FAILED")
             certificate = _canonical_json(dict(
-                schema=SCHEMA_VERSION, binding=binding, budget=asdict(budget), options=options,
+                schema=SCHEMA_VERSION, binding=binding, budget=asdict(budget), options=fit_options,
                 candidate=candidate, validation=checked, measurements=measurements,
                 witnesses=witnesses, trace=trace, decisions=decisions,
                 receipt=asdict(receipt), opening=grader.opening))
@@ -426,7 +483,7 @@ def replay(problem: DiscoveryProblem, evidence: Evidence, certificate: str, expe
     """Recheck a pinned certificate against the owner's original labelled splits.
 
     Requires the original verified library for numerical transfer. Does not
-    repeat search or validate oracle provenance. Only use trusted digests.
+    validate oracle provenance. Inverse procedures also replay their search.
     """
     try:
         if (not isinstance(certificate, str) or len(certificate) > 65536

@@ -23,8 +23,11 @@ class _Meter:
 def _limits(problem, options):
     if options is None:
         options = {}
-    if not isinstance(options, Mapping) or set(options) - {"max_bits", "max_exponent"}:
+    if not isinstance(options, Mapping) or set(options) - {"max_bits", "max_exponent", "signed_divisors"}:
         raise ValueError("unknown arithmetic option")
+    signed = options.get("signed_divisors", False)
+    if type(signed) is not bool:
+        raise ValueError("signed_divisors must be boolean")
     bits, degree = options.get("max_bits", 53), options.get("max_exponent", 52)
     if type(bits) is not int or not 1 <= bits <= 53 or type(degree) is not int or not 0 <= degree <= 52:
         raise ValueError("expected max_bits in 1..53 and max_exponent in 0..52")
@@ -32,12 +35,13 @@ def _limits(problem, options):
         raise ValueError("arithmetic input limit exceeded")
     if problem.metadata.get("missing"):
         raise _Unsupported("complete observations required")
-    return bits, degree
+    return bits, degree, signed
 
 
-def _integer(value, bits):
-    if type(value) not in (int, float) or not 1 <= value < 1 << bits or int(value) != value:
-        raise _Unsupported("expected a bounded positive integer")
+def _integer(value, bits, signed=False):
+    if (type(value) not in (int, float) or not abs(value) < 1 << bits or int(value) != value
+            or (not signed and value < 1)):
+        raise _Unsupported("expected a bounded integer in the selected domain")
     return int(value)
 
 
@@ -72,11 +76,14 @@ class _Arithmetic:
     work_used: int
     coefficient: int = 1
     exponents: tuple = ()
+    signed_divisors: bool = False
     family = "prime_exponents"
 
     @property
     def parameters(self):
         data = dict(names=list(self.names), kind=self.kind)
+        if self.signed_divisors:
+            data["signed_divisors"] = True
         if self.kind == "monomial":
             data.update(coefficient=self.coefficient, exponents=list(self.exponents))
         return data
@@ -91,20 +98,54 @@ class _Arithmetic:
     def predict(self, row):
         if not isinstance(row, Mapping) or set(row) != set(self.names):
             raise ValueError("input names do not match model")
-        xs = tuple(_integer(row[n], self.bits) for n in self.names)
+        xs = tuple(_integer(row[n], self.bits, self.signed_divisors) for n in self.names)
         if self.kind == "monomial":
             return _product(xs, self.exponents, self.coefficient, self.bits)
         if self.kind in ("gcd", "lcm"):
-            return _integer((gcd if self.kind == "gcd" else lcm)(*xs), self.bits)
+            return _integer((gcd if self.kind == "gcd" else lcm)(*xs), self.bits, self.signed_divisors)
         powers = _factor(xs[0], _Meter(4096))
         return prod(p for p, e in powers.items() if self.kind == "radical" or e % 2)
 
 
-def _verify(problem, params, bits, degree, meter):
+def _signed_rows(problem, bits, meter):
+    """Zero has no finite prime decomposition. Keep signed inputs in integer space."""
+    names = problem.variable_names
+    if len(names) < 2:
+        raise _Unsupported("at least two arguments required")
+    rows = []
+    for row, y in zip(problem.train_x, problem.train_y):
+        meter.charge()
+        xs = tuple(abs(_integer(row[n], bits, True)) for n in names)
+        rows.append((xs, _integer(y, bits, True)))
+    if len({y for _, y in rows}) < 2 or any(
+            all(xs[i] == y for xs, y in rows) for i in range(len(names))):
+        raise _Unsupported("ambiguous constant or coordinate projection")
+    return rows
+
+
+def _euclidean(xs, kind):
+    """Independent replay, including gcd(0,0)=0 and lcm(0,x)=0."""
+    if kind == "lcm" and 0 in xs:
+        return 0
+    result = xs[0]
+    for x in xs[1:]:
+        a, b = result, x
+        while b:
+            a, b = b, a % b
+        result = a if kind == "gcd" else (result // a) * x
+    return result
+
+
+def _verify(problem, params, bits, degree, signed, meter):
     """Check divisibility directly, without factoring or using the fitted predictor."""
     names, kind = problem.variable_names, params["kind"]
     if params["names"] != list(names):
         return False
+    if signed:
+        if (set(params) != {"names", "kind", "signed_divisors"}
+                or params["signed_divisors"] is not True or kind not in ("gcd", "lcm")):
+            return False
+        return all(_euclidean(xs, kind) == y for xs, y in _signed_rows(problem, bits, meter))
     if kind == "monomial":
         if set(params) != {"names", "kind", "coefficient", "exponents"}:
             return False
@@ -188,6 +229,7 @@ def fit_arithmetic(problem, *, budget: int, options=None):
 
     A fit spends at most min(budget, 4096) units. A new unary prediction
     separately permits 4096 trial divisions. Incomplete factors never pass.
+    signed_divisors restricts fitting to gcd and lcm, including zero inputs.
     """
     from .domains import _unique
 
@@ -196,7 +238,20 @@ def fit_arithmetic(problem, *, budget: int, options=None):
     meter = _Meter(min(4096, budget))
     names = problem.variable_names
     try:
-        bits, degree = _limits(problem, options)
+        bits, degree, signed = _limits(problem, options)
+        if signed:
+            rows = _signed_rows(problem, bits, meter)
+            matches = []
+            for kind, fn in (("gcd", gcd), ("lcm", lcm)):
+                meter.charge()
+                if all(fn(*xs) == y for xs, y in rows):
+                    matches.append(kind)
+            if len(matches) != 1:
+                return None
+            params = dict(names=list(names), kind=matches[0], signed_divisors=True)
+            if _verify(problem, params, bits, degree, signed, meter):
+                return _Arithmetic(names, matches[0], bits, meter.used, signed_divisors=True)
+            return None
         data = sorted(tuple(_integer(r[n], bits) for n in names) + (_integer(y, bits),)
                       for r, y in zip(problem.train_x, problem.train_y))
         cache, rows = {}, []
@@ -224,7 +279,7 @@ def fit_arithmetic(problem, *, budget: int, options=None):
                 return None
             kind = matches[0]
         model = _Arithmetic(names, kind, bits, meter.used, coefficient, powers)
-        if _verify(problem, model.parameters, bits, degree, meter):
+        if _verify(problem, model.parameters, bits, degree, signed, meter):
             return _Arithmetic(names, kind, bits, meter.used, coefficient, powers)
     except (_Unsupported, ArithmeticError):
         return None

@@ -10,12 +10,15 @@ on:
       - 'scripts/bench_blind_discovery.py'
       - 'scripts/bench_composition.py'
       - 'scripts/bench_rdte.py'
+      - 'scripts/bench_rdte_arbitration.py'
+      - 'scripts/bench_inverse_evolution.py'
       - 'scripts/bench_vtx.py'
       - 'scripts/bench_vtx_ii.py'
       - 'axiom_x/tests/vtx.rs'
       - 'scripts/bench_representation_evolution.py'
       - 'docs/representation_evolution.md'
       - 'docs/rdte.md'
+      - 'docs/rdte_ii.md'
       - 'scripts/bench_self_improvement.py'
       - 'scripts/discovery_*.py'
       - 'docs/discovery_examples.md'
@@ -31,12 +34,15 @@ on:
       - 'scripts/bench_blind_discovery.py'
       - 'scripts/bench_composition.py'
       - 'scripts/bench_rdte.py'
+      - 'scripts/bench_rdte_arbitration.py'
+      - 'scripts/bench_inverse_evolution.py'
       - 'scripts/bench_vtx.py'
       - 'scripts/bench_vtx_ii.py'
       - 'axiom_x/tests/vtx.rs'
       - 'scripts/bench_representation_evolution.py'
       - 'docs/representation_evolution.md'
       - 'docs/rdte.md'
+      - 'docs/rdte_ii.md'
       - 'scripts/bench_self_improvement.py'
       - 'scripts/discovery_*.py'
       - 'docs/discovery_examples.md'
@@ -56,6 +62,7 @@ jobs:
       OPENBLAS_NUM_THREADS: '1'
       OMP_NUM_THREADS: '1'
       PYTHONPATH: src
+      ELAN_TOOLCHAIN: leanprover/lean4:v4.24.0
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -63,6 +70,13 @@ jobs:
           python-version: '3.12'
           cache: pip
       - run: python -m pip install -e ".[core-tests]" "gplearn==0.4.3"
+      - name: Install Lean for independent integer identity checks
+        shell: bash
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh |
+            sh -s -- -y --default-toolchain "$ELAN_TOOLCHAIN"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lean" --version | grep -F 'version 4.24.0,'
       - name: Run discovery and acquisition tests
         run: |
           python -m pytest -q -rs src/test_scientia_x_sparse*.py src/test_scientia_x_transfer.py \
@@ -71,6 +85,7 @@ jobs:
             src/test_scientia_x_operation_memory.py src/test_scientia_x_isolation.py \
             src/test_scientia_x_integration.py src/test_scientia_x_api*.py \
             src/test_scientia_x_rdte*.py src/test_scientia_x_coordinate_edits.py \
+            src/test_scientia_x_lean_identity.py src/test_scientia_x_inverse*.py \
             src/test_scientia_x_vtx*.py \
             src/test_scientia_x_representation_evolution.py src/test_scientia_x_evolution_bench.py \
             src/test_scientia_x_domains.py src/test_scientia_x_history.py \
@@ -190,6 +205,29 @@ jobs:
           print({k: audit[k]["solved"] for k in ("baseline", "memory_only", "routing_only", "final")})
           print(audit["curve"], audit["fixed_edits"]["trial_ratio"])
           PY
+      - name: Compare guarded and unguarded representation selection
+        run: |
+          python scripts/bench_rdte_arbitration.py --seed 16382 19576 731929 > rdte-arbitration.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("rdte-arbitration.json").read_text())
+          assert report["seeds"] == [16382, 19576, 731929]
+          arms = report["arms"]
+          guarded = arms["guarded"]
+          assert guarded["losses"] == 0 and guarded["solved"] == 36
+          assert guarded["solved"] > arms["unguarded"]["solved"]
+          assert guarded["grid_solved"] == 3
+          for arm in arms.values():
+              assert arm["total"] == 36 and arm["queries"] == 0
+              assert arm["replayed"] == arm["solved"] + arm["grid_solved"]
+              assert arm["shift_rejected"] == 3
+          print(arms)
+          PY
+      - name: Replay inverse procedure evolution and Lean proofs
+        run: |
+          python scripts/bench_inverse_evolution.py --archive inverse-library.json \
+            --proof-dir inverse-proofs > inverse-benchmark.json
       - name: Check physical baselines and rational controls
         run: |
           cargo test --offline --manifest-path axiom_x/Cargo.toml --test vtx
@@ -222,6 +260,10 @@ jobs:
             blind-*.json
             composition.json
             rdte.json
+            rdte-arbitration.json
+            inverse-library.json
+            inverse-benchmark.json
+            inverse-proofs/*.lean
             vtx-baselines.json
             vtx-ii.json
             representation-evolution.json

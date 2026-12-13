@@ -121,7 +121,13 @@ def test_losing_one_previous_solution_blocks_a_net_positive_challenger():
     from math import gcd
 
     learn, gain, more = (_positive_task(n, gcd) for n in (20, 40, 60))
-    keep = _positive_task(80, lambda x, z: (x+z)**2 + 5)
+    # The specialist fits 2*z on the training line z=x+1. RDTE finds
+    # x+z+1, the law that survives off that line. A failed submission
+    # must never trigger a second candidate or bypass the regression gate.
+    def line(start, offset):
+        rows = tuple({"x": x, "z": x+offset} for x in range(start, start+10))
+        return DiscoveryProblem(str(start), ("x", "z"), rows, tuple(r["x"]+r["z"]+1 for r in rows))
+    keep = Task(line(80, 1), Evidence(line(90, 2)))
     audit = _positive_task(100, gcd)
     run = loop.evolve([Generation((learn,), (gain, more, keep))], [audit])
     pair = run.history[0]["promotion"]
@@ -141,3 +147,21 @@ def test_infrastructure_error_aborts_instead_of_counting_as_a_win(monkeypatch):
     monkeypatch.setattr(loop, "_solve", lambda *args: SimpleNamespace(queries=0, status="TIME_LIMIT"))
     with pytest.raises(RuntimeError, match="TIME_LIMIT"):
         loop.evolve(rounds, audit)
+
+
+def test_specialist_no_fit_uses_only_training_evidence():
+    from scientia_x import SealedHoldout
+
+    policy = loop.Policy(routes=(("positive", "prime_exponents"),))
+    task = _positive_task(80, lambda x, z: (x+z)**2 + 5)
+    assert policy.choose(task.training) == "prime_exponents"
+    with SealedHoldout(task.evidence.holdout) as grader:
+        result = policy.solve(task.training, DiscoveryBudget(), Evidence(grader))
+    assert result.status == "VALIDATED" and result.queries == 0
+    assert result.trace[0] == ("prime_exponents", "NO_FIT")
+    assert result.candidate["strategy"] == "rdte"
+    assert result.candidate["work_bound"] <= DiscoveryBudget().domain_work//2
+    assert replay(task.training, task.evidence, result.certificate, result.digest)
+    small = policy.solve(task.training, DiscoveryBudget(domain_work=1), task.evidence)
+    assert small.trace[0] == ("prime_exponents", "NO_BUDGET")
+    assert small.status == "UNRESOLVED_BUDGET"

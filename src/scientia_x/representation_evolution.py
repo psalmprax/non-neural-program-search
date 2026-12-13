@@ -75,14 +75,27 @@ class Policy:
         group = _group(problem, tolerance)
         return dict(self.routes).get(group, _ARMS[group][0])
 
+    def _request(self, problem, tolerance):
+        # Extend a learned divisor preference only to integer tables where
+        # gcd/lcm remain defined. The general valuation solver needs positivity.
+        arm = self.choose(problem, tolerance)
+        if (arm == "rdte" and dict(self.routes).get("positive") == "prime_exponents"
+                and 2 <= len(problem.variable_names) <= 12 and _group(problem, tolerance) == "integer"
+                and all(y >= 0 for y in problem.train_y)
+                and any(row[n] <= 0 for row in problem.train_x for n in problem.variable_names)):
+            return "signed_divisors"
+        return arm
+
     def solve(self, problem, budget, evidence):
         """One autonomous decision and one frozen submission. No oracle."""
-        strategy = self.choose(problem, evidence.tolerance)
-        return _solve(problem, evidence, budget, strategy, self.edits, self._library())
+        strategy = self._request(problem, evidence.tolerance)
+        return _solve(problem, evidence, budget, strategy, self.edits, self._library(), True)
 
 
-def _solve(problem, evidence, budget, arm, edits, library):
+def _solve(problem, evidence, budget, arm, edits, library, guarded):
     options = {"edits": list(edits)} if arm == "rdte" else {}
+    if guarded and arm in ("tensor_factorization", "prime_exponents", "signed_divisors"):
+        arm, options = "arbitrate", {"preferred": arm, "edits": list(edits)}
     return discover(problem, budget, evidence, strategy=arm, library=library, options=options)
 
 
@@ -127,9 +140,9 @@ def _preflight(rounds, audit, previous):
     return sorted(seen)
 
 
-def _trial(task, arm, edits, library, budget):
+def _trial(task, arm, edits, library, budget, *, guarded=False):
     train, evidence = task.training, task.evidence
-    report = _solve(train, evidence, budget, arm, edits, library)
+    report = _solve(train, evidence, budget, arm, edits, library, guarded)
     if report.queries or report.status not in {
             "VALIDATED", "VALIDATION_FAILED", "NO_FIT", "UNSUPPORTED", "AMBIGUOUS",
             "INCONSISTENT", "REFUTED", "NONINTEGRAL_COEFFICIENTS", "UNRESOLVED_BUDGET",
@@ -139,6 +152,9 @@ def _trial(task, arm, edits, library, budget):
     if passed and not replay(train, evidence, report.certificate, report.digest, library=library):
         raise RuntimeError("independent replay failed")
     candidate = report.candidate
+    preferred = arm
+    if guarded and any(name == "rdte" for name, _ in report.trace):
+        arm = "rdte"
     edit = candidate["parameters"].get("edit") if passed and arm == "rdte" else None
     attempts = sum(n for k, n in report.trace if k == "coordinate_trials")
     # Receipt salts and timings are intentionally excluded from reproducibility.
@@ -146,6 +162,8 @@ def _trial(task, arm, edits, library, budget):
                        evidence.tolerance, evidence.reference, report.status, candidate, report.validation])
     row = dict(task=train.problem_id, strategy=arm, status=report.status,
                coordinate_trials=attempts, edit=edit, receipt=receipt)
+    if preferred != arm:
+        row["preferred"] = preferred
     source = None
     if passed and arm == "rdte" and evidence.reference is not None and report.validation["proof"]:
         try:
@@ -196,12 +214,13 @@ def _propose(tasks, parent, budget):
     return proposal, trials, [s[0] for s in added], ranking
 
 
-def _evaluate(tasks, policy, budget):
+def _evaluate(tasks, policy, budget, guarded):
     library = policy._library()
     rows = []
     for task in tasks:
-        arm = policy.choose(task.training, task.evidence.tolerance)
-        row, _ = _trial(task, arm, policy.edits, library, budget)
+        choose = policy._request if guarded else policy.choose
+        arm = choose(task.training, task.evidence.tolerance)
+        row, _ = _trial(task, arm, policy.edits, library, budget, guarded=guarded)
         rows.append(row)
     return _summary(rows)
 
@@ -276,7 +295,7 @@ def load(path, expected_digest):
     with Path(path).open(encoding="utf-8") as file:
         raw = file.read(8_388_609)
     run = Experiment(raw)
-    if len(raw) > 8_388_608 or run.digest != expected_digest or json.loads(raw)["schema"] != 1:
+    if len(raw) > 8_388_608 or run.digest != expected_digest or json.loads(raw)["schema"] not in (1, 2):
         raise ValueError("invalid experiment digest or schema")
     run.policy._library()
     return run
@@ -288,6 +307,13 @@ def evolve(generations, audit, *, budget=DiscoveryBudget(), prior=None):
     Pass a trusted, pinned prior experiment to resume on disjoint data. Audits
     cannot supply new operations or revise proposals. Search receives no oracle.
     """
+    return _evolve(generations, audit, budget=budget, prior=prior, schema=2)
+
+
+def _evolve(generations, audit, *, budget, prior, schema):
+    if type(schema) is not int or schema not in (1, 2):
+        raise ValueError("unsupported experiment schema")
+    guarded = schema == 2
     wall, cpu = monotonic_ns(), _cpu()
     rounds = tuple(Generation(tuple(islice(g.development, 513)), tuple(islice(g.promotion, 513)))
                    for g in islice(generations, 11))
@@ -301,8 +327,8 @@ def evolve(generations, audit, *, budget=DiscoveryBudget(), prior=None):
     for i, group in enumerate(rounds):
         parent = checkpoints[-1]
         challenger, trials, additions, ranking = _propose(group.development, parent, budget)
-        comparison = _compare(_evaluate(group.promotion, parent, budget),
-                              _evaluate(group.promotion, challenger, budget))
+        comparison = _compare(_evaluate(group.promotion, parent, budget, guarded),
+                              _evaluate(group.promotion, challenger, budget, guarded))
         calls += len(trials) + 2*len(group.promotion)
         if ranking:
             calls += ranking["final"]["total"]
@@ -318,11 +344,11 @@ def evolve(generations, audit, *, budget=DiscoveryBudget(), prior=None):
 
     # No proposal or promotion code runs after this point. Use a common blind
     # workload to measure marginal changes without feeding it back into search.
-    results = [_evaluate(audit, policy, budget) for policy in checkpoints]
+    results = [_evaluate(audit, policy, budget, guarded) for policy in checkpoints]
     final = checkpoints[-1]
-    memory = _evaluate(audit, replace(initial, sources=final.sources), budget)
-    routing = _evaluate(audit, replace(final, sources=initial.sources), budget)
-    fixed = _evaluate(audit, replace(final, edits=initial.edits), budget)
+    memory = _evaluate(audit, replace(initial, sources=final.sources), budget, guarded)
+    routing = _evaluate(audit, replace(final, sources=initial.sources), budget, guarded)
+    fixed = _evaluate(audit, replace(final, edits=initial.edits), budget, guarded)
     calls += (len(results)+3)*len(audit)
     paired = _compare(results[0], results[-1])
     curve = [dict(generation=0, calls=0, solved=results[0]["solved"])]
@@ -337,7 +363,7 @@ def evolve(generations, audit, *, budget=DiscoveryBudget(), prior=None):
                   coverage_gain_pp=100*(paired["wins"]-paired["losses"])/len(audit),
                   tenfold_fewer_trials=bool(fixed_pair["common"] and not fixed_pair["losses"]
                                            and fixed_pair["trial_ratio"] >= 10))
-    archive = _canonical_json(dict(schema=1, budget=asdict(budget), prior=prior.digest if prior else None,
+    archive = _canonical_json(dict(schema=schema, budget=asdict(budget), prior=prior.digest if prior else None,
                                    policy=asdict(final), seen=seen, history=history, audit=paired,
                                    calls=calls, cpu_us=_cpu()-cpu, wall_us=(monotonic_ns()-wall)//1000))
     if len(archive) > 8_388_608:
@@ -352,7 +378,8 @@ def verify_evolution(archive, expected_digest, generations, audit, *, prior=None
                 or sha256(archive.encode()).hexdigest() != expected_digest):
             return False
         saved = json.loads(archive)
-        fresh = evolve(generations, audit, budget=DiscoveryBudget(**saved["budget"]), prior=prior)
+        fresh = _evolve(generations, audit, budget=DiscoveryBudget(**saved["budget"]),
+                        prior=prior, schema=saved["schema"])
         actual = json.loads(fresh.archive)
         for item in (actual, saved):
             del item["cpu_us"], item["wall_us"]
