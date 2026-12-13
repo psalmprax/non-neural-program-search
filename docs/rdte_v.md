@@ -20,3 +20,9 @@ This is classical Newton interpolation, not a novel mathematical primitive. It e
 7. Frozen independent families, strong matched-information baselines, and multigeneration net-benefit audits.
 
 Do not promote claims of autonomous primitive invention or recursive self-improvement on the basis of V.1.
+
+## V.1 sparse recovery extension
+
+`assess_sparse(training, holdout, degree=2)` removes the Cartesian-grid requirement for exact integer data within a declared total-degree polynomial class (degrees 1–3, 2–4 coordinates, at most 256 rows per partition, coordinates bounded by 128). It fits the additive rival separately. Exact elimination returns rank, coefficients, or a nonzero nullspace witness. Inconsistent additive equations and an identified mixed model with exact frozen predictions are required for promotion. At least two surplus training equations are required. No claim is made about identification outside the declared class.
+
+The original grid validator now checks span without materializing a potentially enormous range. CPU and elapsed time and elimination operation counts are recorded for the sparse path; these do not constitute OS isolation or complete end-to-end resource accounting. The new tests cover irregular recovery, rank deficiency, additive and inconsistent controls, and shifted holdouts. Run both test files before promotion. Noise, nonpolynomial alternatives, compression, external benchmarking, independent formal proof and resource isolation remain open. No subsequent research stage should be declared complete until validation evidence exists.
