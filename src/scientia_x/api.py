@@ -15,6 +15,9 @@ import mmap
 from math import isfinite
 from time import monotonic
 
+from . import rdte
+from ._rdte_arithmetic import fit_arithmetic, verify_arithmetic
+from ._rdte_tensor import fit_tensor, verify_tensor
 from ._sparse import SparseLimits
 from .discovery import _counterexample, _execute, _integer
 from .domains import DOMAINS, fit_domain
@@ -30,7 +33,9 @@ from .verification import _compile_expression, verify_polynomial_equivalence
 
 SCHEMA_VERSION = 3
 _EXACT = ("residual", "transfer", "metered", "sparse", "grid")
-STRATEGIES = ("auto", *_EXACT, "science", *DOMAINS)
+_REPRESENTATIONS = {"prime_exponents": (fit_arithmetic, verify_arithmetic),
+                    "tensor_factorization": (fit_tensor, verify_tensor)}
+STRATEGIES = ("auto", *_EXACT, "science", *DOMAINS, "rdte", *_REPRESENTATIONS)
 
 
 @dataclass(frozen=True)
@@ -133,7 +138,15 @@ def _fit(problem, strategy, options, budget, library, registry):
             params.update(terms=model.terms, features_screened=model.features_screened)
             work += (config.folds + 1) * config.max_features
     else:
-        if strategy in DOMAINS:
+        if strategy in _REPRESENTATIONS:
+            fit, _ = _REPRESENTATIONS[strategy]
+            max_bits = 53 if strategy == "prime_exponents" else 512
+            options = dict(options)
+            options.setdefault("max_bits", min(max_bits, budget.max_bits))
+            if options["max_bits"] > budget.max_bits:
+                raise ValueError("representation exceeds arithmetic budget")
+            model = fit(problem, budget=budget.domain_work, options=options)
+        elif strategy in DOMAINS:
             model = fit_domain(problem, strategy, budget=budget.domain_work, options=options)
         else:
             model = registry._fitters[strategy](problem, budget=budget.domain_work, options=options)
@@ -147,7 +160,7 @@ def _fit(problem, strategy, options, budget, library, registry):
 
 
 def _propose(problem, reserved, budget, strategy, options, portfolio, registry, oracle, history, policy, attempts):
-    if strategy not in ("auto", *_EXACT):
+    if strategy not in ("auto", "rdte", *_EXACT):
         _, candidate = _fit(problem, strategy, options, budget, portfolio.library, registry)
         status = "CANDIDATE" if candidate else "NO_FIT"
         return dict(status=status, candidate=candidate, trace=[[strategy, status]], measurements=[])
@@ -161,6 +174,11 @@ def _propose(problem, reserved, budget, strategy, options, portfolio, registry, 
         y = oracle(row)
         measurements.append([point, y])
         return y
+
+    if strategy == "rdte":
+        outcome = rdte.propose(problem, reserved, budget, options, portfolio.library,
+                               measure if oracle is not None else None, policy)
+        return dict(outcome, measurements=measurements)
 
     # The full proposal, including its oracle, already runs in a disposable process.
     proposal = portfolio.solve(
@@ -205,7 +223,7 @@ def _proof_work(expression, budget):
 def _verify(problem, inputs, cal, alpha, reference, candidate, samples, budget, options, library, registry):
     """Refit deterministic models or independently execute an exact AST."""
     strategy = candidate["strategy"]
-    exact = strategy in _EXACT
+    exact = strategy in _EXACT or strategy == "rdte"
     rows = len(problem.train_x) + len(inputs.train_x) + len(samples) + (len(cal.train_x) if cal else 0)
     proof = None
     warnings = set()
@@ -220,6 +238,8 @@ def _verify(problem, inputs, cal, alpha, reference, candidate, samples, budget, 
             work += _proof_work(program, budget) + _proof_work(reference, budget)
         if work > budget.verifier_work:
             return dict(status="VERIFIER_LIMIT")
+        if strategy == "rdte" and not rdte.check_candidate(candidate, problem.variable_names, program):
+            return dict(status="REPLAY_MISMATCH")
         if expression_text(program) != candidate["formula"]:
             return dict(status="REPLAY_MISMATCH")
         limits = SparseLimits(budget.max_bits, budget.max_coordinate)
@@ -252,6 +272,10 @@ def _verify(problem, inputs, cal, alpha, reference, candidate, samples, budget, 
         model, descriptor = _fit(problem, strategy, options, budget, library, registry)
         if _digest(descriptor) != _digest(candidate):
             return dict(status="REPLAY_MISMATCH")
+        if strategy in _REPRESENTATIONS:
+            _, check = _REPRESENTATIONS[strategy]
+            if not check(problem, candidate["parameters"], options=options):
+                return dict(status="REPLAY_MISMATCH")
         predict = model.predict
         if strategy == "science":
             model.check_units(inputs)

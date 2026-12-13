@@ -9,6 +9,8 @@ on:
       - 'scripts/bench_integrated_discovery.py'
       - 'scripts/bench_blind_discovery.py'
       - 'scripts/bench_composition.py'
+      - 'scripts/bench_rdte.py'
+      - 'docs/rdte.md'
       - 'scripts/bench_self_improvement.py'
       - 'scripts/discovery_*.py'
       - 'docs/discovery_examples.md'
@@ -23,6 +25,8 @@ on:
       - 'scripts/bench_integrated_discovery.py'
       - 'scripts/bench_blind_discovery.py'
       - 'scripts/bench_composition.py'
+      - 'scripts/bench_rdte.py'
+      - 'docs/rdte.md'
       - 'scripts/bench_self_improvement.py'
       - 'scripts/discovery_*.py'
       - 'docs/discovery_examples.md'
@@ -56,6 +60,7 @@ jobs:
             src/test_scientia_x_portfolio.py src/test_stochastic_acquisition.py \
             src/test_scientia_x_operation_memory.py src/test_scientia_x_isolation.py \
             src/test_scientia_x_integration.py src/test_scientia_x_api*.py \
+            src/test_scientia_x_rdte*.py \
             src/test_scientia_x_domains.py src/test_scientia_x_history.py \
             src/test_scientia_x_isolation_resources.py src/test_scientia_x_science.py \
             src/test_scientia_x_ranking.py src/test_scientia_x_self_improvement.py \
@@ -142,6 +147,21 @@ jobs:
               assert all(not row["losses"] for row in run["history"] if row["promoted"])
               print(arm, run["audit"]["wins"], run["audit"]["losses"], run["cpu_us"])
           PY
+      - name: Check representation discovery and mixed-probe controls
+        run: |
+          python -m doctest docs/rdte.md
+          python scripts/bench_rdte.py > rdte.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("rdte.json").read_text())
+          assert report["measurements"] == 12 and report["heldout"] == 20
+          arm = report["arms"]["rdte"]
+          assert arm["matches"] == report["targets"] == 50
+          assert arm["control_abstentions"] == report["controls"] == 50
+          assert arm["mismatches"] == arm["control_mismatches"] == 0
+          print(report)
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -153,6 +173,7 @@ jobs:
             integrated-benchmark.json
             blind-*.json
             composition.json
+            rdte.json
             ranking-comparison.json
             ranking-runs/*.json
             discovery-scorecard.*
