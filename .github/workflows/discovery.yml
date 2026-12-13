@@ -104,7 +104,7 @@ jobs:
             src/test_scientia_x_integration.py src/test_scientia_x_api*.py \
             src/test_scientia_x_rdte*.py src/test_scientia_x_coordinate_edits.py \
             src/test_scientia_x_lean*.py src/test_scientia_x_inverse*.py \
-            src/test_scientia_x_operator*.py src/test_scientia_x_obstruction_synthesis.py \
+            src/test_scientia_x_operator*.py src/test_scientia_x_obstruction_synthesis.py src/test_scientia_x_sparse_obstruction.py \
             src/test_scientia_x_hidden_structure.py src/test_scientia_x_latent_geometry.py \
             src/test_scientia_x_transition_challenges.py src/test_scientia_x_witness_data.py \
             src/test_scientia_x_vtx*.py \
