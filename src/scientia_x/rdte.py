@@ -9,9 +9,10 @@ from __future__ import annotations
 
 import re
 from fractions import Fraction
-from itertools import combinations, islice, product
+from itertools import combinations, islice, product, zip_longest
 from math import isqrt, lcm
 
+from ._coordinate_edits import EDITS, variants
 from ._sparse import SparseLimitExceeded, SparseLimits
 from .axiom_quotient import canonical
 from .discovery import _execute, _integer
@@ -42,6 +43,7 @@ class _Work:
         if type(max_bits) is not int or not 1 <= max_bits <= 4096:
             raise ValueError("invalid bit limit")
         self.used, self.limit = 0, budget
+        self.trials = 0
         self.check = SparseLimits(max_bits).check
 
     def charge(self, n=1):
@@ -299,14 +301,46 @@ def _candidate(coordinate, coefficients, cost, transformation=None):
                 program=program, formula=expression_text(program), work_bound=cost, parameters=params)
 
 
-def _reuse(library, names, data, budget, work):
+def _coordinates(library, names, edits, attempts):
+    if not edits:
+        for op in islice(library._instances(names), min(64, attempts)):
+            yield "identity", op
+        return
+    # Keep one cheap raw proposal per family ahead of a growing library.
+    raw = set()
+    if edits[0] == "identity":
+        for edit in edits[1:]:
+            for op in variants(names, None, edit, 1):
+                raw.add(op)
+                yield edit, op
+    # Give the preferred family a short head start, then share remaining
+    # slots. Every family draws from the same frozen library.
+    streams = [variants(names, library, edit, min(256, attempts)) for edit in edits]
+    if edits[0] == "identity":
+        # Preserve a short path to prior solutions as the library grows.
+        for op in islice(streams[0], 12):
+            yield "identity", op
+    first = int(edits[0] == "identity")
+    if first < len(edits):
+        for op in islice(streams[first], 4):
+            if op not in raw:
+                yield edits[first], op
+    for batch in zip_longest(*streams):
+        for edit, op in zip(edits, batch):
+            if op is not None and op not in raw:
+                yield edit, op
+
+
+def _reuse(library, names, data, budget, work, edits):
     # Proved operations form new coordinate maps. The outer polynomial
     # is inferred afresh, even when the source and target axes differ.
     if not budget.transfer_attempts or len(data) < 5:
         return None
     limits = SparseLimits(budget.max_bits)
-    for op in islice(library._instances(names), min(64, budget.transfer_attempts)):
+    stream = _coordinates(library, names, edits, budget.transfer_attempts)
+    for edit, op in islice(stream, min(256, budget.transfer_attempts)):
         work.charge(expression_complexity(op))
+        work.trials += 1
         try:
             coeff = _fit(((_execute(op, dict(zip(names, pt)), limits), y)
                           for pt, y in data.items()), work)
@@ -315,16 +349,22 @@ def _reuse(library, names, data, budget, work):
         if coeff:
             result = _candidate(op, list(map(str, coeff)), work.used)
             if result:
+                if edits:
+                    result["parameters"]["edit"] = edit
                 return result
     return None
 
 
 def propose(problem, reserved, budget, options, library, measure, policy):
     """Internal proposal for the isolated discover() worker."""
-    if set(options) - {"powers"}:
+    if set(options) - {"powers", "edits"}:
         raise ValueError("unsupported representation options")
     powers = options.get("powers", [1, 2, 3])
     _validate_powers(powers)
+    edits = options.get("edits", [])
+    if (not isinstance(edits, list) or len(edits) > len(EDITS)
+            or any(edit not in EDITS for edit in edits) or len(set(edits)) != len(edits)):
+        raise ValueError("invalid edit order")
     names = problem.variable_names
     probes = design(len(names))
     data = _rows((tuple(_integer(row[n]) for n in names), _integer(y))
@@ -334,6 +374,8 @@ def propose(problem, reserved, budget, options, library, measure, policy):
     trace = []
 
     def result(status, candidate=None):
+        if edits:
+            trace.append(["coordinate_trials", work.trials])
         trace.append(["rdte", status])
         return dict(status=status, candidate=candidate, trace=trace)
 
@@ -355,7 +397,7 @@ def propose(problem, reserved, budget, options, library, measure, policy):
                 return result(initial["status"])
             passive_status = initial["status"]
             trace.append(["axis", passive_status])
-        candidate = _reuse(library, names, data, budget, work)
+        candidate = _reuse(library, names, data, budget, work, edits)
         if candidate:
             return result("CANDIDATE", candidate)
         missing = [pt for pt in probes if pt not in data]

@@ -10,6 +10,8 @@ on:
       - 'scripts/bench_blind_discovery.py'
       - 'scripts/bench_composition.py'
       - 'scripts/bench_rdte.py'
+      - 'scripts/bench_representation_evolution.py'
+      - 'docs/representation_evolution.md'
       - 'docs/rdte.md'
       - 'scripts/bench_self_improvement.py'
       - 'scripts/discovery_*.py'
@@ -26,6 +28,8 @@ on:
       - 'scripts/bench_blind_discovery.py'
       - 'scripts/bench_composition.py'
       - 'scripts/bench_rdte.py'
+      - 'scripts/bench_representation_evolution.py'
+      - 'docs/representation_evolution.md'
       - 'docs/rdte.md'
       - 'scripts/bench_self_improvement.py'
       - 'scripts/discovery_*.py'
@@ -60,7 +64,8 @@ jobs:
             src/test_scientia_x_portfolio.py src/test_stochastic_acquisition.py \
             src/test_scientia_x_operation_memory.py src/test_scientia_x_isolation.py \
             src/test_scientia_x_integration.py src/test_scientia_x_api*.py \
-            src/test_scientia_x_rdte*.py \
+            src/test_scientia_x_rdte*.py src/test_scientia_x_coordinate_edits.py \
+            src/test_scientia_x_representation_evolution.py src/test_scientia_x_evolution_bench.py \
             src/test_scientia_x_domains.py src/test_scientia_x_history.py \
             src/test_scientia_x_isolation_resources.py src/test_scientia_x_science.py \
             src/test_scientia_x_ranking.py src/test_scientia_x_self_improvement.py \
@@ -162,6 +167,22 @@ jobs:
           assert arm["mismatches"] == arm["control_mismatches"] == 0
           print(report)
           PY
+      - name: Replay five generations of representation discovery
+        run: |
+          python scripts/bench_representation_evolution.py --verify --archive representation-evolution.json > representation-evolution.sha256
+          python - <<'PY'
+          from pathlib import Path
+          from scientia_x.representation_evolution import load
+          digest = Path("representation-evolution.sha256").read_text().strip()
+          run = load("representation-evolution.json", digest)
+          audit = run.audit
+          assert len(run.history) == audit["longest_streak"] == 5
+          assert all(not g["promotion"]["losses"] for g in run.history)
+          assert not audit["losses"] and audit["final"]["solved"] >= 10
+          assert audit["final"]["total"] == 11 and len(run.policy.sources) == 5
+          print({k: audit[k]["solved"] for k in ("baseline", "memory_only", "routing_only", "final")})
+          print(audit["curve"], audit["fixed_edits"]["trial_ratio"])
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -174,6 +195,8 @@ jobs:
             blind-*.json
             composition.json
             rdte.json
+            representation-evolution.json
+            representation-evolution.sha256
             ranking-comparison.json
             ranking-runs/*.json
             discovery-scorecard.*
