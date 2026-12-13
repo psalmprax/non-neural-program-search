@@ -60,6 +60,11 @@ def verify_identity(program, reference, variables) -> dict:
         source = render_identity(program, reference, variables)
     except ValueError as exc:
         return {"status": "INVALID_INPUT", "detail": str(exc)}
+    return _check(source, "rdte_identity")
+
+
+def _check(source, theorem):
+    """Run only internally generated Lean modules and audit their final theorem."""
     digest = sha256(source.encode()).hexdigest()
 
     def result(status, **extra):
@@ -87,10 +92,10 @@ def verify_identity(program, reference, variables) -> dict:
             return result("UNAVAILABLE", detail=message)
         return result("REJECTED", detail=message)
 
-    if output == "'rdte_identity' does not depend on any axioms":
+    if output == f"'{theorem}' does not depend on any axioms":
         axioms = []
     else:
-        audit = re.fullmatch(r"'rdte_identity' depends on axioms: \[([^\]]+)\]", output)
+        audit = re.fullmatch(rf"'{re.escape(theorem)}' depends on axioms: \[([^\]]+)\]", output)
         if not audit:
             return result("AUDIT_FAILED")
         axioms = [a.strip() for a in audit[1].split(",")]

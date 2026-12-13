@@ -15,7 +15,7 @@ import mmap
 from math import isfinite
 from time import monotonic
 
-from . import _inverse, rdte
+from . import _inverse, _operator, rdte
 from ._rdte_arithmetic import fit_arithmetic, verify_arithmetic
 from ._rdte_tensor import fit_tensor, verify_tensor
 from ._sparse import SparseLimits
@@ -35,7 +35,7 @@ SCHEMA_VERSION = 3
 _EXACT = ("residual", "transfer", "metered", "sparse", "grid")
 _REPRESENTATIONS = {"prime_exponents": (fit_arithmetic, verify_arithmetic),
                     "tensor_factorization": (fit_tensor, verify_tensor)}
-STRATEGIES = ("auto", *_EXACT, "science", *DOMAINS, "rdte", "arbitrate", "inverse", *_REPRESENTATIONS)
+STRATEGIES = ("auto", *_EXACT, "science", *DOMAINS, "rdte", "arbitrate", "inverse", "operator", *_REPRESENTATIONS)
 
 
 @dataclass(frozen=True)
@@ -160,6 +160,8 @@ def _fit(problem, strategy, options, budget, library, registry):
 
 
 def _propose(problem, reserved, budget, strategy, options, portfolio, registry, oracle, history, policy, attempts):
+    if strategy == "operator":
+        return _operator.propose(problem, budget, options)
     if strategy == "inverse":
         return _inverse.propose(problem, budget, options)
     if strategy == "arbitrate":
@@ -248,7 +250,7 @@ def _proof_work(expression, budget):
 def _verify(problem, inputs, cal, alpha, reference, candidate, samples, budget, options, library, registry):
     """Refit deterministic models or independently execute an exact AST."""
     strategy = candidate["strategy"]
-    exact = strategy in _EXACT or strategy in ("rdte", "inverse")
+    exact = strategy in _EXACT or strategy in ("rdte", "inverse", "operator")
     rows = len(problem.train_x) + len(inputs.train_x) + len(samples) + (len(cal.train_x) if cal else 0)
     proof = None
     warnings = set()
@@ -261,10 +263,13 @@ def _verify(problem, inputs, cal, alpha, reference, candidate, samples, budget, 
         work = expression_complexity(program) * rows
         if reference is not None:
             work += _proof_work(program, budget) + _proof_work(reference, budget)
-        if strategy == "inverse":
+        if strategy == "operator":
+            work += expression_complexity(candidate["parameters"]["coordinate"]) * rows
+        if strategy in ("inverse", "operator"):
             # Reproduce the derivation as well as independently executing the
             # result. Reserve work for a bounded refit before starting it.
-            if samples or not _inverse.check_candidate(candidate, problem.variable_names, program):
+            if samples or (strategy == "inverse" and not _inverse.check_candidate(
+                    candidate, problem.variable_names, program)):
                 return dict(status="REPLAY_MISMATCH")
             units = candidate["work_bound"]
             if type(units) is not int or not 1 <= units <= budget.domain_work:
@@ -272,7 +277,8 @@ def _verify(problem, inputs, cal, alpha, reference, candidate, samples, budget, 
             work += units * len(problem.train_x)
             if work > budget.verifier_work:
                 return dict(status="VERIFIER_LIMIT")
-            derived = _inverse.propose(problem, replace(budget, domain_work=units), options)
+            solver = _inverse if strategy == "inverse" else _operator
+            derived = solver.propose(problem, replace(budget, domain_work=units), options)
             if _digest(derived["candidate"]) != _digest(candidate):
                 return dict(status="REPLAY_MISMATCH")
         if work > budget.verifier_work:
@@ -284,6 +290,8 @@ def _verify(problem, inputs, cal, alpha, reference, candidate, samples, budget, 
         limits = SparseLimits(budget.max_bits, budget.max_coordinate)
 
         def predict(row):
+            if strategy == "operator" and _execute(candidate["parameters"]["coordinate"], row, limits) < 0:
+                raise ValueError("outside the certified natural-number domain")
             return _execute(program, row, limits)
 
         names = problem.variable_names
@@ -378,12 +386,14 @@ def discover(problem: DiscoveryProblem, budget: DiscoveryBudget, evidence: Evide
         raise ValueError("unregistered strategy")
     if isinstance(options, ScienceOptions):
         options = asdict(options)
+    if strategy == "operator":
+        _operator.validate_options(options)
     if strategy == "inverse":
         _inverse.bound_options(options)
     options = json.loads(_canonical_json(options or {}))
     if not isinstance(options, dict) or (strategy in ("auto", *_EXACT) and options):
         raise ValueError("invalid strategy options")
-    if strategy == "inverse" and oracle is not None:
+    if strategy in ("operator", "inverse") and oracle is not None:
         raise ValueError("inverse procedures require a fixed dataset")
     if strategy == "arbitrate":
         from ._coordinate_edits import EDITS
@@ -433,7 +443,7 @@ def discover(problem: DiscoveryProblem, budget: DiscoveryBudget, evidence: Evide
             if checked["status"] == "CHECKED":
                 break
             trace.append([candidate["strategy"], checked["status"]])
-            if strategy == "inverse" or not checked.get("witness"):
+            if strategy in ("inverse", "operator") or not checked.get("witness"):
                 return finish(checked["status"])
             point, y = checked["witness"]
             if tuple(point) in reserved or any(point == p for p, _ in measurements):

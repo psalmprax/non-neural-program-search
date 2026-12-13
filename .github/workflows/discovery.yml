@@ -12,6 +12,9 @@ on:
       - 'scripts/bench_rdte.py'
       - 'scripts/bench_rdte_arbitration.py'
       - 'scripts/bench_inverse_evolution.py'
+      - 'scripts/bench_operator_discovery.py'
+      - 'scripts/operator_*.py'
+      - 'docs/rdte_iii.md'
       - 'scripts/bench_vtx.py'
       - 'scripts/bench_vtx_ii.py'
       - 'axiom_x/tests/vtx.rs'
@@ -36,6 +39,9 @@ on:
       - 'scripts/bench_rdte.py'
       - 'scripts/bench_rdte_arbitration.py'
       - 'scripts/bench_inverse_evolution.py'
+      - 'scripts/bench_operator_discovery.py'
+      - 'scripts/operator_*.py'
+      - 'docs/rdte_iii.md'
       - 'scripts/bench_vtx.py'
       - 'scripts/bench_vtx_ii.py'
       - 'axiom_x/tests/vtx.rs'
@@ -85,7 +91,8 @@ jobs:
             src/test_scientia_x_operation_memory.py src/test_scientia_x_isolation.py \
             src/test_scientia_x_integration.py src/test_scientia_x_api*.py \
             src/test_scientia_x_rdte*.py src/test_scientia_x_coordinate_edits.py \
-            src/test_scientia_x_lean_identity.py src/test_scientia_x_inverse*.py \
+            src/test_scientia_x_lean*.py src/test_scientia_x_inverse*.py \
+            src/test_scientia_x_operator*.py \
             src/test_scientia_x_vtx*.py \
             src/test_scientia_x_representation_evolution.py src/test_scientia_x_evolution_bench.py \
             src/test_scientia_x_domains.py src/test_scientia_x_history.py \
@@ -228,6 +235,19 @@ jobs:
         run: |
           python scripts/bench_inverse_evolution.py --archive inverse-library.json \
             --proof-dir inverse-proofs > inverse-benchmark.json
+      - name: Verify induced operators and compare calibrated and cold solvers
+        run: |
+          python scripts/bench_operator_discovery.py --output operator-proofs > operator-benchmark.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          result = json.loads(Path("operator-benchmark.json").read_text())
+          assert result["lookup_same_coverage"]
+          assert [g["checked"] for g in result["induction"]] == [20, 20, 20]
+          for name, arm in result["arms"].items():
+              assert not arm["false_accepts"]
+              print(name, len(arm["solved"]), arm["total"], arm["overhead"])
+          PY
       - name: Check physical baselines and rational controls
         run: |
           cargo test --offline --manifest-path axiom_x/Cargo.toml --test vtx
@@ -264,6 +284,8 @@ jobs:
             inverse-library.json
             inverse-benchmark.json
             inverse-proofs/*.lean
+            operator-proofs/*
+            operator-benchmark.json
             vtx-baselines.json
             vtx-ii.json
             representation-evolution.json
