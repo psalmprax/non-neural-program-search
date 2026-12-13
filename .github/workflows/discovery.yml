@@ -9,6 +9,7 @@ on:
       - 'scripts/bench_integrated_discovery.py'
       - 'scripts/bench_blind_discovery.py'
       - 'scripts/bench_composition.py'
+      - 'scripts/bench_self_improvement.py'
       - 'scripts/discovery_*.py'
       - 'docs/discovery_examples.md'
       - 'pyproject.toml'
@@ -22,6 +23,7 @@ on:
       - 'scripts/bench_integrated_discovery.py'
       - 'scripts/bench_blind_discovery.py'
       - 'scripts/bench_composition.py'
+      - 'scripts/bench_self_improvement.py'
       - 'scripts/discovery_*.py'
       - 'docs/discovery_examples.md'
       - 'pyproject.toml'
@@ -56,6 +58,7 @@ jobs:
             src/test_scientia_x_integration.py src/test_scientia_x_api*.py \
             src/test_scientia_x_domains.py src/test_scientia_x_history.py \
             src/test_scientia_x_isolation_resources.py src/test_scientia_x_science.py \
+            src/test_scientia_x_ranking.py src/test_scientia_x_self_improvement.py \
             src/test_scientia_x_scorecard.py src/test_scientia_x_composition.py \
             --junitxml=discovery-regressions.xml
       - name: Replay sparse recovery and blind validation
@@ -122,6 +125,23 @@ jobs:
                   assert case[arm]["status"] in ("VALIDATED", "VALIDATION_FAILED")
           print(summary)
           PY
+      - name: Compare fixed and adaptive ranking proposals
+        run: |
+          python scripts/bench_self_improvement.py --archive-dir ranking-runs > ranking-comparison.json
+          python - <<'PY'
+          from hashlib import sha256
+          import json
+          from pathlib import Path
+          result = json.loads(Path("ranking-comparison.json").read_text())
+          assert result["frozen"]["trials"] == result["adaptive"]["trials"] == 32
+          for arm in ("frozen", "adaptive"):
+              run = result[arm]
+              archive = Path(f"ranking-runs/{arm}.json").read_bytes()
+              assert sha256(archive).hexdigest() == run["digest"]
+              assert len(run["history"]) == 2 and run["audit"]["final"]["total"] == 4
+              assert all(not row["losses"] for row in run["history"] if row["promoted"])
+              print(arm, run["audit"]["wins"], run["audit"]["losses"], run["cpu_us"])
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -133,6 +153,8 @@ jobs:
             integrated-benchmark.json
             blind-*.json
             composition.json
+            ranking-comparison.json
+            ranking-runs/*.json
             discovery-scorecard.*
           if-no-files-found: warn
           retention-days: 30

@@ -12,6 +12,7 @@ from sys import float_info
 from typing import Mapping
 
 from ._composition import compose
+from ._ranking import validate_rule
 from ._scientific import ScientificModel, fit_models
 from .proposers import DiscoveryProblem, evaluate_expression, expression_text
 
@@ -39,7 +40,7 @@ class ScienceOptions:
     invent: bool = True
     max_features: int = 384
     max_depth: int = 3
-    ranking: str = "hybrid"
+    ranking: str | tuple[str, ...] = "hybrid"
 
     @property
     def composition_slots(self):
@@ -56,8 +57,8 @@ class ScienceOptions:
                 or not 1 <= self.max_features <= 1024 or type(self.max_depth) is not int
                 or not 1 <= self.max_depth <= 5):
             raise ValueError("expected boolean invent, 1–1024 features and depth 1–5")
-        if self.ranking not in ("linear", "hybrid"):
-            raise ValueError("expected linear or hybrid feature ranking")
+        if type(self.ranking) is not str or self.ranking not in ("linear", "hybrid"):
+            object.__setattr__(self, "ranking", validate_rule(self.ranking))
         object.__setattr__(self, "units", _units(self.units))
 
 

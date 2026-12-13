@@ -13,6 +13,7 @@ from math import fsum, isfinite
 
 import numpy as np
 
+from ._ranking import priority_key
 from ._scientific import ScientificModel, _least_squares
 
 
@@ -155,17 +156,6 @@ def _joint_fit(parts, y):
     return ScientificModel("composition", formula, size, predict), terms
 
 
-def _priority(feature, target):
-    # Correlation alone can discard a coordinate before a non-monotone
-    # transform makes it useful. Compare neighbouring responses along
-    # each candidate direction. Both centered vectors have unit norm.
-    order = np.argsort(feature.direction, kind="stable")
-    delta = np.diff(target[order])
-    smooth = 1 - 0.5 * float(delta @ delta)
-    linear = abs(float(feature.direction @ target))
-    return max(linear * linear, smooth), linear
-
-
 def compose(data, names, *, slots, max_features, max_depth, ranking):
     """Return one learning rule per component count and the screening cost."""
     empty = [(None, ())] * slots
@@ -193,6 +183,7 @@ def compose(data, names, *, slots, max_features, max_depth, ranking):
     if not pool:
         return empty, attempted
     roots = frontier = list(pool)
+    priority = priority_key(ranking, target)
     choices = [None] * slots
     with np.errstate(over="raise", invalid="raise", divide="raise"):
         for depth in range(1, max_depth + 1):
@@ -213,10 +204,7 @@ def compose(data, names, *, slots, max_features, max_depth, ranking):
                 break
             if start == len(pool) or attempted == max_features:
                 break
-            if ranking == "linear":
-                frontier = sorted(pool[start:], key=lambda f: -abs(f.direction @ target))
-            else:
-                frontier = sorted(pool[start:], key=lambda f: _priority(f, target), reverse=True)
+            frontier = sorted(pool[start:], key=priority, reverse=True)
 
         result = []
         for key in choices:
