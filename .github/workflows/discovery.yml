@@ -11,6 +11,7 @@ on:
       - 'scripts/bench_composition.py'
       - 'scripts/bench_rdte.py'
       - 'scripts/bench_vtx.py'
+      - 'scripts/bench_vtx_ii.py'
       - 'axiom_x/tests/vtx.rs'
       - 'scripts/bench_representation_evolution.py'
       - 'docs/representation_evolution.md'
@@ -31,6 +32,7 @@ on:
       - 'scripts/bench_composition.py'
       - 'scripts/bench_rdte.py'
       - 'scripts/bench_vtx.py'
+      - 'scripts/bench_vtx_ii.py'
       - 'axiom_x/tests/vtx.rs'
       - 'scripts/bench_representation_evolution.py'
       - 'docs/representation_evolution.md'
@@ -69,7 +71,7 @@ jobs:
             src/test_scientia_x_operation_memory.py src/test_scientia_x_isolation.py \
             src/test_scientia_x_integration.py src/test_scientia_x_api*.py \
             src/test_scientia_x_rdte*.py src/test_scientia_x_coordinate_edits.py \
-            src/test_scientia_x_vtx.py \
+            src/test_scientia_x_vtx*.py \
             src/test_scientia_x_representation_evolution.py src/test_scientia_x_evolution_bench.py \
             src/test_scientia_x_domains.py src/test_scientia_x_history.py \
             src/test_scientia_x_isolation_resources.py src/test_scientia_x_science.py \
@@ -192,6 +194,22 @@ jobs:
         run: |
           cargo test --offline --manifest-path axiom_x/Cargo.toml --test vtx
           python scripts/bench_vtx.py --geometry > vtx-baselines.json
+          python scripts/bench_vtx_ii.py benchmark > vtx-ii.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          run = json.loads(Path("vtx-ii.json").read_text())
+          assert run["site_measurements"] == 0
+          assert set(run["site_mechanisms"].values()) == {"UNRESOLVED"}
+          assert set(run["synthetic_controls"]) == {"clock", "force", "energy"}
+          for domain in run["synthetic_controls"].values():
+              assert domain["artifact"] == "CONVENTIONALLY_EXPLAINED"
+              assert domain["injection"] == "SUPPORTED" and domain["null"] == "REFUTED"
+              assert list(domain.values()).count("UNRESOLVED") == 4
+          study = run["synthetic_alternatives"]
+          assert study["replayed"] and study["arms"]["final"]["anomaly_control"] == "VALIDATION_FAILED"
+          print(run["synthetic_controls"], study["curve"])
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -205,6 +223,7 @@ jobs:
             composition.json
             rdte.json
             vtx-baselines.json
+            vtx-ii.json
             representation-evolution.json
             representation-evolution.sha256
             ranking-comparison.json
