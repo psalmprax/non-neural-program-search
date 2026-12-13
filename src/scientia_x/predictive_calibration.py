@@ -57,8 +57,8 @@ def predict_intervals(calibration, queries, *, dimension, degree, coefficients,
 
     Coefficients use the existing total-degree basis order. The caller
     guarantees the predictor was fixed without calibration/query outcomes.
-    A known total variation budget between clean target score law and
-    exchangeable reference law may be supplied. The coverage failure
+    A known total variation budget between the joint clean calibration-and-target
+    score law and an exchangeable reference joint law may be supplied. The coverage failure
     bound then increases by that budget; it is not estimated here.
     """
     wall,cpu=monotonic_ns(),process_time_ns()
@@ -89,7 +89,7 @@ def predict_intervals(calibration, queries, *, dimension, degree, coefficients,
                 shift_budget=str(shift),
                 model_digest=sha256(json.dumps(model).encode()).hexdigest(),
                 calibration_digest=sha256(json.dumps(calibration).encode()).hexdigest(),
-                assumptions="Frozen predictor; exchangeable clean calibration and reference target scores; declared replacement and TV budgets.",
+                assumptions="Frozen predictor; exchangeable clean calibration and reference target scores; declared replacement budget and joint-law TV budget.",
                 intervals=[])
     if radius is not None:
         result.update(status="CALIBRATED_PREDICTIONS",reason="finite_rank",
