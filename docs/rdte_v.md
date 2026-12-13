@@ -58,3 +58,7 @@ The original grid validator now checks span without materializing a potentially 
 ## Parallel architecture TODOs: RME
 
 See [RME I–VIII roadmap](rme_roadmap.md) for proof-carrying reasoning graphs, persistent recurrent mathematical state, obstruction-driven feedback, knowledge consolidation, meta-operator and strategy synthesis, governed recursive evolution and independent RSI evaluation. These are outstanding research gates. Continue RDTE V.1 remediation and validation before advancing RDTE V.2; do not treat recurrence as evidence of improvement.
+
+## V.1 independent covariance calibration
+
+`covariance_calibration.calibrate` uses disjoint pairs of iid bounded replicate vectors, estimating covariance by half the mean outer product of differences. An entrywise Hoeffding union bound and dimension-scaled spectral bound provide a conservative uncertainty radius with failure probability at most 2^-alpha_power. A rational ridge ensures a strictly positive nominal matrix and is included in the radius. `optimize_calibrated` forwards the calibrated set to the exact spectral minimax optimizer; out-of-bound rational representations cause abstention. Replicate independence, common distribution, declared bounds, alignment with observation coordinates, and separation from target evidence are caller assumptions. This is not arbitrary heavy-tail or dependent covariance estimation; the dimension-scaled bound can be very loose. Independent empirical coverage and cost comparisons, provenance enforcement, resource isolation and regression validation remain outstanding.
