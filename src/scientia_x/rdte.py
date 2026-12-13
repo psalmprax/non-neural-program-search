@@ -24,8 +24,10 @@ def design(width):
         raise ValueError("expected 1–16 axes")
     axes = tuple(tuple(d if i == j else 0 for j in range(width))
                  for i in range(width) for d in (1, 2, 3))
+    # Give every axis a value outside 0..3. If only one input matters,
+    # repeating its four nodes lets every lifted cubic interpolate the data.
     mixed = ((4,), (-1,)) if width == 1 else (
-        (1,)*width, tuple((-1, 2, 3)[j % 3] for j in range(width)))
+        (1,)*width, tuple(-1 - j % 3 for j in range(width)))
     return ((0,)*width, *axes, *mixed)
 
 

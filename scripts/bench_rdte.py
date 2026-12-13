@@ -18,10 +18,7 @@ from scientia_x import axiom_quotient as quotient
 from scientia_x import rdte
 
 
-_AXES = tuple(
-    tuple(d if i == j else 0 for j in range(3)) for i in range(3) for d in (1, 2, 3)
-)
-DESIGN = ((0, 0, 0), *_AXES, (1, 1, 1), (-1, 2, 3))
+DESIGN = rdte.design(3)
 EVALUATION = tuple((i + 5, j + 7, k + 9) for i, j, k in product(range(4), repeat=3)
                    if i + j + k <= 3)
 OUTCOMES = {"EVALUATION_MATCH": "matches", "ABSTAIN": "abstentions",

@@ -72,6 +72,20 @@ def test_composed_powers_and_even_outer_sign_resolution(p):
     assert result["invariants"]["sign_flips"] == (p == 2)
 
 
+@pytest.mark.parametrize("p", [1, 2, 3])
+def test_single_active_axis_distinguishes_lifts_without_extra_queries(p):
+    probes = rdte.design(4)
+    assert len(probes) == 15
+    for axis in range(4):
+        rows = []
+        for point in probes:
+            t = 7 * point[axis]**p
+            rows.append((point, 3*t**3 + 7*t**2 + t - 5))
+        report = rdte.recover(rows, powers=(1, 2, 3))
+        assert report["status"] == "CONSISTENT" and report["power"] == p
+        assert report["direction"] == [int(axis == i) for i in range(4)]
+
+
 def test_ambiguous_mixed_data_and_resource_abstention():
     # The last axis never occurs with another axis in the remaining mixed row.
     rows = sample(lambda x, z, t: (x+2*z+3*t)**2)
