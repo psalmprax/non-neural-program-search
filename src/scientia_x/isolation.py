@@ -1,4 +1,4 @@
-"""Linux wall-clock and address-space limits for trusted, possibly slow code.
+"""Linux wall-clock, CPU and address-space limits for trusted, possibly slow code.
 
 Fork preserves local callbacks. Only a bounded JSON value crosses back.
 The worker inherits the caller's permissions, so use trusted callables.
@@ -25,11 +25,22 @@ class IsolationError(RuntimeError):
         super().__init__(status)
 
 
-def _execute(fn, args, kwargs, memory_bytes):
-    os.setsid()
-    if memory_bytes is not None:
-        import resource
+def _execute(fn, args, kwargs, memory_bytes, cpu_seconds, output_bytes):
+    import resource
 
+    os.setsid()
+    if cpu_seconds is not None:
+        # Python normally ignores SIGXCPU. Allow the kernel to terminate this
+        # process at the soft limit and leave one second of hard-limit backup.
+        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+        signal.signal(signal.SIGXCPU, signal.SIG_DFL)
+        signal.pthread_sigmask(signal.SIG_UNBLOCK, {signal.SIGXCPU})
+        soft, hard = resource.getrlimit(resource.RLIMIT_CPU)
+        limit = min(v for v in (cpu_seconds, soft, hard) if v != resource.RLIM_INFINITY)
+        ceiling = limit + 1 if hard == resource.RLIM_INFINITY else min(hard, limit + 1)
+        resource.setrlimit(resource.RLIMIT_CPU, (limit, ceiling))
+
+    if memory_bytes is not None:
         with open("/proc/self/statm", "rb") as stat:
             current = int(stat.read().split()[0]) * os.sysconf("SC_PAGE_SIZE")
         if current > memory_bytes:
@@ -42,16 +53,16 @@ def _execute(fn, args, kwargs, memory_bytes):
     packet = bytearray(b"=")
     for chunk in json.JSONEncoder(allow_nan=False).iterencode(result):
         data = chunk.encode("utf-8")
-        if len(data) + len(packet) > _MAX_PACKET:
+        if len(data) + len(packet) > output_bytes:
             return b"R"
         packet.extend(data)
     return packet
 
 
-def _worker(channel, fn, args, kwargs, memory_bytes):
+def _worker(channel, fn, args, kwargs, memory_bytes, cpu_seconds, output_bytes):
     try:
         try:
-            packet = _execute(fn, args, kwargs, memory_bytes)
+            packet = _execute(fn, args, kwargs, memory_bytes, cpu_seconds, output_bytes)
         except MemoryError:
             packet = b"M"
         except BaseException:
@@ -61,11 +72,16 @@ def _worker(channel, fn, args, kwargs, memory_bytes):
         os._exit(0)
 
 
-def run_isolated(fn, *args, timeout: float, memory_bytes: int | None = None, **kwargs):
+def run_isolated(fn, *args, timeout: float, memory_bytes: int | None = None,
+                 cpu_seconds: int | None = None, output_bytes: int = _MAX_PACKET,
+                 metrics: dict | None = None, **kwargs):
     """Run a trusted callback in a disposable process from single-threaded Linux.
 
-    timeout is in seconds. memory_bytes caps total virtual memory per process,
-    including inherited mappings. The result must fit a 64 KiB JSON packet.
+    timeout limits wall time. cpu_seconds caps per-process CPU. memory_bytes
+    caps virtual memory per process, including inherited mappings. output_bytes
+    bounds the JSON packet, including its one-byte prefix. When supplied,
+    metrics receives CPU microseconds and peak resident KiB from wait4 even
+    when the worker fails.
     Return string-keyed mappings and lists, or scalars. Tuples become lists.
     Side effects on Python objects remain private to the worker.
     """
@@ -73,6 +89,12 @@ def run_isolated(fn, *args, timeout: float, memory_bytes: int | None = None, **k
         raise ValueError("timeout must be positive and within the platform's time range")
     if memory_bytes is not None and (type(memory_bytes) is not int or not 0 < memory_bytes < 2**63):
         raise ValueError("memory_bytes must be a positive signed 64-bit integer")
+    if cpu_seconds is not None and (type(cpu_seconds) is not int or not 0 < cpu_seconds < 2**31):
+        raise ValueError("cpu_seconds must be a positive signed 32-bit integer")
+    if type(output_bytes) is not int or not 0 < output_bytes <= _MAX_PACKET:
+        raise ValueError("output_bytes must be between 1 and 65536")
+    if metrics is not None and not isinstance(metrics, dict):
+        raise ValueError("metrics must be a dictionary")
     if (sys.platform != "linux" or threading.active_count() != 1
             or signal.getsignal(signal.SIGCHLD) == signal.SIG_IGN):
         raise IsolationError("UNSUPPORTED")
@@ -89,14 +111,14 @@ def run_isolated(fn, *args, timeout: float, memory_bytes: int | None = None, **k
             raise IsolationError("WORKER_ERROR") from exc
         if not pid:
             rx.close()
-            _worker(tx, fn, args, kwargs, memory_bytes)
+            _worker(tx, fn, args, kwargs, memory_bytes, cpu_seconds, output_bytes)
         try:
             tx.close()
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 raise TimeoutError
             rx.settimeout(remaining)
-            packet = rx.recv(_MAX_PACKET + 1)
+            packet = rx.recv(output_bytes + 1)
             if time.monotonic() >= deadline:
                 raise TimeoutError
         except TimeoutError:
@@ -110,8 +132,13 @@ def run_isolated(fn, *args, timeout: float, memory_bytes: int | None = None, **k
                 os.kill(pid, signal.SIGKILL)
             with suppress(ProcessLookupError):
                 os.killpg(pid, signal.SIGKILL)
-            os.waitpid(pid, 0)
-    if packet[:1] != b"=" or len(packet) > _MAX_PACKET:
+            _, status, usage = os.wait4(pid, 0)
+            if metrics is not None:
+                metrics.update(cpu_us=round((usage.ru_utime + usage.ru_stime) * 1_000_000),
+                               peak_kib=usage.ru_maxrss)
+    if os.WIFSIGNALED(status) and os.WTERMSIG(status) == signal.SIGXCPU:
+        raise IsolationError("CPU_LIMIT")
+    if packet[:1] != b"=" or len(packet) > output_bytes:
         raise IsolationError(_ERRORS.get(packet, "WORKER_ERROR"))
     try:
         return json.loads(packet[1:])

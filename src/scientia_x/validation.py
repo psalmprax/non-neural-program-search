@@ -25,11 +25,23 @@ def _encode(data):
     return json.dumps(data, allow_nan=False, separators=(",", ":")).encode() + b"\n"
 
 
+def _error(p, y, exact):
+    if type(p) not in (int, float) or (type(p) is float and not isfinite(p)):
+        raise ValueError("invalid prediction")
+    if exact and (type(p) is not int or abs(y) >= 2**53 or not y.is_integer()):
+        raise ValueError("unrepresentable integer")
+    # Keep integer differences exact even in mixed numerical validation.
+    if type(p) is int and y.is_integer():
+        y = int(y)
+    return abs(p - y)
+
+
 def _grade():
     # The evaluator receives only data. Never execute submitted expressions.
     raw = sys.stdin.buffer.readline()
     labels = json.loads(raw)
-    commitment = sha256(os.urandom(32) + raw).hexdigest()
+    salt = os.urandom(32)
+    commitment = sha256(salt + raw).hexdigest()
     print(commitment, flush=True)
     submission = sys.stdin.buffer.readline()
     if not submission:
@@ -37,17 +49,9 @@ def _grade():
     exact, predictions = json.loads(submission)
     if type(exact) is not bool or len(labels) != len(predictions):
         raise ValueError("invalid submission")
-    errors = []
-    for y, p in zip(labels, predictions):
-        if type(p) not in (int, float) or not isfinite(p):
-            raise ValueError("invalid prediction")
-        if exact:
-            if type(p) is not int or abs(y) >= 2**53 or not y.is_integer():
-                raise ValueError("unrepresentable integer")
-            y = int(y)
-        errors.append(abs(p - y))
+    errors = [_error(p, y, exact) for y, p in zip(labels, predictions)]
     digest = sha256(commitment.encode() + submission).hexdigest()
-    sys.stdout.buffer.write(_encode([digest, max(errors)]))
+    sys.stdout.buffer.write(_encode([digest, max(errors), salt.hex()]))
 
 
 class SealedHoldout:
@@ -63,6 +67,8 @@ class SealedHoldout:
         self.variable_names = data.variable_names
         self.target_name = data.target_name
         self.train_x = data.train_x
+        self.metadata = {k: data.metadata[k] for k in ("units", "missing") if k in data.metadata}
+        self.opening = None
         self._lock = Lock()
         self._used = False
         self._worker = subprocess.Popen(
@@ -88,7 +94,7 @@ class SealedHoldout:
             output, _ = self._worker.communicate(payload, timeout=timeout)
             if self._worker.returncode:
                 raise ValueError("invalid holdout submission")
-            digest, error = json.loads(output)
+            digest, error, self.opening = json.loads(output)
             if digest != sha256(self.commitment.encode() + payload).hexdigest():
                 raise ValueError("holdout receipt mismatch")
             return ValidationReceipt(self.commitment, digest, len(self.train_x), error)

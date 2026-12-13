@@ -235,3 +235,9 @@ from .validation import SealedHoldout, ValidationReceipt
 
 __all__.extend(["OperationMemory", "ResidualEngine", "ResidualReceipt",
                 "AcquisitionHistory", "SealedHoldout", "ValidationReceipt"])
+
+from .api import Evidence, Report, STRATEGIES, StrategyRegistry, discover, replay
+from .science import ScienceOptions, fit_science, prepare_science
+
+__all__.extend(["Evidence", "Report", "STRATEGIES", "StrategyRegistry", "discover",
+                "replay", "ScienceOptions", "fit_science", "prepare_science"])

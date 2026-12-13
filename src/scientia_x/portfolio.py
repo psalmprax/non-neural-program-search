@@ -38,8 +38,18 @@ class DiscoveryBudget:
     metered_work: int = 10_000
     isolate_oracle: bool = False
     oracle_memory_bytes: int | None = None
+    # Physical limits for each search and verification worker in discover().
+    cpu_seconds: int | None = None
+    memory_bytes: int | None = None
+    output_bytes: int = 65536
+    domain_work: int = 4096
+    verifier_work: int = 1_000_000
+    max_refinements: int = 2
 
     def __post_init__(self):
+        for value, maximum in ((self.cpu_seconds, 86400), (self.memory_bytes, 2**63 - 1)):
+            if value is not None and (type(value) is not int or not 1 <= value <= maximum):
+                raise ValueError("invalid physical worker limit")
         if type(self.isolate_oracle) is not bool:
             raise ValueError("isolate_oracle must be boolean")
         if self.oracle_memory_bytes is not None and (
@@ -52,6 +62,8 @@ class DiscoveryBudget:
             ("max_bits", 1, 65536), ("max_terms", 1, 16), ("max_degree", 0, 64),
             ("max_models", 0, 1024), ("residual_work", 0, 10**8),
             ("transfer_attempts", 0, 100000),
+            ("output_bytes", 1, 65536), ("domain_work", 1, 4096),
+            ("verifier_work", 1, 10**8), ("max_refinements", 0, 8),
         ):
             n = getattr(self, name)
             if type(n) is not int or not lo <= n <= hi:
@@ -189,6 +201,16 @@ class _Deadline(Exception):
     pass
 
 
+@dataclass(frozen=True)
+class _ReservedInputs:
+    """Unlabelled rows reserved for the independent verifier."""
+
+    variable_names: tuple[str, ...]
+    target_name: str
+    train_x: tuple
+    metadata: Mapping
+
+
 class DiscoveryPortfolio:
     """Select on training evidence, then evaluate one frozen model once.
 
@@ -202,7 +224,7 @@ class DiscoveryPortfolio:
         self.residual_engine = residual_engine
         self.library = library if library is not None else PolynomialDiscovery()
 
-    def solve(self, problem: DiscoveryProblem, holdout: DiscoveryProblem | SealedHoldout, *,
+    def solve(self, problem: DiscoveryProblem, holdout: DiscoveryProblem | SealedHoldout | _ReservedInputs, *,
               oracle: Callable[[dict[str, int]], int] | None = None,
               tolerance: float = 0.0, budget: DiscoveryBudget = DiscoveryBudget(),
               policy: ProbePolicy | None = None, history: AcquisitionHistory | None = None,
@@ -217,7 +239,8 @@ class DiscoveryPortfolio:
         names = problem.variable_names
         if names != holdout.variable_names or problem.target_name != holdout.target_name:
             raise ValueError("holdout schema differs from training data")
-        if len(names) > 64 or max(len(problem.train_y), len(holdout.train_x)) > 4096:
+        reserved_cap = 8192 if isinstance(holdout, _ReservedInputs) else 4096
+        if len(names) > 64 or len(problem.train_y) > 4096 or len(holdout.train_x) > reserved_cap:
             raise ValueError("at most 64 variables and 4096 rows per split")
         if type(tolerance) not in (float, int) or not isfinite(tolerance) or tolerance < 0:
             raise ValueError("invalid absolute tolerance")
@@ -258,6 +281,9 @@ class DiscoveryPortfolio:
         def audit(strategy, family, formula, predict, program=None):
             nonlocal validation
             checkpoint()
+            if isinstance(holdout, _ReservedInputs):
+                return PortfolioResult("CANDIDATE", strategy, family, formula, program, None,
+                                       None, tuple(probes), tuple(trace), decision, worker)
             radius = None
             try:
                 if calibration is not None:
@@ -333,7 +359,7 @@ class DiscoveryPortfolio:
                       if not reserved.intersection(d)
                       and sum(x not in values for x in d) <= (budget.max_queries if oracle else 0)}
             if history is not None and counts:
-                decision = history.decide(problem.problem_id, counts)
+                decision = history.decide(problem.problem_id, counts, problem=problem)
                 if not decision.order:
                     return fail("DECLINED_COST")
                 actions = {k: actions[k] for k in decision.order}
