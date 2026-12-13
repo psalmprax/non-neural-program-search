@@ -1,0 +1,27 @@
+# RME — Recursive Mathematical Evolution (research TODOs)
+
+RME complements RDTE; it does not replace RDTE V.1 validation. Use explicit, typed, replayable mathematical derivations rather than natural-language chain-of-thought or a neural recurrent architecture. Algorithmic recurrence alone is not evidence of recursive self-improvement (RSI).
+
+## Ordered research gates
+
+- [ ] **RME I — Proof-carrying reasoning graph (PCRG).** Typed nodes for assumptions, evidence, candidate hypotheses, transformations, counterexamples, costs, uncertainty, certificates and dependency hashes. Distinguish exact proof, conditional statistical evidence and unresolved hypotheses. Validate graph acyclicity within each generation; replay topologically; reject missing, tampered, cyclic or unverified dependencies. Branch competing hypotheses; preserve failed branches and provenance.
+- [ ] **RME II — Persistent recurrent mathematical state.** Versioned immutable snapshots, deterministic transition/replay, atomic persistence, schema migration, authenticated evidence pins, crash recovery, rollback and bounded memory. State transition S(t+1)=Phi(t)(S(t), E(t), O(t)).
+- [ ] **RME III — Obstruction-driven reasoning recurrence.** Typed failures, counterexamples, resource failures and nonidentifiability; propose transformations conditioned on failures. Explicit termination, no repeated identical state, bounded work and no holdout-driven retries. Compare against identical-budget nonrecurrent search.
+- [ ] **RME IV — Mathematical knowledge consolidation.** Canonicalize equivalent representations, deduplicate certificates, compress reusable subgraphs and operators, record acquisition/replay cost and demonstrate transfer on frozen unseen families. Revocation propagates through dependencies.
+- [ ] **RME V — Meta-operator discovery.** Synthesize typed operators from prior verified procedures and obstruction evidence; check domains, preconditions, invariants, totality or explicit partiality, resource costs and independent proofs where applicable. Compare against fixed grammar and equivalent library baselines.
+- [ ] **RME VI — Autonomous discovery strategy synthesis.** Learn search policies and experiment choices from development evidence alone; evaluate against strong matched-information and matched-budget baselines, including ablations of failure learning, recurrence and memory.
+- [ ] **RME VII — Governed recursive architecture evolution.** Propose Phi(t+1)=Psi(Phi(t), S(t), O(t)) in isolated candidate environments. Immutable external verifier and promotion policy, signed artifacts, explicit approval where required, resource caps, independent holdouts, rollback and no self-modification of evaluation or access controls.
+- [ ] **RME VIII — Independent multigeneration RSI evaluation.** Preregister tasks, compute budgets and promotion criteria; frozen externally authored unseen families and negative controls; compare cold and warm starts, matched information and cumulative acquisition, training, proof, persistence, failed attempts and execution costs. Require reproducible net benefit across generations and report regressions, uncertainty and saturation. No claim of general RSI or superiority before independent evidence.
+
+## Four recurrent loops
+
+1. Reasoning: hypothesize, derive, calculate, verify.
+2. Obstruction: fail, diagnose, transform, retry within development budgets.
+3. Knowledge: discover, verify, compress, retain, reuse.
+4. Meta-discovery: evaluate strategy, propose improvement, benchmark, promote or roll back.
+
+All loops must use explicit state, termination conditions and cumulative resource accounting. Holdouts are single-use or externally refreshed; no feedback from final audit labels enters candidate selection. Proof verification and experimental validation remain separate. Existing APEDP governance must not be weakened.
+
+## Integration order
+
+First close RDTE V.1 statistical, optimization, isolation and validation gates. Develop PCRG interfaces against existing RDTE certificates before connecting recurrent controllers. Implement RME I–VIII incrementally; each stage requires tests, independent replay and documented limitations before promotion. These are proposed TODOs, not completed features.
