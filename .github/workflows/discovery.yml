@@ -6,6 +6,7 @@ on:
       - 'src/**'
       - 'scripts/bench_sparse.py'
       - 'scripts/bench_discovery_portfolio.py'
+      - 'scripts/bench_integrated_discovery.py'
       - 'pyproject.toml'
       - '.github/workflows/discovery.yml'
   pull_request:
@@ -14,6 +15,7 @@ on:
       - 'src/**'
       - 'scripts/bench_sparse.py'
       - 'scripts/bench_discovery_portfolio.py'
+      - 'scripts/bench_integrated_discovery.py'
       - 'pyproject.toml'
       - '.github/workflows/discovery.yml'
   workflow_dispatch:
@@ -42,11 +44,14 @@ jobs:
           python -m pytest -q -rs src/test_scientia_x_sparse*.py src/test_scientia_x_transfer.py \
             src/test_scientia_x_grid.py src/test_scientia_x_scientific.py \
             src/test_scientia_x_portfolio.py src/test_stochastic_acquisition.py \
+            src/test_scientia_x_operation_memory.py src/test_scientia_x_isolation.py \
+            src/test_scientia_x_integration.py \
             --junitxml=discovery-regressions.xml
       - name: Replay sparse recovery and blind validation
         run: |
           python scripts/bench_sparse.py > sparse-benchmark.json
           python scripts/bench_discovery_portfolio.py > portfolio-benchmark.json
+          python scripts/bench_integrated_discovery.py > integrated-benchmark.json
           python - <<'PY'
           import json
           with open("sparse-benchmark.json") as f:
@@ -71,6 +76,15 @@ jobs:
                   assert row["queries"] == row["cold_queries"] == 0
                   print(row["id"], "with library", row["status"], "without", row["cold_status"])
           print(report["groups"])
+          with open("integrated-benchmark.json") as f:
+              paired = json.load(f)
+          assert paired["cases"] == 16 and len(paired["results"]) == 48
+          assert paired["validated"]["combined"] >= 13
+          for row in paired["results"]:
+              assert row["queries"] == 0
+              if row["validated"]:
+                  assert row["submission"] and row["case"] != "unsupported"
+          print(paired["validated"])
           PY
       - uses: actions/upload-artifact@v4
         if: always()
@@ -80,5 +94,6 @@ jobs:
             discovery-regressions.xml
             sparse-benchmark.json
             portfolio-benchmark.json
+            integrated-benchmark.json
           if-no-files-found: warn
           retention-days: 30

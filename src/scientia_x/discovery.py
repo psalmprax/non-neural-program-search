@@ -11,6 +11,7 @@ from operator import add, mul, sub
 from typing import Callable, Mapping, Sequence
 
 from ._sparse import SparseLimitExceeded, SparseLimits, prime_bases, recover
+from .isolation import IsolationError, run_isolated
 from .proposers import (
     DEFAULT_CONSTANTS, DiscoveryProblem, Expression, _leaf_nodes, expression_complexity,
 )
@@ -190,8 +191,24 @@ class PolynomialDiscovery:
     exact reference proofs before extending the shared operation library.
     """
 
-    def __init__(self):
+    def __init__(self, *, verification_timeout=None, verification_memory_bytes=None):
+        if verification_timeout is None and verification_memory_bytes is not None:
+            raise ValueError("isolated verification requires a timeout")
+        self.verification_timeout = verification_timeout
+        self.verification_memory_bytes = verification_memory_bytes
         self._operations: dict[Expression, tuple[str, ...]] = {}
+
+    def _verify(self, program, reference, names):
+        if self.verification_timeout is None:
+            return verify_polynomial_equivalence(program, reference, variables=names)
+        from .verification import _freeze, _plain
+
+        def verify():
+            return _plain(vars(verify_polynomial_equivalence(program, reference, variables=names)))
+
+        payload = run_isolated(verify, timeout=self.verification_timeout,
+                               memory_bytes=self.verification_memory_bytes)
+        return PolynomialCheck(**_freeze(payload))
 
     @property
     def operations(self) -> tuple[Expression, ...]:
@@ -308,7 +325,10 @@ class PolynomialDiscovery:
             if reference is None:
                 fit = program, poly
                 continue
-            check = verify_polynomial_equivalence(program, reference, variables=names)
+            try:
+                check = self._verify(program, reference, names)
+            except IsolationError as exc:
+                return finish(exc.status)
             if check.status == "VERIFIED_EQUIVALENT":
                 self._learn(program)
                 return finish(check.status, program, check)
@@ -406,7 +426,11 @@ class PolynomialDiscovery:
             candidate, poly = fits[0]
             if reference is None:
                 return finish("CONSISTENT" if len(fits) == 1 else "AMBIGUOUS")
-            check = verify_polynomial_equivalence(candidate, reference, variables=names)
+            try:
+                check = self._verify(candidate, reference, names)
+            except IsolationError as exc:
+                fits.clear()
+                return finish(exc.status)
             if check.status == "VERIFIED_EQUIVALENT":
                 self._learn(candidate)
                 return finish(check.status, check)

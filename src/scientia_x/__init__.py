@@ -227,3 +227,11 @@ __all__.extend(["DiscoveryResult", "Observation", "PolynomialDiscovery"])
 from .portfolio import DiscoveryBudget, DiscoveryPortfolio, PortfolioResult, ProbePolicy
 
 __all__.extend(["DiscoveryBudget", "DiscoveryPortfolio", "PortfolioResult", "ProbePolicy"])
+
+from .operation_memory import OperationMemory
+from .residual_adapter import ResidualEngine, ResidualReceipt
+from .strategy_history import AcquisitionHistory
+from .validation import SealedHoldout, ValidationReceipt
+
+__all__.extend(["OperationMemory", "ResidualEngine", "ResidualReceipt",
+                "AcquisitionHistory", "SealedHoldout", "ValidationReceipt"])
