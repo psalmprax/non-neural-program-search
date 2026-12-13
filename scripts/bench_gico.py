@@ -5,6 +5,7 @@ from random import Random
 from time import process_time_ns
 from scientia_x import gico as g
 from scientia_x.gico_lean import verify_dual
+from scientia_x.gico_spectrum import SpectrumMemory, synthesize_label_network
 
 
 def mst(points,edges):
@@ -49,14 +50,20 @@ def run():
             assert baseline["upper_price"]==guarded["upper_price"]
         else:
             assert guarded["upper_price"]<=baseline["upper_price"]
-        rows.append(dict(trial=trial,hyperedges=bool(trial%2),cold=cold,guarded=guarded,
+        proposed=synthesize_label_network(pts,allowed=edges)
+        assert proposed['status']=='VALIDATED' and proposed['upper_price']>=guarded['upper_price']
+        rows.append(dict(proposed=proposed,trial=trial,hyperedges=bool(trial%2),cold=cold,guarded=guarded,
                          mst=baseline,dual=cert["bound"]))
     pts=[(0,0),(4,0),(0,3)]
     es=[(0,1),(0,2),(1,2),(0,1,2)]
     s,v=g.shared_label(3)
     c=g.lower_bound(pts,es,s,v)
     lean=verify_dual(pts,es,s,v,c,g._digest(c))
-    return dict(cases=rows,lean=lean,scope="finite binary shared-label networks; no general tensor spectrum",
+    memory,key=SpectrumMemory().add(s,v)
+    power=memory.compare(("power",key,63),("power",key,64))
+    assert power["status"]=="OBSTRUCTED"
+    assert memory.verify(("power",key,63),("power",key,64),power,g._digest(power))
+    return dict(power_obstruction=power,cases=rows,lean=lean,scope="finite binary shared-label networks; no general tensor spectrum",
                 cold_checks=sum(r["cold"]["witness_checks"] for r in rows),
                 guarded_checks=sum(r["guarded"]["witness_checks"] for r in rows))
 

@@ -123,3 +123,36 @@ certificates and blocked prediction reports.
 These additions address concrete algorithmic and evaluation gaps. They do
 not establish net savings versus verified calibrated lookup, extrapolation
 accuracy, or general scientific superiority.
+
+
+## Compositional rank spectrum and bounded geometric proposals
+
+SpectrumMemory stores exact leaf tensors and their complete cut profiles.
+For each fixed cut, rank is multiplicative for sitewise tensor products,
+additive for sitewise direct sums, and monotone for local linear maps.
+These familiar spectral points are not a construction of the manuscript's
+full Euclidean spectrum. The library evaluates expressions composed of
+verified leaves without materializing the result. For example, a rank-two
+leaf raised to power 63 cannot restrict to its power 64: exact ranks are
+2^63 and 2^64. This is a finite-power impossibility and necessary rate bound
+within the local restriction model, not an upper bound on general algorithm
+runtime. Explicit materialization tests check small sum/product cases.
+A two-pair example also refutes direct-sum additivity of the geometric mean
+of cut ranks. Archive reload rechecks every rank; no trust in stored flags.
+
+synthesize_label_network proposes a binary shared-label network by
+constructing allowed site subsets and selecting least geometric upper price
+per newly merged component. It checks a full equality-map witness. Pair-only
+is Kruskal; hyperedge selection is a heuristic and must report its gap
+against exhaustive search on the same candidate set. This is a bounded
+proposal mechanism, not autonomous invention of mathematical languages.
+The tests deliberately retain both exact and approximate cases.
+
+    PYTHONPATH=src python -m pytest -q src/test_scientia_x_gico*.py
+    PYTHONPATH=src python scripts/bench_gico.py
+
+This partially addresses V.8 and V.9 with reusable compositional obstruction
+knowledge and bounded proposals. General tensor restrictions, asymptotic
+spectrum discovery, verified transfer to external tensors, independent
+workload families, metered whole-system costs and sustained recursive
+geometry remain unresolved.

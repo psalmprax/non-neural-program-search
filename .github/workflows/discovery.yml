@@ -117,7 +117,7 @@ jobs:
             src/test_scientia_x_isolation_resources.py src/test_scientia_x_science.py \
             src/test_scientia_x_ranking.py src/test_scientia_x_self_improvement.py \
             src/test_scientia_x_scorecard.py src/test_scientia_x_composition.py \
-            src/test_scientia_x_gico.py src/test_scientia_x_rdte_limits.py \
+            src/test_scientia_x_gico*.py src/test_scientia_x_rdte_limits.py \
             --junitxml=discovery-regressions.xml
       - name: Replay sparse recovery and blind validation
         run: |
