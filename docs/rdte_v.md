@@ -1,0 +1,92 @@
+# RDTE V / GICO-X — finite geometric information and obstruction pilot
+
+This opt-in pilot is inspired by OpenAI's November 24 manuscript, *Euclidean
+geometry in the asymptotic spectrum of tensors*. It does not implement its
+general asymptotic spectrum, prove its theorems, or identify geometric prices
+with hardware costs. The previous RDTE methods and default portfolio remain
+unchanged.
+
+## Exact scope and contracts
+
+* Planar integer coordinates, 32 points, absolute coordinate <= 1e6. Monotone
+  chain hull; outward square-root intervals use integer arithmetic. For a
+  shared label of dimension 2^b, price is b times half the hull perimeter.
+  A segment has width equal to length and a point has width zero. Output is
+  an integer interval in millionths. Non-power-of-two dimensions, real input
+  intervals and higher-dimensional mean widths are not implemented.
+* Integer tensors over Q: 2–6 axes, each 1–8, at most 4096 cells. Exact
+  rational flattening ranks on every bipartition. A local linear restriction
+  cannot increase any such rank. Failed inequalities are obstructions;
+  passing them is NOT a feasibility claim. The constructive witness checker
+  accepts bounded integer local maps, not a complete restriction search.
+  This is finite tensor algebra, not a new asymptotic spectral point.
+* Network resources are products of shared-label tensors, each with a power
+  of two dimension. Each crossing edge contributes rank 2^b; noncrossing
+  edges contribute rank one. Any local-linear contraction has target cut rank
+  at most 2 raised to the sum of crossing bits. This is a declared model,
+  excluding arbitrary algorithms, nonlinear operations and other resources.
+  Given target cut demand d, every admissible resource vector has sum of
+  crossing capacities >= d. Use ceil(log2(rank)), with zero demand for rank
+  zero. Each cut counted once, with site zero on its chosen side.
+* Let c_e be the outward lower cost of one edge bit and lambda_C nonnegative
+  cut multipliers. If sum of lambda_C for cuts crossed by e <= c_e, then
+  sum(c_e b_e) >= sum(lambda_C d_C) for all feasible bit vectors. This
+  follows by summing the capacity inequalities. Greedy dual multipliers are
+  only a feasible certificate, not an optimal dual. Lean checks the finite
+  arithmetic implication using omega, with axiom audit; it does not prove
+  the rank or hull theorem nor the Python implementation.
+* Receipts bind input shapes/values, cut ranks, geometry and dual weights.
+  Save the JSON and its independently retained SHA-256 pin; replay recomputes
+  the mathematical checks. A pin is integrity, not authentication. There is
+  no automatic cache promotion or cross-workload transfer.
+
+## Finite search
+
+The experimental planner enumerates up to eight allowed hyperedges with
+binary capacities for a common binary label target. It prunes only when a
+cut capacity fails or the rounded upper-price objective cannot improve an
+already checked incumbent. It explicitly contracts a fixed equality-map
+witness on every accepted candidate. It minimizes that discrete upper-price
+objective, not necessarily the exact irrational price. Disconnected
+instances may have no witness. The pair-only subcase has a strong baseline:
+Kruskal's minimum spanning tree minimizes the same objective. The exhaustive
+baseline checks every candidate. Neither proves general-purpose representation
+invention. Timings include rank/price setup within the search, but exclude
+external process startup and persistent storage.
+
+Run from repository root:
+
+    PYTHONPATH=src python -m pytest -q src/test_scientia_x_gico.py
+    PYTHONPATH=src python scripts/bench_gico.py
+
+CI requires Lean 4.24.0 and checks the arithmetic dual, exact optimum
+agreement with enumeration and the matched pair-only MST baseline. The
+hyperedge search has more resource types, not an equal-information speed
+comparison against pair-only MST. All cases are constructed.
+
+## Remaining research gates (do not promote on these pilot results)
+
+| Gate | State and next requirement |
+| --- | --- |
+| V.1 planar primitives | Implemented; higher-dimensional rigorous width outstanding |
+| V.2 shared information prices | Integral bits only; extend interval arithmetic and prove normalization |
+| V.3 local restriction | Bounded integer witness checking; general search outstanding |
+| V.4 spectral obstruction | Exact finite flattening ranks; spectrum/direct-sum-compatible invariants outstanding |
+| V.5 lower bounds | Conditional hyperedge-capacity dual; no physical cost theorem |
+| V.6 geometry-guided search | Binary label pilot; no default portfolio change |
+| V.7 information sharing | Finite equality-map network; benchmark against MST and other strong solvers |
+| V.8 obstruction memory | Pinned replay receipts; durable verified library and transfer outstanding |
+| V.9 recursive geometry | Outstanding: invent geometries/operators beyond fixed grammar |
+| V.10 independent comparison | Outstanding: unseen tensor families, matched resources, independent review |
+
+The RDTE III matched lookup baseline and RDTE IV interpolation baseline
+remain superior on their reported measurements. Geometry does not magically
+remove those disadvantages. RDTE III needs end-to-end amortization and
+matched verified lookup/hybrid baselines (including beyond-table inputs).
+RDTE IV needs blocked/extrapolation and independent experimental data,
+predeclared uncertainty, interpolation as a prediction baseline and separate
+structure-identification metrics. The nondefault APEDP integration test
+requires an actual external checkout. Provenance, whole-system metering,
+independent replication, unrestricted representation invention and sustained
+RSI remain open. No claims of new physics, ABC proof, or universal complexity
+lower bounds follow from this pilot.

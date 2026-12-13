@@ -18,6 +18,8 @@ on:
       - 'data/rdte_iv/**'
       - 'docs/rdte_iv.md'
       - 'scripts/bench_rdte_iv.py'
+      - 'scripts/bench_gico.py'
+      - 'docs/rdte_v.md'
       - 'scripts/bench_latent_geometry.py'
       - 'scripts/transition_challenges.py'
       - 'scripts/bench_vtx.py'
@@ -50,6 +52,8 @@ on:
       - 'data/rdte_iv/**'
       - 'docs/rdte_iv.md'
       - 'scripts/bench_rdte_iv.py'
+      - 'scripts/bench_gico.py'
+      - 'docs/rdte_v.md'
       - 'scripts/bench_latent_geometry.py'
       - 'scripts/transition_challenges.py'
       - 'scripts/bench_vtx.py'
@@ -111,6 +115,7 @@ jobs:
             src/test_scientia_x_isolation_resources.py src/test_scientia_x_science.py \
             src/test_scientia_x_ranking.py src/test_scientia_x_self_improvement.py \
             src/test_scientia_x_scorecard.py src/test_scientia_x_composition.py \
+            src/test_scientia_x_gico.py \
             --junitxml=discovery-regressions.xml
       - name: Replay sparse recovery and blind validation
         run: |
@@ -282,6 +287,20 @@ jobs:
               print(name, result["proposal"]["transition"]["knot"], trial["prediction_mae"], result["mae"])
           print({k: r["status"] for k, r in real["noise_power"].items()}, report["cost"])
           PY
+      - name: Check finite geometric information and tensor obstruction pilot
+        run: |
+          python scripts/bench_gico.py > gico.json
+          python - <<'PY'
+          import json
+          with open("gico.json") as f:
+              report = json.load(f)
+          assert report["lean"]["status"] == "VERIFIED"
+          assert len(report["cases"]) == 8
+          assert report["guarded_checks"] < report["cold_checks"]
+          for case in report["cases"]:
+              assert case["guarded"]["upper_price"] == case["cold"]["upper_price"]
+          print(report)
+          PY
       - name: Check physical baselines and rational controls
         run: |
           cargo test --offline --manifest-path axiom_x/Cargo.toml --test vtx
@@ -321,6 +340,7 @@ jobs:
             operator-proofs/*
             operator-benchmark.json
             rdte-iv.json
+            gico.json
             vtx-baselines.json
             vtx-ii.json
             representation-evolution.json
