@@ -10,6 +10,8 @@ on:
       - 'scripts/bench_blind_discovery.py'
       - 'scripts/bench_composition.py'
       - 'scripts/bench_rdte.py'
+      - 'scripts/bench_vtx.py'
+      - 'axiom_x/tests/vtx.rs'
       - 'scripts/bench_representation_evolution.py'
       - 'docs/representation_evolution.md'
       - 'docs/rdte.md'
@@ -28,6 +30,8 @@ on:
       - 'scripts/bench_blind_discovery.py'
       - 'scripts/bench_composition.py'
       - 'scripts/bench_rdte.py'
+      - 'scripts/bench_vtx.py'
+      - 'axiom_x/tests/vtx.rs'
       - 'scripts/bench_representation_evolution.py'
       - 'docs/representation_evolution.md'
       - 'docs/rdte.md'
@@ -65,6 +69,7 @@ jobs:
             src/test_scientia_x_operation_memory.py src/test_scientia_x_isolation.py \
             src/test_scientia_x_integration.py src/test_scientia_x_api*.py \
             src/test_scientia_x_rdte*.py src/test_scientia_x_coordinate_edits.py \
+            src/test_scientia_x_vtx.py \
             src/test_scientia_x_representation_evolution.py src/test_scientia_x_evolution_bench.py \
             src/test_scientia_x_domains.py src/test_scientia_x_history.py \
             src/test_scientia_x_isolation_resources.py src/test_scientia_x_science.py \
@@ -183,6 +188,10 @@ jobs:
           print({k: audit[k]["solved"] for k in ("baseline", "memory_only", "routing_only", "final")})
           print(audit["curve"], audit["fixed_edits"]["trial_ratio"])
           PY
+      - name: Check physical baselines and rational controls
+        run: |
+          cargo test --offline --manifest-path axiom_x/Cargo.toml --test vtx
+          python scripts/bench_vtx.py --geometry > vtx-baselines.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -195,6 +204,7 @@ jobs:
             blind-*.json
             composition.json
             rdte.json
+            vtx-baselines.json
             representation-evolution.json
             representation-evolution.sha256
             ranking-comparison.json
