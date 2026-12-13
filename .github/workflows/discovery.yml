@@ -15,6 +15,11 @@ on:
       - 'scripts/bench_operator_discovery.py'
       - 'scripts/operator_*.py'
       - 'docs/rdte_iii.md'
+      - 'data/rdte_iv/**'
+      - 'docs/rdte_iv.md'
+      - 'scripts/bench_rdte_iv.py'
+      - 'scripts/bench_latent_geometry.py'
+      - 'scripts/transition_challenges.py'
       - 'scripts/bench_vtx.py'
       - 'scripts/bench_vtx_ii.py'
       - 'axiom_x/tests/vtx.rs'
@@ -42,6 +47,11 @@ on:
       - 'scripts/bench_operator_discovery.py'
       - 'scripts/operator_*.py'
       - 'docs/rdte_iii.md'
+      - 'data/rdte_iv/**'
+      - 'docs/rdte_iv.md'
+      - 'scripts/bench_rdte_iv.py'
+      - 'scripts/bench_latent_geometry.py'
+      - 'scripts/transition_challenges.py'
       - 'scripts/bench_vtx.py'
       - 'scripts/bench_vtx_ii.py'
       - 'axiom_x/tests/vtx.rs'
@@ -93,6 +103,8 @@ jobs:
             src/test_scientia_x_rdte*.py src/test_scientia_x_coordinate_edits.py \
             src/test_scientia_x_lean*.py src/test_scientia_x_inverse*.py \
             src/test_scientia_x_operator*.py \
+            src/test_scientia_x_hidden_structure.py src/test_scientia_x_latent_geometry.py \
+            src/test_scientia_x_transition_challenges.py src/test_scientia_x_witness_data.py \
             src/test_scientia_x_vtx*.py \
             src/test_scientia_x_representation_evolution.py src/test_scientia_x_evolution_bench.py \
             src/test_scientia_x_domains.py src/test_scientia_x_history.py \
@@ -248,6 +260,28 @@ jobs:
               assert not arm["false_accepts"]
               print(name, len(arm["solved"]), arm["total"], arm["overhead"])
           PY
+      - name: Evaluate RDTE IV hidden structures and published measurements offline
+        run: |
+          python scripts/bench_rdte_iv.py > rdte-iv.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("rdte-iv.json").read_text())
+          for trial in report["simulation"]:
+              assert trial["recovered"] == trial["targets"] == 6
+              assert trial["controls"] == 6 and trial["false_positives"] == 0
+          for trial in report["geometry"]:
+              assert trial["recovered"] == trial["targets"] == 4
+              assert trial["rejected"] == trial["controls"] == 3
+              assert trial["frozen_fit"] and trial["ledger_checked"]
+          real = report["witness"]
+          for name, trial in real["curves"].items():
+              assert trial["scored"] == 51 and trial["validated_folds"] == 5
+              result = real["frozen_transfer"][name]["result"]
+              assert result["improves_reciprocal"]
+              print(name, result["proposal"]["transition"]["knot"], trial["prediction_mae"], result["mae"])
+          print({k: r["status"] for k, r in real["noise_power"].items()}, report["cost"])
+          PY
       - name: Check physical baselines and rational controls
         run: |
           cargo test --offline --manifest-path axiom_x/Cargo.toml --test vtx
@@ -286,6 +320,7 @@ jobs:
             inverse-proofs/*.lean
             operator-proofs/*
             operator-benchmark.json
+            rdte-iv.json
             vtx-baselines.json
             vtx-ii.json
             representation-evolution.json
