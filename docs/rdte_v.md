@@ -90,3 +90,36 @@ requires an actual external checkout. Provenance, whole-system metering,
 independent replication, unrestricted representation invention and sustained
 RSI remain open. No claims of new physics, ABC proof, or universal complexity
 lower bounds follow from this pilot.
+
+
+## Follow-up to the RDTE III/IV limitations
+
+Higher-dimensional width bounds are now available for 1–8 integer
+coordinates: normalized width is at least the diameter and at most the
+length of a spanning tree (the hull lies in a translated edge zonotope).
+These are conservative bounds, not exact 3D/ND mean width.
+
+The opt-in operator option {"decoder":"bracket"} replaces doubling from
+one by an integer leading-term root hint, checked exponential bracketing
+and exact forward equality. Newton iterations and forward probes are
+charged. Default legacy behavior and its replay are preserved. Compare both
+modes with the same checked calibration library, including an out-of-prefix
+task; prefix lookup remains a legitimate stronger baseline in range. No
+promotion by search-work count alone.
+
+The blocked_prediction module explicitly separates a structural verdict from
+a point predictor. Three contiguous internal gaps select between linear,
+PCHIP, smooth and (when supported on all splits) joined predictions using
+training only. The final candidate is frozen before evaluation. The predictor
+refuses extrapolation. RDTE IV's two published sweeps are tested on two
+predeclared contiguous interior gaps each. Report every comparison even
+when the selected predictor loses, and never interpret this retrospective
+test as independent replication or calibrated uncertainty. The benchmark
+records work, elapsed and CPU times and replays all accepted operator
+certificates and blocked prediction reports.
+
+    PYTHONPATH=src python scripts/bench_rdte_limits.py
+
+These additions address concrete algorithmic and evaluation gaps. They do
+not establish net savings versus verified calibrated lookup, extrapolation
+accuracy, or general scientific superiority.

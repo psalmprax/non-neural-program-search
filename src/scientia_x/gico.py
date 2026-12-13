@@ -77,6 +77,42 @@ def price(points, bits):
     return lo//2, (hi+1)//2
 
 
+def width_bounds(points,bits):
+    """Higher-dimensional conservative interval, normalized on segments.
+
+    Diameter <= mean width <= length of any spanning tree: a translated
+    zonotope of tree edges contains the hull, and widths add on Minkowski
+    sums. Use a minimum spanning tree of the outward upper edge lengths.
+    This is not exact integration of widths in dimension > 2.
+    """
+    pts=tuple(tuple(_bounded(p,8,"dimension cap")) for p in
+              _bounded(points,32,"too many points"))
+    if not pts or not 1<=len(pts[0])<=8 or any(len(p)!=len(pts[0]) for p in pts):
+        raise ValueError("consistent dimension required")
+    pts=tuple(tuple(_int(x,-10**6,10**6) for x in p) for p in pts)
+    bits=_int(bits,0,64)
+    if len(pts[0])==2:
+        return price(pts,bits)
+    if len(pts[0])==1:
+        distance=(max(p[0] for p in pts)-min(p[0] for p in pts))*SCALE*bits
+        return distance,distance
+    if len(pts)==1:
+        return 0,0
+    lengths=[(_distance(a,b),i,j) for (i,a),(j,b) in combinations(enumerate(pts),2)]
+    lower=max(lo for (lo,_),_,_ in lengths)
+    components=[{i} for i in range(len(pts))]
+    upper=0
+    for (_,hi),i,j in sorted(lengths,key=lambda r:(r[0][1],r[1],r[2])):
+        a=next(c for c in components if i in c)
+        b=next(c for c in components if j in c)
+        if a!=b:
+            components.remove(a)
+            components.remove(b)
+            components.append(a|b)
+            upper+=hi
+    return lower*bits,upper*bits
+
+
 def _shape(shape):
     s = _bounded(shape, 6, "too many axes")
     if len(s) < 2:
@@ -292,6 +328,7 @@ def equality_witness(n,edges,bits):
     labels and at each incident site require equality with its output.
     Returns the full tensor. Capacity here is strictly 0/1.
     """
+    n = _int(n,2,6)
     es = _edges(edges,n)
     bs = tuple(_int(x,0,1) for x in _bounded(bits,len(es),"capacity cap"))
     if len(bs)!=len(es):
