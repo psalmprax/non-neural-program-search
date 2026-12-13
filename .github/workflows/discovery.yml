@@ -8,6 +8,7 @@ on:
       - 'scripts/bench_discovery_portfolio.py'
       - 'scripts/bench_integrated_discovery.py'
       - 'scripts/bench_blind_discovery.py'
+      - 'scripts/bench_composition.py'
       - 'scripts/discovery_*.py'
       - 'docs/discovery_examples.md'
       - 'pyproject.toml'
@@ -20,6 +21,7 @@ on:
       - 'scripts/bench_discovery_portfolio.py'
       - 'scripts/bench_integrated_discovery.py'
       - 'scripts/bench_blind_discovery.py'
+      - 'scripts/bench_composition.py'
       - 'scripts/discovery_*.py'
       - 'docs/discovery_examples.md'
       - 'pyproject.toml'
@@ -54,7 +56,7 @@ jobs:
             src/test_scientia_x_integration.py src/test_scientia_x_api*.py \
             src/test_scientia_x_domains.py src/test_scientia_x_history.py \
             src/test_scientia_x_isolation_resources.py src/test_scientia_x_science.py \
-            src/test_scientia_x_scorecard.py \
+            src/test_scientia_x_scorecard.py src/test_scientia_x_composition.py \
             --junitxml=discovery-regressions.xml
       - name: Replay sparse recovery and blind validation
         run: |
@@ -102,6 +104,24 @@ jobs:
           python scripts/bench_blind_discovery.py replay blind-trials.json --digest "$digest" > blind-summary.json
           python scripts/discovery_scorecard.py --junit discovery-regressions.xml \
             --results blind-summary.json --output discovery-scorecard
+      - name: Compare autonomous and fixed scientific grammars
+        run: |
+          python scripts/bench_composition.py > composition.json
+          python - <<'PY'
+          import json
+          with open("composition.json") as f:
+              trials = json.load(f)
+          summary = trials["summary"]
+          for outcome in summary.values():
+              assert not outcome["noise_accepted"] and outcome["queries"] == 0
+              assert outcome["validated"] == outcome["replayed"]
+          assert summary["autonomous"]["validated"] == summary["autonomous"]["targets"] == 10
+          assert summary["autonomous"]["validated"] >= summary["legacy"]["validated"]
+          for case in trials["cases"]:
+              for arm in ("legacy", "autonomous"):
+                  assert case[arm]["status"] in ("VALIDATED", "VALIDATION_FAILED")
+          print(summary)
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -112,6 +132,7 @@ jobs:
             portfolio-benchmark.json
             integrated-benchmark.json
             blind-*.json
+            composition.json
             discovery-scorecard.*
           if-no-files-found: warn
           retention-days: 30

@@ -28,7 +28,7 @@ from .science import ScienceOptions, fit_science
 from .validation import SealedHoldout, _encode, _error, calibration_rank
 from .verification import _compile_expression, verify_polynomial_equivalence
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 _EXACT = ("residual", "transfer", "metered", "sparse", "grid")
 STRATEGIES = ("auto", *_EXACT, "science", *DOMAINS)
 
@@ -129,6 +129,9 @@ def _fit(problem, strategy, options, budget, library, registry):
             return None, None
         params = dict(cv_error=model.cv_error, transferred=model.transferred)
         work = (config.folds + 1) * config.max_models
+        if config.composition_slots:
+            params.update(terms=model.terms, features_screened=model.features_screened)
+            work += (config.folds + 1) * config.max_features
     else:
         if strategy in DOMAINS:
             model = fit_domain(problem, strategy, budget=budget.domain_work, options=options)
@@ -408,8 +411,12 @@ def replay(problem: DiscoveryProblem, evidence: Evidence, certificate: str, expe
             return False
         record = json.loads(certificate)
         inputs, binding, _ = _splits(problem, evidence)
-        if record["schema"] != SCHEMA_VERSION or record["binding"] != binding:
+        if record["schema"] not in (1, SCHEMA_VERSION) or record["binding"] != binding:
             return False
+        # Version one predates autonomous features. Replay its original
+        # learning rule even when the caller supplied no explicit options.
+        if record["schema"] == 1 and record["candidate"]["strategy"] == "science":
+            record["options"]["invent"] = False
         receipt = record["receipt"]
         labels = evidence.holdout.train_y
         commitment = sha256(bytes.fromhex(record["opening"]) + _encode(labels)).hexdigest()

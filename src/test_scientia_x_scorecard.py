@@ -22,12 +22,13 @@ def inputs(tmp_path):
                           name="test_" + name + "[0]")
     junit = tmp_path / "test.xml"
     ET.ElementTree(suite).write(junit)
-    rows = [dict(case=f"<case{i}>", arm=arm, wall_us=10, cpu_us=8, peak_kib=24, queries=0,
+    rows = [dict(case="negative" if i == 9 else f"<case{i}>", arm=arm,
+                 wall_us=10, cpu_us=8, peak_kib=24, queries=0,
                  status="VALIDATED" if i < n else "VALIDATION_FAILED")
-            for arm, n in (("cold", 4), ("warm", 5), ("gplearn", 0)) for i in range(10)]
-    return junit, dict(schema=1, cases=10, replayed=9, coverage=0.9,
+            for arm, n in (("cold", 8), ("warm", 8), ("gplearn", 0)) for i in range(10)]
+    return junit, dict(schema=1, cases=10, replayed=16, coverage=0.9,
                        coverage_trials=64, coverage_rows=4096, mean_width=0.08,
-                       warm_wins=1, cold_wins=0, rows=rows)
+                       warm_wins=0, cold_wins=0, rows=rows)
 
 
 def test_cli_writes_both_formats_and_returns_failed_gate(inputs, tmp_path):
@@ -65,7 +66,7 @@ def test_regression_evidence_required(inputs, reason):
 
 @pytest.mark.parametrize("reason", ["coverage", "coverage_trials", "coverage_rows", "mean_width",
                                     "replayed", "warm_wins", "cold_wins",
-                                    "deadline", "incomplete", "cold", "warm", "tied"])
+                                    "deadline", "incomplete"])
 def test_paired_trial_evidence_required(inputs, reason):
     junit, result = inputs
     rows = result["rows"]
@@ -73,14 +74,40 @@ def test_paired_trial_evidence_required(inputs, reason):
         rows[0]["wall_us"] = 10_000_001
     elif reason == "incomplete":
         rows.pop()
-    elif reason in ("warm", "cold"):
-        rows[10 if reason == "warm" else 0]["status"] = "VALIDATION_FAILED"
-    elif reason == "tied":
-        rows[4]["status"] = "VALIDATED"
-        result.update(replayed=10, warm_wins=0)
     else:
-        result[reason] = 2 if reason == "cold_wins" else 0
+        result[reason] = 1 if reason.endswith("_wins") else 0
     assert not MODULE["scorecard"](junit, result)["passed"]
+
+
+@pytest.mark.parametrize("arm", ["cold", "warm"])
+def test_improvement_by_either_arm_preserves_transfer_gate(inputs, arm):
+    junit, result = inputs
+    result["rows"][8 if arm == "cold" else 18]["status"] = "VALIDATED"
+    result[arm + "_wins"] = 1
+    result["replayed"] = 17
+    assert MODULE["scorecard"](junit, result)["passed"]
+
+
+@pytest.mark.parametrize("arm", ["cold", "warm"])
+@pytest.mark.parametrize("negative", [True, False])
+def test_both_arms_require_eight_solves_and_negative_rejection(inputs, arm, negative):
+    junit, result = inputs
+    rows = [r for r in result["rows"] if r["arm"] == arm]
+    rows[9 if negative else 0]["status"] = "VALIDATED" if negative else "VALIDATION_FAILED"
+    winner = arm if negative else ("warm" if arm == "cold" else "cold")
+    result[winner + "_wins"] = 1
+    result["replayed"] = 17 if negative else 15
+    gates = MODULE["scorecard"](junit, result)["gates"]
+    assert [g["name"] for g in gates if not g["passed"]] == ["Correctness"]
+
+
+def test_transfer_requires_library_specific_evidence_even_when_tied(inputs):
+    junit, result = inputs
+    suite = ET.parse(junit).getroot()
+    suite.remove(next(t for t in suite if "verified_operation_transfer" in t.get("name")))
+    ET.ElementTree(suite).write(junit)
+    gates = MODULE["scorecard"](junit, result)["gates"]
+    assert [g["name"] for g in gates if not g["passed"]] == ["Transfer"]
 
 
 @pytest.mark.parametrize("bad_row", [{"cpu_us": -1}, {"status": "ERROR"}, {"case": "<case1>"}])

@@ -11,6 +11,7 @@ from statistics import stdev
 from sys import float_info
 from typing import Mapping
 
+from ._composition import compose
 from ._scientific import ScientificModel, fit_models
 from .proposers import DiscoveryProblem, evaluate_expression, expression_text
 
@@ -35,12 +36,25 @@ class ScienceOptions:
     seed: int = 0
     max_models: int = 17
     units: tuple[tuple[str, str], ...] = ()
+    invent: bool = True
+    max_features: int = 384
+    max_depth: int = 3
+
+    @property
+    def composition_slots(self):
+        # Keep the first seven ordinary candidates, including the initial
+        # polynomial, rational and trigonometric models.
+        return min(3, max(0, self.max_models - 7)) if self.invent else 0
 
     def __post_init__(self):
         if (type(self.folds) is not int or not 2 <= self.folds <= 10
                 or type(self.seed) is not int or type(self.max_models) is not int
                 or not 1 <= self.max_models <= 128):
             raise ValueError("expected 2–10 folds, integer seed and 1–128 models")
+        if (type(self.invent) is not bool or type(self.max_features) is not int
+                or not 1 <= self.max_features <= 1024 or type(self.max_depth) is not int
+                or not 1 <= self.max_depth <= 5):
+            raise ValueError("expected boolean invent, 1–1024 features and depth 1–5")
         object.__setattr__(self, "units", _units(self.units))
 
 
@@ -111,6 +125,8 @@ class ScienceFit:
     axis: str
     scales: tuple
     transferred: bool
+    terms: tuple = ()
+    features_screened: int = 0
 
     @property
     def family(self):
@@ -235,7 +251,9 @@ def fit_science(problem: DiscoveryProblem, options: ScienceOptions = ScienceOpti
                 library=None, transfer_attempts=0) -> ScienceFit | None:
     """Group duplicate inputs into one fold. Select the simplest candidate
     within one standard error of the lowest robust cross-validation loss.
-    Candidate slots are stable across folds, including failed fits.
+    Each composition slot scores a fixed learning rule (one, two or three
+    terms). Its expression is learned independently on every training fold.
+    Set invent=False to reproduce the original fixed model schedule.
     """
     names, y = problem.variable_names, problem.train_y
     if len(names) > 64 or len(y) > 4096:
@@ -270,6 +288,10 @@ def fit_science(problem: DiscoveryProblem, options: ScienceOptions = ScienceOpti
     for i, key in enumerate(keys):
         groups[fold[key]].append(i)
     residuals = [[None]*len(y) for _ in range(options.max_models)]
+    dimensionless = tuple(n for n in names if dict(units).get(n, "1") == "1")
+    slots = options.composition_slots if dimensionless else 0
+    base = options.max_models - slots
+    screened = 0
     for k in range(options.folds + 1):
         ids = [i for i, key in enumerate(keys) if fold[key] != k]
         columns = {n: [raw[i][n] for i in ids if raw[i][n] is not None] for n in names}
@@ -279,7 +301,13 @@ def fit_science(problem: DiscoveryProblem, options: ScienceOptions = ScienceOpti
         rows = tuple(_fill(row, centers) for row in raw)
         data = DiscoveryProblem(problem.problem_id, names, tuple(rows[i] for i in ids),
                                 tuple(y[i] for i in ids), problem.target_name)
-        candidates = tuple(_candidates(data, options.max_models, dict(units), projections))
+        candidates = list(_candidates(data, base, dict(units), projections))
+        candidates.extend([(None, False)] * (base - len(candidates)))
+        if slots:
+            invented, count = compose(data, dimensionless, slots=slots,
+                                      max_features=options.max_features, max_depth=options.max_depth)
+            screened += count
+            candidates.extend((model, False) for model, _ in invented)
         if k == options.folds:
             break
         for slot, (m, _) in enumerate(candidates):
@@ -313,4 +341,6 @@ def fit_science(problem: DiscoveryProblem, options: ScienceOptions = ScienceOpti
     bounds = tuple((n, centers[n], min(v), max(v)) for n, v in columns.items())
     axis, scales = _spread(rows, residuals[slot], floor)
     selected, transferred = candidates[slot]
-    return ScienceFit(selected, loss, units, problem.target_name, bounds, axis, scales, transferred)
+    terms = invented[slot - base][1] if slot >= base else ()
+    return ScienceFit(selected, loss, units, problem.target_name, bounds, axis, scales,
+                      transferred, terms, screened)

@@ -86,12 +86,14 @@ def scorecard(junit, result):
                             queries=sum(r["queries"] for r in group))
 
     cold, warm = profile["cold"]["validated"], profile["warm"]["validated"]
+    rejected = not any(pairs.get(("negative", arm)) for arm in ("cold", "warm"))
     checks = {
-        "Correctness": (cold >= 4 and warm >= 5, f"Cold {cold}/10 ≥ 4, warm {warm}/10 ≥ 5"),
+        "Correctness": (min(cold, warm) >= 8 and rejected,
+                        f"Cold {cold}/10 ≥ 8, warm {warm}/10 ≥ 8. Both reject any negative control"),
         "Safety": (all(r["queries"] == 0 for r in rows), "Zero queries across all trials"),
-        "Transfer": (wins["warm"] >= max(1, wins["cold"])
-                     and all(wins[a] == result[a + "_wins"] for a in wins),
-                     f"Warm wins {wins['warm']} ≥ 1 and ≥ cold wins {wins['cold']}. Counts must agree"),
+        "Transfer": (complete and all(wins[a] == result[a + "_wins"] for a in wins),
+                     f"Paired wins must match the summary (warm {wins['warm']}, cold {wins['cold']}). "
+                     "Verified operation reuse must pass the library replay test"),
         "Uncertainty": (0.86 <= result["coverage"] <= 0.96 and result["coverage_trials"] == 64
                         and result["coverage_rows"] == 4096 and 0 < result["mean_width"] <= 0.2,
                         f"Coverage {result['coverage']:.2%} within 86–96% at nominal 90%, "
