@@ -308,3 +308,16 @@ as completion of a numbered implementation phase.
   preflight tests and eleven tooling tests. Full NNPS candidate builds
   and archived replay not run locally. Preserve predecessor's own
   validation; no engineering or scientific gate closed.
+
+- 2026-12-14: engineering #5 / 49214832713 at acd9a901 passed both
+  builds, install and all 14 required smokes; eight tooling and five real
+  native-cache tests, packaging fixture passed. 741 files/6279 functions,
+  91 long functions, 312 >20 AST decisions. Merge revision e0a8578a.
+  Core #677 still running at preparation. Dependent [ENG-04 snapshot
+  extraction](engineering_fused_snapshot.md) on ef37f5a6: five actual
+  SQLite tests passed (0.045 s) after correcting a JSON-depth test
+  assumption. Extracted size/type/checksum/JSON/object/identity I/O checks,
+  bound helper source digest; old code-version snapshots intentionally
+  refused. Added seven-cut direct/resumed snapshot and invalid-object
+  integration tests to geometry workflow, not executed locally. Preserve
+  ef37f5a6 independent gate, no full search parity or ENG closure claimed.

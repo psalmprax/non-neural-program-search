@@ -411,3 +411,12 @@ the actual GitHub results and independently verify relevant claims.
 ## Follow-up engineering candidate (14 December 2026)
 
 See [archival reproduction boundary and source-distribution gate](engineering_archive_sdist.md). The previous outstanding archival preflight and round-trip gate now have code in a dependent candidate, with 20 passing local fixture/tooling tests. Actual NNPS installed/archival execution remains pending and the previous 14-smoke native-cache predecessor must be validated independently. This supersedes the earlier snapshot's "not implemented" wording for these two bounded changes only; all checklist counts and acceptance gates are unchanged.
+
+## Follow-up native-cache validation and ENG-04 candidate (14 December 2026)
+
+Engineering #5 at acd9a901 passed 14/14 required installed checks, both builds
+and installation (Core #677 still running at inspection). See [snapshot
+I/O and characterization](engineering_fused_snapshot.md) for the narrow
+first persistent_fused refactor and five actual SQLite controls. Full
+search characterization and the archive/sdist predecessor's own CI are
+pending. No complete ENG gate or research phase closed.

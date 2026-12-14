@@ -34,6 +34,7 @@ are engineering controls, not a substitute for the RDTE/RME science gates.
 - [ ] ENG-03 Separate study scripts and preserve reproduction/entry points.
   First bounded extraction: installed voc_dc no longer depends on run24 (actual native smoke passed); historical parity checks and further dependency separation remain under review. Archive preflight and explicit installed-wheel refusal implemented as dependent candidate; full historical/installed tests pending.
 - [ ] ENG-04 Characterize and refactor high-risk functions, starting with persistent_fused.advance.
+  First narrow snapshot I/O extraction and five actual SQLite tests in dependent candidate; full exact-search parity and seven-cut characterization pending CI. See [snapshot evidence](engineering_fused_snapshot.md). Remaining phase-machine decomposition and other high-risk functions open.
 - [ ] ENG-05 Add precise types to selected public package APIs and check them.
 - [ ] ENG-06 Decompose xe.c and make state ownership explicit; preserve exact behavior and limits.
 - [ ] ENG-07 Complete reliable non-editable packaging, clean-install CI and license decision.

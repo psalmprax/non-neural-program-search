@@ -5,10 +5,10 @@ Trusted local SQLite snapshots; abstract work, not physical resource bounds.
 from collections import defaultdict
 from fractions import Fraction
 import hashlib
-import json
 from pathlib import Path
 import sqlite3
 from . import resumable_catalog as rc
+from . import fused_snapshot
 from .cost_profiles import workload
 from .continuation import key_for, checkpoint_identity
 from .deep_residual import combine, evaluate, normal, vector
@@ -45,7 +45,8 @@ def advance(path,session,rows,targets,size,*,budget,lifetime,capacity=4096,guard
         or type(capacity) is not int or not 0<=capacity<=4096 or type(guarded) is not bool):
         raise ValueError('persistent fused configuration')
     identity=hashlib.sha256(rc.encoded((checkpoint_identity(session,task,capacity),
-              hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),lifetime,guarded))).hexdigest()
+              hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+              hashlib.sha256(Path(fused_snapshot.__file__).read_bytes()).hexdigest(),lifetime,guarded))).hexdigest()
     raw=session._raw; flat=[x for L in raw.values() for x in L]; layers={}; offset=0
     for s,L in raw.items():
         layers[s]=list(range(offset,offset+len(L))); offset+=len(L)
@@ -55,15 +56,8 @@ def advance(path,session,rows,targets,size,*,budget,lifetime,capacity=4096,guard
         db.execute('CREATE TABLE IF NOT EXISTS fused (id INTEGER PRIMARY KEY CHECK(id=1), body BLOB NOT NULL, digest TEXT NOT NULL)'); db.commit()
         with db:
             db.execute('BEGIN IMMEDIATE')
-            row=db.execute('SELECT length(body),digest FROM fused WHERE id=1').fetchone()
-            if row:
-                if not 0<row[0]<=MAX_BYTES: raise rc.CheckpointError('snapshot size')
-                body=db.execute('SELECT body FROM fused WHERE id=1').fetchone()[0]
-                if hashlib.sha256(body).hexdigest()!=row[1]: raise rc.CheckpointError('snapshot checksum')
-                try: d=json.loads(body)
-                except ValueError as e: raise rc.CheckpointError('snapshot JSON') from e
-                if d.get('identity')!=identity: raise rc.CheckpointError('snapshot identity')
-            else:
+            d=fused_snapshot.read(db,identity=identity,max_bytes=MAX_BYTES,error_type=rc.CheckpointError)
+            if d is None:
                 d=dict(identity=identity,v=[],fits=[[] for _ in targets],part=0,setup=0,groups=[],g=0,q=0,pos=0,
                     phase='vectors',base=[],profile=[],mode=None,keys=[],hits=[],counts=dict.fromkeys(KINDS,0),
                     peak=0,peak_projection=0,builds=0,profiled=0,avoided=0,impossible=0,zero_hits=0,universal_hits=0,classic_dominated=0,group_hits=0)
@@ -200,8 +194,7 @@ def advance(path,session,rows,targets,size,*,budget,lifetime,capacity=4096,guard
                 accept(e,p,v); d['pos']+=1
             complete=d['phase']=='done'; total=start+spent
             d['fits']=fits; body=rc.encoded(d)
-            if len(body)>MAX_BYTES: raise rc.CheckpointError('snapshot size limit')
-            db.execute('INSERT OR REPLACE INTO fused VALUES (1,?,?)',(body,hashlib.sha256(body).hexdigest()))
+            fused_snapshot.write(db,body,max_bytes=MAX_BYTES,error_type=rc.CheckpointError)
             return dict(status='COMPLETE' if complete else 'LIFETIME_LIMIT' if total==lifetime else 'LIMIT',
                 complete=complete,attempts=spent,cumulative=total,counts=dict(d['counts']),phase=d['phase'],
                 peak_index_entries=d['peak'],peak_projection_refs=d['peak_projection'],index_builds=d['builds'],profiled_groups=d['profiled'],avoided_indexes=d['avoided'],
