@@ -303,3 +303,7 @@ See [pinned prediction protocol](rdte_v_pinned_prediction.md) for opt-in commitm
 ## V.1 signed evaluation integration
 
 See [signed evaluation integration](rdte_v_signed_evaluation.md). External data access control and independent trust anchors remain required.
+
+## V.1 signed trust-policy audit
+
+See [signed trust-policy audit](rdte_v_evidence_trust.md). Offline rotation and revocation replay do not yet change the live release broker.
