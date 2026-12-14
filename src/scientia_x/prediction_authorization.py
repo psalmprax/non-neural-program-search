@@ -10,12 +10,17 @@ from .prediction_provenance import evaluate_pinned
 from .predictive_calibration import _number
 from .evidence_ledger import IncrementalJournal
 from .governed_evidence import GovernedJournal
+from .release_authority import ReleaseAuthority
 
 
 class EvaluationBroker:
-    def __init__(self, journal, *, load_labels):
+    def __init__(self, journal, *, load_labels, release_authority=None):
         if not isinstance(journal, (IncrementalJournal, GovernedJournal)) or not callable(load_labels):
             raise ValueError('trusted journal and label loader required')
+        if release_authority is not None and (not isinstance(journal, GovernedJournal)
+                or not isinstance(release_authority, ReleaseAuthority)):
+            raise ValueError('shared release authority requires a governed journal')
+        self._release_authority = release_authority
         self._journal = journal
         self._load_labels = load_labels
 
@@ -49,9 +54,17 @@ class EvaluationBroker:
         # The trusted loader binds the unit and exact query pin to stored outcomes.
         intervals = result['intervals']
         try:
-            if isinstance(self._journal, GovernedJournal):
-                self._journal.confirm_release(record, consumed)
-            labels = self._load_labels(body['unit'], body['pin'])
+            if self._release_authority is not None:
+                def verify():
+                    self._journal.confirm_release(record, consumed)
+                    return True
+                labels = self._release_authority.release(
+                    body['unit'], body['pin'], verify=verify,
+                    load=lambda: self._load_labels(body['unit'], body['pin']))
+            else:
+                if isinstance(self._journal, GovernedJournal):
+                    self._journal.confirm_release(record, consumed)
+                labels = self._load_labels(body['unit'], body['pin'])
             if not isinstance(labels, (tuple, list)) or len(labels) != len(intervals):
                 raise ValueError('label protocol mismatch')
             values = [_number(x) for x in labels]

@@ -311,3 +311,7 @@ See [signed trust-policy audit](rdte_v_evidence_trust.md). Offline rotation and 
 ## V.1 governed evidence journal
 
 See [governed evidence journal](rdte_v_governed_evidence.md) for opt-in live policy enforcement under a trusted current-view provider and a single authoritative database. External release coordination remains a gate.
+
+## V.1 shared release authority
+
+See [shared release authority](rdte_v_release_authority.md) for the opt-in single-domain coordination model and explicit external deployment gates.

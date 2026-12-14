@@ -229,3 +229,30 @@ def test_unwitnessed_local_tip_cannot_be_deleted_to_reuse_unit(tmp_path):
         db.execute('DELETE FROM events WHERE seq=3')
     with pytest.raises(ValueError,match='rollback'):
         lab.open().append(record,checkpoint=lab.tip())
+
+def test_shared_release_authority_across_independent_journals(tmp_path):
+    from scientia_x.release_authority import ReleaseAuthority
+    gates=[tmp_path/'a',tmp_path/'b']
+    for path in gates: path.mkdir()
+    labs=[Lab(path) for path in gates]
+    gate=ReleaseAuthority(tmp_path/'release.db',domain='shared-audit')
+    model=freeze_model(['train:1'],dimension=2,degree=1,coefficients=[0]*3,alpha_power=2)
+    mp=pin(model)
+    cal=freeze_calibration(model,model_pin=mp,calibration_ids=[f'cal:{i}' for i in range(8)],
+                           calibration=[(0,0,0)]*8)
+    cp=pin(cal)
+    qp=evaluate_pinned(model,cal,[(0,0)],model_pin=mp,calibration_pin=cp,
+                       query_ids=['audit:1'])['provenance']['query_pin']
+    reads=[]
+    def load(unit,query_pin):
+        reads.append(unit);return [0]
+    results=[]
+    for lab in labs:
+        lab.accept(lab.event('MODEL','s',mp));lab.accept(lab.event('CALIBRATION','s',cp,mp))
+        record=lab.event('CONSUME','s',qp,cp,'audit:1')
+        broker=EvaluationBroker(lab.journal,load_labels=load,release_authority=gate)
+        results.append(broker.evaluate(record,checkpoint=lab.tip(),model=model,
+                      calibration_manifest=cal,queries=[(0,0)],model_pin=mp,
+                      calibration_pin=cp,query_ids=['audit:1'])['status'])
+    assert results==['EVALUATED','EVALUATION_FAILED_CONSUMED']
+    assert reads==['audit:1'] and gate.reserved('audit:1')
