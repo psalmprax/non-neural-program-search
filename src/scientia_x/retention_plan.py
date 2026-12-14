@@ -4,16 +4,11 @@ The cost model charges query setup, scans, builds, batch probes and hits.
 Profiling and optimization are separately charged; physical costs differ.
 """
 from collections import Counter
-import hashlib
-from pathlib import Path
+from ._retention_identity import planner_id
 
 
 class PlanLimit(RuntimeError):
     pass
-
-
-def planner_id():
-    return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
 
 def optimal_schedule(queries, *, capacity, charge):

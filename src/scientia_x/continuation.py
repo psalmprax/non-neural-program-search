@@ -6,10 +6,10 @@ insertions are never charged twice. This is not a global planner certificate.
 from collections import defaultdict
 from fractions import Fraction
 import hashlib
-from pathlib import Path
 import sqlite3
 import json
 from . import resumable_catalog as rc
+from ._retention_identity import continuation_id, planner_id
 from .cost_profiles import workload
 from .deep_residual import combine, evaluate, normal, vector
 from .multiplicative_index import quotient
@@ -36,7 +36,7 @@ def key_for(op, av, target, support):
 
 def checkpoint_identity(session, task, capacity):
     return hashlib.sha256(rc.encoded((task,capacity,rc.fingerprint(),
-        hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        continuation_id(),
         [e for L in session._raw.values() for e,p in L]))).hexdigest()
 
 
@@ -76,7 +76,6 @@ def advance(path, session, rows, targets, size, *, budget, mode, capacity=4096, 
                 d=dict(identity=identity,v=[],fits=[[] for _ in targets],q=0,pos=0,phase='setup',index=None,hits=[],counts=dict.fromkeys(COUNTERS,0),switches=0,last_mode=None)
             stored=d.get('plan')
             if mode=='planned':
-                from .retention_plan import planner_id
                 if stored is None:
                     if row or plan is None:
                         raise rc.CheckpointError('planned execution requires a fresh checkpoint and plan')

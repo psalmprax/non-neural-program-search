@@ -516,3 +516,27 @@ no paired baseline. No performance threshold, pooling or weakening of
 isolation. Full scientific benchmark has not yet been executed. Add the
 profile artifact to Discovery CI and parser regression tests to engineering.
 GOV-09 and ENG-08 remain open, no new mathematical acceptance gates closed.
+
+
+### Continuation/retention dependency separation — 14 December 2026
+
+All five workflows at 6f377a14 succeeded. Advanced the sole feature ref to
+756632e6 for the matched worker benchmark; its CI remains running. Prepared
+this dependent ENG-01/04 candidate without advancing the running head.
+Extract only source identities into _retention_identity.py: domain-separated
+continuation identity binds its source and helper; plan identity binds both
+consumers and helper. Keep retention_plan.planner_id as the same public alias.
+Remove continuation's reverse import; the existing planner -> continuation
+key and checkpoint functions remain. No search/DP, resource, SQLite or
+fit semantics changes. Old source-bound checkpoints and plans deliberately
+reject; regenerate/restart instead of relabelling or rewriting old hashes.
+This includes older scan checkpoints, as on previous source revisions.
+Five actual local unittest controls passed (0.016s, Python 3.13.5): stable
+identities, planner-only edit, continuation edit, helper edit, missing source.
+Exact helper and local-test blob hashes: 1ba61638afc490658571a590ae979437c87cf928
+and ab78d7b9f4d57d1058ec9b57996ae27825f7c2b5. Added real catalog/SQLite
+integration tests for legacy-style identity rejection and resumed cost parity;
+full repo CI not run locally. Source hashes are drift detectors for trusted
+local storage, not authenticated tamper resistance. Expect three static cycles
+to become two; actual installed artifact audit must confirm. Benchmark and
+GOV-09/ENG-08 remain open, no new branch or PR, no acceptance checkbox closed.

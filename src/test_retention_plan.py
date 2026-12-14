@@ -126,3 +126,55 @@ def test_linear_transition_bound():
             charges+=1; return True
         assert optimal_schedule(qs,capacity=cap,charge=charge)==slow_dp(qs,cap)
         assert charges<=3*len(qs)
+
+
+def test_source_bound_plan_and_checkpoint_reject_legacy_identities(tmp_path):
+    import hashlib
+    import json
+    from pathlib import Path
+    import sqlite3
+    from scientia_x import retention_plan as rp
+    from scientia_x._retention_identity import planner_id
+    from scientia_x.cost_profiles import workload
+
+    assert rp.planner_id is planner_id
+    cat = tmp_path / 'catalog.db'
+    rc.advance(cat, 1, 5, budget=200000)
+    session = rc.CatalogSession(cat, 1, 5)
+    rows = ((0,), (1,), (2,))
+    targets = ((0, 1, 4),)
+    plan = compile_schedule(session, rows, targets, 7)
+    assert plan['status'] == 'OPTIMAL_ORDERED_ONE_INDEX_MODEL'
+    old_planner = hashlib.sha256(Path(rp.__file__).read_bytes()).hexdigest()
+    assert plan['planner_id'] == planner_id() != old_planner
+    with pytest.raises(rc.CheckpointError, match='invalid plan'):
+        c.advance(tmp_path / 'old-plan.db', session, rows, targets, 7,
+                  budget=1, mode='planned', plan=dict(plan, planner_id=old_planner))
+
+    path = tmp_path / 'resume.db'
+    c.advance(path, session, rows, targets, 7, budget=1, mode='planned', plan=plan)
+    with sqlite3.connect(path) as db:
+        body = db.execute('SELECT body FROM continuation WHERE id=1').fetchone()[0]
+    record = json.loads(body)
+
+    def write(value):
+        raw = rc.encoded(value)
+        with sqlite3.connect(path) as db:
+            db.execute('UPDATE continuation SET body=?,digest=? WHERE id=1',
+                       (raw, hashlib.sha256(raw).hexdigest()))
+
+    write(dict(record, plan=dict(record['plan'], planner_id=old_planner)))
+    with pytest.raises(rc.CheckpointError, match='invalid plan'):
+        c.advance(path, session, rows, targets, 7, budget=1, mode='planned')
+    _, _, task = workload(rows, targets, 7)
+    old_identity = hashlib.sha256(rc.encoded((task, 4096, rc.fingerprint(),
+        hashlib.sha256(Path(c.__file__).read_bytes()).hexdigest(),
+        [e for layer in session._raw.values() for e, _ in layer]))).hexdigest()
+    assert record['identity'] != old_identity
+    write(dict(record, identity=old_identity))
+    with pytest.raises(rc.CheckpointError, match='continuation identity'):
+        c.advance(path, session, rows, targets, 7, budget=1, mode='planned')
+
+    write(record)
+    result = c.advance(path, session, rows, targets, 7, budget=200000, mode='planned')
+    assert result['complete'] and result['cumulative'] == plan['execution_cost']

@@ -18,6 +18,7 @@ on:
       - "tests/test_structured_transport.py"
       - "scripts/compare_discovery_junit.py"
       - "tests/test_discovery_junit_profile.py"
+      - "tests/test_retention_identity.py"
       - "scripts/probe_package.py"
       - "tests/test_engineering_audit.py"
       - ".github/workflows/engineering.yml"
@@ -38,6 +39,7 @@ on:
       - "tests/test_structured_transport.py"
       - "scripts/compare_discovery_junit.py"
       - "tests/test_discovery_junit_profile.py"
+      - "tests/test_retention_identity.py"
       - "scripts/probe_package.py"
       - "tests/test_engineering_audit.py"
       - ".github/workflows/engineering.yml"
@@ -63,6 +65,7 @@ jobs:
           python -m unittest discover -s tests -p test_fork_guard.py -v
           python -m unittest discover -s tests -p test_structured_transport.py -v
           python -m unittest discover -s tests -p test_discovery_junit_profile.py -v
+          python -m unittest discover -s tests -p test_retention_identity.py -v
           python -m unittest discover -s tests -p test_native_packaging.py -v
           python -m unittest discover -s tests -p test_native_cache.py -v
           python -m unittest discover -s tests -p test_archive_boundary.py -v
