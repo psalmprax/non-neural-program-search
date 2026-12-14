@@ -26,14 +26,18 @@ def limits(memory_bytes, cpu_seconds):
         limit = min(v for v in (cpu_seconds, soft, hard) if v != resource.RLIM_INFINITY)
         ceiling = limit + 1 if hard == resource.RLIM_INFINITY else min(hard, limit + 1)
         resource.setrlimit(resource.RLIMIT_CPU, (limit, ceiling))
-    if memory_bytes:
-        with open('/proc/self/statm', 'rb') as stat:
-            current = int(stat.read().split()[0]) * os.sysconf('SC_PAGE_SIZE')
-        if current > memory_bytes:
+    # Lowering RLIMIT_AS does not unmap existing memory. Check the effective
+    # inherited/requested cap before dispatch, including without a request cap.
+    soft, hard = resource.getrlimit(resource.RLIMIT_AS)
+    limit = min((v for v in (memory_bytes or resource.RLIM_INFINITY, soft, hard)
+                 if v != resource.RLIM_INFINITY), default=resource.RLIM_INFINITY)
+    if limit != resource.RLIM_INFINITY:
+        with open("/proc/self/statm", "rb") as stat:
+            current = int(stat.read().split()[0]) * os.sysconf("SC_PAGE_SIZE")
+        if current > limit:
             raise MemoryError
-        soft, hard = resource.getrlimit(resource.RLIMIT_AS)
-        limit = min(v for v in (memory_bytes, soft, hard) if v != resource.RLIM_INFINITY)
-        resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
+        if memory_bytes:
+            resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
 
 
 def execute(memory_bytes, cpu_seconds, output_bytes):

@@ -42,14 +42,18 @@ def _execute(fn, args, kwargs, memory_bytes, cpu_seconds, output_bytes):
         ceiling = limit + 1 if hard == resource.RLIM_INFINITY else min(hard, limit + 1)
         resource.setrlimit(resource.RLIMIT_CPU, (limit, ceiling))
 
-    if memory_bytes is not None:
+    # Lowering RLIMIT_AS does not unmap existing memory. Check the effective
+    # inherited/requested cap before dispatch, including without a request cap.
+    soft, hard = resource.getrlimit(resource.RLIMIT_AS)
+    limit = min((v for v in (memory_bytes or resource.RLIM_INFINITY, soft, hard)
+                 if v != resource.RLIM_INFINITY), default=resource.RLIM_INFINITY)
+    if limit != resource.RLIM_INFINITY:
         with open("/proc/self/statm", "rb") as stat:
             current = int(stat.read().split()[0]) * os.sysconf("SC_PAGE_SIZE")
-        if current > memory_bytes:
+        if current > limit:
             return b"M"
-        soft, hard = resource.getrlimit(resource.RLIMIT_AS)
-        limit = min(v for v in (memory_bytes, soft, hard) if v != resource.RLIM_INFINITY)
-        resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
+        if memory_bytes:
+            resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
 
     # Share the fresh worker's bounded result preflight. Import only in the
     # Linux child, after setting its resource limits; no package startup or
@@ -115,6 +119,8 @@ def run_isolated(fn, *args, timeout: float, memory_bytes: int | None = None,
     with rx, tx:
         if not single_native_task():
             raise IsolationError("UNSUPPORTED")
+        if time.monotonic() >= deadline:
+            raise IsolationError("TIME_LIMIT")
         try:
             pid = os.fork()
         except OSError as exc:

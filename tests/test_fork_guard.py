@@ -202,5 +202,53 @@ for value in (None, True, 0, -13, -1.25, "", [], {},
 ''')
 
 
+    def test_effective_address_space_before_dispatch(self):
+        self.child('''
+import mmap, os, resource
+entry = importlib.import_module('_guard_fixture._structured_entry')
+original = resource.getrlimit(resource.RLIMIT_AS)
+# Existing mappings can exceed a newly lowered Linux RLIMIT_AS. Exercise
+# both entry paths inside real children; fresh exec itself resets mappings.
+for worker in ('legacy', 'fresh'):
+    for explicit in (False, True):
+        pid = os.fork()
+        if pid == 0:
+            mapping = mmap.mmap(-1, 64*1024**2)
+            with open('/proc/self/statm', 'rb') as stat:
+                current = int(stat.read().split()[0])*os.sysconf('SC_PAGE_SIZE')
+            cap = current - os.sysconf('SC_PAGE_SIZE')
+            requested = current + 16*1024**2 if explicit else None
+            try:
+                resource.setrlimit(resource.RLIMIT_AS, (cap, original[1]))
+                if worker == 'legacy':
+                    def forbidden():
+                        os._exit(74)
+                    packet = iso._execute(forbidden, (), {}, requested, None, 100)
+                    os._exit(71 if packet == b'M' else 73)
+                entry.limits(requested or 0, 0)
+                os._exit(74)
+            except MemoryError:
+                os._exit(71)
+            except BaseException:
+                os._exit(72)
+        status = os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1])
+        assert status == 71, (worker, explicit, status)
+        assert resource.getrlimit(resource.RLIMIT_AS) == original
+''')
+
+    def test_legacy_deadline_expired_during_native_inventory(self):
+        self.child('''
+with (patch.object(iso.time, 'monotonic', side_effect=[10, 12]),
+      patch.object(iso, 'single_native_task', return_value=True),
+      patch.object(iso.os, 'fork', side_effect=AssertionError('expired worker forked'))):
+    try:
+        iso.run_isolated(lambda: 42, timeout=1)
+    except iso.IsolationError as exc:
+        assert exc.status == 'TIME_LIMIT', exc.status
+    else:
+        raise AssertionError('expired request accepted')
+''')
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -400,3 +400,7 @@ Both legacy and fresh worker paths now restore the CPU-limit signal to its defau
 ### GOV09 legacy result preflight alignment
 
 Legacy fork execution now uses the same bounded stable-JSON result preflight as the fresh interpreter, with five pre-encoder overflow controls and twelve exact byte-cap controls passing locally. Full legacy fork-guard suite passed. Original result construction, arbitrary subclass hooks, aggregate resource enforcement, OS containment and representative performance remain open. No parent checkbox closed.
+
+### GOV09 inherited address-space and pre-fork deadline repair
+
+Both workers now compare current mappings against the effective finite inherited/requested address-space limit even without an explicit request cap. Real child entry probes pass; legacy rechecks its deadline after the native-task guard and before fork. Complete local fork guard and structured transport fixtures pass. Aggregate resource limits, pre-startup/atomic ownership, hard parent memory, filesystem/network containment and full candidate CI remain open. No parent checkbox closed.
