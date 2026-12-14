@@ -1,0 +1,86 @@
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+import zipfile
+from unittest.mock import patch
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
+from audit_codebase import inspect_file, inventory
+from probe_package import members, run, probe
+
+
+class EngineeringAuditTests(unittest.TestCase):
+    def test_decisions_nested_and_annotations(self):
+        f=inspect_file('src/pkg/m.py','''def outer(x: int, /, *, y=0) -> int:
+    if x and y:
+        return 1
+    def inner(z):
+        return 1 if z else 2
+    return sum(i for i in range(x) if i)
+''')
+        a,b=f['functions']
+        self.assertEqual((a['decisions'],b['decisions']),(4,1))
+        self.assertEqual((a['parameters'],a['annotated_parameters'],a['return_annotated']),(2,1,True))
+        self.assertEqual(b['name'],'outer.inner')
+
+    def test_relative_imports(self):
+        f=inspect_file('src/pkg/sub/m.py','from .. import util\nfrom .other import X\nimport scripts.a\n')
+        self.assertEqual([x['target'] for x in f['imports']],['pkg.util','pkg.sub.other.X','scripts.a'])
+        self.assertIsNone(inspect_file('src/a.py','from . import bad')['imports'][0]['target'])
+
+    def test_inventory_git_and_errors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            def g(*a): subprocess.run(['git','-C',tmp,*a],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            g('init'); (root/'src').mkdir(); (root/'scripts').mkdir()
+            (root/'src/a.py').write_text('import scripts.study\ndef f(): pass\n')
+            (root/'src/b.py').write_text('def broken(\n')
+            (root/'scripts/study.py').write_text('x=1\n')
+            g('add','.');g('-c','user.name=Test','-c','user.email=test@example.invalid','commit','-m','fixture')
+            r=inventory(root)
+            self.assertFalse(r['tracked_dirty']); self.assertEqual(r['counts']['parse_errors'],1)
+            self.assertEqual(r['suspicious_edges'][0]['target'],'scripts/study.py')
+            self.assertEqual(r,inventory(root))
+            (root/'src/a.py').write_text('x=2\n')
+            self.assertTrue(inventory(root)['tracked_dirty'])
+
+    def test_probe_status_and_archive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/'x.whl'
+            with zipfile.ZipFile(p,'w') as z: z.writestr('b',''); z.writestr('a','')
+            self.assertEqual(members(p),['a','b'])
+            self.assertEqual(run([sys.executable,'-c','print(1)'],tmp,None)['status'],'PASS')
+            self.assertEqual(run([sys.executable,'-c','raise SystemExit(4)'],tmp,None)['returncode'],4)
+            self.assertEqual(run([sys.executable,'-c','import time;time.sleep(2)'],tmp,None,timeout=.05)['status'],'TIMEOUT')
+
+    def test_probe_blocked_build_is_explicit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch('probe_package.subprocess.check_output',return_value='abc\n'), \
+                    patch('probe_package.run',return_value={'status':'FAIL','returncode':1,'log':'fixture failure'}) as call:
+                r=probe(tmp)
+            self.assertEqual(call.call_count,2)
+            self.assertEqual(r['revision'],'abc')
+            self.assertEqual(r['install']['status'],'BLOCKED')
+            self.assertEqual(r['smokes'],{})
+
+    def test_probe_success_uses_separate_environment(self):
+        calls=[]
+        def fake(cmd,cwd,env,timeout=300):
+            calls.append((cmd,Path(cwd),env))
+            if '--wheel' in cmd:
+                p=Path(cmd[cmd.index('--outdir')+1])/'fixture.whl'
+                with zipfile.ZipFile(p,'w') as z: z.writestr('nnps/__init__.py','')
+            return {'status':'PASS','returncode':0,'log':''}
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch('probe_package.subprocess.check_output',return_value='abc\n'),patch('probe_package.run',side_effect=fake):
+                r=probe(tmp)
+            self.assertEqual(r['install']['status'],'PASS')
+            self.assertEqual(set(r['smokes']),{'nnps','scientia_x','umsd','qphase_n','xe'})
+            self.assertTrue(all(cwd!=Path(tmp) for _,cwd,_ in calls))
+            self.assertTrue(all('PYTHONPATH' not in env for _,_,env in calls))
+            self.assertTrue(all('-I' in cmd for cmd,_,_ in calls[-5:]))
+
+
+if __name__=='__main__': unittest.main()

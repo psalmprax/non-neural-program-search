@@ -201,3 +201,19 @@ as completion of a numbered implementation phase.
   Next: current-head CI and ENG-01/02 with UNI-01/TG-01/TGSC-01/ATG-01,
   then bounded RME1-06 with UNI-03. No scientific or governance gates
   changed. Do not infer LLM superiority from documentation or CI.
+
+- 2026-12-14: previous e282d0e3 exact-head CI all six passed (Core #672 /
+  49206750143, discovery #94 / 49206750097, geometry #207 / 49206750096,
+  APEDP bridge #14 / 49206750089, Lean #252 / 49206750135, QPhase #540 /
+  49206750099). Retained unified documentation candidate 57346a83.
+  Added scripts/audit_codebase.py, scripts/probe_package.py,
+  tests/test_engineering_audit.py, .github/workflows/engineering.yml and
+  [ENG characterization](engineering_characterization.md). Six local
+  fixture/subprocess tests passed (Python 3.13.5, 2.171 s); complete
+  package command paths tested with mocks. Direct GitHub clone failed
+  DNS resolution; no actual full checkout audit, wheel/sdist build or
+  NNPS installed import executed locally. New CI job collects reports;
+  packaging probe statuses are informational and must be inspected.
+  ENG-01/02 remain open; no production refactor, packaging fix, new
+  mathematical experiment or scientific gate closure. Next: review actual
+  reports, repair failures and classify shared interface boundaries.

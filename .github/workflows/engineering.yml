@@ -1,0 +1,53 @@
+name: Engineering characterization
+
+on:
+  push:
+    branches: [stage]
+    paths:
+      - "src/**"
+      - "pyproject.toml"
+      - "MANIFEST.in"
+      - "scripts/audit_codebase.py"
+      - "scripts/probe_package.py"
+      - "tests/test_engineering_audit.py"
+      - ".github/workflows/engineering.yml"
+  pull_request:
+    branches: [stage]
+    paths:
+      - "src/**"
+      - "pyproject.toml"
+      - "MANIFEST.in"
+      - "scripts/audit_codebase.py"
+      - "scripts/probe_package.py"
+      - "tests/test_engineering_audit.py"
+      - ".github/workflows/engineering.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  characterize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test characterization tools
+        run: python -m unittest discover -s tests -p test_engineering_audit.py -v
+      - name: Static source inventory
+        run: python scripts/audit_codebase.py --root . --output engineering-inventory.json
+      - name: Install build frontend
+        run: python -m pip install build==1.2.2.post1
+      - name: Characterize packaging (not a release gate)
+        run: python scripts/probe_package.py --root . --output engineering-package-probe.json
+      - name: Upload evidence, including reported packaging failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: engineering-characterization
+          if-no-files-found: error
+          path: |
+            engineering-inventory.json
+            engineering-package-probe.json

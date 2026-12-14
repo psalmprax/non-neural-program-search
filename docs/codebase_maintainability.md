@@ -60,3 +60,7 @@ research increment, then prioritize ENG-01/02 before expanding RME state
 and operator abstractions. RME1-06 remains open; use development inputs only.
 The external governance and RDTE scientific validation gates remain open.
 This document proposes acceptance criteria, not completed engineering work.
+
+## Characterization tooling increment
+
+See [ENG-01/02 tools and validation](engineering_characterization.md). Six local controls passed; actual full-checkout reports and packaging failures/successes still require review. No engineering gate closed by the new tools alone.

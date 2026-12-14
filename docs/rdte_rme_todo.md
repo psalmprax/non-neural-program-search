@@ -28,7 +28,9 @@ stage-pinned review, verified counts and acceptance criteria. These tasks
 are engineering controls, not a substitute for the RDTE/RME science gates.
 
 - [ ] ENG-01 Reproducible architecture, complexity, typing and dependency inventory.
+  Static audit tool implemented and six shared local controls passed; full checkout report, API and native review pending.
 - [ ] ENG-02 Characterize clean wheel/sdist build and installed-package behavior.
+  Packaging probe implemented; actual build/install/smoke reports pending. See [ENG-01/02 tools](engineering_characterization.md).
 - [ ] ENG-03 Separate study scripts and preserve reproduction/entry points.
 - [ ] ENG-04 Characterize and refactor high-risk functions, starting with persistent_fused.advance.
 - [ ] ENG-05 Add precise types to selected public package APIs and check them.
