@@ -47,3 +47,27 @@ Python subprocess. This is a controlled fixture, not a full checkout test.
   races. Add threaded/native-library, resource, crash and tamper controls.
 - GOV-09/ENG-08 remain open, including OS filesystem/network/subprocess
   containment. No new scientific or mathematical acceptance.
+
+
+## Regression and bounded structured-worker repair
+
+Discovery at d03b5499 failed 21 tests and produced three fixture errors;
+631 passed and one skipped. The stricter guard prevents an unsafe path but
+breaks discovery when a native library has already created threads. Do not
+revert the guard. The repair candidate runs eligible built-in proposal and
+verification operations in a fresh interpreter after the legacy guard
+returns UNSUPPORTED. Data-only JSON, fixed entry script and operation names,
+no arbitrary function import, pickle, callbacks or holdout labels. Existing
+in-memory polynomial templates are copied in insertion order; custom
+libraries, registries, external oracle/policy/history/residual objects are
+not silently serialized. Preserve parent grader and proof logic.
+
+Request limit 16 MiB, existing output cap <=64 KiB, per-process CPU/address
+space controls applied before numerical imports, deadline covers worker
+startup/response, process-group kill and wait4 metrics. Worker import and
+startup overhead must be measured; there is no speedup or total descendant
+resource, hostile-code sandbox, remote deployment or race-free legacy-fork
+claim. New CI controls cover real threaded data-only discovery/replay,
+memory refusal, reserved-label separation and custom callback rejection.
+Run existing legacy resource tests separately without changing assertions.
+Full CI and workload parity pending; GOV-09 and ENG-08 remain open.

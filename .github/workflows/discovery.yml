@@ -106,6 +106,8 @@ jobs:
             sh -s -- -y --default-toolchain "$ELAN_TOOLCHAIN"
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/lean" --version | grep -F 'version 4.24.0,'
+      - name: Run legacy resource controls in their own interpreter
+        run: python -m pytest -q -rs src/test_scientia_x_isolation_resources.py --junitxml=legacy-resource-regressions.xml
       - name: Run discovery and acquisition tests
         run: |
           python -m pytest -q -rs src/test_scientia_x_sparse*.py src/test_scientia_x_transfer.py \
@@ -121,7 +123,7 @@ jobs:
             src/test_scientia_x_vtx*.py \
             src/test_scientia_x_representation_evolution.py src/test_scientia_x_evolution_bench.py \
             src/test_scientia_x_domains.py src/test_scientia_x_history.py \
-            src/test_scientia_x_isolation_resources.py src/test_scientia_x_science.py \
+            src/test_scientia_x_structured_worker.py src/test_scientia_x_science.py \
             src/test_scientia_x_ranking.py src/test_scientia_x_self_improvement.py \
             src/test_scientia_x_scorecard.py src/test_scientia_x_composition.py \
             src/test_scientia_x_gico*.py src/test_scientia_x_rdte_limits.py \
@@ -340,6 +342,7 @@ jobs:
           name: discovery-validation
           path: |
             discovery-regressions.xml
+            legacy-resource-regressions.xml
             sparse-benchmark.json
             portfolio-benchmark.json
             integrated-benchmark.json

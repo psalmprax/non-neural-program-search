@@ -424,3 +424,22 @@ as completion of a numbered implementation phase.
   full resource/isolation tests and affected caller inventory remain open.
   No arbitrary pickle or untrusted-code sandbox claim. Single feature ref;
   no new PR or branch. No math experiment or formal gate closure.
+
+
+- 2026-12-14: guard head d03b5499 Discovery 49283232282 failed (631
+  passed, 21 failed, 3 errors, one external APEDP skip); many previously
+  accepted calls return UNSUPPORTED in native-threaded parent processes.
+  Engineering, geometry and bridge passed. No warning suppression or
+  weakening of native-task guard. Implemented bounded repair candidate:
+  fixed python -I worker via os.posix_spawn with new session, finite JSON
+  request and bounded datagram response, pre-import CPU/address-space
+  limits, wait4 metrics, process-group cleanup. Built-in data-only proposal
+  and verification operations use it only after legacy guard abstains;
+  preserve original algorithms, frozen library order, reserved inputs
+  without final labels, verifier and one-use grader. Arbitrary callbacks,
+  registry and external memory remain unsupported in threaded context.
+  Legacy resource tests run unmodified in a separate interpreter to honor
+  their documented contract, with distinct JUnit artifact; new integration
+  controls exercise threaded discover/replay and label-free request.
+  No local full repository test or performance claim; full CI required.
+  GOV-09 and ENG-08 remain open; no new branches, no scientific gate closure.
