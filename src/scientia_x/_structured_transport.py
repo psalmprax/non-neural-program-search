@@ -11,7 +11,7 @@ import socket
 import sys
 import tempfile
 import time
-from contextlib import suppress
+from contextlib import ExitStack, suppress
 from types import MappingProxyType
 
 from .isolation import IsolationError
@@ -170,23 +170,14 @@ def run_request(request, *, deadline, memory_bytes, cpu_seconds, output_bytes, m
     # also avoid concurrent waitpid(-1, ...) and signal-disposition changes.
     if signal.getsignal(signal.SIGCHLD) != signal.SIG_DFL:
         raise IsolationError('UNSUPPORTED')
+    import fcntl  # Linux-only; keep module import portable.
+
     # A finite regular-file input avoids pipe deadlock. The worker's result
     # is a single bounded datagram; never accumulate unbounded stdout.
     with tempfile.TemporaryFile() as inp, open(os.devnull, 'wb') as err:
         _write_request(request, inp, deadline, normalize_mappings=normalize_mappings)
         rx, tx = socket.socketpair(type=socket.SOCK_SEQPACKET)
         with rx, tx:
-            actions = [
-                (os.POSIX_SPAWN_DUP2, inp.fileno(), 0),
-                (os.POSIX_SPAWN_DUP2, tx.fileno(), 1),
-                (os.POSIX_SPAWN_DUP2, err.fileno(), 2),
-            ]
-            # Close inherited descriptors in the child before exec where the
-            # platform exposes the spawn closefrom action. The entry also
-            # closes extras before dispatch, including on older Python versions.
-            closefrom = getattr(os, 'POSIX_SPAWN_CLOSEFROM', None)
-            if closefrom is not None:
-                actions.append((closefrom, 3))
             # Start from an explicit environment, not a blacklist of known
             # secrets. Loader, Python and native-library configuration from
             # the parent must not be inherited. No filesystem/network sandbox.
@@ -200,7 +191,28 @@ def run_request(request, *, deadline, memory_bytes, cpu_seconds, output_bytes, m
             if time.monotonic() >= deadline:
                 raise IsolationError('TIME_LIMIT')
             try:
-                pid = os.posix_spawn(sys.executable, argv, env, file_actions=actions, setsid=True)
+                # A host may have closed fd 0, 1 or 2. In that case the
+                # temporary file, socket or devnull can occupy a target of
+                # another dup2 action. Move only such sources above 2 before
+                # building the ordered child actions. Never reopen or change
+                # the parent's original standard descriptors permanently.
+                with ExitStack() as copies:
+                    actions = []
+                    for source, target in ((inp.fileno(), 0), (tx.fileno(), 1),
+                                           (err.fileno(), 2)):
+                        if source <= 2:
+                            source = fcntl.fcntl(source, fcntl.F_DUPFD_CLOEXEC, 3)
+                            copies.callback(os.close, source)
+                        actions.append((os.POSIX_SPAWN_DUP2, source, target))
+                    # Close inherited descriptors before exec where available.
+                    # The entry also closes extras before dispatch.
+                    closefrom = getattr(os, 'POSIX_SPAWN_CLOSEFROM', None)
+                    if closefrom is not None:
+                        actions.append((closefrom, 3))
+                    if time.monotonic() >= deadline:
+                        raise IsolationError('TIME_LIMIT')
+                    pid = os.posix_spawn(sys.executable, argv, env,
+                                         file_actions=actions, setsid=True)
             except (OSError, NotImplementedError, TypeError) as exc:
                 raise IsolationError('UNSUPPORTED') from exc
             packet = b''

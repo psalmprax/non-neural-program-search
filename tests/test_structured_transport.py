@@ -208,6 +208,34 @@ with patch.dict(os.environ, markers):
     assert seen["LC_ALL"] == "C.UTF-8"
     assert all(os.environ[name] == value for name, value in markers.items())
 
+# POSIX spawn dup2 actions must not alias each other's sources when an
+# embedding application has closed any combination of standard descriptors.
+# Retain copies above fd 2 and restore the host even on regression failure.
+import errno
+from itertools import combinations
+for count in (1, 2, 3):
+    for closed in combinations(range(3), count):
+        saved = [(fd, os.dup(fd), os.get_inheritable(fd)) for fd in closed]
+        try:
+            for fd in closed:
+                os.close(fd)
+            result = call({"closed_stdio": list(closed)})
+            assert result["data"] == {"closed_stdio": list(closed)}, closed
+            with patch.object(transport.os, "POSIX_SPAWN_CLOSEFROM", None, create=True):
+                result = call({"closed_stdio": list(closed)})
+                assert result["data"] == {"closed_stdio": list(closed)}, closed
+            for fd in closed:
+                try:
+                    os.fstat(fd)
+                except OSError as exc:
+                    assert exc.errno == errno.EBADF, exc
+                else:
+                    raise AssertionError(("parent descriptor reopened", fd))
+        finally:
+            for fd, duplicate, inheritable in saved:
+                os.dup2(duplicate, fd, inheritable=inheritable)
+                os.close(duplicate)
+
 stop = threading.Event()
 thread = threading.Thread(target=stop.wait)
 thread.start()
@@ -248,7 +276,7 @@ class TransportTests(unittest.TestCase):
                 "        self.status=status\n"
                 "        super().__init__(status)\n")
             subprocess.run([sys.executable, "-I", "-S", "-c", CHECK, tmp],
-                           check=True, timeout=30)
+                           check=True, timeout=60)
 
 
 if __name__ == "__main__":

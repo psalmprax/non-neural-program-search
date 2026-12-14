@@ -43,6 +43,11 @@ def test_threaded_builtin_and_replay_without_legacy_fork(monkeypatch):
 
 
 def test_protocol_preserves_reserved_label_separation_and_rejects_callback():
+    import io
+    import json
+    import time
+    from scientia_x._structured_transport import _write_request
+
     train, evidence = data()
     inputs, _, _ = api._splits(train, evidence)
     args = (train, inputs, DiscoveryBudget(), "science", {}, DiscoveryPortfolio(),
@@ -50,8 +55,18 @@ def test_protocol_preserves_reserved_label_separation_and_rejects_callback():
     request = api._structured_request(api._propose, args)
     assert request["operation"] == "propose"
     assert "train_y" not in request["data"]["inputs"]
-    assert request["data"]["problem"]["train_y"] == list(train.train_y)
-    assert api._structured_dispatch(request["operation"], request["data"])["status"] == "CANDIDATE"
+    # The request is a shallow view, not an already-decoded JSON object.
+    assert request["data"]["problem"]["train_y"] is train.train_y
+    assert request["data"]["problem"]["train_x"] is train.train_x
+    assert request["data"]["inputs"]["train_x"] is inputs.train_x
+    output = io.BytesIO()
+    _write_request(request, output, time.monotonic() + 5, normalize_mappings=True)
+    wire = json.load(output)
+    assert wire["operation"] == "propose"
+    assert "train_y" not in wire["data"]["inputs"]
+    assert wire["data"]["problem"]["train_y"] == list(train.train_y)
+    assert wire["data"]["inputs"]["train_x"] == [dict(row) for row in inputs.train_x]
+    assert api._structured_dispatch(wire["operation"], wire["data"])["status"] == "CANDIDATE"
     args = args[:7] + (lambda row: 0,) + args[8:]
     with pytest.raises(isolation.IsolationError, match="UNSUPPORTED"):
         api._structured_request(api._propose, args)
