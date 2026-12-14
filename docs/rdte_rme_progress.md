@@ -1272,3 +1272,10 @@ comparators, complete allocation/bit-cost accounting and OS containment.
 External independent review and running predecessor CI are blockers,
 not substitute names for correctable defects. Remain in RME1-07;
 no acceptance gate closure, no new branch or PR.
+
+### GOV09: structured worker child-reaping boundary (2026-12-14)
+
+- Baseline `ce6c70cb13b278af6c1d2dbe1d4889fdbc5fcabb`: the transport rejected SIG_IGN but allowed explicit SIGCHLD handlers to enter posix_spawn. The worker's cleanup and wait4 accounting require exclusive ownership of the child.
+- Repair: reject any non-default SIGCHLD disposition before spawning; retain the explicit caller precondition that no concurrent global reaper or signal-disposition change occurs. This is a conservative compatibility boundary, not a complete process isolation guarantee.
+- Local isolated transport regression: the new mocked-spawn control failed on the exact original production blobs and passed on the repaired blobs. The full existing fixture, including timeout, CPU, memory, output, malformed request and threaded worker controls, passed (one unittest, Python 3.13.5, 4.288 seconds); py_compile passed. This is a fixture test, not full repository or scientific validation.
+- GOV09 remains open. Full exact-head CI and independent review remain required; no new research stage, scientific claim, external governance closure, or branch retirement authorized by this increment.

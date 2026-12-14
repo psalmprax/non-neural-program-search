@@ -22,7 +22,11 @@ ENTRY = Path(__file__).resolve().with_name('_structured_entry.py')
 def run_request(request, *, deadline, memory_bytes, cpu_seconds, output_bytes, metrics):
     if sys.platform != 'linux' or not hasattr(os, 'posix_spawn'):
         raise IsolationError('UNSUPPORTED')
-    if signal.getsignal(signal.SIGCHLD) == signal.SIG_IGN:
+    # Cleanup and wait4 accounting require exclusive ownership of the child.
+    # Reject explicit handlers (including SIG_IGN) before spawning; a custom
+    # reaper could otherwise release the PID before killpg/wait4. Callers must
+    # also avoid concurrent waitpid(-1, ...) and signal-disposition changes.
+    if signal.getsignal(signal.SIGCHLD) != signal.SIG_DFL:
         raise IsolationError('UNSUPPORTED')
     try:
         raw = json.dumps(request, allow_nan=False, separators=(',', ':')).encode('utf-8')

@@ -30,7 +30,7 @@ def _structured_dispatch(op, data):
 '''
 
 CHECK = '''
-import os, sys, threading, time
+import os, signal, sys, threading, time
 from unittest.mock import patch
 
 sys.path.insert(0, sys.argv[1])
@@ -51,6 +51,17 @@ def reject(data, status, **kw):
         assert exc.status == status, (status, exc.status)
     else:
         raise AssertionError(status)
+
+# Never start a child while an explicit SIGCHLD handler could reap it.
+# Mock spawn to make the regression deterministic without a PID reuse race.
+original = signal.getsignal(signal.SIGCHLD)
+try:
+    for handler in (signal.SIG_IGN, lambda *_: None):
+        signal.signal(signal.SIGCHLD, handler)
+        with patch("os.posix_spawn", side_effect=AssertionError("unsafe spawn")):
+            reject("x", "UNSUPPORTED")
+finally:
+    signal.signal(signal.SIGCHLD, original)
 
 stop = threading.Event()
 thread = threading.Thread(target=stop.wait)
