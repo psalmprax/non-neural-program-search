@@ -68,7 +68,6 @@ def test_forged_catalog_and_bad_types():
     with pytest.raises(ValueError): retrieve_operator(SOURCE,entries*2,dimension=2,expected_catalog_pin=_digest(entries*2))
 
 
-
 def test_screen_matches_exhaustive_and_exact_cap():
     from fractions import Fraction
     from random import Random
