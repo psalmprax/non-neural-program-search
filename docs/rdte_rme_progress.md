@@ -1279,3 +1279,10 @@ no acceptance gate closure, no new branch or PR.
 - Repair: reject any non-default SIGCHLD disposition before spawning; retain the explicit caller precondition that no concurrent global reaper or signal-disposition change occurs. This is a conservative compatibility boundary, not a complete process isolation guarantee.
 - Local isolated transport regression: the new mocked-spawn control failed on the exact original production blobs and passed on the repaired blobs. The full existing fixture, including timeout, CPU, memory, output, malformed request and threaded worker controls, passed (one unittest, Python 3.13.5, 4.288 seconds); py_compile passed. This is a fixture test, not full repository or scientific validation.
 - GOV09 remains open. Full exact-head CI and independent review remain required; no new research stage, scientific claim, external governance closure, or branch retirement authorized by this increment.
+
+### GOV09: legacy worker child ownership and core limit (2026-12-14)
+
+- Predecessor `a9efd4878d1c0c133f7969be990cda28e65dabf3`: all five reported PR workflows passed before this increment.
+- The legacy callback worker now rejects every non-default SIGCHLD disposition before fork and unconditionally sets RLIMIT_CORE to zero, including without a CPU cap. Caller-side exclusive child-reaping and stable signal-disposition preconditions are explicit; this is not atomic enforcement or an untrusted-code sandbox.
+- Exact original production and test blobs matched local retained sources. Revalidated repaired blobs: five fork-guard unittest cases (including two new regressions) and three isolated local resource/ownership controls passed; compilation passed. The three supplementary local fixture cases are not a new repository test file. Full repository CI on the new head remains required.
+- GOV09 remains open: protected-data containment, complete resource isolation and child ownership outside the documented caller contract are not established. No new research stage or scientific acceptance claimed.

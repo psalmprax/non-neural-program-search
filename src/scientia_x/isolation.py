@@ -30,10 +30,11 @@ def _execute(fn, args, kwargs, memory_bytes, cpu_seconds, output_bytes):
     import resource
 
     os.setsid()
+    # Match the structured worker even when no CPU cap is requested.
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     if cpu_seconds is not None:
         # Python normally ignores SIGXCPU. Allow the kernel to terminate this
         # process at the soft limit and leave one second of hard-limit backup.
-        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
         signal.signal(signal.SIGXCPU, signal.SIG_DFL)
         signal.pthread_sigmask(signal.SIG_UNBLOCK, {signal.SIGXCPU})
         soft, hard = resource.getrlimit(resource.RLIMIT_CPU)
@@ -80,7 +81,10 @@ def run_isolated(fn, *args, timeout: float, memory_bytes: int | None = None,
 
     A native-task snapshot immediately before fork rejects known multithreaded
     or unverifiable states. Callers must also prevent concurrent native thread
-    creation; the check cannot close that race. No untrusted-code sandbox.
+    creation; the check cannot close that race. The caller must retain exclusive
+    child-reaping ownership and leave SIGCHLD at its default disposition. No
+    concurrent global waitpid or signal-disposition changes. No untrusted-code
+    sandbox.
 
     timeout limits wall time. cpu_seconds caps per-process CPU. memory_bytes
     caps virtual memory per process, including inherited mappings. output_bytes
@@ -101,7 +105,7 @@ def run_isolated(fn, *args, timeout: float, memory_bytes: int | None = None,
     if metrics is not None and not isinstance(metrics, dict):
         raise ValueError("metrics must be a dictionary")
     if (sys.platform != "linux" or threading.active_count() != 1
-            or signal.getsignal(signal.SIGCHLD) == signal.SIG_IGN):
+            or signal.getsignal(signal.SIGCHLD) != signal.SIG_DFL):
         raise IsolationError("UNSUPPORTED")
 
     deadline = time.monotonic() + timeout

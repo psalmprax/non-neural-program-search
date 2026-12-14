@@ -109,5 +109,34 @@ finally:
 ''')
 
 
+    def test_explicit_child_reapers_rejected_before_fork(self):
+        self.child('''
+import signal
+original = signal.getsignal(signal.SIGCHLD)
+try:
+    for handler in (signal.SIG_IGN, lambda *_: None):
+        signal.signal(signal.SIGCHLD, handler)
+        rejected()
+finally:
+    signal.signal(signal.SIGCHLD, original)
+assert iso.run_isolated(lambda: 42, timeout=2) == 42
+''')
+
+
+    def test_core_dump_limit_without_cpu_budget(self):
+        self.child('''
+import resource
+soft, hard = resource.getrlimit(resource.RLIMIT_CORE)
+if hard != 0:
+    resource.setrlimit(resource.RLIMIT_CORE, (1, hard))
+before = resource.getrlimit(resource.RLIMIT_CORE)
+for options in ({}, {'cpu_seconds': 1}):
+    result = iso.run_isolated(lambda: resource.getrlimit(resource.RLIMIT_CORE),
+                              timeout=2, **options)
+    assert result == [0, 0], result
+    assert resource.getrlimit(resource.RLIMIT_CORE) == before
+''')
+
+
 if __name__ == '__main__':
     unittest.main()
