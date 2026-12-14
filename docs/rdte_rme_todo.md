@@ -137,7 +137,9 @@ later research gates intact.
   baselines, shared budget and exact replay; main discovery regression passed.
   Added exact separable rank-one factor baseline, isolated rational and negative
   controls passed; five-arm whole-cost development benchmark implemented,
-  execution and independent evaluation pending.
+  five-arm execution passed all 68 cases; direct 981 vs separable 1007
+  operations but acquisition 3.945s vs 1.020s. Added explicit zero/limited
+  rewrite modes and proof reuse; seven-arm characterization pending.
 - [ ] RME1-07 Learn reusable factorizations/operators beyond structural CSE:
   typed parameterized patterns, substitution checks, domain constraints,
   generalization and exact proof obligations. Compare equal-library and
@@ -209,6 +211,9 @@ requirement. All ten tasks are open research/engineering acceptance gates.
   and PCRG; verify unchanged exact semantics, dependency closure and proof
   replay, reject tampering; independently check any exclusion certificates
   (RME1-06/09, TG-02/04).
+  First verified DAG scheduling adapter with deterministic receipt replay and
+  separate budgets: four isolated integration tests passed; actual execution,
+  exclusion certificates and independent checking remain open.
 - [ ] GSMA-09 Persistent recurrent attention and verified memory: versioned
   indexes, revocation/invalidation, deterministic replay, cycle detection,
   bounded expansion and rollback. Gated by RME II–V; no protected evaluation

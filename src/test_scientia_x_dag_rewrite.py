@@ -37,7 +37,7 @@ def test_budget_abstention_and_invalid_inputs():
     with pytest.raises(ValueError):
         optimize_dag(p[::-1],dimension=2)
     with pytest.raises(ValueError):
-        optimize_dag(p,dimension=2,max_states=0)
+        optimize_dag(p,dimension=2,max_states=-1)
     with pytest.raises(ValueError):
         optimize_dag(p,dimension=True)
 
@@ -87,3 +87,22 @@ def test_separable_rank_one_baseline_and_exact_rejection():
     assert report['factor_cost'] <= report['fixed_cost']
     assert verify(report['program'],p,dimension=4,
                   expected_pin=report['program_pin'])['status']=='EXACT_PROOF'
+
+
+def test_explicit_baseline_only_and_bounded_search_modes():
+    p = [[list(e),'1'] for e in sorted(((1,1,0,0),(1,0,1,0),
+                                        (0,1,0,1),(0,0,1,1)))]
+    for limits in ({'max_states':0},{'max_candidates':0}):
+        base = optimize_dag(p,dimension=4,**limits)
+        assert base['status']=='EXACT_PROOF' and base['reason']=='verified_baseline_only'
+        assert base['selected_cost']==base['factor_cost']==3
+        assert base['states']==base['rewrite_candidates']==base['rewrite_work']==0
+        assert base['verification_reused'] and base['final_replay_work']==0
+        assert verify(base['program'],p,dimension=4,expected_pin=base['program_pin'])['status']=='EXACT_PROOF'
+        assert base['work']==base['baseline_work']+base['factor_work']
+        limited = optimize_dag(p,dimension=4,max_states=4,max_candidates=12)
+        assert limited['status']=='EXACT_PROOF' and limited['selected_cost']<=base['selected_cost']
+        assert limited['states']<=4 and limited['rewrite_candidates']<=12
+        assert limited['work']>=base['work']
+    denied = optimize_dag(p,dimension=4,max_states=0,max_ops=1)
+    assert denied['status']=='UNRESOLVED' and 'program' not in denied

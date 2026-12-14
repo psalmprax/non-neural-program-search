@@ -20,15 +20,18 @@ from scientia_x.reasoning_graph import node
 from scientia_x.representation_search import _leaf, optimize
 
 ARMS = ('expanded_cse', 'fixed_horner_cse', 'separable_cse',
-        'adaptive_tree_cse', 'direct_dag_rewrite')
+        'adaptive_tree_cse', 'baseline_only_dag', 'limited_dag_rewrite', 'direct_dag_rewrite')
 REPEATS = 4
 
 
 def acquire(p, d, arm):
     """Independent per-arm acquisition under the same counted work cap."""
-    if arm == 'direct_dag_rewrite':
+    caps = {'baseline_only_dag': (0,0), 'limited_dag_rewrite': (4,12),
+            'direct_dag_rewrite': (16,48)}
+    if arm in caps:
+        states, candidates = caps[arm]
         return optimize_dag(p, dimension=d, max_ops=MAX_OPS,
-                            max_states=16, max_candidates=48)
+                            max_states=states, max_candidates=candidates)
     budget = Budget(MAX_OPS)
     out = dict(status='UNRESOLVED', work=0)
     best = None

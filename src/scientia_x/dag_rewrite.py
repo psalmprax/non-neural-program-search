@@ -82,6 +82,7 @@ def optimize_dag(polynomial, *, dimension, max_ops=MAX_OPS, max_states=32,
     """Return a verified selected DAG for a canonical sparse polynomial.
 
     Fixed-order Horner+CSE and expanded CSE are mandatory baselines.
+    Zero states or candidates selects only the verified baseline portfolio.
     States/candidates bound only the rewrite search; compilation and replay
     share the work budget with baseline generation. An exhausted work
     budget returns no program. A capped search may return a verified result
@@ -90,8 +91,8 @@ def optimize_dag(polynomial, *, dimension, max_ops=MAX_OPS, max_states=32,
     d = _int(dimension,1,4)
     _bounded(polynomial)
     p = _poly(polynomial,d)
-    max_states = _int(max_states,1,256)
-    max_candidates = _int(max_candidates,1,512)
+    max_states = _int(max_states,0,256)
+    max_candidates = _int(max_candidates,0,512)
     budget = Budget(max_ops)
     out = dict(status='UNRESOLVED', scope='bounded_whole_dag_rewrite_search',
                reason='work_or_representation_limit', work=0, states=0,
@@ -150,7 +151,7 @@ def optimize_dag(polynomial, *, dimension, max_ops=MAX_OPS, max_states=32,
         for order in permutations(range(d)):
             offer(_fixed(p,order,d,budget))
         fixed = best
-        replay(fixed)
+        fixed_proof = replay(fixed)
         out['expanded_cost'] = expanded
         out['fixed_cost'] = fixed[0][0]
         out['baseline_work'] = budget.used
@@ -165,8 +166,7 @@ def optimize_dag(polynomial, *, dimension, max_ops=MAX_OPS, max_states=32,
                 continue
             offer(_multiply(a,b,d))
         factor_best = best
-        if factor_best is not fixed:
-            replay(factor_best)
+        factor_proof = replay(factor_best) if factor_best is not fixed else fixed_proof
         out['factor_cost'] = factor_best[0][0]
         out['factor_work'] = budget.used-factor_start
         search_start = budget.used
@@ -182,13 +182,16 @@ def optimize_dag(polynomial, *, dimension, max_ops=MAX_OPS, max_states=32,
         out['search_truncated'] |= bool(queue) or out['rewrite_candidates'] >= max_candidates
         out['rewrite_work'] = budget.used-search_start
         before = budget.used
-        proof = replay(best)
-        out.update(status='EXACT_PROOF',reason='verified_selected_program',
+        reused = best is factor_best
+        proof = factor_proof if reused else replay(best)
+        reason = 'verified_baseline_only' if not max_states or not max_candidates else 'verified_selected_program'
+        out.update(status='EXACT_PROOF',reason=reason,
                    expression=best[1],program=best[2]['program'],
                    program_pin=best[2]['program_pin'],
                    selected_cost=proof['arithmetic_cost'],
                    storage_bytes=len(_json(best[2]['program'])),
-                   verification_work=budget.used-before)
+                   verification_work=proof['work'], final_replay_work=budget.used-before,
+                   verification_reused=reused)
         return out
     except (ArithmeticError,ValueError):
         return out

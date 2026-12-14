@@ -142,3 +142,54 @@ GSMA tests dacbd68d0bdf8ca2f1d1536441cb833b52c45db9;
 SCC 7a823002cadc35d3e9ef8bb2824ba8380088a6a8,
 SCC tests e199d64f41c103b261000b496fb84110bfa828a3.
 No new branch/PR, no closed research acceptance checkbox.
+
+
+### Matched DAG evidence and paired bounded scheduling increment — 14 December 2026
+
+At e4768cf5 Discovery run 49362741943 passed 663 main and 9 legacy tests,
+one external APEDP skip. Downloaded actual artifact 16796870004 and
+examined dag-rewrite-profile.json: all five arms completed all 68 cases,
+4352 exact rational evaluation checks per arm. Aggregate arithmetic counts:
+expanded 1404, fixed Horner 1023, adaptive tree 1036, separable 1007,
+direct rewrite 981. Direct vs separable 20 wins/48 ties/0 losses, 26 fewer
+operations (2.582%); eight constructed separable products tied 54 each.
+Direct vs separable acquisition wall ns 3944969635 vs 1020369400;
+evaluation wall ns 185599555 vs 193492541; counted acquisition work
+150278 vs 50797; storage bytes 22796 vs 23333; peak traced Python
+acquisition bytes 207559 vs 57476. Higher discovery cost overwhelms
+the small evaluation saving on this workload. Instrumented single CI
+experiment, not RSS, independent data, or universal break-even estimate.
+Engineering and Geometry/bridge passed; Core still active at preparation.
+
+RME1-06 response: permit explicit zero rewrite states/candidates to
+select the already verified baseline portfolio, retain exact replay
+and total-work refusal. When the best item is still the identical
+previously checked factor-baseline item, reuse its already charged proof
+instead of repeating replay (report verification_reused, final_replay_work).
+No adaptive horizon policy or guarantee of lower elapsed time. Extend
+benchmark from five to seven arms with baseline-only and limited
+(4 states/12 proposals) alongside existing full (16/48) search.
+Add zero-cap, bounded-search and insufficient-work controls. Full
+integration and seven-arm measurements pending; no new speed claim.
+
+GSMA-08/ENG-08 bounded verified-DAG adapter: derive structural signatures,
+operation/variable-support tags and mandatory operand edges from a copied
+pinned DAG only after exact replay of caller-provided expression. Select
+internal roots and transitive prerequisites using the existing index.
+Bind program/claim pins, root, optional cap and all declared budgets in a
+deterministic receipt. Recompute the entire receipt against externally
+supplied inputs to reject alterations; no selection on proof or budget
+failure. Selection remains scheduling metadata, not execution, proof,
+pruning or authorization. Separate verification, adapter/index and query
+work; failed index construction does not report its exact consumed build
+work. No OS limits, authenticated provenance or independent proof kernel.
+Four actual local integration tests passed (0.07s) using exact existing
+DAG/kernel/index sources (Git blobs e087318897faab8fdd97004576f119a892b92074,
+4dad595dc073a130ccb53785a7a10730ec65f53e,
+68348a972b8d1fa06fc4aa2cf5c3ec2da3d74f02).
+New adapter and test expected blobs a58674ed8c7b2ac944b32df43a9dd5ab9b309f91
+and 341d78d017e37cf000eaac5899afa8783e80b213. Covered internal/output
+closure, repeated operands, tampered receipts/query/limits, wrong claim
+and separate budget refusals. Minimal local package, not full checkout.
+Prepared child of b6e59324; preserve active CI and one feature ref.
+All formal acceptance gates remain open.
