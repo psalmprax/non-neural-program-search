@@ -402,3 +402,25 @@ as completion of a numbered implementation phase.
   remain to investigate; expected removal of one cycle awaits actual audit.
   No changes to scientific gates, no new branch or PR. RME1-06 and GSMA
   implementation remain open.
+
+
+- 2026-12-14: at 7d24c7b3 engineering 49281453990 and discovery
+  49281454003 passed. 250 packaged sources, three static cycles (DAG/graph
+  removed), no missing/unreviewed edges or wheel differences. Discovery
+  655 passed/1 external APEDP skip/691 warnings, all isolation.py os.fork
+  in a multithreaded process. Geometry 49281454059 and bridge passed;
+  Core still running at preparation. GOV-09/ENG-08 first mitigation:
+  require Linux /proc/self/task to contain only the calling native task
+  immediately before legacy fork; refuse unsupported/unverifiable states.
+  Preserve existing resource limits and callback contract for trusted
+  single-threaded callers. Set native library thread caps in Discovery CI
+  before imports (not warning suppression). Actual isolated local unittest
+  controls 3/3 passed in 0.359s, Python 3.13.5, GCC pthread fixture:
+  native thread invisible to threading.active_count rejected before fork,
+  callback works after join; unavailable/malformed task inventory and
+  Python thread rejected. Full-repository CI pending. This snapshot cannot
+  prevent concurrent native thread creation; callers must enforce that
+  contract. Fresh-process registered structured worker, callback migration,
+  full resource/isolation tests and affected caller inventory remain open.
+  No arbitrary pickle or untrusted-code sandbox claim. Single feature ref;
+  no new PR or branch. No math experiment or formal gate closure.

@@ -1,0 +1,49 @@
+# GOV-09 — legacy native-thread isolation guard
+
+## Evidence and defect
+
+At 7d24c7b3 Discovery CI passed 655 tests, skipped one external APEDP test
+and emitted 691 warnings, all from isolation.py:109 os.fork. The Python
+threading.active_count guard does not see every native C thread. Forking
+a multithreaded process and continuing Python in its child can deadlock
+on inherited locks. The warnings are not evidence of an observed deadlock.
+
+## Bounded mitigation
+
+Immediately before the legacy fork, require /proc/self/task to enumerate
+exactly the calling native thread and threading.active_count to be one.
+Unavailable, malformed or multithreaded snapshots produce the existing
+UNSUPPORTED status, without executing the callback. Keep the existing
+Linux, SIGCHLD, timeout, memory, CPU, result-size and process cleanup
+controls. Use no warning suppression. Discovery CI sets thread caps before
+scientific libraries are imported; these are configuration, not proof.
+
+The snapshot is not atomic with fork. The caller must prevent concurrent
+native thread creation and use only trusted callbacks. Some previously
+accepted multithreaded calls will now abstain. A full migration must not
+silently replace closures with arbitrary pickle serialization, relax proof
+obligations, expose protected evidence, or remove resource accounting.
+
+## Local validation
+
+Three unittest controls passed in 0.359s on Linux Python 3.13.5 with GCC:
+real pthread invisible to the Python thread count, no fork during
+rejection and successful callback after join; inaccessible or inconsistent
+task inventory; existing Python thread. Tests load the actual isolation
+module and guard without the package's numerical imports in a clean
+Python subprocess. This is a controlled fixture, not a full checkout test.
+
+## Remaining acceptance
+
+- Inspect exact-head CI, especially discovery status changes, all skips
+  and warnings, optional dependency/platform and legacy caller behavior.
+- Design an explicit allowlisted structured operation protocol for fresh
+  interpreter processes, bounded JSON transport and no arbitrary pickle.
+  Preserve versioned semantics, timeout, CPU/address-space/output limits,
+  reaping, accounting, protected evidence separation and independent replay.
+- Migrate compatible built-in operations incrementally. Arbitrary local
+  callback support is a distinct trusted legacy path; do not imply that
+  all such callbacks are portable or that a task-count snapshot removes
+  races. Add threaded/native-library, resource, crash and tamper controls.
+- GOV-09/ENG-08 remain open, including OS filesystem/network/subprocess
+  containment. No new scientific or mathematical acceptance.

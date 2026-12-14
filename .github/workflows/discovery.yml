@@ -83,6 +83,12 @@ jobs:
     env:
       OPENBLAS_NUM_THREADS: '1'
       OMP_NUM_THREADS: '1'
+      # Establish single-native-thread legacy callback test contract before imports.
+      NUMEXPR_MAX_THREADS: '1'
+      NUMEXPR_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      BLIS_NUM_THREADS: '1'
+      VECLIB_MAXIMUM_THREADS: '1'
       PYTHONPATH: src
       ELAN_TOOLCHAIN: leanprover/lean4:v4.24.0
     steps:

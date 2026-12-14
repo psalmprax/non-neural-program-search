@@ -1,0 +1,113 @@
+"""Real native-thread and fail-closed controls for the legacy worker."""
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1] / 'src' / 'scientia_x'
+NATIVE = r'''
+#include <pthread.h>
+static pthread_t worker;
+static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+static void *hold(void *unused) {
+    (void)unused;
+    pthread_mutex_lock(&lock);
+    pthread_mutex_unlock(&lock);
+    return 0;
+}
+int start(void) {
+    int rc = pthread_mutex_lock(&lock);
+    if (rc) return rc;
+    rc = pthread_create(&worker, 0, hold, 0);
+    if (rc) pthread_mutex_unlock(&lock);
+    return rc;
+}
+int stop(void) {
+    int rc = pthread_mutex_unlock(&lock);
+    return rc ? rc : pthread_join(worker, 0);
+}
+'''
+BOOT = '''
+import importlib, sys, types
+from unittest.mock import patch
+p = types.ModuleType('_guard_fixture')
+p.__path__ = [sys.argv[1]]
+sys.modules[p.__name__] = p
+iso = importlib.import_module('_guard_fixture.isolation')
+guard = importlib.import_module('_guard_fixture._fork_guard')
+
+def rejected():
+    with patch.object(iso.os, 'fork', side_effect=AssertionError('fork called')):
+        try:
+            iso.run_isolated(lambda: 42, timeout=2)
+        except iso.IsolationError as exc:
+            assert exc.status == 'UNSUPPORTED', exc.status
+        else:
+            raise AssertionError('unsafe execution accepted')
+'''
+
+
+@unittest.skipUnless(sys.platform == 'linux', 'Linux worker')
+class ForkGuardTests(unittest.TestCase):
+    def child(self, code, *args):
+        # Avoid site packages/native thread pools so baseline is controlled.
+        subprocess.run([sys.executable, '-I', '-S', '-c', BOOT + code,
+                        str(ROOT), *args], check=True, timeout=20)
+
+    def test_native_thread_rejected_before_fork(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            c = Path(tmp) / 'worker.c'
+            so = Path(tmp) / 'worker.so'
+            c.write_text(NATIVE)
+            subprocess.run(['gcc', '-shared', '-fPIC', '-pthread', str(c),
+                            '-o', str(so)], check=True, timeout=20)
+            self.child('''
+import ctypes, os, threading
+lib = ctypes.CDLL(sys.argv[2])
+assert guard.single_native_task()
+assert lib.start() == 0
+try:
+    assert threading.active_count() == 1
+    assert len(os.listdir('/proc/self/task')) >= 2
+    assert not guard.single_native_task()
+    rejected()
+finally:
+    assert lib.stop() == 0
+# Linux task teardown may briefly lag pthread_join; bound the wait.
+import time
+deadline = time.monotonic() + 2
+while not guard.single_native_task() and time.monotonic() < deadline:
+    time.sleep(.01)
+assert guard.single_native_task()
+assert iso.run_isolated(lambda: 42, timeout=2) == 42
+''', str(so))
+
+    def test_unavailable_or_inconsistent_task_inventory_rejected(self):
+        self.child('''
+with patch.object(guard.os, 'listdir', side_effect=PermissionError('proc denied')):
+    assert not guard.single_native_task()
+    rejected()
+for tasks in ([], ['not-a-task'], ['1', '2']):
+    with patch.object(guard.os, 'listdir', return_value=tasks):
+        assert not guard.single_native_task()
+        rejected()
+''')
+
+    def test_existing_python_thread_rejection(self):
+        self.child('''
+import threading
+stop = threading.Event()
+t = threading.Thread(target=stop.wait)
+t.start()
+try:
+    rejected()
+finally:
+    stop.set()
+    t.join()
+''')
+
+
+if __name__ == '__main__':
+    unittest.main()

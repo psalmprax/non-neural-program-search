@@ -14,6 +14,7 @@ import sys
 import threading
 import time
 from contextlib import suppress
+from ._fork_guard import single_native_task
 
 _MAX_PACKET = 64 * 1024
 _ERRORS = {b"M": "MEMORY_LIMIT", b"R": "RESULT_LIMIT"}
@@ -77,6 +78,10 @@ def run_isolated(fn, *args, timeout: float, memory_bytes: int | None = None,
                  metrics: dict | None = None, **kwargs):
     """Run a trusted callback in a disposable process from single-threaded Linux.
 
+    A native-task snapshot immediately before fork rejects known multithreaded
+    or unverifiable states. Callers must also prevent concurrent native thread
+    creation; the check cannot close that race. No untrusted-code sandbox.
+
     timeout limits wall time. cpu_seconds caps per-process CPU. memory_bytes
     caps virtual memory per process, including inherited mappings. output_bytes
     bounds the JSON packet, including its one-byte prefix. When supplied,
@@ -105,6 +110,8 @@ def run_isolated(fn, *args, timeout: float, memory_bytes: int | None = None,
     except OSError as exc:
         raise IsolationError("WORKER_ERROR") from exc
     with rx, tx:
+        if not single_native_task():
+            raise IsolationError("UNSUPPORTED")
         try:
             pid = os.fork()
         except OSError as exc:
