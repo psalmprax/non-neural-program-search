@@ -404,3 +404,7 @@ Legacy fork execution now uses the same bounded stable-JSON result preflight as 
 ### GOV09 inherited address-space and pre-fork deadline repair
 
 Both workers now compare current mappings against the effective finite inherited/requested address-space limit even without an explicit request cap. Real child entry probes pass; legacy rechecks its deadline after the native-task guard and before fork. Complete local fork guard and structured transport fixtures pass. Aggregate resource limits, pre-startup/atomic ownership, hard parent memory, filesystem/network containment and full candidate CI remain open. No parent checkbox closed.
+
+### ENG/GOV09 shared result helper dependency repair
+
+Engineering acyclicity gate failed on d890c02 because the legacy result helper import reached the structured entry and API. Extract the unchanged encoder into a dependency-free sibling module and preserve the existing gate. Both local subprocess suites pass; exact-head installed wheel/roundtrip and static graph validation remain required. No parent checkbox closed.

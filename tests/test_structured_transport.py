@@ -157,7 +157,7 @@ with (patch.object(transport, "MAX_REQUEST", 128),
 # wire format including spaces and escaped Unicode. The encoder must not be
 # entered for results whose lower bound already exceeds the cap.
 import io, json
-from scientia_x._structured_entry import result_packet
+from scientia_x._result_packet import result_packet
 for payload in ("x"*100000, {"x"*100000: 1}, chr(0x1f600)*10000,
                 [None]*100000, 10**10000):
     with patch.object(json.JSONEncoder, "iterencode", side_effect=AssertionError("oversized result encoded")):
@@ -357,7 +357,7 @@ class TransportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             package = Path(tmp) / "scientia_x"
             package.mkdir()
-            for name in ("_structured_transport.py", "_structured_entry.py"):
+            for name in ("_structured_transport.py", "_structured_entry.py", "_result_packet.py"):
                 shutil.copyfile(SOURCE / name, package / name)
             (package / "__init__.py").write_text("")
             (package / "api.py").write_text(DISPATCH)

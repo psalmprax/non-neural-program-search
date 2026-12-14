@@ -58,7 +58,7 @@ def _execute(fn, args, kwargs, memory_bytes, cpu_seconds, output_bytes):
     # Share the fresh worker's bounded result preflight. Import only in the
     # Linux child, after setting its resource limits; no package startup or
     # entry-point execution is required by this helper.
-    from ._structured_entry import result_packet
+    from ._result_packet import result_packet
 
     result = fn(*args, **kwargs)
     return result_packet(result, output_bytes)
