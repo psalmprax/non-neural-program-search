@@ -69,3 +69,11 @@ See [unified architecture and evaluation](unified_mathematical_intelligence.md) 
 ## Consolidated project handover
 
 See [project status and remaining work](project_status_and_remaining_work.md) for the dated cross-project inventory of validated, candidate, outstanding and deferred work, original phases, research gate IDs and immediate sequence. The detailed registers and independent acceptance criteria remain authoritative.
+
+
+### Geometric sparse mathematical attention (GSMA-X)
+
+See [design and acceptance criteria](geometric_sparse_mathematical_attention.md)
+and GSMA-01–10 in [TODO](rdte_rme_todo.md). Bounded non-neural selection
+experiments are part of RME1-06/UNI-03 and TG-04/05; preserve independent
+verification and sound pruning. Persistent recurrence is gated by RME II–V.

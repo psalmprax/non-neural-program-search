@@ -208,3 +208,13 @@ gated as previously documented. Update TODO/progress after each increment.
 
 No source implementation, new benchmark, new theorem, quantum advantage
 or LLM superiority was produced in this documentation increment.
+
+
+## Shared sparse mathematical selection (GSMA-X)
+
+See [GSMA-X](geometric_sparse_mathematical_attention.md), GSMA-01–10 in
+[TODO](rdte_rme_todo.md). Treat attention as a shared typed, indexed,
+resource-aware selection layer for UNI-03 and RME1-06 rather than a new
+engine. Mandatory dependencies, certified exclusions, independent proof
+replay, fallback/abstention and full acquisition/verification costs are
+required. Persistent recurrent attention remains gated by RME II–V.

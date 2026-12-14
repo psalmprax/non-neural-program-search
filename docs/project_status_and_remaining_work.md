@@ -441,3 +441,15 @@ register); ENG-01/02/08 remain open. The next increment adds actual wheel
 membership/import-boundary audit, eight local fixture tests passed; full CI
 pending. Reuse one active feature branch; do not create new candidate refs.
 Historical deletion remains deferred. No new mathematical experiment.
+
+
+## GSMA-X roadmap extension — 14 December 2026
+
+Added ten open [geometric sparse mathematical attention](geometric_sparse_mathematical_attention.md)
+acceptance tasks to the TODO register: 17 checked, 85 open, 102 total.
+GSMA is a proposed shared non-neural selection layer, not a separate engine.
+RME1-06/UNI-03 remain the next bounded mathematical optimization work after
+engineering prerequisites; GSMA-09 is gated by RME II–V. No new algorithm
+or measured advantage. PR #43 predecessor 5762222c passed applicable
+engineering CI (249 packaged Python sources, zero unreviewed omitted edges,
+four static import cycles); remaining engineering gates stay open.

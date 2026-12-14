@@ -151,6 +151,50 @@ the unified RME integration and general asymptotic theory are not.
 - [ ] TG-09 Preregister independent frozen tensor benchmarks and matched physical/resource comparisons.
 - [ ] TG-10 Research new geometric invariants and representations; independent novelty and net-benefit evidence (gated by RME VI–VIII).
 
+## P1/P2 — geometric sparse mathematical attention (GSMA-X)
+
+See [GSMA-X design and acceptance criteria](geometric_sparse_mathematical_attention.md).
+This is a non-neural, budgeted selection layer over existing mathematical
+representations, not a new independent reasoning engine or transformer
+requirement. All ten tasks are open research/engineering acceptance gates.
+
+- [ ] GSMA-01 Audit existing NNPS search, SCIENTIA-X information gain, geometric
+  pruning, retrieval and DAG selection; inventory shared contracts and avoid
+  duplicate implementations (ENG-01/02, UNI-01, TG-01).
+- [ ] GSMA-02 Define a typed mathematical attention graph: canonical node/edge
+  identities, domains, shape/field, dependencies, evidence scope, provenance,
+  deterministic ordering, resource bounds and mandatory dependency closure.
+- [ ] GSMA-03 Implement deterministic structural candidate retrieval/ranking
+  using indexes and dependency traversal; compare against ordinary heuristic
+  and exhaustive selection. Count index construction, updates and scoring.
+- [ ] GSMA-04 Implement geometric/tensor-aware selection for compatible
+  transformations, cuts and contractions; preserve exact semantics and
+  compare full costs against ordinary contraction planners (TG-03/04).
+- [ ] GSMA-05 Prioritize obstructions, counterexamples and failed hypotheses;
+  distinguish scoped certified impossibility from heuristic irrelevance
+  (RME1-02/07, TG-05). Do not generalize failure beyond its proven domain.
+- [ ] GSMA-06 Implement bounded resource/evidence-aware scheduling using
+  information gain, cost uncertainty, exploration and deterministic tie
+  breaks. Charge retrieval, verification and acquisition costs (RD-05, UNI-03).
+- [ ] GSMA-07 Require independent certificates for permanent pruning; retain
+  mandatory dependencies, expand deferred candidates, test adversarial missed
+  dependencies and use finite exhaustive fallback or explicit UNRESOLVED on
+  budget exhaustion. No completeness claim from top-k selection alone.
+- [ ] GSMA-08 Integrate a bounded vertical slice with the computational DAG
+  and PCRG; verify unchanged exact semantics, dependency closure and proof
+  replay, reject tampering; independently check any exclusion certificates
+  (RME1-06/09, TG-02/04).
+- [ ] GSMA-09 Persistent recurrent attention and verified memory: versioned
+  indexes, revocation/invalidation, deterministic replay, cycle detection,
+  bounded expansion and rollback. Gated by RME II–V; no protected evaluation
+  feedback or automatic weakening of verification.
+- [ ] GSMA-10 Preregister frozen independent families and matched-budget
+  comparisons with ordinary heuristic search, constraint propagation,
+  indexed retrieval, exact exhaustive controls and relevant sparse-attention
+  baselines; ablate each selection signal, report recall, abstention, failure,
+  correctness, CPU/wall time, memory, acquisition and verification overhead.
+  Do not claim novelty or superiority without evidence (CMP-01–04, UNI-07).
+
 ## P1/P2 — tensor geometry versus neural architectures and quantum-inspired computing
 
 See [tensor geometry versus transformers](tensor_geometry_vs_transformers.md)
@@ -195,7 +239,7 @@ has been reproduced by this repository. Preserve prior TG/CMP/TGSC tasks.
 
 See [unified architecture and evaluation](unified_mathematical_intelligence.md).
 UNI IDs are shared integration acceptance gates, not duplicate implementations.
-Existing ENG, RD, GOV, RME, TG, CMP, TGSC, ATG and OMLE criteria remain intact.
+Existing ENG, RD, GOV, RME, TG, CMP, TGSC, ATG, GSMA and OMLE criteria remain intact.
 
 - [ ] UNI-01 Shared architecture/dependency inventory, typed interfaces and trust/cost boundaries (ENG-01/02, TG-01, TGSC-01, ATG-01).
 - [ ] UNI-02 Independently verified cross-representation translation with domain/shape/field and tamper controls (TG-02/04, TGSC-02, ATG-08, RME1-09).
@@ -246,7 +290,8 @@ standards or evidence access.
 Resolve regressions, upstream drift and current-head CI first. Carry out
 ENG-01/02 before larger architectural expansion; apply the engineering
 acceptance criteria in bounded increments. Develop
-RME1-05/06 on bounded development-only inputs while separately tracking
+RME1-05/06 on bounded development-only inputs, with GSMA-01–08 scoped to
+existing contracts and bounded selection experiments, while separately tracking
 external deployment requirements; do not promote RME II or other gated stages.
 After every increment update [progress](rdte_rme_progress.md) with evidence,
 limitations, negative results, exact commit, CI state and next TODO IDs.
