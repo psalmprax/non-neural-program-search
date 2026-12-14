@@ -38,15 +38,20 @@ def policy(hits,n):
     return build,modes
 
 
+def snapshot_identity(session, task, capacity, lifetime, guarded):
+    """Single versioned identity for direct search and every recovery reader."""
+    return hashlib.sha256(rc.encoded((checkpoint_identity(session,task,capacity),
+              hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+              hashlib.sha256(Path(fused_snapshot.__file__).read_bytes()).hexdigest(),lifetime,guarded))).hexdigest()
+
+
 def advance(path,session,rows,targets,size,*,budget,lifetime,capacity=4096,guarded=True):
     rows,targets,task=workload(rows,targets,size)
     if session.n!=len(rows[0]) or session.ceiling!=size-2: raise rc.CheckpointError('session grammar mismatch')
     if (type(budget) is not int or not 1<=budget<=200000 or type(lifetime) is not int or not 1<=lifetime<=2000000
         or type(capacity) is not int or not 0<=capacity<=4096 or type(guarded) is not bool):
         raise ValueError('persistent fused configuration')
-    identity=hashlib.sha256(rc.encoded((checkpoint_identity(session,task,capacity),
-              hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-              hashlib.sha256(Path(fused_snapshot.__file__).read_bytes()).hexdigest(),lifetime,guarded))).hexdigest()
+    identity=snapshot_identity(session,task,capacity,lifetime,guarded)
     raw=session._raw; flat=[x for L in raw.values() for x in L]; layers={}; offset=0
     for s,L in raw.items():
         layers[s]=list(range(offset,offset+len(L))); offset+=len(L)

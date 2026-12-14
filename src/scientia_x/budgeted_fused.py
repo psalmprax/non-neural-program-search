@@ -5,11 +5,9 @@ search; unacknowledged calls retain their entire allowance. This is a bound
 on abstract charged actions, not CPU, wall time, I/O or all process memory.
 """
 import hashlib
-import json
 from pathlib import Path
 import sqlite3
 from . import persistent_fused as pf, resumable_catalog as rc
-from .continuation import checkpoint_identity
 from .cost_profiles import workload
 from .deep_residual import evaluate, normal
 
@@ -42,14 +40,9 @@ def _snapshot(db, identity, rows, targets, size, accounted):
     """Read a terminal snapshot only; no search or new charged actions."""
     exists=db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='fused'").fetchone()
     if not exists: return None
-    row=db.execute('SELECT length(body),digest FROM fused WHERE id=1').fetchone()
-    if row is None: return None
-    if not 0<row[0]<=pf.MAX_BYTES: raise rc.CheckpointError('managed snapshot size')
-    body=db.execute('SELECT body FROM fused WHERE id=1').fetchone()[0]
-    if hashlib.sha256(body).hexdigest()!=row[1]: raise rc.CheckpointError('managed snapshot checksum')
-    try: d=json.loads(body)
-    except ValueError as e: raise rc.CheckpointError('managed snapshot JSON') from e
-    if d.get('identity')!=identity: raise rc.CheckpointError('managed snapshot identity')
+    d=pf.fused_snapshot.read(db,identity=identity,max_bytes=pf.MAX_BYTES,
+                             error_type=lambda msg: rc.CheckpointError('managed '+msg))
+    if d is None: return None
     counts=d['counts']
     if set(counts)!=set(pf.KINDS) or any(type(c) is not int or c<0 for c in counts.values()):
         raise rc.CheckpointError('managed snapshot counts')
@@ -85,7 +78,7 @@ def advance(path,session,rows,targets,size,*,budget,lifetime,capacity=4096,mode=
     guarded=mode!='ordinary'
     selection='CERTIFIED_STATIC_WEAK_DOMINANCE' if mode=='auto' else 'EXPLICIT_MODE'
     lower,upper=bounds(session,size)
-    fused_identity=hashlib.sha256(rc.encoded((checkpoint_identity(session,task,capacity),_hash(pf.__file__),lifetime,guarded))).hexdigest()
+    fused_identity=pf.snapshot_identity(session,task,capacity,lifetime,guarded)
     identity=hashlib.sha256(rc.encoded((fused_identity,_hash(__file__),mode))).hexdigest()
     db=sqlite3.connect(path,timeout=10)
     try:
