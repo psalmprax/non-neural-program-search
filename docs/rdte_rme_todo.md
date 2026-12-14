@@ -168,6 +168,24 @@ claims or authorization to begin deferred semantic work.
 - [ ] TGSC-09 Independent tensor/circuit simulator and synthesis benchmarks; separate classical simulation from physical quantum advantage.
 - [ ] TGSC-10 Research novel geometric invariants/representations (gated by RME VI–VIII).
 
+## P1/P2 — arithmetic tensor geometry and number theory (ATG)
+
+See [matrix multiplication, Schanuel and RH](tensor_geometry_number_theory.md)
+and [ATG acceptance gates](arithmetic_tensor_geometry_roadmap.md). The external
+research releases are motivation; no universal proof or theorem from them
+has been reproduced by this repository. Preserve prior TG/CMP/TGSC tasks.
+
+- [ ] ATG-01 Audit pinned source/theorem dependencies and reproduce selected small arithmetic tensor geometry lemmas; include exact finite matrix multiplication controls (ENG-01/02, TG-01).
+- [ ] ATG-02 Exact rational/algebraic number fields and checked field embeddings, with independent arithmetic controls.
+- [ ] ATG-03 Exact prime valuations, finite-precision p-adic arithmetic and valuation-aware tensors.
+- [ ] ATG-04 Certified arithmetic height and product-formula calculations with explicit place normalization.
+- [ ] ATG-05 Scoped adelic tensor comparison with verified local/global hypotheses and witnesses.
+- [ ] ATG-06 Algebraic differentials and transcendence-degree certificate research; audit period/monodromy dependencies, not numerical independence claims.
+- [ ] ATG-07 Arithmetic obstruction discovery with sound inequalities, constructive controls and matched conventional search.
+- [ ] ATG-08 Integrate typed arithmetic certificates with GICO-X, UMSD and PCRG, dependency pins, quarantine and bounded replay.
+- [ ] ATG-09 Research automatic discovery of arithmetic invariants and reusable operators (gated by RME IV–VIII).
+- [ ] ATG-10 Independent formal proof and frozen comparative benchmarks, including resource/negative controls and reviewed theorem statements.
+
 ## P2 — subsequent RME gates (not started as completed milestones)
 
 | ID | Stage | Required acceptance evidence |

@@ -147,3 +147,7 @@ All TGSC tasks remain open. No quantum-tensor implementation, new
 simulation benchmark, measured advantage or novel mathematical result
 was produced in this documentation increment. RDTE V.2, RME II–VIII,
 Experiment 015B, stages 3–7 and SEMANTIA-X retain their existing gates.
+
+### Related arithmetic tensor geometry research
+
+See [ATG](arithmetic_tensor_geometry_roadmap.md) for the proposed field/valuation/height interfaces and [mathematical relationships](tensor_geometry_number_theory.md). Arithmetic comparisons and quantum realizability remain distinct; no physical quantum advantage follows from the reported external mathematical results.

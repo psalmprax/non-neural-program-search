@@ -170,3 +170,19 @@ as completion of a numbered implementation phase.
   no new algorithm, benchmark, quantum advantage or neural superiority
   established. Next ENG-01/02, TG-01/TGSC-01 inventory and bounded
   RME1-06, preserving existing gate sequence.
+
+- 2026-12-14: verified all six PR #41 workflows at 767c64b5 passed
+  (Core #671 / 49200908718, discovery #93 / 49200908731,
+  geometric #206 / 49200909063, APEDP bridge #13 / 49200908708,
+  Lean #251 / 49200908744, QPhase #539 / 49200908775).
+  Stage ancestry current at inspection. Preserved the previous two
+  research discussions (transformer comparison and quantum-inspired TGSC).
+  Added [tensor geometry, matrix multiplication, Schanuel and RH](tensor_geometry_number_theory.md)
+  and [arithmetic tensor geometry roadmap](arithmetic_tensor_geometry_roadmap.md).
+  The public OpenAI math release history and external verification-report
+  listings were checked on 14 December; external proofs were not
+  independently built or reproduced here. Recorded ATG-01–10 as open
+  research tasks, with finite rank/field/valuation/product-formula controls
+  and independent proof gates. No new algorithm or experiment executed,
+  no major theorem proved by the project. Next: ENG-01/02, TG-01/TGSC-01/ATG-01
+  inventory and bounded RME1-06. All prior promotion gates remain intact.

@@ -57,3 +57,7 @@ See [GICO-X / RDTE / RME tensor geometry](tensor_geometry_integration.md) for TG
 ### Tensor-geometric intelligence and quantum-inspired computation
 
 See [tensor geometry versus transformers](tensor_geometry_vs_transformers.md) (CMP-01–04) and [TGSC quantum-inspired computing](tgsc_quantum_inspired.md) (TGSC-01–10). Reuse GICO-X, QPhase, PCRG and RME; distinguish exact algebraic computation from physical quantum realizability and require matched independent evidence for comparative claims. All existing gates remain unchanged.
+
+### Arithmetic tensor geometry and number theory
+
+See [tensor geometry, matrix multiplication, Schanuel and RH](tensor_geometry_number_theory.md) and [ATG-01–10](arithmetic_tensor_geometry_roadmap.md). Begin with finite independently replayed controls and audit external theorem dependencies before use. Preserve existing engineering, mathematical and governance gates.
