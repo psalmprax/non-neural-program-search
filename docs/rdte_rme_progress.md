@@ -631,3 +631,24 @@ operator invention or an independent scientific result. Local full checkout
 unavailable; CI pending. Remaining: matched adaptive-tree baseline, stronger
 factorization/rewrite competitors, actual whole-cost measurements, frozen
 independent families and separate verification. RME1-06 remains open.
+
+
+### Paired research and engineering continuation — 14 December 2026
+
+Owner requested every continuation advance both research implementation and
+engineering/limitation remediation. RME1-06 first bounded DAG rewrite
+increment is on the sole feature ref at 2b0829c1; its CI is active. The
+predecessor 0e1ae8b2 passed all five applicable workflows; installed audit
+reported 255 packaged files, one remaining static cycle, zero omissions.
+Prepared a dependent engineering candidate extracting exact LinearConstraint,
+LinearConstraintSet and shared input error/helpers into _linear_constraints.
+Original type definitions and validation bodies unchanged, both public
+modules import the same types, original compatibility exports retained.
+STRUCT-009 remains the authoritative referee; no proof, budget or verdict
+changes. Added identity and positive/negative wrapper/direct parity control.
+Defining module of these classes changes; introspection or serializers using
+module names may require adaptation; no external compatibility claim. Full
+CI and installed dependency audit pending. Expected last static cycle removal
+is not yet validated. No new branch or PR, no research gate closed. Future
+increments pair bounded research work with pertinent engineering remediation
+rather than gating unrelated research on every outstanding limitation.
