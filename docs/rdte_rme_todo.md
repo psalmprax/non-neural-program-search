@@ -20,7 +20,7 @@ need validation. This is a research work queue, not a promise of novel results.
 - [ ] INT-05 Independent review / explicit owner-approved promotion as
   applicable; merge only when authorized. Preserve failed experiments.
 - [ ] INT-06 Keep this TODO list and progress log current after every increment.
-  Maintain [stage integration and branch preservation register](stage_branch_integration.md): refresh all refs, retain pending candidates, resolve historical diverged content before stage promotion; do not merge obsolete/rejected branches blindly.
+  Maintain [stage integration and branch preservation register](stage_branch_integration.md): 22 contained refs and 22 merged records rechecked, 13 historical rows received targeted content review; restored unique mixed-domain tests pending CI. Shared-file reconciliation, promotion and safe retirement remain open.
 
 ## P0/P1 — implementation quality and maintainability
 

@@ -332,3 +332,16 @@ as completion of a numbered implementation phase.
   No blind merge of old branches or restoration of rejected defaults.
   Saved as documentation-only descendant on fused-snapshot candidate;
   INT-04/05/06 remain open. No stage merge, code change or new PR.
+
+
+- 2026-12-14 consolidation continuation: predecessor ef37f5a6 passed
+  7/7 workflows, including actual 15/15 direct and sdist smoke results.
+  Fast-forwarded existing PR #41 to 87fe32a2; geometry and discovery
+  exposed stale managed checkpoint identity. c616e2d9 centralizes
+  identity and reader and binds helper version in outer ledgers.
+  Historical audit rechecked 22 contained refs and 22 exact merged
+  PR records; retained negative study 33 evidence; recovered the
+  40 mixed equality/inequality polyhedral tests using exact Z3 LRA
+  rather than obsolete oracle code. See integration register.
+  New tests and repair require exact-head CI; no stage merge, branch
+  deletion, complete engineering gate or scientific superiority claim.

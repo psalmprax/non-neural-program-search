@@ -137,3 +137,54 @@ missing implementation. New branch divergence requires investigation
 rather than a force merge. This is a preservation and integration
 register, not release authorization. No code change, stage merge, branch
 deletion or new PR performed for this update.
+
+
+## Owner-authorized consolidation continuation — 14 December 2026
+
+The live GitHub branch list matched the 59-row inventory. Only the authoritative
+PR branch and fused-snapshot candidate had advanced. The owner explicitly
+authorized cleanup after useful content is integrated, not blind deletion.
+
+- PR #41 at ef37f5a6 passed all seven workflows; engineering job
+  151406972259 showed direct and sdist-derived 15/15 smoke checks.
+- Fast-forwarded PR #41 to 87fe32a2 (two commits, no force push), including
+  this register and the fused snapshot helper. New CI exposed managed
+  checkpoint identity errors: geometry run 49217575304 had 2 failures,
+  159 passes; discovery run 49217575276 had 1 failure, 653 passes and
+  1 skip. The shared checkpoint identity and reader repair was pushed
+  as c616e2d9cd6a081d3754b2d79e7005267b0d4e8c, including helper version
+  binding in physical and metered ledgers. Revalidation required.
+- Rechecked all 22 ancestry-contained refs against c616e2d9; all had
+  zero ahead commits. Rechecked the 22 historical merged PR records:
+  all exact original tip SHAs matched, merged_at was present and base
+  was stage. These are integration-history findings, not claims that
+  every historical file remains unchanged.
+- All 13 historical audit rows received targeted source/test/document
+  examination. The following table records concrete evidence and
+  conservative disposition. Common changed README, workflow, metadata
+  and cumulative research-charter edits are not blindly restored.
+  Remaining shared-file differences and exact final-head CI must be
+  checked before destructive cleanup.
+
+| Historical branch | Evidence | Disposition |
+|---|---|---|
+| qec-x-ci-validation | All 162 old test lines occur in order in current 353-line test. | Superseded test branch. |
+| research/umsd-002-pde-operator-algebra | Invariants/PDE implementations, tests and both dedicated docs match blob SHA. | Superseded by merged clean PDE and invariant PRs. |
+| research/umsd-006-system-equivalence | All old substantive test lines retained; same public definitions and larger exact budgeted implementation; revised direction doc exact. | Retain stronger successor. |
+| research/umsd-013-polyhedral-counterexamples-rebased | All old substantive test lines retained; all old definitions retained with newer coefficient and arithmetic guards. | Retain stronger successor. |
+| research/umsd-014-polyhedral-crossvalidation | Original 40 mixed-domain fixtures absent as a test module; newer cross-check has different seeded coverage. | Restore tests with current Z3 oracle; see [historical cross-validation](umsd_polyhedral_crossvalidation_v0.1.md). |
+| research/umsd-015-polyhedral-stress | Stress test blob exact; successor docs retain stress and witness checks. | Superseded. |
+| research/umsd-018-frozen-cross-domain-fixtures | Frozen JSON, tests, checker script, fixture doc and delegated review all exact. | Superseded by preserved fixture set. |
+| research/umsd-019-fundamental-research-architecture | Sole unique doc blob exact. | Already represented. |
+| research/umsd-020-ai-review-xdomain-v1 | Sole unique review doc blob exact. | Already represented. |
+| research/umsd-lean-verification-v1 | Original theorem names retained; typed generated semantic declarations replace old semanticCompatible helper; fixture/checker blobs exact. | Retain newer Lean verification and digest binding. |
+| work/qec-discovery-constructive | Constructive code exact; all original substantive test lines retained. | Superseded. |
+| work/qec-general-subsystem-search | Old function definitions and substantive test lines retained in expanded verifier/search code. | Retain successor; old search bounds not blindly restored. |
+| work/state-model-default | Study 33 registration/results/logs and 16 evidence blobs exact; run33, tests, domain and regression driver exact; old xe.c lines retained in order; config default off, explicit off regression and newer archive boundary retained. | Preserve negative findings and useful engine repair; do not flip default. |
+
+No final stage promotion or branch deletion is claimed here.
+A full clone could not be obtained in the local environment (DNS unavailable).
+GitHub connector exposes branch reads, creation and ref updates, but no
+branch deletion action. An independently authorized Git client or GitHub
+UI will be needed to delete audited refs after final promotion. Do not
+delete changed heads or unreviewed content; retain exact SHAs above.
