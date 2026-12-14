@@ -296,3 +296,76 @@ def test_persist_fault_cleanup_and_idempotent_retry(tmp_path, monkeypatch):
         assert persist(tmp_path, raw, pin(raw)) == target
         assert state.recover(tmp_path, pin(raw), trust_history=[()]) == (raw, receipt)
         target.unlink()
+
+
+def test_external_checkpoint_refuses_rollback_and_forks(tmp_path):
+    from scientia_x.rme_state import recover
+    claim = node('claim', dict(dimension=2, left=[], right=[]))
+    proof = node('identity', {}, [claim['id']])
+    root, _ = advance(None, None, [claim])
+    checkpoint, _ = advance(root, pin(root), [proof])
+    descendant, receipt = advance(checkpoint, pin(checkpoint), [], revoked_ids=[proof['id']])
+    fork, _ = advance(root, pin(root), [], revoked_ids=[claim['id']])
+    fork_child, _ = advance(fork, pin(fork), [proof])
+    for raw in (root, checkpoint, descendant, fork, fork_child):
+        persist(tmp_path, raw, pin(raw))
+    for chain in ([root], [root, fork], [root, fork, fork_child]):
+        history = [()] * len(chain)
+        with pytest.raises(ValueError, match='checkpoint'):
+            recover(tmp_path, pin(chain[-1]), trust_history=history, minimum_head=pin(checkpoint))
+        with pytest.raises(ValueError, match='checkpoint'):
+            replay_chain(chain, pin(chain[-1]), trust_history=history, minimum_head=pin(checkpoint))
+    for chain in ([root, checkpoint], [root, checkpoint, descendant]):
+        history = [()] * len(chain)
+        expected = replay_chain(chain, pin(chain[-1]), trust_history=history)
+        assert recover(tmp_path, pin(chain[-1]), trust_history=history,
+                       minimum_head=pin(checkpoint)) == (chain[-1], expected)
+        assert replay_chain(chain, pin(chain[-1]), trust_history=history,
+                            minimum_head=pin(checkpoint)) == expected
+    assert receipt['statuses'][proof['id']] == 'QUARANTINED'
+    with pytest.raises(ValueError, match='checkpoint'):
+        recover(tmp_path, pin(descendant), trust_history=[(), (), ()], minimum_head='invalid')
+
+
+def test_abrupt_process_exit_during_publication(tmp_path):
+    import os
+    from pathlib import Path
+    import subprocess
+    import sys
+    import textwrap
+    from scientia_x import rme_state as state
+    claim = node('claim', dict(dimension=2, left=[], right=[]))
+    proof = node('identity', {}, [claim['id']])
+    root, root_receipt = advance(None, None, [claim])
+    child, child_receipt = advance(root, pin(root), [proof])
+    persist(tmp_path, root, pin(root))
+    target = tmp_path / (pin(child) + '.json')
+    code = textwrap.dedent('''
+        import os, sys
+        sys.path.insert(0, sys.argv[1])
+        from scientia_x import rme_state as state
+        mode, directory, payload = sys.argv[2:]
+        raw = bytes.fromhex(payload)
+        real_link = os.link
+        def interrupted(*args, **kwargs):
+            if mode == 'after':
+                real_link(*args, **kwargs)
+            os._exit(73)
+        state.os.link = interrupted
+        state.persist(directory, raw, state.pin(raw))
+        raise AssertionError('termination did not occur')
+    ''')
+    source = str(Path(state.__file__).resolve().parents[1])
+    for mode in ('before', 'after'):
+        completed = subprocess.run([sys.executable, '-I', '-c', code, source,
+                                    mode, str(tmp_path), child.hex()],
+                                   capture_output=True, timeout=15)
+        assert completed.returncode == 73, completed.stderr
+        assert target.exists() == (mode == 'after')
+        # The old externally committed head remains unchanged even if the
+        # child blob was linked. Abandoned temporary files are ignored.
+        assert state.recover(tmp_path, pin(root), trust_history=[()]) == (root, root_receipt)
+        assert persist(tmp_path, child, pin(child)) == target
+        assert state.recover(tmp_path, pin(child), trust_history=[(), ()]) == (child, child_receipt)
+        target.unlink()
+    assert len(list(tmp_path.glob('.rme-*'))) == 2

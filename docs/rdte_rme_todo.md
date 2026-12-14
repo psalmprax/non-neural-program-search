@@ -388,3 +388,7 @@ Local regular-file/no-follow/nonblocking/size and descriptor-identity checks rep
 ### RME II snapshot envelope and persistence exception repair
 
 Structural load/persist validation now rejects self-hashed malformed graph envelopes and impossible work counters. Explicit temporary descriptor ownership closes on stream setup failure; file/directory fsync exception injection checks cleanup and idempotent retry. These are local bounded checks, not authenticated head history or full power-loss recovery. Additional validation overhead and full CI remain unmeasured/unverified. No parent checkbox closed.
+
+### RME II checkpoint floor and abrupt-exit recovery
+
+Optional externally retained minimum checkpoint is now enforced by ancestry membership and complete replay, rejecting stale and forked histories relative to that pin. The caller must supply a current authenticated checkpoint; old calls without it remain unchanged. Actual process exits before/after link publication pass retained-head recovery and retry. Abandoned temporary blobs remain; safe concurrent reclamation, actual power-loss validation, external head authority and mandatory deployment wiring are open. No parent checkbox closed.

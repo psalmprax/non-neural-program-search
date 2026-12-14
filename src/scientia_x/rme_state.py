@@ -126,17 +126,25 @@ def advance(previous, expected_parent, added, *, trusted_pins=(), revoked_ids=()
     return raw, checked
 
 
-def replay_chain(snapshots, expected_head, *, trust_history):
-    """Rebuild each transition under externally supplied per-generation trust."""
+def replay_chain(snapshots, expected_head, *, trust_history, minimum_head=None):
+    """Replay transitions; optionally require an externally retained checkpoint.
+
+    The checkpoint must be authenticated and kept current by the caller.
+    Membership in the fully replayed ancestry rejects rollback and forks,
+    not stale or forged authority supplied by the caller itself.
+    """
     if (type(snapshots) not in (tuple, list) or not 1 <= len(snapshots) <= MAX_GENERATIONS
             or type(trust_history) not in (tuple, list) or len(trust_history) != len(snapshots)
             or pin(snapshots[-1]) != expected_head):
         raise ValueError('invalid replay chain')
-    _, checked = _replay_iter(snapshots, trust_history)
+    _, checked = _replay_iter(snapshots, trust_history, minimum_head=minimum_head)
     return checked
 
 
-def _replay_iter(snapshots, trust_history):
+def _replay_iter(snapshots, trust_history, *, minimum_head=None):
+    if minimum_head is not None and not _pin(minimum_head):
+        raise ValueError('invalid minimum checkpoint')
+    checkpoint_seen = minimum_head is None
     # Retain only the preceding snapshot, not the entire ancestry.
     previous, parent, ids, checked = None, None, set(), None
     for raw, trust in zip(snapshots, trust_history, strict=True):
@@ -147,6 +155,9 @@ def _replay_iter(snapshots, trust_history):
         if rebuilt != raw:
             raise ValueError('transition replay mismatch')
         previous, parent, ids = raw, pin(raw), {n['id'] for n in body['nodes']}
+        checkpoint_seen = checkpoint_seen or parent == minimum_head
+    if not checkpoint_seen:
+        raise ValueError('minimum checkpoint absent from replayed ancestry')
     return previous, checked
 
 
@@ -220,17 +231,20 @@ def read(directory, expected_pin):
     return raw
 
 
-def recover(directory, expected_head, *, trust_history):
+def recover(directory, expected_head, *, trust_history, minimum_head=None):
     """Recover only the ancestry of an externally retained authoritative pin.
 
     Unpublished/orphan blobs cannot change head selection. Require complete
     history and replay every transition before exposing recovered proof statuses.
-    Local trusted store only; this does not authenticate the external head.
+    An optional externally retained minimum_head must occur in that ancestry.
+    Local trusted store only; this authenticates neither external commitment.
     """
     if not _pin(expected_head) or type(trust_history) not in (tuple, list):
         raise ValueError('invalid recovery contract')
     if not 1 <= len(trust_history) <= MAX_GENERATIONS:
         raise ValueError('invalid trust history length')
+    if minimum_head is not None and not _pin(minimum_head):
+        raise ValueError('invalid minimum checkpoint')
     ancestry, seen = [], set()
     current = expected_head
     for generation in range(len(trust_history), 0, -1):
@@ -245,8 +259,11 @@ def recover(directory, expected_head, *, trust_history):
         current = state['parent']
     if current is not None:
         raise ValueError('incomplete recovery ancestry')
+    if minimum_head is not None and minimum_head not in seen:
+        raise ValueError('minimum checkpoint absent from recovery ancestry')
     ancestry.reverse()
     del raw, state
     # Reverse traversal stores only pins. Read and verify each immutable
     # blob again in forward order. Missing or changed bytes fail closed.
-    return _replay_iter((read(directory, p) for p in ancestry), trust_history)
+    return _replay_iter((read(directory, p) for p in ancestry), trust_history,
+                        minimum_head=minimum_head)
