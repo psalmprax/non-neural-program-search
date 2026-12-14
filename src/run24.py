@@ -29,63 +29,39 @@ import json, os, pickle, random, sys, time
 import numpy as np
 
 import deepcoder as DC
+import deepcoder_benchmark as _benchmark
 import engine3 as E3
 import run20 as R
 import run23 as S
 
 CACHE, RES, log = R.CACHE, R.RES, R.log
 MATCHED, ZERO = 2000, 3000
-SPECS = {"old": dict(n_ex=5, llen=(5, 10), val=(DC.LO, DC.HI), ival=(0, 8), min_out=5),
-         "new": dict(n_ex=3, llen=(1, 5), val=(-50, 50), ival=(0, 5), min_out=3)}
+SPECS = _benchmark.SPECS
 N_FRESH = 20
 
 
 # ----------------------------------------------------------------------------- the public benchmark (study 24)
-RANGES = (2, 5, 10, 25, 50)
-SPECS["bench"] = dict(n_ex=3, llen=(0, 5), val=(-50, 50), ival=(0, 5), min_out=3, ranges=RANGES, tries=10 ** 6)
+RANGES = _benchmark.RANGES
 BENCH_SPLITS = ["NONE", "LENGTH_GENERALIZATION", "COMPOSE_DIFFERENT_CONCEPTS", "SWITCH_CONCEPT_ORDER", "COMPOSE_NEW_OP", "ADD_OP_FUNCTIONALITY"]
 LAMBDAS = {"(+1)": "+1", "(-1)": "-1", "(*2)": "*2", "(/2)": "/2", "(*(-1))": "*-1", "(**2)": "**2", "(*3)": "*3", "(/3)": "/3", "(*4)": "*4", "(/4)": "/4",
            "(>0)": ">0", "(<0)": "<0", "(%2==0)": "even", "(%2==1)": "odd", "(+)": "+", "(-)": "-", "(*)": "*", "(min)": "min", "(max)": "max"}
-BENCH = False
+# Compatibility aliases: a single owner of the historical process-global state.
+bench = _benchmark.bench
+unbench = _benchmark.unbench
+_keep_original = _benchmark._keep_original
+sample_inputs = _benchmark.sample_inputs
 
 
-def bench():
-    """Switch this process to the benchmark's interpreter, as far as its 6,000 reference programs show it:
-    every value of a run lies between -50 and 50 (the paper's range; no reference program leaves it anywhere),
-    and Take and Drop accept a negative number the way a Python slice does (22 reference programs need that).
-    Everything else already agrees: 5,978 reference programs give the file's outputs without the switch and all
-    6,000 with it. Access keeps this project's stricter rule (index from 0 to length - 1): the 5 uses in the
-    files do not show what a negative index does there, and the stricter rule cannot produce a program that the
-    benchmark's interpreter would reject."""
-    global BENCH
-    _keep_original()
-    DC.FUNCS[DC.NAMES.index("TAKE")] = ("TAKE", (DC.I_, DC.L_), DC.L_, lambda n, x: x[:n])
-    DC.FUNCS[DC.NAMES.index("DROP")] = ("DROP", (DC.I_, DC.L_), DC.L_, lambda n, x: x[n:])
-    DC.CAP = 50
-    BENCH = True
-
-
-_ORIG = None
-
-
-def _keep_original():
-    global _ORIG
-    if _ORIG is None:
-        _ORIG = (DC.FUNCS[DC.NAMES.index("TAKE")], DC.FUNCS[DC.NAMES.index("DROP")], DC.CAP)
-
-
-def unbench():
-    """Undo bench() (for test files that switch the interpreter for their own tests only)."""
-    global BENCH
-    if _ORIG is not None:
-        DC.FUNCS[DC.NAMES.index("TAKE")], DC.FUNCS[DC.NAMES.index("DROP")], DC.CAP = _ORIG
-    BENCH = False
+def __getattr__(name):
+    if name in ("BENCH", "_ORIG"):
+        return getattr(_benchmark, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def bench_tasks():
     """The benchmark's tasks in this project's form (from exedec_convert.py's output). A task whose inputs are
     (number, list) is turned into (list, number): the same task with its two inputs renamed."""
-    assert BENCH, "call bench() first"
+    assert _benchmark.BENCH, "call bench() first"
     f = f"{CACHE}/tasks_exedec.pkl"
     if os.path.exists(f):
         return pickle.load(open(f, "rb"))
@@ -146,17 +122,6 @@ def right_on(task, prog, fresh):
     return True
 
 
-def sample_inputs(rng, sig, sp):
-    if sp.get("ranges"):                                       # a range per list: small values are common, as they must be under a value bound of 50
-        out = []
-        for t in sig:
-            if t == DC.L_:
-                r = rng.choice(sp["ranges"])
-                out.append([rng.randint(-r, r) for _ in range(rng.randint(*sp["llen"]))])
-            else:
-                out.append(rng.randint(*sp["ival"]))
-        return out
-    return [[rng.randint(*sp["val"]) for _ in range(rng.randint(*sp["llen"]))] if t == DC.L_ else rng.randint(*sp["ival"]) for t in sig]
 
 
 def make_task(rng, T_choices, sp, max_tries=5000):
@@ -301,7 +266,7 @@ ARMS = {"none": "", "pairs": "hand+pairs", "gen": "typed+genpairs"}
 
 def own_tasks(seed, n=200):
     """This project's own tasks in the benchmark's format: n of each length 1 to 5."""
-    assert BENCH
+    assert _benchmark.BENCH
     base = 200000 + 1000 * seed
     return sum([make_dataset(n, base + 230 + L, (L,), "bench") for L in (1, 2, 3, 4, 5)], [])
 
@@ -312,7 +277,7 @@ def test_tasks(tag, own_seed=None):
     f = f"{CACHE}/tasks24_{tag}.pkl"
     if os.path.exists(f):
         return pickle.load(open(f, "rb"))
-    assert BENCH and own_seed is not None
+    assert _benchmark.BENCH and own_seed is not None
     own = [dict(t, split="OWN", index=i, renamed=False) for i, t in enumerate(own_tasks(own_seed))]
     ts = (bench_tasks() if tag == "test" else []) + own
     pickle.dump(ts, open(f + ".tmp", "wb")); os.replace(f + ".tmp", f)
@@ -332,7 +297,7 @@ def guide24(cond, seed, tag, n_per_len=6000, n_val=400):
     d.feat, d.nfeat, _ = DC.make_featurizer()
     base = 200000 + 1000 * seed
     if cond == "zero":
-        assert not BENCH
+        assert not _benchmark.BENCH
         d.train = sum([DC.make_dataset(n_per_len, base + 50 + L, (L,)) for L in (1, 2, 3, 4, 5)], [])
         d.val = sum([DC.make_dataset(n_val, base + 60 + L, (L,)) for L in (1, 2, 3, 4, 5)], [])
         more = R.tasks_of(seed)["eval"]

@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from audit_codebase import inspect_file, inventory
-from probe_package import members, run, probe
+from probe_package import members, run, probe, required_checks_pass, REQUIRED_SMOKES
 
 
 class EngineeringAuditTests(unittest.TestCase):
@@ -64,6 +64,21 @@ class EngineeringAuditTests(unittest.TestCase):
             self.assertEqual(r['revision'],'abc')
             self.assertEqual(r['install']['status'],'BLOCKED')
             self.assertEqual(r['smokes'],{})
+
+    def test_required_smoke_gate_fails_closed(self):
+        good = {'builds': {k:{'status':'PASS'} for k in ('wheel','sdist')},
+                'install': {'status':'PASS'},
+                'smokes': {k:{'status':'PASS'} for k in REQUIRED_SMOKES}}
+        self.assertTrue(required_checks_pass(good))
+        for status in ('FAIL','TIMEOUT','ERROR','BLOCKED'):
+            good['smokes']['voc_dc']['status'] = status
+            self.assertFalse(required_checks_pass(good))
+        good['smokes'].pop('voc_dc')
+        self.assertFalse(required_checks_pass(good))
+        good['smokes']['voc_dc'] = {'status':'PASS'}
+        good['builds'].pop('sdist')
+        self.assertFalse(required_checks_pass(good))
+        self.assertFalse(required_checks_pass({}))
 
     def test_probe_success_uses_separate_environment(self):
         calls=[]

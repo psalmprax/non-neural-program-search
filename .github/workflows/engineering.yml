@@ -46,8 +46,8 @@ jobs:
           python -m unittest discover -s tests -p test_native_packaging.py -v
       - name: Static source inventory
         run: python scripts/audit_codebase.py --root . --output engineering-inventory.json
-      - name: Characterize packaging (not a release gate)
-        run: python scripts/probe_package.py --root . --output engineering-package-probe.json
+      - name: Require bounded installed-package smoke checks
+        run: python scripts/probe_package.py --root . --output engineering-package-probe.json --require-smokes
       - name: Upload evidence, including reported packaging failures
         if: always()
         uses: actions/upload-artifact@v4

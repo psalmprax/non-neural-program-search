@@ -19,12 +19,36 @@ if sys.argv[1] == 'xe':
     e = m.Engine(voc_bv)
     assert e.lib.xe_nfun() == len(voc_bv.FUNCS)
     print('native ABI smoke passed')
+elif sys.argv[1] == 'voc_dc':
+    import xe
+    assert 'run24' not in sys.modules
+    engine = xe.Engine(m)
+    assert m.DOM_SETUP == (50, 1)
+    for name, args, expected in (
+        ('TAKE', [-1, [1, 2, 3]], [1, 2]),
+        ('DROP', [-2, [1, 2, 3]], [2, 3]),
+        ('ACCESS', [-1, [1, 2]], None),
+        ('MAP(*4)', [[12]], [48]),
+        ('MAP(*4)', [[13]], None),
+    ):
+        f = m.NAMES.index(name)
+        assert m.apply(f, args) == engine.apply(f, args) == expected
+    print('DeepCoder native/Python boundary checks passed')
 elif sys.argv[1] in ('sx', 'cmx'):
     import ctypes
     native = m._build() if sys.argv[1] == 'sx' else m.build()
     ctypes.CDLL(native)
     print('native library load passed')
 """
+
+
+REQUIRED_SMOKES = ('nnps','scientia_x','umsd','qphase_n','xe','sx','cmx','voc_dc')
+
+
+def required_checks_pass(report):
+    return (all(report.get('builds', {}).get(k, {}).get('status') == 'PASS' for k in ('wheel','sdist'))
+            and report.get('install', {}).get('status') == 'PASS'
+            and all(report.get('smokes', {}).get(k, {}).get('status') == 'PASS' for k in REQUIRED_SMOKES))
 
 
 def run(cmd, cwd, env, timeout=300):
@@ -71,7 +95,7 @@ def probe(root):
         python=venv/('Scripts/python.exe' if os.name=='nt' else 'bin/python')
         report['install']=run([str(python),'-m','pip','install',str(wheels[0])+'[core-tests]'],work,env)
         if report['install']['status']=='PASS':
-            for mod in ('nnps','scientia_x','umsd','qphase_n','xe','sx','cmx','voc_dc'):
+            for mod in REQUIRED_SMOKES:
                 report['smokes'][mod]=run([str(python),'-I','-c',SMOKE,mod],work,env,timeout=120)
         return report
 
@@ -80,6 +104,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--root',type=Path,default=Path('.'))
     p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--require-smokes', action='store_true', help='fail on missing or unsuccessful required checks')
     args=p.parse_args()
     report=probe(args.root)
     args.output.write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
@@ -89,8 +114,8 @@ def main():
     for name, result in report['smokes'].items():
         if result['status'] != 'PASS':
             print(f"Smoke {name}: {result['status']}\n{result['log'][-4000:]}")
-    # Characterization, not a packaging promotion gate: failures are retained in JSON.
-    return 0
+    # Always retain evidence before enforcing the selected, bounded smoke gate.
+    return int(args.require_smokes and not required_checks_pass(report))
 
 
 if __name__=='__main__':

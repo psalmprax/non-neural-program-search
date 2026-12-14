@@ -30,8 +30,9 @@ are engineering controls, not a substitute for the RDTE/RME science gates.
 - [ ] ENG-01 Reproducible architecture, complexity, typing and dependency inventory.
   Full baseline report collected (736 parsed files, 6260 functions); static cycles and missing package imports analyzed. API classification, reachability and native review pending.
 - [ ] ENG-02 Characterize clean wheel/sdist build and installed-package behavior.
-  Actual baseline: wheel/sdist/install passed; xe native initialization failed due to missing C source. Native packaging repair candidate and expanded probe tested on fixtures; full CI, adapter and sdist-install validation pending. See [measured baseline](engineering_baseline_native_repair.md).
+  Actual baseline: wheel/sdist/install passed; xe native initialization failed due to missing C source. Actual repair validated for installed xe/sx/cmx. voc_dc missing run24 dependency; shared interpreter extraction candidate and fail-closed smoke gate added. Full candidate CI, broader adapter and sdist-install validation pending. See [measured baseline](engineering_baseline_native_repair.md).
 - [ ] ENG-03 Separate study scripts and preserve reproduction/entry points.
+  First bounded extraction: voc_dc no longer depends on run24; shared benchmark contract and historical compatibility tests pending full CI.
 - [ ] ENG-04 Characterize and refactor high-risk functions, starting with persistent_fused.advance.
 - [ ] ENG-05 Add precise types to selected public package APIs and check them.
 - [ ] ENG-06 Decompose xe.c and make state ownership explicit; preserve exact behavior and limits.

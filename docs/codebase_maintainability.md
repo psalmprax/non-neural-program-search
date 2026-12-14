@@ -68,3 +68,7 @@ See [ENG-01/02 tools and validation](engineering_characterization.md). Six local
 ## Measured baseline and first package repair
 
 See [actual engineering reports and native repair candidate](engineering_baseline_native_repair.md). The previous editable CI did not detect the missing installed C sources. Retain the baseline and compare exact-head results; ENG-01/02/07 remain open.
+
+## Installed native repair and first study extraction
+
+See [DeepCoder dependency repair](engineering_deepcoder_dependency.md). Actual installed native xe/sx/cmx checks passed; voc_dc dependency on run24 is addressed by a narrow candidate extraction. Required smoke gate now fails closed. Broader engineering gates remain open.

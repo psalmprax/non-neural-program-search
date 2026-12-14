@@ -236,3 +236,18 @@ as completion of a numbered implementation phase.
   ENG-01/02/07 remain open. Next review exact-head CI and actual smoke
   results, audit omitted adapter dependencies, then characterize risky
   functions. No mathematical or governance gates changed.
+
+- 2026-12-14: retrieved engineering #2 artifact 16717010194 at 807fcb1a,
+  verified digest and merge revision 184430643d. Both builds contain nine
+  native inputs; clean wheel install and seven of eight smokes pass,
+  including actual xe/sx/cmx native initialization/load. voc_dc fails
+  missing run24. Six workflows passed, Core #674 running at preparation.
+  Added shared deepcoder_benchmark.py, retained run24 compatibility
+  aliases, packaged only the extracted contract, and added bounded
+  installed native DeepCoder semantic checks and --require-smokes gate.
+  Two local tests with copied interpreter definitions passed (2.24 s),
+  2000 seeded draws and RNG parity; study compatibility deselected
+  locally. Seven engineering-tool tests passed (2.397 s). Full-checkout
+  CI and candidate native checks not yet run. See
+  [DeepCoder packaging repair](engineering_deepcoder_dependency.md).
+  ENG-01/02/03/07/08 remain open; no new mathematical experiment.

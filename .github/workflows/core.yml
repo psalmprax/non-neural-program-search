@@ -224,4 +224,4 @@ jobs:
           path: scientia-x-continuous-rejuvenation-benchmark-002.json
       - name: Earlier study code
         working-directory: src
-        run: python -m pytest test_distsearch.py test_engine3.py test_oe.py test_oeg.py test_run24.py test_side.py test_study23.py -q -rs
+        run: python -m pytest test_distsearch.py test_engine3.py test_oe.py test_oeg.py test_run24.py test_side.py test_study23.py test_deepcoder_benchmark.py -q -rs
