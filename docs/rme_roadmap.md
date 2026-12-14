@@ -65,3 +65,7 @@ See [tensor geometry, matrix multiplication, Schanuel and RH](tensor_geometry_nu
 ### Unified non-neural mathematical intelligence
 
 See [unified architecture and evaluation](unified_mathematical_intelligence.md) for UNI-01–08: shared representation contracts, independently checked translations, whole-system cost selection, operator learning and governed comparative evaluation. These integration criteria reuse existing research tracks and do not change their gates.
+
+## Consolidated project handover
+
+See [project status and remaining work](project_status_and_remaining_work.md) for the dated cross-project inventory of validated, candidate, outstanding and deferred work, original phases, research gate IDs and immediate sequence. The detailed registers and independent acceptance criteria remain authoritative.

@@ -124,3 +124,7 @@ Owner sequencing decision (12 December 2026): [SEMANTIA-X](semantia-x-roadmap.md
 ## RDTE V / RME active research register
 
 See [progress and validation register](rdte_rme_progress.md) and [ordered TODO and acceptance gates](rdte_rme_todo.md) for the PR #41 research track. These documents distinguish bounded software validation from scientific claims and do not alter the repository-wide phase specification.
+
+## Consolidated project handover
+
+See [project status and remaining work](project_status_and_remaining_work.md) for the dated cross-project inventory of validated, candidate, outstanding and deferred work, original phases, research gate IDs and immediate sequence. The detailed registers and independent acceptance criteria remain authoritative.

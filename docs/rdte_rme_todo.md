@@ -1,7 +1,7 @@
 # RDTE V / RME — ordered TODO and acceptance gates
 
-Companion to [progress register](rdte_rme_progress.md) and
-[RME roadmap](rme_roadmap.md). Snapshot 14 December 2026.
+Companion to [progress register](rdte_rme_progress.md),
+[RME roadmap](rme_roadmap.md) and [consolidated project status](project_status_and_remaining_work.md). Snapshot 14 December 2026.
 Use IDs in commits and update the progress register after every increment.
 Checked boxes mean the stated bounded subtask is supported by evidence, not
 that the parent research gate has passed. Unchecked implemented candidates
@@ -30,7 +30,7 @@ are engineering controls, not a substitute for the RDTE/RME science gates.
 - [ ] ENG-01 Reproducible architecture, complexity, typing and dependency inventory.
   Full baseline report collected (736 parsed files, 6260 functions); static cycles and missing package imports analyzed. API classification, reachability and native review pending.
 - [ ] ENG-02 Characterize clean wheel/sdist build and installed-package behavior.
-  Actual installed xe/sx/cmx and voc_dc repairs verified; all eight required smokes passed at 6d0fa3ba. Ten-helper packaging candidate and eleven-smoke gate locally tested at tooling level. Full expanded CI, broader adapter and actual NNPS sdist-install validation pending. Dependent native-cache candidate migrates ctxmix/distsearch/genrel, packages their helpers and adds three more installed checks (14 total); five real GCC tests and fixture packaging passed locally. See [native cache evidence](engineering_native_cache.md). See [helper closure evidence](engineering_helper_dependencies.md).
+  Actual installed xe/sx/cmx and voc_dc repairs verified; all eight required smokes passed at 6d0fa3ba. Ten-helper packaging integrated at c2b96130; engineering #4 passed all eleven installed smokes. Remaining full-head CI, broader adapter and actual NNPS sdist-install validation pending. Dependent native-cache candidate migrates ctxmix/distsearch/genrel, packages their helpers and adds three more installed checks (14 total); five real GCC tests and fixture packaging passed locally. See [native cache evidence](engineering_native_cache.md). See [helper closure evidence](engineering_helper_dependencies.md).
 - [ ] ENG-03 Separate study scripts and preserve reproduction/entry points.
   First bounded extraction: installed voc_dc no longer depends on run24 (actual native smoke passed); historical parity checks and further dependency separation remain under review.
 - [ ] ENG-04 Characterize and refactor high-risk functions, starting with persistent_fused.advance.

@@ -282,3 +282,17 @@ as completion of a numbered implementation phase.
   Candidate is dependent on validation of c2b96130; no ENG or scientific
   gate closed. Remaining archive boundary, optional dependencies,
   actual sdist install, numerical parity, native state and API audits.
+
+- 2026-12-14: owner requested a consolidated record of all completed and
+  outstanding work. [Project status and remaining work](project_status_and_remaining_work.md)
+  snapshots current PR c2b96130, native-cache candidate 2aa884b9, the
+  repository-wide Phases 0–10, 15 checked and 77 unchecked research
+  checklist items, seven later RME milestones and twelve deferred SEM
+  milestones. Verified engineering #4 / 49213191832 job 151397470313
+  actual logs: merge revision 68708712e, both builds and wheel installation
+  passed, all eleven required installed checks passed; 739 Python files,
+  6270 functions, 197/2094 fully annotated public candidates. Remaining
+  workflows not all complete at observation. Native-cache full integration
+  remains pending; archival run18 boundary and actual NNPS sdist install
+  gate not yet implemented. Documentation only; no new tests/algorithms or
+  research-gate closure. Preserve exact candidate and all prior criteria.
