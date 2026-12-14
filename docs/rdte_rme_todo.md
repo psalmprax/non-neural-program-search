@@ -384,3 +384,7 @@ The worker-side result cap now rejects oversized stable JSON before allocating a
 ### RME II snapshot read hardening candidate
 
 Local regular-file/no-follow/nonblocking/size and descriptor-identity checks repair symlink acceptance and FIFO blocking at the final path component. Local regression controls passed. Trusted directory, independent authenticated head, crash recovery, hard aggregate memory and complete OS isolation remain open; no parent checkbox closed.
+
+### RME II snapshot envelope and persistence exception repair
+
+Structural load/persist validation now rejects self-hashed malformed graph envelopes and impossible work counters. Explicit temporary descriptor ownership closes on stream setup failure; file/directory fsync exception injection checks cleanup and idempotent retry. These are local bounded checks, not authenticated head history or full power-loss recovery. Additional validation overhead and full CI remain unmeasured/unverified. No parent checkbox closed.

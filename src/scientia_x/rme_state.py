@@ -12,7 +12,7 @@ import stat
 import tempfile
 
 from ._rational_kernel import MAX_BYTES, MAX_OPS, _bounded, _json, _pin
-from .reasoning_graph import MAX_NODES, audit
+from .reasoning_graph import MAX_NODES, audit, node
 
 MAX_GENERATIONS = 64
 MAX_TOTAL_WORK = MAX_GENERATIONS * MAX_OPS
@@ -25,7 +25,30 @@ def pin(raw):
     return sha256(raw).hexdigest()
 
 
+def _check_graph_envelope(nodes, revoked):
+    """Check canonical graph records, not mathematical proof validity."""
+    ids = []
+    for record in nodes:
+        if type(record) is not dict or set(record) != {'id', 'kind', 'payload', 'dependencies'}:
+            raise ValueError('invalid snapshot graph record')
+        deps = record['dependencies']
+        if (not _pin(record['id']) or type(record['kind']) is not str
+                or type(deps) is not list or len(deps) > 8
+                or any(not _pin(d) for d in deps) or len(set(deps)) != len(deps)
+                or record != node(record['kind'], record['payload'], deps)):
+            raise ValueError('invalid snapshot graph record')
+        ids.append(record['id'])
+    if ids != sorted(set(ids)):
+        raise ValueError('noncanonical snapshot node order or duplicate')
+    known = set(ids)
+    if any(d not in known for record in nodes for d in record['dependencies']):
+        raise ValueError('missing snapshot dependency')
+    if not set(revoked) <= known:
+        raise ValueError('unknown snapshot revocation')
+
+
 def load(raw, expected_pin):
+    """Decode a pinned, structurally valid snapshot; not a proof replay."""
     if not _pin(expected_pin) or pin(raw) != expected_pin:
         raise ValueError('snapshot commitment mismatch')
     try:
@@ -47,9 +70,11 @@ def load(raw, expected_pin):
             or not _pin(state['trust_pin'])
             or any(type(state[k]) is not int for k in ('work', 'total_work', 'limit'))
             or not 1 <= state['limit'] <= MAX_TOTAL_WORK
-            or not 0 <= state['work'] <= min(MAX_OPS, state['total_work']) <= state['limit']
-            or state['total_work'] > state['limit']):
+            or not 1 <= state['work'] <= min(MAX_OPS, state['total_work']) <= state['limit']
+            or state['total_work'] > state['limit']
+            or not state['generation']-1 <= state['total_work']-state['work'] <= (state['generation']-1)*MAX_OPS):
         raise ValueError('invalid snapshot schema')
+    _check_graph_envelope(state['nodes'], state['revoked'])
     return state
 
 
@@ -136,10 +161,16 @@ def persist(directory, raw, expected_pin):
     target = directory / (expected_pin + '.json')
     fd, temporary = tempfile.mkstemp(prefix='.rme-', dir=directory)
     try:
-        with os.fdopen(fd, 'wb') as stream:
-            stream.write(raw)
-            stream.flush()
-            os.fsync(stream.fileno())
+        # Keep descriptor ownership explicit even if constructing the stream
+        # fails. Close before publishing the name; an uncertain directory
+        # sync can be retried idempotently against the same content pin.
+        try:
+            with os.fdopen(fd, 'wb', closefd=False) as stream:
+                stream.write(raw)
+                stream.flush()
+                os.fsync(stream.fileno())
+        finally:
+            os.close(fd)
         try:
             os.link(temporary, target)
         except FileExistsError:

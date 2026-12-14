@@ -201,3 +201,98 @@ def test_snapshot_symlink_and_fifo_substitution(tmp_path, monkeypatch):
         persist(tmp_path, raw, pin(raw))
     assert read(tmp_path, pin(raw)) == raw
     assert external.read_bytes() == raw
+
+
+def test_structurally_invalid_self_hashed_snapshots_refused(tmp_path):
+    import copy
+    import json
+    from scientia_x._rational_kernel import _json
+    x = [[[1, 0], '1']]
+    claim = node('claim', dict(dimension=2, left=x, right=x))
+    proof = node('identity', {}, [claim['id']])
+    root, _ = advance(None, None, [claim])
+    child, _ = advance(root, pin(root), [proof])
+    genesis = json.loads(root)
+    state = json.loads(child)
+    malformed = []
+    for changes in (dict(work=0, total_work=0), dict(total_work=genesis['total_work']+1),
+                    dict(nodes=[None]), dict(nodes=[{'id': claim['id']}]),
+                    dict(revoked=['a'*64])):
+        malformed.append(dict(genesis, **changes))
+    for changes in (dict(work=0), dict(total_work=state['work']),
+                    dict(total_work=state['work']+100001),
+                    dict(nodes=[claim, claim]), dict(nodes=list(reversed(state['nodes']))),
+                    dict(nodes=[proof])):
+        malformed.append(dict(state, **changes))
+    edited = copy.deepcopy(genesis)
+    edited['nodes'][0]['payload']['right'] = []
+    malformed.append(edited)
+    for value in malformed:
+        raw = _json(value)
+        expected = pin(raw)
+        with pytest.raises(ValueError):
+            load(raw, expected)
+        with pytest.raises(ValueError):
+            persist(tmp_path, raw, expected)
+        assert not (tmp_path / (expected + '.json')).exists()
+    assert list(tmp_path.iterdir()) == []
+    for raw in (root, child):
+        persist(tmp_path, raw, pin(raw))
+        assert read(tmp_path, pin(raw)) == raw
+    assert replay_chain([root, child], pin(child), trust_history=[(), ()])['statuses'][proof['id']] == 'EXACT_PROOF'
+
+
+def test_persist_fault_cleanup_and_idempotent_retry(tmp_path, monkeypatch):
+    import errno
+    import os
+    from scientia_x import rme_state as state
+    raw, receipt = advance(None, None, [node('claim', dict(dimension=2, left=[], right=[]))])
+    target = tmp_path / (pin(raw) + '.json')
+    opened = []
+
+    def fail_wrap(fd, *args, **kwargs):
+        opened.append(fd)
+        raise OSError(errno.ENFILE, 'injected stream setup failure')
+
+    with monkeypatch.context() as m:
+        m.setattr(state.os, 'fdopen', fail_wrap)
+        with pytest.raises(OSError, match='injected stream setup failure'):
+            persist(tmp_path, raw, pin(raw))
+    try:
+        with pytest.raises(OSError) as exc:
+            os.fstat(opened[0])
+        assert exc.value.errno == errno.EBADF
+    finally:
+        # Clean the intentionally reproduced leak when running on old code.
+        try:
+            os.close(opened[0])
+        except OSError as exc:
+            if exc.errno != errno.EBADF:
+                raise
+    assert list(tmp_path.iterdir()) == []
+
+    real_sync = os.fsync
+    for failure_at in (1, 2):
+        calls = []
+
+        def fail_sync(fd):
+            calls.append(fd)
+            if len(calls) == failure_at:
+                raise OSError(errno.EIO, 'injected fsync failure')
+            return real_sync(fd)
+
+        with monkeypatch.context() as m:
+            m.setattr(state.os, 'fsync', fail_sync)
+            with pytest.raises(OSError, match='injected fsync failure'):
+                persist(tmp_path, raw, pin(raw))
+        assert len(calls) == failure_at
+        if failure_at == 1:
+            assert list(tmp_path.iterdir()) == []
+        else:
+            assert list(tmp_path.iterdir()) == [target]
+            assert read(tmp_path, pin(raw)) == raw
+        # Publication may have happened even though directory fsync failed.
+        # The retry validates existing bytes and syncs the directory again.
+        assert persist(tmp_path, raw, pin(raw)) == target
+        assert state.recover(tmp_path, pin(raw), trust_history=[()]) == (raw, receipt)
+        target.unlink()
