@@ -12,8 +12,14 @@ scientific claims require their own data, independent validation, forward tests,
 
 The thirty-three pre-registered studies below remain the empirical research record; they are not
 evidence that every intended scientific domain is already implemented or validated. Every study
-fixed its pass/fail criteria before running on fresh seeds, and every reported program solution was
-re-executed. Last run 2 December 2026.
+fixed its pass/fail criteria before running on fresh seeds, except that study 33 reused study 24's
+benchmark tasks (with fresh training seeds), as its registration states; every reported program
+solution was re-executed. The last of these studies ran on 9 December 2026.
+
+**Licence:** none. The repository is public to read, but no licence is granted, so all rights are
+reserved: beyond what GitHub's terms allow for public repositories (viewing and forking on GitHub), its
+code, documents and results may not be used, copied, modified or redistributed without the owner's
+permission.
 
 **Extended chemistry and materials interfaces:** NNPS includes RDKit-backed molecular I/O, isotope-aware MS/MS, bounded multi-step pathway search, a held-out-calibrated harmonic-RRKM CID model with competing/sequential fragmentation kinetics, and an ASE NEB → dimer refinement → finite-difference Hessian transition-state workflow. Materials support includes CIF/POSCAR parsing, expanded physical descriptors and a provenance-preserving ASE calculator bridge. These are experimental capabilities; real instrument calibrations, blind MS/MS datasets and configured quantum-chemistry engines are still required for empirical validation.
 

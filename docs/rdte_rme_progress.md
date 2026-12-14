@@ -1,0 +1,112 @@
+# RDTE V / RME — implementation and validation register
+
+**Snapshot: 14 December 2026. Scope:** NNPS / SCIENTIA-X / AXIOM-X² research
+on PR #41, not a replacement for the repository-wide
+[implementation status](implementation_status.md) or
+[implementation and validation specification](implementation_and_validation_spec.md).
+
+This is the companion progress record to [ordered TODOs](rdte_rme_todo.md).
+Update both after each increment. Record exact commit and validation context.
+A local regression pass is not an independent experiment; a green workflow
+is not a scientific result or a formal proof of every module. Do not equate
+implementation or review by AI with independent human approval.
+
+## Repository baseline and integration
+
+- Authoritative PR: [#41](https://github.com/psalmprax/non-neural-program-search/pull/41),
+  branch rdte-v-obstruction-synthesis, draft, unmerged at inspection.
+- PR #40 was previously consolidated into #41; no second development PR.
+- At the start of this increment, PR head was b7626c00c44b197e0725728e952cd686ea4a1f16.
+- Representation candidate 203cf470ba540d7022d8785e30607c6739c3b975 is one
+  commit ahead of that head and contains all preceding research.
+- The upstream stage branch advanced five commits from cfc0af812 to
+  2f50d8f0bc28d233ca5b55ec1adebcdc14f2536d. This reconciliation retains all
+  eleven upstream changed files: nine without overlapping changes, discovery
+  workflow with both pinned Lean installer and expanded test list, and
+  implementation-status document with both upstream audit rows and deferred
+  SEMANTIA-X sequencing. New register and roadmap links are documentation,
+  not a changed acceptance standard. This candidate needs fresh integrated CI.
+
+## Evidence history
+
+| Increment | Exact reference / evidence | State at snapshot | Remaining boundary |
+|---|---|---|---|
+| PR40/41 consolidation | ce10a546; combined RDTE V.1 and GICO-X / residual work | Prior history retained | Independent review and new head CI |
+| Prediction commitments | aa51c432; [pinned prediction](rdte_v_pinned_prediction.md) | Four CI workflows passed | Declared IDs and pins alone do not authenticate data |
+| Evidence V1 / V2 | Standalone prototypes, later ported in V3; 8/8 and 14/14 local tests; 128-event replay 16,384 vs 128 signature checks, 2.877 vs 0.205 s | Local developmental evidence | No integrated timing or general complexity claim |
+| Evidence V3 | 998ef927; [signed evaluation](rdte_v_signed_evaluation.md) | Six CI workflows passed | Trusted loader; one authoritative database |
+| Evidence V4 | 22f902be; [trust policy](rdte_v_evidence_trust.md) | Six CI workflows passed | Root/witness freshness and independence external |
+| Evidence V5 | 0b84c027; [governed journal](rdte_v_governed_evidence.md) | Six CI workflows passed | Current-view provider and witnessed release |
+| Evidence V6 | d4a7ffaf; [release authority](rdte_v_release_authority.md) | Six CI workflows passed; 9 local gate tests | Shared authoritative SQLite; not distributed consensus |
+| RME I.1 PCRG | 03c32062; [reasoning graph](rme_i_reasoning_graph.md) | Six CI workflows passed; 10 local regression tests plus repository generator replay | Bounded rational polynomial and moment checks |
+| RME I.2 residual / trust binding | b7626c00; [obstruction reasoning](rme_i_obstruction_reasoning.md) | 6 local tests, 100/100 constructed counterexamples; discovery CI passed, Core run 667 last observed running | Algebraic correction, not new representation discovery; no true scientific proof from signed records |
+| RME I.3 adaptive representation | 203cf470; [representation search](rme_i_representation_search.md) | 7 local tests; 60/60 constructed identities verified; candidate requires integrated CI | Conventional Horner tree search; no CSE-aware or independent benchmark |
+
+For the last observed obstruction head, workflows: discovery #89 / 49196338645,
+geometry #202 / 49196338756, bridge #10 / 49196338658, Lean #247 /
+49196338636, QPhase #535 / 49196338827 passed; Core #667 / 49196338884
+was running at initial inspection. Treat these as historical observations,
+not a statement about the eventual outcome. New upstream reconciliation and
+candidate head require exact-head validation.
+
+## Scientific evidence and negative results
+
+- RDTE III/IV and GICO-X: see [RDTE V](rdte_v.md) and its references.
+  Bounded rank/cut/map certificates do not establish a general asymptotic
+  tensor spectrum; matched lookup/interpolation may outperform discovery.
+- Experiment 014: six mixed nonlinear calls vs eight restricted parity calls
+  in a bounded three-bit, single-fault model; unrestricted parity also needs
+  six. Uniform cost is not measured physical cost. No general language invention.
+- Experiment 015 local prototype: three-bit mixed schedule advantage disappears
+  with complexity penalties; four-bit nonlinear solver run unresolved.
+  Local prototype not promoted. 015B remains a proposal, not implementation.
+- Adaptive Horner: 60 constructed development polynomials, total expanded /
+  best fixed / selected operation count 1552 / 1024 / 1010; 12/60 improve
+  on fixed order; only 1.37% aggregate savings over stronger fixed baseline.
+  Total counted search work 82,798 (fixed 27,104, adaptive 35,324, final
+  verification 6,681). Search units and runtime operation counts differ.
+  No measured break-even, independent generalization or superiority established.
+- The latest evidence ledger provides integrity and bounded at-most-once access
+  under deployment assumptions, not truth of measurements or globally
+  distributed availability. Quarantine never restores consumed units.
+
+## Stage state (research naming, not repository-wide phases)
+
+| Gate | State |
+|---|---|
+| RDTE V.1 | Partial: extensive bounded software verified; empirical, optimization, independent review and deployment gates open |
+| RME I | Partial: graph, residual and adaptive search candidates; stronger baselines, CSE, independent checking and broad rules open |
+| RDTE V.2 / RME II–VIII | Gated; development plan in TODO document |
+| Experiment 015B / Stages 3–7 (owner's research sequence) | Gated |
+| SEMANTIA-X SEM-01–SEM-12 | Deferred by owner; do not start |
+
+The repository-wide NNPS implementation specification's phases are separate
+from these research labels. Do not reinterpret a successful research increment
+as completion of a numbered implementation phase.
+
+## Update protocol (after every increment)
+
+1. Read the actual PR and stage heads, compare ancestry, review new upstream
+   changes, and reconcile without discarding earlier work.
+2. Select an open TODO ID and its acceptance criteria before implementation.
+3. Record changed source, test and benchmark paths, exact commit, actual
+   command/run IDs, pass/fail/unresolved counts, and counterexamples.
+4. Distinguish locally tested, CI-verified, exploratory, confirmatory and
+   independently replicated results using the existing implementation status
+   definitions. Preserve negative results and resource limitations.
+5. Update [TODOs](rdte_rme_todo.md) only to the level supported by evidence;
+   no gate is closed merely because code or a test exists.
+6. Keep one authoritative PR; if CI is active, retain a candidate branch
+   rather than cancelling checks. Integrate only after exact-head results
+   and ancestry checks. Do not silently merge to stage or bypass review.
+7. Record next blocker, external dependencies and next task. Never claim
+   autonomous invention, RSI, novelty or superiority without the appropriate
+   independently governed evaluation.
+
+## Append-only progress log
+
+- 2026-12-14: integrated upstream stage delta into the representation candidate
+  and created this consolidated register and acceptance-criteria TODO list.
+  Candidate is not yet a green integrated head at authoring time. Next:
+  validate reconciliation; compare CSE-aware computation graphs and strong
+  conventional factorization against adaptive Horner, with cost accounting.

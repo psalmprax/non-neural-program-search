@@ -1,5 +1,13 @@
 name: AXIOM-X native runtime
 on:
+  # Also on pushes to stage: work is often pushed there directly, and those pushes were not checked here.
+  push:
+    branches: [stage]
+    paths:
+      - 'axiom_x/**'
+      - '.github/workflows/axiom-x.yml'
+      - 'src/scientia_x/axiom_*.py'
+      - 'src/test_axiom_x_*.py'
   pull_request:
     paths:
       - 'axiom_x/**'

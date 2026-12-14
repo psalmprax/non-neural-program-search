@@ -37,3 +37,7 @@ See [residual diagnosis and signed calibration binding](rme_i_obstruction_reason
 ### RME I verified representation optimization
 
 See [adaptive representation optimization](rme_i_representation_search.md) for the bounded Horner search, matched fixed-order comparisons, cumulative search work and unresolved scientific gates.
+
+## Active TODOs and progress
+
+The maintained [ordered TODO and acceptance gates](rdte_rme_todo.md) and [progress register](rdte_rme_progress.md) track this roadmap's implementation, validation, limitations and next work after every increment. The roadmap's original gates remain unchanged.
