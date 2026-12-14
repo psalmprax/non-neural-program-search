@@ -1,0 +1,115 @@
+"""015B development-only finite code synthesis; not a physical oracle.
+
+Greedy joint row/column generation, with exact finite replay. A successful
+code is a feasibility witness, not an optimality certificate unless it
+matches the independent packing lower bound.
+"""
+from itertools import combinations
+
+MAX_WORK = 2_000_000
+
+
+def _bit(table, x):
+    return (table >> x) & 1
+
+
+def _distance(schedule, a, b):
+    return sum(_bit(t, a) != _bit(t, b) for t in schedule)
+
+
+def synthesize(n, slots, *, arm='joint', max_work=MAX_WORK):
+    """Count raw candidate tables inspected (including inadmissible ones).
+
+    Arms share the grammar, tie-break and cost per call. Full eagerly loads
+    all operators/all pairs; rows loads all operators but adds violated pairs;
+    joint generates operators on demand for the current violated pairs.
+    Budget exhaustion and greedy failure are abstentions, never infeasibility.
+    """
+    if (type(n) is not int or n not in (3, 4) or type(slots) is not int
+            or not 1 <= slots <= 16 or type(max_work) is not int
+            or not 1 <= max_work <= MAX_WORK or arm not in ('full', 'rows', 'joint')):
+        raise ValueError('invalid finite synthesis contract')
+    size = 1 << n
+    pairs = tuple(combinations(range(size), 2))
+    lower = next(k for k in range(1, 17) if size * (k + 1) <= 1 << k)
+    used = scores = 0
+    schedule = []
+    active = set(pairs if arm == 'full' else ())
+
+    def receipt(status):
+        return dict(status=status, schedule=tuple(schedule), work=used,
+                    active_pairs=len(active), lower_bound=lower, score_evaluations=scores,
+                    optimal=status == 'FEASIBLE' and len(schedule) == lower)
+
+    if slots < lower:
+        return receipt('IMPOSSIBLE_PACKING_BOUND')
+
+    def scan():
+        nonlocal used
+        # Charge before inspecting each raw balanced truth table.
+        for ones in combinations(range(1, size), size // 2):
+            if used >= max_work:
+                raise ArithmeticError('operator work exhausted')
+            used += 1
+            table = sum(1 << x for x in ones)
+            if all(any(_bit(table, x) == v and (x >> i) & 1 == b
+                       for x in range(size))
+                   for i in range(n) for v in (0, 1) for b in (0, 1)):
+                yield table
+
+    try:
+        catalog = tuple(scan()) if arm != 'joint' else None
+        while True:
+            violations = [p for p in pairs if _distance(schedule, *p) < 3]
+            if not violations:
+                return receipt('FEASIBLE')
+            if len(schedule) == slots:
+                return receipt('UNRESOLVED_GREEDY')
+            # Add the lexicographically first most deficient pair.
+            active.add(min(violations, key=lambda p: (_distance(schedule, *p), p)))
+            needed = sorted(active.intersection(violations))
+            best, score = None, 0
+            for table in (catalog if catalog is not None else scan()):
+                if table in schedule:
+                    continue
+                scores += len(needed)
+                gain = sum(_bit(table, a) != _bit(table, b) for a, b in needed)
+                if gain > score:
+                    best, score = table, gain
+                    # The first maximum possible score is a certified best
+                    # greedy choice; no need to generate the unused suffix.
+                    if score == len(needed):
+                        break
+            if best is None:
+                return receipt('UNRESOLVED_GREEDY')
+            schedule.append(best)
+    except ArithmeticError:
+        return receipt('UNRESOLVED_BUDGET')
+
+
+def replay(n, schedule):
+    """Independent scalar checks of permissions and all one-flip trajectories."""
+    if type(n) is not int or n not in (3, 4) or type(schedule) not in (tuple, list):
+        raise ValueError('invalid replay contract')
+    size = 1 << n
+    if not 1 <= len(schedule) <= 16 or any(type(t) is not int or not 0 <= t < 1 << size for t in schedule):
+        raise ValueError('invalid schedule')
+    if len(set(schedule)) != len(schedule):
+        raise ValueError('duplicate operator')
+    words = [tuple((t // (2 ** x)) % 2 for t in schedule) for x in range(size)]
+    for col in zip(*words):
+        if col[0] or sum(col) != size // 2:
+            raise ValueError('unbalanced or noncanonical operator')
+        for i in range(n):
+            for v in (0, 1):
+                if len({(x // (2 ** i)) % 2 for x, y in enumerate(col) if y == v}) != 2:
+                    raise ValueError('singleton exposure')
+    distance = min(sum(x != y for x, y in zip(a, b)) for a, b in combinations(words, 2))
+    correct = 0
+    for truth, word in enumerate(words):
+        for fault in range(-1, len(schedule)):
+            received = tuple(v ^ int(i == fault) for i, v in enumerate(word))
+            survivors = [j for j, candidate in enumerate(words)
+                         if sum(a != b for a, b in zip(received, candidate)) <= 1]
+            correct += survivors == [truth]
+    return dict(distance=distance, correct=correct, trajectories=size * (len(schedule) + 1))

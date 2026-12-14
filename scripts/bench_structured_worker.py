@@ -6,6 +6,7 @@ labels in requests. This measures whole-request cost, not pure import time.
 """
 import argparse
 from hashlib import sha256
+import io
 import json
 from math import sin
 import os
@@ -24,7 +25,7 @@ import numpy  # Match the original benchmark's preloaded legacy parent.
 
 from scientia_x import api, DiscoveryBudget, DiscoveryProblem, Evidence, rdte
 from scientia_x._fork_guard import single_native_task
-from scientia_x._structured_transport import run_request
+from scientia_x._structured_transport import _write_request, run_request
 from scientia_x.isolation import IsolationError, run_isolated
 from scientia_x.portfolio import DiscoveryPortfolio
 
@@ -35,6 +36,15 @@ BUDGET = DiscoveryBudget(max_queries=0, max_seconds=10, cpu_seconds=8,
 def digest(value):
     return sha256(json.dumps(value, sort_keys=True, separators=(',', ':'),
                              allow_nan=False).encode()).hexdigest()
+
+
+def request_digest(request):
+    # The structured request is a shallow frozen view, not plain JSON.
+    # Preserve the old canonical decoded-wire digest outside measured calls.
+    output = io.BytesIO()
+    _write_request(request, output, time.monotonic()+BUDGET.max_seconds,
+                   normalize_mappings=True)
+    return digest(json.load(output))
 
 
 def fixtures():
@@ -72,7 +82,8 @@ def invoke(arm, request):
             value = run_request(request, deadline=start+BUDGET.max_seconds,
                                 memory_bytes=BUDGET.memory_bytes,
                                 cpu_seconds=BUDGET.cpu_seconds,
-                                output_bytes=BUDGET.output_bytes, metrics=metrics)
+                                output_bytes=BUDGET.output_bytes, metrics=metrics,
+                                normalize_mappings=True)
     except IsolationError as exc:
         if arm == 'legacy' and exc.status == 'UNSUPPORTED':
             return None, dict(status=exc.status)
@@ -104,7 +115,7 @@ def measure(strategy, operation, request, repeats):
                             median_cpu_us=median(r['cpu_us'] for r in valid) if valid else None,
                             max_peak_kib=max((r['peak_kib'] for r in valid), default=None))
     return outcome, dict(strategy=strategy, operation=operation,
-                         request_digest=digest(request), receipt=digest(outcome),
+                         request_digest=request_digest(request), receipt=digest(outcome),
                          samples=samples, profile=profile)
 
 

@@ -453,3 +453,17 @@ engineering prerequisites; GSMA-09 is gated by RME II–V. No new algorithm
 or measured advantage. PR #43 predecessor 5762222c passed applicable
 engineering CI (249 packaged Python sources, zero unreviewed omitted edges,
 four static import cycles); remaining engineering gates stay open.
+
+## 2026-12-14 owner-authorized parallel development update
+
+The owner has released the development sequencing restriction for RDTE V.2,
+RME II, Experiment 015B and research stages 3–7, not their acceptance gates.
+Initial candidates are implemented in src/scientia_x/rdte_residual_algebra.py,
+rme_state.py and axiom_demand_synthesis.py. See the [parallel development
+register](parallel_research_development.md) and current progress register.
+Seven local tests passed with exact production dependencies. Four-bit lazy
+joint synthesis remains unresolved; the full greedy arm succeeds. No
+independent holdout, APEDP transfer, scientific superiority, production
+release, or complete GOV-09 containment is claimed. The matched-worker
+benchmark contract repair and geometric CPU-cap regression are tracked
+separately. Historical status descriptions above remain dated records.

@@ -69,7 +69,7 @@ later research gates intact.
   baselines under matched resources; report failures and uncertainty.
 - [ ] RD-09 Independent mathematical verification of relevant certificates
   (Lean or independently implemented checker); document trust assumptions.
-- [ ] RD-10 Close RDTE V.1 review gate before RDTE V.2.
+- [ ] RD-10 Close RDTE V.1 review gate before RDTE V.2 scientific acceptance/promotion. Development-only V.2 candidates may proceed in parallel under the owner instruction below.
 
 ## P1 — evidence governance (external deployment track)
 
@@ -321,7 +321,7 @@ Existing ENG, RD, GOV, RME, TG, CMP, TGSC, ATG, GSMA and OMLE criteria remain in
 | RME7 | Governed architecture evolution | Isolated proposals, immutable external verifier, signed artifacts, explicit promotion authority, resource caps, rollback |
 | RME8 | Independent multigeneration RSI evaluation | Preregistered fresh tasks, negative controls, cumulative costs, cold/warm starts, repeatable net benefit with uncertainty and saturation reported |
 
-All RME2–RME8 remain gated. Explicit algorithmic derivation traces and
+All RME2–RME8 remain gated for scientific acceptance and promotion. RME II development-only candidates may now proceed in parallel. Explicit algorithmic derivation traces and
 recurrent state transitions are intended, not neural recurrence or hidden
 natural-language reasoning. No automatic self-modification of evaluation
 standards or evidence access.
@@ -341,8 +341,12 @@ standards or evidence access.
   competing methods, rather than only cheaper acquisition of the same
   library; independent frozen-family transfer and cumulative cost accounting.
 - [ ] GATE-01 RDTE V.2, Experiment 015B, RME II and owner's stages 3–7 require
-  prerequisite closure and review. SEMANTIA-X remains deferred until the
-  owner explicitly releases its sequencing gate.
+  prerequisite closure and review before scientific acceptance or promotion.
+  Owner instruction (2026-12-14): build development-only candidates in
+  parallel with current limitation repairs, without accessing protected
+  holdouts or weakening existing acceptance gates. SEMANTIA-X remains deferred
+  until the owner explicitly releases its sequencing gate.
+  See [parallel research development](parallel_research_development.md).
 
 ## Work ordering and reporting
 
@@ -355,3 +359,12 @@ external deployment requirements; do not promote RME II or other gated stages.
 After every increment update [progress](rdte_rme_progress.md) with evidence,
 limitations, negative results, exact commit, CI state and next TODO IDs.
 No arbitrary percentage-complete score: the tasks have unequal uncertainty.
+
+### Owner-authorized parallel development (2026-12-14)
+
+GATE-01 is a promotion gate, not a blanket development freeze. Continue
+GOV-09/10, ENG and RD-03–10 repairs together with RDTE V.2 residual algebra,
+RME II persistent state, OMLE-03/015B and owner stages 3–7 on bounded
+development-only data. The initial local candidates and negative results
+are recorded in [parallel research development](parallel_research_development.md).
+No unchecked parent gate is closed by this scheduling change.

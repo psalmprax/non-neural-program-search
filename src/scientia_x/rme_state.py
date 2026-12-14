@@ -1,0 +1,156 @@
+"""RME II development snapshots over the existing proof graph.
+
+Content addressing is not authentication. The caller retains authoritative
+pins and trust/revocation policy externally; no snapshot grants evidence access.
+"""
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import tempfile
+
+from ._rational_kernel import MAX_BYTES, MAX_OPS, _bounded, _json, _pin
+from .reasoning_graph import MAX_NODES, audit
+
+MAX_GENERATIONS = 64
+MAX_TOTAL_WORK = MAX_GENERATIONS * MAX_OPS
+SCHEMA = 'rme-state-v1'
+
+
+def pin(raw):
+    if type(raw) is not bytes or not 1 <= len(raw) <= MAX_BYTES:
+        raise ValueError('snapshot byte limit')
+    return sha256(raw).hexdigest()
+
+
+def load(raw, expected_pin):
+    if not _pin(expected_pin) or pin(raw) != expected_pin:
+        raise ValueError('snapshot commitment mismatch')
+    try:
+        state = json.loads(raw)
+        _bounded(state)
+        if _json(state) != raw:
+            raise ValueError('noncanonical snapshot')
+    except (RecursionError, TypeError) as exc:
+        raise ValueError('invalid snapshot') from exc
+    if (type(state) is not dict or set(state) != {'schema', 'generation', 'parent',
+            'nodes', 'revoked', 'trust_pin', 'work', 'total_work', 'limit'}
+            or state['schema'] != SCHEMA or type(state['generation']) is not int
+            or not 1 <= state['generation'] <= MAX_GENERATIONS
+            or (state['parent'] is not None and not _pin(state['parent']))
+            or (state['generation'] == 1) != (state['parent'] is None)
+            or type(state['nodes']) is not list or not 1 <= len(state['nodes']) <= MAX_NODES
+            or type(state['revoked']) is not list or any(not _pin(i) for i in state['revoked'])
+            or state['revoked'] != sorted(set(state['revoked']))
+            or not _pin(state['trust_pin'])
+            or any(type(state[k]) is not int for k in ('work', 'total_work', 'limit'))
+            or not 1 <= state['limit'] <= MAX_TOTAL_WORK
+            or not 0 <= state['work'] <= min(MAX_OPS, state['total_work']) <= state['limit']
+            or state['total_work'] > state['limit']):
+        raise ValueError('invalid snapshot schema')
+    return state
+
+
+def advance(previous, expected_parent, added, *, trusted_pins=(), revoked_ids=(),
+            total_limit=MAX_TOTAL_WORK):
+    """Append-only graph transition; recompute proof statuses, never trust them.
+
+    Invalid transitions produce no snapshot. Exhausted proof work can yield
+    an unresolved graph, but no proof is promoted by the state machinery.
+    Caller-supplied trusted pins must be externally authenticated in production.
+    """
+    if type(total_limit) is not int or not 1 <= total_limit <= MAX_TOTAL_WORK:
+        raise ValueError('invalid cumulative limit')
+    if type(added) is not list or len(added) > MAX_NODES:
+        raise ValueError('invalid appended nodes')
+    _bounded(added)
+    for items in (trusted_pins, revoked_ids):
+        if type(items) not in (list, tuple) or len(items) > MAX_NODES or any(not _pin(i) for i in items):
+            raise ValueError('invalid external pins')
+    if previous is None:
+        if expected_parent is not None:
+            raise ValueError('unexpected parent')
+        generation, existing, prior_revoked, spent = 1, [], [], 0
+    else:
+        state = load(previous, expected_parent)
+        if state['limit'] != total_limit:
+            raise ValueError('cumulative limit changed')
+        generation, existing, prior_revoked, spent = (state['generation'] + 1,
+            state['nodes'], state['revoked'], state['total_work'])
+    if generation > MAX_GENERATIONS or spent >= total_limit:
+        raise ArithmeticError('state budget exhausted')
+    nodes = existing + added
+    revoked = sorted(set(prior_revoked).union(revoked_ids))
+    trust = sorted(set(trusted_pins))
+    trust_pin = sha256(_json(trust)).hexdigest()
+    if previous is not None and not added and revoked == prior_revoked and trust_pin == state['trust_pin']:
+        raise ValueError('unchanged recurrent state')
+    # Audit is the fixed existing verifier. No callbacks or stored statuses.
+    checked = audit(nodes, trusted_pins=trust, revoked_ids=revoked,
+                    max_ops=min(MAX_OPS, total_limit-spent))
+    # Charge at least one unit per transition, including no-proof graphs.
+    work = max(1, checked['work'])
+    body = dict(schema=SCHEMA, generation=generation, parent=expected_parent,
+                nodes=sorted(nodes, key=lambda n: n['id']), revoked=revoked,
+                trust_pin=trust_pin, work=work, total_work=spent+work, limit=total_limit)
+    _bounded(body)
+    raw = _json(body)
+    load(raw, pin(raw))
+    return raw, checked
+
+
+def replay_chain(snapshots, expected_head, *, trust_history):
+    """Rebuild each transition under externally supplied per-generation trust."""
+    if (type(snapshots) not in (tuple, list) or not 1 <= len(snapshots) <= MAX_GENERATIONS
+            or type(trust_history) not in (tuple, list) or len(trust_history) != len(snapshots)
+            or pin(snapshots[-1]) != expected_head):
+        raise ValueError('invalid replay chain')
+    previous, parent, ids, checked = None, None, set(), None
+    for raw, trust in zip(snapshots, trust_history):
+        body = load(raw, pin(raw))
+        added = [n for n in body['nodes'] if n['id'] not in ids]
+        rebuilt, checked = advance(previous, parent, added, trusted_pins=trust,
+                                   revoked_ids=body['revoked'], total_limit=body['limit'])
+        if rebuilt != raw:
+            raise ValueError('transition replay mismatch')
+        previous, parent, ids = raw, pin(raw), {n['id'] for n in body['nodes']}
+    return checked
+
+
+def persist(directory, raw, expected_pin):
+    """Publish immutable blob without overwrite in a trusted local directory.
+
+    The caller owns head selection. No mutable head, distributed locking,
+    authenticated rollback protection or protection against hostile file owners.
+    """
+    load(raw, expected_pin)
+    directory = Path(directory)
+    target = directory / (expected_pin + '.json')
+    fd, temporary = tempfile.mkstemp(prefix='.rme-', dir=directory)
+    try:
+        with os.fdopen(fd, 'wb') as stream:
+            stream.write(raw)
+            stream.flush()
+            os.fsync(stream.fileno())
+        try:
+            os.link(temporary, target)
+        except FileExistsError:
+            if read(directory, expected_pin) != raw:
+                raise ValueError('existing blob mismatch')
+        dirfd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(dirfd)
+        finally:
+            os.close(dirfd)
+    finally:
+        os.unlink(temporary)
+    return target
+
+
+def read(directory, expected_pin):
+    if not _pin(expected_pin):
+        raise ValueError('invalid snapshot pin')
+    with open(Path(directory) / (expected_pin + '.json'), 'rb') as stream:
+        raw = stream.read(MAX_BYTES + 1)
+    load(raw, expected_pin)
+    return raw

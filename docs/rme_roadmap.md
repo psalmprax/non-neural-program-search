@@ -77,3 +77,13 @@ See [design and acceptance criteria](geometric_sparse_mathematical_attention.md)
 and GSMA-01–10 in [TODO](rdte_rme_todo.md). Bounded non-neural selection
 experiments are part of RME1-06/UNI-03 and TG-04/05; preserve independent
 verification and sound pruning. Persistent recurrence is gated by RME II–V.
+
+## Owner-authorized parallel development (2026-12-14)
+
+The original scientific acceptance and promotion gates remain in force.
+RME II development is now permitted in parallel with RDTE V.1 and governance
+repairs. The initial content-addressed, append-only recurrent state candidate
+replays PCRG proof statuses and externally supplied trust pins, with a bounded
+local blob store. See [parallel research development](parallel_research_development.md).
+This does not authorize RME III–VIII promotion, protected-label access,
+independently authenticated evidence, or automated architecture changes.

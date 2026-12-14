@@ -1,0 +1,62 @@
+import pytest
+from scientia_x.reasoning_graph import node
+from scientia_x.rme_state import advance, load, persist, pin, read, replay_chain
+
+
+def test_immutable_transition_replay_and_revocation(tmp_path):
+    x = [[[1, 0], '1']]
+    claim = node('claim', dict(dimension=2, left=x, right=x))
+    proof = node('identity', {}, [claim['id']])
+    raw, receipt = advance(None, None, [claim])
+    assert receipt['statuses'][claim['id']] == 'HYPOTHESIS'
+    next_raw, receipt = advance(raw, pin(raw), [proof])
+    assert receipt['statuses'][proof['id']] == 'EXACT_PROOF'
+    final, receipt = advance(next_raw, pin(next_raw), [], revoked_ids=[claim['id']])
+    assert receipt['statuses'][proof['id']] == 'QUARANTINED'
+    assert replay_chain([raw, next_raw, final], pin(final), trust_history=[(), (), ()]) == receipt
+    assert load(final, pin(final))['generation'] == 3
+    assert load(final, pin(final))['total_work'] > load(raw, pin(raw))['total_work']
+    for snapshot in (raw, next_raw, final):
+        path = persist(tmp_path, snapshot, pin(snapshot))
+        assert persist(tmp_path, snapshot, pin(snapshot)) == path
+        assert read(tmp_path, pin(snapshot)) == snapshot
+    with pytest.raises(ValueError):
+        advance(final, pin(final), [])
+    with pytest.raises(ValueError):
+        replay_chain([raw, final], pin(final), trust_history=[(), ()])
+    with pytest.raises(ValueError):
+        load(raw+b' ', pin(raw))
+    with pytest.raises(ValueError):
+        advance(raw, '0'*64, [proof])
+
+
+def test_trust_is_external_and_budget_is_cumulative():
+    evidence = node('evidence', dict(pin='a'*64, scope='statistical'))
+    raw, receipt = advance(None, None, [evidence], total_limit=2)
+    assert receipt['statuses'][evidence['id']] == 'UNRESOLVED'
+    child, receipt = advance(raw, pin(raw), [], trusted_pins=['a'*64], total_limit=2)
+    assert receipt['statuses'][evidence['id']] == 'PINNED_EVIDENCE'
+    with pytest.raises(ValueError):
+        replay_chain([raw, child], pin(child), trust_history=[(), ()])
+    with pytest.raises(ArithmeticError):
+        advance(child, pin(child), [], total_limit=2)
+    with pytest.raises(ValueError):
+        advance(raw, pin(raw), [], total_limit=3)
+
+
+def test_rdte_residual_proof_and_original_counterexample_recur(tmp_path):
+    from scientia_x.rdte_residual_algebra import synthesize
+    claim = node('claim', dict(dimension=2, left=[[[1, 2], '1'], [[2, 1], '1']], right=[]))
+    repair = synthesize(claim)
+    original, _ = advance(None, None, repair['original']['nodes'])
+    repaired, receipt = advance(original, pin(original), repair['repair_nodes'])
+    witness, proof = repair['original']['nodes'][-1], repair['repair_nodes'][-1]
+    assert receipt['statuses'][witness['id']] == 'EXACT_COUNTEREXAMPLE'
+    assert receipt['statuses'][proof['id']] == 'EXACT_PROOF'
+    assert replay_chain([original, repaired], pin(repaired), trust_history=[(), ()]) == receipt
+    target = persist(tmp_path, repaired, pin(repaired))
+    target.write_bytes(repaired+b' ')
+    with pytest.raises(ValueError):
+        read(tmp_path, pin(repaired))
+    with pytest.raises(ValueError):
+        persist(tmp_path, repaired, pin(repaired))

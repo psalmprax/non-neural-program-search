@@ -1,0 +1,67 @@
+# Parallel research development — owner instruction 2026-12-14
+
+Development of RDTE V.2, RME II, Experiment 015B and the original owner
+research stages 3–7 is now authorized alongside current implementation
+repairs. This changes scheduling, not proof standards, protected-data
+permissions, or production/independent acceptance. Use development-only
+synthetic inputs; preserve negative controls and no automatic promotion.
+SEMANTIA-X remains deferred.
+
+## First implemented slices
+
+| Track | Candidate | Local evidence | Remaining |
+|---|---|---|---|
+| RDTE V.2 | rdte_residual_algebra.synthesize | Exact factor repair, original counterexample retained, 5 to 3 DAG operations on one constructed polynomial, 253 metered work units | Broader residual grammar, matched CSE/Horner baselines, noise, cost and independent families |
+| RME II | rme_state | Immutable canonical snapshots, replay, revocation, external trust history, cumulative work cap, local atomic blob publication, RDTE counterexample and repair retained across generations | Crash injection, authenticated head and rollback, migration, independent trust, isolated resource accounting |
+| OMLE-03 / 015B | axiom_demand_synthesis | Full, row-only and lazy joint finite greedy arms, packing bound and exhaustive one-flip replay | Full MILP comparator, compiled ANF, nonuniform physical/complexity costs, correlated faults, exact joint pricing and stronger four-bit strategy |
+
+Seven local tests and two subtests passed (1.43 s) with exact repository
+production dependencies for PCRG, rational arithmetic, DAG and diagnosis.
+The new source/test hashes must match the locally validated files.
+
+## Original owner research stages (distinct from RME III–VII)
+
+| Stage | Development work now enabled | Acceptance remains |
+|---|---|---|
+| 3 — competing mathematical, evolutionary and probabilistic search engines | First 015B full/rows/joint mathematical comparison and RDTE factor candidate; reuse existing evolutionary and probabilistic engines | Matched budget and information, strong baselines, broader families |
+| 4 — hypothesis archive and information-driven experiment controller | First RME II snapshot/transition foundation; integrate existing archive and experiment selection next | Durable recovery, independent calibration, explicit experiment costs |
+| 5 — independent verification and scientific validation | Existing exact proof graph replay; new fault replay and transition replay | Independent checker, measured evidence, protected holdout and GOV gates |
+| 6 — benchmark against APEDP and established methods | Local finite comparison and existing pinned APEDP bridge, no new APEDP transfer | Preregister frozen tasks, matched full-resource comparisons and independent APEDP verification |
+| 7 — transfer only experimentally demonstrated improvements | Development candidates and evidence records only; no transfer is performed | Independent demonstrated benefit, authenticated promotion authority and rollback |
+
+## 015B initial finite comparison (negative result retained)
+
+All arms use the same permission grammar: distinct balanced Boolean
+operators, canonical complement, neither outcome fixes any single bit.
+All pairs are checked after each greedy step. Joint does not materialize
+the catalog; it regenerates operators when needed. It may inspect the
+same operator multiple times. Work counts raw balanced tables inspected;
+score evaluations count pair/operator scoring only. These are not total
+CPU, memory, or physical costs. The full arm is greedy, not the planned
+full MILP baseline. Greedy failure is not a proof of infeasibility.
+
+| Bits | Arm | Calls | Raw inspections | Score evaluations | Unique correct trajectories |
+|---|---|---:|---:|---:|---:|
+| 3 | full | 8 | 35 | 4025 | 72/72 |
+| 3 | rows | 8 | 35 | 144 | 72/72 |
+| 3 | joint | 8 | 71 | 144 | 72/72 |
+| 4 | full | 12 | 6435 | 3972010 | 208/208 |
+| 4 | rows | 16 | 6435 | 31656 | 260/272 (unresolved) |
+| 4 | joint | 16 | 11186 | 31656 | 260/272 (unresolved) |
+
+Packing lower bounds are six and seven calls respectively. No schedule
+here attains them; no optimality claim. Neither lazy generation nor
+constraint reduction is established as superior.
+
+## Current implementation remediation
+
+- GOV-09 remains open: OS filesystem/network containment, hard parent
+  memory limits, process ownership beyond the declared caller contract,
+  protected-data access and measured end-to-end overhead.
+- Matched-worker benchmark failed after 708 regression passes on 07f733a;
+  migrate caller to normalized mapping streaming and bounded request digest.
+- Geometric adaptive comparison on 07f733a failed shift11/forward with
+  three CPU-limit outcomes at the existing registered three-second cap.
+  Do not increase limits, suppress the failed arm, or claim passed CI.
+- Preserve single feature PR #43; new development modules require full
+  exact-head CI before any promotion. No independent review claimed.
