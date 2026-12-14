@@ -144,7 +144,6 @@ def test_round_robin_and_boundaries_multiple_entries():
     assert full['matches']==2
 
 
-
 def test_exact_complement_lookup_and_fallback():
     from fractions import Fraction as F
     from random import Random
