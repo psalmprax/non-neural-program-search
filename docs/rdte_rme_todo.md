@@ -21,6 +21,26 @@ need validation. This is a research work queue, not a promise of novel results.
   applicable; merge only when authorized. Preserve failed experiments.
 - [ ] INT-06 Keep this TODO list and progress log current after every increment.
 
+## P0/P1 — implementation quality and maintainability
+
+See [maintainability remediation](codebase_maintainability.md) for the
+stage-pinned review, verified counts and acceptance criteria. These tasks
+are engineering controls, not a substitute for the RDTE/RME science gates.
+
+- [ ] ENG-01 Reproducible architecture, complexity, typing and dependency inventory.
+- [ ] ENG-02 Characterize clean wheel/sdist build and installed-package behavior.
+- [ ] ENG-03 Separate study scripts and preserve reproduction/entry points.
+- [ ] ENG-04 Characterize and refactor high-risk functions, starting with persistent_fused.advance.
+- [ ] ENG-05 Add precise types to selected public package APIs and check them.
+- [ ] ENG-06 Decompose xe.c and make state ownership explicit; preserve exact behavior and limits.
+- [ ] ENG-07 Complete reliable non-editable packaging, clean-install CI and license decision.
+- [ ] ENG-08 Add import boundaries, skip reporting, incremental lint/type/build gates and regression controls.
+- [ ] ENG-09 Repeat comparable quality audit and review; no promised score.
+
+Priority after the existing DAG integration: ENG-01/02; then incremental
+refactoring with mathematical regression tests. Keep RME1-06 open and all
+later research gates intact.
+
 ## P1 — RDTE V.1 scientific and optimization limitations
 
 - [x] RD-01 Exact sparse obstruction, moment/contrast and bounded annihilator
@@ -83,7 +103,7 @@ need validation. This is a research work queue, not a promise of novel results.
 - [ ] RME1-04 Integrate and validate adaptive Horner candidate; compare expanded,
   every fixed order and original with exact replay; 7 local tests and 60 cases
   recorded; integrated validation pending at authoring.
-- [ ] RME1-05 (locally validated; candidate CI pending): represent executable arithmetic as a canonical
+- [ ] RME1-05 (locally validated; integration CI pending): represent executable arithmetic as a canonical
   topologically ordered DAG/straight-line program; share identical operations,
   validate arity/types/dependencies, reject cycles, tampering and unused nodes
   as appropriate, bound nodes/bit growth/work. Verify exact polynomial semantics
@@ -145,7 +165,9 @@ standards or evidence access.
 
 ## Work ordering and reporting
 
-Resolve regressions, upstream drift and current-head CI first. Develop
+Resolve regressions, upstream drift and current-head CI first. Carry out
+ENG-01/02 before larger architectural expansion; apply the engineering
+acceptance criteria in bounded increments. Develop
 RME1-05/06 on bounded development-only inputs while separately tracking
 external deployment requirements; do not promote RME II or other gated stages.
 After every increment update [progress](rdte_rme_progress.md) with evidence,

@@ -126,3 +126,16 @@ as completion of a numbered implementation phase.
   Candidate based on 1557b253; exact source/test hashes and commit history
   identify the implementation. RME1-05 remains unchecked until integrated
   CI; next RME1-06 DAG-aware search, factorization/rewrite and runtime controls.
+
+- 2026-12-14: owner supplied implementation/codebase review rated 6.5/10.
+  Independently confirmed PR #42 merged at stage 2f50d8f0 and six push CI
+  workflows passed (including AXIOM-X #166). Reconciled PR #41 head 1557b253
+  also passed all six workflows; stage ancestry is current at inspection.
+  Verified flat src counts (219 non-test-prefix Python files, 187 test_*
+  Python files, 39 run*.py), 1522-line xe.c and 170-line advance span,
+  editable-only configuration. Other review metrics remain unverified.
+  Added [maintainability remediation](codebase_maintainability.md) and
+  ENG-01–09 acceptance tasks. No maintainability refactor completed yet.
+  DAG candidate 24a37bb2 is retained; new combined head requires CI.
+  Next: ENG-01/02 characterization, then bounded refactoring while keeping
+  RME1-06 and all scientific/deployment gates open.

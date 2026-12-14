@@ -45,3 +45,7 @@ The maintained [ordered TODO and acceptance gates](rdte_rme_todo.md) and [progre
 ### RME I computational DAG
 
 See [RME1-05 DAG and matched CSE controls](rme_i_computational_dag.md). Stronger fixed-order CSE removes the prior adaptive advantage; DAG-objective search remains an open task.
+
+### Implementation quality track
+
+See [maintainability remediation](codebase_maintainability.md) for ENG-01–09, based on the PR #42 stage review. Preserve existing scientific acceptance gates and use incremental, regression-tested changes.
