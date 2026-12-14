@@ -91,6 +91,16 @@ elif sys.argv[1] in ('distsearch', 'genrel'):
     assert all(callable(getattr(lib, name)) for name in symbols)
     assert pathlib.Path(lib._name).resolve().is_relative_to(pathlib.Path(os.environ['NNPS_BUILD']).resolve())
     print('State guidance native load and cache passed')
+elif sys.argv[1] == 'nnps.regress':
+    for action in (lambda: m.main(['seq']), m.seq_checks):
+        try:
+            action()
+        except m.ArchiveUnavailable as exc:
+            assert 'source checkout' in str(exc), exc
+        else:
+            raise AssertionError('installed archival regression did not refuse')
+    assert 'run18' not in sys.modules
+    print('Installed historical regression refuses without source archive')
 elif sys.argv[1] in ('sx', 'cmx'):
     import ctypes
     native = m._build() if sys.argv[1] == 'sx' else m.build()
@@ -100,11 +110,13 @@ elif sys.argv[1] in ('sx', 'cmx'):
 
 
 REQUIRED_SMOKES = ('nnps','scientia_x','umsd','qphase_n','xe','sx','cmx','voc_dc',
-                   'deepcoder','nnps.chain','nnps.strings','nnps.sequence','distsearch','genrel')
+                   'deepcoder','nnps.chain','nnps.strings','nnps.sequence','distsearch','genrel','nnps.regress')
 
 
-def required_checks_pass(report):
-    return (all(report.get('builds', {}).get(k, {}).get('status') == 'PASS' for k in ('wheel','sdist'))
+def required_checks_pass(report, *, from_sdist=False):
+    return ((not from_sdist or (report.get('wheel_source') == 'sdist'
+                               and report.get('sdist_roundtrip', {}).get('status') == 'PASS'))
+            and all(report.get('builds', {}).get(k, {}).get('status') == 'PASS' for k in ('wheel','sdist'))
             and report.get('install', {}).get('status') == 'PASS'
             and all(report.get('smokes', {}).get(k, {}).get('status') == 'PASS' for k in REQUIRED_SMOKES))
 
@@ -128,12 +140,27 @@ def members(path):
     with tarfile.open(path,'r:gz') as t: return sorted(t.getnames())
 
 
-def probe(root):
+def wheel_from_sdist(archive, work, env, *, build_isolation=True):
+    """Build from the actual source archive, not the original checkout."""
+    dest = work / 'sdist-wheel'
+    dest.mkdir()
+    cmd = [sys.executable, '-m', 'pip', 'wheel', '--no-deps', '--no-cache-dir']
+    if not build_isolation:
+        cmd.append('--no-build-isolation')
+    result = run(cmd + ['--wheel-dir', str(dest), str(archive)], work, env)
+    wheels = sorted(dest.glob('*.whl'))
+    if result['status'] == 'PASS' and len(wheels) != 1:
+        result = dict(status='FAIL', returncode=None, log='expected exactly one sdist-derived wheel')
+    return result, wheels if result['status'] == 'PASS' else []
+
+
+def probe(root, *, from_sdist=False):
     root = Path(root).resolve()
     env = {k:v for k,v in os.environ.items() if k not in ('PYTHONPATH','PYTHONHOME','VIRTUAL_ENV','NNPS_BUILD')}
     env['PYTHONNOUSERSITE']='1'
     revision = subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip()
-    report = dict(schema=1, revision=revision, python=sys.version, builds={}, artifacts={}, smokes={})
+    report = dict(schema=2, revision=revision, python=sys.version, builds={}, artifacts={}, smokes={},
+                  wheel_source='sdist' if from_sdist else 'checkout')
     with tempfile.TemporaryDirectory(prefix='nnps-package-') as tmp:
         work=Path(tmp); dist=work/'dist'; dist.mkdir()
         env['NNPS_BUILD']=str(work/'native-cache')
@@ -146,6 +173,18 @@ def probe(root):
         if len(wheels)!=1 or report['builds']['wheel']['status']!='PASS':
             report['install']={'status':'BLOCKED','log':'one successful wheel required'}
             return report
+        if from_sdist:
+            archives = sorted(dist.glob('*.tar.gz'))
+            if len(archives) != 1 or report['builds']['sdist']['status'] != 'PASS':
+                report['sdist_roundtrip'] = {'status':'BLOCKED','log':'one successful source archive required'}
+                report['install'] = {'status':'BLOCKED','log':'sdist round trip blocked'}
+                return report
+            result, wheels = wheel_from_sdist(archives[0], work, env)
+            report['sdist_roundtrip'] = result
+            if not wheels:
+                report['install'] = {'status':'BLOCKED','log':'sdist-derived wheel failed'}
+                return report
+            report['sdist_wheel_members'] = members(wheels[0])
         venv=work/'venv'
         report['venv']=run([sys.executable,'-m','venv',str(venv)],work,env)
         if report['venv']['status']!='PASS':
@@ -163,17 +202,21 @@ def main():
     p.add_argument('--root',type=Path,default=Path('.'))
     p.add_argument('--output',type=Path,required=True)
     p.add_argument('--require-smokes', action='store_true', help='fail on missing or unsuccessful required checks')
+    p.add_argument('--from-sdist', action='store_true', help='install a wheel rebuilt from the generated source archive')
     args=p.parse_args()
-    report=probe(args.root)
+    report=probe(args.root, from_sdist=args.from_sdist)
     args.output.write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
     summary={k:{n:r['status'] for n,r in report[k].items()} for k in ('builds','smokes')}
     summary['install']=report['install']['status']
+    summary['wheel_source']=report['wheel_source']
+    if args.from_sdist:
+        summary['sdist_roundtrip']=report.get('sdist_roundtrip', {}).get('status','BLOCKED')
     print(json.dumps(summary,sort_keys=True))
     for name, result in report['smokes'].items():
         if result['status'] != 'PASS':
             print(f"Smoke {name}: {result['status']}\n{result['log'][-4000:]}")
     # Always retain evidence before enforcing the selected, bounded smoke gate.
-    return int(args.require_smokes and not required_checks_pass(report))
+    return int(args.require_smokes and not required_checks_pass(report, from_sdist=args.from_sdist))
 
 
 if __name__=='__main__':

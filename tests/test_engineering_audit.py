@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from audit_codebase import inspect_file, inventory
-from probe_package import members, run, probe, required_checks_pass, REQUIRED_SMOKES, SMOKE
+from probe_package import members, run, probe, required_checks_pass, REQUIRED_SMOKES, SMOKE, wheel_from_sdist
 
 
 class EngineeringAuditTests(unittest.TestCase):
@@ -82,7 +82,7 @@ class EngineeringAuditTests(unittest.TestCase):
 
     def test_every_required_smoke_is_enforced(self):
         compile(SMOKE, '<installed-smoke>', 'exec')
-        self.assertEqual(len(REQUIRED_SMOKES), 14)
+        self.assertEqual(len(REQUIRED_SMOKES), 15)
         self.assertEqual(len(set(REQUIRED_SMOKES)), len(REQUIRED_SMOKES))
         for name in REQUIRED_SMOKES:
             report = {'builds': {k:{'status':'PASS'} for k in ('wheel','sdist')},
@@ -93,6 +93,50 @@ class EngineeringAuditTests(unittest.TestCase):
             self.assertFalse(required_checks_pass(report), name)
             report['smokes'].pop(name)
             self.assertFalse(required_checks_pass(report), name)
+
+    def test_sdist_gate_requires_archive_build_and_origin(self):
+        good = {'builds': {k:{'status':'PASS'} for k in ('wheel','sdist')},
+                'install': {'status':'PASS'},
+                'smokes': {k:{'status':'PASS'} for k in REQUIRED_SMOKES}}
+        self.assertFalse(required_checks_pass(good, from_sdist=True))
+        good['wheel_source'] = 'checkout'
+        good['sdist_roundtrip'] = {'status':'PASS'}
+        self.assertFalse(required_checks_pass(good, from_sdist=True))
+        good['wheel_source'] = 'sdist'
+        self.assertTrue(required_checks_pass(good, from_sdist=True))
+        good['sdist_roundtrip']['status'] = 'FAIL'
+        self.assertFalse(required_checks_pass(good, from_sdist=True))
+
+    def test_sdist_missing_output_fails_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch('probe_package.run', return_value={'status':'PASS','returncode':0,'log':''}):
+                result, wheels = wheel_from_sdist(Path(tmp)/'fixture.tar.gz', Path(tmp), {})
+            self.assertEqual(result['status'], 'FAIL')
+            self.assertEqual(wheels, [])
+
+    def test_sdist_probe_installs_only_derived_wheel(self):
+        calls = []
+        def fake(cmd, cwd, env, timeout=300):
+            calls.append(cmd)
+            if '--wheel' in cmd:
+                p = Path(cmd[cmd.index('--outdir')+1])/'direct.whl'
+                with zipfile.ZipFile(p, 'w') as z: z.writestr('direct.py','')
+            if '--sdist' in cmd:
+                import tarfile
+                p = Path(cmd[cmd.index('--outdir')+1])/'fixture.tar.gz'
+                with tarfile.open(p, 'w:gz'): pass
+            if '--wheel-dir' in cmd:
+                p = Path(cmd[cmd.index('--wheel-dir')+1])/'derived.whl'
+                with zipfile.ZipFile(p, 'w') as z: z.writestr('derived.py','')
+            return {'status':'PASS','returncode':0,'log':''}
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch('probe_package.subprocess.check_output', return_value='abc\n'), patch('probe_package.run', side_effect=fake):
+                r = probe(tmp, from_sdist=True)
+        self.assertTrue(required_checks_pass(r, from_sdist=True))
+        self.assertEqual(r['sdist_wheel_members'], ['derived.py'])
+        installs = [c for c in calls if 'install' in c]
+        self.assertEqual(len(installs), 1)
+        self.assertTrue(installs[0][-1].endswith('derived.whl[core-tests]'))
 
     def test_probe_success_uses_separate_environment(self):
         calls=[]

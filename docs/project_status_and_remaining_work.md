@@ -407,3 +407,7 @@ dependency repair, full sdist gate, refactoring or mathematical experiments
 were implemented in this update. No extra PR was created. Full local
 repository builds remain unavailable in the documented environment; use
 the actual GitHub results and independently verify relevant claims.
+
+## Follow-up engineering candidate (14 December 2026)
+
+See [archival reproduction boundary and source-distribution gate](engineering_archive_sdist.md). The previous outstanding archival preflight and round-trip gate now have code in a dependent candidate, with 20 passing local fixture/tooling tests. Actual NNPS installed/archival execution remains pending and the previous 14-smoke native-cache predecessor must be validated independently. This supersedes the earlier snapshot's "not implemented" wording for these two bounded changes only; all checklist counts and acceptance gates are unchanged.

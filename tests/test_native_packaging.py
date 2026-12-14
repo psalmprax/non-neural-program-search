@@ -10,6 +10,8 @@ import unittest
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from probe_package import wheel_from_sdist
 NATIVE = ('xe.c', 'dom_b64.h', 'dom_bv.h', 'dom_dc.h', 'dom_il.h',
           'dom_qphase.h', 'dom_st.h', 'sx.c', 'cmx.c',
           'ctxmix.c', 'treeval.c', 'relkern.c')
@@ -56,8 +58,12 @@ HERE = Path(__file__).parent
                     self.assertTrue(any(p.endswith('/src/' + name) for p in names), name)
                 f.extractall(extracted, filter='data')
             source, = extracted.iterdir()
-            command(source, 'setup.py', 'bdist_wheel')
-            wheel, = (source / 'dist').glob('*.whl')
+            # The actual probe path builds from the archive, with the local
+            # fixture backend to avoid a package-index dependency in this test.
+            env = dict(os.environ, PIP_NO_INDEX='1')
+            result, wheels = wheel_from_sdist(archive, work, env, build_isolation=False)
+            self.assertEqual(result['status'], 'PASS', result['log'])
+            wheel, = wheels
             installed = work / 'installed'
             command(work, '-m', 'pip', 'install', '--no-deps', '--no-index', '--target', str(installed), str(wheel))
             with zipfile.ZipFile(wheel) as f:

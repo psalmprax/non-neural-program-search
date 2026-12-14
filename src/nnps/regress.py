@@ -10,6 +10,7 @@
                                                = study 9                     (results9_K200_3_cold.json)
   seq          the sequence predictor on synthetic streams (stored in results18_regress.json, to 0.002 bits) and, where
                the caches of study 18 exist on this machine, its validation numbers on both streams
+Requires the original source checkout with stored results; installed-wheel reproduction is not supported.
 Every program the system reports is also re-executed inside the system itself. The DeepCoder-style checks name
 state_model="off": the stored results were made without a state model, whatever the default becomes.
 """
@@ -17,6 +18,7 @@ import json, sys
 from pathlib import Path
 
 from . import Config, System
+from ._archive import ArchiveUnavailable, require_archive, require_tasks
 
 RES = Path(__file__).resolve().parents[2] / "results"
 
@@ -28,6 +30,8 @@ def same(name, got, want, keys):
 
 
 def main(which):
+    which = tuple(which)
+    require_tasks(__file__, which)
     ok = True
     if "chain-trees" in which:
         want = json.load(open(RES / "results10_loop_idiom_L7_10_d600.json"))["arms"]["ALLd"]
@@ -82,6 +86,7 @@ def seq_streams():
 
 
 def seq_checks(write=False):
+    require_archive(__file__, () if write else ("results18_regress.json",))
     import os
     import numpy as np
     quiet = lambda m: None
@@ -102,11 +107,16 @@ def seq_checks(write=False):
         good = abs(got[k] - want[k]) < 0.002
         print(f"sequence predictor, synthetic {k}: {got[k]:.4f} bits per symbol (stored {want[k]:.4f}) {'IDENTICAL' if good else 'DIFFERENT'}", flush=True)
         ok &= good
-    import sys as _s
-    _s.path.insert(0, str(RES.parent / "src"))
-    import run18 as R
-    cache = R.CACHE
-    if os.path.exists(os.path.join(cache, "A.npz")) and os.path.exists(os.path.join(cache, "B.npz")):
+    cache = os.environ.get("NNPS_CACHE18", "/home/claude/data/cache18")
+    if os.path.isfile(os.path.join(cache, "A.npz")) and os.path.isfile(os.path.join(cache, "B.npz")):
+        require_archive(__file__, ("results18_dev_A_s3.json", "results18_dev_B_s3.json",
+                                   "results18_dev_B_x4.json"))
+        import importlib.util
+        spec = importlib.util.find_spec("run18")
+        expected = RES.parent / "src" / "run18.py"
+        if spec is None or spec.origin is None or Path(spec.origin).resolve() != expected.resolve():
+            raise ArchiveUnavailable("Study 18 cached checks require run18 from the matching source checkout.")
+        import run18 as R
         D = R.load("B")
         for name, cfg, stored in (("registered", R.CM_B, "s3"), ("with side contexts", R.CM_BX, "x4")):
             out, _, mm = R.cm_B(cfg, D, upto=1)
@@ -124,9 +134,14 @@ def seq_checks(write=False):
         print(f"study 18, program text, registered setting: validation {v:.4f} (stored {w:.4f}) {'IDENTICAL' if abs(v - w) < 1e-9 else 'DIFFERENT'}", flush=True)
         ok &= abs(v - w) < 1e-9
     else:
-        print("study 18 caches not on this machine: validation numbers not re-checked (python3 run18.py prep builds them)")
+        print("SKIPPED study 18 cached validation: A.npz/B.npz unavailable (python3 run18.py prep builds them)")
     return ok
 
 
 if __name__ == "__main__":
-    raise SystemExit(0 if main(sys.argv[1:]) else 1)
+    try:
+        result = main(sys.argv[1:])
+    except ArchiveUnavailable as exc:
+        print(f"UNAVAILABLE: {exc}", file=sys.stderr)
+        raise SystemExit(2)
+    raise SystemExit(0 if result else 1)

@@ -296,3 +296,15 @@ as completion of a numbered implementation phase.
   remains pending; archival run18 boundary and actual NNPS sdist install
   gate not yet implemented. Documentation only; no new tests/algorithms or
   research-gate closure. Preserve exact candidate and all prior criteria.
+
+- 2026-12-14: dependent [archival boundary and sdist gate](engineering_archive_sdist.md)
+  based on acd9a901; actual PR c2b96130 remains pending full-head CI.
+  Implemented source-layout/results preflight for nnps.regress, explicit
+  unavailable exit and cache skip, no sys.path injection; historical
+  run18 dependency remains intentional, not packaged. Added independent
+  sdist-derived wheel install with 15 required smokes and separate JSON
+  report. Local 20/20 tests passed (12.203 s), including real archive
+  wheel rebuild/fixture install, five GCC controls, three archive
+  preflight tests and eleven tooling tests. Full NNPS candidate builds
+  and archived replay not run locally. Preserve predecessor's own
+  validation; no engineering or scientific gate closed.

@@ -10,6 +10,7 @@ on:
       - "setup.py"
       - "tests/test_native_packaging.py"
       - "tests/test_native_cache.py"
+      - "tests/test_archive_boundary.py"
       - "scripts/audit_codebase.py"
       - "scripts/probe_package.py"
       - "tests/test_engineering_audit.py"
@@ -23,6 +24,7 @@ on:
       - "setup.py"
       - "tests/test_native_packaging.py"
       - "tests/test_native_cache.py"
+      - "tests/test_archive_boundary.py"
       - "scripts/audit_codebase.py"
       - "scripts/probe_package.py"
       - "tests/test_engineering_audit.py"
@@ -47,10 +49,14 @@ jobs:
           python -m unittest discover -s tests -p test_engineering_audit.py -v
           python -m unittest discover -s tests -p test_native_packaging.py -v
           python -m unittest discover -s tests -p test_native_cache.py -v
+          python -m unittest discover -s tests -p test_archive_boundary.py -v
       - name: Static source inventory
         run: python scripts/audit_codebase.py --root . --output engineering-inventory.json
       - name: Require bounded installed-package smoke checks
         run: python scripts/probe_package.py --root . --output engineering-package-probe.json --require-smokes
+      - name: Require independent sdist-derived installation checks
+        if: ${{ success() || failure() }}
+        run: python scripts/probe_package.py --root . --output engineering-sdist-probe.json --require-smokes --from-sdist
       - name: Upload evidence, including reported packaging failures
         if: always()
         uses: actions/upload-artifact@v4
@@ -60,3 +66,4 @@ jobs:
           path: |
             engineering-inventory.json
             engineering-package-probe.json
+            engineering-sdist-probe.json
