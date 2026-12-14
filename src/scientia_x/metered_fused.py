@@ -55,6 +55,9 @@ def run_metered(command,payload,*,cpu,wall_ms,memory,file_bytes):
         measured=dict(cpu_us=math.ceil(usage.ru_utime*US)+math.ceil(usage.ru_stime*US)+2,
                       wall_us=(time.monotonic_ns()-start+999)//1000,
                       peak_rss_kib=usage.ru_maxrss)
+        # Output that reached the file-size limit was cut there; see physical_fused._run.
+        if ph._reached_file_limit(file_bytes,out,err):
+            return dict(status='FILE_LIMIT',returncode=p.returncode,measured=measured)
         if p.returncode:
             return dict(status='WORKER_TERMINATED',returncode=p.returncode,measured=measured)
         if out.seek(0,os.SEEK_END)>ph.MAX_REPLY: return dict(status='REPLY_LIMIT',measured=measured)

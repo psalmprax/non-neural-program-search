@@ -50,6 +50,11 @@ def _tools():
     return prlimit,timeout
 
 
+def _reached_file_limit(file_bytes, *streams):
+    """True if a captured stream reached the file-size limit (a write beyond it is cut there)."""
+    return any(f.seek(0,os.SEEK_END)>=file_bytes for f in streams)
+
+
 def _run(command, payload, *, cpu, wall, memory, file_bytes):
     """Use kernel limits BEFORE exec and an external elapsed-time watchdog.
 
@@ -75,6 +80,12 @@ def _run(command, payload, *, cpu, wall, memory, file_bytes):
                 return dict(status='WATCHDOG_LIMIT',parent_wall_ns=time.monotonic_ns()-start)
             raise
         elapsed=time.monotonic_ns()-start
+        # A write past the file-size limit is cut at the limit. Whether the worker is then killed or ends
+        # normally depends on the platform and the worker: CPython ignores SIGXFSZ, and on some systems it
+        # exits 0 with its output silently truncated. So a captured stream that reached the limit counts as
+        # hitting it, whatever the exit status, and its contents are never parsed as a reply.
+        if _reached_file_limit(file_bytes,out,err):
+            return dict(status='FILE_LIMIT',returncode=code,parent_wall_ns=elapsed)
         if code:
             err.seek(0)
             return dict(status='WORKER_TERMINATED',returncode=code,parent_wall_ns=elapsed,

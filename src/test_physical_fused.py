@@ -29,7 +29,12 @@ def test_os_worker_envelope():
     assert run('while True: pass')['status']=='WORKER_TERMINATED'
     assert run('import time; time.sleep(20)',cpu=3,wall=1)['status']=='WORKER_TERMINATED'
     assert run('x=bytearray(200*1024**2)')['status']=='WORKER_TERMINATED'
-    assert run('import sys; sys.stdout.write("x"*(2*1024**2))')['status']=='WORKER_TERMINATED'
+    # Over the file-size limit: the stream is cut at the limit; the status must not depend on whether the
+    # platform then kills the worker or lets it exit normally.
+    assert run('import sys; sys.stdout.write("x"*(2*1024**2))')['status']=='FILE_LIMIT'
+    assert run('import sys; sys.stderr.write("x"*(2*1024**2)); print("{}")')['status']=='FILE_LIMIT'
+    assert run('import sys; sys.stdout.write("{}"+" "*(2*1024**2))')['status']=='FILE_LIMIT'
+    assert run('import sys; sys.stdout.write("{}"+" "*(1024**2-3))')['status']=='RECEIVED'
     assert run('print("not-json")')['status']=='INVALID_RECEIPT'
 
 
