@@ -29,3 +29,7 @@ First close RDTE V.1 statistical, optimization, isolation and validation gates. 
 ### RME I bounded candidate
 
 See [proof-carrying reasoning graph](rme_i_reasoning_graph.md) for the initial exact polynomial and RDTE moment certificate verifier. RME I is not complete; live trust binding, broader proof rules, independent benchmarking and isolation remain gates.
+
+### RME I residual diagnosis
+
+See [residual diagnosis and signed calibration binding](rme_i_obstruction_reasoning.md). Bounded witness construction and signed evidence binding are candidates, not general discovery or promotion evidence.
