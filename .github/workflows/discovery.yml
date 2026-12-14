@@ -142,7 +142,7 @@ jobs:
         run: python scripts/bench_dag_rewrite.py > dag-rewrite-profile.json
       - name: Compare verified GSMA single and batch execution
         run: python scripts/bench_gsma_batch.py > gsma-batch-profile.json
-      - name: Compare exact and modular-screened operator retrieval
+      - name: Compare exhaustive, modular and exact-complement operator retrieval
         run: python scripts/bench_rme_retrieval.py > rme-retrieval-profile.json
       - name: Replay sparse recovery and blind validation
         run: |

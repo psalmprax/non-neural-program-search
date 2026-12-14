@@ -142,3 +142,72 @@ def test_round_robin_and_boundaries_multiple_entries():
     full=retrieve_operator(X,entries,**args,max_bindings=8)
     assert full['bindings']==8 and full['search_status']=='POOL_EXHAUSTED'
     assert full['matches']==2
+
+
+
+def test_exact_complement_lookup_and_fallback():
+    from fractions import Fraction as F
+    from random import Random
+    from scientia_x._rme_binding_join import square_join
+    from scientia_x._rational_kernel import _poly, Budget
+    rng=Random(17056)
+    source=_poly(SOURCE,2)
+    for _ in range(60):
+        a=[[[0,0],str(F(rng.randint(1,5),rng.randint(1,5)))],[[1,0],'1']]
+        b=[[[0,1],str(-rng.randint(1,5))]]
+        pool=[X,Y,a,b,[[[1,0],'-1']],[]]
+        target=square_target(a,b)
+        join=square_join(source,_poly(target,2),[_poly(v,2) for v in pool],2,Budget(100000))
+        assert join is not None
+        for i in range(len(pool)):
+            for j in range(len(pool)):
+                assert join.rejects((i,j),Budget(1))==(square_target(pool[i],pool[j])!=target)
+    # Nonlinear arguments can cancel to a valid affine root.
+    a=[[[1,0],'1'],[[2,0],'1']]; b=[[[2,0],'-1']]
+    pool=[X,Y,a,b,[]]
+    for target in (square_target(X,[]),[],square_target([[[0,0],'2/3']],[])):
+        join=square_join(source,_poly(target,2),[_poly(v,2) for v in pool],2,Budget(100000))
+        assert join is not None
+        for i in range(len(pool)):
+            for j in range(len(pool)):
+                assert join.rejects((i,j),Budget(1))==(square_target(pool[i],pool[j])!=target)
+    for target in ([[[2,0],'2']],[[[1,0],'1']],[[[4,0],'1']]):
+        assert square_join(source,_poly(target,2),[_poly(v,2) for v in pool],2,Budget(100000)) is None
+
+
+def test_screen_policy_and_join_budget_parity():
+    entries,p=catalog(); args=dict(dimension=2,expected_catalog_pin=p)
+    target=square_target([[[0,0],'1'],[[1,0],'1']],Y)
+    results=[retrieve_operator(target,entries,**args,screen=s,infer=i) for s,i in ((False,False),(True,False),(True,True))]
+    assert all(r['search_status']=='POOL_EXHAUSTED' for r in results)
+    assert len({r['program_pin'] for r in results})==1
+    assert len({r['matches'] for r in results})==1
+    assert results[2]['operator_reports'][0]['screen']=='exact_complement'
+    assert results[2]['exact_checks']==results[2]['matches']
+    assert results[2]['work']<results[1]['work']<results[0]['work']
+    tiny=retrieve_operator(SOURCE,entries,**args,argument_pool=[X,Y])
+    assert tiny['operator_reports'][0]['screen']=='none'
+    assert tiny['screened_out']==0
+    for cap in (0,1,16,128,256,512,1024,2048,4096):
+        r=retrieve_operator(target,entries,**args,max_search_ops=cap)
+        assert r['status']=='EXACT_PROOF' and r['search_work']<=cap
+        assert r['selected_cost']<=r['baseline_cost']
+        assert verify(r['program'],target,dimension=2,expected_pin=r['program_pin'])['status']=='EXACT_PROOF'
+    with pytest.raises(ValueError): retrieve_operator(SOURCE,entries,**args,infer=1)
+
+
+def test_modular_fallback_is_exercised_on_large_pool():
+    from scientia_x._rme_binding_screen import PRIME
+    from scientia_x.computational_dag import compile_dag
+    from scientia_x.rme_operator import certify_operator
+    x=[[[1],'1']]
+    c=compile_dag(x,dimension=1)
+    r=certify_operator(x,c['program'],arity=1,expected_pin=c['program_pin'])
+    entries=[dict(operator=r['operator'],operator_pin=r['operator_pin'])]
+    collision=[[[0],str(PRIME)],[[1],'1']]
+    noninvertible=[[[1],f'1/{PRIME}']]
+    pool=[x,collision,noninvertible]+[[[[0],str(i)]] for i in range(1,14)]
+    result=retrieve_operator(collision,entries,dimension=1,expected_catalog_pin=_digest(entries),argument_pool=pool)
+    assert result['operator_reports'][0]['screen']=='modular'
+    assert result['matches']==1 and result['exact_checks']==3 and result['screened_out']==13
+    assert result['search_status']=='POOL_EXHAUSTED'

@@ -10,6 +10,7 @@ from ._rational_kernel import Budget, MAX_OPS, _bounded, _int, _json, _poly
 from .computational_dag import compile_dag, pin, verify
 from .rme_operator import _digest, _substitute, _inline
 from ._rme_binding_screen import BindingScreen, residues
+from ._rme_binding_join import square_join
 
 
 class _BindingBudgetExhausted(ArithmeticError):
@@ -31,18 +32,20 @@ def _default_pool(d):
 
 def retrieve_operator(target, catalog, *, dimension, expected_catalog_pin,
                       argument_pool=None, max_ops=MAX_OPS, max_search_ops=20000,
-                      max_bindings=256, screen=True):
+                      max_bindings=256, screen=True, infer=True):
     """Select verified transfer or expanded CSE under a cumulative work cap.
 
     Default pool: variables, translations by +1/-1 and negative variables.
     Caller may instead supply up to 24 canonical polynomial arguments.
     Round-robin enumeration interleaves catalog entries, without claiming
     completeness outside this finite grammar. Optional modular mismatch
-    screening cannot accept a binding. Catalog acquisition, input
+    screening cannot accept a binding. An exact complement join is optional
+    for a proved affine square target and a square-of-sum source. Tiny
+    searches bypass screening setup. Catalog acquisition, input
     parsing, hashing, sorting and allocation are not fully metered. No OS
     limits. Stable, already authorized inputs required during copying.
     """
-    if type(screen) is not bool:
+    if type(screen) is not bool or type(infer) is not bool:
         raise ValueError('invalid screening policy')
     d = _int(dimension,1,4)
     cap = _int(max_search_ops,0,MAX_OPS)
@@ -76,6 +79,7 @@ def retrieve_operator(target, catalog, *, dimension, expected_catalog_pin,
     out = dict(status='UNRESOLVED',scope='finite_polynomial_binding_no_global_completeness',
                work=0,search_work=0,bindings=0,matches=0,replayed=0,
                screened_out=0,exact_checks=0,unresolved_bindings=0,screen=screen,
+               infer=infer,join_screened_out=0,
                catalog_pin=expected_catalog_pin,pool_pin=_digest(pool),
                target_pin=_digest([d,target]),operator_reports=[],search_status='DEFERRED')
 
@@ -105,7 +109,7 @@ def retrieve_operator(target, catalog, *, dimension, expected_catalog_pin,
             incomplete = False
             try:
                 trial.charge(sum(1+len(a) for a in pool))
-                sieve = BindingScreen(expected,parsed,d,trial) if screen else None
+                sieve = None
                 for op,p,source in entries:
                     report = dict(operator_pin=p,status='UNRESOLVED',work=0)
                     out['operator_reports'].append(report)
@@ -117,10 +121,23 @@ def retrieve_operator(target, catalog, *, dimension, expected_catalog_pin,
                         trial.charge(proof['work'])
                         report['status'] = proof['status']
                         if proof['status']=='EXACT_PROOF':
-                            active.append((op,p,source,
-                                           residues(source,trial) if sieve else None,
-                                           iter(product(range(len(pool)),repeat=op['arity'])),
-                                           len(pool)**op['arity']))
+                            count=len(pool)**op['arity']
+                            join=None
+                            mod_source=None
+                            use_screen=screen and min(count,bound)>=16
+                            if use_screen and infer and op['arity']==2:
+                                join=square_join(source,expected,parsed,d,trial)
+                            if join is not None:
+                                report['screen']='exact_complement'
+                            elif use_screen:
+                                if sieve is None:
+                                    sieve=BindingScreen(expected,parsed,d,trial)
+                                mod_source=residues(source,trial)
+                                report['screen']='modular'
+                            else:
+                                report['screen']='none'
+                            active.append((op,p,source,join,mod_source,
+                                           iter(product(range(len(pool)),repeat=op['arity'])),count))
                         elif proof['status']!='REJECTED':
                             incomplete = True
                     except ValueError:
@@ -129,17 +146,21 @@ def retrieve_operator(target, catalog, *, dimension, expected_catalog_pin,
                         report['work']=trial.used-before
                 while active and out['bindings']<bound:
                     next_round=[]
-                    for op,p,source,mod_source,bindings,left in active:
+                    for op,p,source,join,mod_source,bindings,left in active:
                         if out['bindings']==bound:
-                            next_round.append((op,p,source,mod_source,bindings,left))
+                            next_round.append((op,p,source,join,mod_source,bindings,left))
                             continue
                         trial.charge(1)
                         ids=next(bindings)
                         if left>1:
-                            next_round.append((op,p,source,mod_source,bindings,left-1))
+                            next_round.append((op,p,source,join,mod_source,bindings,left-1))
                         out['bindings']+=1
                         try:
-                            if sieve and sieve.rejects(mod_source,ids,trial):
+                            if join is not None and join.rejects(ids,trial):
+                                out['screened_out']+=1
+                                out['join_screened_out']+=1
+                                continue
+                            if join is None and sieve and sieve.rejects(mod_source,ids,trial):
                                 out['screened_out']+=1
                                 continue
                             out['exact_checks']+=1

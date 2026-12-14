@@ -429,3 +429,63 @@ conventional comparisons, stronger argument inference, full OS and
 allocation accounting and independent formal verification still open;
 do not claim no remaining limitations, close RME1-07, or move to the
 next research milestone on this evidence. No new branches or PRs.
+
+
+### Current RME1-07 limitation repair: exact complement inference
+
+At active head 4a3e12b6 Discovery 49387787417 passed 705 main +9 legacy
+tests (one skip). Downloaded actual artifact 16808655211; exhaustive
+vs modular-screened retrieval on nine constructed shift cases:
+576 vs 52 exact checks, 44/44 exact matches and identical selected
+programs (26 arithmetic operations). Counted work 30804 vs 13802,
+sum per-case median wall ns 41428129.5 vs 21293699.0. Other Engineering,
+Geometry and bridge workflows passed; Core still active at preparation.
+
+Research improvement: for the exact two-argument template (a+b)^2,
+derive a rational affine root of the supplied quadratic target using
+integer square roots and coefficients, then verify its square exactly.
+In Q[x], an integral domain, (a+b)^2=L^2 implies a+b=L or -L.
+Index canonical pool polynomials and compute +/-L-a complements.
+This rejects only impossible concrete bindings; all surviving bindings
+still require independent-of-inlining exact substitution and final DAG
+replay. Unsupported/non-affine/nonsquare targets abstain and use existing
+modular screening; tiny searches (min(pool cardinality, binding cap)<16)
+skip screening setup. No unrestricted solver, no global completeness
+claim, and no removal of enumeration or weakening of the baseline.
+
+Engineering: shared optional work cap includes exact root recovery,
+lookup keys and complement construction, per-binding lookups and all
+replays. Explicit infer=False retains modular-only comparator; screen=False
+disables both. Reports distinguish exact complement, modular and no screen.
+Threshold is a conservative heuristic, not a proved optimal policy.
+No OS or complete bit-complexity limit. Existing proof/fallback preserved.
+
+Actual local minimal-package tests: 16 passed in 0.76s, including prior
+13 tests, 2235 exact pairwise lookup/direct-substitution checks (60
+six-argument pools and three five-argument controls), rational affine
+roots, nonlinear argument cancellation, zero/constant targets, unsupported
+targets, small-search bypass, actual modular fallback collision/denominator
+controls and nine optional budget caps. Exact source/test/benchmark blobs:
+join 94c539af42c04ab09c1cfe74200d85d3afff81f1;
+retrieval d42c1f126bab35ba1ea54e09a4a5eb18c0adaec7;
+tests 2a42789813f9f1354309944905f99e3d088683c6;
+benchmark 31ac3ea26d0323df91db328129a3b8973ea0ab7c.
+Actual local three-arm benchmark, eight alternating repetitions per
+case, exhaustive/modular/inferred: 576 bindings each, exact checks
+576/52/44, matches and replays 44 each, identical program pins and
+26 total arithmetic operations. Work 30804/13802/8863. Summed per-case
+median wall ns 55996635.5/31694256.5/29403976.5; CPU ns
+56002665/31702006.5/29414101.5. Modest measured time improvement over
+modular despite counted-work reduction; constructed square family
+only, no independent generalization or equal-budget conventional
+superiority. Modular remains middle arm in alternating order;
+operator acquisition/admission equally excluded. Updated actual CI
+benchmark; full integration pending.
+
+Current implementation limitations remain: special-case inference,
+general bounded constraint-guided binding, dense/collision-heavy and
+larger multi-entry workloads, stronger equal-search conventional
+comparators, complete allocation/bit-cost accounting and OS containment.
+External independent review and running predecessor CI are blockers,
+not substitute names for correctable defects. Remain in RME1-07;
+no acceptance gate closure, no new branch or PR.

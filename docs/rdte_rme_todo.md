@@ -158,6 +158,9 @@ later research gates intact.
   repaired, sound modular mismatch screen added; 13 local tests passed.
   Matched local screen experiment retains all 44 matches and program pins;
   integrated CI, broader workloads and whole-cost accounting remain open.
+  Screened retrieval CI passed; added exact affine square complement join
+  and tiny-search bypass, 16 local tests passed. Broader inference,
+  screening policy, complete cost accounting and integrated CI remain open.
 - [ ] RME1-08 Broaden non-polynomial rules only with explicitly checked
   domains (division by zero, branch cuts, partiality), counterexamples and
   independent proof kernel. Avoid unsound general equivalence claims.
