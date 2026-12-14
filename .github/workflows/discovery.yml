@@ -89,7 +89,8 @@ jobs:
       - name: Install Lean for independent integer identity checks
         shell: bash
         run: |
-          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh |
+          # elan's installer is pinned to one commit (its main branch on 14 December 2026), not the moving branch.
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/a39a93da45933cf1244b1cda1a300b5804366a15/elan-init.sh |
             sh -s -- -y --default-toolchain "$ELAN_TOOLCHAIN"
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/lean" --version | grep -F 'version 4.24.0,'
