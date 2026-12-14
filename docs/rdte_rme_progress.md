@@ -96,9 +96,10 @@ as completion of a numbered implementation phase.
    definitions. Preserve negative results and resource limitations.
 5. Update [TODOs](rdte_rme_todo.md) only to the level supported by evidence;
    no gate is closed merely because code or a test exists.
-6. Keep one authoritative PR; if CI is active, retain a candidate branch
-   rather than cancelling checks. Integrate only after exact-head results
-   and ancestry checks. Do not silently merge to stage or bypass review.
+6. Keep one active feature branch and one PR targeting stage; never create
+   successive candidate branches. Do not advance the tested head while its
+   CI runs. Use ancestry-preserving merges after exact-head validation and
+   review/owner authorization. Preserve legacy refs until separately retired.
 7. Record next blocker, external dependencies and next task. Never claim
    autonomous invention, RSI, novelty or superiority without the appropriate
    independently governed evaluation.
@@ -345,3 +346,28 @@ as completion of a numbered implementation phase.
   rather than obsolete oracle code. See integration register.
   New tests and repair require exact-head CI; no stage merge, branch
   deletion, complete engineering gate or scientific superiority claim.
+
+
+- 2026-12-14: final PR #41 candidate a0a224e passed all seven workflows.
+  Core job 151561083815: 614 passed, nine skipped, four warnings, then
+  9 and 33 passing test invocations. Geometry: 161 passed and three subtests;
+  discovery: 654 passed, one external APEDP checkout skip. Engineering job
+  151561082678: direct and sdist-derived builds/install/smokes passed.
+  Archived study inputs, WASM tooling and platform-dependent numerical control
+  account for Core skips. Software review and owner-authorized merge #41
+  created stage 3f1655060c7150bfae8be48e5df1c9a539df6c58; candidate tree
+  identical, no independent human/scientific review claimed. Post-merge
+  workflow runs not yet observed. Retirement deferred by owner. INT-04/05
+  bounded consolidation gates satisfied, INT-06 continuous. Single feature
+  ref rdte-v-obstruction-synthesis reused, no new branch.
+
+- ENG-01/02/08 increment: add scripts/audit_package_boundary.py and eight
+  fixture tests; compare same-revision actual checkout and sdist-derived
+  wheel Python source inventories with tracked sources, explicit setuptools
+  declarations and static import edges; record cycles and the exact reviewed
+  archive-only run18 edge. Reject new omissions, divergent wheel membership,
+  missing declared sources and unmapped sources. Eight local unittest tests
+  and syntax compilation passed; actual repository/CI results pending.
+  Graph analysis is static and not proof of dynamic runtime closure, native
+  ABI, cross-platform installation, full public API, or scientific acceptance.
+  ENG-01/02/08 remain open; no new mathematics or deployment authorization.

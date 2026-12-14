@@ -424,3 +424,20 @@ pending. No complete ENG gate or research phase closed.
 ## Branch preservation and stage integration
 
 The [stage branch integration register](stage_branch_integration.md) tracks all 59 branch refs at the 14 December inspection, the pending candidate sequence and historical content-review queue. Keep it current before promotion; no branches are to be blindly merged or deleted.
+
+
+## Superseding integration update — 14 December 2026
+
+The historical snapshot above is retained for provenance. PR #41 exact head
+a0a224e546252fae3454327dceb2005ffedd55b0 passed all seven PR workflows and
+was merged into stage at 3f1655060c7150bfae8be48e5df1c9a539df6c58 with
+identical tree content. Native cache, actual sdist-derived installation,
+15 direct and 15 derived smoke checks, archival refusal and repaired fused
+snapshot identity are integrated. Restored mixed polyhedral tests passed
+Core CI. Nine Core and one Discovery skips remain; no independent human
+review or scientific acceptance claimed. Post-merge CI not yet observed.
+INT-04/05 bounded tasks closed (17 checked, 75 open in this revision of the
+register); ENG-01/02/08 remain open. The next increment adds actual wheel
+membership/import-boundary audit, eight local fixture tests passed; full CI
+pending. Reuse one active feature branch; do not create new candidate refs.
+Historical deletion remains deferred. No new mathematical experiment.

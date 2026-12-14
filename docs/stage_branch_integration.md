@@ -188,3 +188,15 @@ GitHub connector exposes branch reads, creation and ref updates, but no
 branch deletion action. An independently authorized Git client or GitHub
 UI will be needed to delete audited refs after final promotion. Do not
 delete changed heads or unreviewed content; retain exact SHAs above.
+
+
+## Promotion and single active feature branch — 14 December 2026
+
+PR #41 merged by owner authorization at 3f1655060c7150bfae8be48e5df1c9a539df6c58.
+Exact validated candidate a0a224e546252fae3454327dceb2005ffedd55b0 has identical
+file content to the merge. All seven PR workflows passed. Independent human
+and scientific reviews are not claimed. Historical deletion is deferred.
+Do not use the historical retirement manifest to delete a now-reused feature
+ref. Refresh exact refs and review before any later retirement. Reuse
+rdte-v-obstruction-synthesis for the next increment, one feature ref and one
+PR to stage; do not create candidate branches or move a running CI head.

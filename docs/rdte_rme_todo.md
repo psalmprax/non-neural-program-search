@@ -14,13 +14,13 @@ need validation. This is a research work queue, not a promise of novel results.
   stage delta; five new upstream commits, eleven changed files.
 - [x] INT-03 Prepare ancestry-preserving reconciliation of stage and candidate;
   retain both workflow and implementation-status changes.
-- [ ] INT-04 Verify exact new candidate/PR head against stage and run all
+- [x] INT-04 Verify exact new candidate/PR head against stage and run all
   applicable workflows (including AXIOM-X if triggered); inspect failures,
-  skips and test coverage; fix before claiming completion.
-- [ ] INT-05 Independent review / explicit owner-approved promotion as
-  applicable; merge only when authorized. Preserve failed experiments.
+  skips and test coverage; fix before claiming completion. PR #41 exact head a0a224e passed all seven; nine Core and one Discovery skips remain documented. This bounded gate must repeat on future heads.
+- [x] INT-05 Independent review / explicit owner-approved promotion as
+  applicable; merge only when authorized. Preserve failed experiments. Owner-authorized software merge #41 created 3f165506; no independent human/scientific acceptance claimed.
 - [ ] INT-06 Keep this TODO list and progress log current after every increment.
-  Maintain [stage integration and branch preservation register](stage_branch_integration.md): 22 contained refs and 22 merged records rechecked, 13 historical rows received targeted content review; restored unique mixed-domain tests pending CI. Shared-file reconciliation, promotion and safe retirement remain open.
+  Maintain [stage integration and branch preservation register](stage_branch_integration.md). #41 merged, restored tests validated; historical retirement deferred. One active feature branch/PR only; preserve legacy refs and negative evidence.
 
 ## P0/P1 — implementation quality and maintainability
 
@@ -29,13 +29,13 @@ stage-pinned review, verified counts and acceptance criteria. These tasks
 are engineering controls, not a substitute for the RDTE/RME science gates.
 
 - [ ] ENG-01 Reproducible architecture, complexity, typing and dependency inventory.
-  Full baseline report collected (736 parsed files, 6260 functions); static cycles and missing package imports analyzed. API classification, reachability and native review pending.
+  Full baseline report collected (736 parsed files, 6260 functions); static cycles and missing package imports analyzed. API classification, reachability and native review pending. Actual wheel source membership and import-cycle gate implemented in the next feature increment; eight fixture tests passed, full CI pending.
 - [ ] ENG-02 Characterize clean wheel/sdist build and installed-package behavior.
-  Actual installed xe/sx/cmx and voc_dc repairs verified; all eight required smokes passed at 6d0fa3ba. Ten-helper packaging integrated at c2b96130; engineering #4 passed all eleven installed smokes. Remaining full-head CI, broader adapter and actual NNPS sdist-install validation pending. Separate round-trip gate implemented in dependent candidate; actual run pending. Dependent native-cache candidate migrates ctxmix/distsearch/genrel, packages their helpers and adds three more installed checks (14 total); five real GCC tests and fixture packaging passed locally. See [native cache evidence](engineering_native_cache.md). See [helper closure evidence](engineering_helper_dependencies.md).
+  Actual installed xe/sx/cmx and voc_dc repairs verified; all eight required smokes passed at 6d0fa3ba. Ten-helper packaging integrated at c2b96130; engineering #4 passed all eleven installed smokes. Remaining full-head CI, broader adapter and actual NNPS sdist-install validation pending. Actual direct and independent sdist-derived installations each passed 15/15 smoke checks on a0a224e. Actual package boundary check added; full CI pending. Dependent native-cache candidate migrates ctxmix/distsearch/genrel, packages their helpers and adds three more installed checks (14 total); five real GCC tests and fixture packaging passed locally. See [native cache evidence](engineering_native_cache.md). See [helper closure evidence](engineering_helper_dependencies.md).
 - [ ] ENG-03 Separate study scripts and preserve reproduction/entry points.
-  First bounded extraction: installed voc_dc no longer depends on run24 (actual native smoke passed); historical parity checks and further dependency separation remain under review. Archive preflight and explicit installed-wheel refusal implemented as dependent candidate; full historical/installed tests pending.
+  First bounded extraction: installed voc_dc no longer depends on run24 (actual native smoke passed); historical parity checks and further dependency separation remain under review. Archive preflight and explicit installed-wheel refusal integrated and CI validated; full historical replay still pending.
 - [ ] ENG-04 Characterize and refactor high-risk functions, starting with persistent_fused.advance.
-  First narrow snapshot I/O extraction and five actual SQLite tests in dependent candidate; full exact-search parity and seven-cut characterization pending CI. See [snapshot evidence](engineering_fused_snapshot.md). Remaining phase-machine decomposition and other high-risk functions open.
+  First narrow snapshot I/O extraction and checkpoint identity repair integrated; geometric and discovery regression CI passed. Broader characterization and exact parity across the full phase machine remain open. See [snapshot evidence](engineering_fused_snapshot.md). Remaining phase-machine decomposition and other high-risk functions open.
 - [ ] ENG-05 Add precise types to selected public package APIs and check them.
 - [ ] ENG-06 Decompose xe.c and make state ownership explicit; preserve exact behavior and limits.
 - [ ] ENG-07 Complete reliable non-editable packaging, clean-install CI and license decision.
