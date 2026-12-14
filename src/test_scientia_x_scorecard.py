@@ -116,3 +116,58 @@ def test_reject_invalid_trials(inputs, bad_row):
     result["rows"][0].update(bad_row)
     with pytest.raises(ValueError):
         MODULE["scorecard"](junit, result)
+
+
+def split_legacy_report(junit, tmp_path):
+    suite = ET.parse(junit).getroot()
+    legacy = ET.Element("testsuite")
+    for case in list(suite):
+        if case.get("classname", "").endswith("isolation_resources"):
+            suite.remove(case)
+            legacy.append(case)
+    second = tmp_path / "legacy.xml"
+    ET.ElementTree(suite).write(junit)
+    ET.ElementTree(legacy).write(second)
+    return second
+
+
+def test_separate_resource_reports_preserve_all_gates(inputs, tmp_path):
+    junit, result = inputs
+    baseline = MODULE["scorecard"](junit, result)
+    legacy = split_legacy_report(junit, tmp_path)
+    assert not MODULE["scorecard"](junit, result)["passed"]
+    assert MODULE["scorecard"]([junit, legacy], result) == baseline
+    summary = tmp_path / "summary.json"
+    summary.write_text(json.dumps(result))
+    out = tmp_path / "split-score"
+    run = subprocess.run([sys.executable, str(SCRIPT), "--junit", str(junit),
+                          "--junit", str(legacy), "--results", str(summary),
+                          "--output", str(out)], capture_output=True, text=True)
+    assert run.returncode == 0, run.stderr
+    assert json.loads(out.with_suffix(".json").read_text())["passed"]
+
+
+@pytest.mark.parametrize("reason", ["failure", "error", "skipped", "aggregate"])
+def test_failed_legacy_report_cannot_be_masked_by_passing_copy(inputs, tmp_path, reason):
+    junit, result = inputs
+    # Keep an original passing copy of all keys, then add a separate report
+    # containing a failing or skipped variant of a mandatory resource check.
+    root = ET.Element("testsuite")
+    case = ET.SubElement(root, "testcase", classname="test_scientia_x_isolation_resources",
+                         name="test_cpu_limit_stops_busy_worker_and_records_usage")
+    if reason == "aggregate":
+        root.set("errors", "1")
+    else:
+        ET.SubElement(case, reason)
+    other = tmp_path / "bad.xml"
+    ET.ElementTree(root).write(other)
+    assert not MODULE["scorecard"]([junit, other], result)["passed"]
+
+
+def test_repeated_or_empty_junit_rejected(inputs, tmp_path):
+    junit, result = inputs
+    empty = tmp_path / "empty.xml"
+    empty.write_text("<testsuite/>")
+    for paths in ([], [junit, junit], [junit, empty]):
+        with pytest.raises(ValueError):
+            MODULE["scorecard"](paths, result)

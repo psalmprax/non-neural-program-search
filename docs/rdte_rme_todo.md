@@ -96,8 +96,12 @@ later research gates intact.
   d03b5499. A data-only fresh-process repair candidate preserves the guard
   and adds a fixed JSON protocol for built-in proposal/verification. Eight
   local transport fixture controls passed with exact entry/transport blobs;
-  full scientific CI, caller migration, measured overhead, checkpoint and
-  OS-level external containment remain open. No legacy race-free claim.
+  At 8ad1cc3f all 657 discovery/legacy tests passed (one external skip),
+  no fork warnings reported; sparse/paired validation passed. Workflow still
+  failed after those tests: the scorecard was not supplied the separate
+  resource JUnit report. Repair combines reports without dropping any gate;
+  full workflow, caller migration, matched overhead, checkpoint and OS-level
+  external containment remain open. No legacy race-free claim.
 - [ ] GOV-10 Measure integrated overhead, harden malformed-input handling,
   optimize governed full policy replay and audit recovery; verify equivalence
   against full replay, not just speed. External gates remain open even if

@@ -456,3 +456,20 @@ as completion of a numbered implementation phase.
   and replay controls still pending. All five predecessor workflows now
   terminal: four passed and Discovery failed. Do not mark the repair green
   until exact-head CI and performance evidence are checked.
+
+
+- 2026-12-14: 8ad1cc3f Discovery run 49285275629 job 151638198536:
+  legacy 9 passed (1.78s), main 648 passed/1 external APEDP skip (193.42s),
+  no fork warnings reported. All 21 failures and 3 fixture errors recovered
+  at test scope. Sparse/portfolio/paired validation passed (18/18 portfolio,
+  combined 13/16 paired). Following examples/blind replay/scorecard step
+  exited 1 without a printed failure reason. Source inspection identifies
+  a deterministic scorecard evidence defect: required isolation_resources
+  keys moved to legacy-resource-regressions.xml but CLI consumes only
+  discovery-regressions.xml. Combine both reports with globally blocked
+  failures/skips, reject duplicate/empty reports and emit failing gate names.
+  Add split-report and fail-closed regression fixtures; retain all thresholds
+  and tests. Full CI pending; do not infer other benchmark failures absent
+  diagnostics. Main-suite time increased from 69.07s at 7d24c7b3 to 193.42s
+  (different test mix/environment; not matched worker overhead). Four other
+  workflows succeeded. GOV-09 and ENG-08 remain open, no new branch or PR.

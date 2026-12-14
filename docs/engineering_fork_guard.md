@@ -84,3 +84,18 @@ engineering CI control. Built-in scientific proposal/verification parity
 and actual workflow elapsed times are still unverified. A caller that
 reaps other processes or passes inheritable sensitive descriptors needs a
 separate ownership/containment contract; this worker is not an OS sandbox.
+
+
+## Integrated regression recovery and scorecard evidence
+
+At 8ad1cc3f all 657 tests in the separate legacy and main Discovery suites
+passed, with one external APEDP skip and no fork warnings reported. The
+following sparse/portfolio/paired gate passed. The subsequent combined
+examples/blind replay/scorecard step exited 1 without diagnostics. The
+scorecard was supplied only main-suite JUnit, although two required safety
+controls are now in the separate legacy-suite JUnit. The repair accepts
+repeatable --junit options, combines all evidence with failure/skip blocking
+across reports and prints failing gate names. All prior thresholds retained.
+The main test suite ran 193.42s versus the prior 69.07s at 7d24c7b3; this is
+not a matched worker benchmark. Startup overhead, callback migration,
+complete workflow validation and external containment remain open.

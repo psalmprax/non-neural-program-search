@@ -173,6 +173,7 @@ jobs:
           digest=$(python scripts/bench_blind_discovery.py run blind-trials.json)
           python scripts/bench_blind_discovery.py replay blind-trials.json --digest "$digest" > blind-summary.json
           python scripts/discovery_scorecard.py --junit discovery-regressions.xml \
+            --junit legacy-resource-regressions.xml \
             --results blind-summary.json --output discovery-scorecard
       - name: Compare autonomous and fixed scientific grammars
         run: |

@@ -3,6 +3,7 @@
 import argparse
 from html import escape
 import json
+import sys
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -36,24 +37,34 @@ CHECKS = {
 }
 
 
-def regressions(path):
-    root = ET.parse(path).getroot()
-    cases = root.findall(".//testcase")
+def regressions(paths):
+    """Combine disjoint JUnit reports; any failed/skipped variant blocks its key."""
+    if isinstance(paths, (str, Path)):
+        paths = [paths]
+    paths = [Path(p).resolve() for p in paths]
+    if not paths or len(set(paths)) != len(paths):
+        raise ValueError("need distinct JUnit reports")
     passed, blocked = set(), set()
-    failed = skipped = 0
-    for case in cases:
-        module = case.get("classname", "").split(".")[-1].removeprefix("test_scientia_x_")
-        name = case.get("name", "").split("[")[0].removeprefix("test_")
-        bad = case.find("failure") is not None or case.find("error") is not None
-        skip = case.find("skipped") is not None
-        failed += bad
-        skipped += skip
-        (blocked if bad or skip else passed).add(f"{module}.{name}")
-    reported = any(int(s.get(k, 0)) for s in root.iter() if s.tag in ("testsuite", "testsuites")
-                   for k in ("failures", "errors"))
-    return passed - blocked, dict(total=len(cases), failed=failed, skipped=skipped,
+    total = failed = skipped = 0
+    reported = False
+    for path in paths:
+        root = ET.parse(path).getroot()
+        cases = root.findall(".//testcase")
+        if root.tag not in ("testsuite", "testsuites") or not cases:
+            raise ValueError(f"empty or invalid JUnit report: {path}")
+        total += len(cases)
+        for case in cases:
+            module = case.get("classname", "").split(".")[-1].removeprefix("test_scientia_x_")
+            name = case.get("name", "").split("[")[0].removeprefix("test_")
+            bad = case.find("failure") is not None or case.find("error") is not None
+            skip = case.find("skipped") is not None
+            failed += bad
+            skipped += skip
+            (blocked if bad or skip else passed).add(f"{module}.{name}")
+        reported |= any(int(s.get(k, 0)) for s in root.iter() if s.tag in ("testsuite", "testsuites")
+                        for k in ("failures", "errors"))
+    return passed - blocked, dict(total=total, failed=failed, skipped=skipped,
                                   reported_failure=reported)
-
 
 def scorecard(junit, result):
     passed, tests = regressions(junit)
@@ -148,7 +159,9 @@ The gplearn baseline has no accuracy threshold.</p>""" + table(
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for arg in ("junit", "results", "output"):
+    parser.add_argument("--junit", required=True, action="append", type=Path,
+                        help="JUnit report; repeat for each separately executed suite")
+    for arg in ("results", "output"):
         parser.add_argument("--" + arg, required=True, type=Path)
     args = parser.parse_args()
     try:
@@ -157,6 +170,11 @@ def main():
         parser.error(f"invalid scorecard inputs ({exc})")
     args.output.with_suffix(".json").write_text(json.dumps(card, indent=2) + "\n", encoding="utf-8")
     args.output.with_suffix(".html").write_text(dashboard(card), encoding="utf-8")
+    if not card["passed"]:
+        for gate in card["gates"]:
+            if not gate["passed"]:
+                print(f"FAIL {gate['name']}: {gate['requirement']}; "
+                      f"missing or failed: {gate['missing_or_failed']}", file=sys.stderr)
     return int(not card["passed"])
 
 
