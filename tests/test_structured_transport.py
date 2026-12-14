@@ -119,7 +119,7 @@ with (patch("os.posix_spawn", side_effect=AssertionError("invalid limits spawned
                     {"cpu_seconds": 1.5}, {"deadline": float("nan")},
                     {"deadline": float("inf")}, {"deadline": 10**400},
                     {"deadline": time.monotonic()+2**31},
-                    {"normalize_mappings": 1}):
+                    {"normalize_mappings": 1}, {"metrics": None}, {"metrics": []}):
         reject("x", "INVALID_EVIDENCE", **invalid)
 
 # Resource setup failures must fail closed with the public worker error,
@@ -141,6 +141,57 @@ with patch("os.posix_spawn", side_effect=AssertionError("setup failure spawned")
     assert partial_input.closed and partial_error.closed
     with patch.object(transport.tempfile, "TemporaryFile", side_effect=AssertionError("expired setup allocated")):
         reject("x", "TIME_LIMIT", deadline=time.monotonic()-1)
+
+# A failure closing a temporary duplicate after successful spawn must not
+# lose ownership of the child or advertise an unsupported pre-spawn path.
+import fcntl
+real_spawn, real_close, real_fcntl = os.posix_spawn, os.close, fcntl.fcntl
+spawned, duplicates = [], set()
+
+def track_spawn(*args, **kwargs):
+    pid = real_spawn(*args, **kwargs)
+    spawned.append(pid)
+    return pid
+
+def track_duplicate(fd, command, *args):
+    result = real_fcntl(fd, command, *args)
+    if command == fcntl.F_DUPFD_CLOEXEC:
+        duplicates.add(result)
+    return result
+
+def fail_close(fd):
+    real_close(fd)
+    if fd in duplicates and spawned:
+        duplicates.remove(fd)
+        raise OSError(errno.EIO, "injected post-spawn close failure")
+
+saved = os.dup(0)
+inheritable = os.get_inheritable(0)
+metrics = {}
+try:
+    os.close(0)
+    with (patch.object(os, "posix_spawn", track_spawn),
+          patch.object(fcntl, "fcntl", track_duplicate),
+          patch.object(os, "close", fail_close)):
+        reject("sleep", "WORKER_ERROR", metrics=metrics)
+    assert len(spawned) == 1 and "cpu_us" in metrics
+    try:
+        os.waitpid(spawned[0], os.WNOHANG)
+    except ChildProcessError:
+        pass
+    else:
+        raise AssertionError("child was not reaped after post-spawn failure")
+finally:
+    os.dup2(saved, 0, inheritable=inheritable)
+    os.close(saved)
+    # Clean up the intentionally reproduced leak on the old implementation.
+    for pid in spawned:
+        try:
+            if os.waitpid(pid, os.WNOHANG)[0] == 0:
+                os.killpg(pid, signal.SIGKILL)
+                os.waitpid(pid, 0)
+        except ChildProcessError:
+            pass
 
 with (patch.object(transport, "MAX_REQUEST", 128),
       patch("os.posix_spawn", side_effect=AssertionError("oversized spawn")),

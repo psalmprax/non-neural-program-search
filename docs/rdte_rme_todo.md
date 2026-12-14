@@ -408,3 +408,7 @@ Both workers now compare current mappings against the effective finite inherited
 ### ENG/GOV09 shared result helper dependency repair
 
 Engineering acyclicity gate failed on d890c02 because the legacy result helper import reached the structured entry and API. Extract the unchanged encoder into a dependency-free sibling module and preserve the existing gate. Both local subprocess suites pass; exact-head installed wheel/roundtrip and static graph validation remain required. No parent checkbox closed.
+
+### GOV09 post-spawn cleanup repair
+
+The structured transport now covers descriptor-stack cleanup inside its assigned-child ownership region. An actual spawned child is reaped and accounted for even when an injected duplicate-close error occurs after spawn; the status is WORKER_ERROR rather than fallback-eligible UNSUPPORTED. Invalid metrics containers are refused before setup. Atomic spawn-to-ownership, competing reapers, aggregate limits and OS containment remain open. Local fixture passed; exact-head CI required. Stage integration withheld under the owner's latest limitation condition. No parent checkbox closed.

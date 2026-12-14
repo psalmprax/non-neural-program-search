@@ -175,7 +175,8 @@ def run_request(request, *, deadline, memory_bytes, cpu_seconds, output_bytes, m
             or type(deadline) not in (int, float)
             or not -1e15 <= deadline <= 1e15 or not math.isfinite(deadline)
             or deadline - time.monotonic() > 2**31-1
-            or type(normalize_mappings) is not bool):
+            or type(normalize_mappings) is not bool
+            or not isinstance(metrics, dict)):
         raise IsolationError('INVALID_EVIDENCE')
     # Cleanup and wait4 accounting require exclusive ownership of the child.
     # Reject explicit handlers (including SIG_IGN) before spawning; a custom
@@ -210,55 +211,58 @@ def run_request(request, *, deadline, memory_bytes, cpu_seconds, output_bytes, m
                     str(memory_bytes or 0), str(cpu_seconds or 0), str(output_bytes)]
             if time.monotonic() >= deadline:
                 raise IsolationError('TIME_LIMIT')
+            pid = None
             try:
-                # A host may have closed fd 0, 1 or 2. In that case the
-                # temporary file, socket or devnull can occupy a target of
-                # another dup2 action. Move only such sources above 2 before
-                # building the ordered child actions. Never reopen or change
-                # the parent's original standard descriptors permanently.
-                with ExitStack() as copies:
-                    actions = []
-                    for source, target in ((inp.fileno(), 0), (tx.fileno(), 1),
-                                           (err.fileno(), 2)):
-                        if source <= 2:
-                            source = fcntl.fcntl(source, fcntl.F_DUPFD_CLOEXEC, 3)
-                            copies.callback(os.close, source)
-                        actions.append((os.POSIX_SPAWN_DUP2, source, target))
-                    # Close inherited descriptors before exec where available.
-                    # The entry also closes extras before dispatch.
-                    closefrom = getattr(os, 'POSIX_SPAWN_CLOSEFROM', None)
-                    if closefrom is not None:
-                        actions.append((closefrom, 3))
+                try:
+                    # A host may have closed fd 0, 1 or 2. In that case the
+                    # temporary file, socket or devnull can occupy a target of
+                    # another dup2 action. Move only such sources above 2 before
+                    # building the ordered child actions. Never reopen or change
+                    # the parent's original standard descriptors permanently.
+                    with ExitStack() as copies:
+                        actions = []
+                        for source, target in ((inp.fileno(), 0), (tx.fileno(), 1),
+                                               (err.fileno(), 2)):
+                            if source <= 2:
+                                source = fcntl.fcntl(source, fcntl.F_DUPFD_CLOEXEC, 3)
+                                copies.callback(os.close, source)
+                            actions.append((os.POSIX_SPAWN_DUP2, source, target))
+                        # Close inherited descriptors before exec where available.
+                        # The entry also closes extras before dispatch.
+                        closefrom = getattr(os, 'POSIX_SPAWN_CLOSEFROM', None)
+                        if closefrom is not None:
+                            actions.append((closefrom, 3))
+                        if time.monotonic() >= deadline:
+                            raise IsolationError('TIME_LIMIT')
+                        pid = os.posix_spawn(sys.executable, argv, env,
+                                             file_actions=actions, setsid=True)
+                except (OSError, NotImplementedError, TypeError) as exc:
+                    raise IsolationError('WORKER_ERROR' if pid is not None else 'UNSUPPORTED') from exc
+                packet = b''
+                try:
+                    tx.close()
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        raise TimeoutError
+                    rx.settimeout(remaining)
+                    packet = rx.recv(output_bytes + 1)
                     if time.monotonic() >= deadline:
-                        raise IsolationError('TIME_LIMIT')
-                    pid = os.posix_spawn(sys.executable, argv, env,
-                                         file_actions=actions, setsid=True)
-            except (OSError, NotImplementedError, TypeError) as exc:
-                raise IsolationError('UNSUPPORTED') from exc
-            packet = b''
-            try:
-                tx.close()
-                remaining = deadline - time.monotonic()
-                if remaining <= 0:
-                    raise TimeoutError
-                rx.settimeout(remaining)
-                packet = rx.recv(output_bytes + 1)
-                if time.monotonic() >= deadline:
-                    raise TimeoutError
-            except TimeoutError:
-                raise IsolationError('TIME_LIMIT') from None
-            except OSError as exc:
-                raise IsolationError('WORKER_ERROR') from exc
+                        raise TimeoutError
+                except TimeoutError:
+                    raise IsolationError('TIME_LIMIT') from None
+                except OSError as exc:
+                    raise IsolationError('WORKER_ERROR') from exc
             finally:
-                # The child is session leader before interpreter startup.
-                # Kill remaining group members before releasing the leader PID.
-                with suppress(ProcessLookupError):
-                    os.killpg(pid, signal.SIGKILL)
-                with suppress(ProcessLookupError):
-                    os.kill(pid, signal.SIGKILL)
-                _, status, usage = os.wait4(pid, 0)
-                metrics.update(cpu_us=round((usage.ru_utime + usage.ru_stime) * 1_000_000),
-                               peak_kib=usage.ru_maxrss)
+                if pid is not None:
+                    # The child is session leader before interpreter startup.
+                    # Kill remaining group members before releasing the leader PID.
+                    with suppress(ProcessLookupError):
+                        os.killpg(pid, signal.SIGKILL)
+                    with suppress(ProcessLookupError):
+                        os.kill(pid, signal.SIGKILL)
+                    _, status, usage = os.wait4(pid, 0)
+                    metrics.update(cpu_us=round((usage.ru_utime + usage.ru_stime) * 1_000_000),
+                                   peak_kib=usage.ru_maxrss)
             if os.WIFSIGNALED(status) and os.WTERMSIG(status) == signal.SIGXCPU:
                 raise IsolationError('CPU_LIMIT')
             if packet[:1] != b'=' or len(packet) > output_bytes:
