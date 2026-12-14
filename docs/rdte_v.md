@@ -299,3 +299,7 @@ feasibility. No claim of superiority on arbitrary tensors follows.
 ## V.1 pinned predictive protocol
 
 See [pinned prediction protocol](rdte_v_pinned_prediction.md) for opt-in commitment and declared sampling-unit checks. Authentication, chronology, single-use authorization and actual data separation remain external gates.
+
+## V.1 signed evaluation integration
+
+See [signed evaluation integration](rdte_v_signed_evaluation.md). External data access control and independent trust anchors remain required.
