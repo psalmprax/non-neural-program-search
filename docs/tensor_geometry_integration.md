@@ -101,3 +101,7 @@ completion of TG-01. No claim of full asymptotic spectrum, novel spectral
 point, general tensor optimizer, autonomous geometry invention or recursive
 self-improvement. RDTE V.2, RME II–VIII, Experiment 015B, the owner's stages
 3–7 and deferred SEMANTIA-X retain their existing gates.
+
+## Related research tracks
+
+See [tensor geometry versus transformers](tensor_geometry_vs_transformers.md) for task-specific comparisons and [TGSC quantum-inspired computing](tgsc_quantum_inspired.md) for quantum-circuit connections, typed tensor/circuit semantics and TGSC-01–10. Neither changes current implementation status or the existing TG acceptance criteria.

@@ -53,3 +53,7 @@ See [maintainability remediation](codebase_maintainability.md) for ENG-01–09, 
 ### Tensor-geometric reasoning integration
 
 See [GICO-X / RDTE / RME tensor geometry](tensor_geometry_integration.md) for TG-01–10, finite certificate integration, tensor-aware DAG search and scoped asymptotic research. Existing engineering and scientific gates remain unchanged.
+
+### Tensor-geometric intelligence and quantum-inspired computation
+
+See [tensor geometry versus transformers](tensor_geometry_vs_transformers.md) (CMP-01–04) and [TGSC quantum-inspired computing](tgsc_quantum_inspired.md) (TGSC-01–10). Reuse GICO-X, QPhase, PCRG and RME; distinguish exact algebraic computation from physical quantum realizability and require matched independent evidence for comparative claims. All existing gates remain unchanged.

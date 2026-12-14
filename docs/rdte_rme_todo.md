@@ -100,10 +100,10 @@ later research gates intact.
   replayable algebraic repair; local tests and obstruction discovery CI passed.
 - [x] RME1-03 Signed calibration binding, quarantine and scope separation;
   code and discovery CI passed at obstruction head; no empirical-to-proof rule.
-- [ ] RME1-04 Integrate and validate adaptive Horner candidate; compare expanded,
+- [x] RME1-04 Integrated adaptive Horner candidate; compare expanded,
   every fixed order and original with exact replay; 7 local tests and 60 cases
-  recorded; integrated validation pending at authoring.
-- [ ] RME1-05 (locally validated; integration CI pending): represent executable arithmetic as a canonical
+  recorded; six reconciled-head workflows passed (1557b253).
+- [x] RME1-05 (bounded implementation CI validated at 0063410f): represent executable arithmetic as a canonical
   topologically ordered DAG/straight-line program; share identical operations,
   validate arity/types/dependencies, reject cycles, tampering and unused nodes
   as appropriate, bound nodes/bit growth/work. Verify exact polynomial semantics
@@ -145,6 +145,28 @@ the unified RME integration and general asymptotic theory are not.
 - [ ] TG-08 Persistent verified tensor knowledge and reusable operators (gated by RME II–V).
 - [ ] TG-09 Preregister independent frozen tensor benchmarks and matched physical/resource comparisons.
 - [ ] TG-10 Research new geometric invariants and representations; independent novelty and net-benefit evidence (gated by RME VI–VIII).
+
+## P1/P2 — tensor geometry versus neural architectures and quantum-inspired computing
+
+See [tensor geometry versus transformers](tensor_geometry_vs_transformers.md)
+and [TGSC quantum-inspired computing](tgsc_quantum_inspired.md). These are
+research hypotheses and scoped acceptance gates, not new implementation
+claims or authorization to begin deferred semantic work.
+
+- [ ] CMP-01 Define task-specific hypotheses, success/abstention criteria and resource models.
+- [ ] CMP-02 Establish strong symbolic, tensor-network and tool-augmented neural/transformer comparators with matched information/resources.
+- [ ] CMP-03 Ablate geometry, obstruction pruning, verification, recurrence and memory; charge total costs and report losses.
+- [ ] CMP-04 Independently preregister/freeze comparative tasks and verify scoped gains with uncertainty.
+- [ ] TGSC-01 Audit QPhase/GICO-X/PCRG interfaces and semantics with ENG-01/02 and TG-01.
+- [ ] TGSC-02 Design typed tensor/circuit IR; distinguish general algebraic restrictions from quantum realizability.
+- [ ] TGSC-03 Exact bounded complex/algebraic amplitude semantics and independent quantum-circuit reference checks.
+- [ ] TGSC-04 Verified tensor-network lowering and contraction planning with measured resource costs (TG-04/RME1-06).
+- [ ] TGSC-05 Evaluate MPS/TTN and later MERA where justified; bound exactness, bond growth and approximation.
+- [ ] TGSC-06 Geometry-guided circuit synthesis against equal-resource standard optimizers (TG-05/RME1-07).
+- [ ] TGSC-07 Test interference-inspired symbolic proposals against ordinary exact search; no assumed quantum advantage.
+- [ ] TGSC-08 Verified reusable tensor/circuit operator memory (gated by RME II–V).
+- [ ] TGSC-09 Independent tensor/circuit simulator and synthesis benchmarks; separate classical simulation from physical quantum advantage.
+- [ ] TGSC-10 Research novel geometric invariants/representations (gated by RME VI–VIII).
 
 ## P2 — subsequent RME gates (not started as completed milestones)
 

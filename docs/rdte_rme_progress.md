@@ -153,3 +153,20 @@ as completion of a numbered implementation phase.
   tensor-aware DAG and PCRG integration, independent proofs and benchmarks
   remain open. Next: current-head CI, ENG-01/02, bounded RME1-06 with TG-01
   interface inventory. Preserve all prior research/deployment gates.
+
+- 2026-12-14: verified all six PR #41 workflows at 0063410f passed
+  (Core #670 / 49199175132, discovery #92 / 49199175123,
+  geometric #205 / 49199175090, bridge #12 / 49199175117,
+  Lean #250 / 49199175118, QPhase #538 / 49199175175).
+  RME1-04 and bounded RME1-05 now have integrated software validation.
+  RME1-06 remains open; fixed-order DAG baseline still beats adaptive
+  tree-selected DAG on the earlier development benchmark. Stage ancestry
+  current at inspection. Preserved tensor geometry documentation candidate
+  2d9447e5 and added [tensor geometry versus transformers](tensor_geometry_vs_transformers.md)
+  and [quantum-inspired TGSC](tgsc_quantum_inspired.md), with CMP-01–04 and
+  TGSC-01–10 in the consolidated TODO list. Confirmed from repository
+  QPhase documentation that the packed gate vocabulary is X/CX/T/T-dagger,
+  not a universal quantum circuit simulator. All new tasks remain open;
+  no new algorithm, benchmark, quantum advantage or neural superiority
+  established. Next ENG-01/02, TG-01/TGSC-01 inventory and bounded
+  RME1-06, preserving existing gate sequence.
