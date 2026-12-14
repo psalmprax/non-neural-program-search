@@ -37,6 +37,9 @@ def test_independent_os_measurement():
     assert run('while True: pass',cpu=1)['status']=='WORKER_TERMINATED'
     assert run('import time; time.sleep(20)',wall_ms=100)['status']=='WORKER_TERMINATED'
     assert run('print("not-json")')['status']=='INVALID_RECEIPT'
+    # Output cut at the file-size limit is never a receipt, whether or not the platform kills the worker.
+    assert run('import sys; sys.stdout.write("{}"+" "*(2*1024**2))')['status']=='FILE_LIMIT'
+    assert run('import sys; sys.stderr.write("x"*(2*1024**2)); print("{}")')['status']=='FILE_LIMIT'
 
 
 def test_measured_settlement_and_supervisor_death(tmp_path):

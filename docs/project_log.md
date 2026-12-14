@@ -312,6 +312,17 @@ reopens on another. Both CI workflows were green before the work went into `stag
    registered rule counts a loss that clear as a failure, so the default stays off
    ([results_study33.md](results_study33.md)).
 
+## After Phase 1: work beside the specification (10 to 13 December 2026)
+
+Most of the work in these days was not a numbered study. It added, with tests and CI, exact structure-checking
+gates and synthetic controls for cross-domain mathematical structure (UMSD), a definition-first track with Lean
+verification and bounded axiom proposers (UMSD-GEN-001), a native Rust runtime with a series of exploratory
+experiments (AXIOM-X, ODE-X 002 to 014), discovery and transfer extensions to SCIENTIA-X (sparse discovery,
+representation discovery RDTE I to IV, VTX pilots), and geometric and residual reasoning for the program search.
+One preregistered control passed (UMSD-GEN-AXIOM-PROP-002); the rest is exploratory or software. RDTE IV works on
+published physical measurements, retrospectively. The [status register](implementation_status.md) has a row for each
+part, with its limits.
+
 ## What the project supports, and what it does not
 
 - **Supported at toy scale:** a search-based learner with no neural network can match a neural one
