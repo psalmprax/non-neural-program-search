@@ -13,6 +13,8 @@ on:
       - "tests/test_archive_boundary.py"
       - "scripts/audit_codebase.py"
       - "scripts/audit_package_boundary.py"
+      - "scripts/static_components.py"
+      - "tests/test_static_components.py"
       - "tests/test_package_boundary.py"
       - "tests/test_fork_guard.py"
       - "tests/test_structured_transport.py"
@@ -34,6 +36,8 @@ on:
       - "tests/test_archive_boundary.py"
       - "scripts/audit_codebase.py"
       - "scripts/audit_package_boundary.py"
+      - "scripts/static_components.py"
+      - "tests/test_static_components.py"
       - "tests/test_package_boundary.py"
       - "tests/test_fork_guard.py"
       - "tests/test_structured_transport.py"
@@ -62,6 +66,7 @@ jobs:
         run: |
           python -m unittest discover -s tests -p test_engineering_audit.py -v
           python -m unittest discover -s tests -p test_package_boundary.py -v
+          python -m unittest discover -s tests -p test_static_components.py -v
           python -m unittest discover -s tests -p test_fork_guard.py -v
           python -m unittest discover -s tests -p test_structured_transport.py -v
           python -m unittest discover -s tests -p test_discovery_junit_profile.py -v
@@ -82,7 +87,7 @@ jobs:
           --inventory engineering-inventory.json
           --direct engineering-package-probe.json
           --derived engineering-sdist-probe.json
-          --output engineering-package-boundary.json --require-reviewed
+          --output engineering-package-boundary.json --require-reviewed --require-acyclic
       - name: Upload evidence, including reported packaging failures
         if: always()
         uses: actions/upload-artifact@v4

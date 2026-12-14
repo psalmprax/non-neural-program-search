@@ -1,7 +1,7 @@
 # GSMA-X — geometric sparse mathematical attention
 
-Status: proposed research architecture, 14 December 2026. Owner requested
-documentation in the TODO register. No new algorithm or experiment is claimed.
+Status: proposed research architecture with a bounded structural retrieval
+pilot prepared on 14 December 2026. The full architecture is not implemented.
 
 ## Purpose and scope
 
@@ -97,3 +97,48 @@ See [ordered TODO](rdte_rme_todo.md) for GSMA-01–10. If conventional
 heuristics are equally good or cheaper, retain them. No claim of novel
 mathematical intelligence, general speedup, quantum advantage or LLM
 superiority follows from this proposal.
+
+
+### Paired GSMA structural retrieval and static boundary enforcement
+
+At 2b0829c1 all five applicable workflows passed. Advanced the sole feature
+ref to e4768cf5 (UMSD shared types, separable factors, five-arm DAG benchmark).
+Its exact-head CI is running; inspect all five results and actual benchmark
+artifact before promoting this dependent candidate.
+
+GSMA-02/03/07 first bounded structural pilot: gsma_index.py indexes an
+already-authorized in-memory snapshot by caller-declared signature/tag.
+No all-pairs matrix; deterministic overlap ranking, top-k optional roots,
+mandatory transitive dependencies across signatures, reject duplicates,
+missing dependencies and cycles. Explicit build/query counted budgets;
+no partial closure on exhaustion. A query result is scheduling evidence
+only, no mathematical proof or permanent exclusion. Snapshot hash binds
+metadata bytes, not mathematical content, provenance or access authority.
+Bounds: 4096 objects, 32 tags/deps each, 64 optional roots; dependency
+closure can exceed k. Sorting, serialization, Python allocations and OS
+resources are not fully metered. No persistence, neural attention, learned
+scores or integration with actual PCRG/DAG execution yet.
+
+Actual local tests using exact module in an isolated minimal package:
+5 tests passed (100 seeded exhaustive overlap-ranking comparisons,
+mandatory cross-signature transitive dependencies, deterministic order,
+missing/cyclic/duplicate inputs, budget refusal, sparse postings).
+1002-object rare-tag fixture: build 3006 counted units, query 6 units,
+one optional root and 1000 unselected objects; no runtime comparison or
+universal recall claim. Dense matching and index amortization remain open.
+This is a pilot, not closure of GSMA-01/02/03/07.
+
+Engineering: iterative Kosaraju replaces repeated reachability
+intersections; graph traversal O(V+E) excluding deterministic output sort.
+Preserves nontrivial SCC semantics (single-vertex self edges not reported).
+3 local tests passed: 250 random graphs against exhaustive reachability
+including reversed inputs, 20000-node acyclic and cyclic graphs, boundary
+and self-edge cases. Added opt-in packaged static acyclic gate and CI
+invocation, after expected removal of last UMSD cycle. Full audit and
+installed package checks pending; do not promote if predecessor failed.
+Static analysis does not prove dynamic runtime import closure.
+Exact local source and test blobs: GSMA 68348a972b8d1fa06fc4aa2cf5c3ec2da3d74f02,
+GSMA tests dacbd68d0bdf8ca2f1d1536441cb833b52c45db9;
+SCC 7a823002cadc35d3e9ef8bb2824ba8380088a6a8,
+SCC tests e199d64f41c103b261000b496fb84110bfa828a3.
+No new branch/PR, no closed research acceptance checkbox.

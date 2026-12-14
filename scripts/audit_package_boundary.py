@@ -2,39 +2,12 @@
 import argparse
 import json
 from pathlib import Path
+from static_components import components
 
 
 # Exact source/target pair, not a module-wide exception. The archive preflight
 # and installed refusal are separately exercised by test_archive_boundary.
 ARCHIVE_ONLY = {('src/nnps/regress.py', 'src/run18.py')}
-
-
-def components(vertices, edges):
-    """Deterministic nontrivial strongly connected components, no recursion."""
-    forward = {v: set() for v in vertices}
-    reverse = {v: set() for v in vertices}
-    for a, b in edges:
-        if a in forward and b in forward:
-            forward[a].add(b)
-            reverse[b].add(a)
-
-    def reachable(start, graph):
-        seen, todo = set(), [start]
-        while todo:
-            v = todo.pop()
-            if v not in seen:
-                seen.add(v)
-                todo.extend(graph[v] - seen)
-        return seen
-
-    remaining, groups = set(vertices), []
-    while remaining:
-        v = min(remaining)
-        group = reachable(v, forward) & reachable(v, reverse)
-        remaining -= group
-        if len(group) > 1:
-            groups.append(sorted(group))
-    return sorted(groups)
 
 
 def wheel_sources(members):
@@ -90,8 +63,8 @@ def audit(inventory, direct, derived):
                 limitations='Static prefix-resolved imports; not dynamic reachability or proof of runtime closure.')
 
 
-def gate(report):
-    return not any(report[k] for k in ('checkout_only', 'derived_only',
+def gate(report, *, require_acyclic=False):
+    return (not require_acyclic or not report['packaged_static_cycles']) and not any(report[k] for k in ('checkout_only', 'derived_only',
                                        'unmapped_wheel_sources', 'declared_missing', 'unreviewed_omitted_edges'))
 
 
@@ -100,11 +73,14 @@ def main():
     for name in ('inventory', 'direct', 'derived', 'output'):
         p.add_argument('--' + name, type=Path, required=True)
     p.add_argument('--require-reviewed', action='store_true')
+    p.add_argument('--require-acyclic', action='store_true',
+                   help='reject nontrivial packaged static cycles')
     args = p.parse_args()
     report = audit(*(json.loads(path.read_text()) for path in (args.inventory, args.direct, args.derived)))
     args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
     print(json.dumps(report, sort_keys=True))
-    return int(args.require_reviewed and not gate(report))
+    return int((args.require_reviewed and not gate(report)) or
+               (args.require_acyclic and bool(report['packaged_static_cycles'])))
 
 
 if __name__ == '__main__':

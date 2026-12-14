@@ -183,9 +183,13 @@ requirement. All ten tasks are open research/engineering acceptance gates.
 - [ ] GSMA-02 Define a typed mathematical attention graph: canonical node/edge
   identities, domains, shape/field, dependencies, evidence scope, provenance,
   deterministic ordering, resource bounds and mandatory dependency closure.
+  First bounded declared-signature/tag snapshot pilot implemented; actual
+  typed mathematical identity, provenance, ACL and integration remain open.
 - [ ] GSMA-03 Implement deterministic structural candidate retrieval/ranking
   using indexes and dependency traversal; compare against ordinary heuristic
   and exhaustive selection. Count index construction, updates and scoring.
+  Structural pilot matches exhaustive overlap scores in 100 seeded fixtures;
+  dense workloads, full costs and actual mathematical retrieval remain open.
 - [ ] GSMA-04 Implement geometric/tensor-aware selection for compatible
   transformations, cuts and contractions; preserve exact semantics and
   compare full costs against ordinary contraction planners (TG-03/04).
@@ -199,6 +203,8 @@ requirement. All ten tasks are open research/engineering acceptance gates.
   mandatory dependencies, expand deferred candidates, test adversarial missed
   dependencies and use finite exhaustive fallback or explicit UNRESOLVED on
   budget exhaustion. No completeness claim from top-k selection alone.
+  Pilot mandatory closure and budget refusal tested; actual proof-scoped
+  exclusions, expansion and PCRG integration remain open.
 - [ ] GSMA-08 Integrate a bounded vertical slice with the computational DAG
   and PCRG; verify unchanged exact semantics, dependency closure and proof
   replay, reject tampering; independently check any exclusion certificates

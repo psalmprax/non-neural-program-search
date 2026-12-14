@@ -76,6 +76,13 @@ class BoundaryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             audit(self.inv, self.direct, self.derived)
 
+    def test_opt_in_acyclic_gate(self):
+        r = audit(self.inv, self.direct, self.derived)
+        self.assertTrue(gate(r))
+        self.assertFalse(gate(r, require_acyclic=True))
+        self.inv['local_edges'].remove(['src/b.py', 'src/a.py'])
+        self.assertTrue(gate(audit(self.inv, self.direct, self.derived), require_acyclic=True))
+
     def test_nonrecursive_components(self):
         vertices = {str(i) for i in range(1100)}
         edges = [(str(i), str(i+1)) for i in range(1099)] + [('1099', '0')]
