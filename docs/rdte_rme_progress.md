@@ -1286,3 +1286,10 @@ no acceptance gate closure, no new branch or PR.
 - The legacy callback worker now rejects every non-default SIGCHLD disposition before fork and unconditionally sets RLIMIT_CORE to zero, including without a CPU cap. Caller-side exclusive child-reaping and stable signal-disposition preconditions are explicit; this is not atomic enforcement or an untrusted-code sandbox.
 - Exact original production and test blobs matched local retained sources. Revalidated repaired blobs: five fork-guard unittest cases (including two new regressions) and three isolated local resource/ownership controls passed; compilation passed. The three supplementary local fixture cases are not a new repository test file. Full repository CI on the new head remains required.
 - GOV09 remains open: protected-data containment, complete resource isolation and child ownership outside the documented caller contract are not established. No new research stage or scientific acceptance claimed.
+
+### GOV09: bounded structured request preparation (2026-12-14)
+
+- Predecessor `0e2d983ee14dcff9a6da87e8f50d4b57ee12bacd`: all five reported PR workflows passed before this increment.
+- V2 adds size preflight, incremental JSON encoding into the existing temporary file, periodic deadline checks and a final pre-spawn deadline check. Preserves wire format for stable materialized JSON data. Source and test blobs matched the retained locally tested V2 patch; fresh isolated transport unittest passed (one test method, multiple controls), py_compile passed.
+- Earlier local benchmarks found a workload-dependent trade-off: record-heavy serialization remains slower than the original unbounded encoder. Large accepted scalar chunks can still allocate up to the request cap; upstream object construction and parent memory are not hard bounded. Full exact-head CI and representative whole-system performance validation remain required.
+- GOV09 remains open: child-reaping ownership outside the documented caller contract, OS resource and filesystem/network containment, and protected-data access controls are not established. No subsequent research stage or scientific gate closed.

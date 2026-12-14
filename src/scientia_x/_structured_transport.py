@@ -19,6 +19,89 @@ MAX_REQUEST = 16 * 1024**2
 ENTRY = Path(__file__).resolve().with_name('_structured_entry.py')
 
 
+def _write_request(request, inp, deadline):
+    """Bound the wire encoding before spawn, without a full JSON allocation.
+
+    Inputs must be stable, already materialized JSON data. This does not
+    cap upstream request construction or impose a hard parent memory limit.
+    """
+    encoder = json.JSONEncoder(allow_nan=False, separators=(',', ':'))
+    remaining = MAX_REQUEST
+    active = set()
+    steps = 0
+    encode_string = json.encoder.encode_basestring_ascii
+
+    def charge(n):
+        nonlocal remaining, steps
+        steps += 1
+        if steps % 128 == 0 and time.monotonic() >= deadline:
+            raise IsolationError('TIME_LIMIT')
+        remaining -= n
+        if remaining < 0:
+            raise IsolationError('RESOURCE_LIMIT')
+
+    def check(value):
+        # A lower bound on wire size; exact escaped string lengths computed
+        # in small chunks so a single enormous scalar cannot bypass the cap.
+        if isinstance(value, str):
+            charge(len(value) + 2)
+            # Short scalars have a fixed small worst-case allocation. The
+            # actual wire cap is enforced during encoding below. Large
+            # strings need an exact escaped-length preflight to avoid an
+            # unbounded single encoder chunk.
+            if len(value) > 8192:
+                for i in range(0, len(value), 8192):
+                    part = value[i:i+8192]
+                    charge(len(encode_string(part)) - 2 - len(part))
+        elif isinstance(value, (list, tuple, dict)):
+            ident = id(value)
+            if ident in active:
+                raise ValueError('circular reference')
+            charge(2 + max(0, len(value)-1))
+            active.add(ident)
+            try:
+                if isinstance(value, dict):
+                    for key, item in value.items():
+                        charge(1)  # colon
+                        check(key)
+                        check(item)
+                else:
+                    for item in value:
+                        check(item)
+            finally:
+                active.remove(ident)
+        elif isinstance(value, int):
+            # log10(2) > 0.3: a conservative decimal-length lower bound.
+            charge(max(1, (value.bit_length()-1)*3//10))
+        else:
+            charge(1)
+
+    try:
+        if time.monotonic() >= deadline:
+            raise IsolationError('TIME_LIMIT')
+        check(request)
+        if time.monotonic() >= deadline:
+            raise IsolationError('TIME_LIMIT')
+        written = 0
+        for i, chunk in enumerate(encoder.iterencode(request)):
+            if i % 128 == 0 and time.monotonic() >= deadline:
+                raise IsolationError('TIME_LIMIT')
+            data = chunk.encode('utf-8')
+            written += len(data)
+            if written > MAX_REQUEST:
+                raise IsolationError('RESOURCE_LIMIT')
+            inp.write(data)
+        inp.seek(0)
+        if time.monotonic() >= deadline:
+            raise IsolationError('TIME_LIMIT')
+    except (TypeError, ValueError, RecursionError) as exc:
+        raise IsolationError('INVALID_EVIDENCE') from exc
+    except MemoryError as exc:
+        raise IsolationError('MEMORY_LIMIT') from exc
+    except OSError as exc:
+        raise IsolationError('WORKER_ERROR') from exc
+
+
 def run_request(request, *, deadline, memory_bytes, cpu_seconds, output_bytes, metrics):
     if sys.platform != 'linux' or not hasattr(os, 'posix_spawn'):
         raise IsolationError('UNSUPPORTED')
@@ -28,20 +111,10 @@ def run_request(request, *, deadline, memory_bytes, cpu_seconds, output_bytes, m
     # also avoid concurrent waitpid(-1, ...) and signal-disposition changes.
     if signal.getsignal(signal.SIGCHLD) != signal.SIG_DFL:
         raise IsolationError('UNSUPPORTED')
-    try:
-        raw = json.dumps(request, allow_nan=False, separators=(',', ':')).encode('utf-8')
-    except (TypeError, ValueError, RecursionError) as exc:
-        raise IsolationError('INVALID_EVIDENCE') from exc
-    if len(raw) > MAX_REQUEST:
-        raise IsolationError('RESOURCE_LIMIT')
-    if time.monotonic() >= deadline:
-        raise IsolationError('TIME_LIMIT')
-
     # A finite regular-file input avoids pipe deadlock. The worker's result
     # is a single bounded datagram; never accumulate unbounded stdout.
     with tempfile.TemporaryFile() as inp, open(os.devnull, 'wb') as err:
-        inp.write(raw)
-        inp.seek(0)
+        _write_request(request, inp, deadline)
         rx, tx = socket.socketpair(type=socket.SOCK_SEQPACKET)
         with rx, tx:
             actions = [
@@ -56,6 +129,8 @@ def run_request(request, *, deadline, memory_bytes, cpu_seconds, output_bytes, m
                 env[name] = '1'
             argv = [sys.executable, '-I', str(ENTRY),
                     str(memory_bytes or 0), str(cpu_seconds or 0), str(output_bytes)]
+            if time.monotonic() >= deadline:
+                raise IsolationError('TIME_LIMIT')
             try:
                 pid = os.posix_spawn(sys.executable, argv, env, file_actions=actions, setsid=True)
             except (OSError, NotImplementedError, TypeError) as exc:

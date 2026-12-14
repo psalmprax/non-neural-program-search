@@ -63,6 +63,64 @@ try:
 finally:
     signal.signal(signal.SIGCHLD, original)
 
+# Request cap applies while preparing input, before allocating a full JSON
+# string or launching the child. Use a small cap to exercise both aggregate
+# and single-scalar overflow without large test allocations.
+from scientia_x import _structured_transport as transport
+with (patch.object(transport, "MAX_REQUEST", 128),
+      patch("os.posix_spawn", side_effect=AssertionError("oversized spawn")),
+      patch("json.dumps", side_effect=AssertionError("unbounded serialization"))):
+    reject("x" * 1000, "RESOURCE_LIMIT")
+    reject(["x"] * 1000, "RESOURCE_LIMIT")
+    reject(chr(0x1f600) * 100, "RESOURCE_LIMIT")
+    reject("x", "TIME_LIMIT", deadline=time.monotonic()-1)
+    cycle = []
+    cycle.append(cycle)
+    reject(cycle, "INVALID_EVIDENCE")
+
+# Verify exact bytes and inclusive byte-limit semantics independently of spawn.
+import io, json
+payload = {"unicode": chr(0x1f600), "nested": [True, None, -1.25, {"a": 7}],
+           "escaped": chr(34) + chr(92) + chr(10), 123: (1, 2)}
+expected = json.dumps(payload, allow_nan=False, separators=(",", ":")).encode("utf-8")
+for cap in (len(expected), len(expected)-1):
+    with patch.object(transport, "MAX_REQUEST", cap):
+        output = io.BytesIO()
+        try:
+            transport._write_request(payload, output, time.monotonic()+2)
+        except IsolationError as exc:
+            assert cap == len(expected)-1 and exc.status == "RESOURCE_LIMIT"
+        else:
+            assert cap == len(expected) and output.read() == expected
+
+# Exercise the long-scalar preflight and the inclusive cap around escaped
+# chunk boundaries. Aliased containers are valid; only active cycles fail.
+shared = [1, "repeat"]
+for payload in (chr(0x1f600)*8193, chr(10)*8193, "a"*8193,
+                chr(0xd800)*8192, [shared, shared],
+                {None: 1, False: 2, 1.25: 3}):
+    expected = json.dumps(payload, allow_nan=False, separators=(",", ":")).encode("utf-8")
+    for cap in (len(expected), len(expected)-1):
+        with patch.object(transport, "MAX_REQUEST", cap):
+            output = io.BytesIO()
+            try:
+                transport._write_request(payload, output, time.monotonic()+2)
+            except IsolationError as exc:
+                assert cap == len(expected)-1 and exc.status == "RESOURCE_LIMIT"
+            else:
+                assert cap == len(expected) and output.read() == expected
+
+# Periodic deadline checks must fire during both preflight and encoding.
+for tick in (2, 9):
+    checks = iter([0.0]*tick + [2.0]*1000)
+    with patch.object(transport.time, "monotonic", side_effect=lambda: next(checks)):
+        try:
+            transport._write_request(["x"]*512, io.BytesIO(), 1.0)
+        except IsolationError as exc:
+            assert exc.status == "TIME_LIMIT"
+        else:
+            raise AssertionError("expired encoding accepted")
+
 stop = threading.Event()
 thread = threading.Thread(target=stop.wait)
 thread.start()
@@ -71,6 +129,8 @@ try:
         m = {}
         r = call({"x": 42}, metrics=m)
         assert r["data"] == {"x": 42} and r["pid"] != os.getpid()
+        complex_data = {"unicode": chr(0x1f600) + chr(0x00e9), "nested": [True, None, -1.25, {"a": 7}], "escapes": chr(34) + chr(92) + chr(10)}
+        assert call(complex_data)["data"] == complex_data
         assert r["pid"] == r["session"] and m["cpu_us"] > 0 and m["peak_kib"] > 0
         reject("large", "RESULT_LIMIT", output_bytes=100)
         reject("sleep", "TIME_LIMIT", deadline=time.monotonic()+0.2)
