@@ -154,6 +154,10 @@ later research gates intact.
   nine local tests pass. Nine-case shift grid reduces arithmetic cost vs
   explicit binding but increases acquisition time ~5x. General unification,
   autonomous discovery, equal-search comparators and full CI remain open.
+  Current finite binding audit: exact-cap status and per-binding refusal
+  repaired, sound modular mismatch screen added; 13 local tests passed.
+  Matched local screen experiment retains all 44 matches and program pins;
+  integrated CI, broader workloads and whole-cost accounting remain open.
 - [ ] RME1-08 Broaden non-polynomial rules only with explicitly checked
   domains (division by zero, branch cuts, partiality), counterexamples and
   independent proof kernel. Avoid unsound general equivalence claims.

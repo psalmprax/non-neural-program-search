@@ -8,6 +8,7 @@ on:
       - 'scripts/bench_structured_worker.py'
       - 'scripts/bench_dag_rewrite.py'
       - 'scripts/bench_gsma_batch.py'
+      - 'scripts/bench_rme_retrieval.py'
       - 'scripts/bench_discovery_portfolio.py'
       - 'scripts/bench_integrated_discovery.py'
       - 'scripts/bench_blind_discovery.py'
@@ -46,6 +47,7 @@ on:
       - 'scripts/bench_structured_worker.py'
       - 'scripts/bench_dag_rewrite.py'
       - 'scripts/bench_gsma_batch.py'
+      - 'scripts/bench_rme_retrieval.py'
       - 'scripts/bench_discovery_portfolio.py'
       - 'scripts/bench_integrated_discovery.py'
       - 'scripts/bench_blind_discovery.py'
@@ -140,6 +142,8 @@ jobs:
         run: python scripts/bench_dag_rewrite.py > dag-rewrite-profile.json
       - name: Compare verified GSMA single and batch execution
         run: python scripts/bench_gsma_batch.py > gsma-batch-profile.json
+      - name: Compare exact and modular-screened operator retrieval
+        run: python scripts/bench_rme_retrieval.py > rme-retrieval-profile.json
       - name: Replay sparse recovery and blind validation
         run: |
           python scripts/bench_sparse.py > sparse-benchmark.json
@@ -359,6 +363,7 @@ jobs:
             structured-worker-profile.json
             dag-rewrite-profile.json
             gsma-batch-profile.json
+            rme-retrieval-profile.json
             sparse-benchmark.json
             portfolio-benchmark.json
             integrated-benchmark.json

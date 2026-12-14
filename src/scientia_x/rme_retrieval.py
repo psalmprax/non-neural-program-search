@@ -9,6 +9,18 @@ import json
 from ._rational_kernel import Budget, MAX_OPS, _bounded, _int, _json, _poly
 from .computational_dag import compile_dag, pin, verify
 from .rme_operator import _digest, _substitute, _inline
+from ._rme_binding_screen import BindingScreen, residues
+
+
+class _BindingBudgetExhausted(ArithmeticError):
+    pass
+
+
+class _BindingBudget(Budget):
+    def charge(self, n):
+        if self.used + n > self.limit:
+            raise _BindingBudgetExhausted('binding work limit')
+        super().charge(n)
 
 
 def _default_pool(d):
@@ -19,16 +31,19 @@ def _default_pool(d):
 
 def retrieve_operator(target, catalog, *, dimension, expected_catalog_pin,
                       argument_pool=None, max_ops=MAX_OPS, max_search_ops=20000,
-                      max_bindings=256):
+                      max_bindings=256, screen=True):
     """Select verified transfer or expanded CSE under a cumulative work cap.
 
     Default pool: variables, translations by +1/-1 and negative variables.
     Caller may instead supply up to 24 canonical polynomial arguments.
     Round-robin enumeration interleaves catalog entries, without claiming
-    completeness outside this finite grammar. Catalog acquisition, input
+    completeness outside this finite grammar. Optional modular mismatch
+    screening cannot accept a binding. Catalog acquisition, input
     parsing, hashing, sorting and allocation are not fully metered. No OS
     limits. Stable, already authorized inputs required during copying.
     """
+    if type(screen) is not bool:
+        raise ValueError('invalid screening policy')
     d = _int(dimension,1,4)
     cap = _int(max_search_ops,0,MAX_OPS)
     bound = _int(max_bindings,0,256)
@@ -60,6 +75,7 @@ def retrieve_operator(target, catalog, *, dimension, expected_catalog_pin,
         raise ValueError('duplicate argument')
     out = dict(status='UNRESOLVED',scope='finite_polynomial_binding_no_global_completeness',
                work=0,search_work=0,bindings=0,matches=0,replayed=0,
+               screened_out=0,exact_checks=0,unresolved_bindings=0,screen=screen,
                catalog_pin=expected_catalog_pin,pool_pin=_digest(pool),
                target_pin=_digest([d,target]),operator_reports=[],search_status='DEFERRED')
 
@@ -84,11 +100,12 @@ def retrieve_operator(target, catalog, *, dimension, expected_catalog_pin,
         out.update(baseline_cost=v['arithmetic_cost'],baseline_work=budget.used)
         allowance = min(cap,budget.limit-budget.used)
         if allowance and bound:
-            trial = Budget(allowance)
+            trial = _BindingBudget(allowance)
             active = []
             incomplete = False
             try:
                 trial.charge(sum(1+len(a) for a in pool))
+                sieve = BindingScreen(expected,parsed,d,trial) if screen else None
                 for op,p,source in entries:
                     report = dict(operator_pin=p,status='UNRESOLVED',work=0)
                     out['operator_reports'].append(report)
@@ -100,7 +117,10 @@ def retrieve_operator(target, catalog, *, dimension, expected_catalog_pin,
                         trial.charge(proof['work'])
                         report['status'] = proof['status']
                         if proof['status']=='EXACT_PROOF':
-                            active.append((op,p,source,iter(product(range(len(pool)),repeat=op['arity']))))
+                            active.append((op,p,source,
+                                           residues(source,trial) if sieve else None,
+                                           iter(product(range(len(pool)),repeat=op['arity'])),
+                                           len(pool)**op['arity']))
                         elif proof['status']!='REJECTED':
                             incomplete = True
                     except ValueError:
@@ -109,34 +129,45 @@ def retrieve_operator(target, catalog, *, dimension, expected_catalog_pin,
                         report['work']=trial.used-before
                 while active and out['bindings']<bound:
                     next_round=[]
-                    for op,p,source,bindings in active:
+                    for op,p,source,mod_source,bindings,left in active:
                         if out['bindings']==bound:
-                            next_round.append((op,p,source,bindings))
+                            next_round.append((op,p,source,mod_source,bindings,left))
                             continue
-                        ids=next(bindings,None)
-                        if ids is None: continue
-                        next_round.append((op,p,source,bindings))
                         trial.charge(1)
+                        ids=next(bindings)
+                        if left>1:
+                            next_round.append((op,p,source,mod_source,bindings,left-1))
                         out['bindings']+=1
-                        if _substitute(source,[parsed[i] for i in ids],d,trial)!=expected:
-                            continue
-                        out['matches']+=1
-                        args=[pool[i] for i in ids]
                         try:
+                            if sieve and sieve.rejects(mod_source,ids,trial):
+                                out['screened_out']+=1
+                                continue
+                            out['exact_checks']+=1
+                            if _substitute(source,[parsed[i] for i in ids],d,trial)!=expected:
+                                continue
+                            out['matches']+=1
+                            args=[pool[i] for i in ids]
                             candidate=_inline(op['program'],args,d,trial)
                             digest=pin(candidate)
                             v=verify(candidate,target,dimension=d,expected_pin=digest,max_ops=remaining(trial))
                             trial.charge(v['work'])
-                        except ValueError:
+                            if v['status']!='EXACT_PROOF':
+                                incomplete=True
+                                out['unresolved_bindings']+=1
+                                continue
+                            out['replayed']+=1
+                            item=dict(program=candidate,program_pin=digest,selected_cost=v['arithmetic_cost'],
+                                      selected_origin='operator',operator_pin=p,binding=args)
+                            if score(item)<score(best): best=item
+                        except _BindingBudgetExhausted:
+                            out['unresolved_bindings']+=1
+                            raise
+                        except (ArithmeticError,ValueError):
+                            # Representation failure of this binding is not a
+                            # proof against it or any subsequent binding.
                             incomplete=True
+                            out['unresolved_bindings']+=1
                             continue
-                        if v['status']!='EXACT_PROOF':
-                            incomplete=True
-                            continue
-                        out['replayed']+=1
-                        item=dict(program=candidate,program_pin=digest,selected_cost=v['arithmetic_cost'],
-                                  selected_origin='operator',operator_pin=p,binding=args)
-                        if score(item)<score(best): best=item
                     active=next_round
                 out['search_status']='CAPPED_OR_UNRESOLVED' if active or incomplete else 'POOL_EXHAUSTED'
             except ArithmeticError:

@@ -66,3 +66,80 @@ def test_forged_catalog_and_bad_types():
     for kwargs in ({'max_bindings':True},{'argument_pool':[X,X]},{'argument_pool':[]},{'max_search_ops':-1}):
         with pytest.raises(ValueError): retrieve_operator(SOURCE,entries,dimension=2,expected_catalog_pin=p,**kwargs)
     with pytest.raises(ValueError): retrieve_operator(SOURCE,entries*2,dimension=2,expected_catalog_pin=_digest(entries*2))
+
+
+
+def test_screen_matches_exhaustive_and_exact_cap():
+    from fractions import Fraction
+    from random import Random
+    entries,p=catalog(); rng=Random(17055)
+    for _ in range(50):
+        a=[[[0,0],str(rng.choice((-2,-1,1,2)))],[[1,0],str(Fraction(rng.choice((1,2,3)),rng.choice((1,2,3))))]]
+        b=[[[0,1],str(rng.choice((-2,-1,1,2)))]]
+        pool=[X,Y,a,b] if b!=Y else [X,Y,a]
+        target=square_target(a,b)
+        args=dict(dimension=2,expected_catalog_pin=p,argument_pool=pool,max_bindings=len(pool)**2)
+        full=retrieve_operator(target,entries,**args,screen=False)
+        fast=retrieve_operator(target,entries,**args)
+        assert fast['search_status']==full['search_status']=='POOL_EXHAUSTED'
+        assert fast['bindings']==full['bindings']==len(pool)**2
+        assert fast['matches']==full['matches'] and fast['replayed']==full['replayed']
+        assert fast['program_pin']==full['program_pin']
+        assert fast['exact_checks']+fast['screened_out']==fast['bindings']
+    with pytest.raises(ValueError): retrieve_operator(SOURCE,entries,dimension=2,expected_catalog_pin=p,screen=1)
+
+
+def test_modular_collision_and_noninvertible_denominator():
+    from scientia_x._rme_binding_screen import PRIME
+    from scientia_x.computational_dag import compile_dag
+    from scientia_x.rme_operator import certify_operator
+    x=[[[1],'1']]
+    c=compile_dag(x,dimension=1)
+    r=certify_operator(x,c['program'],arity=1,expected_pin=c['program_pin'])
+    entries=[dict(operator=r['operator'],operator_pin=r['operator_pin'])]; p=_digest(entries)
+    # Distinct polynomial, identical residues at every point: must not be accepted.
+    shifted=[[[0],str(PRIME)],[[1],'1']]
+    result=retrieve_operator(shifted,entries,dimension=1,expected_catalog_pin=p,argument_pool=[x])
+    assert result['screened_out']==0 and result['exact_checks']==1 and result['matches']==0
+    assert result['selected_origin']=='expanded_cse'
+    # Denominator divisible by the screening prime must fall back to exact matching.
+    rational=[[[1],f'1/{PRIME}']]
+    result=retrieve_operator(rational,entries,dimension=1,expected_catalog_pin=p,argument_pool=[x,rational])
+    assert result['search_status']=='POOL_EXHAUSTED' and result['matches']==1 and result['exact_checks']==2
+    assert result['screened_out']==0
+    # Noninvertible source denominator, but cancellation produces encodable target.
+    c=compile_dag(rational,dimension=1)
+    r=certify_operator(rational,c['program'],arity=1,expected_pin=c['program_pin'])
+    entries=[dict(operator=r['operator'],operator_pin=r['operator_pin'])]
+    result=retrieve_operator(x,entries,dimension=1,expected_catalog_pin=_digest(entries),argument_pool=[[[[1],str(PRIME)]]])
+    assert result['matches']==1 and result['screened_out']==0
+
+
+def test_representation_failure_does_not_stop_later_bindings():
+    from scientia_x.computational_dag import compile_dag
+    from scientia_x.rme_operator import certify_operator
+    source=[[[6],'1']]; x=[[[1],'1']]
+    c=compile_dag(source,dimension=1)
+    r=certify_operator(source,c['program'],arity=1,expected_pin=c['program_pin'])
+    entries=[dict(operator=r['operator'],operator_pin=r['operator_pin'])]
+    for screen in (False,True):
+        result=retrieve_operator(source,entries,dimension=1,expected_catalog_pin=_digest(entries),argument_pool=[source,x],screen=screen,max_bindings=2)
+        assert result['status']=='EXACT_PROOF' and result['bindings']==2
+        assert result['unresolved_bindings']==1 and result['matches']==1 and result['replayed']==1
+        assert result['search_status']=='CAPPED_OR_UNRESOLVED'
+        assert verify(result['program'],source,dimension=1,expected_pin=result['program_pin'])['status']=='EXACT_PROOF'
+
+
+def test_round_robin_and_boundaries_multiple_entries():
+    from scientia_x.computational_dag import compile_dag
+    from scientia_x.rme_operator import certify_operator
+    entries,_=catalog()
+    c=compile_dag(X,dimension=2)
+    r=certify_operator(X,c['program'],arity=2,expected_pin=c['program_pin'])
+    entries.append(dict(operator=r['operator'],operator_pin=r['operator_pin']))
+    args=dict(dimension=2,expected_catalog_pin=_digest(entries),argument_pool=[X,Y],screen=False)
+    r=retrieve_operator(X,entries,**args,max_bindings=2)
+    assert r['bindings']==2 and r['matches']==1 and r['replayed']==1
+    full=retrieve_operator(X,entries,**args,max_bindings=8)
+    assert full['bindings']==8 and full['search_status']=='POOL_EXHAUSTED'
+    assert full['matches']==2

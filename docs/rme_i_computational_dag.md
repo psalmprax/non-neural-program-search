@@ -376,3 +376,56 @@ At preparation, sole branch dc0a5bb0 has Discovery, Engineering, Geometry
 and bridge green; Core still running. This candidate follows prepared
 557b7e67; preserve current CI head until exact-head workflows pass.
 Do not close RME1-07 or ENG-08. No new branches or PRs.
+
+
+### Owner limitation gate: finite binding correctness and acquisition audit
+
+Owner clarified: resolve correctable limitations of the current
+implementation before proceeding to a subsequent research component;
+record external blockers separately. Passing CI is not evidence that
+no limitations remain. All five workflows at dc0a5bb0 passed, including
+Core 49383536151. Review and repair current RME1-07 finite retrieval,
+not advance the next research milestone.
+
+Fixed two observable search defects: exact cardinality at max_bindings
+no longer produces a spurious capped status (track remaining tuples
+per entry); a single unrepresentable substitution or candidate no
+longer stops unrelated binding exploration. Distinguish shared local
+budget refusal from per-binding representation failure; count unresolved
+bindings and preserve incomplete search status rather than certify
+nonexistence. Round-robin fairness control with two operators added.
+
+Research performance repair: optional two-point finite-field mismatch
+screen (prime 65521), precomputed argument residues/powers. Equal
+rational polynomials with denominators invertible modulo p necessarily
+have equal residues; a mismatch rejects only that concrete binding.
+Noninvertible denominators abstain from screening. Coinciding residues
+never accept an identity: every surviving binding uses exact rational
+substitution and accepted programs replay against the target. Explicit
+screen=False exhaustive comparator. Charge residue construction,
+fixed modular exponentiation allowance, powers and modular evaluations
+inside shared optional budget. Not an instruction count or OS limit.
+
+Actual isolated local pytest: 13 passed in 0.61s, including nine prior
+operator/retrieval tests and four new tests: 50 seeded screened/exhaustive
+parity cases and exact-cap boundaries, deliberate modular collision,
+noninvertible denominators, per-binding representation refusal with later
+valid match, two-entry interleaving and input checks. Tested source blobs:
+_rme_binding_screen 4ac5fa40634a62573563d3542954f88aa0c978a4,
+rme_retrieval e7435ec5609cd83a03498d9e3b814ad7ab343829,
+tests a85a5ba66c0165413347985aa835b04220c21810.
+Actual matched benchmark script blob 76926eb4c05f4eb575f9308db20da245787e376c:
+eight alternating repetitions on each of nine previous shift cases,
+exhaustive/screened: 576/576 bindings, 576/52 exact checks, 0/524
+certified modular mismatches, 44/44 exact matches and replays,
+26/26 selected arithmetic operations, identical selected program pins.
+Counted work 30804/13802; aggregate per-case median wall ns
+58765154.5/32314231.0, CPU ns 58777902/32325427.
+This is a local constructed fixture, not a universal improvement;
+screening can consume more work on dense collisions or small pools.
+Include same benchmark in Discovery CI and artifact. Common initial
+operator acquisition/admission excluded equally. Independent full-cost
+conventional comparisons, stronger argument inference, full OS and
+allocation accounting and independent formal verification still open;
+do not claim no remaining limitations, close RME1-07, or move to the
+next research milestone on this evidence. No new branches or PRs.
