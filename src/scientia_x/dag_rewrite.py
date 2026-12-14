@@ -6,7 +6,7 @@ exact replay of the selected DAG is mandatory. Not a global optimum.
 """
 from heapq import heappop, heappush
 from itertools import permutations
-from fractions import Fraction
+from ._dag_separable import separable_factors
 
 from ._rational_kernel import Budget, MAX_OPS, _bounded, _int, _json, _poly
 from .computational_dag import compile_dag, verify
@@ -154,6 +154,21 @@ def optimize_dag(polynomial, *, dimension, max_ops=MAX_OPS, max_states=32,
         out['expanded_cost'] = expanded
         out['fixed_cost'] = fixed[0][0]
         out['baseline_work'] = budget.used
+        factor_start = budget.used
+        for left,right in separable_factors(p,d,budget):
+            # A normalized factor may exceed the leaf encoding bounds.
+            # Exclude it from this bounded language, never label it false.
+            a,b = _leaf(left),_leaf(right)
+            try:
+                _poly(a,d); _poly(b,d)
+            except ValueError:
+                continue
+            offer(_multiply(a,b,d))
+        factor_best = best
+        if factor_best is not fixed:
+            replay(factor_best)
+        out['factor_cost'] = factor_best[0][0]
+        out['factor_work'] = budget.used-factor_start
         search_start = budget.used
         while queue and out['states'] < max_states and out['rewrite_candidates'] < max_candidates:
             _,expr,_ = heappop(queue)

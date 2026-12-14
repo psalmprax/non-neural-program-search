@@ -47,3 +47,43 @@ def test_zero_constant_and_monomial(p):
     r = optimize_dag(p,dimension=2)
     assert r['status']=='EXACT_PROOF'
     assert r['selected_cost']<=r['expanded_cost']
+
+
+def test_separable_rank_one_baseline_and_exact_rejection():
+    from fractions import Fraction as F
+    from scientia_x._dag_separable import separable_factors
+    from scientia_x._rational_kernel import Budget
+    rng = Random(17046)
+
+    def multiply(a,b):
+        result = {}
+        for e,c in a.items():
+            for f,v in b.items():
+                g = tuple(x+y for x,y in zip(e,f))
+                result[g] = result.get(g,F(0))+c*v
+        return {e:c for e,c in result.items() if c}
+
+    for _ in range(100):
+        a = {(0,0):F(rng.choice([-3,-2,1,2]),rng.randint(1,5)),
+             (1,0):F(rng.choice([-3,-2,1,2]),rng.randint(1,5))}
+        b = {(0,0):F(rng.choice([-3,-2,1,2]),rng.randint(1,5)),
+             (0,1):F(rng.choice([-3,-2,1,2]),rng.randint(1,5))}
+        p = multiply(a,b)
+        found = list(separable_factors(p,2,Budget(100000)))
+        assert len(found)==1 and multiply(*found[0])==p
+        bad = dict(p); bad[(1,1)] += F(1,17)
+        if not bad[(1,1)]: del bad[(1,1)]
+        assert not list(separable_factors(bad,2,Budget(100000)))
+        missing = dict(p); del missing[(1,1)]
+        assert not list(separable_factors(missing,2,Budget(100000)))
+    with pytest.raises(ArithmeticError):
+        list(separable_factors(p,2,Budget(1)))
+
+    p = [[list(e),'1'] for e in sorted(((1,1,0,0),(1,0,1,0),
+                                        (0,1,0,1),(0,0,1,1)))]
+    report = optimize_dag(p,dimension=4)
+    assert report['status']=='EXACT_PROOF'
+    assert report['selected_cost'] <= report['factor_cost'] == 3
+    assert report['factor_cost'] <= report['fixed_cost']
+    assert verify(report['program'],p,dimension=4,
+                  expected_pin=report['program_pin'])['status']=='EXACT_PROOF'

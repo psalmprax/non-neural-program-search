@@ -104,3 +104,32 @@ operator invention or an independent scientific result. Local full checkout
 unavailable; CI pending. Remaining: matched adaptive-tree baseline, stronger
 factorization/rewrite competitors, actual whole-cost measurements, frozen
 independent families and separate verification. RME1-06 remains open.
+
+
+### Paired RME1-06 factorization baseline and UMSD boundary increment
+
+The first rewrite optimizer's main discovery regression step passed on
+2b0829c1; downstream workflow validation is still in progress at preparation.
+Address a research limitation: variable extraction alone misses direct
+separable factors. Enumerate disjoint variable bipartitions (at most seven
+for dimension four), require complete Cartesian support and exact rational
+rank-one cross-products. The factors multiply back to the polynomial.
+Include these conventional candidates after expanded/fixed Horner CSE
+and before bounded rewrites; report a separate cumulative factor baseline
+cost and factor work, and replay the best factor candidate if selected.
+Reject factors outside the existing canonical leaf encoding. No learned
+operator or general factorization claim. Local isolated exact-source test
+passed 100 rational product cases, 100 coefficient-mutation controls,
+100 missing-support controls and budget exhaustion. Actual factor module
+blob expected ef523479edf0210c3c9533d825a29e46785583be. Integration tests
+retain the factor baseline, require three operations on the constructed
+four-variable product, and replay the selected DAG. Full integration and
+performance comparison remain pending.
+
+Engineering counterpart: dependent UMSD shared constraint type extraction
+b2127897 prepared previously; source bodies and direct/wrapper verdict
+controls retained. Removed stale comment about the old reverse import.
+This commit builds directly on that candidate; no new branch or PR.
+No acceptance checkbox closed. Stronger independent factorization and
+rewrite baselines, matched adaptive Horner, acquisition/replay/evaluation
+CPU and wall-time measurements, and independent frozen families remain open.

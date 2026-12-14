@@ -145,8 +145,8 @@ def adjudicate_linear_constraint_preservation(
     source_constraints.validate_for(source, "source")
     target_constraints.validate_for(target, "target")
 
-    # Lazy import avoids a cycle: STRUCT-009 reuses LinearConstraintSet from
-    # this module as its canonical typed input.
+    # Import the authoritative referee on demand. Both modules now use
+    # the shared exact constraint types.
     from .polyhedral_equivalence import (
         DYNAMICAL_MAP_NOT_VERIFIED as POLYHEDRAL_DYNAMICS_NOT_VERIFIED,
         POLYHEDRA_EQUIVALENT,
