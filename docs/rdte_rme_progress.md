@@ -217,3 +217,22 @@ as completion of a numbered implementation phase.
   ENG-01/02 remain open; no production refactor, packaging fix, new
   mathematical experiment or scientific gate closure. Next: review actual
   reports, repair failures and classify shared interface boundaries.
+
+- 2026-12-14: verified all seven ddd0fc7d workflows passed (engineering #1 /
+  49208531709, core #673 / 49208531497, discovery #95 / 49208531516,
+  geometric #208 / 49208531584, bridge #15 / 49208531509, Lean #253 /
+  49208531539, QPhase #541 / 49208531577). Downloaded artifact 16715706272
+  and verified its SHA-256; both reports identify merge revision e2363b32a.
+  [Measured baseline and native repair](engineering_baseline_native_repair.md):
+  736 Python files, 6260 functions, 91 >100 lines, 312 >20 AST decisions,
+  197/2091 fully annotated public candidates; 36 heuristic suspicious
+  dependency edges, four static nontrivial SCCs, 16 packaged-to-omitted
+  import edges. Both builds and wheel install passed, 4 imports passed,
+  xe failed missing installed xe.c; both archives omitted all native files.
+  Added setup.py and MANIFEST.in nine-file native allowlist, actual
+  sdist-to-wheel fixture installation test and expanded installed smokes
+  (sx/cmx/voc_dc). Seven local tests passed in 7.800 s; the fixture uses
+  dummy sources, no full NNPS local build or native repair validation.
+  ENG-01/02/07 remain open. Next review exact-head CI and actual smoke
+  results, audit omitted adapter dependencies, then characterize risky
+  functions. No mathematical or governance gates changed.

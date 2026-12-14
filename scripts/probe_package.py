@@ -19,6 +19,11 @@ if sys.argv[1] == 'xe':
     e = m.Engine(voc_bv)
     assert e.lib.xe_nfun() == len(voc_bv.FUNCS)
     print('native ABI smoke passed')
+elif sys.argv[1] in ('sx', 'cmx'):
+    import ctypes
+    native = m._build() if sys.argv[1] == 'sx' else m.build()
+    ctypes.CDLL(native)
+    print('native library load passed')
 """
 
 
@@ -66,7 +71,7 @@ def probe(root):
         python=venv/('Scripts/python.exe' if os.name=='nt' else 'bin/python')
         report['install']=run([str(python),'-m','pip','install',str(wheels[0])+'[core-tests]'],work,env)
         if report['install']['status']=='PASS':
-            for mod in ('nnps','scientia_x','umsd','qphase_n','xe'):
+            for mod in ('nnps','scientia_x','umsd','qphase_n','xe','sx','cmx','voc_dc'):
                 report['smokes'][mod]=run([str(python),'-I','-c',SMOKE,mod],work,env,timeout=120)
         return report
 
@@ -81,6 +86,9 @@ def main():
     summary={k:{n:r['status'] for n,r in report[k].items()} for k in ('builds','smokes')}
     summary['install']=report['install']['status']
     print(json.dumps(summary,sort_keys=True))
+    for name, result in report['smokes'].items():
+        if result['status'] != 'PASS':
+            print(f"Smoke {name}: {result['status']}\n{result['log'][-4000:]}")
     # Characterization, not a packaging promotion gate: failures are retained in JSON.
     return 0
 

@@ -85,3 +85,7 @@ non-editable install/build checks after repairs.
 3. Proceed incrementally with ENG-03–08 and the existing shared
    UNI-01/TG-01/TGSC-01/ATG-01 inventories. RME1-06 remains open.
    No scientific, evidence-governance or promotion gate is closed here.
+
+## Follow-up evidence
+
+See [measured baseline and native packaging repair](engineering_baseline_native_repair.md) for verified CI artifacts, static inventory, confirmed native file failure and candidate repair. The expanded probe includes sx/cmx native load and voc_dc import. No distribution readiness claim.

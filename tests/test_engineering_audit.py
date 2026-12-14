@@ -77,10 +77,10 @@ class EngineeringAuditTests(unittest.TestCase):
             with patch('probe_package.subprocess.check_output',return_value='abc\n'),patch('probe_package.run',side_effect=fake):
                 r=probe(tmp)
             self.assertEqual(r['install']['status'],'PASS')
-            self.assertEqual(set(r['smokes']),{'nnps','scientia_x','umsd','qphase_n','xe'})
+            self.assertEqual(set(r['smokes']),{'nnps','scientia_x','umsd','qphase_n','xe','sx','cmx','voc_dc'})
             self.assertTrue(all(cwd!=Path(tmp) for _,cwd,_ in calls))
             self.assertTrue(all('PYTHONPATH' not in env for _,_,env in calls))
-            self.assertTrue(all('-I' in cmd for cmd,_,_ in calls[-5:]))
+            self.assertTrue(all('-I' in cmd for cmd,_,_ in calls[-8:]))
 
 
 if __name__=='__main__': unittest.main()

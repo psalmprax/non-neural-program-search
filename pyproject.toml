@@ -20,8 +20,9 @@ chemistry = ["rdkit>=2023.9.5"]
 materials = ["ase>=3.22"]
 qec = ["networkx>=3.0"]
 
-# Editable install only (pip install -e .): the engine is compiled on first use from src/xe.c and the
-# vocabulary headers next to it, into NNPS_BUILD or ~/.cache/nnps; a C compiler (gcc) is needed.
+# Native compiler inputs are included by setup.py/MANIFEST.in. First use still requires gcc
+# and a writable NNPS_BUILD or ~/.cache/nnps. Non-editable adapter coverage is under validation;
+# editable installation remains recommended until ENG-07 passes.
 # No licence has been chosen for this repository yet.
 [tool.setuptools]
 package-dir = {"" = "src"}
