@@ -420,3 +420,7 @@ I/O and characterization](engineering_fused_snapshot.md) for the narrow
 first persistent_fused refactor and five actual SQLite controls. Full
 search characterization and the archive/sdist predecessor's own CI are
 pending. No complete ENG gate or research phase closed.
+
+## Branch preservation and stage integration
+
+The [stage branch integration register](stage_branch_integration.md) tracks all 59 branch refs at the 14 December inspection, the pending candidate sequence and historical content-review queue. Keep it current before promotion; no branches are to be blindly merged or deleted.

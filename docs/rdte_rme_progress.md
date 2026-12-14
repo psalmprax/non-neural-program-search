@@ -321,3 +321,14 @@ as completion of a numbered implementation phase.
   refused. Added seven-cut direct/resumed snapshot and invalid-object
   integration tests to geometry workflow, not executed locally. Preserve
   ef37f5a6 independent gate, no full search parity or ENG closure claimed.
+
+- 2026-12-14: owner requested preservation of all branches required for
+  stage. [Stage branch integration register](stage_branch_integration.md)
+  records all 59 refs, 42 PR records, exact SHAs and ahead/behind counts
+  against ef37f5a6. Only fused snapshot 66da2ecd is a forward candidate
+  in the active sequence; other recent branches already contained.
+  22 historical divergent refs have merged PR records at their
+  exact tips; 13 require historical content disposition before promotion.
+  No blind merge of old branches or restoration of rejected defaults.
+  Saved as documentation-only descendant on fused-snapshot candidate;
+  INT-04/05/06 remain open. No stage merge, code change or new PR.
