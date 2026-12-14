@@ -146,6 +146,10 @@ later research gates intact.
   typed parameterized patterns, substitution checks, domain constraints,
   generalization and exact proof obligations. Compare equal-library and
   equal-budget hand-designed baselines. If improvement vanishes, report it.
+  First verified polynomial-template admission and explicit substitution pilot
+  implemented; five isolated tests passed. 50 constructed applications tied
+  an equal hand-designed template. Automatic learning/retrieval, strong
+  comparators, whole costs, independent review and full CI remain open.
 - [ ] RME1-08 Broaden non-polynomial rules only with explicitly checked
   domains (division by zero, branch cuts, partiality), counterexamples and
   independent proof kernel. Avoid unsound general equivalence claims.

@@ -1044,3 +1044,63 @@ Full checkout/CI and actual conventional-baseline portfolio timing
 pending. Unused budget reallocation, stronger low-rank and rewrite
 competitors, general tensor semantics, independent proof and external
 frozen families remain open. No new branch/PR, no closed acceptance gate.
+
+
+### RME1-07 first typed operator transfer and paired proof/resource safeguards
+
+All five workflows at 14e31eee passed. Retrieved actual eight-arm
+Discovery artifact 16803458869 (run 49381288644): all eight arms
+completed all 68 cases and 4352 exact evaluations per arm. Rank-informed
+1201 operations, 839404892 acquisition wall ns, 164279013 evaluation wall
+ns, 130170 counted work, 26401 serialized program bytes; separable CSE
+1007, 646337132 ns, 141083946 ns, 50797 work, 23333 bytes respectively.
+Rank vs separable 1 win/9 ties/58 losses. Retain the negative result.
+Advanced sole feature ref to dc0a5bb0 for two-basis portfolio and ten-arm
+benchmark. Its exact-head CI must finish before promoting this child.
+
+Existing operator_learning.py learns univariate natural-number recovery
+operators with a different domain and Lean monotonicity checks. Do not
+duplicate or alter that mechanism. New rme_operator.py admits proposed
+rational-polynomial DAG templates (e.g. from existing rank search) after
+exact formal-variable proof replay. Typed field Q, 1–4 formal parameters,
+1–4 target variables, canonical bounded polynomial arguments. Explicit
+substitutions only: no automatic pattern retrieval/unification, no
+persistent library, no new proof authority. Direct monomial substitution
+independently binds the external target, while a distinct DAG inliner
+substitutes actual argument programs with hash-consed sharing. Exact
+final target replay required before selecting transfer.
+
+Engineering: operator and application content commitments, replay on
+every application, wrong-claim/tampered-rehashed template refusal,
+canonical input and arity/domain bounds. Shared total work cap covers
+template replay, direct substitution, expanded baseline acquisition and
+replay, optional inlining and replay. A smaller optional-transfer cap
+cannot discard a valid expanded baseline; required proof failure returns
+no program. Operator acquisition/admission outside application must be
+counted separately in whole-cost comparisons. No OS containment or
+authenticated provenance. Not an independent formal proof kernel.
+
+Actual local minimal package pytest 5 passed in 0.25s (Python 3.13.5);
+first run correctly rejected an erroneously expected target in test
+fixture, fixed the argument mapping and reran all tests. Exact existing
+kernel/compiler hashes e087318897faab8fdd97004576f119a892b92074 and
+4dad595dc073a130ccb53785a7a10730ec65f53e; rank source
+4dc861dd52e6626d9c674ad3da2b96363344109a and two-basis rank DAG
+268226cf5509dfb353e81d5f90a9fe57c7974b70. New tested blobs:
+rme_operator d79f31343d179d542241d69ef00641f8f5451b5d;
+tests 1b405459a0931bde0566df1d4f26ae4139410513.
+50 deliberately constructed square-template applications: all replayed,
+expanded CSE aggregate 615 operations, transferred 215, same hand-designed
+template 215 (50/50 wins vs expanded; no improvement over equal library).
+Application counted work 11717 total = 8104 required + 3613 optional,
+excludes prior template acquisition and admission. No matched runtime
+or strong conventional factorization claim. Existing rank search also
+supplied a four-parameter product template transferred to two variables
+with repeated arguments: 6 expanded operations to 2. Negative controls:
+93 insufficient mandatory caps, optional caps 0–34, false/rehashed
+template, unrelated target, invalid arity/canonical types, cancellation,
+constant substitution and non-polynomial domain refusal. Full repository
+CI pending. Still need autonomous template discovery/retrieval, stronger
+equal-budget competitors, acquisition and amortization measurements,
+independent families/checkers and resource isolation. RME1-07 remains
+open. No new branch/PR, no closed research acceptance gate.
