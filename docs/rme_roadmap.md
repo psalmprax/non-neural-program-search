@@ -25,3 +25,7 @@ All loops must use explicit state, termination conditions and cumulative resourc
 ## Integration order
 
 First close RDTE V.1 statistical, optimization, isolation and validation gates. Develop PCRG interfaces against existing RDTE certificates before connecting recurrent controllers. Implement RME I–VIII incrementally; each stage requires tests, independent replay and documented limitations before promotion. These are proposed TODOs, not completed features.
+
+### RME I bounded candidate
+
+See [proof-carrying reasoning graph](rme_i_reasoning_graph.md) for the initial exact polynomial and RDTE moment certificate verifier. RME I is not complete; live trust binding, broader proof rules, independent benchmarking and isolation remain gates.
