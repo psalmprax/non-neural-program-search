@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from audit_codebase import inspect_file, inventory
-from probe_package import members, run, probe, required_checks_pass, REQUIRED_SMOKES
+from probe_package import members, run, probe, required_checks_pass, REQUIRED_SMOKES, SMOKE
 
 
 class EngineeringAuditTests(unittest.TestCase):
@@ -80,6 +80,20 @@ class EngineeringAuditTests(unittest.TestCase):
         self.assertFalse(required_checks_pass(good))
         self.assertFalse(required_checks_pass({}))
 
+    def test_every_required_smoke_is_enforced(self):
+        compile(SMOKE, '<installed-smoke>', 'exec')
+        self.assertEqual(len(REQUIRED_SMOKES), 11)
+        self.assertEqual(len(set(REQUIRED_SMOKES)), len(REQUIRED_SMOKES))
+        for name in REQUIRED_SMOKES:
+            report = {'builds': {k:{'status':'PASS'} for k in ('wheel','sdist')},
+                      'install': {'status':'PASS'},
+                      'smokes': {k:{'status':'PASS'} for k in REQUIRED_SMOKES}}
+            self.assertTrue(required_checks_pass(report))
+            report['smokes'][name]['status'] = 'FAIL'
+            self.assertFalse(required_checks_pass(report), name)
+            report['smokes'].pop(name)
+            self.assertFalse(required_checks_pass(report), name)
+
     def test_probe_success_uses_separate_environment(self):
         calls=[]
         def fake(cmd,cwd,env,timeout=300):
@@ -92,10 +106,10 @@ class EngineeringAuditTests(unittest.TestCase):
             with patch('probe_package.subprocess.check_output',return_value='abc\n'),patch('probe_package.run',side_effect=fake):
                 r=probe(tmp)
             self.assertEqual(r['install']['status'],'PASS')
-            self.assertEqual(set(r['smokes']),{'nnps','scientia_x','umsd','qphase_n','xe','sx','cmx','voc_dc'})
+            self.assertEqual(set(r['smokes']),set(REQUIRED_SMOKES))
             self.assertTrue(all(cwd!=Path(tmp) for _,cwd,_ in calls))
             self.assertTrue(all('PYTHONPATH' not in env for _,_,env in calls))
-            self.assertTrue(all('-I' in cmd for cmd,_,_ in calls[-8:]))
+            self.assertTrue(all('-I' in cmd for cmd,_,_ in calls[-len(REQUIRED_SMOKES):]))
 
 
 if __name__=='__main__': unittest.main()

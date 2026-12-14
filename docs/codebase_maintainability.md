@@ -72,3 +72,7 @@ See [actual engineering reports and native repair candidate](engineering_baselin
 ## Installed native repair and first study extraction
 
 See [DeepCoder dependency repair](engineering_deepcoder_dependency.md). Actual installed native xe/sx/cmx checks passed; voc_dc dependency on run24 is addressed by a narrow candidate extraction. Required smoke gate now fails closed. Broader engineering gates remain open.
+
+## Reusable helper dependency audit
+
+See [verified DeepCoder repair and helper closure](engineering_helper_dependencies.md). All eight previous required installed checks passed; the candidate expands audited packaging and functional smokes. Broader engineering gates remain open.

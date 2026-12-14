@@ -251,3 +251,19 @@ as completion of a numbered implementation phase.
   CI and candidate native checks not yet run. See
   [DeepCoder packaging repair](engineering_deepcoder_dependency.md).
   ENG-01/02/03/07/08 remain open; no new mathematical experiment.
+
+- 2026-12-14: integrated saved 6d0fa3ba into PR #41 after all seven
+  807fcb1a workflows passed. Engineering #3 / 49211903696 passed the
+  fail-closed required gate; verified artifact 16717345925 digest and
+  merge revision 7c46d03d. Both builds, clean wheel install and all
+  eight smokes passed, including actual native DeepCoder boundaries.
+  [Reusable helper dependency audit](engineering_helper_dependencies.md):
+  15 remaining packaged-to-omitted static edges; ten existing helper
+  modules have audited internal closure, predicted remaining six edges.
+  Candidate adds their packaging metadata and expands the required
+  gate to eleven smokes (DeepCoder features, chain primitive replay,
+  bounded string synthesis). Eight local tooling controls passed in
+  2.601 s; full new installed functional checks not run locally.
+  Keep ENG-01/02/03/07/08 open; validate exact candidate, then address
+  sequence/state-guide/archive dependencies and native cache, before
+  refactoring or expanding mathematical research. No new algorithm.

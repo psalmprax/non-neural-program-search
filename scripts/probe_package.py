@@ -34,6 +34,35 @@ elif sys.argv[1] == 'voc_dc':
         f = m.NAMES.index(name)
         assert m.apply(f, args) == engine.apply(f, args) == expected
     print('DeepCoder native/Python boundary checks passed')
+elif sys.argv[1] == 'deepcoder':
+    feat, n, cards = m.make_featurizer()
+    task = {'sig': [m.L_], 'ins': [[[1, 2]], [[3, 4]]],
+            'outs': [[2, 3], [4, 5]], 'out_type': m.L_}
+    row = feat([x[0] for x in task['ins']], task['outs'])
+    assert len(row) == n == len(cards) and n > 6
+    assert tuple(row[:6]) == (1, 0, 20, 2, 1, 22), row[:6]
+    assert all(0 <= v < c for v, c in zip(row, cards))
+    task_row = m.task_features(task, feat, n)
+    assert len(task_row) == 2*n+2 and tuple(task_row[:n]) == tuple(row)
+    assert task_row[n:2*n] == [0]*n
+    print('DeepCoder feature generation passed')
+elif sys.argv[1] == 'nnps.chain':
+    for name in ('dsl','featsynth','reglang','autofeat','klearn','lab',
+                 'manylearn','manyops','seqmodels'):
+        dep = importlib.import_module(name)
+        assert pathlib.Path(dep.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve()), name
+    a = m.Actions([])
+    assert a.K == m.NPRIM == 24
+    rev = m.NAMES.index('rev')
+    assert a.funcs[rev]([3, 1, 2]) == m.run([rev], [3, 1, 2]) == [2, 1, 3]
+    print('Chain dependency and primitive replay passed')
+elif sys.argv[1] == 'nnps.strings':
+    ex = [(['ab', 'cd'], 'abcd'), (['x', 'yz'], 'xyz'), (['hello', ' w'], 'hello w')]
+    r = m.synthesize_strings(ex, time_limit=None, max_exec=100000, unify=False)
+    assert r and 'Concatenate' in r['text'], r
+    assert all(r['run'](x) == y for x, y in ex)
+    assert r['run'](['Q', 'rst']) == 'Qrst'
+    print('Bounded string synthesis and new-input replay passed')
 elif sys.argv[1] in ('sx', 'cmx'):
     import ctypes
     native = m._build() if sys.argv[1] == 'sx' else m.build()
@@ -42,7 +71,8 @@ elif sys.argv[1] in ('sx', 'cmx'):
 """
 
 
-REQUIRED_SMOKES = ('nnps','scientia_x','umsd','qphase_n','xe','sx','cmx','voc_dc')
+REQUIRED_SMOKES = ('nnps','scientia_x','umsd','qphase_n','xe','sx','cmx','voc_dc',
+                   'deepcoder','nnps.chain','nnps.strings')
 
 
 def required_checks_pass(report):
