@@ -575,3 +575,36 @@ no speedup claimed. Prepared as child of 64b2a8a0, not a new branch or PR;
 validate the retention refactor and predecessor first. Remaining work:
 measure optimized fresh cost, numerical startup, callback migration,
 containment and independent scientific evidence. GOV-09 and ENG-08 open.
+
+
+### Deferred-import validation and API/RDTE boundary — 14 December 2026
+
+All five workflows at 64b2a8a0 succeeded, including checkpoint regression.
+At 46627d56 Discovery run 49353071850 (artifact 16791857721) passed:
+655 main + 9 legacy tests, one external APEDP skip, all ten scorecard gates,
+including exact RDTE dispatch with numerical imports blocked. Compared
+actual worker profiles in artifacts 16786314497 and 16791857721: all four
+request and receipt digests identical across revisions; 40/40 executions
+in each profile succeeded. Fresh-process median wall microseconds:
+RDTE proposal 159956 -> 109937 (-31.270%), verification 154432 -> 111755
+(-27.635%); science proposal 202644 -> 203824 (+0.582%), verification
+203890 -> 204572 (+0.334%). Fresh RDTE CPU medians fell from 159043 to
+109344 and 153757 to 111235 us. Peak reported RSS remains approximately
+44 MiB for exact work and 51 MiB for numerical work; no memory improvement
+claim. Separate CI runners, five repetitions per arm, no general speedup
+or causal import-only estimate. Legacy exact requests remain faster;
+numerical overhead, callbacks and external containment remain open.
+
+Prepared dependent ENG-01/04 candidate: move exact RDTE source prefix
+unchanged to _rdte_core.py; rdte.py reexports every existing defined solver
+function/class and retains remember/learn_sequence bodies unchanged. API
+imports the core directly. Retain prior facade imports for compatibility.
+No mathematical algorithm, proof-admission, resource, memory schema or
+certificate schema change. Function defining module changes; private
+monkeypatching and introspection may need adaptation. Default-branch code
+search found no such caller, not an exhaustive external API audit.
+Added facade alias and modified-proof admission negative control with
+recomputed digest plus valid positive admission; existing generation and
+holdout tests retained. All 20 solver definitions are copied unchanged;
+full runtime/installed audit pending. Expected two cycles to become one,
+not yet validated. No new branches or PRs; no formal gate closure.

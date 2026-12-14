@@ -189,3 +189,30 @@ def test_tensor_factorization_and_heldout_replay():
     limited = discover(train, DiscoveryBudget(), evidence, strategy="tensor_factorization",
                        options={"max_rank": 1})
     assert limited.status == "NO_FIT"
+
+
+def test_rdte_facade_preserves_exact_solver_and_rejects_modified_proof(tmp_path):
+    import json
+    from scientia_x import api, _rdte_core
+
+    for name in ('design', 'recover', 'verify', 'propose', 'check_candidate'):
+        assert getattr(rdte, name) is getattr(_rdte_core, name)
+    assert api.rdte is _rdte_core
+    train, evidence = next(_curriculum())
+    memory = OperationMemory(tmp_path / 'admission.sqlite')
+    report = discover(train, DiscoveryBudget(), evidence, strategy='rdte')
+    assert report.status == 'VALIDATED' and report.validation['proof']
+    assert replay(train, evidence, report.certificate, report.digest)
+
+    # Recomputing a digest cannot validate a modified proof receipt.
+    changed = json.loads(report.certificate)
+    changed['validation']['proof'] = '0' * 64
+    invalid = replace(report, certificate=json.dumps(changed, sort_keys=True))
+    assert invalid.digest != report.digest
+    assert not replay(train, evidence, invalid.certificate, invalid.digest)
+    with pytest.raises(ValueError, match='proof'):
+        rdte.remember(memory, train, evidence, invalid)
+    assert not memory.operations and not memory.source_info
+
+    rdte.remember(memory, train, evidence, report)
+    assert train.problem_id in memory.source_info

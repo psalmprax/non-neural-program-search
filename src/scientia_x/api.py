@@ -15,7 +15,7 @@ import mmap
 from math import isfinite
 from time import monotonic
 
-from . import _inverse, _operator, rdte
+from . import _inverse, _operator, _rdte_core as rdte
 from ._rdte_arithmetic import fit_arithmetic, verify_arithmetic
 from ._rdte_tensor import fit_tensor, verify_tensor
 from ._sparse import SparseLimits
