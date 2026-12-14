@@ -116,3 +116,15 @@ register. The rows here are the items the specification schedules.
 | QPhase global phase, cost profiles; QEC-X preparation, readout, second size | `PLANNED` (Phase 8) | |
 | External proposer under isolation | `PLANNED` (Phase 9) | |
 | Packaging, licence, manifests | `PLANNED` (Phase 10) | No licence has been chosen |
+
+## Deferred extension: SEMANTIA-X
+
+Owner sequencing decision (12 December 2026): [SEMANTIA-X](semantia-x-roadmap.md), the proposed non-neural semantic understanding and evidence-grounded world-knowledge subsystem, is `PLANNED` / deferred. All SEM-01–SEM-12 milestones remain unimplemented. Finish and review the existing NNPS / SCIENTIA-X / AXIOM-X² programme and its declared validation gates first; the next active increment remains RESIDUAL-ABLATION-015C3B. Do not start semantic implementation without an explicit owner release of the sequencing gate. This addition changes no existing acceptance criteria, verifier contracts, production defaults or prior research status.
+
+## RDTE V / RME active research register
+
+See [progress and validation register](rdte_rme_progress.md) and [ordered TODO and acceptance gates](rdte_rme_todo.md) for the PR #41 research track. These documents distinguish bounded software validation from scientific claims and do not alter the repository-wide phase specification.
+
+## Consolidated project handover
+
+See [project status and remaining work](project_status_and_remaining_work.md) for the dated cross-project inventory of validated, candidate, outstanding and deferred work, original phases, research gate IDs and immediate sequence. The detailed registers and independent acceptance criteria remain authoritative.

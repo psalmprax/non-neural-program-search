@@ -1,0 +1,70 @@
+# RME1-05 — verified arithmetic DAG and matched CSE controls
+
+Compile bounded rational polynomial ASTs to a deterministic hash-consed
+straight-line program (constants, variables, add, multiply, negate; powers
+lowered to repeated multiplication). Commutative binary operand indices are
+sorted; instruction dependencies precede their consumers. Duplicate and dead
+instructions, forward references, cycles, invalid arities/types and incorrect
+pins are rejected. Deterministic compilation is not a unique normal form for
+all equivalent programs. The pin identifies bytes, not signer identity.
+
+Replay evaluates the program in exact polynomial semantics under the existing
+PCRG arithmetic bounds. The caller supplies the target expression and expected
+program pin; arithmetic cost is recomputed from instructions. The graph's
+dag_identity rule binds a program to a claim and checks both sides against
+the program with the shared arithmetic budget. It participates in transitivity
+and quarantine. The checker shares the existing rational normalization kernel;
+this is not independent Lean verification. No untrusted code is executed.
+
+Bound: 1024 instructions, 1–4 variables, existing PCRG input/bit/degree limits,
+100000 default work units per compile or verify. Structural checks and hash
+costs are not fully metered. The graph charges both replay checks; benchmark
+work sums individual calls. No hard OS memory/time isolation or exact global
+canonicalization claim.
+
+## Actual local tests and development experiment
+
+Command from local package directory: PYTHONPATH=. python -m pytest -q
+test_computational_dag.py /mnt/data/rme_i_representation/test_representation_search.py
+Result: 14 passed in 0.39s (7 DAG tests plus 7 prior Horner tests).
+The new suite includes 100 seeded repeated-subexpression cases and false
+identity controls, malformed programs, commitment mismatch, budget abstention,
+quarantine and transitivity.
+
+Reproduce from repository root:
+    PYTHONPATH=src python scripts/bench_computational_dag.py
+
+Same 60 constructed cases as RME I.3, not independent unseen data.
+All 60 verified. Fixed baseline verifies all six global variable orders
+and the expanded form under the same DAG arithmetic model.
+
+| Representation | Aggregate arithmetic operations |
+|---|---:|
+| Expanded unshared | 1552 |
+| Expanded DAG | 1309 |
+| Adaptive tree-selected unshared | 1010 |
+| Adaptive tree-selected DAG | 963 |
+| Best fixed-order DAG (including expanded) | 953 |
+| Per-case minimum over verified candidates | 943 |
+
+Adaptive vs fixed DAG: 8 wins, 35 ties, 17 losses. Adaptive costs 10 more
+operations in aggregate (1.05% more than 953). Choosing the cheaper existing
+verified graph case-by-case saves 10 operations (1.05%). This is a retrospective
+portfolio statistic, not a new DAG-objective optimizer or independent result.
+The previous tree-cost advantage does not survive the stronger baseline.
+
+Total counted work: prior optimizer 82798, additional fixed proposals 13784,
+compilation 27543, verification 54043. These units differ from evaluation
+operation counts; do not infer a runtime break-even. Cost model: one operation
+per unique add/mul/neg instruction; constants and variables free. Unshared
+counts arithmetic emissions before deduplication (power lowering reuses the
+base); this is not hardware cost, allocation, or measured runtime.
+
+## Remaining gates
+
+RME1-05 locally validated, integrated CI pending. RME1-06 must optimize the
+actual DAG objective, compare conventional factorization and competitive
+rewrite/equality-saturation methods, and measure acquisition plus repeated
+evaluation time/memory/storage with matched budgets. RME1-07 operator
+invention, RME1-08 broader semantics, independent checking and frozen
+benchmarks remain open. No RME II, RDTE V.2, Experiment 015B or stage promotion.

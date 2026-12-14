@@ -142,3 +142,47 @@ def test_checkpoint_binding_and_corruption(tmp_path):
     for bad in (False,0,2000001):
         with pytest.raises(ValueError):
             pf.advance(tmp_path/'bad.db',s,rows,targets,7,budget=5,lifetime=bad)
+
+
+def test_checkpoint_bytes_identical_at_equal_work(tmp_path):
+    """Characterize deterministic persistence, including the compact projection cut."""
+    p=tmp_path/'catalog.db'
+    assert rc.advance(p,2,5,budget=200000)['complete']
+    s=rc.CatalogSession(p,2,5)
+    rows=((0,0),(1,0)); targets=tuple((0,k) for k in range(-7,9))
+    kw=dict(lifetime=200000,capacity=4096,guarded=True)
+    resumed=tmp_path/'resumed.db'
+    previous=0
+    def stored(path):
+        with sqlite3.connect(path) as db:
+            return db.execute('SELECT body,digest FROM fused WHERE id=1').fetchone()
+    for cut in (1,112,113,1778,1779,2028,2029):
+        direct=tmp_path/f'direct-{cut}.db'
+        a=pf.advance(direct,s,rows,targets,7,budget=cut,**kw)
+        b=pf.advance(resumed,s,rows,targets,7,budget=cut-previous,**kw)
+        assert a['cumulative']==b['cumulative']==cut
+        assert stored(direct)==stored(resumed)
+        assert {k:v for k,v in a.items() if k not in ('attempts','restored')} == {
+            k:v for k,v in b.items() if k not in ('attempts','restored')}
+        if cut in (1778,1779):
+            assert b['phase']=='profile'
+        assert b['complete']==(cut==2029)
+        previous=cut
+
+
+def test_invalid_snapshot_object_is_explicit_and_unchanged(tmp_path):
+    import hashlib
+    p=tmp_path/'catalog.db'; q=tmp_path/'query.db'
+    assert rc.advance(p,1,5,budget=200000)['complete']
+    s=rc.CatalogSession(p,1,5)
+    rows=((0,),(1,)); targets=((0,1),)
+    kw=dict(budget=5,lifetime=100)
+    pf.advance(q,s,rows,targets,7,**kw)
+    body=b'[]'; digest=hashlib.sha256(body).hexdigest()
+    with sqlite3.connect(q) as db:
+        db.execute('UPDATE fused SET body=?,digest=?',(body,digest))
+    with pytest.raises(rc.CheckpointError,match='snapshot object'):
+        pf.advance(q,s,rows,targets,7,**kw)
+    with sqlite3.connect(q) as db:
+        assert db.execute('SELECT body,digest FROM fused WHERE id=1').fetchone()==(body,digest)
+

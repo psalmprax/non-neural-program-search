@@ -96,7 +96,7 @@ def advance(path,catalog,rows,targets,size,*,budget,lifetime,cpu_lifetime_us,wal
     path=Path(path).resolve(); catalog=Path(catalog).resolve(strict=True)
     if path==catalog: raise ValueError('distinct state and catalog required')
     identity=ph._digest((task,str(path),str(catalog),ph._file_digest(catalog),rc.fingerprint(),
-        tuple(ph._file_digest(Path(p)) for p in (__file__,ph.__file__,bf.__file__,pf.__file__,continuation.__file__)),
+        tuple(ph._file_digest(Path(p)) for p in (__file__,ph.__file__,bf.__file__,pf.__file__,pf.fused_snapshot.__file__,continuation.__file__)),
         lifetime,cpu_lifetime_us,wall_lifetime_us,memory,file_bytes,capacity,mode))
     def pack(v): return [[(Fraction(x).numerator,Fraction(x).denominator,type(x).__name__) for x in r] for r in v]
     request=dict(path=str(path),catalog=str(catalog),rows=pack(rows),targets=pack(targets),size=size,

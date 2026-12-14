@@ -1,0 +1,253 @@
+# RDTE V / RME — ordered TODO and acceptance gates
+
+Companion to [progress register](rdte_rme_progress.md),
+[RME roadmap](rme_roadmap.md) and [consolidated project status](project_status_and_remaining_work.md). Snapshot 14 December 2026.
+Use IDs in commits and update the progress register after every increment.
+Checked boxes mean the stated bounded subtask is supported by evidence, not
+that the parent research gate has passed. Unchecked implemented candidates
+need validation. This is a research work queue, not a promise of novel results.
+
+## P0 — repository integrity before further promotion
+
+- [x] INT-01 Consolidate PR #40 into #41 and retain both histories.
+- [x] INT-02 Inspect current PR, saved representation candidate and upstream
+  stage delta; five new upstream commits, eleven changed files.
+- [x] INT-03 Prepare ancestry-preserving reconciliation of stage and candidate;
+  retain both workflow and implementation-status changes.
+- [ ] INT-04 Verify exact new candidate/PR head against stage and run all
+  applicable workflows (including AXIOM-X if triggered); inspect failures,
+  skips and test coverage; fix before claiming completion.
+- [ ] INT-05 Independent review / explicit owner-approved promotion as
+  applicable; merge only when authorized. Preserve failed experiments.
+- [ ] INT-06 Keep this TODO list and progress log current after every increment.
+  Maintain [stage integration and branch preservation register](stage_branch_integration.md): 22 contained refs and 22 merged records rechecked, 13 historical rows received targeted content review; restored unique mixed-domain tests pending CI. Shared-file reconciliation, promotion and safe retirement remain open.
+
+## P0/P1 — implementation quality and maintainability
+
+See [maintainability remediation](codebase_maintainability.md) for the
+stage-pinned review, verified counts and acceptance criteria. These tasks
+are engineering controls, not a substitute for the RDTE/RME science gates.
+
+- [ ] ENG-01 Reproducible architecture, complexity, typing and dependency inventory.
+  Full baseline report collected (736 parsed files, 6260 functions); static cycles and missing package imports analyzed. API classification, reachability and native review pending.
+- [ ] ENG-02 Characterize clean wheel/sdist build and installed-package behavior.
+  Actual installed xe/sx/cmx and voc_dc repairs verified; all eight required smokes passed at 6d0fa3ba. Ten-helper packaging integrated at c2b96130; engineering #4 passed all eleven installed smokes. Remaining full-head CI, broader adapter and actual NNPS sdist-install validation pending. Separate round-trip gate implemented in dependent candidate; actual run pending. Dependent native-cache candidate migrates ctxmix/distsearch/genrel, packages their helpers and adds three more installed checks (14 total); five real GCC tests and fixture packaging passed locally. See [native cache evidence](engineering_native_cache.md). See [helper closure evidence](engineering_helper_dependencies.md).
+- [ ] ENG-03 Separate study scripts and preserve reproduction/entry points.
+  First bounded extraction: installed voc_dc no longer depends on run24 (actual native smoke passed); historical parity checks and further dependency separation remain under review. Archive preflight and explicit installed-wheel refusal implemented as dependent candidate; full historical/installed tests pending.
+- [ ] ENG-04 Characterize and refactor high-risk functions, starting with persistent_fused.advance.
+  First narrow snapshot I/O extraction and five actual SQLite tests in dependent candidate; full exact-search parity and seven-cut characterization pending CI. See [snapshot evidence](engineering_fused_snapshot.md). Remaining phase-machine decomposition and other high-risk functions open.
+- [ ] ENG-05 Add precise types to selected public package APIs and check them.
+- [ ] ENG-06 Decompose xe.c and make state ownership explicit; preserve exact behavior and limits.
+- [ ] ENG-07 Complete reliable non-editable packaging, clean-install CI and license decision.
+- [ ] ENG-08 Add import boundaries, skip reporting, incremental lint/type/build gates and regression controls.
+- [ ] ENG-09 Repeat comparable quality audit and review; no promised score.
+
+Priority after the existing DAG integration: ENG-01/02; then incremental
+refactoring with mathematical regression tests. Keep RME1-06 open and all
+later research gates intact.
+
+## P1 — RDTE V.1 scientific and optimization limitations
+
+- [x] RD-01 Exact sparse obstruction, moment/contrast and bounded annihilator
+  certificates exist; statistical noise and covariance variants implemented.
+- [x] RD-02 Point and batch split-conformal commitments and explicit sampling
+  ID separation; prior repository CI passed.
+- [ ] RD-03 Calibrate covariance, dependence, likelihood uncertainty, contamination
+  and distribution-shift bounds using independent data. Report simultaneous
+  coverage and uncertainty, negative controls and assumption violations.
+  Do not claim arbitrary conditional coverage or independence from IDs.
+- [ ] RD-04 Validate noisy continuous inference, censoring, model misspecification
+  and nonlinear/out-of-class nuisance; preregister acceptance and abstention.
+- [ ] RD-05 Complete resource-aware Pareto frontier or certified bounded gaps;
+  evaluate strong mixed measurement/decoder baselines; preserve trade-offs.
+- [ ] RD-06 Extend GICO-X beyond finite bounded grammar only with independent
+  mathematical certificates; no general tensor-spectrum claim without proof.
+- [ ] RD-07 Independent APEDP integration with frozen version and governance;
+  existing pinned bridge is a bounded integration check, not full validation.
+- [ ] RD-08 Preregister independent frozen families and measured evidence,
+  compare strong symbolic/tool-augmented and simple lookup/interpolation
+  baselines under matched resources; report failures and uncertainty.
+- [ ] RD-09 Independent mathematical verification of relevant certificates
+  (Lean or independently implemented checker); document trust assumptions.
+- [ ] RD-10 Close RDTE V.1 review gate before RDTE V.2.
+
+## P1 — evidence governance (external deployment track)
+
+- [x] GOV-01 Canonical model/calibration/query commitments; declared separation.
+- [x] GOV-02 Signed ledger and incremental verification in static-key journal;
+  bounded local benchmark; actual predictor broker passed CI.
+- [x] GOV-03 Versioned policy, rotation, quarantine and witnessed chain audit.
+- [x] GOV-04 Governed transactional journal and post-commit witness checks.
+- [x] GOV-05 Shared authoritative release reservation, process-crash and
+  cross-process controls; V6 CI passed. Single trusted coordination domain.
+- [ ] GOV-06 Deploy independently controlled trust roots, current policy source,
+  timestamp/witness service, protected-label ACL and authenticated remote
+  execution. Demonstrate freshness, independent hosting and no direct bypass.
+- [ ] GOV-07 Protect against entire database rollback, witness equivocation and
+  root/witness compromise. Define key recovery, legacy migration and continuity;
+  preserve consumed IDs across recovery.
+- [ ] GOV-08 If distributed operation is required, define fault model and
+  consensus/linearizability protocol, test partition, restart, duplicate and
+  ambiguous commits. Do not claim it from SQLite locking.
+- [ ] GOV-09 Bound CPU, memory, wall time, file output, subprocesses and callbacks
+  at OS level; verify no protected data access. Reuse existing resource-limited
+  worker infrastructure where compatible; new PCRG path is not yet isolated.
+- [ ] GOV-10 Measure integrated overhead, harden malformed-input handling,
+  optimize governed full policy replay and audit recovery; verify equivalence
+  against full replay, not just speed. External gates remain open even if
+  mathematical development proceeds on development-only data.
+
+## P1 — RME I: proof-carrying reasoning and structure discovery
+
+- [x] RME1-01 Content-addressed typed graph, topological replay, exact rational
+  identities, counterexamples, transitivity and RDTE moment checking; CI passed.
+- [x] RME1-02 Exact residual diagnosis, bounded constructive witness and
+  replayable algebraic repair; local tests and obstruction discovery CI passed.
+- [x] RME1-03 Signed calibration binding, quarantine and scope separation;
+  code and discovery CI passed at obstruction head; no empirical-to-proof rule.
+- [x] RME1-04 Integrated adaptive Horner candidate; compare expanded,
+  every fixed order and original with exact replay; 7 local tests and 60 cases
+  recorded; six reconciled-head workflows passed (1557b253).
+- [x] RME1-05 (bounded implementation CI validated at 0063410f): represent executable arithmetic as a canonical
+  topologically ordered DAG/straight-line program; share identical operations,
+  validate arity/types/dependencies, reject cycles, tampering and unused nodes
+  as appropriate, bound nodes/bit growth/work. Verify exact polynomial semantics
+  without trusting a claimed cost. Test zero, constants, powers, cancellations,
+  duplicate subexpressions, negative cases and budget abstention.
+- [ ] RME1-06 NEXT MATH TASK: optimize the DAG cost directly and compare ordinary hash-consing/CSE, conventional factorization,
+  fixed-order Horner+CSE and adaptive+CSE under the SAME cost model and inputs.
+  Add competitive equality-saturation or equivalent rewrite-search baseline.
+  Include acquisition, verification, storage, repeated evaluation, peak memory
+  and CPU/wall time; calculate break-even only in commensurate units.
+- [ ] RME1-07 Learn reusable factorizations/operators beyond structural CSE:
+  typed parameterized patterns, substitution checks, domain constraints,
+  generalization and exact proof obligations. Compare equal-library and
+  equal-budget hand-designed baselines. If improvement vanishes, report it.
+- [ ] RME1-08 Broaden non-polynomial rules only with explicitly checked
+  domains (division by zero, branch cuts, partiality), counterexamples and
+  independent proof kernel. Avoid unsound general equivalence claims.
+- [ ] RME1-09 Integrate checked UMSD/Lean certificates and RDTE statistical
+  certificates with distinct evidence types; graph-bound revocation and
+  authenticated snapshots. Do not upgrade annotations to proofs.
+- [ ] RME1-10 Freeze new families and matched budgets independently of
+  development, include known negative controls, record failure rates and
+  uncertainty. Require independent replay/review before closing RME I.
+
+## P1/P2 — tensor-geometric reasoning (GICO-X integration)
+
+See [tensor-geometric reasoning integration](tensor_geometry_integration.md)
+for the current source inventory, mathematical boundaries and acceptance
+criteria. Existing bounded tensor geometry is implemented on PR #41;
+the unified RME integration and general asymptotic theory are not.
+
+- [ ] TG-01 Inventory tensor interfaces, field/axis contracts, resource model and dependencies (with ENG-01/02).
+- [ ] TG-02 Bind exact finite tensor and geometric certificates to PCRG; preserve obstruction vs feasibility distinction (RME1-09).
+- [ ] TG-03 Strengthen higher-dimensional width and price bounds with independently checked normalization (RD-06).
+- [ ] TG-04 Implement typed tensor-aware DAG/contraction plans and matched cost comparisons (RME1-06).
+- [ ] TG-05 Obstruction-guided representation proposals with equal-budget cold controls (RME1-07).
+- [ ] TG-06 Extend certified spectral/asymptotic bounds for declared families; no general exact oracle (RD-06/RME1-09).
+- [ ] TG-07 Research degeneration and border rank/subrank with explicit field/limit semantics and proof obligations.
+- [ ] TG-08 Persistent verified tensor knowledge and reusable operators (gated by RME II–V).
+- [ ] TG-09 Preregister independent frozen tensor benchmarks and matched physical/resource comparisons.
+- [ ] TG-10 Research new geometric invariants and representations; independent novelty and net-benefit evidence (gated by RME VI–VIII).
+
+## P1/P2 — tensor geometry versus neural architectures and quantum-inspired computing
+
+See [tensor geometry versus transformers](tensor_geometry_vs_transformers.md)
+and [TGSC quantum-inspired computing](tgsc_quantum_inspired.md). These are
+research hypotheses and scoped acceptance gates, not new implementation
+claims or authorization to begin deferred semantic work.
+
+- [ ] CMP-01 Define task-specific hypotheses, success/abstention criteria and resource models.
+- [ ] CMP-02 Establish strong symbolic, tensor-network and tool-augmented neural/transformer comparators with matched information/resources.
+- [ ] CMP-03 Ablate geometry, obstruction pruning, verification, recurrence and memory; charge total costs and report losses.
+- [ ] CMP-04 Independently preregister/freeze comparative tasks and verify scoped gains with uncertainty.
+- [ ] TGSC-01 Audit QPhase/GICO-X/PCRG interfaces and semantics with ENG-01/02 and TG-01.
+- [ ] TGSC-02 Design typed tensor/circuit IR; distinguish general algebraic restrictions from quantum realizability.
+- [ ] TGSC-03 Exact bounded complex/algebraic amplitude semantics and independent quantum-circuit reference checks.
+- [ ] TGSC-04 Verified tensor-network lowering and contraction planning with measured resource costs (TG-04/RME1-06).
+- [ ] TGSC-05 Evaluate MPS/TTN and later MERA where justified; bound exactness, bond growth and approximation.
+- [ ] TGSC-06 Geometry-guided circuit synthesis against equal-resource standard optimizers (TG-05/RME1-07).
+- [ ] TGSC-07 Test interference-inspired symbolic proposals against ordinary exact search; no assumed quantum advantage.
+- [ ] TGSC-08 Verified reusable tensor/circuit operator memory (gated by RME II–V).
+- [ ] TGSC-09 Independent tensor/circuit simulator and synthesis benchmarks; separate classical simulation from physical quantum advantage.
+- [ ] TGSC-10 Research novel geometric invariants/representations (gated by RME VI–VIII).
+
+## P1/P2 — arithmetic tensor geometry and number theory (ATG)
+
+See [matrix multiplication, Schanuel and RH](tensor_geometry_number_theory.md)
+and [ATG acceptance gates](arithmetic_tensor_geometry_roadmap.md). The external
+research releases are motivation; no universal proof or theorem from them
+has been reproduced by this repository. Preserve prior TG/CMP/TGSC tasks.
+
+- [ ] ATG-01 Audit pinned source/theorem dependencies and reproduce selected small arithmetic tensor geometry lemmas; include exact finite matrix multiplication controls (ENG-01/02, TG-01).
+- [ ] ATG-02 Exact rational/algebraic number fields and checked field embeddings, with independent arithmetic controls.
+- [ ] ATG-03 Exact prime valuations, finite-precision p-adic arithmetic and valuation-aware tensors.
+- [ ] ATG-04 Certified arithmetic height and product-formula calculations with explicit place normalization.
+- [ ] ATG-05 Scoped adelic tensor comparison with verified local/global hypotheses and witnesses.
+- [ ] ATG-06 Algebraic differentials and transcendence-degree certificate research; audit period/monodromy dependencies, not numerical independence claims.
+- [ ] ATG-07 Arithmetic obstruction discovery with sound inequalities, constructive controls and matched conventional search.
+- [ ] ATG-08 Integrate typed arithmetic certificates with GICO-X, UMSD and PCRG, dependency pins, quarantine and bounded replay.
+- [ ] ATG-09 Research automatic discovery of arithmetic invariants and reusable operators (gated by RME IV–VIII).
+- [ ] ATG-10 Independent formal proof and frozen comparative benchmarks, including resource/negative controls and reviewed theorem statements.
+
+## P1/P2 — unified non-neural mathematical intelligence (cross-track integration)
+
+See [unified architecture and evaluation](unified_mathematical_intelligence.md).
+UNI IDs are shared integration acceptance gates, not duplicate implementations.
+Existing ENG, RD, GOV, RME, TG, CMP, TGSC, ATG and OMLE criteria remain intact.
+
+- [ ] UNI-01 Shared architecture/dependency inventory, typed interfaces and trust/cost boundaries (ENG-01/02, TG-01, TGSC-01, ATG-01).
+- [ ] UNI-02 Independently verified cross-representation translation with domain/shape/field and tamper controls (TG-02/04, TGSC-02, ATG-08, RME1-09).
+- [ ] UNI-03 Resource-aware representation selection and sound obstruction pruning; strong matched baselines and full acquisition/verification cost (RME1-06, TG-05, CMP-01/03).
+- [ ] UNI-04 Verified reusable operator and representation synthesis, explicit starting grammar, equal-library/equal-budget comparisons and independent transfer (RME1-07 and relevant later gates).
+- [ ] UNI-05 Persistent verified knowledge and bounded recurrent learning, replay, revocation and rollback (gated by RME II–V).
+- [ ] UNI-06 Whole-system resource/evidence accounting and independent validation, including failures and abstentions (RD-03–09, GOV-09/10, CMP-01–03).
+- [ ] UNI-07 Preregister matched symbolic, tensor/circuit and tool-augmented neural STEM benchmarks; measure coverage, correctness and net resource benefit (CMP-02/04, TG-09, TGSC-09, ATG-10, RME1-10).
+- [ ] UNI-08 Governed discovery-strategy evolution and multigeneration net-benefit evaluation (gated by RME VI–VIII).
+
+## P2 — subsequent RME gates (not started as completed milestones)
+
+| ID | Stage | Required acceptance evidence |
+|---|---|---|
+| RME2 | Persistent recurrent mathematical state | Immutable versioned snapshots, deterministic transitions, authenticated dependency pins, atomic crash recovery/rollback, bounded memory and equivalence to replay |
+| RME3 | Obstruction-driven reasoning recurrence | Typed failures, bounded termination, no repeat-state loops or final-holdout tuning; matched nonrecurrent ablation |
+| RME4 | Knowledge consolidation | Canonical equivalent representations, deduplicated reusable certificates, revocation propagation, cumulative acquisition and frozen-family transfer |
+| RME5 | Meta-operator synthesis | Typed operators with domains, preconditions, invariants, costs and independent proofs; matched fixed grammar/library comparison |
+| RME6 | Strategy synthesis | Learn strategy from development evidence alone; matched resources and information, recurrence/memory/failure-learning ablations |
+| RME7 | Governed architecture evolution | Isolated proposals, immutable external verifier, signed artifacts, explicit promotion authority, resource caps, rollback |
+| RME8 | Independent multigeneration RSI evaluation | Preregistered fresh tasks, negative controls, cumulative costs, cold/warm starts, repeatable net benefit with uncertainty and saturation reported |
+
+All RME2–RME8 remain gated. Explicit algorithmic derivation traces and
+recurrent state transitions are intended, not neural recurrence or hidden
+natural-language reasoning. No automatic self-modification of evaluation
+standards or evidence access.
+
+## P2 — AXIOM-X² Experiment 015 / 015B and research stage sequence
+
+- [ ] OMLE-01 Reconcile Experiment 014/015 code and documented baselines with
+  current consolidated implementation; local 015 was not promoted.
+- [ ] OMLE-02 Resolve four-variable nonlinear optimization with certified
+  bounds or explicit unresolved outcome; verify correlated fault domains
+  and nonuniform physical/complexity costs against strong baselines.
+- [ ] OMLE-03 Implement demand-driven operator and separating-constraint
+  generation (015B), rather than enumerating every operator first. Compare
+  full MILP, constraint-only and joint search at matched resources; prove
+  any lower bound and replay all fault cases in the declared finite model.
+- [ ] OMLE-04 Demonstrate representations not efficiently constructed by
+  competing methods, rather than only cheaper acquisition of the same
+  library; independent frozen-family transfer and cumulative cost accounting.
+- [ ] GATE-01 RDTE V.2, Experiment 015B, RME II and owner's stages 3–7 require
+  prerequisite closure and review. SEMANTIA-X remains deferred until the
+  owner explicitly releases its sequencing gate.
+
+## Work ordering and reporting
+
+Resolve regressions, upstream drift and current-head CI first. Carry out
+ENG-01/02 before larger architectural expansion; apply the engineering
+acceptance criteria in bounded increments. Develop
+RME1-05/06 on bounded development-only inputs while separately tracking
+external deployment requirements; do not promote RME II or other gated stages.
+After every increment update [progress](rdte_rme_progress.md) with evidence,
+limitations, negative results, exact commit, CI state and next TODO IDs.
+No arbitrary percentage-complete score: the tasks have unequal uncertainty.

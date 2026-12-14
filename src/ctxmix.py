@@ -9,12 +9,13 @@ fit(train, delayed=True) trains the mixer on every training stream BEFORE that s
 which is the situation at test time (see ctxmix.c).
 
 Counts tables are sized from the training data. See ctxmix.c for the model."""
-import ctypes, os, subprocess
+import ctypes, os
+
+from nnps_native_cache import build_shared
 
 import numpy as np
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-_SO = os.path.join(_HERE, "libctxmix.so")
 TEXT_CAP = {2: 14, 3: 20, 4: 14, 5: 20, 6: 20}                 # log2 table sizes that are always enough for the small text contexts
 TEXT_NAMES = ["word", "prev word + word", "symbol before last", "two symbols before last", "symbol above", "symbol above + last",
               "indentation", "line so far"]
@@ -22,11 +23,7 @@ TEXT_NAMES = ["word", "prev word + word", "symbol before last", "two symbols bef
 
 def _lib():
     src = os.path.join(_HERE, "ctxmix.c")
-    if not os.path.exists(_SO) or os.path.getmtime(_SO) < os.path.getmtime(src):
-        tmp = f"{_SO}.{os.getpid()}.tmp"                       # build aside and rename: a running process keeps its copy
-        subprocess.run(["gcc", "-O3", "-march=native", "-shared", "-fPIC", "-std=gnu11", "-o", tmp, src, "-lm"], check=True)
-        os.replace(tmp, _SO)
-    lib = ctypes.CDLL(_SO)
+    lib = ctypes.CDLL(build_shared(src, ("-O3", "-march=native", "-shared", "-fPIC", "-std=gnu11"), ("-lm",)))
     P = np.ctypeslib.ndpointer
     lib.cm_new.restype = ctypes.c_void_p
     lib.cm_new.argtypes = [ctypes.c_int, ctypes.c_int, P(np.int32), P(np.int32), P(np.int32), P(np.int32), P(np.int32), ctypes.c_int, ctypes.c_int,

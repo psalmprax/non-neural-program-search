@@ -23,7 +23,8 @@ def valid(coefficients):
 
 
 def validate_options(options):
-    if (type(options) is not dict or len(options) > 2 or set(options) - {"operators", "procedures"}
+    if (type(options) is not dict or len(options) > 3 or set(options) - {"operators", "procedures", "decoder"}
+            or options.get("decoder", "legacy") not in ("legacy", "bracket")
             or type(options.get("operators")) not in (tuple, list)
             or not 1 <= len(options["operators"]) <= 16
             or not all(valid(c) for c in options["operators"])):
@@ -102,6 +103,75 @@ def _decode(coefficients, y, meter):
     return None
 
 
+def _root_hint(n, degree, meter):
+    """Integer Newton iteration; exact floor root, no floating-point hint."""
+    if n <= 1:
+        return n
+    x = 1 << ((n.bit_length()+degree-1)//degree)
+    while True:
+        meter.charge()
+        q = ((degree-1)*x + n//meter.check(x**(degree-1)))//degree
+        if q >= x:
+            return x
+        x = q
+
+
+def _decode_bracket(coefficients, y, meter):
+    """Leading-term root hint; exact monotone bracketing and equality check.
+
+    Only used with the same monotonicity precondition as the legacy decoder.
+    Root iterations and every forward probe debit the work budget.
+    """
+    if y <= coefficients[0]:
+        meter.charge()
+        return 0 if y == coefficients[0] else None
+    d = len(coefficients)-1
+    guess = meter.check(_root_hint((y-coefficients[0])//coefficients[-1],d,meter))
+
+    def probe(t):
+        meter.charge()
+        return evaluate(coefficients, meter.check(t), meter.check)
+
+    v = probe(guess)
+    if v == y:
+        return guess
+    step = 1
+    if v < y:
+        lo = guess+1
+        while True:
+            hi = guess+step
+            value = probe(hi)
+            if value == y:
+                return hi
+            if value > y:
+                hi -= 1
+                break
+            lo,step = hi+1,step*2
+    else:
+        hi = guess-1
+        while True:
+            lo = max(0,guess-step)
+            value = probe(lo)
+            if value == y:
+                return lo
+            if value < y:
+                lo += 1
+                break
+            if lo == 0:
+                return None
+            hi,step = lo-1,step*2
+    while lo <= hi:
+        t = (lo+hi)//2
+        value = probe(t)
+        if value == y:
+            return t
+        if value < y:
+            lo = t+1
+        else:
+            hi = t-1
+    return None
+
+
 def _coordinate(names, terms, weights):
     expr = None
     for term, c in zip(terms, weights, strict=True):
@@ -159,7 +229,8 @@ def _search(problem, budget, options, meter):
             continue
         decoded = []
         for y in ys:
-            q = _decode(coefficients, y, meter)
+            decoder = _decode_bracket if options.get("decoder") == "bracket" else _decode
+            q = decoder(coefficients, y, meter)
             if q is None:
                 break
             decoded.append(q)

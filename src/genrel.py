@@ -402,7 +402,9 @@ class UnionTarget(DS.Relations):
 # Study 21 found that relations which transform only the target lose nothing against relations that also run
 # functions on a state's variables, and that graded pooling closes the gap to the hand-written set. Relations of
 # that kind need the transformed targets once per task and then only comparisons per value, which relkern.c does.
-import ctypes, os, subprocess
+import ctypes, os
+
+from nnps_native_cache import build_shared
 
 _RK = None
 KIND = {"EQ": 0, "LT": 1, "CONST": 2, "LREL": 3, "LENR": 4, "FIXT": 5}
@@ -412,12 +414,8 @@ def _rk():
     global _RK
     if _RK is None:
         here = os.path.dirname(os.path.abspath(__file__))
-        src, so = os.path.join(here, "relkern.c"), os.path.join(here, "librelkern.so")
-        if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(src):
-            tmp = f"{so}.{os.getpid()}.tmp"
-            subprocess.run(["gcc", "-O3", "-shared", "-fPIC", "-std=gnu11", "-o", tmp, src], check=True)
-            os.replace(tmp, so)
-        _RK = ctypes.CDLL(so)
+        src = os.path.join(here, "relkern.c")
+        _RK = ctypes.CDLL(build_shared(src, ("-O3", "-shared", "-fPIC", "-std=gnu11")))
         _RK.rk_reduce.restype = None
         _RK.rk_reduce.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p]
         _RK.rk_vector.restype = None

@@ -18,6 +18,9 @@ on:
       - 'data/rdte_iv/**'
       - 'docs/rdte_iv.md'
       - 'scripts/bench_rdte_iv.py'
+      - 'scripts/bench_gico.py'
+      - 'scripts/bench_rdte_limits.py'
+      - 'docs/rdte_v.md'
       - 'scripts/bench_latent_geometry.py'
       - 'scripts/transition_challenges.py'
       - 'scripts/bench_vtx.py'
@@ -50,6 +53,9 @@ on:
       - 'data/rdte_iv/**'
       - 'docs/rdte_iv.md'
       - 'scripts/bench_rdte_iv.py'
+      - 'scripts/bench_gico.py'
+      - 'scripts/bench_rdte_limits.py'
+      - 'docs/rdte_v.md'
       - 'scripts/bench_latent_geometry.py'
       - 'scripts/transition_challenges.py'
       - 'scripts/bench_vtx.py'
@@ -103,7 +109,7 @@ jobs:
             src/test_scientia_x_integration.py src/test_scientia_x_api*.py \
             src/test_scientia_x_rdte*.py src/test_scientia_x_coordinate_edits.py \
             src/test_scientia_x_lean*.py src/test_scientia_x_inverse*.py \
-            src/test_scientia_x_operator*.py \
+            src/test_scientia_x_operator*.py src/test_scientia_x_obstruction_synthesis.py src/test_scientia_x_sparse_obstruction.py src/test_scientia_x_noisy_obstruction.py src/test_scientia_x_calibrated_obstruction.py src/test_scientia_x_contrast_obstruction.py src/test_scientia_x_annihilator.py src/test_scientia_x_optimal_annihilator.py src/test_scientia_x_covariance_annihilator.py src/test_scientia_x_robust_annihilator.py src/test_scientia_x_covariance_calibration.py src/test_scientia_x_median_obstruction.py src/test_scientia_x_moment_calibration.py src/test_scientia_x_dependent_obstruction.py src/test_scientia_x_dependence_calibration.py src/test_scientia_x_predictive_calibration.py src/test_scientia_x_evidence_ledger.py src/test_scientia_x_evidence_trust.py src/test_scientia_x_governed_evidence.py src/test_scientia_x_release_authority.py src/test_scientia_x_reasoning_graph.py src/test_scientia_x_obstruction_reasoning.py src/test_scientia_x_reasoning_evidence.py src/test_scientia_x_representation_search.py src/test_scientia_x_computational_dag.py src/test_scientia_x_batch_prediction.py src/test_scientia_x_continuous_tradeoff.py \
             src/test_scientia_x_hidden_structure.py src/test_scientia_x_latent_geometry.py \
             src/test_scientia_x_transition_challenges.py src/test_scientia_x_witness_data.py \
             src/test_scientia_x_vtx*.py \
@@ -112,6 +118,7 @@ jobs:
             src/test_scientia_x_isolation_resources.py src/test_scientia_x_science.py \
             src/test_scientia_x_ranking.py src/test_scientia_x_self_improvement.py \
             src/test_scientia_x_scorecard.py src/test_scientia_x_composition.py \
+            src/test_scientia_x_gico*.py src/test_scientia_x_rdte_limits.py \
             --junitxml=discovery-regressions.xml
       - name: Replay sparse recovery and blind validation
         run: |
@@ -283,6 +290,24 @@ jobs:
               print(name, result["proposal"]["transition"]["knot"], trial["prediction_mae"], result["mae"])
           print({k: r["status"] for k, r in real["noise_power"].items()}, report["cost"])
           PY
+      - name: Check finite geometric information and tensor obstruction pilot
+        run: |
+          python scripts/bench_gico.py > gico.json
+          python - <<'PY'
+          import json
+          with open("gico.json") as f:
+              report = json.load(f)
+          assert report["lean"]["status"] == "VERIFIED"
+          assert len(report["cases"]) == 8
+          assert report["guarded_checks"] < report["cold_checks"]
+          for case in report["cases"]:
+              assert case["guarded"]["upper_price"] == case["cold"]["upper_price"]
+          print(report)
+          PY
+      - name: Compare matched inverse decoders and blocked prediction
+        run: |
+          python scripts/bench_rdte_limits.py > rdte-limits.json
+          cat rdte-limits.json
       - name: Check physical baselines and rational controls
         run: |
           cargo test --offline --manifest-path axiom_x/Cargo.toml --test vtx
@@ -322,6 +347,8 @@ jobs:
             operator-proofs/*
             operator-benchmark.json
             rdte-iv.json
+            gico.json
+            rdte-limits.json
             vtx-baselines.json
             vtx-ii.json
             representation-evolution.json

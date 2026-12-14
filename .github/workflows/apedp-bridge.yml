@@ -1,0 +1,79 @@
+name: Pinned APEDP wave bridge
+on:
+  push:
+    branches: [stage]
+    paths:
+      - 'src/**'
+      - 'scripts/bench_vtx.py'
+      - '.github/workflows/apedp-bridge.yml'
+  pull_request:
+    branches: [stage]
+    paths:
+      - 'src/**'
+      - 'scripts/bench_vtx.py'
+      - '.github/workflows/apedp-bridge.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: apedp-bridge-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  apedp-wave:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      PYTHONPATH: src:.external/apedp
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: psalmprax/science
+          ref: 5ad5bb228d682bf1c184fe7d60c26685f8c65c86
+          path: .external/apedp
+          persist-credentials: false
+          sparse-checkout: |
+            apedp
+            apedp_dyn
+            apedp_referee
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -e ".[core-tests]" "pint>=0.21" "sympy>=1.12" "scipy>=1.10" "networkx>=3"
+      - name: Require actual pinned APEDP and execute the wave control
+        run: |
+          test "$(git -C .external/apedp rev-parse HEAD)" = 5ad5bb228d682bf1c184fe7d60c26685f8c65c86
+          python - <<'PY'
+          from pathlib import Path
+          import apedp_dyn
+          assert Path(apedp_dyn.__file__).resolve().is_relative_to(Path(".external/apedp").resolve())
+          from apedp_dyn import Parameter, enumerate_coupled, fit_candidate, prune_admissible, select_by_train_loss
+          PY
+          python -m pytest -q src/test_scientia_x_vtx.py::test_apedp_discovers_coupling --junitxml=apedp-wave.xml
+          python scripts/bench_vtx.py --apedp > vtx-apedp.json
+          python - <<'PY'
+          import json
+          import xml.etree.ElementTree as ET
+          root = ET.parse("apedp-wave.xml").getroot()
+          suite = root if root.tag == "testsuite" else root.find("testsuite")
+          assert int(suite.attrib["tests"]) == 1
+          assert all(int(suite.attrib[k]) == 0 for k in ("skipped", "errors", "failures"))
+          wave = json.load(open("vtx-apedp.json"))["synthetic_apedp"]
+          assert wave["selected"] == "coupled"
+          assert wave["models"]["coupled"]["passed"]
+          assert not wave["models"]["uncoupled"]["passed"]
+          print(wave)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: apedp-wave-bridge
+          path: |
+            apedp-wave.xml
+            vtx-apedp.json
+          if-no-files-found: warn

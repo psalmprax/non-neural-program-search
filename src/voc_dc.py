@@ -1,11 +1,11 @@
 """The DeepCoder-style language (studies 11-27) as a vocabulary of xe.c, under the benchmark's interpreter
-(run24.bench()). Used only to check that xe.c reproduces oeg.c."""
+(deepcoder_benchmark.bench()). Used only to check that xe.c reproduces oeg.c."""
 import ctypes
 
 import deepcoder as DC
-import run24 as R24
+import deepcoder_benchmark as benchmark
 
-R24.bench()
+benchmark.bench()
 NAME = "dc"
 ELEM = ctypes.c_int8
 MAXLEN = 10
@@ -22,7 +22,7 @@ def apply(f, args):
 
 
 def sample_inputs(rng, sig):
-    return R24.sample_inputs(rng, sig, dict(R24.SPECS["bench"], n_ex=5))
+    return benchmark.sample_inputs(rng, sig, dict(benchmark.SPECS["bench"], n_ex=5))
 
 
 def to_codes(v):

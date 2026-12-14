@@ -636,3 +636,8 @@ claim.
 5. Extend continuous models to domain-specific, multivariate and heavy-tailed measurement processes, and test them against independently generated scientific measurements. Keep fixed equal allocation as the default until adaptive allocation wins replicated paired studies.
 
 Each increment must be ablated and benchmarked. Features that fail their declared acceptance criteria should be revised or removed.
+
+
+## Deferred extension: SEMANTIA-X
+
+Owner sequencing decision (12 December 2026): [SEMANTIA-X](semantia-x-roadmap.md), the proposed non-neural semantic understanding and evidence-grounded world-knowledge subsystem, is `PLANNED` / deferred. All SEM-01–SEM-12 milestones remain unimplemented. Finish and review the existing NNPS / SCIENTIA-X / AXIOM-X² programme and its declared validation gates first; the next active increment remains RESIDUAL-ABLATION-015C3B. Do not start semantic implementation without an explicit owner release of the sequencing gate. This addition changes no existing acceptance criteria, verifier contracts, production defaults or prior research status.

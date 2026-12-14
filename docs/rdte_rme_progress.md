@@ -1,0 +1,347 @@
+# RDTE V / RME — implementation and validation register
+
+**Snapshot: 14 December 2026. Scope:** NNPS / SCIENTIA-X / AXIOM-X² research
+on PR #41, not a replacement for the repository-wide
+[implementation status](implementation_status.md) or
+[implementation and validation specification](implementation_and_validation_spec.md).
+
+This is the companion progress record to [ordered TODOs](rdte_rme_todo.md).
+Update both after each increment. Record exact commit and validation context.
+A local regression pass is not an independent experiment; a green workflow
+is not a scientific result or a formal proof of every module. Do not equate
+implementation or review by AI with independent human approval.
+
+## Repository baseline and integration
+
+- Authoritative PR: [#41](https://github.com/psalmprax/non-neural-program-search/pull/41),
+  branch rdte-v-obstruction-synthesis, draft, unmerged at inspection.
+- PR #40 was previously consolidated into #41; no second development PR.
+- At the start of this increment, PR head was b7626c00c44b197e0725728e952cd686ea4a1f16.
+- Representation candidate 203cf470ba540d7022d8785e30607c6739c3b975 is one
+  commit ahead of that head and contains all preceding research.
+- The upstream stage branch advanced five commits from cfc0af812 to
+  2f50d8f0bc28d233ca5b55ec1adebcdc14f2536d. This reconciliation retains all
+  eleven upstream changed files: nine without overlapping changes, discovery
+  workflow with both pinned Lean installer and expanded test list, and
+  implementation-status document with both upstream audit rows and deferred
+  SEMANTIA-X sequencing. New register and roadmap links are documentation,
+  not a changed acceptance standard. This candidate needs fresh integrated CI.
+
+## Evidence history
+
+| Increment | Exact reference / evidence | State at snapshot | Remaining boundary |
+|---|---|---|---|
+| PR40/41 consolidation | ce10a546; combined RDTE V.1 and GICO-X / residual work | Prior history retained | Independent review and new head CI |
+| Prediction commitments | aa51c432; [pinned prediction](rdte_v_pinned_prediction.md) | Four CI workflows passed | Declared IDs and pins alone do not authenticate data |
+| Evidence V1 / V2 | Standalone prototypes, later ported in V3; 8/8 and 14/14 local tests; 128-event replay 16,384 vs 128 signature checks, 2.877 vs 0.205 s | Local developmental evidence | No integrated timing or general complexity claim |
+| Evidence V3 | 998ef927; [signed evaluation](rdte_v_signed_evaluation.md) | Six CI workflows passed | Trusted loader; one authoritative database |
+| Evidence V4 | 22f902be; [trust policy](rdte_v_evidence_trust.md) | Six CI workflows passed | Root/witness freshness and independence external |
+| Evidence V5 | 0b84c027; [governed journal](rdte_v_governed_evidence.md) | Six CI workflows passed | Current-view provider and witnessed release |
+| Evidence V6 | d4a7ffaf; [release authority](rdte_v_release_authority.md) | Six CI workflows passed; 9 local gate tests | Shared authoritative SQLite; not distributed consensus |
+| RME I.1 PCRG | 03c32062; [reasoning graph](rme_i_reasoning_graph.md) | Six CI workflows passed; 10 local regression tests plus repository generator replay | Bounded rational polynomial and moment checks |
+| RME I.2 residual / trust binding | b7626c00; [obstruction reasoning](rme_i_obstruction_reasoning.md) | 6 local tests, 100/100 constructed counterexamples; discovery CI passed, Core run 667 last observed running | Algebraic correction, not new representation discovery; no true scientific proof from signed records |
+| RME I.3 adaptive representation | 203cf470; [representation search](rme_i_representation_search.md) | 7 local tests; 60/60 constructed identities verified; candidate requires integrated CI | Conventional Horner tree search; no CSE-aware or independent benchmark |
+
+For the last observed obstruction head, workflows: discovery #89 / 49196338645,
+geometry #202 / 49196338756, bridge #10 / 49196338658, Lean #247 /
+49196338636, QPhase #535 / 49196338827 passed; Core #667 / 49196338884
+was running at initial inspection. Treat these as historical observations,
+not a statement about the eventual outcome. New upstream reconciliation and
+candidate head require exact-head validation.
+
+## Scientific evidence and negative results
+
+- RDTE III/IV and GICO-X: see [RDTE V](rdte_v.md) and its references.
+  Bounded rank/cut/map certificates do not establish a general asymptotic
+  tensor spectrum; matched lookup/interpolation may outperform discovery.
+- Experiment 014: six mixed nonlinear calls vs eight restricted parity calls
+  in a bounded three-bit, single-fault model; unrestricted parity also needs
+  six. Uniform cost is not measured physical cost. No general language invention.
+- Experiment 015 local prototype: three-bit mixed schedule advantage disappears
+  with complexity penalties; four-bit nonlinear solver run unresolved.
+  Local prototype not promoted. 015B remains a proposal, not implementation.
+- Adaptive Horner: 60 constructed development polynomials, total expanded /
+  best fixed / selected operation count 1552 / 1024 / 1010; 12/60 improve
+  on fixed order; only 1.37% aggregate savings over stronger fixed baseline.
+  Total counted search work 82,798 (fixed 27,104, adaptive 35,324, final
+  verification 6,681). Search units and runtime operation counts differ.
+  No measured break-even, independent generalization or superiority established.
+- The latest evidence ledger provides integrity and bounded at-most-once access
+  under deployment assumptions, not truth of measurements or globally
+  distributed availability. Quarantine never restores consumed units.
+
+## Stage state (research naming, not repository-wide phases)
+
+| Gate | State |
+|---|---|
+| RDTE V.1 | Partial: extensive bounded software verified; empirical, optimization, independent review and deployment gates open |
+| RME I | Partial: graph, residual and adaptive search candidates; stronger baselines, CSE, independent checking and broad rules open |
+| RDTE V.2 / RME II–VIII | Gated; development plan in TODO document |
+| Experiment 015B / Stages 3–7 (owner's research sequence) | Gated |
+| SEMANTIA-X SEM-01–SEM-12 | Deferred by owner; do not start |
+
+The repository-wide NNPS implementation specification's phases are separate
+from these research labels. Do not reinterpret a successful research increment
+as completion of a numbered implementation phase.
+
+## Update protocol (after every increment)
+
+1. Read the actual PR and stage heads, compare ancestry, review new upstream
+   changes, and reconcile without discarding earlier work.
+2. Select an open TODO ID and its acceptance criteria before implementation.
+3. Record changed source, test and benchmark paths, exact commit, actual
+   command/run IDs, pass/fail/unresolved counts, and counterexamples.
+4. Distinguish locally tested, CI-verified, exploratory, confirmatory and
+   independently replicated results using the existing implementation status
+   definitions. Preserve negative results and resource limitations.
+5. Update [TODOs](rdte_rme_todo.md) only to the level supported by evidence;
+   no gate is closed merely because code or a test exists.
+6. Keep one authoritative PR; if CI is active, retain a candidate branch
+   rather than cancelling checks. Integrate only after exact-head results
+   and ancestry checks. Do not silently merge to stage or bypass review.
+7. Record next blocker, external dependencies and next task. Never claim
+   autonomous invention, RSI, novelty or superiority without the appropriate
+   independently governed evaluation.
+
+## Append-only progress log
+
+- 2026-12-14: integrated upstream stage delta into the representation candidate
+  and created this consolidated register and acceptance-criteria TODO list.
+  Candidate is not yet a green integrated head at authoring time. Next:
+  validate reconciliation; compare CSE-aware computation graphs and strong
+  conventional factorization against adaptive Horner, with cost accounting.
+
+- 2026-12-14: reconciled head 1557b253 verified zero commits behind stage
+  at inspection. Previous obstruction head b7626c00 all six CI passed.
+  Reconciled discovery #91 / 49197594542 passed, bridge #11 / 49197594548
+  and QPhase #537 / 49197594538 passed; remaining checks were running
+  at authoring. RME1-05 candidate adds computational_dag.py, dag_identity
+  graph rule, seven tests, bench_computational_dag.py and
+  [DAG specification and results](rme_i_computational_dag.md).
+  Combined local DAG/Horner suite 14 passed in 0.39s. All 60 constructed
+  cases verified: expanded 1552/1309 unshared/shared, adaptive 1010/963,
+  strongest fixed DAG 953, per-case portfolio 943. Adaptive lost 17, tied
+  35, won 8 vs fixed DAG. Negative result: tree optimization does not imply
+  DAG optimization. Counted acquisition work retained; no runtime superiority.
+  Candidate based on 1557b253; exact source/test hashes and commit history
+  identify the implementation. RME1-05 remains unchecked until integrated
+  CI; next RME1-06 DAG-aware search, factorization/rewrite and runtime controls.
+
+- 2026-12-14: owner supplied implementation/codebase review rated 6.5/10.
+  Independently confirmed PR #42 merged at stage 2f50d8f0 and six push CI
+  workflows passed (including AXIOM-X #166). Reconciled PR #41 head 1557b253
+  also passed all six workflows; stage ancestry is current at inspection.
+  Verified flat src counts (219 non-test-prefix Python files, 187 test_*
+  Python files, 39 run*.py), 1522-line xe.c and 170-line advance span,
+  editable-only configuration. Other review metrics remain unverified.
+  Added [maintainability remediation](codebase_maintainability.md) and
+  ENG-01–09 acceptance tasks. No maintainability refactor completed yet.
+  DAG candidate 24a37bb2 is retained; new combined head requires CI.
+  Next: ENG-01/02 characterization, then bounded refactoring while keeping
+  RME1-06 and all scientific/deployment gates open.
+
+- 2026-12-14: inspected tensor geometry on PR #41 at 0063410f and stage
+  at 2f50d8f0. Existing GICO-X implements finite geometry, exact cut ranks,
+  bounded local restrictions, compositional cut profiles, finite shared-label
+  network optimization and partial Lean arithmetic checks. Earlier tensor
+  recovery/latent geometry is on stage; GICO-X remains in the draft PR.
+  Discovery #92, geometry #205, bridge #12, Lean #250 and QPhase #538 passed;
+  Core #670 was running at inspection. Added
+  [tensor-geometric reasoning integration](tensor_geometry_integration.md)
+  and TG-01–10 to the TODO register; no new tensor implementation or benchmark
+  executed. Full asymptotic tensor spectrum, border/degeneration semantics,
+  tensor-aware DAG and PCRG integration, independent proofs and benchmarks
+  remain open. Next: current-head CI, ENG-01/02, bounded RME1-06 with TG-01
+  interface inventory. Preserve all prior research/deployment gates.
+
+- 2026-12-14: verified all six PR #41 workflows at 0063410f passed
+  (Core #670 / 49199175132, discovery #92 / 49199175123,
+  geometric #205 / 49199175090, bridge #12 / 49199175117,
+  Lean #250 / 49199175118, QPhase #538 / 49199175175).
+  RME1-04 and bounded RME1-05 now have integrated software validation.
+  RME1-06 remains open; fixed-order DAG baseline still beats adaptive
+  tree-selected DAG on the earlier development benchmark. Stage ancestry
+  current at inspection. Preserved tensor geometry documentation candidate
+  2d9447e5 and added [tensor geometry versus transformers](tensor_geometry_vs_transformers.md)
+  and [quantum-inspired TGSC](tgsc_quantum_inspired.md), with CMP-01–04 and
+  TGSC-01–10 in the consolidated TODO list. Confirmed from repository
+  QPhase documentation that the packed gate vocabulary is X/CX/T/T-dagger,
+  not a universal quantum circuit simulator. All new tasks remain open;
+  no new algorithm, benchmark, quantum advantage or neural superiority
+  established. Next ENG-01/02, TG-01/TGSC-01 inventory and bounded
+  RME1-06, preserving existing gate sequence.
+
+- 2026-12-14: verified all six PR #41 workflows at 767c64b5 passed
+  (Core #671 / 49200908718, discovery #93 / 49200908731,
+  geometric #206 / 49200909063, APEDP bridge #13 / 49200908708,
+  Lean #251 / 49200908744, QPhase #539 / 49200908775).
+  Stage ancestry current at inspection. Preserved the previous two
+  research discussions (transformer comparison and quantum-inspired TGSC).
+  Added [tensor geometry, matrix multiplication, Schanuel and RH](tensor_geometry_number_theory.md)
+  and [arithmetic tensor geometry roadmap](arithmetic_tensor_geometry_roadmap.md).
+  The public OpenAI math release history and external verification-report
+  listings were checked on 14 December; external proofs were not
+  independently built or reproduced here. Recorded ATG-01–10 as open
+  research tasks, with finite rank/field/valuation/product-formula controls
+  and independent proof gates. No new algorithm or experiment executed,
+  no major theorem proved by the project. Next: ENG-01/02, TG-01/TGSC-01/ATG-01
+  inventory and bounded RME1-06. All prior promotion gates remain intact.
+
+- 2026-12-14: preserved the ATG research discussion and ATG-01–10 at
+  e282d0e3. Added [unified non-neural mathematical intelligence](unified_mathematical_intelligence.md)
+  and UNI-01–08 cross-track acceptance gates, linking existing components
+  rather than proposing duplicate implementations. Recorded the five
+  capability groups, verified representation selection, explicit
+  non-neural learning, cumulative cost objective, capability ladder and
+  matched STEM comparisons. Earlier negative DAG benchmark retained.
+  At inspection of e282d0e3, discovery #94 / 49206750097, geometry #207 /
+  49206750096, APEDP bridge #14 / 49206750089, Lean #252 / 49206750135 and
+  QPhase #540 / 49206750099 passed; Core #672 / 49206750143 was running.
+  No new algorithms or experiments executed; all UNI gates open.
+  Next: current-head CI and ENG-01/02 with UNI-01/TG-01/TGSC-01/ATG-01,
+  then bounded RME1-06 with UNI-03. No scientific or governance gates
+  changed. Do not infer LLM superiority from documentation or CI.
+
+- 2026-12-14: previous e282d0e3 exact-head CI all six passed (Core #672 /
+  49206750143, discovery #94 / 49206750097, geometry #207 / 49206750096,
+  APEDP bridge #14 / 49206750089, Lean #252 / 49206750135, QPhase #540 /
+  49206750099). Retained unified documentation candidate 57346a83.
+  Added scripts/audit_codebase.py, scripts/probe_package.py,
+  tests/test_engineering_audit.py, .github/workflows/engineering.yml and
+  [ENG characterization](engineering_characterization.md). Six local
+  fixture/subprocess tests passed (Python 3.13.5, 2.171 s); complete
+  package command paths tested with mocks. Direct GitHub clone failed
+  DNS resolution; no actual full checkout audit, wheel/sdist build or
+  NNPS installed import executed locally. New CI job collects reports;
+  packaging probe statuses are informational and must be inspected.
+  ENG-01/02 remain open; no production refactor, packaging fix, new
+  mathematical experiment or scientific gate closure. Next: review actual
+  reports, repair failures and classify shared interface boundaries.
+
+- 2026-12-14: verified all seven ddd0fc7d workflows passed (engineering #1 /
+  49208531709, core #673 / 49208531497, discovery #95 / 49208531516,
+  geometric #208 / 49208531584, bridge #15 / 49208531509, Lean #253 /
+  49208531539, QPhase #541 / 49208531577). Downloaded artifact 16715706272
+  and verified its SHA-256; both reports identify merge revision e2363b32a.
+  [Measured baseline and native repair](engineering_baseline_native_repair.md):
+  736 Python files, 6260 functions, 91 >100 lines, 312 >20 AST decisions,
+  197/2091 fully annotated public candidates; 36 heuristic suspicious
+  dependency edges, four static nontrivial SCCs, 16 packaged-to-omitted
+  import edges. Both builds and wheel install passed, 4 imports passed,
+  xe failed missing installed xe.c; both archives omitted all native files.
+  Added setup.py and MANIFEST.in nine-file native allowlist, actual
+  sdist-to-wheel fixture installation test and expanded installed smokes
+  (sx/cmx/voc_dc). Seven local tests passed in 7.800 s; the fixture uses
+  dummy sources, no full NNPS local build or native repair validation.
+  ENG-01/02/07 remain open. Next review exact-head CI and actual smoke
+  results, audit omitted adapter dependencies, then characterize risky
+  functions. No mathematical or governance gates changed.
+
+- 2026-12-14: retrieved engineering #2 artifact 16717010194 at 807fcb1a,
+  verified digest and merge revision 184430643d. Both builds contain nine
+  native inputs; clean wheel install and seven of eight smokes pass,
+  including actual xe/sx/cmx native initialization/load. voc_dc fails
+  missing run24. Six workflows passed, Core #674 running at preparation.
+  Added shared deepcoder_benchmark.py, retained run24 compatibility
+  aliases, packaged only the extracted contract, and added bounded
+  installed native DeepCoder semantic checks and --require-smokes gate.
+  Two local tests with copied interpreter definitions passed (2.24 s),
+  2000 seeded draws and RNG parity; study compatibility deselected
+  locally. Seven engineering-tool tests passed (2.397 s). Full-checkout
+  CI and candidate native checks not yet run. See
+  [DeepCoder packaging repair](engineering_deepcoder_dependency.md).
+  ENG-01/02/03/07/08 remain open; no new mathematical experiment.
+
+- 2026-12-14: integrated saved 6d0fa3ba into PR #41 after all seven
+  807fcb1a workflows passed. Engineering #3 / 49211903696 passed the
+  fail-closed required gate; verified artifact 16717345925 digest and
+  merge revision 7c46d03d. Both builds, clean wheel install and all
+  eight smokes passed, including actual native DeepCoder boundaries.
+  [Reusable helper dependency audit](engineering_helper_dependencies.md):
+  15 remaining packaged-to-omitted static edges; ten existing helper
+  modules have audited internal closure, predicted remaining six edges.
+  Candidate adds their packaging metadata and expands the required
+  gate to eleven smokes (DeepCoder features, chain primitive replay,
+  bounded string synthesis). Eight local tooling controls passed in
+  2.601 s; full new installed functional checks not run locally.
+  Keep ENG-01/02/03/07/08 open; validate exact candidate, then address
+  sequence/state-guide/archive dependencies and native cache, before
+  refactoring or expanding mathematical research. No new algorithm.
+
+- 2026-12-14: verified 6d0fa3ba engineering, bridge, discovery, geometry,
+  Lean and QPhase passed; Core #675 still running. c2b96130 retained as
+  next independent gate. Added dependent [native-cache candidate](engineering_native_cache.md):
+  shared content-keyed standalone GCC cache, migrate ctxmix/distsearch/
+  genrel without changing their C code or compiler flags; include five
+  existing helpers and three additional C inputs (12 native inputs).
+  Re-analysis of artifact 16717345925 predicts one omitted static edge
+  after both candidates (historical run18); not yet measured. Required
+  smokes expand to 14. Actual local 14/14 unittest controls passed
+  (10.251 s, Python 3.13.5, GCC 14.2.0), including five real cache tests
+  and real fixture sdist-wheel-install; no full NNPS candidate execution.
+  Candidate is dependent on validation of c2b96130; no ENG or scientific
+  gate closed. Remaining archive boundary, optional dependencies,
+  actual sdist install, numerical parity, native state and API audits.
+
+- 2026-12-14: owner requested a consolidated record of all completed and
+  outstanding work. [Project status and remaining work](project_status_and_remaining_work.md)
+  snapshots current PR c2b96130, native-cache candidate 2aa884b9, the
+  repository-wide Phases 0–10, 15 checked and 77 unchecked research
+  checklist items, seven later RME milestones and twelve deferred SEM
+  milestones. Verified engineering #4 / 49213191832 job 151397470313
+  actual logs: merge revision 68708712e, both builds and wheel installation
+  passed, all eleven required installed checks passed; 739 Python files,
+  6270 functions, 197/2094 fully annotated public candidates. Remaining
+  workflows not all complete at observation. Native-cache full integration
+  remains pending; archival run18 boundary and actual NNPS sdist install
+  gate not yet implemented. Documentation only; no new tests/algorithms or
+  research-gate closure. Preserve exact candidate and all prior criteria.
+
+- 2026-12-14: dependent [archival boundary and sdist gate](engineering_archive_sdist.md)
+  based on acd9a901; actual PR c2b96130 remains pending full-head CI.
+  Implemented source-layout/results preflight for nnps.regress, explicit
+  unavailable exit and cache skip, no sys.path injection; historical
+  run18 dependency remains intentional, not packaged. Added independent
+  sdist-derived wheel install with 15 required smokes and separate JSON
+  report. Local 20/20 tests passed (12.203 s), including real archive
+  wheel rebuild/fixture install, five GCC controls, three archive
+  preflight tests and eleven tooling tests. Full NNPS candidate builds
+  and archived replay not run locally. Preserve predecessor's own
+  validation; no engineering or scientific gate closed.
+
+- 2026-12-14: engineering #5 / 49214832713 at acd9a901 passed both
+  builds, install and all 14 required smokes; eight tooling and five real
+  native-cache tests, packaging fixture passed. 741 files/6279 functions,
+  91 long functions, 312 >20 AST decisions. Merge revision e0a8578a.
+  Core #677 still running at preparation. Dependent [ENG-04 snapshot
+  extraction](engineering_fused_snapshot.md) on ef37f5a6: five actual
+  SQLite tests passed (0.045 s) after correcting a JSON-depth test
+  assumption. Extracted size/type/checksum/JSON/object/identity I/O checks,
+  bound helper source digest; old code-version snapshots intentionally
+  refused. Added seven-cut direct/resumed snapshot and invalid-object
+  integration tests to geometry workflow, not executed locally. Preserve
+  ef37f5a6 independent gate, no full search parity or ENG closure claimed.
+
+- 2026-12-14: owner requested preservation of all branches required for
+  stage. [Stage branch integration register](stage_branch_integration.md)
+  records all 59 refs, 42 PR records, exact SHAs and ahead/behind counts
+  against ef37f5a6. Only fused snapshot 66da2ecd is a forward candidate
+  in the active sequence; other recent branches already contained.
+  22 historical divergent refs have merged PR records at their
+  exact tips; 13 require historical content disposition before promotion.
+  No blind merge of old branches or restoration of rejected defaults.
+  Saved as documentation-only descendant on fused-snapshot candidate;
+  INT-04/05/06 remain open. No stage merge, code change or new PR.
+
+
+- 2026-12-14 consolidation continuation: predecessor ef37f5a6 passed
+  7/7 workflows, including actual 15/15 direct and sdist smoke results.
+  Fast-forwarded existing PR #41 to 87fe32a2; geometry and discovery
+  exposed stale managed checkpoint identity. c616e2d9 centralizes
+  identity and reader and binds helper version in outer ledgers.
+  Historical audit rechecked 22 contained refs and 22 exact merged
+  PR records; retained negative study 33 evidence; recovered the
+  40 mixed equality/inequality polyhedral tests using exact Z3 LRA
+  rather than obsolete oracle code. See integration register.
+  New tests and repair require exact-head CI; no stage merge, branch
+  deletion, complete engineering gate or scientific superiority claim.
