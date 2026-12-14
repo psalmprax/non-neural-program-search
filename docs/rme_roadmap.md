@@ -33,3 +33,7 @@ See [proof-carrying reasoning graph](rme_i_reasoning_graph.md) for the initial e
 ### RME I residual diagnosis
 
 See [residual diagnosis and signed calibration binding](rme_i_obstruction_reasoning.md). Bounded witness construction and signed evidence binding are candidates, not general discovery or promotion evidence.
+
+### RME I verified representation optimization
+
+See [adaptive representation optimization](rme_i_representation_search.md) for the bounded Horner search, matched fixed-order comparisons, cumulative search work and unresolved scientific gates.
