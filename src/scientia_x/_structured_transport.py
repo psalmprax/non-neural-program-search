@@ -12,6 +12,7 @@ import sys
 import tempfile
 import time
 from contextlib import suppress
+from types import MappingProxyType
 
 from .isolation import IsolationError
 
@@ -19,78 +20,135 @@ MAX_REQUEST = 16 * 1024**2
 ENTRY = Path(__file__).resolve().with_name('_structured_entry.py')
 
 
-def _write_request(request, inp, deadline):
-    """Bound the wire encoding before spawn, without a full JSON allocation.
+def _write_request(request, inp, deadline, *, normalize_mappings=False):
+    """Stream stable JSON data with bounded string chunks and a wire cap.
 
-    Inputs must be stable, already materialized JSON data. This does not
-    cap upstream request construction or impose a hard parent memory limit.
+    In normalized mode, frozen mappings can be streamed without recursively
+    copying them. Built-in scalar keys use the prior str(key) convention,
+    but ambiguous normalized keys and unsupported key types are rejected.
+    This is not a hard bound on total parent memory.
+    Integer conversion is limited to 4300 decimal digits, even when the
+    interpreter's own decimal conversion protection is disabled.
     """
-    encoder = json.JSONEncoder(allow_nan=False, separators=(',', ':'))
-    remaining = MAX_REQUEST
-    active = set()
-    steps = 0
     encode_string = json.encoder.encode_basestring_ascii
+    buffer = bytearray()
+    written = steps = 0
+    active = set()
 
-    def charge(n):
-        nonlocal remaining, steps
+    def tick():
+        nonlocal steps
         steps += 1
         if steps % 128 == 0 and time.monotonic() >= deadline:
             raise IsolationError('TIME_LIMIT')
-        remaining -= n
-        if remaining < 0:
-            raise IsolationError('RESOURCE_LIMIT')
 
-    def check(value):
-        # A lower bound on wire size; exact escaped string lengths computed
-        # in small chunks so a single enormous scalar cannot bypass the cap.
+    def emit(chunk):
+        nonlocal written
+        written += len(chunk)
+        if written > MAX_REQUEST:
+            raise IsolationError('RESOURCE_LIMIT')
+        buffer.extend(chunk)
+        if len(buffer) >= 65536:
+            inp.write(buffer)
+            buffer.clear()
+
+    def string(value):
+        if len(value) + 2 > MAX_REQUEST - written:
+            raise IsolationError('RESOURCE_LIMIT')
+        if len(value) <= 8192:
+            emit(encode_string(value).encode('ascii'))
+            return
+        emit(b'"')
+        for start in range(0, len(value), 8192):
+            tick()
+            emit(encode_string(value[start:start+8192])[1:-1].encode('ascii'))
+        emit(b'"')
+
+    def number(value):
+        if isinstance(value, int):
+            if int.bit_length(value) > 14285:
+                raise IsolationError('RESOURCE_LIMIT')
+            result = int.__repr__(value)
+            if len(result.lstrip('-')) > 4300:
+                raise IsolationError('RESOURCE_LIMIT')
+            return result
+        result = float.__repr__(value)
+        if result in ('nan', 'inf', '-inf'):
+            raise ValueError('nonfinite number')
+        return result
+
+    def key_string(key):
+        if isinstance(key, str):
+            string(key)
+        elif key is True:
+            emit(b'"true"')
+        elif key is False:
+            emit(b'"false"')
+        elif key is None:
+            emit(b'"null"')
+        elif isinstance(key, (int, float)):
+            string(number(key))
+        else:
+            raise TypeError('invalid JSON key')
+
+    def encode(value):
+        tick()
         if isinstance(value, str):
-            charge(len(value) + 2)
-            # Short scalars have a fixed small worst-case allocation. The
-            # actual wire cap is enforced during encoding below. Large
-            # strings need an exact escaped-length preflight to avoid an
-            # unbounded single encoder chunk.
-            if len(value) > 8192:
-                for i in range(0, len(value), 8192):
-                    part = value[i:i+8192]
-                    charge(len(encode_string(part)) - 2 - len(part))
-        elif isinstance(value, (list, tuple, dict)):
+            string(value)
+        elif value is True:
+            emit(b'true')
+        elif value is False:
+            emit(b'false')
+        elif value is None:
+            emit(b'null')
+        elif isinstance(value, (int, float)):
+            emit(number(value).encode('ascii'))
+        elif isinstance(value, (list, tuple, dict)) or (
+                normalize_mappings and type(value) is MappingProxyType):
             ident = id(value)
             if ident in active:
                 raise ValueError('circular reference')
-            charge(2 + max(0, len(value)-1))
+            if 2 + max(0, len(value)-1) > MAX_REQUEST - written:
+                raise IsolationError('RESOURCE_LIMIT')
             active.add(ident)
             try:
-                if isinstance(value, dict):
-                    for key, item in value.items():
-                        charge(1)  # colon
-                        check(key)
-                        check(item)
+                if isinstance(value, dict) or type(value) is MappingProxyType:
+                    emit(b'{')
+                    converted = set() if normalize_mappings else None
+                    for i, (key, item) in enumerate(value.items()):
+                        if i:
+                            emit(b',')
+                        if normalize_mappings and type(key) is not str:
+                            if type(key) is int:
+                                normalized = number(key)
+                            elif key is None or type(key) in (bool, float):
+                                normalized = str(key)
+                            else:
+                                raise ValueError('unsupported structured mapping key')
+                            if normalized in value or normalized in converted:
+                                raise ValueError('ambiguous structured mapping key')
+                            converted.add(normalized)
+                            key = normalized
+                        key_string(key)
+                        emit(b':')
+                        encode(item)
+                    emit(b'}')
                 else:
-                    for item in value:
-                        check(item)
+                    emit(b'[')
+                    for i, item in enumerate(value):
+                        if i:
+                            emit(b',')
+                        encode(item)
+                    emit(b']')
             finally:
                 active.remove(ident)
-        elif isinstance(value, int):
-            # log10(2) > 0.3: a conservative decimal-length lower bound.
-            charge(max(1, (value.bit_length()-1)*3//10))
         else:
-            charge(1)
+            raise TypeError('invalid JSON value')
 
     try:
         if time.monotonic() >= deadline:
             raise IsolationError('TIME_LIMIT')
-        check(request)
-        if time.monotonic() >= deadline:
-            raise IsolationError('TIME_LIMIT')
-        written = 0
-        for i, chunk in enumerate(encoder.iterencode(request)):
-            if i % 128 == 0 and time.monotonic() >= deadline:
-                raise IsolationError('TIME_LIMIT')
-            data = chunk.encode('utf-8')
-            written += len(data)
-            if written > MAX_REQUEST:
-                raise IsolationError('RESOURCE_LIMIT')
-            inp.write(data)
+        encode(request)
+        inp.write(buffer)
         inp.seek(0)
         if time.monotonic() >= deadline:
             raise IsolationError('TIME_LIMIT')
@@ -102,7 +160,8 @@ def _write_request(request, inp, deadline):
         raise IsolationError('WORKER_ERROR') from exc
 
 
-def run_request(request, *, deadline, memory_bytes, cpu_seconds, output_bytes, metrics):
+def run_request(request, *, deadline, memory_bytes, cpu_seconds, output_bytes, metrics,
+                normalize_mappings=False):
     if sys.platform != 'linux' or not hasattr(os, 'posix_spawn'):
         raise IsolationError('UNSUPPORTED')
     # Cleanup and wait4 accounting require exclusive ownership of the child.
@@ -114,7 +173,7 @@ def run_request(request, *, deadline, memory_bytes, cpu_seconds, output_bytes, m
     # A finite regular-file input avoids pipe deadlock. The worker's result
     # is a single bounded datagram; never accumulate unbounded stdout.
     with tempfile.TemporaryFile() as inp, open(os.devnull, 'wb') as err:
-        _write_request(request, inp, deadline)
+        _write_request(request, inp, deadline, normalize_mappings=normalize_mappings)
         rx, tx = socket.socketpair(type=socket.SOCK_SEQPACKET)
         with rx, tx:
             actions = [
@@ -122,7 +181,16 @@ def run_request(request, *, deadline, memory_bytes, cpu_seconds, output_bytes, m
                 (os.POSIX_SPAWN_DUP2, tx.fileno(), 1),
                 (os.POSIX_SPAWN_DUP2, err.fileno(), 2),
             ]
-            env = dict(os.environ)
+            # Close inherited descriptors in the child before exec where the
+            # platform exposes the spawn closefrom action. The entry also
+            # closes extras before dispatch, including on older Python versions.
+            closefrom = getattr(os, 'POSIX_SPAWN_CLOSEFROM', None)
+            if closefrom is not None:
+                actions.append((closefrom, 3))
+            # Start from an explicit environment, not a blacklist of known
+            # secrets. Loader, Python and native-library configuration from
+            # the parent must not be inherited. No filesystem/network sandbox.
+            env = {'LC_ALL': 'C.UTF-8'}
             for name in ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS', 'MKL_NUM_THREADS',
                          'NUMEXPR_NUM_THREADS', 'NUMEXPR_MAX_THREADS', 'BLIS_NUM_THREADS',
                          'VECLIB_MAXIMUM_THREADS'):

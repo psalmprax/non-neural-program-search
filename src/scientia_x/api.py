@@ -362,18 +362,16 @@ def _structured_problem(problem):
         return None
     if type(problem) is not DiscoveryProblem:
         raise IsolationError("UNSUPPORTED")
-    return _plain_json(dict(problem_id=problem.problem_id,
-                            variable_names=problem.variable_names,
-                            target_name=problem.target_name, train_x=problem.train_x,
-                            train_y=problem.train_y, metadata=problem.metadata))
+    return dict(problem_id=problem.problem_id, variable_names=problem.variable_names,
+                target_name=problem.target_name, train_x=problem.train_x,
+                train_y=problem.train_y, metadata=problem.metadata)
 
 
 def _structured_inputs(inputs):
     if type(inputs) is not _ReservedInputs:
         raise IsolationError("UNSUPPORTED")
-    return _plain_json(dict(variable_names=inputs.variable_names,
-                            target_name=inputs.target_name, train_x=inputs.train_x,
-                            metadata=inputs.metadata))
+    return dict(variable_names=inputs.variable_names, target_name=inputs.target_name,
+                train_x=inputs.train_x, metadata=inputs.metadata)
 
 
 def _structured_library(library):
@@ -387,7 +385,7 @@ def _structured_library(library):
         raise IsolationError("UNSUPPORTED")
     if len(library._operations) > 4096:
         raise IsolationError("RESOURCE_LIMIT")
-    return _plain_json(list(library._operations.items()))
+    return list(library._operations.items())
 
 
 def _restore_structured_library(data):
@@ -407,7 +405,11 @@ def _restore_structured_library(data):
 
 
 def _structured_request(fn, args):
-    """Serialize only built-in no-callback operations, never final labels."""
+    """Assemble shallow stable views; the transport bounds their encoding.
+
+    Only built-in no-callback operations, never final labels. Callers must
+    not mutate the underlying inputs while preparing the wire request.
+    """
     if fn is _propose:
         problem, reserved, budget, strategy, options, portfolio, registry, oracle, history, policy, _ = args
         if (strategy not in STRATEGIES or any(x is not None for x in
@@ -429,7 +431,7 @@ def _structured_request(fn, args):
     else:
         raise IsolationError("UNSUPPORTED")
     return dict(schema="scientia-structured-worker-v1", operation=operation,
-                data=_plain_json(data))
+                data=data)
 
 
 def _structured_dispatch(operation, data):
@@ -482,7 +484,7 @@ def _run(fn, *args, budget, deadline, usage, search=False):
         request = _structured_request(fn, args)
         return run_request(request, deadline=deadline, memory_bytes=memory,
                            cpu_seconds=budget.cpu_seconds, output_bytes=budget.output_bytes,
-                           metrics=metrics)
+                           metrics=metrics, normalize_mappings=True)
 
 
 def discover(problem: DiscoveryProblem, budget: DiscoveryBudget, evidence: Evidence, *,

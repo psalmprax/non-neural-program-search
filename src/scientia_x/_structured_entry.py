@@ -3,6 +3,7 @@
 Apply CPU/address-space bounds before importing the numerical package.
 The caller supplies data, never a module name, code, function or pickle.
 """
+import errno
 import json
 import os
 from pathlib import Path
@@ -57,12 +58,33 @@ def execute(memory_bytes, cpu_seconds, output_bytes):
     return packet
 
 
+def close_inherited_descriptors(channel_fd):
+    """Retain only the protocol descriptors before importing the dispatcher.
+
+    This is also the fallback when spawn closefrom is unavailable. It runs
+    in the fresh interpreter before package import, not before interpreter
+    startup. This is not a filesystem sandbox or a boundary against hostile
+    installed startup code.
+    """
+    for name in os.listdir('/proc/self/fd'):
+        fd = int(name)
+        if fd <= 2 or fd == channel_fd:
+            continue
+        try:
+            os.close(fd)
+        except OSError as exc:
+            # The directory descriptor used by listdir is already closed.
+            if exc.errno != errno.EBADF:
+                raise
+
+
 def main():
     # Keep a private noninheritable socket. Redirect regular stdout to stderr
     # before package imports so native logging cannot become a result packet.
     with socket.socket(fileno=os.dup(1)) as channel:
         os.dup2(2, 1)
         try:
+            close_inherited_descriptors(channel.fileno())
             memory, cpu, output = map(int, sys.argv[1:])
             if not (0 <= memory < 2**63 and 0 <= cpu < 2**31 and 1 <= output <= 65536):
                 packet = b'I'

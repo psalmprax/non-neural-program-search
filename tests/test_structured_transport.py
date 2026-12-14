@@ -17,6 +17,18 @@ import os, time
 
 def _structured_dispatch(op, data):
     print("not a protocol packet", flush=True)
+    if isinstance(data, dict) and "check_inherited_file" in data:
+        wanted = tuple(data["check_inherited_file"])
+        for name in os.listdir("/proc/self/fd"):
+            try:
+                info = os.fstat(int(name))
+            except OSError:
+                continue
+            if (info.st_dev, info.st_ino) == wanted:
+                return {"inherited_file": True}
+        return {"inherited_file": False}
+    if data == "environment":
+        return dict(os.environ)
     if data == "busy":
         while True:
             pass
@@ -110,8 +122,8 @@ for payload in (chr(0x1f600)*8193, chr(10)*8193, "a"*8193,
             else:
                 assert cap == len(expected) and output.read() == expected
 
-# Periodic deadline checks must fire during both preflight and encoding.
-for tick in (2, 9):
+# Deadline checks must fire during traversal and after encoding.
+for tick in (2, 5):
     checks = iter([0.0]*tick + [2.0]*1000)
     with patch.object(transport.time, "monotonic", side_effect=lambda: next(checks)):
         try:
@@ -120,6 +132,81 @@ for tick in (2, 9):
             assert exc.status == "TIME_LIMIT"
         else:
             raise AssertionError("expired encoding accepted")
+
+# Accepted large scalar values AND object keys must not be encoded as one
+# full-size temporary string. Verify exact wire bytes and bounded writes.
+class RecordingOutput(io.BytesIO):
+    def write(self, data):
+        assert len(data) <= 65536 + 8192*12, len(data)
+        return super().write(data)
+
+for payload in (chr(0x1f600)*100000, {chr(0x1f600)*100000: 1},
+                {"large": "a"*1000000}):
+    expected = json.dumps(payload, allow_nan=False, separators=(",", ":")).encode("utf-8")
+    output = RecordingOutput()
+    transport._write_request(payload, output, time.monotonic()+5)
+    assert output.read() == expected
+
+# Bound integer conversion even if the global interpreter protection is off.
+if hasattr(sys, "set_int_max_str_digits"):
+    previous = sys.get_int_max_str_digits()
+    try:
+        sys.set_int_max_str_digits(0)
+        for payload in (10**4300, {10**4300: 1}):
+            reject(payload, "RESOURCE_LIMIT")
+        output = io.BytesIO()
+        transport._write_request(10**4299, output, time.monotonic()+2)
+        assert output.read() == str(10**4299).encode("ascii")
+    finally:
+        sys.set_int_max_str_digits(previous)
+
+# Structured inputs are already frozen; do not make a second recursive copy.
+from types import MappingProxyType
+frozen = MappingProxyType({"rows": (MappingProxyType({"x": 1}),
+                                    MappingProxyType({"x": 2}))})
+expected = b'{"rows":[{"x":1},{"x":2}]}'
+output = io.BytesIO()
+transport._write_request(frozen, output, time.monotonic()+2, normalize_mappings=True)
+assert output.read() == expected
+with patch.object(transport, "MAX_REQUEST", len(expected)-1):
+    reject(frozen, "RESOURCE_LIMIT", normalize_mappings=True)
+# Do not silently coerce keys (and thereby collapse distinct observations).
+for bad in ({1: "number", "1": "string"}, {(1, 2): "tuple"}):
+    with patch("os.posix_spawn", side_effect=AssertionError("invalid mapping spawn")):
+        reject(bad, "INVALID_EVIDENCE", normalize_mappings=True)
+# Retain the previous str(key) convention for unambiguous scalar keys.
+assert call({1: "number", None: True, False: 7}, normalize_mappings=True)["data"] == {"1":"number", "None":True, "False":7}
+# An actual child must see the same data after encoding a frozen view.
+assert call(frozen, normalize_mappings=True)["data"] == {"rows": [{"x":1}, {"x":2}]}
+
+# Parent files explicitly marked inheritable must not reach the dispatcher.
+# Test identity, not fd number, which can be reused inside the worker.
+import tempfile
+with tempfile.TemporaryFile() as private:
+    info = os.fstat(private.fileno())
+    os.set_inheritable(private.fileno(), True)
+    query = {"check_inherited_file": [info.st_dev, info.st_ino]}
+    assert call(query) == {"inherited_file": False}, "parent fd leaked"
+    # Exercise the entry-level fallback on runtimes without spawn closefrom.
+    with patch.object(transport.os, "POSIX_SPAWN_CLOSEFROM", None, create=True):
+        assert call(query) == {"inherited_file": False}, "fallback fd leaked"
+    assert os.get_inheritable(private.fileno())
+    assert os.fstat(private.fileno()).st_ino == info.st_ino
+
+# The worker must not receive arbitrary parent environment values, including
+# values that affect the loader before Python starts. Use synthetic markers.
+markers = {"SCIENTIA_TEST_PRIVATE": "synthetic-not-a-secret",
+           "AWS_SESSION_TOKEN": "synthetic-token",
+           "PYTHONPATH": "/nonexistent-scientia-fixture",
+           "HOME": "/nonexistent-scientia-home",
+           "PATH": "/nonexistent-scientia-path"}
+with patch.dict(os.environ, markers):
+    seen = call("environment")
+    assert all(name not in seen for name in markers), "parent environment leaked"
+    assert seen["OPENBLAS_NUM_THREADS"] == "1"
+    assert seen["OMP_NUM_THREADS"] == "1"
+    assert seen["LC_ALL"] == "C.UTF-8"
+    assert all(os.environ[name] == value for name, value in markers.items())
 
 stop = threading.Event()
 thread = threading.Thread(target=stop.wait)
