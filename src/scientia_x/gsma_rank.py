@@ -71,6 +71,7 @@ def _pivot_indices(a,budget):
             budget.charge(1)
             if not work[i][j]:
                 continue
+            budget.charge(1)
             ratio = _guard(work[i][j]/work[r][j])
             for k in range(j,len(a[0])):
                 budget.charge(2)

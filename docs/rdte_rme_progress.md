@@ -945,3 +945,53 @@ Next: connect certified ranks to bounded candidate ordering and compare
 against cheaper rank-one/support heuristics and stronger conventional
 factorization, charging the certificate acquisition/replay cost.
 No new branch/PR, no closed research acceptance gate.
+
+
+### Paired certified rank-informed DAG representation and work accounting
+
+All five exact-head workflows at 44a2ec8f succeeded (Engineering
+49377345668, bridge 49377345713, Geometry 49377345813, Discovery
+49377345642, Core 49377345686). GSMA-04 first certified rank pilot is
+validated, not full tensor-aware attention.
+
+New experimental gsma_rank_dag.py: order variable bipartitions by cheap
+support balance, obtain exact certified flattening ranks under a shared
+counted budget, order proposed factorizations by r*(m+n) footprint
+estimate, reconstruct A=C*(B inverse R) as a sum of products across
+disjoint variables, compile and compare actual unique arithmetic DAG
+cost, then replay the selected DAG against original polynomial. Expanded
+CSE is always a candidate. Untried cuts explicitly deferred; unresolved
+rank or bounded-language encoding not treated as false or pruned.
+Separate cap on certificate attempts and compiled candidates. Failure
+of required final verification emits no selected program. No claim
+rank is a lower bound for arbitrary arithmetic or actual runtime.
+Engineering fix: charge previously uncharged rational division in
+pivot elimination. Shared budget across rank acquisition/checking,
+support, proposal, compilation and final replay; no OS bound.
+Actual local minimal package pytest: seven tests passed in 0.42s
+(4 existing rank tests and 3 new rank-DAG tests), including 30 constructed
+rank-at-most-two rational matrices, 7-cut factor fixture, zero/constant/
+monomial, exact replay and wrong-claim rejection, deterministic ranking,
+deferred cuts, cumulative budget and malformed limits. Exact local kernel
+and DAG blobs e087318897faab8fdd97004576f119a892b92074 and
+4dad595dc073a130ccb53785a7a10730ec65f53e; changed rank blob
+4dc861dd52e6626d9c674ad3da2b96363344109a; new implementation and tests
+8d93c4c8e5f8d250f51fd2316ef6d0a4e4c798c7 and
+62c4888ddf2630e1133ccdbccd1abceb4eef2965.
+
+Actual local comparison using exact 68 polynomial inputs and recorded
+arithmetic costs in prior seven-arm CI artifact 16798232014:
+all 68 exact selected DAGs independently replayed; rank-informed 1201
+operations vs expanded 1404, fixed Horner 1023, separable 1007, extended
+rewrite 981. Rank-informed vs separable 1 win/9 ties/58 losses, vs fixed
+8/2/58, vs extended 0/9/59. Total counted work 130170, selected rank-cut
+candidate in 65 cases (includes ties with expanded by storage/pin).
+Against separable the aggregate cost is 19.27% worse. Retain the negative
+result: do not make rank-informed search the default. Same-input
+arithmetic comparison only, not matched wall-time comparison. Prior
+development cases do not establish independent generalization.
+Extend CI benchmark with an eighth rank-informed arm under identical
+cap and exact-point checks; full integrated timing and CI pending.
+Need stronger conventional low-rank decomposition/optimization
+comparators, diverse higher-rank families, and independent verification.
+No research acceptance gate closed, no new branch or PR.

@@ -16,16 +16,19 @@ from scientia_x._dag_separable import separable_factors
 from scientia_x._rational_kernel import Budget, MAX_OPS, _json, _poly
 from scientia_x.computational_dag import compile_dag, verify
 from scientia_x.dag_rewrite import _fixed, _multiply, optimize_dag
+from scientia_x.gsma_rank_dag import optimize_rank_dag
 from scientia_x.reasoning_graph import node
 from scientia_x.representation_search import _leaf, optimize
 
 ARMS = ('expanded_cse', 'fixed_horner_cse', 'separable_cse',
-        'adaptive_tree_cse', 'baseline_only_dag', 'limited_dag_rewrite', 'direct_dag_rewrite')
+        'adaptive_tree_cse', 'baseline_only_dag', 'limited_dag_rewrite', 'direct_dag_rewrite', 'rank_informed_dag')
 REPEATS = 4
 
 
 def acquire(p, d, arm):
     """Independent per-arm acquisition under the same counted work cap."""
+    if arm == 'rank_informed_dag':
+        return optimize_rank_dag(p, dimension=d, max_ops=MAX_OPS)
     caps = {'baseline_only_dag': (0,0), 'limited_dag_rewrite': (4,12),
             'direct_dag_rewrite': (16,48)}
     if arm in caps:
