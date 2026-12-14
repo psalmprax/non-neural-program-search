@@ -186,6 +186,21 @@ has been reproduced by this repository. Preserve prior TG/CMP/TGSC tasks.
 - [ ] ATG-09 Research automatic discovery of arithmetic invariants and reusable operators (gated by RME IV–VIII).
 - [ ] ATG-10 Independent formal proof and frozen comparative benchmarks, including resource/negative controls and reviewed theorem statements.
 
+## P1/P2 — unified non-neural mathematical intelligence (cross-track integration)
+
+See [unified architecture and evaluation](unified_mathematical_intelligence.md).
+UNI IDs are shared integration acceptance gates, not duplicate implementations.
+Existing ENG, RD, GOV, RME, TG, CMP, TGSC, ATG and OMLE criteria remain intact.
+
+- [ ] UNI-01 Shared architecture/dependency inventory, typed interfaces and trust/cost boundaries (ENG-01/02, TG-01, TGSC-01, ATG-01).
+- [ ] UNI-02 Independently verified cross-representation translation with domain/shape/field and tamper controls (TG-02/04, TGSC-02, ATG-08, RME1-09).
+- [ ] UNI-03 Resource-aware representation selection and sound obstruction pruning; strong matched baselines and full acquisition/verification cost (RME1-06, TG-05, CMP-01/03).
+- [ ] UNI-04 Verified reusable operator and representation synthesis, explicit starting grammar, equal-library/equal-budget comparisons and independent transfer (RME1-07 and relevant later gates).
+- [ ] UNI-05 Persistent verified knowledge and bounded recurrent learning, replay, revocation and rollback (gated by RME II–V).
+- [ ] UNI-06 Whole-system resource/evidence accounting and independent validation, including failures and abstentions (RD-03–09, GOV-09/10, CMP-01–03).
+- [ ] UNI-07 Preregister matched symbolic, tensor/circuit and tool-augmented neural STEM benchmarks; measure coverage, correctness and net resource benefit (CMP-02/04, TG-09, TGSC-09, ATG-10, RME1-10).
+- [ ] UNI-08 Governed discovery-strategy evolution and multigeneration net-benefit evaluation (gated by RME VI–VIII).
+
 ## P2 — subsequent RME gates (not started as completed milestones)
 
 | ID | Stage | Required acceptance evidence |

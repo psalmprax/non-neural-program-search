@@ -103,3 +103,7 @@ SEMANTIA-X retain all existing gates. Update the TODO and progress
 register after each increment with the exact source, commit, tests,
 certificate assumptions, actual outcomes and limitations. No general
 mathematical superiority, quantum advantage or RSI claim is established.
+
+### Cross-track integration
+
+ATG-01–10 remain unchanged. The [unified mathematical intelligence architecture](unified_mathematical_intelligence.md) adds shared UNI acceptance gates for compatible interfaces, verified translations and resource-aware cross-domain evaluation. Do not duplicate the arithmetic engine or widen its proof rules without review.

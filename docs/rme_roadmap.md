@@ -61,3 +61,7 @@ See [tensor geometry versus transformers](tensor_geometry_vs_transformers.md) (C
 ### Arithmetic tensor geometry and number theory
 
 See [tensor geometry, matrix multiplication, Schanuel and RH](tensor_geometry_number_theory.md) and [ATG-01–10](arithmetic_tensor_geometry_roadmap.md). Begin with finite independently replayed controls and audit external theorem dependencies before use. Preserve existing engineering, mathematical and governance gates.
+
+### Unified non-neural mathematical intelligence
+
+See [unified architecture and evaluation](unified_mathematical_intelligence.md) for UNI-01–08: shared representation contracts, independently checked translations, whole-system cost selection, operator learning and governed comparative evaluation. These integration criteria reuse existing research tracks and do not change their gates.

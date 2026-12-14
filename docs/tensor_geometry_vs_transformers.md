@@ -101,3 +101,7 @@ this documentation increment.
 ### Related arithmetic research
 
 See [tensor geometry, matrix multiplication and number theory](tensor_geometry_number_theory.md) and [ATG gates](arithmetic_tensor_geometry_roadmap.md). External mathematical results motivate the representation-discovery hypothesis; they do not establish neural-system superiority.
+
+### Cross-track integration
+
+The [unified mathematical intelligence research architecture](unified_mathematical_intelligence.md) links CMP comparisons to representation translation, whole-system costs and gated learning. No new superiority claim or comparator result is established.

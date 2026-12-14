@@ -186,3 +186,18 @@ as completion of a numbered implementation phase.
   and independent proof gates. No new algorithm or experiment executed,
   no major theorem proved by the project. Next: ENG-01/02, TG-01/TGSC-01/ATG-01
   inventory and bounded RME1-06. All prior promotion gates remain intact.
+
+- 2026-12-14: preserved the ATG research discussion and ATG-01–10 at
+  e282d0e3. Added [unified non-neural mathematical intelligence](unified_mathematical_intelligence.md)
+  and UNI-01–08 cross-track acceptance gates, linking existing components
+  rather than proposing duplicate implementations. Recorded the five
+  capability groups, verified representation selection, explicit
+  non-neural learning, cumulative cost objective, capability ladder and
+  matched STEM comparisons. Earlier negative DAG benchmark retained.
+  At inspection of e282d0e3, discovery #94 / 49206750097, geometry #207 /
+  49206750096, APEDP bridge #14 / 49206750089, Lean #252 / 49206750135 and
+  QPhase #540 / 49206750099 passed; Core #672 / 49206750143 was running.
+  No new algorithms or experiments executed; all UNI gates open.
+  Next: current-head CI and ENG-01/02 with UNI-01/TG-01/TGSC-01/ATG-01,
+  then bounded RME1-06 with UNI-03. No scientific or governance gates
+  changed. Do not infer LLM superiority from documentation or CI.
