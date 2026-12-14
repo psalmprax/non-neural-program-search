@@ -136,7 +136,8 @@ later research gates intact.
   First direct whole-DAG-cost rewrite search implemented with fixed/expanded
   baselines, shared budget and exact replay; main discovery regression passed.
   Added exact separable rank-one factor baseline, isolated rational and negative
-  controls passed; full integration and matched benchmark pending.
+  controls passed; five-arm whole-cost development benchmark implemented,
+  execution and independent evaluation pending.
 - [ ] RME1-07 Learn reusable factorizations/operators beyond structural CSE:
   typed parameterized patterns, substitution checks, domain constraints,
   generalization and exact proof obligations. Compare equal-library and

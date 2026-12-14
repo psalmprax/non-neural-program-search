@@ -133,3 +133,21 @@ This commit builds directly on that candidate; no new branch or PR.
 No acceptance checkbox closed. Stronger independent factorization and
 rewrite baselines, matched adaptive Horner, acquisition/replay/evaluation
 CPU and wall-time measurements, and independent frozen families remain open.
+
+
+### RME1-06 matched five-arm benchmark prepared
+
+Add scripts/bench_dag_rewrite.py: exact original 60 development polynomials
+plus eight constructed separable products. Five arms (expanded CSE, fixed
+Horner+CSE, fixed plus separable factorization, adaptive tree+CSE, direct
+DAG rewrite) independently acquire under the same 100000 counted-work cap.
+All accepted programs replay before timing and must agree with direct
+rational evaluation at the same 16 points, four repetitions. Rotate arm
+order; record per-case status/work, acquisition and evaluation CPU/wall
+nanoseconds, Python allocation peak and serialized storage. Retain all
+abstentions and compare aggregate arithmetic costs only on common completed
+cases. Python allocation peaks are not RSS; tracemalloc affects timings.
+No fixed success or speedup threshold. No full benchmark executed yet;
+CI artifact required. Still need external independent checker, stronger
+factorization/rewrite competitors, frozen families and commensurate
+break-even analysis. No acceptance gate closure.
