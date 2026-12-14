@@ -29,6 +29,10 @@ def _structured_dispatch(op, data):
         return {"inherited_file": False}
     if data == "environment":
         return dict(os.environ)
+    if data == "cpu_signal":
+        import signal
+        return {"default": signal.getsignal(signal.SIGXCPU) == signal.SIG_DFL,
+                "blocked": signal.SIGXCPU in signal.pthread_sigmask(signal.SIG_BLOCK, set())}
     if data == "busy":
         while True:
             pass
@@ -78,6 +82,28 @@ try:
             reject("x", "UNSUPPORTED")
 finally:
     signal.signal(signal.SIGCHLD, original)
+
+# Even without an explicit request CPU cap, the worker inherits any host
+# RLIMIT_CPU. Its soft-limit signal must remain effective rather than inherit
+# an ignored disposition or blocked mask. Restore the embedding host state.
+import resource
+original_cpu = resource.getrlimit(resource.RLIMIT_CPU)
+original_handler = signal.getsignal(signal.SIGXCPU)
+original_mask = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGXCPU})
+try:
+    signal.signal(signal.SIGXCPU, signal.SIG_IGN)
+    resource.setrlimit(resource.RLIMIT_CPU, (1, original_cpu[1]))
+    assert call("cpu_signal") == {"default": True, "blocked": False}
+    metrics = {}
+    reject("busy", "CPU_LIMIT", deadline=time.monotonic()+10, metrics=metrics)
+    assert metrics["cpu_us"] >= 500000
+    assert resource.getrlimit(resource.RLIMIT_CPU) == (1, original_cpu[1])
+    assert signal.getsignal(signal.SIGXCPU) == signal.SIG_IGN
+    assert signal.SIGXCPU in signal.pthread_sigmask(signal.SIG_BLOCK, set())
+finally:
+    resource.setrlimit(resource.RLIMIT_CPU, original_cpu)
+    signal.signal(signal.SIGXCPU, original_handler)
+    signal.pthread_sigmask(signal.SIG_SETMASK, original_mask)
 
 # Request cap applies while preparing input, before allocating a full JSON
 # string or launching the child. Use a small cap to exercise both aggregate

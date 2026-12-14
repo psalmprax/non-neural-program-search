@@ -32,11 +32,11 @@ def _execute(fn, args, kwargs, memory_bytes, cpu_seconds, output_bytes):
     os.setsid()
     # Match the structured worker even when no CPU cap is requested.
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    # An inherited CPU limit is still effective when the request does not
+    # specify a tighter limit. Never inherit a disabled soft-limit signal.
+    signal.signal(signal.SIGXCPU, signal.SIG_DFL)
+    signal.pthread_sigmask(signal.SIG_UNBLOCK, {signal.SIGXCPU})
     if cpu_seconds is not None:
-        # Python normally ignores SIGXCPU. Allow the kernel to terminate this
-        # process at the soft limit and leave one second of hard-limit backup.
-        signal.signal(signal.SIGXCPU, signal.SIG_DFL)
-        signal.pthread_sigmask(signal.SIG_UNBLOCK, {signal.SIGXCPU})
         soft, hard = resource.getrlimit(resource.RLIMIT_CPU)
         limit = min(v for v in (cpu_seconds, soft, hard) if v != resource.RLIM_INFINITY)
         ceiling = limit + 1 if hard == resource.RLIM_INFINITY else min(hard, limit + 1)

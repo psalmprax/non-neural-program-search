@@ -138,5 +138,39 @@ for options in ({}, {'cpu_seconds': 1}):
 ''')
 
 
+    def test_inherited_cpu_soft_limit_without_explicit_budget(self):
+        self.child('''
+import resource, signal
+original_cpu = resource.getrlimit(resource.RLIMIT_CPU)
+original_handler = signal.getsignal(signal.SIGXCPU)
+original_mask = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGXCPU})
+def cpu_signal():
+    return [signal.getsignal(signal.SIGXCPU) == signal.SIG_DFL,
+            signal.SIGXCPU in signal.pthread_sigmask(signal.SIG_BLOCK, set())]
+def busy():
+    while True:
+        pass
+try:
+    signal.signal(signal.SIGXCPU, signal.SIG_IGN)
+    resource.setrlimit(resource.RLIMIT_CPU, (1, original_cpu[1]))
+    assert iso.run_isolated(cpu_signal, timeout=5) == [True, False]
+    metrics = {}
+    try:
+        iso.run_isolated(busy, timeout=10, metrics=metrics)
+    except iso.IsolationError as exc:
+        assert exc.status == 'CPU_LIMIT', exc.status
+    else:
+        raise AssertionError('inherited CPU limit ignored')
+    assert metrics['cpu_us'] >= 500000
+    assert resource.getrlimit(resource.RLIMIT_CPU) == (1, original_cpu[1])
+    assert signal.getsignal(signal.SIGXCPU) == signal.SIG_IGN
+    assert signal.SIGXCPU in signal.pthread_sigmask(signal.SIG_BLOCK, set())
+finally:
+    resource.setrlimit(resource.RLIMIT_CPU, original_cpu)
+    signal.signal(signal.SIGXCPU, original_handler)
+    signal.pthread_sigmask(signal.SIG_SETMASK, original_mask)
+''')
+
+
 if __name__ == '__main__':
     unittest.main()

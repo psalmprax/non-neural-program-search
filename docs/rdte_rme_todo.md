@@ -392,3 +392,7 @@ Structural load/persist validation now rejects self-hashed malformed graph envel
 ### RME II checkpoint floor and abrupt-exit recovery
 
 Optional externally retained minimum checkpoint is now enforced by ancestry membership and complete replay, rejecting stale and forked histories relative to that pin. The caller must supply a current authenticated checkpoint; old calls without it remain unchanged. Actual process exits before/after link publication pass retained-head recovery and retry. Abandoned temporary blobs remain; safe concurrent reclamation, actual power-loss validation, external head authority and mandatory deployment wiring are open. No parent checkbox closed.
+
+### GOV09 inherited CPU limit handling
+
+Both legacy and fresh worker paths now restore the CPU-limit signal to its default unblocked state even when no explicit tighter CPU budget is supplied. Actual child probes and busy-loop termination pass locally, preserving host limits and masks. OS containment, aggregate process resource limits, pre-startup enforcement and full exact-head validation remain open. No parent checkbox closed.
