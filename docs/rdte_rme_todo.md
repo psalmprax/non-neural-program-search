@@ -376,3 +376,7 @@ GOV-09: controlled resource setup errors and early deadline refusal tested local
 ### Parallel increment 03 — scoped development progress
 
 GOV-09: validate parent output allocation and worker limits before setup; OS containment and hard aggregate memory remain. RDTE V.2: bounded grouped factoring, broader grammar and matched baselines open. RME II: streaming pinned recovery, authenticated head and complete crash tests open. OMLE-03/015B: exact weighted distinct parity subset comparison with correlated domain replay; nonlinear/MILP comparator, physical costs and independent transfer open. See [increment 03](parallel_research_increment_03.md). No parent checkbox closed.
+
+### GOV09 result packet repair candidate
+
+The worker-side result cap now rejects oversized stable JSON before allocating a full large scalar encoding. Local wire parity and actual transport controls passed; valid small results incur extra traversal. Original dispatcher result memory and complete OS containment remain outside the scope. Full exact-head CI and matched representative overhead validation are required. No parent checkbox closed.

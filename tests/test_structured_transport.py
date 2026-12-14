@@ -36,6 +36,10 @@ def _structured_dispatch(op, data):
         time.sleep(20)
     if data == "large":
         return "x" * 100000
+    if data == "large_key":
+        return {"x" * 100000: 1}
+    if data == "large_unicode":
+        return chr(0x1f600) * 10000
     if data == "error":
         raise RuntimeError("fixture")
     return dict(operation=op, data=data, pid=os.getpid(), session=os.getsid(0))
@@ -123,8 +127,34 @@ with (patch.object(transport, "MAX_REQUEST", 128),
     cycle.append(cycle)
     reject(cycle, "INVALID_EVIDENCE")
 
-# Verify exact bytes and inclusive byte-limit semantics independently of spawn.
+# Verify result preflight separately from the child, and exact default JSON
+# wire format including spaces and escaped Unicode. The encoder must not be
+# entered for results whose lower bound already exceeds the cap.
 import io, json
+from scientia_x._structured_entry import result_packet
+for payload in ("x"*100000, {"x"*100000: 1}, chr(0x1f600)*10000,
+                [None]*100000, 10**10000):
+    with patch.object(json.JSONEncoder, "iterencode", side_effect=AssertionError("oversized result encoded")):
+        assert result_packet(payload, 65536 if isinstance(payload, str) else 100) == b'R'
+shared = [1, "same"]
+for payload in (None, True, False, 0, -13, -1.25, "", [], {},
+                {None: 2, False: 3, 5: "x", 1.25: None},
+                [shared, shared], chr(0x1f600)*4096, chr(0xd800)*8193,
+                {chr(0x1f600)*4096: ["value"]}, ["a", {"b": [1, 2]}], "a"*8193):
+    expected = b'=' + json.dumps(payload, allow_nan=False).encode('utf-8')
+    assert result_packet(payload, len(expected)) == expected
+    assert result_packet(payload, len(expected)-1) == b'R'
+cycle = []
+cycle.append(cycle)
+for invalid in (cycle, float("nan"), {(): 1}):
+    try:
+        result_packet(invalid, 65536)
+    except (ValueError, TypeError):
+        pass
+    else:
+        raise AssertionError("invalid result accepted")
+
+# Verify exact bytes and inclusive byte-limit semantics independently of spawn.
 payload = {"unicode": chr(0x1f600), "nested": [True, None, -1.25, {"a": 7}],
            "escaped": chr(34) + chr(92) + chr(10), 123: (1, 2)}
 expected = json.dumps(payload, allow_nan=False, separators=(",", ":")).encode("utf-8")
@@ -281,6 +311,8 @@ try:
         assert call(complex_data)["data"] == complex_data
         assert r["pid"] == r["session"] and m["cpu_us"] > 0 and m["peak_kib"] > 0
         reject("large", "RESULT_LIMIT", output_bytes=100)
+        reject("large_key", "RESULT_LIMIT")
+        reject("large_unicode", "RESULT_LIMIT")
         reject("sleep", "TIME_LIMIT", deadline=time.monotonic()+0.2)
         reject("busy", "CPU_LIMIT", cpu_seconds=1)
         reject("x", "MEMORY_LIMIT", memory_bytes=1)
