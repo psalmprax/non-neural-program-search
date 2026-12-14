@@ -101,7 +101,9 @@ later research gates intact.
   failed after those tests: the scorecard was not supplied the separate
   resource JUnit report. Repair combines reports without dropping any gate;
   full workflow, caller migration, matched overhead, checkpoint and OS-level
-  external containment remain open. No legacy race-free claim.
+  external containment remain open. Historical 656 matched JUnit records
+  identify 88% of added time in three recurrent suites; matched development
+  worker benchmark and parity controls prepared, not yet validated in CI. No legacy race-free claim.
 - [ ] GOV-10 Measure integrated overhead, harden malformed-input handling,
   optimize governed full policy replay and audit recovery; verify equivalence
   against full replay, not just speed. External gates remain open even if

@@ -492,3 +492,27 @@ aggregate-error variants and rejection of empty lists, duplicate paths
 and empty reports. This validates the aggregation logic on actual evidence,
 not a rerun of the full workflow or an independent scientific benchmark.
 The CLI and complete scorecard test suite still require exact-head CI.
+
+
+### Matched historical timing analysis — 14 December 2026
+
+Downloaded actual artifacts 16748688802 (7d24c7b3, run 49281454003) and
+16749244092 (8ad1cc3f, run 49285275629). Matching full testcase identities
+across the original report and the split successor reports gives 656 common
+records, two new and zero removed. Sum of common testcase durations is
+63.730s vs 187.083s (+123.353s). Three suites account for 88.04% of the net
+increase: representation evolution +55.559s, VTX alternatives +43.027s,
+self-improvement +10.016s; composition +6.686s. This is a historical
+comparison, not a causal or controlled worker-startup measurement.
+
+Added compare_discovery_junit.py; actual artifacts and five negative controls
+passed locally. Expected Git blob 4f77d471994000db715c3506f58503ef44622b59.
+Added matched worker benchmark on exact RDTE and numerical development-only
+science tasks: same structured proposal/verification requests, alternate
+legacy/fresh order, capture per-run wall/CPU/peak RSS, require exact receipt
+agreement and independent development predictions/reference proof. The
+legacy native-task guard remains enforced; if unavailable, explicitly report
+no paired baseline. No performance threshold, pooling or weakening of
+isolation. Full scientific benchmark has not yet been executed. Add the
+profile artifact to Discovery CI and parser regression tests to engineering.
+GOV-09 and ENG-08 remain open, no new mathematical acceptance gates closed.
