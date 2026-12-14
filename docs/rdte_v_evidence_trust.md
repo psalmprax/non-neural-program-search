@@ -35,3 +35,5 @@ prefixes and does not replace the incremental hot path.
 Tests use generated keys and constructed histories. No independent scientific
 evidence, formal cryptographic proof, or new mathematical primitive is claimed.
 Keep RDTE V.2, RME II and stages 3–7 gated.
+
+Follow-up: [governed evidence journal](rdte_v_governed_evidence.md) implements an opt-in live path with the above external trust assumptions; the original fixed-key path remains unchanged.

@@ -307,3 +307,7 @@ See [signed evaluation integration](rdte_v_signed_evaluation.md). External data 
 ## V.1 signed trust-policy audit
 
 See [signed trust-policy audit](rdte_v_evidence_trust.md). Offline rotation and revocation replay do not yet change the live release broker.
+
+## V.1 governed evidence journal
+
+See [governed evidence journal](rdte_v_governed_evidence.md) for opt-in live policy enforcement under a trusted current-view provider and a single authoritative database. External release coordination remains a gate.

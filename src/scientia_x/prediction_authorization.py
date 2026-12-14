@@ -9,11 +9,12 @@ from fractions import Fraction
 from .prediction_provenance import evaluate_pinned
 from .predictive_calibration import _number
 from .evidence_ledger import IncrementalJournal
+from .governed_evidence import GovernedJournal
 
 
 class EvaluationBroker:
     def __init__(self, journal, *, load_labels):
-        if not isinstance(journal, IncrementalJournal) or not callable(load_labels):
+        if not isinstance(journal, (IncrementalJournal, GovernedJournal)) or not callable(load_labels):
             raise ValueError('trusted journal and label loader required')
         self._journal = journal
         self._load_labels = load_labels
@@ -48,6 +49,8 @@ class EvaluationBroker:
         # The trusted loader binds the unit and exact query pin to stored outcomes.
         intervals = result['intervals']
         try:
+            if isinstance(self._journal, GovernedJournal):
+                self._journal.confirm_release(record, consumed)
             labels = self._load_labels(body['unit'], body['pin'])
             if not isinstance(labels, (tuple, list)) or len(labels) != len(intervals):
                 raise ValueError('label protocol mismatch')
