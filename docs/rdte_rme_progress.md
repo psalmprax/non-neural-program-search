@@ -385,3 +385,20 @@ as completion of a numbered implementation phase.
   existing RME/TG/RD/UNI/CMP gates. No new algorithm or benchmark; 17 checked,
   85 open checklist items. Existing feature branch and PR #43 reused;
   documentation-only update, no stage merge or new branch.
+
+
+- 2026-12-14: PR #43 head fe026377 passed applicable engineering workflow
+  49278502660, job 151614885106. 249 packaged Python source files, exact
+  archive-only edge, zero unreviewed omissions or wheel differences, four
+  static cycles. These are deferred-import relationships, not established
+  import-time failures. ENG-01/04/08: extract the shared bounded rational
+  kernel from reasoning_graph into _rational_kernel.py, preserving helper
+  source bodies, constants and legacy aliases. computational_dag now imports
+  the kernel, graph imports DAG verifier without reverse dependency. Added
+  frozen receipt, pin, exact budget and alias assertions to existing discovery
+  test file. Expected pin independently calculated from canonical fixture JSON;
+  work counts derived from existing charge rules. Full regression and package
+  boundary CI pending; no local full-checkout test claim. Three other cycles
+  remain to investigate; expected removal of one cycle awaits actual audit.
+  No changes to scientific gates, no new branch or PR. RME1-06 and GSMA
+  implementation remain open.

@@ -86,3 +86,34 @@ def test_proof_graph_binding_revocation_and_transitivity():
     assert audit([wrong,bad])['statuses'][bad['id']]=='REJECTED'
     bad_pin=node('dag_identity',dict(program=c['program'],program_pin='f'*64),[claim['id']])
     with pytest.raises(ValueError,match='commitment'):audit([claim,bad_pin])
+
+
+def test_shared_kernel_compatibility_and_frozen_receipt():
+    from scientia_x import _rational_kernel as kernel, reasoning_graph as graph
+    from scientia_x import computational_dag as dag
+    for name in ('_bounded', '_json', '_expr', '_int', '_q', '_pin',
+                 '_normal', '_combine', 'Budget', 'MAX_OPS'):
+        assert getattr(graph, name) is getattr(kernel, name)
+        assert getattr(dag, name) is getattr(kernel, name)
+    for name in ('_exponent', '_poly', '_check_poly', 'MAX_BYTES'):
+        assert getattr(graph, name) is getattr(kernel, name)
+
+    # Frozen simple fixture: pin computed independently from canonical JSON.
+    e = ['mul', ['add', X, Y], ['add', Y, X]]
+    program = dict(schema='rme-arithmetic-dag-v1', dimension=2,
+                   instructions=[['var', 0], ['var', 1], ['add', 0, 1],
+                                 ['mul', 2, 2]], output=3)
+    expected_pin = '1a978a60128a08afe0add664e7000cbdef7f27bf56b142652412ff6780dc62ae'
+    c = compile_dag(e, dimension=2)
+    assert c == dict(status='COMPILED', program=program, program_pin=expected_pin,
+                     work=14, unshared_cost=3, shared_cost=2)
+    assert verify(program, e, dimension=2, expected_pin=expected_pin) == dict(
+        status='EXACT_PROOF', work=42, arithmetic_cost=2,
+        program_pin=expected_pin, instruction_count=4)
+    claim = graph.node('claim', dict(dimension=2, left=e, right=e))
+    proof = graph.node('dag_identity', dict(program=program, program_pin=expected_pin),
+                       [claim['id']])
+    out = graph.audit([proof, claim], max_ops=84)
+    assert out['statuses'][proof['id']] == 'EXACT_PROOF'
+    assert out['work'] == 84
+    assert graph.audit([proof, claim], max_ops=83)['statuses'][proof['id']] == 'BUDGET_EXHAUSTED'

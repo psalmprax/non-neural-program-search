@@ -68,3 +68,16 @@ rewrite/equality-saturation methods, and measure acquisition plus repeated
 evaluation time/memory/storage with matched budgets. RME1-07 operator
 invention, RME1-08 broader semantics, independent checking and frozen
 benchmarks remain open. No RME II, RDTE V.2, Experiment 015B or stage promotion.
+
+
+## Shared exact-arithmetic boundary (ENG-01/04/08)
+
+The 14 December static inventory at fe026377 reported a DAG/reasoning_graph
+cycle through the verifier's deferred import. Move shared canonical JSON,
+bounded rational/polynomial parsing, arithmetic and budget helpers unchanged
+into _rational_kernel.py. Keep legacy graph aliases for existing consumers.
+The DAG verifier imports this leaf, while the graph calls the DAG verifier.
+The new regression pins a shared-subexpression program and its SHA-256,
+compilation/verification work, exact proof and budget exhaustion. This is
+an engineering prerequisite for RME1-06 and GSMA-08, not independent proof
+or DAG optimization. CI is required to confirm parity and the cycle count.

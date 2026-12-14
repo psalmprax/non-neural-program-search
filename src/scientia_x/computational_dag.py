@@ -5,8 +5,8 @@ representation of all equivalent polynomials. No arbitrary code execution.
 """
 from hashlib import sha256
 from fractions import Fraction
-from .reasoning_graph import (_bounded, _json, _expr, _int, _q, _pin, _normal,
-                              _combine, Budget, MAX_OPS)
+from ._rational_kernel import (_bounded, _json, _expr, _int, _q, _pin, _normal,
+                               _combine, Budget, MAX_OPS)
 
 MAX_INSTRUCTIONS = 1024
 
