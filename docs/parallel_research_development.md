@@ -65,3 +65,7 @@ constraint reduction is established as superior.
   Do not increase limits, suppress the failed arm, or claim passed CI.
 - Preserve single feature PR #43; new development modules require full
   exact-head CI before any promotion. No independent review claimed.
+
+## Increment 02
+
+See [tested parallel candidate and remaining limitations](parallel_research_increment_02.md) for executable DAG verification, pinned ancestry recovery, stronger finite parity baseline, batched joint search and resource-setup failure repair. All prior negative evidence and independent acceptance gates remain in force.

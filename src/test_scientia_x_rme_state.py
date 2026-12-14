@@ -60,3 +60,27 @@ def test_rdte_residual_proof_and_original_counterexample_recur(tmp_path):
         read(tmp_path, pin(repaired))
     with pytest.raises(ValueError):
         persist(tmp_path, repaired, pin(repaired))
+
+
+def test_recovery_requires_full_pinned_ancestry_and_ignores_orphans(tmp_path):
+    from scientia_x.rme_state import recover
+    x = [[[1, 0], '1']]
+    claim = node('claim', dict(dimension=2, left=x, right=x))
+    proof = node('identity', {}, [claim['id']])
+    root, _ = advance(None, None, [claim])
+    head, receipt = advance(root, pin(root), [proof])
+    orphan, _ = advance(root, pin(root), [], revoked_ids=[claim['id']])
+    for raw in (root, head, orphan):
+        persist(tmp_path, raw, pin(raw))
+    (tmp_path / '.rme-interrupted').write_bytes(b'incomplete')
+    assert recover(tmp_path, pin(head), trust_history=[(), ()]) == (head, receipt)
+    assert recover(tmp_path, pin(root), trust_history=[()])[0] == root
+    with pytest.raises(ValueError):
+        recover(tmp_path, pin(head), trust_history=[()])
+    root_path = tmp_path / (pin(root) + '.json')
+    root_path.unlink()
+    with pytest.raises(FileNotFoundError):
+        recover(tmp_path, pin(head), trust_history=[(), ()])
+    root_path.write_bytes(root + b' ')
+    with pytest.raises(ValueError):
+        recover(tmp_path, pin(head), trust_history=[(), ()])

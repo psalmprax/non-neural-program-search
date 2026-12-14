@@ -174,9 +174,16 @@ def run_request(request, *, deadline, memory_bytes, cpu_seconds, output_bytes, m
 
     # A finite regular-file input avoids pipe deadlock. The worker's result
     # is a single bounded datagram; never accumulate unbounded stdout.
-    with tempfile.TemporaryFile() as inp, open(os.devnull, 'wb') as err:
-        _write_request(request, inp, deadline, normalize_mappings=normalize_mappings)
-        rx, tx = socket.socketpair(type=socket.SOCK_SEQPACKET)
+    if time.monotonic() >= deadline:
+        raise IsolationError('TIME_LIMIT')
+    with ExitStack() as channels:
+        try:
+            inp = channels.enter_context(tempfile.TemporaryFile())
+            err = channels.enter_context(open(os.devnull, 'wb'))
+            _write_request(request, inp, deadline, normalize_mappings=normalize_mappings)
+            rx, tx = socket.socketpair(type=socket.SOCK_SEQPACKET)
+        except OSError as exc:
+            raise IsolationError('WORKER_ERROR') from exc
         with rx, tx:
             # Start from an explicit environment, not a blacklist of known
             # secrets. Loader, Python and native-library configuration from

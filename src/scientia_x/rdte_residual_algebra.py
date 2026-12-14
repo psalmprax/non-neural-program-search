@@ -4,7 +4,7 @@ Uses V.1's exact counterexample/repair and the existing PCRG/DAG verifier.
 A smaller exact algebraic correction is not a discovered empirical law.
 """
 from ._rational_kernel import MAX_OPS, Budget, _poly
-from .computational_dag import compile_dag
+from .computational_dag import compile_dag, verify
 from .obstruction_reasoning import diagnose
 from .reasoning_graph import audit, node
 
@@ -32,7 +32,7 @@ def synthesize(claim, *, max_ops=MAX_OPS):
                    for e,c in sorted(terms.items())]
         factor = ['mul', [[list(common), '1']], reduced]
         _poly(reduced, dimension)
-        costs = []
+        costs, programs = [], []
         for expression in (residual, factor):
             remaining = budget.limit-budget.used
             if remaining < 1:
@@ -41,7 +41,18 @@ def synthesize(claim, *, max_ops=MAX_OPS):
             budget.charge(compiled['work'])
             if compiled['status'] != 'COMPILED':
                 return result
-            costs.append(compiled['shared_cost'])
+            remaining = budget.limit-budget.used
+            if remaining < 1:
+                return result
+            # Recompute the executed DAG against the original residual.
+            # Compiler status and its cost field are not proof evidence.
+            verified = verify(compiled['program'], residual, dimension=dimension,
+                              expected_pin=compiled['program_pin'], max_ops=remaining)
+            budget.charge(verified['work'])
+            if verified['status'] != 'EXACT_PROOF':
+                return result
+            costs.append(verified['arithmetic_cost'])
+            programs.append(dict(program=compiled['program'], pin=compiled['program_pin']))
         corrected = node('claim', dict(dimension=dimension, left=claim['payload']['left'],
                          right=['add', claim['payload']['right'], factor]))
         proof = node('identity', {}, [corrected['id']])
@@ -54,7 +65,7 @@ def synthesize(claim, *, max_ops=MAX_OPS):
             return result
         result.update(status='EXACT_COMPRESSED_REPAIR' if costs[1] < costs[0]
                       else 'EXACT_NO_COST_GAIN', factor=factor, costs=costs,
-                      repair_nodes=[corrected, proof])
+                      repair_nodes=[corrected, proof], programs=programs)
         return result
     except (ValueError, ArithmeticError):
         return result

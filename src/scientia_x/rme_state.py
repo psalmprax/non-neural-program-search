@@ -154,3 +154,33 @@ def read(directory, expected_pin):
         raw = stream.read(MAX_BYTES + 1)
     load(raw, expected_pin)
     return raw
+
+
+def recover(directory, expected_head, *, trust_history):
+    """Recover only the ancestry of an externally retained authoritative pin.
+
+    Unpublished/orphan blobs cannot change head selection. Require complete
+    history and replay every transition before exposing recovered proof statuses.
+    Local trusted store only; this does not authenticate the external head.
+    """
+    if not _pin(expected_head) or type(trust_history) not in (tuple, list):
+        raise ValueError('invalid recovery contract')
+    if not 1 <= len(trust_history) <= MAX_GENERATIONS:
+        raise ValueError('invalid trust history length')
+    ancestry, seen = [], set()
+    current = expected_head
+    for generation in range(len(trust_history), 0, -1):
+        if not _pin(current) or current in seen:
+            raise ValueError('invalid recovery ancestry')
+        seen.add(current)
+        raw = read(directory, current)
+        state = load(raw, current)
+        if state['generation'] != generation:
+            raise ValueError('recovery generation mismatch')
+        ancestry.append(raw)
+        current = state['parent']
+    if current is not None:
+        raise ValueError('incomplete recovery ancestry')
+    ancestry.reverse()
+    checked = replay_chain(ancestry, expected_head, trust_history=trust_history)
+    return ancestry[-1], checked

@@ -368,3 +368,7 @@ RME II persistent state, OMLE-03/015B and owner stages 3–7 on bounded
 development-only data. The initial local candidates and negative results
 are recorded in [parallel research development](parallel_research_development.md).
 No unchecked parent gate is closed by this scheduling change.
+
+### Parallel increment 02 — scoped development progress
+
+GOV-09: controlled resource setup errors and early deadline refusal tested locally; hard isolation and protected data remain open. RDTE V.2: compiled DAG receipts are replayed and charged, wider grammar and stronger baselines remain. RME II: externally pinned ancestry recovery candidate, independent authenticated head/rollback and crash tests remain. OMLE-03/015B: four-bit finite feasibility at the seven-call packing bound by distinct restricted parity; joint batching feasible at 12 calls but more work than eager search. Full MILP, weighted correlated faults, total resource costs and independent transfer remain. See [increment 02](parallel_research_increment_02.md). No parent checkbox closed.

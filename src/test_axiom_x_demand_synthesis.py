@@ -31,3 +31,25 @@ class DemandSynthesisTests(unittest.TestCase):
                 replay(3, bad)
         with self.assertRaises(ValueError):
             synthesize(5, 16)
+
+    def test_stronger_parity_and_batched_joint_controls(self):
+        from scientia_x.axiom_demand_synthesis import parity_bound
+        exact = parity_bound(4, 7)
+        self.assertEqual(exact['status'], 'FEASIBLE')
+        self.assertTrue(exact['optimal'])
+        self.assertEqual(exact['subset_inspections'], 85)
+        self.assertEqual(replay(4, exact['schedule']),
+                         dict(distance=3, correct=128, trajectories=128))
+        self.assertEqual(parity_bound(4, 6)['status'], 'IMPOSSIBLE_PACKING_BOUND')
+        self.assertEqual(parity_bound(4, 7, max_work=84)['status'], 'UNRESOLVED_BUDGET')
+        self.assertEqual(parity_bound(3, 16)['status'], 'NO_CODE_IN_PARITY_SUBGRAMMAR')
+        # The existing Experiment 014 witness is a stronger 3-bit baseline.
+        self.assertEqual(replay(3, (30, 102, 120, 172, 178, 202)),
+                         dict(distance=3, correct=56, trajectories=56))
+        batched = synthesize(4, 16, arm='joint_batch')
+        self.assertEqual(batched['status'], 'FEASIBLE')
+        self.assertEqual(batched['schedule'], synthesize(4, 16, arm='full')['schedule'])
+        self.assertEqual(replay(4, batched['schedule'])['correct'], 208)
+        limited = synthesize(4, 16, arm='joint_batch', max_scores=1)
+        self.assertEqual(limited['status'], 'UNRESOLVED_SCORE_BUDGET')
+        self.assertLessEqual(limited['score_evaluations'], 1)

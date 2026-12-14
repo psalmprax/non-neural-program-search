@@ -79,6 +79,26 @@ finally:
 # string or launching the child. Use a small cap to exercise both aggregate
 # and single-scalar overflow without large test allocations.
 from scientia_x import _structured_transport as transport
+# Resource setup failures must fail closed with the public worker error,
+# without spawning or leaking a partially opened input/output file.
+import errno, io
+with patch("os.posix_spawn", side_effect=AssertionError("setup failure spawned")):
+    with patch.object(transport.tempfile, "TemporaryFile", side_effect=OSError(errno.EMFILE, "fd limit")):
+        reject("x", "WORKER_ERROR")
+    partial_input = io.BytesIO()
+    with (patch.object(transport.tempfile, "TemporaryFile", return_value=partial_input),
+          patch("builtins.open", side_effect=OSError(errno.EACCES, "devnull denied"))):
+        reject("x", "WORKER_ERROR")
+    assert partial_input.closed
+    partial_input, partial_error = io.BytesIO(), io.BytesIO()
+    with (patch.object(transport.tempfile, "TemporaryFile", return_value=partial_input),
+          patch("builtins.open", return_value=partial_error),
+          patch.object(transport.socket, "socketpair", side_effect=OSError(errno.ENFILE, "fd table limit"))):
+        reject("x", "WORKER_ERROR")
+    assert partial_input.closed and partial_error.closed
+    with patch.object(transport.tempfile, "TemporaryFile", side_effect=AssertionError("expired setup allocated")):
+        reject("x", "TIME_LIMIT", deadline=time.monotonic()-1)
+
 with (patch.object(transport, "MAX_REQUEST", 128),
       patch("os.posix_spawn", side_effect=AssertionError("oversized spawn")),
       patch("json.dumps", side_effect=AssertionError("unbounded serialization"))):

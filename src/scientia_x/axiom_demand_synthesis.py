@@ -7,6 +7,7 @@ matches the independent packing lower bound.
 from itertools import combinations
 
 MAX_WORK = 2_000_000
+MAX_SCORES = 10_000_000
 
 
 def _bit(table, x):
@@ -17,17 +18,22 @@ def _distance(schedule, a, b):
     return sum(_bit(t, a) != _bit(t, b) for t in schedule)
 
 
-def synthesize(n, slots, *, arm='joint', max_work=MAX_WORK):
+def synthesize(n, slots, *, arm='joint', max_work=MAX_WORK,
+               max_scores=MAX_SCORES):
     """Count raw candidate tables inspected (including inadmissible ones).
 
     Arms share the grammar, tie-break and cost per call. Full eagerly loads
     all operators/all pairs; rows loads all operators but adds violated pairs;
     joint generates operators on demand for the current violated pairs.
+    joint_batch adds the entire most-deficient pair frontier. A separate
+    score budget bounds pair/operator evaluations, not total CPU time.
     Budget exhaustion and greedy failure are abstentions, never infeasibility.
     """
     if (type(n) is not int or n not in (3, 4) or type(slots) is not int
             or not 1 <= slots <= 16 or type(max_work) is not int
-            or not 1 <= max_work <= MAX_WORK or arm not in ('full', 'rows', 'joint')):
+            or not 1 <= max_work <= MAX_WORK or type(max_scores) is not int
+            or not 1 <= max_scores <= MAX_SCORES
+            or arm not in ('full', 'rows', 'joint', 'joint_batch')):
         raise ValueError('invalid finite synthesis contract')
     size = 1 << n
     pairs = tuple(combinations(range(size), 2))
@@ -58,7 +64,7 @@ def synthesize(n, slots, *, arm='joint', max_work=MAX_WORK):
                 yield table
 
     try:
-        catalog = tuple(scan()) if arm != 'joint' else None
+        catalog = tuple(scan()) if arm in ('full', 'rows') else None
         while True:
             violations = [p for p in pairs if _distance(schedule, *p) < 3]
             if not violations:
@@ -66,12 +72,18 @@ def synthesize(n, slots, *, arm='joint', max_work=MAX_WORK):
             if len(schedule) == slots:
                 return receipt('UNRESOLVED_GREEDY')
             # Add the lexicographically first most deficient pair.
-            active.add(min(violations, key=lambda p: (_distance(schedule, *p), p)))
+            if arm == 'joint_batch':
+                least = min(_distance(schedule, *p) for p in violations)
+                active.update(p for p in violations if _distance(schedule, *p) == least)
+            else:
+                active.add(min(violations, key=lambda p: (_distance(schedule, *p), p)))
             needed = sorted(active.intersection(violations))
             best, score = None, 0
             for table in (catalog if catalog is not None else scan()):
                 if table in schedule:
                     continue
+                if scores + len(needed) > max_scores:
+                    return receipt('UNRESOLVED_SCORE_BUDGET')
                 scores += len(needed)
                 gain = sum(_bit(table, a) != _bit(table, b) for a, b in needed)
                 if gain > score:
@@ -113,3 +125,39 @@ def replay(n, schedule):
                          if sum(a != b for a, b in zip(received, candidate)) <= 1]
             correct += survivors == [truth]
     return dict(distance=distance, correct=correct, trajectories=size * (len(schedule) + 1))
+
+
+def parity_bound(n, slots, *, max_work=MAX_WORK):
+    """Search the distinct non-singleton parity subgrammar at increasing size.
+
+    Linear distance depends only on nonzero XOR differences. Each candidate
+    charges one subset inspection; this is not comparable to raw table work.
+    Optimality across the Boolean grammar is claimed only at the packing bound.
+    """
+    if (type(n) is not int or n not in (3, 4) or type(slots) is not int
+            or not 1 <= slots <= 16 or type(max_work) is not int
+            or not 1 <= max_work <= MAX_WORK):
+        raise ValueError('invalid parity synthesis contract')
+    size = 1 << n
+    lower = next(k for k in range(1, 17) if size * (k + 1) <= 1 << k)
+    masks = tuple(m for m in range(1, size) if m.bit_count() >= 2)
+    work = 0
+
+    def receipt(status, selected=()):
+        schedule = tuple(sum(((x & m).bit_count() % 2) << x
+                             for x in range(size)) for m in selected)
+        return dict(status=status, masks=selected, schedule=schedule,
+                    subset_inspections=work, lower_bound=lower,
+                    optimal=status == 'FEASIBLE' and len(schedule) == lower)
+
+    if slots < lower:
+        return receipt('IMPOSSIBLE_PACKING_BOUND')
+    for count in range(lower, min(slots, len(masks)) + 1):
+        for selected in combinations(masks, count):
+            if work == max_work:
+                return receipt('UNRESOLVED_BUDGET')
+            work += 1
+            if all(sum((m & d).bit_count() % 2 for m in selected) >= 3
+                   for d in range(1, size)):
+                return receipt('FEASIBLE', selected)
+    return receipt('NO_CODE_IN_PARITY_SUBGRAMMAR')

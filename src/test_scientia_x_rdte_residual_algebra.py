@@ -20,3 +20,23 @@ def test_no_factor_and_original_identity():
     assert synthesize(claim)['status'] == 'NO_SHARED_FACTOR'
     identity = node('claim', dict(dimension=2, left=[], right=[]))
     assert synthesize(identity)['status'] == 'UNRESOLVED'
+
+
+def test_dag_cost_independently_recomputed_and_bad_compiler_rejected(monkeypatch):
+    from scientia_x import rdte_residual_algebra as algebra
+    from scientia_x.computational_dag import compile_dag, verify
+    residual = [[[1, 2], '1'], [[2, 1], '1']]
+    claim = node('claim', dict(dimension=2, left=residual, right=[]))
+    result = algebra.synthesize(claim)
+    assert result['costs'] == [5, 3]
+    for cost, compiled in zip(result['costs'], result['programs']):
+        receipt = verify(compiled['program'], residual, dimension=2,
+                         expected_pin=compiled['pin'])
+        assert receipt['status'] == 'EXACT_PROOF'
+        assert receipt['arithmetic_cost'] == cost
+
+    def wrong(*args, **kwargs):
+        return compile_dag([], **kwargs)
+
+    monkeypatch.setattr(algebra, 'compile_dag', wrong)
+    assert algebra.synthesize(claim)['status'] == 'UNRESOLVED'
