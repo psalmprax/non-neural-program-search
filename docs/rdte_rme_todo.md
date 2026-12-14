@@ -103,7 +103,9 @@ later research gates intact.
   full workflow, caller migration, matched overhead, checkpoint and OS-level
   external containment remain open. Historical 656 matched JUnit records
   identify 88% of added time in three recurrent suites; matched development
-  worker benchmark and parity controls prepared, not yet validated in CI. No legacy race-free claim.
+  worker benchmark passed at 756632e6 (40/40 receipt-equivalent requests).
+  Fresh median overhead 142.61–154.814 ms; targeted deferred numerical
+  imports prepared as a dependent candidate. No optimized timing claim yet. No legacy race-free claim.
 - [ ] GOV-10 Measure integrated overhead, harden malformed-input handling,
   optimize governed full policy replay and audit recovery; verify equivalence
   against full replay, not just speed. External gates remain open even if

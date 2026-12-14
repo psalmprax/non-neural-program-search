@@ -540,3 +540,38 @@ full repo CI not run locally. Source hashes are drift detectors for trusted
 local storage, not authenticated tamper resistance. Expect three static cycles
 to become two; actual installed artifact audit must confirm. Benchmark and
 GOV-09/ENG-08 remain open, no new branch or PR, no acceptance checkbox closed.
+
+
+### Matched worker baseline and targeted import-cost remediation — 14 December 2026
+
+Exact head 756632e6 Discovery 49347808671 passed; 654 main + 9 legacy tests,
+one external APEDP skip. Downloaded actual artifact 16786314497. All 40
+matched worker requests succeeded (five per operation/arm); all receipt
+digests matched within each of four operations. Median wall/CPU in us and
+max peak RSS in KiB, legacy vs fresh:
+
+| Request | Legacy wall | Fresh wall | Legacy CPU | Fresh CPU | Legacy RSS | Fresh RSS |
+|---|---:|---:|---:|---:|---:|---:|
+| RDTE propose | 5142 | 159956 | 4109 | 159043 | 25172 | 44432 |
+| RDTE verify | 4668 | 154432 | 3568 | 153757 | 25424 | 44432 |
+| Science propose | 56269 | 202644 | 55133 | 201800 | 40544 | 52016 |
+| Science verify | 61280 | 203890 | 60327 | 203231 | 41616 | 52016 |
+
+Additional median whole-request cost 142.61–154.814 ms, not isolated import
+time. Engineering artifact 16785604970 inventory 758 files, 6365 functions,
+zero parse errors; actual packaged sources 253, three static cycles and no
+unreviewed omitted edges or wheel differences. Static top-level prefix
+reachability from package init/API finds 52 local modules, with eager NumPy
+imports in _scientific, _ranking and _composition. This is a static estimate,
+not proof of dynamic reachability. Candidate defers NumPy in numerical
+function bodies, and science.compose becomes a same-signature lazy delegate
+(keeps the existing monkeypatch seam). No numerical algorithm changes,
+worker pooling, resource-bound relaxation or evidence reuse. Add fresh
+interpreter regression refusing numerical imports while real exact RDTE
+proposal/verification runs, then enable imports and test numerical fitting.
+The benchmark explicitly preloads NumPy in the legacy parent to match the
+original environment. Exact-head test and benchmark are still unexecuted;
+no speedup claimed. Prepared as child of 64b2a8a0, not a new branch or PR;
+validate the retention refactor and predecessor first. Remaining work:
+measure optimized fresh cost, numerical startup, callback migration,
+containment and independent scientific evidence. GOV-09 and ENG-08 open.

@@ -20,6 +20,8 @@ for name in ('OPENBLAS_NUM_THREADS', 'OMP_NUM_THREADS', 'MKL_NUM_THREADS',
              'VECLIB_MAXIMUM_THREADS'):
     os.environ[name] = '1'
 
+import numpy  # Match the original benchmark's preloaded legacy parent.
+
 from scientia_x import api, DiscoveryBudget, DiscoveryProblem, Evidence, rdte
 from scientia_x._fork_guard import single_native_task
 from scientia_x._structured_transport import run_request
@@ -133,6 +135,7 @@ def run(repeats):
         reports.append(profile)
     return dict(schema=1, repeats=repeats, python=sys.version.split()[0],
                 legacy_eligible_at_start=baseline_eligible, rows=reports,
+                legacy_parent_numpy_preloaded='numpy' in sys.modules,
                 limits=dict(wall_s=BUDGET.max_seconds, cpu_s=BUDGET.cpu_seconds,
                             address_space_bytes=BUDGET.memory_bytes),
                 limitations='Synthetic development-only; whole request including startup, not pure startup or general speedup.')

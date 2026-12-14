@@ -11,10 +11,17 @@ from statistics import stdev
 from sys import float_info
 from typing import Mapping
 
-from ._composition import compose
 from ._ranking import validate_rule
 from ._scientific import ScientificModel, fit_models
 from .proposers import DiscoveryProblem, evaluate_expression, expression_text
+
+
+def compose(data, names, *, slots, max_features, max_depth, ranking):
+    """Load numerical feature machinery only for actual composition fitting."""
+    from ._composition import compose as fit_components
+
+    return fit_components(data, names, slots=slots, max_features=max_features,
+                          max_depth=max_depth, ranking=ranking)
 
 
 def _units(values):
