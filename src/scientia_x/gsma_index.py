@@ -16,7 +16,10 @@ MAX_WORK = 1_000_000
 
 
 class WorkLimit(ArithmeticError):
-    pass
+    """Exhausted counted budget; used excludes the refused charge."""
+    def __init__(self, used, limit):
+        super().__init__('structural retrieval work limit')
+        self.used, self.limit = used, limit
 
 
 class _Budget:
@@ -27,7 +30,7 @@ class _Budget:
 
     def charge(self, n=1):
         if self.used + n > self.limit:
-            raise WorkLimit('structural retrieval work limit')
+            raise WorkLimit(self.used, self.limit)
         self.used += n
 
 

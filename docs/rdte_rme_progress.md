@@ -795,3 +795,62 @@ closure, repeated operands, tampered receipts/query/limits, wrong claim
 and separate budget refusals. Minimal local package, not full checkout.
 Prepared child of b6e59324; preserve active CI and one feature ref.
 All formal acceptance gates remain open.
+
+
+### Seven-arm evidence and bounded GSMA execution — 14 December 2026
+
+All five workflows at 0ce94965 passed. Discovery 49365639613 job
+151924430751: 673 main + 9 legacy tests, one external APEDP skip.
+Engineering 49365639646 passed new acyclic gate, 260 packaged sources,
+zero static cycles, missing or unreviewed edges or wheel differences.
+Downloaded actual Discovery artifact 16798232014, seven-arm profile:
+all 68 cases per arm, 4352 exact rational evaluation checks per arm.
+
+| Arm | Arithmetic operations | Acquisition wall ns | Acquisition work |
+|---|---:|---:|---:|
+| Expanded CSE | 1404 | 168523899 | 11086 |
+| Fixed Horner CSE | 1023 | 666127789 | 48810 |
+| Separable CSE | 1007 | 683670592 | 50797 |
+| Adaptive tree CSE | 1036 | 1287167266 | 101313 |
+| Baseline-only DAG | 1007 | 849610328 | 51228 |
+| Limited DAG rewrite | 1007 | 911487632 | 57858 |
+| Extended DAG rewrite | 981 | 2568430809 | 147076 |
+
+Limited search vs separable 0 wins/68 ties/0 losses; extended 20/48/0.
+Extended vs separable evaluation wall ns 143957144 vs 148482912.
+Retain negative limited-search result; do not make it the default.
+Neither count reductions nor cross-run acquisition changes establish
+whole-workload superiority. Instrumented development-only results.
+RME1-06 remains open, including stronger independent competitors and
+frozen evaluation. No horizon-policy learning from these test results.
+
+Research: gsma_execution.py evaluates requested roots and their verified
+transitive operand closure in topological order, with exact bounded rational
+coordinates and numerator/denominator bits and instruction work caps.
+Recompute the selection receipt from externally supplied inputs before
+execution; bind point and selection hashes; no partial values on refusal.
+For x*y+x*z at (2,3,5), internal root returns 6 using 3/6 instructions,
+two selected roots return 6 and 10 using 5/6 instructions, and whole
+output returns 16 using all 6 instructions. These are visited-instruction
+counts only. Every call also repeats full proof/index/query replay
+(e.g. 35 verification, 20 adapter, 46 index, 21 query units for internal
+root); units are heterogeneous, so no whole-request speedup or pruning
+claim. Internal values are not whole-claim outputs or new proof certificates.
+No persistence, arbitrary execution, or OS containment.
+
+Engineering: WorkLimit reports used and limit, excludes refused charge;
+failed index construction records exact consumed counted build work
+separately from adapter work (previously omitted). Structural bounds and
+all prior guard behavior retained. Local isolated pytest 13 passed in
+0.27s, including nine prior tests and four new tests with 100 exact
+rational point evaluations, receipt/claim refusal, canonical point and
+coefficient bounds, work refusal, and every insufficient index budget
+in the six-instruction fixture. Exact tested production blobs expected:
+gsma_index 93207728bb8a867a272d0cc05a547a721bfbd534;
+gsma_dag be5c71e2a21906377c021da04e352bc0c0f50ef3;
+gsma_execution e5b48eaf3d9b087e33c5888c6360c0cecede624d;
+new tests 2f275dbc479978f3ffe8b42dc4589d0fd5aefefe.
+Existing kernel/compiler and prior tests match the active source blobs.
+Full repository CI pending. No new branch/PR and no acceptance gate closed.
+Next: amortized multi-root/batch verification with explicit costs,
+geometric signals and matched exhaustive/conventional selection controls.

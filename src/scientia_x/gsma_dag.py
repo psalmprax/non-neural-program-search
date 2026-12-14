@@ -62,12 +62,18 @@ def select_verified_dag(program, expression, *, dimension, expected_pin, root,
             tags = ('op:' + op,) + tuple(f'var:{v}' for v in sorted(variables))
             objects.append(Object(key(i), f'Q:dag:{d}', tags,
                                   tuple(key(j) for j in sorted(set(refs)))))
-        remaining = adapter.limit - adapter.used
-        if not remaining:
-            raise WorkLimit('index budget exhausted')
-        index = StructuralIndex(objects, max_work=remaining)
     except WorkLimit:
-        out.update(reason='index_budget', adapter_work=adapter.used)
+        out.update(reason='index_budget', adapter_work=adapter.used, index_build_work=0)
+        return out
+    remaining = adapter.limit - adapter.used
+    if not remaining:
+        out.update(reason='index_budget', adapter_work=adapter.used, index_build_work=0)
+        return out
+    try:
+        index = StructuralIndex(objects, max_work=remaining)
+    except WorkLimit as exc:
+        out.update(reason='index_budget', adapter_work=adapter.used,
+                   index_build_work=exc.used)
         return out
     out.update(adapter_work=adapter.used, index_build_work=index.build_work)
     selected = index.select(key(root), k=k, max_work=max_query_work)

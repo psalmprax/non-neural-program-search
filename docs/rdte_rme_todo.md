@@ -139,7 +139,9 @@ later research gates intact.
   controls passed; five-arm whole-cost development benchmark implemented,
   five-arm execution passed all 68 cases; direct 981 vs separable 1007
   operations but acquisition 3.945s vs 1.020s. Added explicit zero/limited
-  rewrite modes and proof reuse; seven-arm characterization pending.
+  rewrite modes and proof reuse; seven-arm CI completed 68/68 per arm: limited search tied separable
+  on every case while costing more; extended retains 26-operation gain
+  at higher acquisition cost. Keep negative result; no default promotion.
 - [ ] RME1-07 Learn reusable factorizations/operators beyond structural CSE:
   typed parameterized patterns, substitution checks, domain constraints,
   generalization and exact proof obligations. Compare equal-library and
@@ -214,6 +216,9 @@ requirement. All ten tasks are open research/engineering acceptance gates.
   First verified DAG scheduling adapter with deterministic receipt replay and
   separate budgets: four isolated integration tests passed; actual execution,
   exclusion certificates and independent checking remain open.
+  Bounded selected-root execution and failed-index accounting implemented;
+  13 isolated regression tests passed, full CI pending. Replay remains
+  required per call; whole-output execution retains all prerequisites.
 - [ ] GSMA-09 Persistent recurrent attention and verified memory: versioned
   indexes, revocation/invalidation, deterministic replay, cycle detection,
   bounded expansion and rollback. Gated by RME II–V; no protected evaluation
