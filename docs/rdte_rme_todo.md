@@ -150,6 +150,10 @@ later research gates intact.
   implemented; five isolated tests passed. 50 constructed applications tied
   an equal hand-designed template. Automatic learning/retrieval, strong
   comparators, whole costs, independent review and full CI remain open.
+  Finite automatic argument-pool binding and verified catalog search added;
+  nine local tests pass. Nine-case shift grid reduces arithmetic cost vs
+  explicit binding but increases acquisition time ~5x. General unification,
+  autonomous discovery, equal-search comparators and full CI remain open.
 - [ ] RME1-08 Broaden non-polynomial rules only with explicitly checked
   domains (division by zero, branch cuts, partiality), counterexamples and
   independent proof kernel. Avoid unsound general equivalence claims.

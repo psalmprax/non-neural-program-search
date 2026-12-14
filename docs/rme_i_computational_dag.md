@@ -321,3 +321,58 @@ CI pending. Still need autonomous template discovery/retrieval, stronger
 equal-budget competitors, acquisition and amortization measurements,
 independent families/checkers and resource isolation. RME1-07 remains
 open. No new branch/PR, no closed research acceptance gate.
+
+
+### RME1-07 finite automatic operator binding and catalog integrity
+
+Research: new rme_retrieval.py enumerates bounded formal-variable bindings
+from a default pool of variables, signed variables and translations by
++1/-1, or a caller-declared pool of up to 24 canonical polynomials.
+Up to eight pinned operators and 256 binding attempts, interleaved
+round-robin across admitted entries. Match by exact monomial substitution,
+not finite point agreement; inline only exact matches and verify final
+DAG against externally supplied target. Compare actual arithmetic cost,
+serialized size and pin. No unrestricted unification or automatic
+learning of new operators; library is supplied, not inferred.
+
+Engineering: require external catalog commitment and exact per-entry
+content commitments; replay each operator's formal proof before binding.
+Rehashed false operators cannot authorize transfer. Mandatory expanded
+baseline compiled/replayed first; all optional search uses one capped
+budget covering pool preparation, operator replay, substitution and final
+candidate replay. Refusals preserve verified baseline, report deferred,
+capped, unresolved or exhausted finite pool without claiming global
+nonexistence. Canonical field/arity/pool checks, duplicate refusal and
+bounded JSON. Parsing, allocation, hashing and other work not fully
+metered; no OS bound or authentication claim.
+
+Actual local minimal package pytest: nine passed in 0.38s (five prior
+operator tests plus four new tests). Active/prepared exact blobs:
+kernel e087318897faab8fdd97004576f119a892b92074, compiler
+4dad595dc073a130ccb53785a7a10730ec65f53e, operator
+d79f31343d179d542241d69ef00641f8f5451b5d, prior operator test
+1b405459a0931bde0566df1d4f26ae4139410513. New tested blobs:
+retrieval 25d98cfb050b098284225b04ae5566c1c0b18fe5;
+tests 6c18974301190343b5b9e560dbc97ad440e840f8.
+Automatic shifts, rational custom pool, missing matches, exact replay,
+determinism, required budget refusal, all 81 optional caps 0–80,
+rehashed false catalog, duplicates and malformed types tested.
+
+Actual local deliberately constructed nine-case shift grid:
+F(x+i,y+j)=(x+i+y+j)^2, i,j in {-1,0,1}. All nine accepted and replayed.
+Aggregate arithmetic costs expanded 84, retrieval 26, explicit supplied
+binding 30; retrieval improves two cases and ties seven, no losses.
+576 binding attempts, 44 exact matches; 30804 counted work retrieval
+vs 1843 explicit transfer. Five alternating repetitions per case/arm;
+sum of per-case median wall ns 53029322 vs 10450711, ~5.07x slower.
+Same supplied square template, different search breadth/information.
+Not an equal-search-budget conventional optimization comparison or
+independent scientific result. Operator acquisition/admission excluded
+from both arms. No speedup claim. Stronger binding inference, multi-entry
+fairness tests, independent families, hand-designed equal-search
+baseline, full cost comparison and proof/resource isolation remain open.
+
+At preparation, sole branch dc0a5bb0 has Discovery, Engineering, Geometry
+and bridge green; Core still running. This candidate follows prepared
+557b7e67; preserve current CI head until exact-head workflows pass.
+Do not close RME1-07 or ENG-08. No new branches or PRs.
