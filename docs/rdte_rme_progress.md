@@ -995,3 +995,52 @@ cap and exact-point checks; full integrated timing and CI pending.
 Need stronger conventional low-rank decomposition/optimization
 comparators, diverse higher-rank families, and independent verification.
 No research acceptance gate closed, no new branch or PR.
+
+
+### Paired basis-orientation research and verified optional portfolio
+
+At preparation active head 14e31eee integrates certified rank-informed
+DAG search and metered pivot divisions; its CI is active. The preceding
+44a2ec8f rank-certificate pilot had all five applicable workflows green.
+Retain the negative prior rank-vs-separable comparison.
+
+Research: add row-basis orientation (C B^-1)R alongside the original
+column-basis C(B^-1 R), same exact certificate, grammar and final replay.
+The alternative basis changes arithmetic sharing, not mathematical rank.
+On the same 68 prior development polynomials from artifact 16798232014,
+actual isolated local comparison completed and replayed all 68 per arm:
+column 1201 operations / 130170 counted work; row 1212 / 133426;
+optional two-basis portfolio starting from expanded CSE 1170 / 271555
+(excludes expanded baseline compilation, includes baseline replay).
+Row vs column 20 wins/22 ties/26 losses. Two-basis portfolio vs recorded
+separable CSE (1007 operations): 3 wins/7 ties/58 losses. This is still
+inferior; do not make either rank method default. Same-input arithmetic
+comparison, not matched wall time or independent generalization.
+
+Engineering: new optimize_rank_portfolio accepts caller-supplied pinned
+baseline, copies and verifies it against canonical polynomial before
+optional trials. Baseline failure exposes no program or trials. Total
+counted work includes baseline replay and both optional rank trials;
+cap is split deterministically, zero disables trials, unused trial
+allowance not redistributed. Retain the verified baseline if optional
+trials abstain or do not improve lexicographic arithmetic/storage/pin
+score. No assertion of lower total cost; baseline acquisition is external
+and must be counted by caller. No persistent trust or OS bounds.
+Add row and optional portfolio arms to CI benchmark, ten arms total.
+Portfolio benchmark charges prior conventional separable acquisition,
+mandatory replay and optional rank attempts in the SAME 100000-unit cap.
+Full integrated timings pending. No new default policy.
+
+Actual local minimal package pytest 11 passed in 0.71s, using exact
+active kernel/compiler/rank/rank-DAG sources. New four tests cover 40
+rank-at-most-two rational matrices in both orientations, exact proof
+replay, stronger baseline non-regression, 40 optional budget caps,
+baseline budget refusal and forged/false baseline rejection before
+optional search. Exact locally tested Git blob IDs:
+gsma_rank_dag 268226cf5509dfb353e81d5f90a9fe57c7974b70;
+gsma_rank_portfolio 43e0682d0f44568ae32a91a1674c725c3b523b87;
+tests ac0975920ecdc4bc1b5208482280d3746d356682.
+Full checkout/CI and actual conventional-baseline portfolio timing
+pending. Unused budget reallocation, stronger low-rank and rewrite
+competitors, general tensor semantics, independent proof and external
+frozen families remain open. No new branch/PR, no closed acceptance gate.

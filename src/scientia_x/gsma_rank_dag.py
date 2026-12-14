@@ -22,22 +22,34 @@ def _leaf(terms):
     return [[list(e),str(c)] for e,c in sorted(terms) if c]
 
 
-def _decompose(p, d, mask, cert, budget):
-    """Use a certified minor to express A as C times (B inverse R)."""
+def _decompose(p, d, mask, cert, budget, basis="column"):
+    """Use a certified minor in either orientation of A=C B^-1 R."""
     cells, rows, cols = _support(p,d,mask,budget)
     r = cert['rank']
     inv = [[Fraction(x) for x in row] for row in cert['inverse']]
     terms = []
     for i in range(r):
-        budget.charge(1+len(rows))
-        left = _leaf((a,cells.get((a,cols[cert['cols'][i]]),Fraction(0))) for a in rows)
-        right = []
-        for b in cols:
-            budget.charge(1)
-            c = _dot(inv[i],[cells.get((rows[j],b),Fraction(0)) for j in cert['rows']],budget)
-            if c:
-                right.append((b,c))
-        right = _leaf(right)
+        if basis == 'column':
+            budget.charge(1+len(rows))
+            left = _leaf((a,cells.get((a,cols[cert['cols'][i]]),Fraction(0))) for a in rows)
+            right = []
+            for b in cols:
+                budget.charge(1)
+                c = _dot(inv[i],[cells.get((rows[j],b),Fraction(0)) for j in cert['rows']],budget)
+                if c:
+                    right.append((b,c))
+            right = _leaf(right)
+        else:
+            budget.charge(1+len(cols))
+            right = _leaf((b,cells.get((rows[cert['rows'][i]],b),Fraction(0))) for b in cols)
+            column = [row[i] for row in inv]
+            left = []
+            for a in rows:
+                budget.charge(1)
+                c = _dot([cells.get((a,cols[j]),Fraction(0)) for j in cert['cols']],column,budget)
+                if c:
+                    left.append((a,c))
+            left = _leaf(left)
         # Unencodable factors are not mathematically false. They are
         # outside this bounded expression language.
         _poly(left,d); _poly(right,d)
@@ -51,7 +63,7 @@ def _decompose(p, d, mask, cert, budget):
 
 
 def optimize_rank_dag(polynomial, *, dimension, max_ops=MAX_OPS,
-                      max_partitions=7, max_candidates=7):
+                      max_partitions=7, max_candidates=7, basis="column"):
     """Rank and try bounded variable cuts under one counted work budget.
 
     Cheap support balance orders rank acquisition; certified estimated
@@ -61,6 +73,8 @@ def optimize_rank_dag(polynomial, *, dimension, max_ops=MAX_OPS,
     A failure of required final verification exposes no selected program.
     Stable caller input is required during copying. No OS limits.
     """
+    if type(basis) is not str or basis not in ('column','row'):
+        raise ValueError('invalid basis orientation')
     d = _int(dimension,2,4)
     max_partitions = _int(max_partitions,0,7)
     max_candidates = _int(max_candidates,0,7)
@@ -69,7 +83,7 @@ def optimize_rank_dag(polynomial, *, dimension, max_ops=MAX_OPS,
     p = _poly(polynomial,d)
     budget = Budget(max_ops)
     out = dict(status='UNRESOLVED',scope='bounded_rank_informed_dag_no_pruning',
-               work=0,partitions=[],compiled_candidates=0)
+               work=0,partitions=[],compiled_candidates=0,basis=basis)
 
     def remaining():
         left=budget.limit-budget.used
@@ -113,7 +127,7 @@ def optimize_rank_dag(polynomial, *, dimension, max_ops=MAX_OPS,
         certified.sort(key=lambda c:(c['factor_footprint'],c['rank'],c['mask']))
         for rec in certified[:max_candidates]:
             try:
-                expr=_decompose(p,d,rec['mask'],rec['certificate'],budget)
+                expr=_decompose(p,d,rec['mask'],rec['certificate'],budget,basis)
                 candidate=compile_candidate(expr)
             except ValueError:
                 rec['status']='UNRESOLVED_ENCODING'

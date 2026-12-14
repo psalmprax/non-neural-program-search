@@ -17,18 +17,33 @@ from scientia_x._rational_kernel import Budget, MAX_OPS, _json, _poly
 from scientia_x.computational_dag import compile_dag, verify
 from scientia_x.dag_rewrite import _fixed, _multiply, optimize_dag
 from scientia_x.gsma_rank_dag import optimize_rank_dag
+from scientia_x.gsma_rank_portfolio import optimize_rank_portfolio
 from scientia_x.reasoning_graph import node
 from scientia_x.representation_search import _leaf, optimize
 
 ARMS = ('expanded_cse', 'fixed_horner_cse', 'separable_cse',
-        'adaptive_tree_cse', 'baseline_only_dag', 'limited_dag_rewrite', 'direct_dag_rewrite', 'rank_informed_dag')
+        'adaptive_tree_cse', 'baseline_only_dag', 'limited_dag_rewrite', 'direct_dag_rewrite', 'rank_informed_dag', 'rank_row_dag', 'rank_portfolio_dag')
 REPEATS = 4
 
 
 def acquire(p, d, arm):
     """Independent per-arm acquisition under the same counted work cap."""
-    if arm == 'rank_informed_dag':
-        return optimize_rank_dag(p, dimension=d, max_ops=MAX_OPS)
+    if arm in ('rank_informed_dag','rank_row_dag'):
+        return optimize_rank_dag(p, dimension=d, max_ops=MAX_OPS,
+                                 basis='row' if arm=='rank_row_dag' else 'column')
+    if arm == 'rank_portfolio_dag':
+        # Charge the conventional baseline acquisition too, not just its replay.
+        base = acquire(p,d,'separable_cse')
+        remaining = MAX_OPS-base['work']
+        if base['status']!='EXACT_PROOF' or not remaining:
+            return dict(status='UNRESOLVED',work=base['work'])
+        result = optimize_rank_portfolio(p,base['program'],dimension=d,
+                                         expected_pin=base['program_pin'],
+                                         max_ops=remaining,max_rank_ops=20000)
+        result['work'] += base['work']
+        if result['status']=='EXACT_PROOF' and result['selected_cost']>base['selected_cost']:
+            raise AssertionError('verified baseline regressed')
+        return result
     caps = {'baseline_only_dag': (0,0), 'limited_dag_rewrite': (4,12),
             'direct_dag_rewrite': (16,48)}
     if arm in caps:
