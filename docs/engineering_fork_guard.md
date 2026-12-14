@@ -99,3 +99,22 @@ across reports and prints failing gate names. All prior thresholds retained.
 The main test suite ran 193.42s versus the prior 69.07s at 7d24c7b3; this is
 not a matched worker benchmark. Startup overhead, callback migration,
 complete workflow validation and external containment remain open.
+
+
+### Confirmed scorecard artifact and local evidence (14 December 2026)
+
+Downloaded original Discovery artifact 16749244092 from run 49285275629.
+The saved scorecard failed only Safety because the two required legacy
+resource keys were absent from the single JUnit input, not because a safety
+test or blind trial failed. Both cold and warm arms validated 9/10, gplearn
+4/10, all 18 accepted SCIENTIA-X certificates replayed, and independent
+synthetic split coverage was 91.6015625% (4096 rows). All other scorecard
+gates passed. Original artifact retained unchanged.
+
+Executed the revised report aggregation function locally on both actual
+JUnit files: 658 records, 0 failures, 1 skip, no aggregate errors; all
+mandatory keys present. Tested cross-report failed, error, skipped and
+aggregate-error variants and rejection of empty lists, duplicate paths
+and empty reports. This validates the aggregation logic on actual evidence,
+not a rerun of the full workflow or an independent scientific benchmark.
+The CLI and complete scorecard test suite still require exact-head CI.
