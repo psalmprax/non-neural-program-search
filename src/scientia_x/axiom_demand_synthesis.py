@@ -161,3 +161,80 @@ def parity_bound(n, slots, *, max_work=MAX_WORK):
                    for d in range(1, size)):
                 return receipt('FEASIBLE', selected)
     return receipt('NO_CODE_IN_PARITY_SUBGRAMMAR')
+
+
+def weighted_parity(n, slots, costs, domains, *, max_work=MAX_WORK):
+    """Exact bounded weighted subset search in the distinct parity grammar.
+
+    costs and domains map every permitted mask to a positive integer cost
+    and a domain ID. One fault may flip any subset of a single domain's
+    responses. Two codewords are distinguishable iff their difference
+    intersects at least three domains. Exhaustion is not an optimum proof.
+    """
+    if (type(n) is not int or n not in (3, 4) or type(slots) is not int
+            or not 1 <= slots <= 16 or type(max_work) is not int
+            or not 1 <= max_work <= MAX_WORK):
+        raise ValueError('invalid weighted search budget')
+    masks = tuple(m for m in range(1, 1 << n) if m.bit_count() >= 2)
+    if (type(costs) is not dict or type(domains) is not dict
+            or len(costs) != len(masks) or len(domains) != len(masks)
+            or any(type(m) is not int for m in (*costs, *domains))
+            or set(costs) != set(masks) or set(domains) != set(masks)
+            or any(type(v) is not int or not 1 <= v <= 1000000 for v in costs.values())
+            or any(type(v) is not int or not 0 <= v <= 31 for v in domains.values())):
+        raise ValueError('invalid cost/domain contract')
+    work, best = 0, None
+    lower = next(k for k in range(1, 17) if (1 << n)*(k+1) <= 1 << k)
+
+    def receipt(status):
+        selected = best[2] if best is not None else ()
+        return dict(status=status, masks=selected, cost=best[0] if best else None,
+                    schedule=tuple(sum(((x & m).bit_count() % 2) << x
+                                       for x in range(1 << n)) for m in selected),
+                    work=work, lower_bound=lower)
+
+    if slots < lower:
+        return receipt('IMPOSSIBLE_PACKING_BOUND')
+    for count in range(lower, min(slots, len(masks))+1):
+        for selected in combinations(masks, count):
+            if work == max_work:
+                return receipt('UNRESOLVED_BUDGET')
+            work += 1
+            key = (sum(costs[m] for m in selected), count, selected)
+            if best is not None and key >= best:
+                continue
+            if all(len({domains[m] for m in selected if (m & d).bit_count() % 2}) >= 3
+                   for d in range(1, 1 << n)):
+                best = key
+    return receipt('OPTIMAL_PARITY_SUBGRAMMAR' if best else 'NO_CODE_IN_PARITY_SUBGRAMMAR')
+
+
+def replay_domain_faults(n, schedule, domain_ids):
+    """Scalar exhaustive channel replay, independently of the search test."""
+    if type(schedule) not in (tuple, list) or not 1 <= len(schedule) <= 11:
+        raise ValueError('weighted replay schedule limit')
+    # Reuse the independent permission checks before enumerating domain errors.
+    replay(n, schedule)
+    if (type(domain_ids) not in (tuple, list) or len(domain_ids) != len(schedule)
+            or any(type(i) is not int or not 0 <= i <= 31 for i in domain_ids)):
+        raise ValueError('invalid replay domains')
+    errors = {0}
+    for domain in set(domain_ids):
+        positions = [i for i, d in enumerate(domain_ids) if d == domain]
+        for count in range(1, len(positions)+1):
+            for selected in combinations(positions, count):
+                errors.add(sum(1 << i for i in selected))
+    decoder = {}
+    ambiguous = set()
+    trajectories = []
+    for truth in range(1 << n):
+        word = sum(((t // (2 ** truth)) % 2) << i for i, t in enumerate(schedule))
+        for error in sorted(errors):
+            received = word ^ error
+            if received in decoder and decoder[received] != truth:
+                ambiguous.add(received)
+            decoder[received] = truth
+            trajectories.append((truth, received))
+    return dict(correct=sum(r not in ambiguous and decoder[r] == x for x, r in trajectories),
+                trajectories=len(trajectories), error_patterns=len(errors),
+                ambiguous_words=len(ambiguous))

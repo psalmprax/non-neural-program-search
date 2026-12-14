@@ -1,4 +1,4 @@
-"""RDTE V.2 development candidate: extract a shared monomial from a residual.
+"""RDTE V.2 development candidate: bounded residual monomial factoring.
 
 Uses V.1's exact counterexample/repair and the existing PCRG/DAG verifier.
 A smaller exact algebraic correction is not a discovered empirical law.
@@ -9,8 +9,35 @@ from .obstruction_reasoning import diagnose
 from .reasoning_graph import audit, node
 
 
+def _factors(terms, dimension, budget):
+    """One global factor, or at most one positive-exponent group per axis."""
+    def factor(group):
+        budget.charge(len(group)*dimension)
+        common = tuple(min(e[i] for e in group) for i in range(dimension))
+        if len(group) < 2 or not any(common):
+            return None
+        reduced = [[list(a-b for a,b in zip(e, common)), str(terms[e])]
+                   for e in sorted(group)]
+        _poly(reduced, dimension)
+        return ['mul', [[list(common), '1']], reduced]
+
+    global_factor = factor(terms)
+    if global_factor is not None:
+        yield global_factor
+        return
+    for axis in range(dimension):
+        budget.charge(len(terms))
+        group = [e for e in terms if e[axis]]
+        if not 2 <= len(group) < len(terms):
+            continue
+        candidate = factor(group)
+        if candidate is not None:
+            remaining = [[list(e), str(terms[e])] for e in sorted(terms) if not e[axis]]
+            yield ['add', remaining, candidate]
+
+
 def synthesize(claim, *, max_ops=MAX_OPS):
-    """Retain the original falsification and compare two verified DAG forms."""
+    """Retain the original falsification and compare bounded verified DAG forms."""
     budget = Budget(max_ops)
     if max_ops < 2:
         return dict(status='UNRESOLVED_BUDGET', work=0)
@@ -23,17 +50,12 @@ def synthesize(claim, *, max_ops=MAX_OPS):
     dimension = claim['payload']['dimension']
     try:
         terms = _poly(residual, dimension)
-        budget.charge(len(terms)*dimension)
-        common = tuple(min(e[i] for e in terms) for i in range(dimension))
-        if not any(common) or len(terms) < 2:
+        candidates = list(_factors(terms, dimension, budget))
+        if not candidates:
             result['status'] = 'NO_SHARED_FACTOR'
             return result
-        reduced = [[list(a-b for a,b in zip(e, common)), str(c)]
-                   for e,c in sorted(terms.items())]
-        factor = ['mul', [[list(common), '1']], reduced]
-        _poly(reduced, dimension)
         costs, programs = [], []
-        for expression in (residual, factor):
+        for expression in (residual, *candidates):
             remaining = budget.limit-budget.used
             if remaining < 1:
                 return result
@@ -53,6 +75,9 @@ def synthesize(claim, *, max_ops=MAX_OPS):
                 return result
             costs.append(verified['arithmetic_cost'])
             programs.append(dict(program=compiled['program'], pin=compiled['program_pin']))
+        best = min(range(1, len(costs)), key=lambda i: (costs[i], i))
+        factor = candidates[best-1]
+        costs, programs = [costs[0], costs[best]], [programs[0], programs[best]]
         corrected = node('claim', dict(dimension=dimension, left=claim['payload']['left'],
                          right=['add', claim['payload']['right'], factor]))
         proof = node('identity', {}, [corrected['id']])

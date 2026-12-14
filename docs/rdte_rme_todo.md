@@ -372,3 +372,7 @@ No unchecked parent gate is closed by this scheduling change.
 ### Parallel increment 02 — scoped development progress
 
 GOV-09: controlled resource setup errors and early deadline refusal tested locally; hard isolation and protected data remain open. RDTE V.2: compiled DAG receipts are replayed and charged, wider grammar and stronger baselines remain. RME II: externally pinned ancestry recovery candidate, independent authenticated head/rollback and crash tests remain. OMLE-03/015B: four-bit finite feasibility at the seven-call packing bound by distinct restricted parity; joint batching feasible at 12 calls but more work than eager search. Full MILP, weighted correlated faults, total resource costs and independent transfer remain. See [increment 02](parallel_research_increment_02.md). No parent checkbox closed.
+
+### Parallel increment 03 — scoped development progress
+
+GOV-09: validate parent output allocation and worker limits before setup; OS containment and hard aggregate memory remain. RDTE V.2: bounded grouped factoring, broader grammar and matched baselines open. RME II: streaming pinned recovery, authenticated head and complete crash tests open. OMLE-03/015B: exact weighted distinct parity subset comparison with correlated domain replay; nonlinear/MILP comparator, physical costs and independent transfer open. See [increment 03](parallel_research_increment_03.md). No parent checkbox closed.

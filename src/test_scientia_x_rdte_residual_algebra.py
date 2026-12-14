@@ -40,3 +40,16 @@ def test_dag_cost_independently_recomputed_and_bad_compiler_rejected(monkeypatch
 
     monkeypatch.setattr(algebra, 'compile_dag', wrong)
     assert algebra.synthesize(claim)['status'] == 'UNRESOLVED'
+
+
+def test_group_factor_with_unshared_term():
+    # z + x*y^2 + x^2*y has no common monomial across all terms.
+    residual = [[[0, 0, 1], '1'], [[1, 2, 0], '1'], [[2, 1, 0], '1']]
+    claim = node('claim', dict(dimension=3, left=residual, right=[]))
+    result = synthesize(claim)
+    assert result['status'] == 'EXACT_COMPRESSED_REPAIR'
+    assert result['costs'] == [6, 4]
+    assert result['original']['status'] == 'EXACT_COUNTEREXAMPLE'
+    assert audit(result['repair_nodes'])['statuses'][result['repair_nodes'][-1]['id']] == 'EXACT_PROOF'
+    assert result == synthesize(claim)
+    assert synthesize(claim, max_ops=10)['status'] == 'UNRESOLVED'

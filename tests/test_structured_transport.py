@@ -79,6 +79,19 @@ finally:
 # string or launching the child. Use a small cap to exercise both aggregate
 # and single-scalar overflow without large test allocations.
 from scientia_x import _structured_transport as transport
+# Parent-side limits must be validated before opening files or spawning.
+with (patch("os.posix_spawn", side_effect=AssertionError("invalid limits spawned")),
+      patch.object(transport.tempfile, "TemporaryFile", side_effect=AssertionError("invalid limits allocated"))):
+    for invalid in ({"output_bytes": 0}, {"output_bytes": 65537},
+                    {"output_bytes": 2**62}, {"output_bytes": True},
+                    {"memory_bytes": -1}, {"memory_bytes": 2**63},
+                    {"cpu_seconds": -1}, {"cpu_seconds": 2**31},
+                    {"cpu_seconds": 1.5}, {"deadline": float("nan")},
+                    {"deadline": float("inf")}, {"deadline": 10**400},
+                    {"deadline": time.monotonic()+2**31},
+                    {"normalize_mappings": 1}):
+        reject("x", "INVALID_EVIDENCE", **invalid)
+
 # Resource setup failures must fail closed with the public worker error,
 # without spawning or leaking a partially opened input/output file.
 import errno, io

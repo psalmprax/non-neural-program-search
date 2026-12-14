@@ -69,3 +69,7 @@ constraint reduction is established as superior.
 ## Increment 02
 
 See [tested parallel candidate and remaining limitations](parallel_research_increment_02.md) for executable DAG verification, pinned ancestry recovery, stronger finite parity baseline, batched joint search and resource-setup failure repair. All prior negative evidence and independent acceptance gates remain in force.
+
+## Increment 03
+
+See [tested parallel increment 03](parallel_research_increment_03.md) for parent resource argument validation, grouped residual factoring, two-pass ancestry replay, and finite weighted correlated-fault optimization. All prior negative evidence and independent acceptance gates remain in force.

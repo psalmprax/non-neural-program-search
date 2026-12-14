@@ -4,6 +4,7 @@ No Python callbacks or pickle cross the boundary. The installed worker is
 trusted code; this is not filesystem/network sandboxing.
 """
 import json
+import math
 import os
 from pathlib import Path
 import signal
@@ -164,6 +165,18 @@ def run_request(request, *, deadline, memory_bytes, cpu_seconds, output_bytes, m
                 normalize_mappings=False):
     if sys.platform != 'linux' or not hasattr(os, 'posix_spawn'):
         raise IsolationError('UNSUPPORTED')
+    # Validate the parent receive allocation and the worker argv before any
+    # resources are opened. The entry validates the same protocol limits.
+    if (type(output_bytes) is not int or not 1 <= output_bytes <= 65536
+            or (memory_bytes is not None and (type(memory_bytes) is not int
+                or not 0 <= memory_bytes < 2**63))
+            or (cpu_seconds is not None and (type(cpu_seconds) is not int
+                or not 0 <= cpu_seconds < 2**31))
+            or type(deadline) not in (int, float)
+            or not -1e15 <= deadline <= 1e15 or not math.isfinite(deadline)
+            or deadline - time.monotonic() > 2**31-1
+            or type(normalize_mappings) is not bool):
+        raise IsolationError('INVALID_EVIDENCE')
     # Cleanup and wait4 accounting require exclusive ownership of the child.
     # Reject explicit handlers (including SIG_IGN) before spawning; a custom
     # reaper could otherwise release the PID before killpg/wait4. Callers must

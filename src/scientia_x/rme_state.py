@@ -105,8 +105,14 @@ def replay_chain(snapshots, expected_head, *, trust_history):
             or type(trust_history) not in (tuple, list) or len(trust_history) != len(snapshots)
             or pin(snapshots[-1]) != expected_head):
         raise ValueError('invalid replay chain')
+    _, checked = _replay_iter(snapshots, trust_history)
+    return checked
+
+
+def _replay_iter(snapshots, trust_history):
+    # Retain only the preceding snapshot, not the entire ancestry.
     previous, parent, ids, checked = None, None, set(), None
-    for raw, trust in zip(snapshots, trust_history):
+    for raw, trust in zip(snapshots, trust_history, strict=True):
         body = load(raw, pin(raw))
         added = [n for n in body['nodes'] if n['id'] not in ids]
         rebuilt, checked = advance(previous, parent, added, trusted_pins=trust,
@@ -114,7 +120,7 @@ def replay_chain(snapshots, expected_head, *, trust_history):
         if rebuilt != raw:
             raise ValueError('transition replay mismatch')
         previous, parent, ids = raw, pin(raw), {n['id'] for n in body['nodes']}
-    return checked
+    return previous, checked
 
 
 def persist(directory, raw, expected_pin):
@@ -177,10 +183,12 @@ def recover(directory, expected_head, *, trust_history):
         state = load(raw, current)
         if state['generation'] != generation:
             raise ValueError('recovery generation mismatch')
-        ancestry.append(raw)
+        ancestry.append(current)
         current = state['parent']
     if current is not None:
         raise ValueError('incomplete recovery ancestry')
     ancestry.reverse()
-    checked = replay_chain(ancestry, expected_head, trust_history=trust_history)
-    return ancestry[-1], checked
+    del raw, state
+    # Reverse traversal stores only pins. Read and verify each immutable
+    # blob again in forward order. Missing or changed bytes fail closed.
+    return _replay_iter((read(directory, p) for p in ancestry), trust_history)

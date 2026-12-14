@@ -53,3 +53,30 @@ class DemandSynthesisTests(unittest.TestCase):
         limited = synthesize(4, 16, arm='joint_batch', max_scores=1)
         self.assertEqual(limited['status'], 'UNRESOLVED_SCORE_BUDGET')
         self.assertLessEqual(limited['score_evaluations'], 1)
+
+    def test_weighted_correlated_domain_optimum(self):
+        from scientia_x.axiom_demand_synthesis import weighted_parity, replay_domain_faults
+        masks = [m for m in range(1, 16) if m.bit_count() >= 2]
+        costs = {m: m.bit_count() for m in masks}
+        separate = {m: m for m in masks}
+        independent = weighted_parity(4, 11, costs, separate)
+        self.assertEqual((independent['status'], independent['cost'], independent['work']),
+                         ('OPTIMAL_PARITY_SUBGRAMMAR', 19, 562))
+        domains = {m: i % 4 for i, m in enumerate(masks)}
+        correlated = weighted_parity(4, 11, costs, domains)
+        self.assertEqual((correlated['status'], correlated['cost'], len(correlated['masks'])),
+                         ('OPTIMAL_PARITY_SUBGRAMMAR', 23, 9))
+        checked = replay_domain_faults(4, correlated['schedule'],
+                                       [domains[m] for m in correlated['masks']])
+        self.assertEqual(checked, dict(correct=272, trajectories=272,
+                                       error_patterns=17, ambiguous_words=0))
+        # The independent-fault optimum must not be accepted under grouped faults.
+        bad = replay_domain_faults(4, independent['schedule'],
+                                   [domains[m] for m in independent['masks']])
+        self.assertGreater(bad['ambiguous_words'], 0)
+        self.assertEqual(weighted_parity(4, 11, costs, domains, max_work=1)['status'],
+                         'UNRESOLVED_BUDGET')
+        self.assertEqual(weighted_parity(4, 11, costs, dict.fromkeys(masks, 0))['status'],
+                         'NO_CODE_IN_PARITY_SUBGRAMMAR')
+        with self.assertRaises(ValueError):
+            weighted_parity(4, 11, {**costs, 3: 0}, domains)

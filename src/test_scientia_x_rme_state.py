@@ -84,3 +84,33 @@ def test_recovery_requires_full_pinned_ancestry_and_ignores_orphans(tmp_path):
     root_path.write_bytes(root + b' ')
     with pytest.raises(ValueError):
         recover(tmp_path, pin(head), trust_history=[(), ()])
+
+
+def test_recovery_two_pass_pinned_reads(tmp_path, monkeypatch):
+    from scientia_x import rme_state as state
+    claim = node('claim', dict(dimension=2, left=[], right=[]))
+    proof = node('identity', {}, [claim['id']])
+    root, _ = advance(None, None, [claim])
+    head, expected = advance(root, pin(root), [proof])
+    for raw in (root, head):
+        persist(tmp_path, raw, pin(raw))
+    visits = []
+    original_read = state.read
+
+    def recorded(directory, expected_pin):
+        visits.append(expected_pin)
+        return original_read(directory, expected_pin)
+
+    monkeypatch.setattr(state, 'read', recorded)
+    assert state.recover(tmp_path, pin(head), trust_history=[(), ()]) == (head, expected)
+    assert visits == [pin(head), pin(root), pin(root), pin(head)]
+    visits.clear()
+
+    def corrupt_between_passes(directory, expected_pin):
+        if visits == [pin(head), pin(root)]:
+            (tmp_path / (pin(root) + '.json')).write_bytes(root + b' ')
+        return recorded(directory, expected_pin)
+
+    monkeypatch.setattr(state, 'read', corrupt_between_passes)
+    with pytest.raises(ValueError):
+        state.recover(tmp_path, pin(head), trust_history=[(), ()])
