@@ -51,14 +51,13 @@ def _execute(fn, args, kwargs, memory_bytes, cpu_seconds, output_bytes):
         limit = min(v for v in (memory_bytes, soft, hard) if v != resource.RLIM_INFINITY)
         resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
 
+    # Share the fresh worker's bounded result preflight. Import only in the
+    # Linux child, after setting its resource limits; no package startup or
+    # entry-point execution is required by this helper.
+    from ._structured_entry import result_packet
+
     result = fn(*args, **kwargs)
-    packet = bytearray(b"=")
-    for chunk in json.JSONEncoder(allow_nan=False).iterencode(result):
-        data = chunk.encode("utf-8")
-        if len(data) + len(packet) > output_bytes:
-            return b"R"
-        packet.extend(data)
-    return packet
+    return result_packet(result, output_bytes)
 
 
 def _worker(channel, fn, args, kwargs, memory_bytes, cpu_seconds, output_bytes):

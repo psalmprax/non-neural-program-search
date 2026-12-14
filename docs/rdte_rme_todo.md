@@ -396,3 +396,7 @@ Optional externally retained minimum checkpoint is now enforced by ancestry memb
 ### GOV09 inherited CPU limit handling
 
 Both legacy and fresh worker paths now restore the CPU-limit signal to its default unblocked state even when no explicit tighter CPU budget is supplied. Actual child probes and busy-loop termination pass locally, preserving host limits and masks. OS containment, aggregate process resource limits, pre-startup enforcement and full exact-head validation remain open. No parent checkbox closed.
+
+### GOV09 legacy result preflight alignment
+
+Legacy fork execution now uses the same bounded stable-JSON result preflight as the fresh interpreter, with five pre-encoder overflow controls and twelve exact byte-cap controls passing locally. Full legacy fork-guard suite passed. Original result construction, arbitrary subclass hooks, aggregate resource enforcement, OS containment and representative performance remain open. No parent checkbox closed.

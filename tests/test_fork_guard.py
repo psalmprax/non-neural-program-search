@@ -172,5 +172,35 @@ finally:
 ''')
 
 
+    def test_result_preflight_before_legacy_encoding(self):
+        self.child('''
+import json
+from unittest.mock import patch
+# The legacy callback is trusted, but its result may exceed the packet cap.
+# For these values, entering the full encoder is itself a regression.
+for value in ("x"*100000, {"x"*100000: 1}, chr(0x1f600)*10000,
+              [None]*100000, 10**10000):
+    with patch.object(json.JSONEncoder, "iterencode", side_effect=AssertionError("oversized result encoded")):
+        try:
+            iso.run_isolated(lambda: value, timeout=5, output_bytes=100)
+        except iso.IsolationError as exc:
+            assert exc.status == "RESULT_LIMIT", exc.status
+        else:
+            raise AssertionError("oversized result accepted")
+for value in (None, True, 0, -13, -1.25, "", [], {},
+              {None: 2, False: 3, 5: "x", 1.25: None},
+              chr(0x1f600)*4096, chr(0xd800)*8193, ["a", {"b": [1, 2]}]):
+    wire = json.dumps(value, allow_nan=False).encode("utf-8")
+    cap = len(wire) + 1
+    assert iso.run_isolated(lambda: value, timeout=5, output_bytes=cap) == json.loads(wire)
+    try:
+        iso.run_isolated(lambda: value, timeout=5, output_bytes=cap-1)
+    except iso.IsolationError as exc:
+        assert exc.status == "RESULT_LIMIT", exc.status
+    else:
+        raise AssertionError("over-cap result accepted")
+''')
+
+
 if __name__ == '__main__':
     unittest.main()
