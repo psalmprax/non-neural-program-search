@@ -49,3 +49,7 @@ See [RME1-05 DAG and matched CSE controls](rme_i_computational_dag.md). Stronger
 ### Implementation quality track
 
 See [maintainability remediation](codebase_maintainability.md) for ENG-01–09, based on the PR #42 stage review. Preserve existing scientific acceptance gates and use incremental, regression-tested changes.
+
+### Tensor-geometric reasoning integration
+
+See [GICO-X / RDTE / RME tensor geometry](tensor_geometry_integration.md) for TG-01–10, finite certificate integration, tensor-aware DAG search and scoped asymptotic research. Existing engineering and scientific gates remain unchanged.

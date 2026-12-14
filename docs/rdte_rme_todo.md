@@ -128,6 +128,24 @@ later research gates intact.
   development, include known negative controls, record failure rates and
   uncertainty. Require independent replay/review before closing RME I.
 
+## P1/P2 — tensor-geometric reasoning (GICO-X integration)
+
+See [tensor-geometric reasoning integration](tensor_geometry_integration.md)
+for the current source inventory, mathematical boundaries and acceptance
+criteria. Existing bounded tensor geometry is implemented on PR #41;
+the unified RME integration and general asymptotic theory are not.
+
+- [ ] TG-01 Inventory tensor interfaces, field/axis contracts, resource model and dependencies (with ENG-01/02).
+- [ ] TG-02 Bind exact finite tensor and geometric certificates to PCRG; preserve obstruction vs feasibility distinction (RME1-09).
+- [ ] TG-03 Strengthen higher-dimensional width and price bounds with independently checked normalization (RD-06).
+- [ ] TG-04 Implement typed tensor-aware DAG/contraction plans and matched cost comparisons (RME1-06).
+- [ ] TG-05 Obstruction-guided representation proposals with equal-budget cold controls (RME1-07).
+- [ ] TG-06 Extend certified spectral/asymptotic bounds for declared families; no general exact oracle (RD-06/RME1-09).
+- [ ] TG-07 Research degeneration and border rank/subrank with explicit field/limit semantics and proof obligations.
+- [ ] TG-08 Persistent verified tensor knowledge and reusable operators (gated by RME II–V).
+- [ ] TG-09 Preregister independent frozen tensor benchmarks and matched physical/resource comparisons.
+- [ ] TG-10 Research new geometric invariants and representations; independent novelty and net-benefit evidence (gated by RME VI–VIII).
+
 ## P2 — subsequent RME gates (not started as completed milestones)
 
 | ID | Stage | Required acceptance evidence |

@@ -315,3 +315,7 @@ See [governed evidence journal](rdte_v_governed_evidence.md) for opt-in live pol
 ## V.1 shared release authority
 
 See [shared release authority](rdte_v_release_authority.md) for the opt-in single-domain coordination model and explicit external deployment gates.
+
+## Tensor geometry follow-up
+
+See [tensor-geometric reasoning integration](tensor_geometry_integration.md) for the existing finite GICO-X inventory and TG-01–10 acceptance criteria. These proposed extensions do not establish the full asymptotic tensor spectrum or change the RDTE V.1 promotion gate.

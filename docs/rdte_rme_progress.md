@@ -139,3 +139,17 @@ as completion of a numbered implementation phase.
   DAG candidate 24a37bb2 is retained; new combined head requires CI.
   Next: ENG-01/02 characterization, then bounded refactoring while keeping
   RME1-06 and all scientific/deployment gates open.
+
+- 2026-12-14: inspected tensor geometry on PR #41 at 0063410f and stage
+  at 2f50d8f0. Existing GICO-X implements finite geometry, exact cut ranks,
+  bounded local restrictions, compositional cut profiles, finite shared-label
+  network optimization and partial Lean arithmetic checks. Earlier tensor
+  recovery/latent geometry is on stage; GICO-X remains in the draft PR.
+  Discovery #92, geometry #205, bridge #12, Lean #250 and QPhase #538 passed;
+  Core #670 was running at inspection. Added
+  [tensor-geometric reasoning integration](tensor_geometry_integration.md)
+  and TG-01–10 to the TODO register; no new tensor implementation or benchmark
+  executed. Full asymptotic tensor spectrum, border/degeneration semantics,
+  tensor-aware DAG and PCRG integration, independent proofs and benchmarks
+  remain open. Next: current-head CI, ENG-01/02, bounded RME1-06 with TG-01
+  interface inventory. Preserve all prior research/deployment gates.
