@@ -71,3 +71,16 @@ claim. New CI controls cover real threaded data-only discovery/replay,
 memory refusal, reserved-label separation and custom callback rejection.
 Run existing legacy resource tests separately without changing assertions.
 Full CI and workload parity pending; GOV-09 and ENG-08 remain open.
+
+
+### Transport fixture evidence
+
+Eight local controls passed with the exact production entry and transport
+sources (Git blob hashes recorded in progress). The test dispatcher is a
+small stub, not a scientific model. It confirms fresh child/session PID,
+threaded-parent operation without Python fork, resource/error outcomes and
+bounded result transport despite ordinary stdout logging. Added equivalent
+engineering CI control. Built-in scientific proposal/verification parity
+and actual workflow elapsed times are still unverified. A caller that
+reaps other processes or passes inheritable sensitive descriptors needs a
+separate ownership/containment contract; this worker is not an OS sandbox.

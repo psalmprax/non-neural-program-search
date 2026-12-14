@@ -15,6 +15,7 @@ on:
       - "scripts/audit_package_boundary.py"
       - "tests/test_package_boundary.py"
       - "tests/test_fork_guard.py"
+      - "tests/test_structured_transport.py"
       - "scripts/probe_package.py"
       - "tests/test_engineering_audit.py"
       - ".github/workflows/engineering.yml"
@@ -32,6 +33,7 @@ on:
       - "scripts/audit_package_boundary.py"
       - "tests/test_package_boundary.py"
       - "tests/test_fork_guard.py"
+      - "tests/test_structured_transport.py"
       - "scripts/probe_package.py"
       - "tests/test_engineering_audit.py"
       - ".github/workflows/engineering.yml"
@@ -55,6 +57,7 @@ jobs:
           python -m unittest discover -s tests -p test_engineering_audit.py -v
           python -m unittest discover -s tests -p test_package_boundary.py -v
           python -m unittest discover -s tests -p test_fork_guard.py -v
+          python -m unittest discover -s tests -p test_structured_transport.py -v
           python -m unittest discover -s tests -p test_native_packaging.py -v
           python -m unittest discover -s tests -p test_native_cache.py -v
           python -m unittest discover -s tests -p test_archive_boundary.py -v

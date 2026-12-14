@@ -92,6 +92,12 @@ later research gates intact.
 - [ ] GOV-09 Bound CPU, memory, wall time, file output, subprocesses and callbacks
   at OS level; verify no protected data access. Reuse existing resource-limited
   worker infrastructure where compatible; new PCRG path is not yet isolated.
+  Native-task guard exposed 21 Discovery failures and 3 fixture errors at
+  d03b5499. A data-only fresh-process repair candidate preserves the guard
+  and adds a fixed JSON protocol for built-in proposal/verification. Eight
+  local transport fixture controls passed with exact entry/transport blobs;
+  full scientific CI, caller migration, measured overhead, checkpoint and
+  OS-level external containment remain open. No legacy race-free claim.
 - [ ] GOV-10 Measure integrated overhead, harden malformed-input handling,
   optimize governed full policy replay and audit recovery; verify equivalence
   against full replay, not just speed. External gates remain open even if

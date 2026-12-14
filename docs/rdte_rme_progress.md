@@ -443,3 +443,16 @@ as completion of a numbered implementation phase.
   controls exercise threaded discover/replay and label-free request.
   No local full repository test or performance claim; full CI required.
   GOV-09 and ENG-08 remain open; no new branches, no scientific gate closure.
+
+  Additional local transport fixture validation (Linux Python 3.13.5):
+  actual entry and transport files compiled and their Git blobs matched
+  6404fddea616075bc52bccb9fb5d767c723316a7 and
+  6285a8ef3f0c523dcb9a7418cf24e5f2b7a458a2. In a threaded parent with
+  os.fork patched to reject calls, eight controls passed: successful JSON
+  round trip with distinct session/worker PID and wait4 metrics, output
+  limit, deadline, CPU limit, memory limit, worker exception, NaN and
+  unknown operation. A stub dispatcher was used, not scientific fitting.
+  Added equivalent engineering CI fixture; actual integrated discovery
+  and replay controls still pending. All five predecessor workflows now
+  terminal: four passed and Discovery failed. Do not mark the repair green
+  until exact-head CI and performance evidence are checked.
