@@ -895,3 +895,53 @@ checks direct rational arithmetic; not yet executed in full checkout.
 Remaining: actual CI profile, larger diverse graphs, independent proof,
 geometric ranking, bounded multi-query reuse and OS-level containment.
 No acceptance gate closed.
+
+
+### Batch CI evidence and paired coefficient-flattening rank certificates
+
+Discovery run 49375255329 at bec5dc41 passed 681 main + 9 legacy tests,
+one external APEDP skip. Downloaded actual artifact 16802485440.
+Twelve alternating samples per arm; median wall ns singles/batch:
+1 point 296921.5/296741.5, 4 points 1166110/338914.5,
+16 points 4763227.5/509293, 64 points 19432304.5/1176014.5.
+64-point speedup 16.5239x, identical results and 320 instruction visits.
+Each replay charges 35 verification, 20 adapter, 46 index, 26 query
+units; 64 vs one replay. Same constructed six-instruction DAG, initial
+common receipt outside both timed arms. No independent workload or
+general speedup claim. Engineering, Geometry and bridge green; Core
+still active at preparation.
+
+Research GSMA-04/TG-04: gsma_rank.py constructs an exact rational
+coefficient matrix across a canonical nonempty variable bipartition,
+bounded to 2–4 variables and 16 rows/columns. Exact pivot search proposes
+a rank-r minor and its inverse. Verification checks B*inverse=I
+(rank lower bound) and A=A[:,J]*inverse*A[I,:] (rank upper bound).
+Only the conjunction establishes exact matrix rank. A polynomial
+flattening rank is not tensor rank/border rank or a computation lower
+bound in general. Rank one identifies a separability signal for this
+partition; rank above one rules out a single separated product in this
+scope, not arbitrary decomposition. No automatic pruning or scheduling
+policy yet; existing separability/DAG and proof algorithms unchanged.
+
+Engineering counterpart: distinct certificate checker uses matrix
+products and full reconstruction, not the producer's elimination.
+Bind canonical input polynomial, dimension and mask; refuse forged
+inverse, incorrect rank or changed claim even with recomputed input
+hash. Check exact typed indices, witness shape and bounded arithmetic.
+Shared counted producer/checker budget and 4096-bit intermediate ceiling;
+unencodable rational witnesses, excessive shape and exhausted budgets
+return UNRESOLVED. Count model is not comprehensive CPU/OS accounting.
+Trusted stable caller inputs required; shared Python rational kernel is
+not an independently implemented formal proof system.
+
+Actual local minimal-package pytest: four tests passed in 0.44s,
+100 constructed rational matrices of known ranks 1–4, six fixed cases,
+forged witness and changed claim controls, all insufficient producer
+and verifier budgets on a 2x2 fixture, and four-variable partition
+contrast. Local exact kernel blob e087318897faab8fdd97004576f119a892b92074;
+new production blob expected 9b5273ee3a1406e0e64088c97df546df73dc2233
+and tests 7f81f8c89ffe79f50b7f8326ea6251987200e6ed. Full CI pending.
+Next: connect certified ranks to bounded candidate ordering and compare
+against cheaper rank-one/support heuristics and stronger conventional
+factorization, charging the certificate acquisition/replay cost.
+No new branch/PR, no closed research acceptance gate.

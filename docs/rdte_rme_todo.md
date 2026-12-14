@@ -197,6 +197,9 @@ requirement. All ten tasks are open research/engineering acceptance gates.
 - [ ] GSMA-04 Implement geometric/tensor-aware selection for compatible
   transformations, cuts and contractions; preserve exact semantics and
   compare full costs against ordinary contraction planners (TG-03/04).
+  First exact bounded coefficient-flattening rank certificate pilot implemented;
+  four isolated tests passed including 100 rational known-rank cases.
+  Candidate ordering, full-cost comparisons and general tensor methods open.
 - [ ] GSMA-05 Prioritize obstructions, counterexamples and failed hypotheses;
   distinguish scoped certified impossibility from heuristic irrelevance
   (RME1-02/07, TG-05). Do not generalize failure beyond its proven domain.
