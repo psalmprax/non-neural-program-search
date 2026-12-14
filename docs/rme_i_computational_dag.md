@@ -81,3 +81,26 @@ The new regression pins a shared-subexpression program and its SHA-256,
 compilation/verification work, exact proof and budget exhaustion. This is
 an engineering prerequisite for RME1-06 and GSMA-08, not independent proof
 or DAG optimization. CI is required to confirm parity and the cycle count.
+
+
+### RME1-06 bounded direct-DAG objective increment (14 December 2026)
+
+RDTE separation at 0e1ae8b2 passed all five applicable workflows. Actual
+engineering audit: 255 packaged Python sources, one remaining static cycle
+(UMSD constraint/polyhedral), zero missing or unreviewed edges. Do not
+block independent mathematical increments on that unrelated remediation.
+New dag_rewrite.py ranks complete compiled candidates by unique arithmetic
+instructions, then serialized program size and deterministic expression
+order. Mandatory expanded CSE and every global fixed Horner order are
+included. Bounded best-first search factors variable-bearing groups and
+structurally common factors at arbitrary expression subtrees. Baseline
+winner and final winner receive exact DAG replay under a shared work cap;
+work failure returns no selected program. State/candidate caps report
+truncation, never global optimality. New discovery regressions test
+non-regression against fixed/expanded costs, deterministic replay, false
+identity rejection, bounded work and zero/constant cases. This is a
+conventional bounded rewrite-search pilot, not full equality saturation,
+operator invention or an independent scientific result. Local full checkout
+unavailable; CI pending. Remaining: matched adaptive-tree baseline, stronger
+factorization/rewrite competitors, actual whole-cost measurements, frozen
+independent families and separate verification. RME1-06 remains open.

@@ -133,6 +133,8 @@ later research gates intact.
   Add competitive equality-saturation or equivalent rewrite-search baseline.
   Include acquisition, verification, storage, repeated evaluation, peak memory
   and CPU/wall time; calculate break-even only in commensurate units.
+  First direct whole-DAG-cost rewrite search implemented with fixed/expanded
+  baselines, shared budget and exact replay; CI and matched benchmark pending.
 - [ ] RME1-07 Learn reusable factorizations/operators beyond structural CSE:
   typed parameterized patterns, substitution checks, domain constraints,
   generalization and exact proof obligations. Compare equal-library and
