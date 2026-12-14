@@ -217,8 +217,10 @@ requirement. All ten tasks are open research/engineering acceptance gates.
   separate budgets: four isolated integration tests passed; actual execution,
   exclusion certificates and independent checking remain open.
   Bounded selected-root execution and failed-index accounting implemented;
-  13 isolated regression tests passed, full CI pending. Replay remains
-  required per call; whole-output execution retains all prerequisites.
+  13 isolated regression tests and all five applicable workflows passed.
+  Added bounded batch execution with one replay per call, cumulative instruction
+  and result-byte limits; 17 isolated tests passed, full CI/profile pending.
+  Whole-output execution retains all prerequisites.
 - [ ] GSMA-09 Persistent recurrent attention and verified memory: versioned
   indexes, revocation/invalidation, deterministic replay, cycle detection,
   bounded expansion and rollback. Gated by RME II–V; no protected evaluation

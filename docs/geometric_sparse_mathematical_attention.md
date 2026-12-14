@@ -252,3 +252,44 @@ Existing kernel/compiler and prior tests match the active source blobs.
 Full repository CI pending. No new branch/PR and no acceptance gate closed.
 Next: amortized multi-root/batch verification with explicit costs,
 geometric signals and matched exhaustive/conventional selection controls.
+
+
+### Paired GSMA batch execution and atomic resource enforcement — 14 December 2026
+
+All five workflows at 0d87310c passed (Engineering 49371296368,
+bridge 49371296697, Discovery 49371296461, Core 49371296444,
+Geometry 49371296379). Advance research and engineering together.
+
+Implement evaluate_batch in gsma_execution.py, sharing the unchanged
+point arithmetic with evaluate_selection. Each invocation copies stable
+caller-authorized inputs, recomputes exact proof and selection receipt
+once, then evaluates up to 64 canonical rational points in order using
+fresh per-point value maps and a single cumulative instruction budget
+(max 65536). Coefficient bound stays 4096 bits maximum. Explicit canonical
+rows-list byte ceiling (max 1048576; excludes fixed metadata envelope),
+ordered coordinate hash, and no partial rows even after late failure.
+No persistent trust token, cross-call cache, weakened proof or pruning.
+Separate proof/index/query/evaluation units; not complete OS accounting.
+
+Actual local minimal package used exact active source hashes (kernel,
+compiler, index, DAG, execution); 17 tests passed in 0.41s. New tests
+include 64-point single/batch parity and one replay instrumentation,
+reordered batch commitment, every insufficient cumulative budget for
+two points, late coefficient/output-byte failure, receipt/claim refusal,
+three selection budget refusals, malformed input before replay, repeated
+points and whole output. Modified execution blob expected
+5bfe734424c1889ccfac1278981fcbae7e2e7288, tests
+f9754789395fa5ec77209a25a12f5bf058f0ba06.
+Local six-instruction fixture, 64 points, 12 alternating repetitions
+per arm (Python 3.13.5): median wall ns singles 66610512, batch 3510698.5;
+CPU ns 66615357 vs 3512274. Exact values identical, 320 evaluation
+instructions both, canonical rows payload 3909 bytes. Per replay
+verification 35, adapter 20, index 46, query 26; singles incur 64
+replays, batch one. This is measured in-process small-fixture
+amortization, not universal speedup or independent scientific result.
+Initial common receipt generated outside both timed arms. New CI
+benchmark covers 1/4/16/64 points, reports actual work/time samples and
+checks direct rational arithmetic; not yet executed in full checkout.
+Remaining: actual CI profile, larger diverse graphs, independent proof,
+geometric ranking, bounded multi-query reuse and OS-level containment.
+No acceptance gate closed.
