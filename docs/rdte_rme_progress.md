@@ -110,3 +110,19 @@ as completion of a numbered implementation phase.
   Candidate is not yet a green integrated head at authoring time. Next:
   validate reconciliation; compare CSE-aware computation graphs and strong
   conventional factorization against adaptive Horner, with cost accounting.
+
+- 2026-12-14: reconciled head 1557b253 verified zero commits behind stage
+  at inspection. Previous obstruction head b7626c00 all six CI passed.
+  Reconciled discovery #91 / 49197594542 passed, bridge #11 / 49197594548
+  and QPhase #537 / 49197594538 passed; remaining checks were running
+  at authoring. RME1-05 candidate adds computational_dag.py, dag_identity
+  graph rule, seven tests, bench_computational_dag.py and
+  [DAG specification and results](rme_i_computational_dag.md).
+  Combined local DAG/Horner suite 14 passed in 0.39s. All 60 constructed
+  cases verified: expanded 1552/1309 unshared/shared, adaptive 1010/963,
+  strongest fixed DAG 953, per-case portfolio 943. Adaptive lost 17, tied
+  35, won 8 vs fixed DAG. Negative result: tree optimization does not imply
+  DAG optimization. Counted acquisition work retained; no runtime superiority.
+  Candidate based on 1557b253; exact source/test hashes and commit history
+  identify the implementation. RME1-05 remains unchecked until integrated
+  CI; next RME1-06 DAG-aware search, factorization/rewrite and runtime controls.

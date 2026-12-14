@@ -83,13 +83,13 @@ need validation. This is a research work queue, not a promise of novel results.
 - [ ] RME1-04 Integrate and validate adaptive Horner candidate; compare expanded,
   every fixed order and original with exact replay; 7 local tests and 60 cases
   recorded; integrated validation pending at authoring.
-- [ ] RME1-05 NEXT MATH TASK: represent executable arithmetic as a canonical
+- [ ] RME1-05 (locally validated; candidate CI pending): represent executable arithmetic as a canonical
   topologically ordered DAG/straight-line program; share identical operations,
   validate arity/types/dependencies, reject cycles, tampering and unused nodes
   as appropriate, bound nodes/bit growth/work. Verify exact polynomial semantics
   without trusting a claimed cost. Test zero, constants, powers, cancellations,
   duplicate subexpressions, negative cases and budget abstention.
-- [ ] RME1-06 Compare ordinary hash-consing/CSE, conventional factorization,
+- [ ] RME1-06 NEXT MATH TASK: optimize the DAG cost directly and compare ordinary hash-consing/CSE, conventional factorization,
   fixed-order Horner+CSE and adaptive+CSE under the SAME cost model and inputs.
   Add competitive equality-saturation or equivalent rewrite-search baseline.
   Include acquisition, verification, storage, repeated evaluation, peak memory

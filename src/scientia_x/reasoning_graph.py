@@ -291,9 +291,31 @@ def audit(nodes, *, trusted_pins=(), revoked_ids=(), max_ops=MAX_OPS):
                             status='EXACT_COUNTEREXAMPLE' if _eval(_normal(left,d,budget),point,budget)!=_eval(_normal(right,d,budget),point,budget) else 'REJECTED'
                     except ArithmeticError:
                         status='BUDGET_EXHAUSTED'
+            elif k=='dag_identity':
+                # Local import avoids a module cycle: the DAG verifier shares
+                # the bounded exact arithmetic kernel, not proposer status.
+                from .computational_dag import verify, _validate, pin
+                _fields(p, ('program','program_pin'))
+                if len(ds)!=1 or table[ds[0]]['kind']!='claim':
+                    raise ValueError('DAG proof must target a claim')
+                d,_,_=claims[ds[0]]
+                if _validate(p['program'])[0]!=d or not _pin(p['program_pin']) or pin(p['program'])!=p['program_pin']:
+                    raise ValueError('DAG proof commitment or dimension mismatch')
+                conclusion=ds[0]
+                if i not in revoked and done[ds[0]]!='QUARANTINED':
+                    status='EXACT_PROOF'
+                    for side in ('left','right'):
+                        remaining_ops=budget.limit-budget.used
+                        if remaining_ops<1:
+                            status='BUDGET_EXHAUSTED';break
+                        receipt=verify(p['program'],table[ds[0]]['payload'][side],dimension=d,
+                                       expected_pin=p['program_pin'],max_ops=remaining_ops)
+                        budget.charge(receipt['work'])
+                        if receipt['status']!='EXACT_PROOF':
+                            status=receipt['status'];break
             elif k=='transitive':
                 _fields(p,())
-                if len(ds)!=3 or table[ds[0]]['kind']!='claim' or any(table[j]['kind'] not in ('identity','transitive') for j in ds[1:]):
+                if len(ds)!=3 or table[ds[0]]['kind']!='claim' or any(table[j]['kind'] not in ('identity','transitive','dag_identity') for j in ds[1:]):
                     raise ValueError('transitivity requires claim and two proof nodes')
                 conclusion=ds[0]
                 if all(done[j]=='EXACT_PROOF' for j in ds[1:]) and i not in revoked and done[ds[0]]!='QUARANTINED':

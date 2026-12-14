@@ -41,3 +41,7 @@ See [adaptive representation optimization](rme_i_representation_search.md) for t
 ## Active TODOs and progress
 
 The maintained [ordered TODO and acceptance gates](rdte_rme_todo.md) and [progress register](rdte_rme_progress.md) track this roadmap's implementation, validation, limitations and next work after every increment. The roadmap's original gates remain unchanged.
+
+### RME I computational DAG
+
+See [RME1-05 DAG and matched CSE controls](rme_i_computational_dag.md). Stronger fixed-order CSE removes the prior adaptive advantage; DAG-objective search remains an open task.
