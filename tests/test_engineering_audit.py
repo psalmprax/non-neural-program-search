@@ -82,7 +82,7 @@ class EngineeringAuditTests(unittest.TestCase):
 
     def test_every_required_smoke_is_enforced(self):
         compile(SMOKE, '<installed-smoke>', 'exec')
-        self.assertEqual(len(REQUIRED_SMOKES), 11)
+        self.assertEqual(len(REQUIRED_SMOKES), 14)
         self.assertEqual(len(set(REQUIRED_SMOKES)), len(REQUIRED_SMOKES))
         for name in REQUIRED_SMOKES:
             report = {'builds': {k:{'status':'PASS'} for k in ('wheel','sdist')},

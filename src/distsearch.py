@@ -17,7 +17,9 @@ is (one executed line); the extra work is the relations of the new variable and 
   search           best-first search with or without the state model; records candidates and CPU time
   traces           states the guided search visits on training tasks, labelled on-path or not
 """
-import ctypes, gc, heapq, itertools, math, os, subprocess, time
+import ctypes, gc, heapq, itertools, math, os, time
+
+from nnps_native_cache import build_shared
 import numpy as np
 import deepcoder as DC
 
@@ -170,7 +172,6 @@ class Target(Relations):
 
 
 # ----------------------------------------------------------------------------------------- the tree ensemble in C
-_SO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "libtreeval.so")
 _LIB = None
 
 
@@ -178,11 +179,7 @@ def _lib():
     global _LIB
     if _LIB is None:
         src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "treeval.c")
-        if not os.path.exists(_SO) or os.path.getmtime(_SO) < os.path.getmtime(src):
-            tmp = f"{_SO}.{os.getpid()}.tmp"
-            subprocess.run(["gcc", "-O3", "-shared", "-fPIC", "-std=gnu11", "-o", tmp, src], check=True)
-            os.replace(tmp, _SO)
-        _LIB = ctypes.CDLL(_SO)
+        _LIB = ctypes.CDLL(build_shared(src, ("-O3", "-shared", "-fPIC", "-std=gnu11")))
         _LIB.trees_raw.restype = ctypes.c_double
         _LIB.trees_raw.argtypes = [ctypes.c_void_p] * 7 + [ctypes.c_int, ctypes.c_void_p]
         _LIB.state_eval.restype = ctypes.c_double

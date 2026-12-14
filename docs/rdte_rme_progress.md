@@ -267,3 +267,18 @@ as completion of a numbered implementation phase.
   Keep ENG-01/02/03/07/08 open; validate exact candidate, then address
   sequence/state-guide/archive dependencies and native cache, before
   refactoring or expanding mathematical research. No new algorithm.
+
+- 2026-12-14: verified 6d0fa3ba engineering, bridge, discovery, geometry,
+  Lean and QPhase passed; Core #675 still running. c2b96130 retained as
+  next independent gate. Added dependent [native-cache candidate](engineering_native_cache.md):
+  shared content-keyed standalone GCC cache, migrate ctxmix/distsearch/
+  genrel without changing their C code or compiler flags; include five
+  existing helpers and three additional C inputs (12 native inputs).
+  Re-analysis of artifact 16717345925 predicts one omitted static edge
+  after both candidates (historical run18); not yet measured. Required
+  smokes expand to 14. Actual local 14/14 unittest controls passed
+  (10.251 s, Python 3.13.5, GCC 14.2.0), including five real cache tests
+  and real fixture sdist-wheel-install; no full NNPS candidate execution.
+  Candidate is dependent on validation of c2b96130; no ENG or scientific
+  gate closed. Remaining archive boundary, optional dependencies,
+  actual sdist install, numerical parity, native state and API audits.

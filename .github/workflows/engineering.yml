@@ -9,6 +9,7 @@ on:
       - "MANIFEST.in"
       - "setup.py"
       - "tests/test_native_packaging.py"
+      - "tests/test_native_cache.py"
       - "scripts/audit_codebase.py"
       - "scripts/probe_package.py"
       - "tests/test_engineering_audit.py"
@@ -21,6 +22,7 @@ on:
       - "MANIFEST.in"
       - "setup.py"
       - "tests/test_native_packaging.py"
+      - "tests/test_native_cache.py"
       - "scripts/audit_codebase.py"
       - "scripts/probe_package.py"
       - "tests/test_engineering_audit.py"
@@ -44,6 +46,7 @@ jobs:
         run: |
           python -m unittest discover -s tests -p test_engineering_audit.py -v
           python -m unittest discover -s tests -p test_native_packaging.py -v
+          python -m unittest discover -s tests -p test_native_cache.py -v
       - name: Static source inventory
         run: python scripts/audit_codebase.py --root . --output engineering-inventory.json
       - name: Require bounded installed-package smoke checks

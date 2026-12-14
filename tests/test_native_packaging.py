@@ -11,7 +11,8 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 NATIVE = ('xe.c', 'dom_b64.h', 'dom_bv.h', 'dom_dc.h', 'dom_il.h',
-          'dom_qphase.h', 'dom_st.h', 'sx.c', 'cmx.c')
+          'dom_qphase.h', 'dom_st.h', 'sx.c', 'cmx.c',
+          'ctxmix.c', 'treeval.c', 'relkern.c')
 
 
 class NativePackagingTests(unittest.TestCase):

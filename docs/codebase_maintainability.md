@@ -76,3 +76,7 @@ See [DeepCoder dependency repair](engineering_deepcoder_dependency.md). Actual i
 ## Reusable helper dependency audit
 
 See [verified DeepCoder repair and helper closure](engineering_helper_dependencies.md). All eight previous required installed checks passed; the candidate expands audited packaging and functional smokes. Broader engineering gates remain open.
+
+## Native-cache ownership candidate
+
+See [native cache and reusable helper closure](engineering_native_cache.md). This dependent candidate keeps compiler writes out of the installation prefix for three standalone C wrappers; full installed and historical validation remains gated.

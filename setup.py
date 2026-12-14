@@ -8,6 +8,7 @@ from setuptools.command.build_py import build_py
 NATIVE_FILES = (
     "xe.c", "dom_b64.h", "dom_bv.h", "dom_dc.h", "dom_il.h",
     "dom_qphase.h", "dom_st.h", "sx.c", "cmx.c",
+    "ctxmix.c", "treeval.c", "relkern.c",
 )
 
 

@@ -63,6 +63,34 @@ elif sys.argv[1] == 'nnps.strings':
     assert all(r['run'](x) == y for x, y in ex)
     assert r['run'](['Q', 'rst']) == 'Qrst'
     print('Bounded string synthesis and new-input replay passed')
+elif sys.argv[1] == 'nnps.sequence':
+    import os
+    import numpy as np
+    import ctxmix
+    import gru_char
+    import tokctx
+    from nnps import Config, System
+    system = System(Config(), log=lambda msg: None)
+    for low_bits in (None, 1):
+        model = system.sequence_model('tokens', nbits=3, low_bits=low_bits)
+        model.fit([[0, 1, 2, 3]*16, [2, 3, 0, 1]*16])
+        bits = model.bits([0, 1, 2, 3]*8)
+        assert bits.shape == (33,) and np.isfinite(bits).all()
+        assert bits[0] == 0 and (bits >= -1e-9).all()
+        lib = pathlib.Path(model.m.lib._name).resolve()
+        assert lib.is_relative_to(pathlib.Path(os.environ['NNPS_BUILD']).resolve())
+        if low_bits is None:
+            dist = model.next_dist()
+            assert dist.shape == (8,) and (dist >= 0).all()
+            assert abs(float(dist.sum()) - 1) < 1e-9
+    print('Sequence fitting, scoring and native cache passed')
+elif sys.argv[1] in ('distsearch', 'genrel'):
+    import os
+    lib = m._lib() if sys.argv[1] == 'distsearch' else m._rk()
+    symbols = ('trees_raw', 'state_eval') if sys.argv[1] == 'distsearch' else ('rk_reduce', 'rk_vector')
+    assert all(callable(getattr(lib, name)) for name in symbols)
+    assert pathlib.Path(lib._name).resolve().is_relative_to(pathlib.Path(os.environ['NNPS_BUILD']).resolve())
+    print('State guidance native load and cache passed')
 elif sys.argv[1] in ('sx', 'cmx'):
     import ctypes
     native = m._build() if sys.argv[1] == 'sx' else m.build()
@@ -72,7 +100,7 @@ elif sys.argv[1] in ('sx', 'cmx'):
 
 
 REQUIRED_SMOKES = ('nnps','scientia_x','umsd','qphase_n','xe','sx','cmx','voc_dc',
-                   'deepcoder','nnps.chain','nnps.strings')
+                   'deepcoder','nnps.chain','nnps.strings','nnps.sequence','distsearch','genrel')
 
 
 def required_checks_pass(report):
