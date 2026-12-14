@@ -380,3 +380,7 @@ GOV-09: validate parent output allocation and worker limits before setup; OS con
 ### GOV09 result packet repair candidate
 
 The worker-side result cap now rejects oversized stable JSON before allocating a full large scalar encoding. Local wire parity and actual transport controls passed; valid small results incur extra traversal. Original dispatcher result memory and complete OS containment remain outside the scope. Full exact-head CI and matched representative overhead validation are required. No parent checkbox closed.
+
+### RME II snapshot read hardening candidate
+
+Local regular-file/no-follow/nonblocking/size and descriptor-identity checks repair symlink acceptance and FIFO blocking at the final path component. Local regression controls passed. Trusted directory, independent authenticated head, crash recovery, hard aggregate memory and complete OS isolation remain open; no parent checkbox closed.

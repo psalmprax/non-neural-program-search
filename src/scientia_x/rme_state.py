@@ -4,9 +4,11 @@ Content addressing is not authentication. The caller retains authoritative
 pins and trust/revocation policy externally; no snapshot grants evidence access.
 """
 from hashlib import sha256
+import errno
 import json
 import os
 from pathlib import Path
+import stat
 import tempfile
 
 from ._rational_kernel import MAX_BYTES, MAX_OPS, _bounded, _json, _pin
@@ -156,8 +158,33 @@ def persist(directory, raw, expected_pin):
 def read(directory, expected_pin):
     if not _pin(expected_pin):
         raise ValueError('invalid snapshot pin')
-    with open(Path(directory) / (expected_pin + '.json'), 'rb') as stream:
-        raw = stream.read(MAX_BYTES + 1)
+    # The directory itself is trusted. Refuse non-regular final components
+    # before opening, then check the opened descriptor rather than trusting
+    # path metadata. Nonblocking/no-follow flags also protect the open from
+    # a FIFO or symlink substituted between the two checks.
+    if not hasattr(os, 'O_NOFOLLOW') or not hasattr(os, 'O_NONBLOCK'):
+        raise NotImplementedError('safe snapshot reads require POSIX open flags')
+    path = Path(directory) / (expected_pin + '.json')
+    before = path.lstat()
+    if not stat.S_ISREG(before.st_mode):
+        raise ValueError('snapshot is not a regular file')
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except OSError as exc:
+        if exc.errno == errno.ELOOP:
+            raise ValueError('snapshot symlink refused') from exc
+        raise
+    try:
+        info = os.fstat(fd)
+        if (not stat.S_ISREG(info.st_mode)
+                or (info.st_dev, info.st_ino) != (before.st_dev, before.st_ino)):
+            raise ValueError('snapshot changed during open')
+        if not 1 <= info.st_size <= MAX_BYTES:
+            raise ValueError('snapshot byte limit')
+        with os.fdopen(fd, 'rb', closefd=False) as stream:
+            raw = stream.read(MAX_BYTES + 1)
+    finally:
+        os.close(fd)
     load(raw, expected_pin)
     return raw
 
