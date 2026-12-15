@@ -133,3 +133,7 @@ Dependency-indexed sorted readiness waves preserve proof budget, status order, r
 ### Consolidated increment 15 — primary DAG polynomial liveness
 
 Release expanded polynomial references after their last validated DAG use, preserving exact evaluation and receipt accounting. Isolated production subset 54/54 tests; old/new receipts match at seven work limits. On a constructed 127-instruction fixture, tracked live combination maps 122 -> 61; traced Python peak 262448 -> 83296 bytes (68.3% reduction); median runtime 3.229738 -> 3.198157 ms. No RSS or general speed claim. See [increment 15](consolidated_limitation_increment_15.md). Full CI and broader closure matrix remain open; no parent checkbox closed or stage merge.
+
+### Consolidated increment 16 — verified direct DAG power lowering
+
+Optional binary power lowering and dag_portfolio compare verified executable forms including the expanded residual itself, retaining the linear default and shared work budget. 58/58 isolated production-subset tests; 63 constructed power-subset cases. Among 60 matched cases, 15 improved and 45 tied; selected arithmetic cost 397 -> 380, metered search/proof work 39770 -> 49718. Preserve increased acquisition cost and opt-in policy. See [increment 16](consolidated_limitation_increment_16.md). Full CI and broader closure matrix remain open; no parent checkbox closed or stage merge.

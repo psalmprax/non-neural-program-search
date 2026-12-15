@@ -16,12 +16,15 @@ def pin(program):
     return sha256(_json(program)).hexdigest()
 
 
-def compile_dag(expression, *, dimension, max_ops=MAX_OPS):
+def compile_dag(expression, *, dimension, max_ops=MAX_OPS, power_strategy='linear'):
     """Lower tree to arithmetic instructions and share identical instructions.
 
     unshared_cost counts arithmetic emissions before hash-consing (power
     lowering already reuses its base). It is not a measured runtime.
+    Binary lowering is optional; the linear default preserves existing pins.
     """
+    if type(power_strategy) is not str or power_strategy not in ('linear', 'binary'):
+        raise ValueError('invalid power strategy')
     d = _int(dimension, 1, 4)
     _bounded(expression)
     expr = _expr(expression, d)
@@ -45,6 +48,11 @@ def compile_dag(expression, *, dimension, max_ops=MAX_OPS):
         return cache[key]
 
     def power(base, k):
+        if power_strategy == 'binary' and k > 1:
+            if k % 2:
+                return emit('mul', power(base, k-1), base)
+            half = power(base, k//2)
+            return emit('mul', half, half)
         acc = base
         for _ in range(k - 1):
             acc = emit('mul', acc, base)

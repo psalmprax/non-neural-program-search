@@ -1,0 +1,65 @@
+"""Bounded power lowering and verified direct DAG optimization."""
+from itertools import combinations
+
+import pytest
+from scientia_x import computational_dag as dag, rdte_residual_algebra as algebra
+from scientia_x.dag_grid_verifier import verify_grid
+from scientia_x.reasoning_graph import audit, node
+
+
+def test_power_lowering_exact_for_bounded_exponents():
+    x = [[[1], '1']]
+    for k, expected in enumerate((0, 0, 1, 2, 2, 3, 3)):
+        terms = [[[k], '1']]
+        for expression in (terms, ['pow', x, k]):
+            c = dag.compile_dag(expression, dimension=1, power_strategy='binary')
+            assert c['status'] == 'COMPILED'
+            assert c['shared_cost'] == expected
+            assert dag.verify(c['program'], terms, dimension=1,
+                              expected_pin=c['program_pin'])['status'] == 'EXACT_PROOF'
+            assert verify_grid(c['program'], terms, c['program_pin'])['status'] == 'EXACT_GRID_PROOF'
+    with pytest.raises(ValueError):
+        dag.compile_dag(x, dimension=1, power_strategy='unknown')
+
+
+def test_dag_portfolio_finds_gain_without_shared_factor():
+    terms = [[[6], '1']]
+    claim = node('claim', dict(dimension=1, left=terms, right=[]))
+    assert algebra.synthesize(claim)['status'] == 'NO_SHARED_FACTOR'
+    result = algebra.synthesize(claim, search='dag_portfolio', independent=True,
+                                independent_grid_mode='auto')
+    assert result['status'] == 'EXACT_COMPRESSED_REPAIR'
+    assert result['costs'] == [5, 3] and result['power_strategy'] == 'binary'
+    assert result['original']['status'] == 'EXACT_COUNTEREXAMPLE'
+    assert audit(result['repair_nodes'])['statuses'][result['repair_nodes'][-1]['id']] == 'EXACT_PROOF'
+    replay = audit(result['independent_grid_nodes'])
+    assert all(replay['statuses'][p['id']] == 'EXACT_PROOF' for p in result['independent_grid_nodes'][1:])
+    assert algebra.synthesize(claim, search='dag_portfolio', independent=True,
+                              independent_grid_mode='auto') == result
+    assert algebra.synthesize(claim, search='dag_portfolio', max_ops=10)['status'] == 'UNRESOLVED'
+
+
+def test_portfolio_retains_baseline_and_exact_replay_on_all_power_subsets():
+    # All 63 nonempty subsets of powers 1..6; exact signed coefficients.
+    for size in range(1, 7):
+        for powers in combinations(range(1, 7), size):
+            terms = [[[k], '1' if k % 2 else '-2/3'] for k in powers]
+            claim = node('claim', dict(dimension=1, left=terms, right=[]))
+            result = algebra.synthesize(claim, search='dag_portfolio', independent=True)
+            assert result['status'] in ('EXACT_COMPRESSED_REPAIR', 'EXACT_NO_COST_GAIN')
+            assert result['costs'][1] <= result['costs'][0]
+            assert all(r['status'] == 'EXACT_GRID_PROOF' for r in result['independent_grid'])
+            assert result['work'] <= 100000
+
+
+def test_dag_portfolio_rejects_bad_binary_compiler(monkeypatch):
+    terms = [[[6], '1']]
+    claim = node('claim', dict(dimension=1, left=terms, right=[]))
+    original = dag.compile_dag
+    def corrupt(expression, **kwargs):
+        if kwargs.get('power_strategy') == 'binary':
+            return original([], **kwargs)
+        return original(expression, **kwargs)
+    monkeypatch.setattr(algebra, 'compile_dag', corrupt)
+    result = algebra.synthesize(claim, search='dag_portfolio', independent=True)
+    assert result['status'] == 'UNRESOLVED' and 'programs' not in result

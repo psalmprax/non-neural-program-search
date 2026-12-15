@@ -73,8 +73,10 @@ def synthesize(claim, *, max_ops=MAX_OPS, search='factor', independent=False,
 
     Independent verification may explicitly select degree, support or auto;
     degree remains the default. All selected proof work shares max_ops.
+    dag_portfolio additionally compares binary power lowering of the
+    expanded residual and every proposed algebraic expression.
     """
-    if (search not in ('factor', 'portfolio') or type(independent) is not bool
+    if (search not in ('factor', 'portfolio', 'dag_portfolio') or type(independent) is not bool
             or type(independent_grid_mode) is not str
             or independent_grid_mode not in ('degree', 'support', 'auto')
             or not independent and independent_grid_mode != 'degree'):
@@ -93,7 +95,7 @@ def synthesize(claim, *, max_ops=MAX_OPS, search='factor', independent=False,
     try:
         terms = _poly(residual, dimension)
         candidates = list(_factors(terms, dimension, budget))
-        if search == 'portfolio':
+        if search in ('portfolio', 'dag_portfolio'):
             # Include all fixed variable orders, deduplicated before replay.
             # Ignore syntactically invalid deep candidates rather than claim
             # completeness outside the bounded expression grammar.
@@ -122,15 +124,21 @@ def synthesize(claim, *, max_ops=MAX_OPS, search='factor', independent=False,
                 if wire not in seen:
                     seen.add(wire)
                     candidates.append(candidate)
-        if not candidates:
+        if not candidates and search != 'dag_portfolio':
             result['status'] = 'NO_SHARED_FACTOR'
             return result
         costs, programs = [], []
-        for expression in (residual, *candidates):
+        variants = [(expression, 'linear') for expression in (residual, *candidates)]
+        if search == 'dag_portfolio':
+            variants += [(expression, 'binary') for expression in (residual, *candidates)]
+        for expression, power_strategy in variants:
             remaining = budget.limit-budget.used
             if remaining < 1:
                 return result
-            compiled = compile_dag(expression, dimension=dimension, max_ops=remaining)
+            options = dict(dimension=dimension, max_ops=remaining)
+            if power_strategy != 'linear':
+                options['power_strategy'] = power_strategy
+            compiled = compile_dag(expression, **options)
             budget.charge(compiled['work'])
             if compiled['status'] != 'COMPILED':
                 return result
@@ -146,8 +154,11 @@ def synthesize(claim, *, max_ops=MAX_OPS, search='factor', independent=False,
                 return result
             costs.append(verified['arithmetic_cost'])
             programs.append(dict(program=compiled['program'], pin=compiled['program_pin']))
-        best = min(range(1, len(costs)), key=lambda i: (costs[i], i))
-        factor = candidates[best-1]
+        # The expanded baseline itself is eligible in the direct-DAG
+        # portfolio, so a no-gain result never reports a worse executable.
+        first = 0 if search == 'dag_portfolio' else 1
+        best = min(range(first, len(costs)), key=lambda i: (costs[i], i))
+        factor, selected_power_strategy = variants[best]
         costs, programs = [costs[0], costs[best]], [programs[0], programs[best]]
         grid_receipts = []
         if independent:
@@ -186,6 +197,8 @@ def synthesize(claim, *, max_ops=MAX_OPS, search='factor', independent=False,
         result.update(status='EXACT_COMPRESSED_REPAIR' if costs[1] < costs[0]
                       else 'EXACT_NO_COST_GAIN', factor=factor, costs=costs,
                       repair_nodes=[corrected, proof], programs=programs)
+        if search == 'dag_portfolio':
+            result['power_strategy'] = selected_power_strategy
         if independent:
             result['independent_grid'] = grid_receipts
             result['independent_grid_nodes'] = list(grid_nodes.values())
