@@ -89,3 +89,7 @@ See [scoped implementation repairs](consolidated_limitation_increment_03.md). St
 ## Consolidated increment 04
 
 [Independent lower-set grid and executable commitment repair](consolidated_limitation_increment_04.md) advances RDTE V.2/RD-09 and stage 5 bounded exact verification. This is a local development control, not independent scientific review or stage 7 transfer.
+
+### Consolidated increment 05 — support-aware exact grid
+
+Optional bounded support-envelope proof mode, metered planning, exact fallback and 8/8 focused local tests. On the constructed sixth-power sum, 25 versus 210 points, total work 1393 versus 10710 and median 0.844 versus 4.889 ms (nine local runs each). Default degree mode and RDTE routing unchanged; whole-workload characterization, general cancellations and broader closure matrix remain open. See [increment 05](consolidated_limitation_increment_05.md). No parent gate closed.

@@ -126,3 +126,48 @@ def test_degenerate_constant_and_malformed_programs():
     program['instructions'][0][1] = True
     with pytest.raises(ValueError):
         grid.verify_grid(program, [[[1], '1']], pin(program))
+
+
+def test_support_grid_sparse_powers_and_budget():
+    terms = sorted([[list(6 if i == axis else 0 for i in range(4)), '1']
+                    for axis in range(4)])
+    program = program_for(terms, 4)
+    result = grid.verify_grid(program, terms, pin(program), max_work=5000, grid_mode='support')
+    assert result['status'] == 'EXACT_GRID_PROOF'
+    assert result['points'] == 25
+    assert 0 < result['planning_work'] < result['work'] <= 5000
+    assert result['work'] < grid.verify_grid(program, terms, pin(program))['work']
+    assert grid.verify_grid(program, terms, pin(program), max_work=1, grid_mode='support')['status'] == 'UNRESOLVED'
+    assert grid.verify_grid(program, terms[1:], pin(program), grid_mode='support')['status'] == 'COUNTEREXAMPLE'
+
+
+def test_support_grid_products_and_exact_fallback():
+    # Product support must include every mixed-variable monomial, not just
+    # the union of the supports of its factors.
+    terms = [[[0, 2], '1'], [[1, 1], '2'], [[2, 0], '1']]
+    program = dict(schema='rme-arithmetic-dag-v1', dimension=2,
+                   instructions=[['var', 0], ['var', 1], ['add', 0, 1], ['mul', 2, 2]], output=3)
+    result = grid.verify_grid(program, terms, pin(program), grid_mode='support')
+    assert result['status'] == 'EXACT_GRID_PROOF' and result['points'] == 6
+    wrong = [terms[0], [[1, 1], '1'], terms[2]]
+    assert grid.verify_grid(program, wrong, pin(program), grid_mode='support')['status'] == 'COUNTEREXAMPLE'
+    # Force the bounded planner to fall back, without changing proof semantics.
+    result = grid.verify_grid(program, terms, pin(program), grid_mode='support', max_boxes=1)
+    assert result['status'] == 'EXACT_GRID_PROOF' and result['support_fallback']
+    assert result['points'] == 6
+
+
+def test_support_grid_randomized_controls():
+    rng = Random(1117)
+    for dimension in range(1, 5):
+        exponents = [e for e in itertools.product(range(4), repeat=dimension) if sum(e) <= 3]
+        for _ in range(10):
+            terms = [[list(e), rng.choice(['1', '-2', '1/3', '-5/7'])]
+                     for e in sorted(rng.sample(exponents, min(5, len(exponents))))]
+            program = program_for(terms, dimension)
+            result = grid.verify_grid(program, terms, pin(program), grid_mode='support')
+            assert result['status'] == 'EXACT_GRID_PROOF'
+            assert result['points'] <= grid.verify_grid(program, terms, pin(program))['points']
+            assert grid.verify_grid(program, terms[1:], pin(program), grid_mode='support')['status'] == 'COUNTEREXAMPLE'
+    with pytest.raises(ValueError):
+        grid.verify_grid(program, terms, pin(program), grid_mode='unknown')

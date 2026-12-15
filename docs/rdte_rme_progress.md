@@ -1414,3 +1414,7 @@ All six exact-head 8dc11cd workflows passed. Three reproduced regressions repair
 ### Consolidated increment 04 — independent verifier cost and commitment consistency
 
 All six exact-head 27f4ad3 workflows passed. Exact predecessor checker hash verified locally. New lower-set grid is sound by the triangular falling-factorial basis; reconstruct pin from executed immutable rows. Four of five new tests failed on predecessor; five pass after repair. Constructed sixth-degree identity uses 210 vs 2401 points, 10710 vs 122451 scalar work, median 4.514 vs 50.161 ms (seven local runs per arm). Focused local subset only; dedicated CI list and prior point-count assertion updated. See [increment 04](consolidated_limitation_increment_04.md). No stage promotion or parent gate closure.
+
+### Consolidated increment 05 — support-aware exact grid
+
+Optional bounded support-envelope proof mode, metered planning, exact fallback and 8/8 focused local tests. On the constructed sixth-power sum, 25 versus 210 points, total work 1393 versus 10710 and median 0.844 versus 4.889 ms (nine local runs each). Default degree mode and RDTE routing unchanged; whole-workload characterization, general cancellations and broader closure matrix remain open. See [increment 05](consolidated_limitation_increment_05.md). No parent gate closed.

@@ -436,3 +436,7 @@ GOV-09 descriptor-specific I/O, RME II signed epoch binding and OMLE/015B frozen
 ### Consolidated increment 04 — independent bounded algebra verification
 
 Lower-set interpolation and executable-snapshot pin binding repair the independent RDTE verifier's avoidable Cartesian work and injected pin mismatch. Five focused tests pass, including 48 exact/altered-target pairs. See [increment 04](consolidated_limitation_increment_04.md). Full new-head CI and broader closure criteria remain open; no parent checkbox closed.
+
+### Consolidated increment 05 — support-aware exact grid
+
+Optional bounded support-envelope proof mode, metered planning, exact fallback and 8/8 focused local tests. On the constructed sixth-power sum, 25 versus 210 points, total work 1393 versus 10710 and median 0.844 versus 4.889 ms (nine local runs each). Default degree mode and RDTE routing unchanged; whole-workload characterization, general cancellations and broader closure matrix remain open. See [increment 05](consolidated_limitation_increment_05.md). No parent gate closed.

@@ -10,6 +10,7 @@ No claims outside the finite rational polynomial instruction grammar.
 """
 from fractions import Fraction
 from hashlib import sha256
+from itertools import product
 import json
 from math import prod
 import re
@@ -36,9 +37,70 @@ def _grid_points(bounds, total, prefix=()):
         yield from _grid_points(bounds, total-k, prefix+(k,))
 
 
-def verify_grid(program, polynomial, expected_pin, *, max_work=200000):
+class _BoxLimit(Exception):
+    pass
+
+
+def _support_points(operations, terms, dimension, max_boxes, charge):
+    """Union of downward boxes covering all possibly nonzero monomials.
+
+    Negation preserves support, addition unions support, multiplication
+    takes a Minkowski sum. Removing dominated boxes preserves their union.
+    No coefficient arithmetic or cancellation assumption is involved.
+    """
+    def reduce_boxes(candidates):
+        boxes = []
+        for candidate in candidates:
+            charge()
+            kept = []
+            dominated = False
+            for box in boxes:
+                charge()
+                if all(a <= b for a, b in zip(candidate, box)):
+                    dominated = True
+                    break
+                if not all(a <= b for a, b in zip(box, candidate)):
+                    kept.append(box)
+            if not dominated:
+                boxes = kept + [candidate]
+                if len(boxes) > max_boxes:
+                    raise _BoxLimit
+        return boxes
+
+    supports = []
+    for op, value in operations:
+        charge()
+        if op == 'const':
+            boxes = [(0,)*dimension]
+        elif op == 'var':
+            boxes = [tuple(int(i == value) for i in range(dimension))]
+        elif op == 'neg':
+            boxes = supports[value[0]]
+        elif op == 'add':
+            boxes = reduce_boxes(supports[value[0]] + supports[value[1]])
+        else:
+            boxes = reduce_boxes(tuple(a+b for a, b in zip(left, right))
+                                 for left in supports[value[0]]
+                                 for right in supports[value[1]])
+        supports.append(boxes)
+    # All instructions are reachable and topologically sorted, so the
+    # output is the final instruction. Include the declared target support.
+    boxes = reduce_boxes(supports[-1] + [e for e, _ in terms])
+    points = set()
+    for box in boxes:
+        for point in product(*(range(k+1) for k in box)):
+            charge()
+            points.add(point)
+    return sorted(points)
+
+
+def verify_grid(program, polynomial, expected_pin, *, max_work=200000,
+                grid_mode='degree', max_boxes=16):
     if type(max_work) is not int or not 1 <= max_work <= 2_000_000:
         raise ValueError('invalid grid work limit')
+    if (type(grid_mode) is not str or grid_mode not in ('degree', 'support')
+            or type(max_boxes) is not int or not 1 <= max_boxes <= 64):
+        raise ValueError('invalid support planning options')
     if type(program) is not dict:
         raise ValueError('invalid DAG envelope')
     program = program.copy()
@@ -128,10 +190,40 @@ def verify_grid(program, polynomial, expected_pin, *, max_work=200000):
     # Bound point count and meter scalar arithmetic evaluations separately
     # from validation. Intermediate rationals have a conservative bit cap.
     per_point = len(rows)+len(terms)*(d+2)
-    if max(bound) > 12 or _grid_count(bound, total)*per_point > max_work:
-        return dict(status='UNRESOLVED', work=0, points=0, arithmetic_cost=cost)
+    planning_work = 0
+    support_fallback = False
+
+    def receipt(status, evaluation_work, points, **extra):
+        result = dict(status=status, work=planning_work+evaluation_work,
+                      points=points, arithmetic_cost=cost, **extra)
+        if grid_mode == 'support':
+            result.update(planning_work=planning_work, support_fallback=support_fallback)
+        return result
+
+    def charge():
+        nonlocal planning_work
+        if planning_work >= max_work:
+            raise ArithmeticError('support planning budget exhausted')
+        planning_work += 1
+
+    if max(bound) > 12:
+        return receipt('UNRESOLVED', 0, 0)
+    count = _grid_count(bound, total)
+    points = None
+    if grid_mode == 'support':
+        try:
+            points = _support_points(operations, terms, d, max_boxes, charge)
+        except _BoxLimit:
+            # Abandon the entire tentative sparse plan, never truncate it.
+            support_fallback = True
+        except ArithmeticError:
+            return receipt('UNRESOLVED', 0, 0)
+        if points is not None:
+            count = len(points)
+    if planning_work+count*per_point > max_work:
+        return receipt('UNRESOLVED', 0, 0)
     done = 0
-    for point in _grid_points(bound, total):
+    for point in points if points is not None else _grid_points(bound, total):
         values = []
         for op, value in operations:
             if op == 'const': v = value
@@ -140,13 +232,10 @@ def verify_grid(program, polynomial, expected_pin, *, max_work=200000):
             elif op == 'mul': v = values[value[0]] * values[value[1]]
             else: v = -values[value[0]]
             if max(v.numerator.bit_length(), v.denominator.bit_length()) > 4096:
-                return dict(status='UNRESOLVED', work=(done+1)*per_point,
-                            points=done, arithmetic_cost=cost)
+                return receipt('UNRESOLVED', (done+1)*per_point, done)
             values.append(v)
         target = sum((c*prod(x**k for x, k in zip(point, e)) for e, c in terms), Fraction(0))
         done += 1
         if values[out] != target:
-            return dict(status='COUNTEREXAMPLE', work=done*per_point, points=done,
-                        arithmetic_cost=cost, witness=list(point))
-    return dict(status='EXACT_GRID_PROOF', work=done*per_point, points=done,
-                arithmetic_cost=cost)
+            return receipt('COUNTEREXAMPLE', done*per_point, done, witness=list(point))
+    return receipt('EXACT_GRID_PROOF', done*per_point, done)

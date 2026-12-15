@@ -170,3 +170,7 @@ See [scoped remediation and test evidence](consolidated_limitation_increment_03.
 ## Consolidated increment 04
 
 See [independent polynomial verifier improvement](consolidated_limitation_increment_04.md). Exact-head predecessor 27f4ad3 passed all six workflows. Lower-set rational interpolation reduces bounded verification work and binds executable rows to the verified pin. Five focused local tests passed; full new-head CI pending. Parent closure matrix unchanged.
+
+### Consolidated increment 05 — support-aware exact grid
+
+Optional bounded support-envelope proof mode, metered planning, exact fallback and 8/8 focused local tests. On the constructed sixth-power sum, 25 versus 210 points, total work 1393 versus 10710 and median 0.844 versus 4.889 ms (nine local runs each). Default degree mode and RDTE routing unchanged; whole-workload characterization, general cancellations and broader closure matrix remain open. See [increment 05](consolidated_limitation_increment_05.md). No parent gate closed.
