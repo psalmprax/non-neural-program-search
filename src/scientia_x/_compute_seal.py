@@ -16,22 +16,29 @@ class SealUnavailable(RuntimeError):
 
 # Default deny, not a blacklist of known escape routes. No file opens,
 # socket creation, clone/fork/exec, io_uring, ptrace, or descriptor receipt.
-# sendto/sendmsg operate on the retained result socket; no receiving socket
-# descriptor from another process is permitted by the filter.
+# Standard descriptor I/O and result sendto are restricted by descriptor.
+# No sendmsg/descriptor passing or receiving socket calls are allowed.
 _ALLOWED = (
-    'read', 'write', 'writev', 'close', 'fstat', 'lseek',
+    'close', 'fstat', 'lseek',
     'mmap', 'mprotect', 'munmap', 'mremap', 'madvise', 'brk',
     'rt_sigaction', 'rt_sigprocmask', 'rt_sigreturn', 'sigaltstack',
     'clock_gettime', 'clock_gettime64', 'gettimeofday', 'getrusage',
     'getpid', 'gettid', 'getuid', 'geteuid', 'getgid', 'getegid',
     'sched_yield', 'futex', 'futex_time64', 'nanosleep', 'clock_nanosleep',
-    'restart_syscall', 'getrandom', 'sendto', 'sendmsg', 'shutdown',
+    'restart_syscall', 'getrandom',
     'exit', 'exit_group',
 )
 
 
-def install():
+class _ArgCompare(ctypes.Structure):
+    _fields_ = [('arg', ctypes.c_uint), ('op', ctypes.c_int),
+                ('datum_a', ctypes.c_uint64), ('datum_b', ctypes.c_uint64)]
+
+
+def install(channel_fd):
     """Install the local compute-only filter, or fail before dispatch."""
+    if type(channel_fd) is not int or channel_fd <= 2:
+        raise SealUnavailable('invalid result descriptor')
     try:
         lib = ctypes.CDLL('libseccomp.so.2')
         lib.seccomp_init.argtypes = [ctypes.c_uint32]
@@ -41,6 +48,9 @@ def install():
         lib.seccomp_rule_add.argtypes = [ctypes.c_void_p, ctypes.c_uint32,
                                          ctypes.c_int, ctypes.c_uint]
         lib.seccomp_rule_add.restype = ctypes.c_int
+        lib.seccomp_rule_add_array.argtypes = [ctypes.c_void_p, ctypes.c_uint32,
+            ctypes.c_int, ctypes.c_uint, ctypes.POINTER(_ArgCompare)]
+        lib.seccomp_rule_add_array.restype = ctypes.c_int
         lib.seccomp_attr_set.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_uint32]
         lib.seccomp_attr_set.restype = ctypes.c_int
         lib.seccomp_load.argtypes = [ctypes.c_void_p]
@@ -61,6 +71,17 @@ def install():
                 number = lib.seccomp_syscall_resolve_name(name.encode('ascii'))
                 if number >= 0 and lib.seccomp_rule_add(context, 0x7fff0000, number, 0):
                     raise SealUnavailable('seccomp rule failed')
+            # SCMP_CMP_EQ = 4. Separate logging writes from the result socket.
+            # Python socket.send uses sendto; no ancillary-data transfer.
+            for name, fds in (('read', (0,)), ('write', (1, 2)),
+                              ('writev', (1, 2)), ('sendto', (channel_fd,))):
+                number = lib.seccomp_syscall_resolve_name(name.encode('ascii'))
+                if number < 0:
+                    raise SealUnavailable('required descriptor syscall unavailable')
+                for fd in fds:
+                    cmp = _ArgCompare(0, 4, fd, 0)
+                    if lib.seccomp_rule_add_array(context, 0x7fff0000, number, 1, ctypes.byref(cmp)):
+                        raise SealUnavailable('descriptor rule failed')
             if lib.seccomp_load(context):
                 raise SealUnavailable('seccomp load failed')
         finally:

@@ -43,6 +43,22 @@ def _structured_dispatch(op, data):
             else:
                 denied.append(False)
         return denied
+    if data == "seal_descriptor_probe":
+        import stat
+        denied = []
+        for fd in range(3, 64):
+            try:
+                info = os.fstat(fd)
+            except OSError:
+                continue
+            if stat.S_ISSOCK(info.st_mode):
+                try:
+                    os.write(fd, b"")
+                except PermissionError:
+                    denied.append(True)
+                else:
+                    denied.append(False)
+        return denied
     if data == "environment":
         return dict(os.environ)
     if data == "cpu_signal":
@@ -105,6 +121,7 @@ with tempfile.NamedTemporaryFile() as private:
         print("seal unavailable", flush=True)
     else:
         assert result == [True, True, True, True], result
+        assert call("seal_descriptor_probe", sealed=True) == [True]
         print("seal enforced", flush=True)
 
 # Never start a child while an explicit SIGCHLD handler could reap it.

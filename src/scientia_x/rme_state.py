@@ -356,7 +356,10 @@ def recover_authenticated(directory, ticket, *, stream, minimum_epoch,
     from the snapshot store. Never infer freshness from the signed blob alone.
     """
     import hmac
-    if (type(ticket) is not dict or set(ticket) != {'schema', 'head', 'stream',
+    if type(ticket) is not dict:
+        raise ValueError('invalid authenticated checkpoint')
+    ticket = ticket.copy()
+    if (set(ticket) != {'schema', 'head', 'stream',
             'epoch', 'generation', 'trust_history_pin', 'mac'}
             or not _pin(ticket['mac']) or not _pin(minimum_head)
             or type(minimum_epoch) is not int or not 1 <= minimum_epoch < 2**63):
@@ -365,7 +368,7 @@ def recover_authenticated(directory, ticket, *, stream, minimum_epoch,
     fields = _checkpoint_fields(ticket['head'], stream, ticket['epoch'], trust_history)
     if (fields != {k: v for k, v in ticket.items() if k != 'mac'}
             or type(ticket['generation']) is not int
-            or ticket['epoch'] < minimum_epoch
+            or fields['epoch'] < minimum_epoch
             or not hmac.compare_digest(ticket['mac'], _checkpoint_mac(fields, key))):
         raise ValueError('checkpoint authentication or freshness failure')
     return recover(directory, fields['head'], trust_history=trust_history,
@@ -401,7 +404,10 @@ def recover_public(directory, ticket, *, stream, floor_epoch, floor_head, trust_
     """
     from cryptography.exceptions import InvalidSignature
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-    if (type(ticket) is not dict or set(ticket) != {'schema', 'head', 'stream', 'epoch',
+    if type(ticket) is not dict:
+        raise ValueError('invalid public checkpoint contract')
+    ticket = ticket.copy()
+    if (set(ticket) != {'schema', 'head', 'stream', 'epoch',
             'generation', 'trust_history_pin', 'authority', 'signature'}
             or type(ticket['signature']) is not str or not re.fullmatch('[0-9a-f]{128}', ticket['signature'])
             or not _pin(floor_head) or type(floor_epoch) is not int or not 1 <= floor_epoch < 2**63
@@ -423,8 +429,8 @@ def recover_public(directory, ticket, *, stream, floor_epoch, floor_head, trust_
     trust_history = _freeze_trust_history(trust_history)
     fields = _public_fields(ticket['head'], stream, ticket['epoch'], trust_history, ticket['authority'])
     if (fields != {k: v for k, v in ticket.items() if k != 'signature'}
-            or type(ticket['generation']) is not int or ticket['epoch'] < floor_epoch
-            or ticket['epoch'] == floor_epoch and ticket['head'] != floor_head):
+            or type(ticket['generation']) is not int or fields['epoch'] < floor_epoch
+            or fields['epoch'] == floor_epoch and fields['head'] != floor_head):
         raise ValueError('checkpoint binding or freshness failure')
     active = next((p for p in intervals if p[0] <= fields['epoch'] <= p[1]), None)
     if active is None or active[2] != fields['authority']:

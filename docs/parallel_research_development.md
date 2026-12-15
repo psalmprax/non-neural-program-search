@@ -81,3 +81,7 @@ The [consolidated limitation audit](consolidated_limitation_audit.md) supersedes
 ## Consolidated increment 02
 
 See [implementation evidence and all remaining closure criteria](consolidated_limitation_increment_02.md). Strengthened exact finite weighted/grouped search and replay, independent algebra acceptance, public-key recurrent authority and worker sealing. Preserve all prior negative comparative evidence; stage 6 independent benchmarking and stage 7 demonstrated transfer remain outstanding.
+
+## Consolidated increment 03
+
+See [scoped implementation repairs](consolidated_limitation_increment_03.md). Stabilized authenticated checkpoints and grouped-fault proof inputs, narrowed sealed descriptor operations. No new optimum claim or research transfer; previous closure criteria remain active.

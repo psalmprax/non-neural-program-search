@@ -167,3 +167,28 @@ class DemandSynthesisTests(unittest.TestCase):
                          'NO_CODE_AT_OR_BELOW_COST')
         with self.assertRaises(ValueError):
             certify_below_cost(4, 11, 22, domain_ids=[0]*len(catalog))
+
+    def test_certified_comparator_freezes_domain_assignment(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from scientia_x.axiom_demand_synthesis import (
+            _boolean_catalog, certified_cost_compare, replay_domain_faults)
+        masks = [m for m in range(1, 16) if m.bit_count() >= 2]
+        tables = [sum(((x & m).bit_count() % 2) << x for x in range(16)) for m in masks]
+        parity_domains = {t: i % 4 for i, t in enumerate(tables)}
+        catalog = _boolean_catalog(4)
+        domains = [parity_domains.get(t, i % 4) for i, t in enumerate(catalog)]
+        original = dict(zip(catalog, domains))
+        def mutate(*args, **kwargs):
+            domains[:] = [0]*len(domains)
+            return SimpleNamespace(status=1, ineqlin=None)
+        # Simulate caller mutation while the optional numerical solver runs.
+        # The exact search must use the original validated fault model.
+        with (patch('scipy.optimize.linprog', side_effect=mutate),
+              patch('scipy.optimize.milp', return_value=SimpleNamespace(status=1, x=None))):
+            result = certified_cost_compare(4, 11, domain_ids=domains, seconds=1, proof_work=500000)
+        self.assertEqual((result['status'], result['cost'], result['lower_bound']),
+                         ('CERTIFIED_OPTIMAL', 23, 23))
+        checked = replay_domain_faults(4, result['schedule'], [original[t] for t in result['schedule']])
+        self.assertEqual(checked['correct'], checked['trajectories'])
+        self.assertEqual(set(domains), {0})

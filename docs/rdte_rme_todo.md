@@ -428,3 +428,7 @@ See [live inventory, combined implementation and outstanding closure criteria](c
 ### Consolidated increment 02
 
 See [current closure criteria](consolidated_limitation_increment_02.md). Scoped GOV-09 descriptor/TSYNC, RME II public checkpoint rotation, RDTE V.2 separable portfolio and independent grid acceptance, and 015B exact weighted/grouped cost proof candidates locally pass. No parent acceptance checkbox closed; broad engineering/refactors, research integration, OS aggregate controls and independent acceptance remain open. Stage unchanged.
+
+### Consolidated increment 03
+
+GOV-09 descriptor-specific I/O, RME II signed epoch binding and OMLE/015B frozen declared domain model now pass local regressions. See [increment 03](consolidated_limitation_increment_03.md). No parent checkbox closed. Full new-head CI required; stage unchanged.

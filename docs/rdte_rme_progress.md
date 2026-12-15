@@ -1406,3 +1406,7 @@ See [consolidated audit and measured results](consolidated_limitation_audit.md).
 ### Consolidated increment 02 — exact finite cost proofs and stronger recurrent/worker controls
 
 All six exact-head 373c51b workflows passed. New coordinated candidate: GOV-09 reset standard descriptors after imports and require synchronized seccomp; RME II Ed25519 checkpoint authority epochs and frozen trust history; RDTE V.2 7-to-3 separable example with independently verified DAGs; 015B exact finite ANF cost optima 23/19/23 for declared independent and grouped cases. Combined rerun: 31 research tests + four subtests, nine legacy and three structured tests (seal required). Exact tested hashes verified. See [increment report and remaining closure matrix](consolidated_limitation_increment_02.md). Full new-head CI required; no independent approval or stage merge.
+
+### Consolidated increment 03 — descriptor and authenticated-input consistency
+
+All six exact-head 8dc11cd workflows passed. Three reproduced regressions repaired: unrestricted ordinary writes to result descriptor, stale checkpoint epoch accepted under injected envelope mutation, and inconsistent 015B proof domains after caller-list mutation during solving. 33 research tests + four subtests, nine legacy and three structured tests (seal required) passed locally. Seven exact source/test hashes verified. See [increment 03](consolidated_limitation_increment_03.md). No broader acceptance or stage promotion.

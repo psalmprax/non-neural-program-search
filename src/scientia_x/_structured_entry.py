@@ -74,7 +74,7 @@ def execute(memory_bytes, cpu_seconds, output_bytes, *, sealed=False, channel_fd
         reset_standard_descriptors()
         close_inherited_descriptors(channel_fd)
         try:
-            install()
+            install(channel_fd)
         except SealUnavailable:
             return b'P'
     result = _structured_dispatch(request['operation'], request['data'])

@@ -404,10 +404,11 @@ def _cost_problem(n, cost_model, domain_ids):
     if domain_ids is None:
         domains, exclusions, distance = (0,)*len(catalog), (0,), 3
     else:
-        if (type(domain_ids) not in (tuple, list) or len(domain_ids) != len(catalog)
-                or any(type(d) is not int or not 0 <= d < 4 for d in domain_ids)):
+        if type(domain_ids) not in (tuple, list) or len(domain_ids) != len(catalog):
             raise ValueError('invalid full-catalog fault domains')
         domains = tuple(domain_ids)
+        if len(domains) != len(catalog) or any(type(d) is not int or not 0 <= d < 4 for d in domains):
+            raise ValueError('invalid full-catalog fault domains')
         labels = sorted(set(domains))
         if len(labels) < 3:
             raise ValueError('at least three fault domains required')
@@ -467,6 +468,9 @@ def certified_cost_compare(n, slots, *, cost_model='anf', domain_ids=None, secon
             or type(proof_work) is not int or not 0 <= proof_work <= MAX_WORK):
         raise ValueError('invalid certified optimization limits')
     catalog, costs, domains, rows, distance, lower = _cost_problem(n, cost_model, domain_ids)
+    # All solver, bound and replay arms must share the same validated fault
+    # model, even if the caller changes a mutable domain assignment later.
+    domain_ids = None if domain_ids is None else domains
     cost_map, domain_map = dict(zip(catalog, costs)), dict(zip(catalog, domains))
     best = None
     weights = (0,)*(len(rows)+1)

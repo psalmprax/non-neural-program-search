@@ -162,3 +162,7 @@ consolidated commit; do not merge stage on the strength of local tests.
 ## Consolidated increment 02
 
 See [current remediation and closure matrix](consolidated_limitation_increment_02.md). Predecessor 373c51b passed all six workflows. Local exact weighted finite optima, separable RDTE portfolio with optional mandatory independent grid acceptance, Ed25519 checkpoint rotation and synchronized compute seal tested together. Open gate count unchanged; current candidate CI required.
+
+## Consolidated increment 03
+
+See [scoped remediation and test evidence](consolidated_limitation_increment_03.md). All six predecessor 8dc11cd workflows passed. Descriptor-scoped compute I/O, signed checkpoint freshness under ticket mutation and immutable 015B fault-domain assignment repaired and locally tested. Broad closure matrix and parent gates remain open.

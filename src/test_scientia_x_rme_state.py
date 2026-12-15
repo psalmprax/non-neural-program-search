@@ -545,3 +545,47 @@ def test_public_checkpoint_key_rotation_and_frozen_history(tmp_path, monkeypatch
     monkeypatch.setattr(state, 'read', mutate_history)
     assert state.recover_public(tmp_path, current, **options) == (child, receipt)
     assert history[0]  # externally mutable input is not used after validation
+
+
+def test_authenticated_ticket_snapshot_and_signed_epoch_floor(tmp_path, monkeypatch):
+    from hashlib import sha256
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+    from scientia_x import rme_state as state
+    claim = node('claim', dict(dimension=2, left=[], right=[]))
+    raw, receipt = advance(None, None, [claim])
+    persist(tmp_path, raw, pin(raw))
+    key, stream = b'k'*32, '1'*64
+    public = Ed25519PrivateKey.from_private_bytes(key).public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+    policy = {sha256(public).hexdigest(): (public, 1, 10)}
+    for public_mode in (False, True):
+        ticket = (state.sign_public_checkpoint(pin(raw), stream=stream, epoch=1, trust_history=[()], private_key=key)
+                  if public_mode else state.sign_checkpoint(pin(raw), stream=stream, epoch=1, trust_history=[()], key=key))
+        # Inject caller mutation immediately after the envelope equality test,
+        # before the epoch-floor check. The signed epoch must remain binding.
+        name = '_public_fields' if public_mode else '_checkpoint_fields'
+        original = getattr(state, name)
+        class Compared(dict):
+            def __ne__(self, other):
+                different = super().__ne__(other)
+                ticket['epoch'] = 2
+                return different
+        with monkeypatch.context() as m:
+            m.setattr(state, name, lambda *args, **kw: Compared(original(*args, **kw)))
+            options = dict(stream=stream, trust_history=[()])
+            with pytest.raises(ValueError):
+                if public_mode:
+                    state.recover_public(tmp_path, ticket, **options, floor_epoch=2,
+                                         floor_head=pin(raw), public_policy=policy)
+                else:
+                    state.recover_authenticated(tmp_path, ticket, **options, minimum_epoch=2,
+                                                minimum_head=pin(raw), key=key)
+        assert ticket['epoch'] == 2
+        if public_mode:
+            fresh = state.sign_public_checkpoint(pin(raw), stream=stream, epoch=2, trust_history=[()], private_key=key)
+            assert state.recover_public(tmp_path, fresh, **options, floor_epoch=2,
+                                        floor_head=pin(raw), public_policy=policy) == (raw, receipt)
+        else:
+            fresh = state.sign_checkpoint(pin(raw), stream=stream, epoch=2, trust_history=[()], key=key)
+            assert state.recover_authenticated(tmp_path, fresh, **options, minimum_epoch=2,
+                                               minimum_head=pin(raw), key=key) == (raw, receipt)
