@@ -207,7 +207,9 @@ def run_request(request, *, deadline, memory_bytes, cpu_seconds, output_bytes, m
                          'NUMEXPR_NUM_THREADS', 'NUMEXPR_MAX_THREADS', 'BLIS_NUM_THREADS',
                          'VECLIB_MAXIMUM_THREADS'):
                 env[name] = '1'
-            argv = [sys.executable, '-I', str(ENTRY),
+            # Defer installed site hooks until after entry-level resource limits
+            # and descriptor cleanup; -I alone still executes .pth files.
+            argv = [sys.executable, '-I', '-S', str(ENTRY),
                     str(memory_bytes or 0), str(cpu_seconds or 0), str(output_bytes)]
             if time.monotonic() >= deadline:
                 raise IsolationError('TIME_LIMIT')

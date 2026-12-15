@@ -421,5 +421,79 @@ class TransportTests(unittest.TestCase):
                            check=True, timeout=60)
 
 
+    def test_site_hooks_run_after_limits_and_descriptor_cleanup(self):
+        import venv
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            environment = root / "venv"
+            venv.EnvBuilder(with_pip=False).create(environment)
+            python = environment / "bin" / "python"
+            sites = environment / "lib" / (f"python{sys.version_info.major}.{sys.version_info.minor}") / "site-packages"
+            marker = root / "startup.json"
+            private = root / "private"
+            private.write_text("synthetic fixture")
+            info = private.stat()
+            (sites / "startup_probe.py").write_text(f"""
+import json, os, resource
+from pathlib import Path
+seen = False
+for name in os.listdir('/proc/self/fd'):
+    try:
+        info = os.fstat(int(name))
+    except OSError:
+        continue
+    if (info.st_dev, info.st_ino) == {(info.st_dev, info.st_ino)!r}:
+        seen = True
+Path({str(marker)!r}).write_text(json.dumps({{
+    'core': resource.getrlimit(resource.RLIMIT_CORE),
+    'cpu': resource.getrlimit(resource.RLIMIT_CPU),
+    'memory': resource.getrlimit(resource.RLIMIT_AS),
+    'inherited': seen,
+}}))
+""")
+            (sites / "startup_probe.pth").write_text("import startup_probe\n")
+            package = root / "scientia_x"
+            package.mkdir()
+            for name in ("_structured_transport.py", "_structured_entry.py", "_result_packet.py"):
+                shutil.copyfile(SOURCE / name, package / name)
+            (package / "__init__.py").write_text("")
+            (package / "api.py").write_text(DISPATCH)
+            (package / "isolation.py").write_text(
+                "class IsolationError(RuntimeError):\n"
+                "    def __init__(self,status):\n"
+                "        self.status=status\n"
+                "        super().__init__(status)\n")
+            code = r'''
+import json, os, resource, sys, time
+from pathlib import Path
+from unittest.mock import patch
+sys.path.insert(0, sys.argv[1])
+from scientia_x import _structured_transport as t
+from scientia_x.isolation import IsolationError
+marker, private = map(Path, sys.argv[3:5])
+request = dict(schema='scientia-structured-worker-v1', operation='verify', data=42)
+cap = 256*1024**2
+with (private.open('rb') as fd, patch.object(t.sys, 'executable', sys.argv[2]),
+      patch.object(t.os, 'POSIX_SPAWN_CLOSEFROM', None, create=True)):
+    os.set_inheritable(fd.fileno(), True)
+    opts = dict(deadline=time.monotonic()+10, cpu_seconds=2, output_bytes=65536, metrics={})
+    result = t.run_request(request, memory_bytes=cap, **opts)
+    assert result['data'] == 42
+    observed = json.loads(marker.read_text())
+    assert observed == {'core': [0, 0], 'cpu': [2, 3], 'memory': [cap, cap], 'inherited': False}, observed
+    assert os.get_inheritable(fd.fileno())
+    marker.unlink()
+    try:
+        t.run_request(request, memory_bytes=1, **opts)
+    except IsolationError as exc:
+        assert exc.status == 'MEMORY_LIMIT', exc.status
+    else:
+        raise AssertionError('impossible memory cap accepted')
+    assert not marker.exists(), 'startup hook ran before memory rejection'
+'''
+            subprocess.run([sys.executable, "-I", "-S", "-c", code, tmp,
+                            str(python), str(marker), str(private)], check=True, timeout=30)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -412,3 +412,7 @@ Engineering acyclicity gate failed on d890c02 because the legacy result helper i
 ### GOV09 post-spawn cleanup repair
 
 The structured transport now covers descriptor-stack cleanup inside its assigned-child ownership region. An actual spawned child is reaped and accounted for even when an injected duplicate-close error occurs after spawn; the status is WORKER_ERROR rather than fallback-eligible UNSUPPORTED. Invalid metrics containers are refused before setup. Atomic spawn-to-ownership, competing reapers, aggregate limits and OS containment remain open. Local fixture passed; exact-head CI required. Stage integration withheld under the owner's latest limitation condition. No parent checkbox closed.
+
+### GOV09 deferred site initialization
+
+Fresh worker now starts with -I -S and initializes trusted site dependencies after descriptor cleanup and resource limits. Actual virtual-environment startup hook regression and full transport fixture pass locally. Initial interpreter bootstrap, trusted site code, aggregate resource enforcement, filesystem/network containment and full exact-head scientific integration validation remain open. No parent checkbox closed.

@@ -1,4 +1,4 @@
-"""Fixed entry point for the fresh-process worker; invoked with python -I.
+"""Fixed entry point for the fresh-process worker; invoked with python -I -S.
 
 Apply CPU/address-space bounds before importing the numerical package.
 The caller supplies data, never a module name, code, function or pickle.
@@ -50,6 +50,11 @@ def execute(memory_bytes, cpu_seconds, output_bytes):
             or request['schema'] != 'scientia-structured-worker-v1'
             or request['operation'] not in ('propose', 'verify')):
         return b'I'
+    # Preserve installed/venv dependency discovery, but execute trusted site
+    # initialization only after limits and inherited descriptor cleanup.
+    if sys.flags.no_site:
+        import site
+        site.main()
     # -I deliberately ignores PYTHONPATH. Import only from the fixed trusted
     # package directory containing this script (works in wheel or checkout).
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -64,8 +69,8 @@ def close_inherited_descriptors(channel_fd):
 
     This is also the fallback when spawn closefrom is unavailable. It runs
     in the fresh interpreter before package import, not before interpreter
-    startup. This is not a filesystem sandbox or a boundary against hostile
-    installed startup code.
+    startup. Site initialization is deferred until after this cleanup.
+    This is not a filesystem sandbox or a boundary against hostile installed code.
     """
     for name in os.listdir('/proc/self/fd'):
         fd = int(name)
