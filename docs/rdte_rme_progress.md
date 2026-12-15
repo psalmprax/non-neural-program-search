@@ -1402,3 +1402,7 @@ See [increment 03](parallel_research_increment_03.md). Parent limit refusal befo
 ### Consolidated remediation candidate — 2026-12-15
 
 See [consolidated audit and measured results](consolidated_limitation_audit.md). Predecessor 634e4e7 passed all six applicable workflows. Combined GOV09/RME II/RDTE V.2/RD09/015B/Stages 3–7 development increment, exact source hash controls and negative matched search results; 27 research tests plus two subtests, nine legacy and two structured subprocess tests passed locally. API sealed-worker routing and CI test-list/solver/policy requirements added; full package CI remains necessary. Owner condition keeps stage unchanged; no scientific acceptance closure.
+
+### Consolidated increment 02 — exact finite cost proofs and stronger recurrent/worker controls
+
+All six exact-head 373c51b workflows passed. New coordinated candidate: GOV-09 reset standard descriptors after imports and require synchronized seccomp; RME II Ed25519 checkpoint authority epochs and frozen trust history; RDTE V.2 7-to-3 separable example with independently verified DAGs; 015B exact finite ANF cost optima 23/19/23 for declared independent and grouped cases. Combined rerun: 31 research tests + four subtests, nine legacy and three structured tests (seal required). Exact tested hashes verified. See [increment report and remaining closure matrix](consolidated_limitation_increment_02.md). Full new-head CI required; no independent approval or stage merge.

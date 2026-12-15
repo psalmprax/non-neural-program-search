@@ -390,3 +390,334 @@ def matched_schedule_search(n, slots, *, evaluations=128, seed=23):
                          feasible=check['correct'] == check['trajectories'], distance=check['distance'])
     return dict(catalog_size=len(catalog), index_pair_checks=len(catalog)*len(pairs),
                 arms=arms)
+
+
+# Integer-scaled dual certificates for the finite full-Boolean cost model.
+_DUAL_SCALE = 1_000_000
+
+
+def _cost_problem(n, cost_model, domain_ids):
+    if type(n) is not int or n not in (3, 4) or cost_model not in ('unit', 'anf'):
+        raise ValueError('invalid finite cost model')
+    catalog = _boolean_catalog(n)
+    costs = tuple(1 if cost_model == 'unit' else anf_cost(n, t) for t in catalog)
+    if domain_ids is None:
+        domains, exclusions, distance = (0,)*len(catalog), (0,), 3
+    else:
+        if (type(domain_ids) not in (tuple, list) or len(domain_ids) != len(catalog)
+                or any(type(d) is not int or not 0 <= d < 4 for d in domain_ids)):
+            raise ValueError('invalid full-catalog fault domains')
+        domains = tuple(domain_ids)
+        labels = sorted(set(domains))
+        if len(labels) < 3:
+            raise ValueError('at least three fault domains required')
+        # Every truth pair must differ outside ANY two domains. This is
+        # equivalent to distinguishing it in at least three domains.
+        exclusions = tuple((1 << a) | (1 << b) for a, b in combinations(labels, 2))
+        distance = 1
+    rows = tuple((a, b, mask) for a, b in combinations(range(1 << n), 2)
+                 for mask in exclusions)
+    lower = next(k for k in range(1, 17) if (1 << n)*(k+1) <= 1 << k)
+    if domain_ids is not None:
+        # Removing any two domains must leave an injective n-bit code.
+        # Sum the necessary >=n surviving-slot inequalities over all pairs.
+        count = len(labels)
+        lower = max(lower, (count*n + count-3)//(count-2))
+    return catalog, costs, domains, rows, distance, lower
+
+
+def verify_cost_bound(n, weights, *, cost_model='anf', domain_ids=None):
+    """Check a finite integer dual lower bound without trusting solver status.
+
+    For 0<=x<=1 and Ax>=b, any nonnegative y gives
+    c*x >= b*y - sum(max(0,(A^T*y)_j-c_j)). Weights are scaled integers.
+    Reconstruct the full permission grammar and each coefficient, not a
+    caller-supplied solver matrix. This certifies only the declared costs.
+    """
+    catalog, costs, domains, rows, distance, lower = _cost_problem(n, cost_model, domain_ids)
+    if (type(weights) not in (tuple, list) or len(weights) != len(rows)+1
+            or any(type(w) is not int or not 0 <= w <= 10**12 for w in weights)):
+        raise ValueError('invalid dual certificate')
+    weighted_rows = [[] for _ in range(4)]
+    for (a, b, mask), weight in zip(rows, weights[:-1]):
+        if weight:
+            for d in range(4):
+                if not mask & (1 << d):
+                    weighted_rows[d].append((a, b, weight))
+    numerator = distance*sum(weights[:-1])+lower*weights[-1]
+    for t, cost, d in zip(catalog, costs, domains):
+        total = weights[-1]+sum(w for a, b, w in weighted_rows[d] if _bit(t, a) != _bit(t, b))
+        numerator -= max(0, total-cost*_DUAL_SCALE)
+    # Integer costs allow a conservative ceiling of the rational bound.
+    return max(sum(sorted(costs)[:lower]), -(-numerator//_DUAL_SCALE))
+
+
+def certified_cost_compare(n, slots, *, cost_model='anf', domain_ids=None, seconds=3, nodes=10000,
+                           proof_work=500000):
+    """Full nonlinear finite comparator with independently replayable bounds.
+
+    A grouped fault may flip any subset of one declared response domain.
+    Grouped replay is limited to eleven selected operators. LP and MILP each
+    get the declared solver time, not an OS-level total resource guarantee.
+    The bound verifier uses integer arithmetic even if the LP is inaccurate.
+    """
+    if (type(slots) is not int or not 1 <= slots <= (11 if domain_ids is not None else 16)
+            or type(seconds) is not int or not 1 <= seconds <= 30
+            or type(nodes) is not int or not 1 <= nodes <= 100000
+            or type(proof_work) is not int or not 0 <= proof_work <= MAX_WORK):
+        raise ValueError('invalid certified optimization limits')
+    catalog, costs, domains, rows, distance, lower = _cost_problem(n, cost_model, domain_ids)
+    cost_map, domain_map = dict(zip(catalog, costs)), dict(zip(catalog, domains))
+    best = None
+    weights = (0,)*(len(rows)+1)
+
+    def consider(schedule):
+        nonlocal best
+        if not schedule or len(schedule) > slots or len(set(schedule)) != len(schedule) or any(t not in cost_map for t in schedule):
+            return
+        check = (replay(n, schedule) if domain_ids is None else
+                 replay_domain_faults(n, schedule, [domain_map[t] for t in schedule]))
+        if check['correct'] == check['trajectories']:
+            candidate = (sum(cost_map[t] for t in schedule), tuple(sorted(schedule)))
+            if best is None or candidate < best:
+                best = candidate
+
+    def receipt(lp, solver):
+        bound = verify_cost_bound(n, weights, cost_model=cost_model, domain_ids=domain_ids)
+        dual_bound, proof, spent = bound, None, 0
+        while best and best[0] > bound and spent < proof_work:
+            proof = certify_below_cost(n, slots, best[0]-1, cost_model=cost_model,
+                                       domain_ids=domain_ids, max_work=proof_work-spent)
+            spent += proof['work']
+            if proof['status'] == 'NO_CODE_AT_OR_BELOW_COST':
+                bound = best[0]
+                break
+            if proof['status'] != 'FEASIBLE':
+                break
+            consider(proof['schedule'])
+        cost, schedule = best if best else (None, ())
+        if best and bound > cost:
+            raise ArithmeticError('verified bound contradicts replayed incumbent')
+        return dict(status=('IMPOSSIBLE_PACKING_BOUND' if slots < lower else
+                            'CERTIFIED_OPTIMAL' if best and cost == bound else
+                            'FEASIBLE_UNCERTIFIED' if best else 'UNRESOLVED'),
+                    cost=cost, schedule=schedule, lower_bound=bound, dual_weights=weights,
+                    dual_lower_bound=dual_bound, exact_proof=proof, proof_work=spent,
+                    catalog_size=len(catalog), lp_status=lp, solver_status=solver)
+
+    if slots < lower:
+        return receipt('NOT_RUN', 'NOT_RUN')
+    if n == 3:
+        consider((30, 102, 120, 172, 178, 202))
+    else:
+        consider(parity_bound(n, slots)['schedule'])
+    if domain_ids is not None:
+        masks = tuple(m for m in range(1, 1 << n) if m.bit_count() >= 2)
+        tables = {m: sum(((x & m).bit_count() % 2) << x for x in range(1 << n)) for m in masks}
+        known = weighted_parity(n, slots, {m: cost_map[t] for m, t in tables.items()},
+                                {m: domain_map[t] for m, t in tables.items()})
+        consider(known['schedule'])
+    try:
+        import numpy as np
+        from scipy.optimize import Bounds, LinearConstraint, linprog, milp
+    except ImportError:
+        return receipt('UNAVAILABLE', 'UNAVAILABLE')
+    tables = np.asarray(catalog, dtype=np.int64)
+    domain_bits = 1 << np.asarray(domains, dtype=np.int64)
+    matrix = np.empty((len(rows)+1, len(catalog)), dtype=np.int8)
+    for i, (a, b, mask) in enumerate(rows):
+        matrix[i] = (((tables >> a) ^ (tables >> b)) & 1) & ((domain_bits & mask) == 0)
+    matrix[-1] = 1
+    rhs = [distance]*len(rows)+[lower]
+    lp = linprog(costs, A_ub=-matrix, b_ub=-np.asarray(rhs), bounds=(0, 1),
+                 method='highs', options={'time_limit': float(seconds)})
+    dual = getattr(getattr(lp, 'ineqlin', None), 'marginals', None)
+    if dual is not None and np.isfinite(dual).all():
+        weights = tuple(min(10**12, max(0, int(round(-float(v)*_DUAL_SCALE)))) for v in dual)
+    result = milp(costs, integrality=np.ones(len(catalog)), bounds=Bounds(0, 1),
+                  constraints=LinearConstraint(matrix, rhs, [np.inf]*len(rows)+[slots]),
+                  options=dict(time_limit=float(seconds), node_limit=nodes, mip_rel_gap=0.0))
+    if result.x is not None and np.isfinite(result.x).all() and np.max(np.abs(result.x-np.rint(result.x))) <= 1e-6:
+        consider(tuple(t for t, x in zip(catalog, result.x) if x > .5))
+    return receipt(int(lp.status), int(result.status))
+
+
+def certify_below_cost(n, slots, cutoff, *, cost_model='anf', domain_ids=None, max_work=MAX_WORK):
+    """Independent bounded exact search for a code of integer cost <= cutoff.
+
+    Search the full distinct Boolean grammar, in nondecreasing cost order.
+    Prune only by the packing bound, remaining minimum costs and necessary
+    suffix coverage. Count search nodes and attempted extensions. Exhaustion
+    never certifies infeasibility. No dependence on a numerical solver.
+    """
+    if (type(slots) is not int or not 1 <= slots <= (11 if domain_ids is not None else 16)
+            or type(cutoff) is not int or not 0 <= cutoff <= 512
+            or type(max_work) is not int or not 1 <= max_work <= MAX_WORK):
+        raise ValueError('invalid exact cost proof budget')
+    catalog, costs, domains, rows, distance, lower = _cost_problem(n, cost_model, domain_ids)
+    if domain_ids is not None:
+        return _certify_grouped(n, slots, cutoff, catalog, costs, domains, lower, max_work)
+    cheapest = sorted(costs)
+    threshold = cutoff-sum(cheapest[:lower-1])
+    ordered = sorted((c, t, d) for t, c, d in zip(catalog, costs, domains) if c <= threshold)
+    full = (1 << len(rows))-1
+    covers = tuple(sum(1 << i for i, (a, b, mask) in enumerate(rows)
+                       if not mask & (1 << d) and _bit(t, a) != _bit(t, b))
+                   for c, t, d in ordered)
+    suffix = [(0, 0, 0)]*(len(ordered)+1)
+    prefix = [0]
+    for cost, _, _ in ordered:
+        prefix.append(prefix[-1]+cost)
+    for i in range(len(ordered)-1, -1, -1):
+        a, b, c = suffix[i+1]; v = covers[i]
+        suffix[i] = (a | v, b | (a & v), c | (b & v))
+    work, found = 0, None
+
+    def tick():
+        nonlocal work
+        if work == max_work:
+            raise ArithmeticError('exact cost proof budget exhausted')
+        work += 1
+
+    def visit(start, remaining, chosen, a, b, c):
+        nonlocal found
+        tick()
+        if (a if distance == 1 else c) == full and len(chosen) >= lower:
+            found = tuple(sorted(ordered[i][1] for i in chosen))
+            return True
+        if len(chosen) == slots:
+            return False
+        need = max(1, lower-len(chosen))
+        if start+need > len(ordered) or prefix[start+need]-prefix[start] > remaining:
+            return False
+        sa, sb, sc = suffix[start]
+        possible = (a | sa) if distance == 1 else (c | (b & sa) | (a & sb) | sc)
+        if possible != full:
+            return False
+        for i in range(start, len(ordered)-need+1):
+            tick()
+            if prefix[i+need]-prefix[i] > remaining:
+                break
+            v = covers[i]
+            if visit(i+1, remaining-ordered[i][0], chosen+(i,), a | v, b | (a & v), c | (b & v)):
+                return True
+        return False
+
+    if slots < lower or sum(cheapest[:lower]) > cutoff:
+        return dict(status='NO_CODE_AT_OR_BELOW_COST', work=0, schedule=(), cutoff=cutoff)
+    try:
+        visit(0, cutoff, (), 0, 0, 0)
+    except ArithmeticError:
+        return dict(status='UNRESOLVED_BUDGET', work=work, schedule=(), cutoff=cutoff)
+    if found is not None:
+        cost_map, domain_map = dict(zip(catalog, costs)), dict(zip(catalog, domains))
+        check = (replay(n, found) if domain_ids is None else replay_domain_faults(
+            n, found, [domain_map[t] for t in found]))
+        if check['correct'] != check['trajectories'] or sum(cost_map[t] for t in found) > cutoff:
+            raise ArithmeticError('exact search witness failed independent replay')
+    return dict(status='FEASIBLE' if found else 'NO_CODE_AT_OR_BELOW_COST',
+                work=work, schedule=found or (), cutoff=cutoff)
+
+
+def _certify_grouped(n, slots, cutoff, catalog, costs, domains, lower, max_work):
+    """Exact domain-portfolio join for three or four fixed fault domains.
+
+    Removing any two domains must leave an injective code. Enumerate all
+    possible counts satisfying this necessary information bound, then join
+    domain-local portfolios of equal count. Equivalent coverage at greater
+    cost is dominated because domains have disjoint operator identities.
+    Count pattern visits, portfolio extensions and join attempts separately
+    from the shared catalog and coverage preprocessing.
+    """
+    from itertools import product
+    labels = sorted(set(domains))
+    width = len(labels)-2
+    pairs = tuple(combinations(range(1 << n), 2))
+    full = (1 << len(pairs))-1
+    groups = [sorted((c, t) for t, c, d in zip(catalog, costs, domains) if d == label)
+              for label in labels]
+    prefix = []
+    for group in groups:
+        sums = [0]
+        for c, _ in group:
+            sums.append(sums[-1]+c)
+        prefix.append(sums)
+    work, found = 0, None
+
+    def tick():
+        nonlocal work
+        if work == max_work:
+            raise ArithmeticError('grouped proof budget exhausted')
+        work += 1
+
+    def portfolios(i, count, cap):
+        group, sums, best = groups[i], prefix[i], {}
+        # Every table in a feasible local portfolio must leave enough cost
+        # for the other count-1 cheapest tables (a relaxed lower bound).
+        limit = cap-sums[max(0, count-1)]
+        selected = [(c, t, sum(1 << j for j, (a, b) in enumerate(pairs)
+                               if _bit(t, a) != _bit(t, b)))
+                    for c, t in group if c <= limit]
+
+        def visit(start, need, cost, coverage, tables):
+            if not need:
+                if width == 1 and coverage != full:
+                    return
+                key = (cost, tables)
+                if coverage not in best or key < best[coverage]:
+                    best[coverage] = key
+                return
+            if start+need > len(selected) or cost+sums[start+need]-sums[start] > cap:
+                return
+            for j in range(start, len(selected)-need+1):
+                tick()
+                if cost+sums[j+need]-sums[j] > cap:
+                    break
+                c, t, cover = selected[j]
+                visit(j+1, need-1, cost+c, coverage | cover, tables+(t,))
+        visit(0, count, 0, 0, ())
+        return sorted((cost, tables, coverage) for coverage, (cost, tables) in best.items())
+
+    def join(arms, remaining, chosen):
+        nonlocal found
+        if not arms:
+            found = tuple(sorted(t for _, tables, _ in chosen for t in tables))
+            return True
+        tail_cost = sum(arm[0][0] for arm in arms[1:])
+        for candidate in arms[0]:
+            tick()
+            cost, _, coverage = candidate
+            if cost+tail_cost > remaining:
+                break
+            if width == 2 and any(coverage | prior[2] != full for prior in chosen):
+                continue
+            if join(arms[1:], remaining-cost, chosen+(candidate,)):
+                return True
+        return False
+
+    def receipt(status):
+        return dict(status=status, work=work, schedule=found or (), cutoff=cutoff)
+
+    if slots < lower or sum(sorted(costs)[:lower]) > cutoff:
+        return receipt('NO_CODE_AT_OR_BELOW_COST')
+    try:
+        for counts in product(*(range(min(slots, len(g))+1) for g in groups)):
+            tick()
+            if (not lower <= sum(counts) <= slots
+                    or any(sum(counts[i] for i in indices) < n
+                           for indices in combinations(range(len(labels)), width))):
+                continue
+            minimum = sum(s[k] for s, k in zip(prefix, counts))
+            if minimum > cutoff:
+                continue
+            arms = [portfolios(i, k, prefix[i][k]+cutoff-minimum) for i, k in enumerate(counts)]
+            if all(arms) and join(sorted(arms, key=len), cutoff, ()):
+                break
+    except ArithmeticError:
+        return receipt('UNRESOLVED_BUDGET')
+    if found is not None:
+        cost_map, domain_map = dict(zip(catalog, costs)), dict(zip(catalog, domains))
+        check = replay_domain_faults(n, found, [domain_map[t] for t in found])
+        if check['correct'] != check['trajectories'] or sum(cost_map[t] for t in found) > cutoff:
+            raise ArithmeticError('grouped proof witness failed independent replay')
+    return receipt('FEASIBLE' if found else 'NO_CODE_AT_OR_BELOW_COST')

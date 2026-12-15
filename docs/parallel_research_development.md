@@ -77,3 +77,7 @@ See [tested parallel increment 03](parallel_research_increment_03.md) for parent
 ## Consolidated increment 04 — 2026-12-15
 
 The [consolidated limitation audit](consolidated_limitation_audit.md) supersedes this register's older current-state summary. Includes restricted compute profile, authenticated RME checkpoint, Horner portfolio and independent grid checker, full finite Boolean MILP and three-arm bounded search. Preserves prior negative results. No general engine, protected evidence, independent APEDP transfer or stage promotion claimed.
+
+## Consolidated increment 02
+
+See [implementation evidence and all remaining closure criteria](consolidated_limitation_increment_02.md). Strengthened exact finite weighted/grouped search and replay, independent algebra acceptance, public-key recurrent authority and worker sealing. Preserve all prior negative comparative evidence; stage 6 independent benchmarking and stage 7 demonstrated transfer remain outstanding.

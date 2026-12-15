@@ -1,8 +1,8 @@
 """Opt-in Linux post-import syscall restriction for trusted data-only workers.
 
 This is not a general sandbox: startup code is trusted, kernel and libseccomp
-are in the TCB, and only the calling thread is filtered. Refuse existing
-native threads before loading the filter. Lazy file-backed imports may fail.
+are in the TCB. Refuse existing native threads and require synchronized
+filter loading (TSYNC). Lazy file-backed imports may fail.
 """
 import ctypes
 import errno
@@ -41,6 +41,8 @@ def install():
         lib.seccomp_rule_add.argtypes = [ctypes.c_void_p, ctypes.c_uint32,
                                          ctypes.c_int, ctypes.c_uint]
         lib.seccomp_rule_add.restype = ctypes.c_int
+        lib.seccomp_attr_set.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_uint32]
+        lib.seccomp_attr_set.restype = ctypes.c_int
         lib.seccomp_load.argtypes = [ctypes.c_void_p]
         lib.seccomp_load.restype = ctypes.c_int
         lib.seccomp_release.argtypes = [ctypes.c_void_p]
@@ -51,6 +53,10 @@ def install():
         if not context:
             raise SealUnavailable('seccomp context allocation failed')
         try:
+            # SCMP_FLTATR_CTL_TSYNC = 4. Fail closed if the kernel cannot
+            # synchronize filters; a native-task snapshot alone is racy.
+            if lib.seccomp_attr_set(context, 4, 1):
+                raise SealUnavailable('seccomp thread synchronization unavailable')
             for name in _ALLOWED:
                 number = lib.seccomp_syscall_resolve_name(name.encode('ascii'))
                 if number >= 0 and lib.seccomp_rule_add(context, 0x7fff0000, number, 0):

@@ -499,3 +499,49 @@ def test_authenticated_checkpoint_binds_stream_epoch_history_and_ancestry(tmp_pa
     with pytest.raises(ValueError, match='checkpoint'):
         state.recover_authenticated(tmp_path, signed_fork,
                                     **(options | {'minimum_head': pin(child)}))
+
+
+def test_public_checkpoint_key_rotation_and_frozen_history(tmp_path, monkeypatch):
+    from hashlib import sha256
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+    from scientia_x import rme_state as state
+    seeds = (b'a'*32, b'b'*32)
+    public = [Ed25519PrivateKey.from_private_bytes(s).public_key().public_bytes(Encoding.Raw, PublicFormat.Raw) for s in seeds]
+    keys = [sha256(p).hexdigest() for p in public]
+    policy = {keys[0]: (public[0], 1, 2), keys[1]: (public[1], 3, 10)}
+    claim = node('claim', dict(dimension=2, left=[], right=[]))
+    proof = node('identity', {}, [claim['id']])
+    root, _ = advance(None, None, [claim])
+    child, receipt = advance(root, pin(root), [proof])
+    fork, _ = advance(root, pin(root), [], revoked_ids=[claim['id']])
+    for raw in (root, child, fork):
+        persist(tmp_path, raw, pin(raw))
+    stream = 'b'*64
+    history = [[], []]
+    def ticket(raw, epoch, signer):
+        return state.sign_public_checkpoint(pin(raw), stream=stream, epoch=epoch,
+                                            trust_history=history, private_key=seeds[signer])
+    current = ticket(child, 3, 1)
+    options = dict(stream=stream, floor_epoch=2, floor_head=pin(root),
+                   trust_history=history, public_policy=policy)
+    assert state.recover_public(tmp_path, current, **options) == (child, receipt)
+    with monkeypatch.context() as m:
+        m.setattr(state, 'read', lambda *_: pytest.fail('invalid authority reached storage'))
+        for bad, overrides in ((ticket(child, 3, 0), {}), (ticket(child, 2, 0), {}),
+                               (dict(current, signature='0'*128), {}),
+                               (dict(current, generation=True), {}),
+                               (current, {'floor_epoch': 4}),
+                               (current, {'stream': 'c'*64}),
+                               (current, {'public_policy': {keys[0]: (public[0], 1, 4), keys[1]: policy[keys[1]]}})):
+            with pytest.raises(ValueError):
+                state.recover_public(tmp_path, bad, **(options | overrides))
+    with pytest.raises(ValueError, match='checkpoint'):
+        state.recover_public(tmp_path, ticket(fork, 4, 1), **(options | {'floor_head': pin(child)}))
+    original_read = state.read
+    def mutate_history(directory, expected):
+        history[0].append('d'*64)
+        return original_read(directory, expected)
+    monkeypatch.setattr(state, 'read', mutate_history)
+    assert state.recover_public(tmp_path, current, **options) == (child, receipt)
+    assert history[0]  # externally mutable input is not used after validation

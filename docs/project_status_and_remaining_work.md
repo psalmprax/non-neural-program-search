@@ -471,3 +471,7 @@ separately. Historical status descriptions above remain dated records.
 ## Current audited gate inventory — 2026-12-15
 
 The older counts above are historical. The live ordered checklist at 634e4e7 contains 17 checked bounded subtasks and 85 open items, including recurring and scientific acceptance gates of unequal scope. See [consolidated limitation audit and implementation evidence](consolidated_limitation_audit.md) for all 13 tracked workstreams, explicit remaining closure requirements, new combined remediation and separate external dependencies. No overall percentage complete is defined.
+
+## Latest consolidated status — 2026-12-15
+
+The live master register remains 17 checked and 85 open, rather than the older historical count above. See [consolidated audit](consolidated_limitation_audit.md) and [increment 02 closure matrix](consolidated_limitation_increment_02.md) for updated scope, exact predecessor CI and tested bounded advances. No new parent gate closed. This is a gate inventory, not a project completion percentage.

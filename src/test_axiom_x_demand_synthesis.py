@@ -111,3 +111,59 @@ class DemandSynthesisTests(unittest.TestCase):
                 self.assertEqual(arm['distance'], receipt['distance'])
                 self.assertEqual(arm['feasible'], receipt['correct'] == receipt['trajectories'])
             self.assertEqual(len(checks), 1)
+
+    def test_exact_weighted_full_boolean_bounds(self):
+        from scientia_x.axiom_demand_synthesis import (
+            certified_cost_compare, certify_below_cost, verify_cost_bound, anf_cost)
+        for n, optimum in ((3, 23), (4, 19)):
+            with self.subTest(n=n):
+                proof = certify_below_cost(n, 11, optimum-1, max_work=500000)
+                self.assertEqual(proof['status'], 'NO_CODE_AT_OR_BELOW_COST')
+                self.assertEqual(certify_below_cost(n, 11, optimum-1, max_work=1)['status'],
+                                 'UNRESOLVED_BUDGET')
+                witness = certify_below_cost(n, 11, optimum, max_work=500000)
+                self.assertEqual(witness['status'], 'FEASIBLE')
+                self.assertEqual(sum(anf_cost(n, t) for t in witness['schedule']), optimum)
+                check = replay(n, witness['schedule'])
+                self.assertEqual(check['correct'], check['trajectories'])
+                result = certified_cost_compare(n, 11, seconds=2, proof_work=500000)
+                self.assertEqual((result['status'], result['cost'], result['lower_bound']),
+                                 ('CERTIFIED_OPTIMAL', optimum, optimum))
+                self.assertEqual(verify_cost_bound(n, result['dual_weights']), result['dual_lower_bound'])
+                # Even deliberately infeasible dual weights are safe: the
+                # independently computed box penalties correct their bound.
+                self.assertLessEqual(verify_cost_bound(n, [10**12]*len(result['dual_weights'])), optimum)
+                with self.assertRaises(ValueError):
+                    verify_cost_bound(n, [-1]*len(result['dual_weights']))
+
+    def test_exact_correlated_full_boolean_domain_join(self):
+        from scientia_x.axiom_demand_synthesis import (
+            _boolean_catalog, certified_cost_compare, certify_below_cost,
+            verify_cost_bound, replay_domain_faults, _certify_grouped)
+        masks = [m for m in range(1, 16) if m.bit_count() >= 2]
+        tables = [sum(((x & m).bit_count() % 2) << x for x in range(16)) for m in masks]
+        parity_domains = {t: i % 4 for i, t in enumerate(tables)}
+        catalog = _boolean_catalog(4)
+        domains = [parity_domains.get(t, i % 4) for i, t in enumerate(catalog)]
+        proof = certify_below_cost(4, 11, 22, domain_ids=domains, max_work=500000)
+        self.assertEqual(proof['status'], 'NO_CODE_AT_OR_BELOW_COST')
+        self.assertEqual(certify_below_cost(4, 11, 22, domain_ids=domains, max_work=1)['status'],
+                         'UNRESOLVED_BUDGET')
+        result = certified_cost_compare(4, 11, domain_ids=domains, seconds=1, proof_work=500000)
+        self.assertEqual((result['status'], result['cost'], result['lower_bound']),
+                         ('CERTIFIED_OPTIMAL', 23, 23))
+        domain_map = dict(zip(catalog, domains))
+        check = replay_domain_faults(4, result['schedule'], [domain_map[t] for t in result['schedule']])
+        self.assertEqual(check['correct'], check['trajectories'])
+        self.assertEqual(verify_cost_bound(4, result['dual_weights'], domain_ids=domains),
+                         result['dual_lower_bound'])
+        # Cross-check the join against the separately implemented exhaustive
+        # parity comparator on a smaller grammar with known optimum 23.
+        for cutoff, expected in ((22, 'NO_CODE_AT_OR_BELOW_COST'), (23, 'FEASIBLE')):
+            control = _certify_grouped(4, 11, cutoff, tables, [m.bit_count() for m in masks],
+                                       list(parity_domains.values()), 8, 500000)
+            self.assertEqual(control['status'], expected)
+        self.assertEqual(certify_below_cost(4, 7, 100, domain_ids=domains)['status'],
+                         'NO_CODE_AT_OR_BELOW_COST')
+        with self.assertRaises(ValueError):
+            certify_below_cost(4, 11, 22, domain_ids=[0]*len(catalog))

@@ -94,3 +94,19 @@ def test_independent_grid_checker_and_recurrent_authenticated_replay(tmp_path):
     ticket = sign_checkpoint(pin(head), stream=stream, epoch=2, trust_history=[(), ()], key=key)
     assert recover_authenticated(tmp_path, ticket, stream=stream, minimum_epoch=2,
                                  minimum_head=pin(root), trust_history=[(), ()], key=key) == (head, receipt)
+
+
+def test_separable_portfolio_and_mandatory_independent_replay(monkeypatch):
+    from scientia_x import rdte_residual_algebra as algebra
+    residual = [[[0, 1, 0, 1], '1'], [[0, 1, 1, 0], '1'],
+                [[1, 0, 0, 1], '1'], [[1, 0, 1, 0], '1']]
+    claim = node('claim', dict(dimension=4, left=residual, right=[]))
+    result = algebra.synthesize(claim, search='portfolio', independent=True)
+    assert result['status'] == 'EXACT_COMPRESSED_REPAIR'
+    assert result['costs'] == [7, 3]
+    assert [r['status'] for r in result['independent_grid']] == ['EXACT_GRID_PROOF']*2
+    assert result['work'] <= 100000
+    assert result['work'] > algebra.synthesize(claim, search='portfolio')['work']
+    monkeypatch.setattr(algebra, 'verify_grid', lambda *args, **kw: dict(status='COUNTEREXAMPLE', work=1))
+    refused = algebra.synthesize(claim, search='portfolio', independent=True)
+    assert refused['status'] == 'UNRESOLVED' and 'programs' not in refused

@@ -424,3 +424,7 @@ Explicit bounded local temporary reclamation now shares a cooperative directory-
 ### Consolidated limitation remediation — 2026-12-15
 
 See [live inventory, combined implementation and outstanding closure criteria](consolidated_limitation_audit.md). All 102 checklist entries audited: 17 checked and 85 open (not a project completion percentage). Added compute-only profile and request fd closure, authenticated checkpoint recovery, fixed-order Horner portfolio, independent exact grid checker, full finite Boolean MILP/ANF comparator and finite three-arm matched-score controls. 27 research tests, two subtests, nine legacy and two structured fixture tests pass locally. Actual seal enforced in local subprocess. API routing and CI expansion await full repository tests. No parent checkbox closed; all negative evidence and external acceptance gates retained.
+
+### Consolidated increment 02
+
+See [current closure criteria](consolidated_limitation_increment_02.md). Scoped GOV-09 descriptor/TSYNC, RME II public checkpoint rotation, RDTE V.2 separable portfolio and independent grid acceptance, and 015B exact weighted/grouped cost proof candidates locally pass. No parent acceptance checkbox closed; broad engineering/refactors, research integration, OS aggregate controls and independent acceptance remain open. Stage unchanged.

@@ -158,3 +158,7 @@ Engineering requires the restricted-worker probe to enforce the policy.
 Exact-head CI, independent security/scientific reviews, all remaining
 parent implementation and acceptance gates are still open. One PR, one
 consolidated commit; do not merge stage on the strength of local tests.
+
+## Consolidated increment 02
+
+See [current remediation and closure matrix](consolidated_limitation_increment_02.md). Predecessor 373c51b passed all six workflows. Local exact weighted finite optima, separable RDTE portfolio with optional mandatory independent grid acceptance, Ed25519 checkpoint rotation and synchronized compute seal tested together. Open gate count unchanged; current candidate CI required.

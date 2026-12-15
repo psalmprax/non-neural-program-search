@@ -311,18 +311,24 @@ def recover(directory, expected_head, *, trust_history, minimum_head=None):
                         minimum_head=minimum_head)
 
 
-def _checkpoint_fields(head, stream, epoch, trust_history):
-    """Canonical signed envelope; caller owns authority and freshness."""
-    if (not _pin(head) or not _pin(stream) or type(epoch) is not int
-            or not 1 <= epoch < 2**63 or type(trust_history) not in (list, tuple)
+def _freeze_trust_history(trust_history):
+    if (type(trust_history) not in (list, tuple)
             or not 1 <= len(trust_history) <= MAX_GENERATIONS):
-        raise ValueError('invalid checkpoint contract')
+        raise ValueError('invalid checkpoint trust history')
     history = []
     for trust in trust_history:
         if (type(trust) not in (list, tuple) or len(trust) > MAX_NODES
                 or any(not _pin(p) for p in trust)):
             raise ValueError('invalid checkpoint trust history')
-        history.append(sorted(set(trust)))
+        history.append(tuple(sorted(set(trust))))
+    return tuple(history)
+
+
+def _checkpoint_fields(head, stream, epoch, trust_history):
+    """Canonical signed envelope; caller owns authority and freshness."""
+    if not _pin(head) or not _pin(stream) or type(epoch) is not int or not 1 <= epoch < 2**63:
+        raise ValueError('invalid checkpoint contract')
+    history = _freeze_trust_history(trust_history)
     return dict(schema='rme-checkpoint-hmac-v1', head=head, stream=stream,
                 epoch=epoch, generation=len(history),
                 trust_history_pin=sha256(_json(history)).hexdigest())
@@ -355,6 +361,7 @@ def recover_authenticated(directory, ticket, *, stream, minimum_epoch,
             or not _pin(ticket['mac']) or not _pin(minimum_head)
             or type(minimum_epoch) is not int or not 1 <= minimum_epoch < 2**63):
         raise ValueError('invalid authenticated checkpoint')
+    trust_history = _freeze_trust_history(trust_history)
     fields = _checkpoint_fields(ticket['head'], stream, ticket['epoch'], trust_history)
     if (fields != {k: v for k, v in ticket.items() if k != 'mac'}
             or type(ticket['generation']) is not int
@@ -363,3 +370,68 @@ def recover_authenticated(directory, ticket, *, stream, minimum_epoch,
         raise ValueError('checkpoint authentication or freshness failure')
     return recover(directory, fields['head'], trust_history=trust_history,
                    minimum_head=minimum_head)
+
+
+def _public_fields(head, stream, epoch, trust_history, authority):
+    fields = _checkpoint_fields(head, stream, epoch, trust_history)
+    if not _pin(authority):
+        raise ValueError('invalid checkpoint authority ID')
+    return dict(fields, schema='rme-checkpoint-ed25519-v1', authority=authority)
+
+
+def sign_public_checkpoint(head, *, stream, epoch, trust_history, private_key):
+    """Authority-only signing; the verifier never receives the private key."""
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+    if type(private_key) is not bytes or len(private_key) != 32:
+        raise ValueError('Ed25519 authority seed must be 32 bytes')
+    signer = Ed25519PrivateKey.from_private_bytes(private_key)
+    public = signer.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+    fields = _public_fields(head, stream, epoch, trust_history, sha256(public).hexdigest())
+    return dict(fields, signature=signer.sign(b'RME-II public checkpoint v1\x00'+_json(fields)).hex())
+
+
+def recover_public(directory, ticket, *, stream, floor_epoch, floor_head, trust_history, public_policy):
+    """Verify public signatures, key epoch ranges and the retained head floor.
+
+    public_policy is an externally pinned mapping of key SHA256 to
+    (raw Ed25519 public key, first epoch, last epoch), with no overlap.
+    Caller must independently protect and update the policy and floor.
+    No distributed authority or protection against a compromised signer.
+    """
+    from cryptography.exceptions import InvalidSignature
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    if (type(ticket) is not dict or set(ticket) != {'schema', 'head', 'stream', 'epoch',
+            'generation', 'trust_history_pin', 'authority', 'signature'}
+            or type(ticket['signature']) is not str or not re.fullmatch('[0-9a-f]{128}', ticket['signature'])
+            or not _pin(floor_head) or type(floor_epoch) is not int or not 1 <= floor_epoch < 2**63
+            or type(public_policy) is not dict or not 1 <= len(public_policy) <= 16):
+        raise ValueError('invalid public checkpoint contract')
+    # Snapshot caller-owned policy/history before authentication and replay.
+    intervals = []
+    for authority, policy in public_policy.items():
+        if (type(policy) not in (tuple, list) or len(policy) != 3
+                or type(policy[0]) is not bytes or len(policy[0]) != 32
+                or sha256(policy[0]).hexdigest() != authority
+                or type(policy[1]) is not int or type(policy[2]) is not int
+                or not 1 <= policy[1] <= policy[2] < 2**63):
+            raise ValueError('invalid checkpoint key policy')
+        intervals.append((policy[1], policy[2], authority, policy[0]))
+    intervals.sort()
+    if any(a[1] >= b[0] for a, b in zip(intervals, intervals[1:])):
+        raise ValueError('overlapping checkpoint key policy')
+    trust_history = _freeze_trust_history(trust_history)
+    fields = _public_fields(ticket['head'], stream, ticket['epoch'], trust_history, ticket['authority'])
+    if (fields != {k: v for k, v in ticket.items() if k != 'signature'}
+            or type(ticket['generation']) is not int or ticket['epoch'] < floor_epoch
+            or ticket['epoch'] == floor_epoch and ticket['head'] != floor_head):
+        raise ValueError('checkpoint binding or freshness failure')
+    active = next((p for p in intervals if p[0] <= fields['epoch'] <= p[1]), None)
+    if active is None or active[2] != fields['authority']:
+        raise ValueError('checkpoint authority not valid at epoch')
+    try:
+        Ed25519PublicKey.from_public_bytes(active[3]).verify(bytes.fromhex(ticket['signature']),
+            b'RME-II public checkpoint v1\x00'+_json(fields))
+    except InvalidSignature as exc:
+        raise ValueError('checkpoint signature failure') from exc
+    return recover(directory, fields['head'], trust_history=trust_history, minimum_head=floor_head)

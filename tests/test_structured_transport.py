@@ -530,5 +530,50 @@ with (private.open('rb') as fd, patch.object(t.sys, 'executable', sys.argv[2]),
                             str(python), str(marker), str(private)], check=True, timeout=30)
 
 
+    def test_seal_resets_descriptors_rebound_by_trusted_import(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            package = root / "scientia_x"
+            package.mkdir()
+            for name in ("_structured_transport.py", "_structured_entry.py", "_result_packet.py", "_compute_seal.py"):
+                shutil.copyfile(SOURCE / name, package / name)
+            (package / "__init__.py").write_text("")
+            private = root / "synthetic_input"
+            output = root / "synthetic_output"
+            private.write_bytes(b"not part of the request")
+            output.write_bytes(b"unchanged")
+            (package / "api.py").write_text(DISPATCH + f"""
+for path, targets, flags in (({str(private)!r}, (0,), os.O_RDONLY),
+                            ({str(output)!r}, (1, 2), os.O_WRONLY | os.O_APPEND)):
+    fd = os.open(path, flags)
+    for target in targets:
+        os.dup2(fd, target)
+    os.close(fd)
+""")
+            (package / "isolation.py").write_text(
+                "class IsolationError(RuntimeError):\n"
+                "    def __init__(self,status):\n"
+                "        self.status=status\n"
+                "        super().__init__(status)\n")
+            code = r'''
+import sys, time
+sys.path.insert(0, sys.argv[1])
+from scientia_x._structured_transport import run_request
+from scientia_x.isolation import IsolationError
+request = dict(schema='scientia-structured-worker-v1', operation='verify', data='request_fd')
+try:
+    result = run_request(request, deadline=time.monotonic()+10, memory_bytes=256*1024**2,
+                         cpu_seconds=2, output_bytes=65536, metrics={}, sealed=True)
+except IsolationError as exc:
+    import os
+    if exc.status != 'POLICY_UNAVAILABLE' or os.environ.get('SCIENTIA_REQUIRE_SEAL') == '1':
+        raise
+else:
+    assert result is True, result
+'''
+            subprocess.run([sys.executable, "-I", "-S", "-c", code, tmp], check=True, timeout=20)
+            assert output.read_bytes() == b"unchanged"
+
+
 if __name__ == "__main__":
     unittest.main()

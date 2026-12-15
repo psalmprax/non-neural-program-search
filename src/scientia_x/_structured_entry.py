@@ -71,6 +71,7 @@ def execute(memory_bytes, cpu_seconds, output_bytes, *, sealed=False, channel_fd
         from scientia_x._compute_seal import SealUnavailable, install
         if channel_fd is None:
             return b'P'
+        reset_standard_descriptors()
         close_inherited_descriptors(channel_fd)
         try:
             install()
@@ -78,6 +79,18 @@ def execute(memory_bytes, cpu_seconds, output_bytes, *, sealed=False, channel_fd
             return b'P'
     result = _structured_dispatch(request['operation'], request['data'])
     return result_packet(result, output_bytes)
+
+
+def reset_standard_descriptors():
+    # Trusted site/package imports may have rebound standard descriptors.
+    # Do not let the post-import seal inherit such regular files or sockets.
+    fd = os.open(os.devnull, os.O_RDWR)
+    try:
+        for target in (0, 1, 2):
+            os.dup2(fd, target)
+    finally:
+        if fd > 2:
+            os.close(fd)
 
 
 def close_inherited_descriptors(channel_fd):

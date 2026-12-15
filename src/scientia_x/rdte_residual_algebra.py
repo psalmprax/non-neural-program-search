@@ -6,6 +6,8 @@ A smaller exact algebraic correction is not a discovered empirical law.
 from itertools import permutations
 from ._rational_kernel import MAX_OPS, Budget, _poly, _json
 from .computational_dag import compile_dag, verify
+from ._dag_separable import separable_factors
+from .dag_grid_verifier import verify_grid
 from .obstruction_reasoning import diagnose
 from .reasoning_graph import audit, node
 
@@ -65,9 +67,9 @@ def _horner(terms, dimension, axes, budget):
     return multiply(result, previous)
 
 
-def synthesize(claim, *, max_ops=MAX_OPS, search='factor'):
+def synthesize(claim, *, max_ops=MAX_OPS, search='factor', independent=False):
     """Retain the original falsification and compare bounded verified DAG forms."""
-    if search not in ('factor', 'portfolio'):
+    if search not in ('factor', 'portfolio') or type(independent) is not bool:
         raise ValueError('invalid residual search')
     budget = Budget(max_ops)
     if max_ops < 2:
@@ -88,6 +90,19 @@ def synthesize(claim, *, max_ops=MAX_OPS, search='factor'):
             # completeness outside the bounded expression grammar.
             from ._rational_kernel import _expr
             seen = {_json(residual), *(_json(c) for c in candidates)}
+            # Reuse RME1's exact coefficient-matrix rank-one baseline. A
+            # disjoint-variable product can beat every fixed Horner order.
+            for left, right in separable_factors(terms, dimension, budget):
+                candidate = ['mul', [[list(e), str(left[e])] for e in sorted(left)],
+                             [[list(e), str(right[e])] for e in sorted(right)]]
+                try:
+                    _expr(candidate, dimension)
+                except ValueError:
+                    continue
+                wire = _json(candidate)
+                if wire not in seen:
+                    seen.add(wire)
+                    candidates.append(candidate)
             for order in permutations(range(dimension)):
                 candidate = _horner(terms, dimension, order, budget)
                 try:
@@ -125,6 +140,20 @@ def synthesize(claim, *, max_ops=MAX_OPS, search='factor'):
         best = min(range(1, len(costs)), key=lambda i: (costs[i], i))
         factor = candidates[best-1]
         costs, programs = [costs[0], costs[best]], [programs[0], programs[best]]
+        grid_receipts = []
+        if independent:
+            # Both executable representations must independently prove the
+            # residual, and their grid work consumes the same budget.
+            for cost, compiled in zip(costs, programs):
+                remaining = budget.limit-budget.used
+                if remaining < 1:
+                    return result
+                checked_grid = verify_grid(compiled['program'], residual, compiled['pin'],
+                                           max_work=remaining)
+                budget.charge(checked_grid['work'])
+                if checked_grid['status'] != 'EXACT_GRID_PROOF' or checked_grid['arithmetic_cost'] != cost:
+                    return result
+                grid_receipts.append(checked_grid)
         corrected = node('claim', dict(dimension=dimension, left=claim['payload']['left'],
                          right=['add', claim['payload']['right'], factor]))
         proof = node('identity', {}, [corrected['id']])
@@ -138,6 +167,8 @@ def synthesize(claim, *, max_ops=MAX_OPS, search='factor'):
         result.update(status='EXACT_COMPRESSED_REPAIR' if costs[1] < costs[0]
                       else 'EXACT_NO_COST_GAIN', factor=factor, costs=costs,
                       repair_nodes=[corrected, proof], programs=programs)
+        if independent:
+            result['independent_grid'] = grid_receipts
         return result
     except (ValueError, ArithmeticError):
         return result
