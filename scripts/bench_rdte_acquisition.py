@@ -4,7 +4,7 @@ Compare exact historical synthesis modules with the current module, holding
 all production dependencies constant. Never infer physical memory or speed
 from arithmetic costs. No independent generalization claim.
 """
-from hashlib import sha1
+from hashlib import sha1, sha256
 from itertools import product
 from random import Random
 from statistics import median
@@ -14,6 +14,7 @@ from types import ModuleType
 import gc
 import json
 import platform
+import sys
 import tracemalloc
 
 from scientia_x import rdte_residual_algebra as current
@@ -26,6 +27,7 @@ HISTORY = (
     ('before_streaming', '66d335a7cfc758a136da6d9287e95a57b8f33dd7', 'fe8ec814030d5650c4952810de97dad7dac33e4d'),
 )
 REPEATS = 3
+RSS_PILOT_CASES = ('power_duplicate', 'separable', 'mixed_4_1')
 SOLVED = {'EXACT_COMPRESSED_REPAIR', 'EXACT_NO_COST_GAIN'}
 
 
@@ -93,6 +95,82 @@ def validate(result, limit):
         raise AssertionError('unresolved synthesis returned executable')
 
 
+def receipt_digest(result):
+    payload = json.dumps(result, sort_keys=True, separators=(',', ':'), allow_nan=False)
+    return sha256(payload.encode('utf-8')).hexdigest()
+
+
+def all_arms():
+    arms = {name: load_historical(name, rev, blob) for name, rev, blob in HISTORY}
+    arms['current'] = current
+    return arms
+
+
+def linux_memory_bytes():
+    counters = {}
+    with open('/proc/self/status', encoding='ascii') as status:
+        for line in status:
+            field, _, value = line.partition(':')
+            if field in ('VmRSS', 'VmHWM'):
+                count, unit = value.split()
+                if unit != 'kB' or int(count) <= 0:
+                    raise RuntimeError('invalid Linux RSS counter: ' + line.strip())
+                counters[field] = int(count) * 1024
+    if counters.keys() != {'VmRSS', 'VmHWM'}:
+        raise RuntimeError('Linux RSS counters unavailable')
+    return counters
+
+
+def rss_worker(case_name, arm_name):
+    if case_name not in RSS_PILOT_CASES:
+        raise ValueError('unknown RSS pilot case: ' + case_name)
+    _, dimension, terms = next(case for case in cases() if case[0] == case_name)
+    # Load all three arms before measuring, even though only one executes.
+    arms = all_arms()
+    claim = node('claim', dict(dimension=dimension, left=terms, right=[]))
+    gc.collect()
+    before = linux_memory_bytes()
+    result = acquire(arms[arm_name], claim, MAX_OPS)
+    after = linux_memory_bytes()
+    validate(result, MAX_OPS)
+    if after['VmHWM'] < before['VmHWM']:
+        raise RuntimeError('Linux RSS high-water mark went backwards')
+    return dict(pre_request_rss_bytes=before['VmRSS'],
+                pre_request_high_water_bytes=before['VmHWM'],
+                through_request_high_water_bytes=after['VmHWM'],
+                receipt_sha256=receipt_digest(result))
+
+
+def start_rss_worker(case, arm):
+    output = check_output([sys.executable, __file__, '--rss-worker', case, arm], timeout=30)
+    return json.loads(output)
+
+
+def fresh_process_rss(rows, worker=start_rss_worker):
+    if sys.platform != 'linux':
+        return dict(status='UNSUPPORTED_PLATFORM', platform=sys.platform)
+    timed = {row['case']: row['arms'] for row in rows if row['limit'] == MAX_OPS}
+    pilot = {}
+    for case in RSS_PILOT_CASES:
+        reference = timed[case]
+        names = list(reference)
+        samples = {name: [] for name in names}
+        for i in range(REPEATS):
+            for name in names[i:] + names[:i]:
+                sample = worker(case, name)
+                if sample['receipt_sha256'] != reference[name]['receipt_sha256']:
+                    raise AssertionError('RSS worker changed the in-process synthesis receipt')
+                samples[name].append(sample)
+        pilot[case] = {
+            name: dict(samples=samples[name],
+                       median_through_request_high_water_bytes=median(
+                           s['through_request_high_water_bytes'] for s in samples[name]))
+            for name in names
+        }
+    return dict(status='MEASURED', repeats=REPEATS, cases=pilot,
+                scope='Linux child-process VmHWM through acquisition; includes startup and imports; not differential or production RSS')
+
+
 def profile(arms, claim, limit):
     rows = {name: {'wall_ns': [], 'cpu_ns': [], 'python_peak_bytes': []}
             for name in arms}
@@ -127,7 +205,7 @@ def profile(arms, claim, limit):
             del result
     for name, result in results.items():
         rows[name].update(status=result['status'], work=result['work'],
-                          costs=result.get('costs'))
+                          costs=result.get('costs'), receipt_sha256=receipt_digest(result))
         rows[name]['median'] = {k: median(rows[name][k])
                                 for k in ('wall_ns', 'cpu_ns', 'python_peak_bytes')}
     for a, b in (('before_dedup', 'before_streaming'),
@@ -142,8 +220,7 @@ def profile(arms, claim, limit):
 
 
 def run():
-    arms = {name: load_historical(name, rev, blob) for name, rev, blob in HISTORY}
-    arms['current'] = current
+    arms = all_arms()
     rows = []
     for name, d, terms in cases():
         claim = node('claim', dict(dimension=d, left=terms, right=[]))
@@ -163,9 +240,14 @@ def run():
     return dict(schema='rdte-acquisition-profile-v1', python=platform.python_version(),
                 platform=platform.platform(), head=git('rev-parse', 'HEAD').decode().strip(),
                 historical=[dict(arm=n, revision=r, blob=b) for n, r, b in HISTORY],
-                repeats=REPEATS, scope='constructed development controls; Python allocations, not RSS',
-                cases=rows)
+                repeats=REPEATS, scope='constructed development controls; in-process timings and Python allocation peaks',
+                cases=rows, fresh_process_rss_pilot=fresh_process_rss(rows))
 
 
 if __name__ == '__main__':
-    print(json.dumps(run(), sort_keys=True, indent=2))
+    if len(sys.argv) == 4 and sys.argv[1] == '--rss-worker':
+        print(json.dumps(rss_worker(*sys.argv[2:]), sort_keys=True))
+    elif len(sys.argv) == 1:
+        print(json.dumps(run(), sort_keys=True, indent=2))
+    else:
+        raise SystemExit('usage: bench_rdte_acquisition.py')
