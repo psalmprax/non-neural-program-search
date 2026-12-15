@@ -230,3 +230,48 @@ def test_auto_grid_matches_seeded_degree_proofs_and_bounds_overhead():
             assert result['planning_work'] <= baseline['work']//8
             assert result['points'] <= baseline['points']
             assert grid.verify_grid(program, terms[1:], pin(program), grid_mode='auto')['status'] == 'COUNTEREXAMPLE'
+
+
+def test_exact_cancellation_recovers_low_degree_proof():
+    # The high-degree subtree remains in the pinned executable DAG.
+    rows = [['var', 0], ['mul', 0, 0], ['mul', 1, 1], ['mul', 2, 2],
+            ['mul', 3, 3], ['neg', 4], ['add', 4, 5], ['add', 0, 6]]
+    program = dict(schema='rme-arithmetic-dag-v1', dimension=1,
+                   instructions=rows, output=7)
+    terms = [[[1], '1']]
+    for mode in ('degree', 'support', 'auto'):
+        result = grid.verify_grid(program, terms, pin(program), grid_mode=mode, max_work=100)
+        assert result['status'] == 'EXACT_GRID_PROOF'
+        assert result['points'] == 2 and result['arithmetic_cost'] == 7
+        assert grid.verify_grid(program, [], pin(program), grid_mode=mode)['status'] == 'COUNTEREXAMPLE'
+    # Negating a different subtree is not cancellation.
+    rows[5][1] = 3
+    assert grid.verify_grid(program, terms, pin(program))['status'] == 'UNRESOLVED'
+
+
+def test_zero_product_and_nested_signed_aliases():
+    rows = [['var', 0], ['mul', 0, 0], ['mul', 1, 1], ['mul', 2, 2],
+            ['mul', 3, 3], ['neg', 4], ['neg', 5], ['add', 5, 6],
+            ['const', '0'], ['mul', 4, 8], ['add', 7, 9], ['add', 0, 10]]
+    program = dict(schema='rme-arithmetic-dag-v1', dimension=1,
+                   instructions=rows, output=11)
+    for mode in ('degree', 'support', 'auto'):
+        result = grid.verify_grid(program, [[[1], '1']], pin(program), grid_mode=mode)
+        assert result['status'] == 'EXACT_GRID_PROOF' and result['points'] == 2
+        assert result['arithmetic_cost'] == 10
+    # Nonzero multiplication must not be considered a zero product.
+    rows[8][1] = '1'
+    assert grid.verify_grid(program, [[[1], '1']], pin(program))['status'] == 'UNRESOLVED'
+
+
+def test_cancellation_retains_intermediate_bit_checks():
+    rows = [['const', '2']]
+    for i in range(13):
+        rows.append(['mul', i, i])
+    rows.extend([['neg', 13], ['add', 13, 14]])
+    program = dict(schema='rme-arithmetic-dag-v1', dimension=1,
+                   instructions=rows, output=15)
+    for mode in ('degree', 'support', 'auto'):
+        result = grid.verify_grid(program, [], pin(program), grid_mode=mode)
+        assert result['status'] == 'UNRESOLVED' and result['points'] == 0
+        assert result['work'] >= len(rows)

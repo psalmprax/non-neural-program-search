@@ -41,12 +41,13 @@ class _BoxLimit(Exception):
     pass
 
 
-def _support_points(operations, terms, dimension, max_boxes, charge):
+def _support_points(operations, aliases, terms, dimension, max_boxes, charge):
     """Union of downward boxes covering all possibly nonzero monomials.
 
     Negation preserves support, addition unions support, multiplication
     takes a Minkowski sum. Removing dominated boxes preserves their union.
-    No coefficient arithmetic or cancellation assumption is involved.
+    Exact signed aliases and zero identities refine support. No general
+    coefficient expansion or unproved cancellation assumption is involved.
     """
     def reduce_boxes(candidates):
         boxes = []
@@ -68,9 +69,14 @@ def _support_points(operations, terms, dimension, max_boxes, charge):
         return boxes
 
     supports = []
-    for op, value in operations:
+    for i, (op, value) in enumerate(operations):
         charge()
-        if op == 'const':
+        base, sign = aliases[i]
+        if not sign:
+            boxes = [(0,)*dimension]
+        elif base != i:
+            boxes = supports[base]
+        elif op == 'const':
             boxes = [(0,)*dimension]
         elif op == 'var':
             boxes = [tuple(int(i == value) for i in range(dimension))]
@@ -125,6 +131,7 @@ def verify_grid(program, polynomial, expected_pin, *, max_work=200000,
         raise ValueError('invalid DAG instruction snapshot')
     degrees, total_degrees, operations, refs, seen, canonical = [], [], [], [], set(), []
     zero = (0,)*d
+    aliases = []
     for i, row in enumerate(rows):
         if type(row) is not list or not 2 <= len(row) <= 3:
             raise ValueError('invalid instruction')
@@ -149,6 +156,30 @@ def verify_grid(program, polynomial, expected_pin, *, max_work=200000,
                 max(a, total_degrees[value[1]]) if op == 'add' else a+total_degrees[value[1]])
         else:
             raise ValueError('unknown instruction')
+        # Refine only identities whose equality follows from existing
+        # topological references. Never change the pinned executable DAG.
+        base, sign = i, 1
+        if op == 'const' and not value:
+            sign = 0
+        elif op == 'neg':
+            base, sign = aliases[value[0]]
+            sign = -sign
+        elif op in ('add', 'mul'):
+            left, right = (aliases[j] for j in value)
+            if op == 'mul':
+                if not left[1] or not right[1]:
+                    sign = 0
+            elif not left[1]:
+                base, sign = right
+            elif not right[1]:
+                base, sign = left
+            elif left[0] == right[0] and left[1] == -right[1]:
+                sign = 0
+        if not sign:
+            degree, total_degree = zero, 0
+        elif base != i:
+            degree, total_degree = degrees[base], total_degrees[base]
+        aliases.append((base, sign))
         if row in seen:
             raise ValueError('duplicate instruction')
         seen.add(row); refs.append(dependencies); canonical.append(row)
@@ -222,7 +253,7 @@ def verify_grid(program, polynomial, expected_pin, *, max_work=200000,
         planning_limit = min(max_work-degree_work, degree_work//8)
     if grid_mode != 'degree' and planning_limit:
         try:
-            points = _support_points(operations, terms, d, max_boxes, charge)
+            points = _support_points(operations, aliases, terms, d, max_boxes, charge)
         except _BoxLimit:
             # Abandon the entire tentative sparse plan, never truncate it.
             support_fallback = True

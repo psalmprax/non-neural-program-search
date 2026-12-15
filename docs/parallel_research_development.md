@@ -101,3 +101,7 @@ Freeze replay snapshots, trust history and public key policy entries before vali
 ### Consolidated increment 07 — budget-preserving automatic grid selection
 
 Optional auto mode reserves a fitting degree-grid budget, bounds speculative planning to at most one-eighth of baseline evaluation work, and falls back without dropping proof points. Twelve focused tests pass; 48 seeded identities and altered targets tested. Matched local metered work 26087 -> 22291 (13 improved, 35 incurred overhead). Default degree mode unchanged. See [increment 07](consolidated_limitation_increment_07.md). Full CI and broader closure matrix remain open; no parent checkbox closed.
+
+### Consolidated increment 08 — exact signed-alias degree refinement
+
+Recognize bounded exact structural cancellation and zero products in the independent verifier's degree/support bounds without rewriting its pinned executable or skipping intermediate bit checks. Two new regressions failed on predecessor; all 15 focused tests pass after repair (including one retained safety control). See [increment 08](consolidated_limitation_increment_08.md). Full installed-package CI and broader closure matrix remain open; no parent checkbox closed.
