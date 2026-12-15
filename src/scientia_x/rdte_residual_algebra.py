@@ -173,11 +173,22 @@ def synthesize(claim, *, max_ops=MAX_OPS, search='factor', independent=False,
         budget.charge(checked['work'])
         if checked['statuses'][proof['id']] != 'EXACT_PROOF':
             return result
+        if independent:
+            # Persist the proof inputs, not an asserted status. These records
+            # can be audited independently or appended to a recurrent graph.
+            grid_claim = node('claim', dict(dimension=dimension, left=residual, right=residual))
+            grid_nodes = {grid_claim['id']: grid_claim}
+            for compiled in programs:
+                certificate = node('grid_identity', dict(program=compiled['program'],
+                                   program_pin=compiled['pin'], grid_mode=independent_grid_mode),
+                                   [grid_claim['id']])
+                grid_nodes[certificate['id']] = certificate
         result.update(status='EXACT_COMPRESSED_REPAIR' if costs[1] < costs[0]
                       else 'EXACT_NO_COST_GAIN', factor=factor, costs=costs,
                       repair_nodes=[corrected, proof], programs=programs)
         if independent:
             result['independent_grid'] = grid_receipts
+            result['independent_grid_nodes'] = list(grid_nodes.values())
         return result
     except (ValueError, ArithmeticError):
         return result

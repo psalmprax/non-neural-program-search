@@ -589,3 +589,35 @@ def test_authenticated_ticket_snapshot_and_signed_epoch_floor(tmp_path, monkeypa
             fresh = state.sign_checkpoint(pin(raw), stream=stream, epoch=2, trust_history=[()], key=key)
             assert state.recover_authenticated(tmp_path, fresh, **options, minimum_epoch=2,
                                                minimum_head=pin(raw), key=key) == (raw, receipt)
+
+
+def test_public_checkpoint_replays_grid_certificates_and_revocation(tmp_path):
+    from hashlib import sha256
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+    from scientia_x import rme_state as state
+    from scientia_x.rdte_residual_algebra import synthesize
+
+    terms = [[[1, 2], '1'], [[2, 1], '1']]
+    claim = node('claim', dict(dimension=2, left=terms, right=[]))
+    result = synthesize(claim, independent=True, independent_grid_mode='auto')
+    assert result['status'] == 'EXACT_COMPRESSED_REPAIR'
+    certificates = result['independent_grid_nodes'][1:]
+    root, _ = advance(None, None, result['original']['nodes'])
+    head, checked = advance(root, pin(root), result['repair_nodes']+result['independent_grid_nodes'])
+    assert all(checked['statuses'][p['id']] == 'EXACT_PROOF' for p in certificates)
+    revoked, receipt = advance(head, pin(head), [], revoked_ids=[certificates[0]['id']])
+    assert receipt['statuses'][certificates[0]['id']] == 'QUARANTINED'
+    assert receipt['statuses'][certificates[1]['id']] == 'EXACT_PROOF'
+    assert receipt['statuses'][result['original']['nodes'][-1]['id']] == 'EXACT_COUNTEREXAMPLE'
+    for raw in (root, head, revoked):
+        persist(tmp_path, raw, pin(raw))
+    seed, stream = b'z'*32, 'f'*64
+    public = Ed25519PrivateKey.from_private_bytes(seed).public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+    policy = {sha256(public).hexdigest(): (public, 1, 3)}
+    history = [(), (), ()]
+    ticket = state.sign_public_checkpoint(pin(revoked), stream=stream, epoch=3,
+                                          trust_history=history, private_key=seed)
+    assert state.recover_public(tmp_path, ticket, stream=stream, floor_epoch=2,
+                                floor_head=pin(head), trust_history=history,
+                                public_policy=policy) == (revoked, receipt)

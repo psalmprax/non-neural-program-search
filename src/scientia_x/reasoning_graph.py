@@ -15,6 +15,8 @@ from ._rational_kernel import (
 )
 from .computational_dag import verify as _verify_dag, _validate as _validate_dag, pin as _dag_pin
 
+from .dag_grid_verifier import verify_grid as _verify_grid
+
 MAX_NODES = 256
 
 
@@ -169,9 +171,38 @@ def audit(nodes, *, trusted_pins=(), revoked_ids=(), max_ops=MAX_OPS):
                         budget.charge(receipt['work'])
                         if receipt['status']!='EXACT_PROOF':
                             status=receipt['status'];break
+            elif k=='grid_identity':
+                # Separate proof rule: exact evaluation over an independently
+                # sufficient grid, not the primary symbolic expansion kernel.
+                _fields(p, ('program','program_pin','grid_mode'))
+                if len(ds)!=1 or table[ds[0]]['kind']!='claim':
+                    raise ValueError('grid proof must target a claim')
+                d,left,right=claims[ds[0]]
+                if left[0]!='poly' or right[0]!='poly':
+                    raise ValueError('grid proof requires sparse polynomial leaves')
+                mode=p['grid_mode']
+                if type(mode) is not str or mode not in ('degree','support','auto'):
+                    raise ValueError('invalid grid mode')
+                if _validate_dag(p['program'])[0]!=d or not _pin(p['program_pin']) or _dag_pin(p['program'])!=p['program_pin']:
+                    raise ValueError('grid proof commitment or dimension mismatch')
+                conclusion=ds[0]
+                if i not in revoked and done[ds[0]]!='QUARANTINED':
+                    status='EXACT_PROOF'
+                    # Identical canonical leaves need only one replay. Distinct
+                    # leaves must both be verified against the pinned program.
+                    for side in ('left',) if left==right else ('left','right'):
+                        remaining_ops=budget.limit-budget.used
+                        if remaining_ops<1:
+                            status='BUDGET_EXHAUSTED';break
+                        receipt=_verify_grid(p['program'],table[ds[0]]['payload'][side],
+                                             p['program_pin'],max_work=remaining_ops,grid_mode=mode)
+                        budget.charge(receipt['work'])
+                        if receipt['status']!='EXACT_GRID_PROOF':
+                            status='REJECTED' if receipt['status']=='COUNTEREXAMPLE' else 'BUDGET_EXHAUSTED'
+                            break
             elif k=='transitive':
                 _fields(p,())
-                if len(ds)!=3 or table[ds[0]]['kind']!='claim' or any(table[j]['kind'] not in ('identity','transitive','dag_identity') for j in ds[1:]):
+                if len(ds)!=3 or table[ds[0]]['kind']!='claim' or any(table[j]['kind'] not in ('identity','transitive','dag_identity','grid_identity') for j in ds[1:]):
                     raise ValueError('transitivity requires claim and two proof nodes')
                 conclusion=ds[0]
                 if all(done[j]=='EXACT_PROOF' for j in ds[1:]) and i not in revoked and done[ds[0]]!='QUARANTINED':

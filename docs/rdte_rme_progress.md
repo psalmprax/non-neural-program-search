@@ -1434,3 +1434,7 @@ Recognize bounded exact structural cancellation and zero products in the indepen
 ### Consolidated increment 09 — verified input snapshots and integrated grid selection
 
 Snapshot primary DAG, proof graph, external pins and residual claims before commitment replay; expose explicit independent degree/support/auto grid mode in synthesis, with default degree and shared work budget retained. Seven new regressions fail on predecessor, 36 actual production-module subset tests pass after repair. Constructed mixed sparse synthesis: 5240 -> 2963 total metered work, identical 15/13 arithmetic-operation DAGs. Snapshot validation overhead not included in meter; full CI required. See [increment 09](consolidated_limitation_increment_09.md). No parent checkbox closed.
+
+### Consolidated increment 10 — replayable independent grid certificates
+
+Add grid_identity proof graph rule and emit content-addressed replay inputs for independently verified residual programs. Existing acceptance, revocation and shared budget retained. Four new graph controls and 40 combined actual mathematical subset tests pass; full authenticated storage/recovery integration test added for CI, not run locally. See [increment 10](consolidated_limitation_increment_10.md). No parent checkbox closed or stage merge.
