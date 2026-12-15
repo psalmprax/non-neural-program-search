@@ -464,3 +464,126 @@ def recover_public(directory, ticket, *, stream, floor_epoch, floor_head, trust_
     except InvalidSignature as exc:
         raise ValueError('checkpoint signature failure') from exc
     return recover(directory, fields['head'], trust_history=trust_history, minimum_head=floor_head)
+
+
+# A local head is a signed ticket, never an authority or a freshness source.
+# Callers retain the expected ticket pin and epoch/head floor independently.
+_MAX_HEAD_BYTES = 4096
+
+
+def _head_name(stream):
+    if not _pin(stream):
+        raise ValueError('invalid checkpoint stream')
+    return 'head-' + stream + '.json'
+
+
+def _read_public_head(dirfd, name):
+    try:
+        before = os.stat(name, dir_fd=dirfd, follow_symlinks=False)
+    except FileNotFoundError:
+        return None
+    if not stat.S_ISREG(before.st_mode):
+        raise ValueError('checkpoint head is not a regular file')
+    fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=dirfd)
+    try:
+        info = os.fstat(fd)
+        if (not stat.S_ISREG(info.st_mode) or
+                (info.st_dev, info.st_ino) != (before.st_dev, before.st_ino)):
+            raise ValueError('checkpoint head changed during open')
+        if not 1 <= info.st_size <= _MAX_HEAD_BYTES:
+            raise ValueError('checkpoint head byte limit')
+        with os.fdopen(fd, 'rb', closefd=False) as handle:
+            raw = handle.read(_MAX_HEAD_BYTES+1)
+    finally:
+        os.close(fd)
+    if not 1 <= len(raw) <= _MAX_HEAD_BYTES:
+        raise ValueError('checkpoint head byte limit')
+    try:
+        ticket = json.loads(raw)
+        _bounded(ticket)
+        if type(ticket) is not dict or _json(ticket) != raw:
+            raise ValueError('noncanonical checkpoint head')
+    except (RecursionError, TypeError) as exc:
+        raise ValueError('invalid checkpoint head') from exc
+    return ticket, raw
+
+
+def publish_public_head(directory, ticket, *, expected_ticket_pin, stream,
+                        floor_epoch, floor_head, trust_history, public_policy):
+    """Publish a verified local Ed25519 head using compare-and-swap.
+
+    expected_ticket_pin is the independently retained previous ticket digest
+    (None only for initialization). The previous pointer must match that
+    digest AND the external epoch/head floor. An identical verified retry
+    succeeds even after an uncertain replace/fsync. All writers must use the
+    cooperative lock; this is not a distributed authority or rollback store.
+    Caller must independently retain the returned digest and updated floor.
+    """
+    name = _head_name(stream)
+    if expected_ticket_pin is not None and not _pin(expected_ticket_pin):
+        raise ValueError('invalid expected ticket pin')
+    if not _pin(floor_head) or type(floor_epoch) is not int or not 1 <= floor_epoch < 2**63:
+        raise ValueError('invalid external checkpoint floor')
+    ticket = _snapshot(ticket)
+    if type(ticket) is not dict:
+        raise ValueError('invalid checkpoint ticket')
+    raw = _json(ticket)
+    if len(raw) > _MAX_HEAD_BYTES:
+        raise ValueError('checkpoint head byte limit')
+    digest = sha256(raw).hexdigest()
+    with _store_lock(directory, exclusive=True) as dirfd:
+        current = _read_public_head(dirfd, name)
+        identical = current is not None and current[1] == raw
+        if not identical:
+            actual = None if current is None else sha256(current[1]).hexdigest()
+            if actual != expected_ticket_pin:
+                raise ValueError('checkpoint compare-and-swap mismatch')
+            if current is not None:
+                prior = current[0]
+                if (prior.get('stream') != stream or prior.get('head') != floor_head
+                        or type(prior.get('epoch')) is not int or prior['epoch'] != floor_epoch):
+                    raise ValueError('current checkpoint differs from external floor')
+                if type(ticket.get('epoch')) is not int or ticket['epoch'] <= floor_epoch:
+                    raise ValueError('checkpoint epoch must advance')
+        # Authentication and complete ancestry replay precede any replacement,
+        # including retries. No unverified status or head is published.
+        recover_public(directory, ticket, stream=stream, floor_epoch=floor_epoch,
+                       floor_head=floor_head, trust_history=trust_history, public_policy=public_policy)
+        if not identical:
+            fd, temporary = tempfile.mkstemp(prefix='.rme-', dir=directory)
+            temporary_name = os.path.basename(temporary)
+            try:
+                try:
+                    with os.fdopen(fd, 'wb', closefd=False) as handle:
+                        handle.write(raw)
+                        handle.flush()
+                        os.fsync(handle.fileno())
+                finally:
+                    os.close(fd)
+                os.replace(temporary_name, name, src_dir_fd=dirfd, dst_dir_fd=dirfd)
+            finally:
+                try:
+                    os.unlink(temporary_name, dir_fd=dirfd)
+                except FileNotFoundError:
+                    pass
+        os.fsync(dirfd)
+    return digest
+
+
+def recover_public_head(directory, *, stream, floor_epoch, floor_head, trust_history, public_policy):
+    """Read and authenticate the local ticket, then replay its complete graph.
+
+    The externally retained floor and policy are mandatory. Return ticket,
+    canonical ticket digest, snapshot bytes and recomputed receipt. No local
+    pointer alone is authoritative; trusted stable local POSIX store only.
+    """
+    name = _head_name(stream)
+    with _store_lock(directory, exclusive=False) as dirfd:
+        current = _read_public_head(dirfd, name)
+        if current is None:
+            raise FileNotFoundError('checkpoint head not published')
+        ticket, raw = current
+        snapshot, receipt = recover_public(directory, ticket, stream=stream, floor_epoch=floor_epoch,
+                                            floor_head=floor_head, trust_history=trust_history,
+                                            public_policy=public_policy)
+        return ticket, sha256(raw).hexdigest(), snapshot, receipt

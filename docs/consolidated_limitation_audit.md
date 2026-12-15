@@ -198,3 +198,7 @@ Add grid_identity proof graph rule and emit content-addressed replay inputs for 
 ### Consolidated increment 11 — recurrent transition consistency
 
 Capture appended graph and both trust/revocation sequences before audit and serialization. Two deterministic transition regressions fail on predecessor and pass after repair. Actual signed grid-certificate persistence, revocation and ancestry recovery pass locally; combined exact production subset 43/43 tests. See [increment 11](consolidated_limitation_increment_11.md). Full installed-package CI and broader closure matrix remain open; no parent checkbox closed or stage merge.
+
+### Consolidated increment 12 — authenticated local head publication
+
+Add authenticated Ed25519 local head compare-and-swap and recovery, with independently retained prior digest and freshness floor, complete ancestry replay, bounded regular-file reads, cooperative locking, atomic replace/fsync and verified identical retry. Four new filesystem/authority controls and 47 combined local production-subset tests pass. No actual power-loss, distributed authority, mandatory application integration or performance claim. See [increment 12](consolidated_limitation_increment_12.md). Full CI and broader closure matrix remain open; no parent checkbox closed or stage merge.
