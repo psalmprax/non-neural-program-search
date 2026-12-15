@@ -496,3 +496,7 @@ Prepared streaming winner selection retaining baseline and best eligible decoded
 ## PR #43 handoff
 
 See [frozen handoff](pr43_stage_handoff.md) for all 17 checked and 85 open items at consolidation. No acceptance item is closed by the owner-authorized software merge; continue on the sole successor branch after exact-head validation.
+
+### Consolidated increment 19 — matched acquisition evidence harness
+
+RME1-06: add exact-revision three-arm comparison of pre-dedup, pre-streaming and current synthesis, with historical blob checks and unchanged production dependency guard. Fixed constructed controls, common work caps, independent auto-grid proofs, full receipt parity for streaming, and separate rotated timing and Python allocation measurements. Discovery CI fetches the two pinned source revisions and retains the JSON artifact. Local GitHub DNS failure prevents checkout/execution; results are pending CI, not a measured improvement. No parent acceptance checkbox closed.

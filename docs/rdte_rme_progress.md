@@ -1470,3 +1470,7 @@ Opt-in direct portfolio candidate reuses primary exact-proof cost only for ident
 ### Consolidated increment 18 — bounded decoded DAG candidate retention
 
 Prepared streaming winner selection retaining baseline and best eligible decoded programs rather than all compiled candidates. Preserves earliest tie, mode-specific baseline eligibility, complete candidate verification, shared work meter and selected independent proof auditing. Six parameterized full-list-oracle regression cases added; local tests and memory benchmarks not executed due to GitHub DNS failure. See [increment 18](consolidated_limitation_increment_18.md). No parent checkbox closed or stage merge.
+
+### Consolidated increment 19 — matched acquisition evidence harness
+
+RME1-06: add exact-revision three-arm comparison of pre-dedup, pre-streaming and current synthesis, with historical blob checks and unchanged production dependency guard. Fixed constructed controls, common work caps, independent auto-grid proofs, full receipt parity for streaming, and separate rotated timing and Python allocation measurements. Discovery CI fetches the two pinned source revisions and retains the JSON artifact. Local GitHub DNS failure prevents checkout/execution; results are pending CI, not a measured improvement. No parent acceptance checkbox closed.
