@@ -202,3 +202,7 @@ Capture appended graph and both trust/revocation sequences before audit and seri
 ### Consolidated increment 12 — authenticated local head publication
 
 Add authenticated Ed25519 local head compare-and-swap and recovery, with independently retained prior digest and freshness floor, complete ancestry replay, bounded regular-file reads, cooperative locking, atomic replace/fsync and verified identical retry. Four new filesystem/authority controls and 47 combined local production-subset tests pass. No actual power-loss, distributed authority, mandatory application integration or performance claim. See [increment 12](consolidated_limitation_increment_12.md). Full CI and broader closure matrix remain open; no parent checkbox closed or stage merge.
+
+### Consolidated increment 13 — recurrent replay efficiency
+
+Reuse validated prior state in shared transition kernel; retain full proof audit, canonical byte comparison, two-pass storage reads and explicit final-head check. Three new controls, 50/50 actual local subset tests. Matched 32-generation fixture: direct loads 95 -> 32, filesystem loads 191 -> 128; median 118.966 -> 65.372 ms and 207.227 -> 153.957 ms respectively (seven runs per arm). See [increment 13](consolidated_limitation_increment_13.md). Full CI and broader closure matrix remain open; no parent checkbox closed or stage merge.

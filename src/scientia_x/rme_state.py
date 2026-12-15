@@ -104,12 +104,25 @@ def advance(previous, expected_parent, added, *, trusted_pins=(), revoked_ids=()
     for items in (trusted_pins, revoked_ids):
         if len(items) > MAX_NODES or any(not _pin(i) for i in items):
             raise ValueError('invalid external pins')
-    if previous is None:
+    state = None if previous is None else load(previous, expected_parent)
+    raw, checked = _build_transition(state, expected_parent, added, trusted_pins,
+                                     revoked_ids, total_limit)
+    load(raw, pin(raw))
+    return raw, checked
+
+
+def _build_transition(state, expected_parent, added, trusted_pins, revoked_ids, total_limit):
+    """Shared transition kernel over private, already validated inputs.
+
+    Public advance validates the resulting bytes. Replay instead compares
+    them byte-for-byte to the currently validated snapshot. Neither path
+    trusts stored proof work or statuses.
+    """
+    if state is None:
         if expected_parent is not None:
             raise ValueError('unexpected parent')
         generation, existing, prior_revoked, spent = 1, [], [], 0
     else:
-        state = load(previous, expected_parent)
         if state['limit'] != total_limit:
             raise ValueError('cumulative limit changed')
         generation, existing, prior_revoked, spent = (state['generation'] + 1,
@@ -120,7 +133,7 @@ def advance(previous, expected_parent, added, *, trusted_pins=(), revoked_ids=()
     revoked = sorted(set(prior_revoked).union(revoked_ids))
     trust = sorted(set(trusted_pins))
     trust_pin = sha256(_json(trust)).hexdigest()
-    if previous is not None and not added and revoked == prior_revoked and trust_pin == state['trust_pin']:
+    if state is not None and not added and revoked == prior_revoked and trust_pin == state['trust_pin']:
         raise ValueError('unchanged recurrent state')
     # Audit is the fixed existing verifier. No callbacks or stored statuses.
     checked = audit(nodes, trusted_pins=trust, revoked_ids=revoked,
@@ -131,9 +144,7 @@ def advance(previous, expected_parent, added, *, trusted_pins=(), revoked_ids=()
                 nodes=sorted(nodes, key=lambda n: n['id']), revoked=revoked,
                 trust_pin=trust_pin, work=work, total_work=spent+work, limit=total_limit)
     _bounded(body)
-    raw = _json(body)
-    load(raw, pin(raw))
-    return raw, checked
+    return _json(body), checked
 
 
 def replay_chain(snapshots, expected_head, *, trust_history, minimum_head=None):
@@ -161,16 +172,17 @@ def _replay_iter(snapshots, trust_history, *, minimum_head=None):
     if minimum_head is not None and not _pin(minimum_head):
         raise ValueError('invalid minimum checkpoint')
     checkpoint_seen = minimum_head is None
-    # Retain only the preceding snapshot, not the entire ancestry.
-    previous, parent, ids, checked = None, None, set(), None
+    # Retain the preceding validated state, not the entire decoded ancestry.
+    previous, prior_state, parent, ids, checked = None, None, None, set(), None
     for raw, trust in zip(snapshots, trust_history, strict=True):
-        body = load(raw, pin(raw))
+        digest = pin(raw)
+        body = load(raw, digest)
         added = [n for n in body['nodes'] if n['id'] not in ids]
-        rebuilt, checked = advance(previous, parent, added, trusted_pins=trust,
-                                   revoked_ids=body['revoked'], total_limit=body['limit'])
+        rebuilt, checked = _build_transition(prior_state, parent, added, trust,
+                                             body['revoked'], body['limit'])
         if rebuilt != raw:
             raise ValueError('transition replay mismatch')
-        previous, parent, ids = raw, pin(raw), {n['id'] for n in body['nodes']}
+        previous, prior_state, parent, ids = raw, body, digest, {n['id'] for n in body['nodes']}
         checkpoint_seen = checkpoint_seen or parent == minimum_head
     if not checkpoint_seen:
         raise ValueError('minimum checkpoint absent from replayed ancestry')
@@ -320,8 +332,11 @@ def recover(directory, expected_head, *, trust_history, minimum_head=None):
     del raw, state
     # Reverse traversal stores only pins. Read and verify each immutable
     # blob again in forward order. Missing or changed bytes fail closed.
-    return _replay_iter((read(directory, p) for p in ancestry), trust_history,
-                        minimum_head=minimum_head)
+    raw, checked = _replay_iter((read(directory, p) for p in ancestry), trust_history,
+                                minimum_head=minimum_head)
+    if pin(raw) != expected_head:
+        raise ValueError('replayed head commitment mismatch')
+    return raw, checked
 
 
 def _freeze_trust_history(trust_history):
