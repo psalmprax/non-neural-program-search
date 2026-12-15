@@ -162,7 +162,7 @@ def _write_request(request, inp, deadline, *, normalize_mappings=False):
 
 
 def run_request(request, *, deadline, memory_bytes, cpu_seconds, output_bytes, metrics,
-                normalize_mappings=False):
+                normalize_mappings=False, sealed=False):
     if sys.platform != 'linux' or not hasattr(os, 'posix_spawn'):
         raise IsolationError('UNSUPPORTED')
     # Validate the parent receive allocation and the worker argv before any
@@ -175,6 +175,7 @@ def run_request(request, *, deadline, memory_bytes, cpu_seconds, output_bytes, m
             or type(deadline) not in (int, float)
             or not -1e15 <= deadline <= 1e15 or not math.isfinite(deadline)
             or deadline - time.monotonic() > 2**31-1
+            or type(sealed) is not bool
             or type(normalize_mappings) is not bool
             or not isinstance(metrics, dict)):
         raise IsolationError('INVALID_EVIDENCE')
@@ -210,7 +211,8 @@ def run_request(request, *, deadline, memory_bytes, cpu_seconds, output_bytes, m
             # Defer installed site hooks until after entry-level resource limits
             # and descriptor cleanup; -I alone still executes .pth files.
             argv = [sys.executable, '-I', '-S', str(ENTRY),
-                    str(memory_bytes or 0), str(cpu_seconds or 0), str(output_bytes)]
+                    str(memory_bytes or 0), str(cpu_seconds or 0), str(output_bytes),
+                    str(int(sealed))]
             if time.monotonic() >= deadline:
                 raise IsolationError('TIME_LIMIT')
             pid = None
@@ -269,7 +271,7 @@ def run_request(request, *, deadline, memory_bytes, cpu_seconds, output_bytes, m
                 raise IsolationError('CPU_LIMIT')
             if packet[:1] != b'=' or len(packet) > output_bytes:
                 raise IsolationError({b'M': 'MEMORY_LIMIT', b'R': 'RESULT_LIMIT',
-                                      b'I': 'INVALID_EVIDENCE'}.get(packet, 'WORKER_ERROR'))
+                                      b'I': 'INVALID_EVIDENCE', b'P': 'POLICY_UNAVAILABLE'}.get(packet, 'WORKER_ERROR'))
             try:
                 return json.loads(packet[1:])
             except (ValueError, RecursionError) as exc:

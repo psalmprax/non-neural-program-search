@@ -464,7 +464,7 @@ def _structured_dispatch(operation, data):
     return _guarded(_verify, args)
 
 
-def _run(fn, *args, budget, deadline, usage, search=False):
+def _run(fn, *args, budget, deadline, usage, search=False, sealed=False):
     remaining = deadline - monotonic()
     if remaining <= 0:
         raise IsolationError("TIME_LIMIT")
@@ -473,6 +473,12 @@ def _run(fn, *args, budget, deadline, usage, search=False):
         memory = min(memory or budget.oracle_memory_bytes, budget.oracle_memory_bytes)
     metrics = {}
     usage.append(metrics)
+    if sealed:
+        # A requested policy never falls back to trusted legacy callbacks.
+        request = _structured_request(fn, args)
+        return run_request(request, deadline=deadline, memory_bytes=memory,
+                           cpu_seconds=budget.cpu_seconds, output_bytes=budget.output_bytes,
+                           metrics=metrics, normalize_mappings=True, sealed=True)
     try:
         return run_isolated(_guarded, fn, args, timeout=remaining, memory_bytes=memory, metrics=metrics,
                             cpu_seconds=budget.cpu_seconds, output_bytes=budget.output_bytes)
@@ -489,13 +495,20 @@ def _run(fn, *args, budget, deadline, usage, search=False):
 
 def discover(problem: DiscoveryProblem, budget: DiscoveryBudget, evidence: Evidence, *,
              strategy="auto", options=None, oracle=None, library=None, residual_engine=None,
-             history=None, policy=None, registry=None) -> Report:
+             history=None, policy=None, registry=None, sealed_worker=False) -> Report:
     """Freeze a single model before one-use grading. Only proofs allow refinement.
 
     Auto selects the exact portfolio at zero tolerance and cross-validated
     numerical models otherwise. Use a domain name for its specialized grammar.
     cpu_seconds and memory_bytes apply per worker, max_seconds to the whole run.
+    sealed_worker is an opt-in post-import compute-only policy for fixed
+    data-only built-ins, requiring explicit finite CPU and memory caps.
+    No unsealed fallback; file-backed lazy imports may be refused. This
+    runtime option does not change mathematical certificate semantics.
     """
+    if type(sealed_worker) is not bool or (sealed_worker and
+            (budget.cpu_seconds is None or budget.memory_bytes is None)):
+        raise ValueError("sealed worker requires boolean policy and explicit CPU/memory limits")
     start = monotonic()
     deadline = start + budget.max_seconds
     inputs, binding, reserved = _splits(problem, evidence)
@@ -544,7 +557,8 @@ def discover(problem: DiscoveryProblem, budget: DiscoveryBudget, evidence: Evide
         for attempt in range(budget.max_refinements + 1):
             proposal = _run(_propose, training, forbidden, budget, strategy, options, portfolio,
                             registry, oracle if not attempt else None, history, policy, attempts,
-                            deadline=deadline, budget=budget, usage=usage, search=True)
+                            deadline=deadline, budget=budget, usage=usage, search=True,
+                            sealed=sealed_worker)
             trace.extend(proposal["trace"])
             measurements.extend(proposal["measurements"])
             if proposal.get("decision"):
@@ -558,7 +572,8 @@ def discover(problem: DiscoveryProblem, budget: DiscoveryBudget, evidence: Evide
                 fit_options = {"signed_divisors": True} if signed else {}
             checked = _run(_verify, problem, inputs, evidence.calibration, evidence.alpha,
                            evidence.reference, candidate, measurements + witnesses, budget,
-                           fit_options, library, registry, deadline=deadline, budget=budget, usage=usage)
+                           fit_options, library, registry, deadline=deadline, budget=budget, usage=usage,
+                           sealed=sealed_worker)
             if checked["status"] == "CHECKED":
                 break
             trace.append([candidate["strategy"], checked["status"]])

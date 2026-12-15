@@ -53,3 +53,44 @@ def test_group_factor_with_unshared_term():
     assert audit(result['repair_nodes'])['statuses'][result['repair_nodes'][-1]['id']] == 'EXACT_PROOF'
     assert result == synthesize(claim)
     assert synthesize(claim, max_ops=10)['status'] == 'UNRESOLVED'
+
+
+def test_verified_fixed_order_horner_portfolio():
+    residual = [[[0, 1, 0, 1], '1'], [[0, 1, 1, 0], '1'],
+                [[1, 0, 0, 1], '1'], [[1, 0, 1, 0], '1']]
+    claim = node('claim', dict(dimension=4, left=residual, right=[]))
+    old = synthesize(claim)
+    result = synthesize(claim, search='portfolio')
+    assert result['status'] == 'EXACT_COMPRESSED_REPAIR'
+    assert result['costs'][0] == old['costs'][0]
+    assert result['costs'][1] < old['costs'][1]
+    assert audit(result['repair_nodes'])['statuses'][result['repair_nodes'][-1]['id']] == 'EXACT_PROOF'
+    assert result == synthesize(claim, search='portfolio')
+    assert synthesize(claim, search='portfolio', max_ops=10)['status'] == 'UNRESOLVED'
+
+
+def test_independent_grid_checker_and_recurrent_authenticated_replay(tmp_path):
+    import pytest
+    from scientia_x.dag_grid_verifier import verify_grid
+    from scientia_x.rme_state import advance, pin, persist, sign_checkpoint, recover_authenticated
+    residual = [[[0, 1, 0, 1], '1'], [[0, 1, 1, 0], '1'],
+                [[1, 0, 0, 1], '1'], [[1, 0, 1, 0], '1']]
+    claim = node('claim', dict(dimension=4, left=residual, right=[]))
+    candidate = synthesize(claim, search='portfolio')
+    for cost, compiled in zip(candidate['costs'], candidate['programs']):
+        result = verify_grid(compiled['program'], residual, compiled['pin'])
+        assert result['status'] == 'EXACT_GRID_PROOF'
+        assert result['points'] == 16 and result['arithmetic_cost'] == cost
+        assert verify_grid(compiled['program'], [], compiled['pin'])['status'] == 'COUNTEREXAMPLE'
+        assert verify_grid(compiled['program'], residual, compiled['pin'], max_work=1)['status'] == 'UNRESOLVED'
+        with pytest.raises(ValueError, match='pin'):
+            verify_grid(compiled['program'], residual, '0'*64)
+    root, _ = advance(None, None, candidate['original']['nodes'])
+    head, receipt = advance(root, pin(root), candidate['repair_nodes'])
+    assert receipt['statuses'][candidate['original']['nodes'][-1]['id']] == 'EXACT_COUNTEREXAMPLE'
+    for raw in (root, head):
+        persist(tmp_path, raw, pin(raw))
+    key, stream = b'z'*32, 'f'*64
+    ticket = sign_checkpoint(pin(head), stream=stream, epoch=2, trust_history=[(), ()], key=key)
+    assert recover_authenticated(tmp_path, ticket, stream=stream, minimum_epoch=2,
+                                 minimum_head=pin(root), trust_history=[(), ()], key=key) == (head, receipt)

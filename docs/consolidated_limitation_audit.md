@@ -1,0 +1,160 @@
+# Consolidated limitation audit and parallel remediation — 2026-12-15
+
+Audited exact predecessor `634e4e7559c82ef1e31ac78e3781536e12792f91`, PR #43, stage base
+`3f1655060c7150bfae8be48e5df1c9a539df6c58`. All six predecessor workflows
+passed. Owner requests consolidated limitation repair; keep stage unchanged
+until the owner condition is met. This audit supersedes the older count
+snapshots, not their historical evidence. Development candidates are not
+independent scientific acceptance or authorization to use protected data.
+
+## Live ordered gate inventory
+
+The current master TODO has 17 checked and 85 open
+items. These are bounded subtasks, recurring controls and parent acceptance
+gates of unequal scope; do not convert the count into a completion percentage.
+The RME II–VIII, scientific adapters, and later research roadmaps overlap
+with the listed gates; no additional overall percentage is defined.
+
+| Track | Checked | Open | Remaining closure work |
+|---|---:|---:|---|
+| INT | 5 | 1 | INT-06: maintain exact-head evidence, one active branch, preservation and retirement audit. Stage integration only when authorized. |
+| ENG | 0 | 9 | ENG-01–09: dynamic/native/public API review; package and archive historical replay; phase-machine and xe.c ownership refactor; public typing; clean install/license; lint/build gates and comparable review. Prior actual wheel builds and acyclicity passed; new-head required. |
+| RD | 2 | 8 | RD-03–10: uncertainty/shift/noise/censoring validation, resource Pareto and mixed baselines, scoped tensor bounds, independent APEDP/frozen-family comparison, independent checkers, acceptance. New bounded grid checker addresses part of RD-09, not independent review or all certificate kinds. |
+| GOV | 5 | 5 | GOV-06–10: independent trust roots/label ACL, rollback/equivocation/key recovery, distributed protocol if required, full worker and parent/descendant resources, governed replay and total overhead. New post-import restricted profile addresses part of GOV-09. |
+| RME1 | 5 | 5 | RME1-06–10: rewrite/equality saturation, acquisition/evaluation break-even, learned reusable patterns, domain-checked nonpolynomial rules, distinct evidence/Lean integration, independent evaluation. New Horner portfolio and grid replay advance limited algebra slice. |
+| TG | 0 | 10 | TG-01–10: typed field/axis contracts, exact certificates, width/price, contraction plans, obstruction proposals, scoped asymptotic and degeneration results, reusable memory, independent benchmarks and novelty. General tensor-spectrum/border-rank research is not a routine bug fix. |
+| GSMA | 0 | 10 | GSMA-01–10: inventory, typed graph, retrieval, geometric selection, certified obstruction pruning, resource-aware scheduling, dependency closure, vertical integration, recurrent attention, independent comparisons. Existing pilots and negative evidence retained. |
+| CMP | 0 | 4 | CMP-01–04: hypotheses, strong matched symbolic/tensor/neural baselines, ablations with full costs, independent preregistration. New finite three-arm comparison is only a development comparator. |
+| TGSC | 0 | 10 | TGSC-01–10: typed circuit/tensor IR, quantum realizability, exact complex semantics, contraction/approximation, standard synthesis baselines, verified reuse and independent simulator/physical comparison. No quantum advantage claimed. |
+| ATG | 0 | 10 | ATG-01–10: pinned theorem audit, exact fields/embeddings, p-adic valuations, heights/product formula, adelic hypotheses, transcendence certificates, obstruction search, typed integration and independent proof. Do not equate numerical evidence with transcendence or general results. |
+| UNI | 0 | 8 | UNI-01–08: typed architecture, verified translations, representation selection, reusable synthesis, recurrent persistence, total costs, independent cross-domain benchmarks and governed strategy evolution. Cross-track algebra/grid/RME test advances a bounded slice. |
+| OMLE | 0 | 4 | OMLE-01–04: reconcile 014/015, full nonlinear weighted bounds including correlated domains, genuine joint generation and verified representation advantage. New full independent-fault MILP, ANF costs and finite comparison advance 01–03; no advantage established. |
+| GATE | 0 | 1 | GATE-01: development in parallel allowed, promotion needs evidence and authority. |
+
+External deployment and approval dependencies are distinct from software work:
+independently hosted authority/witness/ACL and protected evidence; delegated
+resource-control infrastructure and independent security review; independent
+frozen measurements, APEDP comparison and scientific review. General
+mathematical problems, missing engine integration, bounded grammar extensions,
+and unfinished refactors remain limitations/research work, not external
+blockers simply because they are difficult. SEMANTIA-X remains deferred
+under the earlier owner instruction.
+
+## Consolidated candidate: implementation and measured evidence
+
+### GOV-09: post-import compute-only mode
+
+Consume and release the writable request tempfile (replace fd 0 with
+read-only devnull). Optional sealed fresh worker uses a Linux libseccomp
+default-deny syscall allowlist after trusted imports and a second inherited
+descriptor cleanup, refuses multiple native tasks, sets RLIMIT_FSIZE to zero,
+permits bounded protocol output, and refuses new file opens, network sockets
+and child creation. Actual synthetic fixture confirmed read and write opens,
+socket and fork all refused; required profile enforced locally rather than
+skipped. Local host exposes libseccomp; a Landlock ABI probe returned ENOSYS.
+This is not a pre-import filesystem allowlist or a hostile-code security
+sandbox. Trusted startup can open files, create tasks or map memory before
+the seal, existing mappings and protocol descriptors remain, lazy imports
+may fail, no hard parent-memory/cgroup or atomic spawn ownership proof.
+New discover(sealed_worker=True) selects the fixed fresh path only, requires
+explicit CPU/address-space budgets and never falls back to trusted legacy
+callbacks. Existing mathematical certificate format is unchanged. API
+routing regression added; full package/API execution still requires CI.
+Engineering transport fixture requires actual enforcement, not a skipped
+unsupported host; this is a deliberate new Linux libseccomp test dependency.
+
+### RME II: authenticated recurrent checkpoint
+
+New HMAC-SHA256 authenticated checkpoint binds stream ID, head, epoch,
+generation and canonical external trust-history hash. Authenticated recovery
+requires external minimum epoch and head and authenticates before reading
+the store, then replays complete ancestry. Wrong key/stream/history, tampered
+head/epoch/generation, stale floor and even a correctly authenticated fork
+outside the required ancestry are refused. Cross-track test preserves original
+counterexample and verified repaired identity. Synthetic test keys only.
+Symmetric authentication does not deploy independent authority, rotate keys,
+protect the external freshness floor from rollback or migrate old stores.
+Existing unsealed recovery remains available for development compatibility.
+
+### RDTE V.2/RD-09: bounded broader grammar and independent checker
+
+Opt-in portfolio compares grouped factoring with deduplicated fixed-axis
+Horner candidates under a shared proof-work budget and retains exact DAG
+verification. Constructed x*z+x*w+y*z+y*w: expanded 7, old grouped 6,
+portfolio 4 arithmetic operations; old acquisition 820 vs portfolio 4670
+metered work. Initial naive Horner tied old cost; multiplication-by-one
+removal repaired that inefficiency. Additional cost does not establish
+net runtime benefit. Independent rational-grid checker implements its own
+schema/reference/pin validation and exact Fraction evaluation, with sound
+syntactic per-axis degree bounds, enough grid points for an identity proof,
+work and intermediate bit caps, and counterexample/abstention results.
+Both example programs independently prove equality at 16 points, false
+target/tampered pin/exhaustion rejected. Not general algebraic synthesis,
+arbitrary transcendental proof, measured science or independent human review.
+
+### Experiment 015B/Stage 3
+
+Full balanced complement-canonical non-singleton-exposure catalog:
+32 permitted three-bit operators, 6431 four-bit. SciPy HiGHS binary MILP
+uses one variable per permitted operator and all pair separation constraints,
+with slot bound, optional unit or synthetic ANF degree-sum cost, solver
+node/time budget. Retain independently replayed conventional witnesses even
+if the solver times out; never treat solver status alone as mathematical
+certificate. Local three-second solver runs:
+- 3 bits unit: 6 calls, packing lower bound 6, 56/56, solver status 0.
+- 4 bits unit: 7 calls, packing lower bound 7, 128/128, solver status 1;
+  retained conventional parity witness independently attains bound.
+- 3 bits ANF: feasible cost 27, independent bound 15, 56/56, solver status 0.
+- 4 bits ANF: feasible cost 19, independent bound 15, 128/128, solver status 1.
+Thus certified uniform optima, weighted feasible but uncertified. Nonlinear
+weighted correlated-domain MILP, exact joint pricing, strong certificates
+for weighted bounds, physical resource accounting and independent tasks
+remain. Prior correlated parity and greedy negative evidence retained.
+
+Finite three-arm schedule comparison, equal 128 candidate evaluations and
+shared initial schedule/catalog, seed 23. Objective minimizes sum of pair
+separation deficits, then synthetic ANF cost. Counts pair-slot checks and
+selection scans separately; no matched wall/CPU claim.
+
+| Bits | Arm | Deficits | Cost | Min distance | Feasible | Selection scans |
+|---|---|---:|---:|---:|---|---:|
+| 3 | uniform | 2 | 31 | 2 | no | 0 |
+| 3 | mutation | 2 | 26 | 2 | no | 4064 |
+| 3 | obstruction | 2 | 23 | 2 | no | 2191 |
+| 4 | uniform | 18 | 91 | 1 | no | 0 |
+| 4 | mutation | 16 | 78 | 2 | no | 816737 |
+| 4 | obstruction | 13 | 103 | 1 | no | 435587 |
+
+Per arm 21504 (3 bits) and 107520 (4 bits) pair-slot checks. Shared catalog
+index 896 / 771720 pair checks, plus construction of pair selection pools
+and ANF/grammar preparation; scans do not capture all total work. No arm
+found a feasible schedule at this budget, so no claimed improvement over
+the existing conventional feasible witnesses. Uniform and mutation baselines
+are finite proposal heuristics, not complete integrations of every existing
+probabilistic/evolutionary engine.
+
+### Stages 3–7 and current evidence
+
+Stage 3 expanded finite matched scoring and exact Boolean comparator; stage 4
+authenticated replay of actual original falsification and exact repaired
+graph; stage 5 independent rational grid and scalar fault replay; stage 6
+development-only finite comparisons with all negative controls retained, not
+independent APEDP benchmarks; stage 7 no transfer because demonstrated
+independent net benefit and authority are missing. Full experiment controller,
+general engine integration, measured resource parity and independent transfer
+remain outstanding.
+
+Local test subset: 27 research tests and two subtests passed (7.98 s);
+9 legacy actual subprocess tests passed (2.254 s); 2 structured subprocess
+fixture tests passed (17.112 s) with required seal actually enforced.
+Compilation and git diff --check passed. Production mathematical dependencies
+and worker source versions retained locally; structured fixture uses a stub
+scientific dispatcher. Eleven locally tested source/test blobs match exact
+candidate GitHub hashes. Public API routing and new regression are reviewed
+source changes requiring full package CI, not included in local counts.
+Discovery explicit test list previously omitted dedicated residual algebra
+tests; now include it. AXIOM-X workflow explicitly installs SciPy >=1.9;
+Engineering requires the restricted-worker probe to enforce the policy.
+Exact-head CI, independent security/scientific reviews, all remaining
+parent implementation and acceptance gates are still open. One PR, one
+consolidated commit; do not merge stage on the strength of local tests.

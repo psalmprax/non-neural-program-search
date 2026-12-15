@@ -464,3 +464,38 @@ def test_reclaim_refuses_active_publisher(tmp_path):
         with pytest.raises(BlockingIOError):
             persist(tmp_path, raw, pin(raw))
         assert not list(tmp_path.glob('.rme-*'))
+
+
+def test_authenticated_checkpoint_binds_stream_epoch_history_and_ancestry(tmp_path, monkeypatch):
+    from scientia_x import rme_state as state
+    key, stream = b'k'*32, '1'*64  # synthetic test authority only
+    claim = node('claim', dict(dimension=2, left=[], right=[]))
+    proof = node('identity', {}, [claim['id']])
+    root, _ = advance(None, None, [claim])
+    child, receipt = advance(root, pin(root), [proof])
+    fork, _ = advance(root, pin(root), [], revoked_ids=[claim['id']])
+    for raw in (root, child, fork):
+        persist(tmp_path, raw, pin(raw))
+    ticket = state.sign_checkpoint(pin(child), stream=stream, epoch=2,
+                                   trust_history=[(), ()], key=key)
+    options = dict(stream=stream, minimum_epoch=2, minimum_head=pin(root),
+                   trust_history=[(), ()], key=key)
+    assert state.recover_authenticated(tmp_path, ticket, **options) == (child, receipt)
+    with monkeypatch.context() as m:
+        def forbidden(*args, **kwargs):
+            raise AssertionError('unauthenticated ticket reached storage')
+        m.setattr(state, 'read', forbidden)
+        for bad, overrides in ((dict(ticket, head=pin(fork)), {}),
+                               (dict(ticket, generation=True), {}),
+                               (dict(ticket, epoch=3), {}),
+                               (ticket, {'key': b'x'*32}),
+                               (ticket, {'stream': '2'*64}),
+                               (ticket, {'minimum_epoch': 3}),
+                               (ticket, {'trust_history': [(), ('3'*64,)]})):
+            with pytest.raises(ValueError):
+                state.recover_authenticated(tmp_path, bad, **(options | overrides))
+    signed_fork = state.sign_checkpoint(pin(fork), stream=stream, epoch=3,
+                                        trust_history=[(), ()], key=key)
+    with pytest.raises(ValueError, match='checkpoint'):
+        state.recover_authenticated(tmp_path, signed_fork,
+                                    **(options | {'minimum_head': pin(child)}))

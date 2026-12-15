@@ -27,6 +27,22 @@ def _structured_dispatch(op, data):
             if (info.st_dev, info.st_ino) == wanted:
                 return {"inherited_file": True}
         return {"inherited_file": False}
+    if data == "request_fd":
+        import stat
+        return stat.S_ISCHR(os.fstat(0).st_mode) and os.read(0, 1) == b""
+    if isinstance(data, dict) and "seal_probe" in data:
+        import socket
+        denied = []
+        for action in (lambda: os.open(data["seal_probe"], os.O_RDONLY),
+                       lambda: os.open(data["seal_probe"], os.O_WRONLY),
+                       lambda: socket.socket(), lambda: os.fork()):
+            try:
+                action()
+            except PermissionError:
+                denied.append(True)
+            else:
+                denied.append(False)
+        return denied
     if data == "environment":
         return dict(os.environ)
     if data == "cpu_signal":
@@ -50,7 +66,7 @@ def _structured_dispatch(op, data):
 '''
 
 CHECK = '''
-import os, signal, sys, threading, time
+import os, signal, sys, tempfile, threading, time
 from unittest.mock import patch
 
 sys.path.insert(0, sys.argv[1])
@@ -71,6 +87,25 @@ def reject(data, status, **kw):
         assert exc.status == status, (status, exc.status)
     else:
         raise AssertionError(status)
+
+# The request tempfile must no longer be reachable by the dispatcher.
+assert call("request_fd") is True
+# Strict post-import mode fails closed on unsupported hosts. On Linux with
+# libseccomp, ordinary file opens, network creation and fork are denied.
+with tempfile.NamedTemporaryFile() as private:
+    # Use a synthetic readable and writable fixture, not protected input.
+    private.write(b"fixture"); private.flush()
+    probe = {"seal_probe": private.name}
+    try:
+        result = call(probe, sealed=True)
+    except IsolationError as exc:
+        assert exc.status == "POLICY_UNAVAILABLE", exc.status
+        if os.environ.get("SCIENTIA_REQUIRE_SEAL") == "1":
+            raise
+        print("seal unavailable", flush=True)
+    else:
+        assert result == [True, True, True, True], result
+        print("seal enforced", flush=True)
 
 # Never start a child while an explicit SIGCHLD handler could reap it.
 # Mock spawn to make the regression deterministic without a PID reuse race.
@@ -119,7 +154,7 @@ with (patch("os.posix_spawn", side_effect=AssertionError("invalid limits spawned
                     {"cpu_seconds": 1.5}, {"deadline": float("nan")},
                     {"deadline": float("inf")}, {"deadline": 10**400},
                     {"deadline": time.monotonic()+2**31},
-                    {"normalize_mappings": 1}, {"metrics": None}, {"metrics": []}):
+                    {"normalize_mappings": 1}, {"metrics": None}, {"metrics": []}, {"sealed": 1}):
         reject("x", "INVALID_EVIDENCE", **invalid)
 
 # Resource setup failures must fail closed with the public worker error,
@@ -408,7 +443,7 @@ class TransportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             package = Path(tmp) / "scientia_x"
             package.mkdir()
-            for name in ("_structured_transport.py", "_structured_entry.py", "_result_packet.py"):
+            for name in ("_structured_transport.py", "_structured_entry.py", "_result_packet.py", "_compute_seal.py"):
                 shutil.copyfile(SOURCE / name, package / name)
             (package / "__init__.py").write_text("")
             (package / "api.py").write_text(DISPATCH)
@@ -454,7 +489,7 @@ Path({str(marker)!r}).write_text(json.dumps({{
             (sites / "startup_probe.pth").write_text("import startup_probe\n")
             package = root / "scientia_x"
             package.mkdir()
-            for name in ("_structured_transport.py", "_structured_entry.py", "_result_packet.py"):
+            for name in ("_structured_transport.py", "_structured_entry.py", "_result_packet.py", "_compute_seal.py"):
                 shutil.copyfile(SOURCE / name, package / name)
             (package / "__init__.py").write_text("")
             (package / "api.py").write_text(DISPATCH)

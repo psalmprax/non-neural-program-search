@@ -3,7 +3,8 @@
 Uses V.1's exact counterexample/repair and the existing PCRG/DAG verifier.
 A smaller exact algebraic correction is not a discovered empirical law.
 """
-from ._rational_kernel import MAX_OPS, Budget, _poly
+from itertools import permutations
+from ._rational_kernel import MAX_OPS, Budget, _poly, _json
 from .computational_dag import compile_dag, verify
 from .obstruction_reasoning import diagnose
 from .reasoning_graph import audit, node
@@ -36,8 +37,38 @@ def _factors(terms, dimension, budget):
             yield ['add', remaining, candidate]
 
 
-def synthesize(claim, *, max_ops=MAX_OPS):
+def _horner(terms, dimension, axes, budget):
+    budget.charge(len(terms)*(dimension+1))
+    if not axes:
+        return [[list(e), str(terms[e])] for e in sorted(terms)]
+    axis, *rest = axes
+    groups = {}
+    for e, value in terms.items():
+        reduced = e[:axis] + (0,) + e[axis+1:]
+        groups.setdefault(e[axis], {})[reduced] = value
+    exponents = sorted(groups, reverse=True)
+    def monomial(power):
+        return [[[power if i == axis else 0 for i in range(dimension)], '1']]
+    def multiply(expr, power):
+        if not power:
+            return expr
+        factor = monomial(power)
+        if expr == [[[0]*dimension, '1']]:
+            return factor
+        return ['mul', expr, factor]
+    result = _horner(groups[exponents[0]], dimension, rest, budget)
+    previous = exponents[0]
+    for k in exponents[1:]:
+        result = ['add', multiply(result, previous-k),
+                  _horner(groups[k], dimension, rest, budget)]
+        previous = k
+    return multiply(result, previous)
+
+
+def synthesize(claim, *, max_ops=MAX_OPS, search='factor'):
     """Retain the original falsification and compare bounded verified DAG forms."""
+    if search not in ('factor', 'portfolio'):
+        raise ValueError('invalid residual search')
     budget = Budget(max_ops)
     if max_ops < 2:
         return dict(status='UNRESOLVED_BUDGET', work=0)
@@ -51,6 +82,22 @@ def synthesize(claim, *, max_ops=MAX_OPS):
     try:
         terms = _poly(residual, dimension)
         candidates = list(_factors(terms, dimension, budget))
+        if search == 'portfolio':
+            # Include all fixed variable orders, deduplicated before replay.
+            # Ignore syntactically invalid deep candidates rather than claim
+            # completeness outside the bounded expression grammar.
+            from ._rational_kernel import _expr
+            seen = {_json(residual), *(_json(c) for c in candidates)}
+            for order in permutations(range(dimension)):
+                candidate = _horner(terms, dimension, order, budget)
+                try:
+                    _expr(candidate, dimension)
+                except ValueError:
+                    continue
+                wire = _json(candidate)
+                if wire not in seen:
+                    seen.add(wire)
+                    candidates.append(candidate)
         if not candidates:
             result['status'] = 'NO_SHARED_FACTOR'
             return result

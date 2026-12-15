@@ -37,7 +37,7 @@ jobs:
           python-version: '3.12'
       - name: Install existing SCIENTIA-X inference package
         working-directory: .
-        run: python -m pip install -e .
+        run: python -m pip install -e . 'scipy>=1.9'
       - name: Test AXIOM-X and SCIENTIA-X integration with native arithmetic
         working-directory: .
         env:

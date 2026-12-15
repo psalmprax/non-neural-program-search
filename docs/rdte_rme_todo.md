@@ -420,3 +420,7 @@ Fresh worker now starts with -I -S and initializes trusted site dependencies aft
 ### RME II cooperative temporary reclamation
 
 Explicit bounded local temporary reclamation now shares a cooperative directory-lock protocol with publishers. Actual interrupted and active publisher tests pass, immutable snapshot names are preserved, and overflow refuses deletion before scanning completes. Requires stable trusted local POSIX store, no mixed old/new writers, reserved tempfile namespace, and flock support. Distributed coordination, authenticated head authority, actual power-loss validation and partial-cleanup I/O recovery remain open. No parent checkbox closed.
+
+### Consolidated limitation remediation — 2026-12-15
+
+See [live inventory, combined implementation and outstanding closure criteria](consolidated_limitation_audit.md). All 102 checklist entries audited: 17 checked and 85 open (not a project completion percentage). Added compute-only profile and request fd closure, authenticated checkpoint recovery, fixed-order Horner portfolio, independent exact grid checker, full finite Boolean MILP/ANF comparator and finite three-arm matched-score controls. 27 research tests, two subtests, nine legacy and two structured fixture tests pass locally. Actual seal enforced in local subprocess. API routing and CI expansion await full repository tests. No parent checkbox closed; all negative evidence and external acceptance gates retained.

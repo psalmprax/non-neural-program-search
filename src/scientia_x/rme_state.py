@@ -309,3 +309,57 @@ def recover(directory, expected_head, *, trust_history, minimum_head=None):
     # blob again in forward order. Missing or changed bytes fail closed.
     return _replay_iter((read(directory, p) for p in ancestry), trust_history,
                         minimum_head=minimum_head)
+
+
+def _checkpoint_fields(head, stream, epoch, trust_history):
+    """Canonical signed envelope; caller owns authority and freshness."""
+    if (not _pin(head) or not _pin(stream) or type(epoch) is not int
+            or not 1 <= epoch < 2**63 or type(trust_history) not in (list, tuple)
+            or not 1 <= len(trust_history) <= MAX_GENERATIONS):
+        raise ValueError('invalid checkpoint contract')
+    history = []
+    for trust in trust_history:
+        if (type(trust) not in (list, tuple) or len(trust) > MAX_NODES
+                or any(not _pin(p) for p in trust)):
+            raise ValueError('invalid checkpoint trust history')
+        history.append(sorted(set(trust)))
+    return dict(schema='rme-checkpoint-hmac-v1', head=head, stream=stream,
+                epoch=epoch, generation=len(history),
+                trust_history_pin=sha256(_json(history)).hexdigest())
+
+
+def _checkpoint_mac(fields, key):
+    import hmac
+    if type(key) is not bytes or len(key) != 32:
+        raise ValueError('checkpoint authority key must be 32 bytes')
+    return hmac.digest(key, b'RME-II checkpoint v1\x00' + _json(fields), 'sha256').hex()
+
+
+def sign_checkpoint(head, *, stream, epoch, trust_history, key):
+    """Authority-side symmetric authentication; no key generation or storage."""
+    fields = _checkpoint_fields(head, stream, epoch, trust_history)
+    return dict(fields, mac=_checkpoint_mac(fields, key))
+
+
+def recover_authenticated(directory, ticket, *, stream, minimum_epoch,
+                          minimum_head, trust_history, key):
+    """Require authenticated head, external epoch floor and replayed ancestry.
+
+    This is symmetric authentication, not an independently hosted authority.
+    Caller must retain the key, monotonic epoch and minimum head separately
+    from the snapshot store. Never infer freshness from the signed blob alone.
+    """
+    import hmac
+    if (type(ticket) is not dict or set(ticket) != {'schema', 'head', 'stream',
+            'epoch', 'generation', 'trust_history_pin', 'mac'}
+            or not _pin(ticket['mac']) or not _pin(minimum_head)
+            or type(minimum_epoch) is not int or not 1 <= minimum_epoch < 2**63):
+        raise ValueError('invalid authenticated checkpoint')
+    fields = _checkpoint_fields(ticket['head'], stream, ticket['epoch'], trust_history)
+    if (fields != {k: v for k, v in ticket.items() if k != 'mac'}
+            or type(ticket['generation']) is not int
+            or ticket['epoch'] < minimum_epoch
+            or not hmac.compare_digest(ticket['mac'], _checkpoint_mac(fields, key))):
+        raise ValueError('checkpoint authentication or freshness failure')
+    return recover(directory, fields['head'], trust_history=trust_history,
+                   minimum_head=minimum_head)

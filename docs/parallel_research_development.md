@@ -73,3 +73,7 @@ See [tested parallel candidate and remaining limitations](parallel_research_incr
 ## Increment 03
 
 See [tested parallel increment 03](parallel_research_increment_03.md) for parent resource argument validation, grouped residual factoring, two-pass ancestry replay, and finite weighted correlated-fault optimization. All prior negative evidence and independent acceptance gates remain in force.
+
+## Consolidated increment 04 — 2026-12-15
+
+The [consolidated limitation audit](consolidated_limitation_audit.md) supersedes this register's older current-state summary. Includes restricted compute profile, authenticated RME checkpoint, Horner portfolio and independent grid checker, full finite Boolean MILP and three-arm bounded search. Preserves prior negative results. No general engine, protected evidence, independent APEDP transfer or stage promotion claimed.

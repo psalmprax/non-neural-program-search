@@ -40,12 +40,19 @@ def limits(memory_bytes, cpu_seconds):
             resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
 
 
-def execute(memory_bytes, cpu_seconds, output_bytes):
+def execute(memory_bytes, cpu_seconds, output_bytes, *, sealed=False, channel_fd=None):
     limits(memory_bytes, cpu_seconds)
     raw = sys.stdin.buffer.read(MAX_REQUEST + 1)
     if not raw or len(raw) > MAX_REQUEST:
         return b'I'
     request = json.loads(raw)
+    del raw
+    # The input is consumed; do not retain the writable request tempfile.
+    fd = os.open(os.devnull, os.O_RDONLY)
+    try:
+        os.dup2(fd, 0)
+    finally:
+        os.close(fd)
     if (type(request) is not dict or set(request) != {'schema', 'operation', 'data'}
             or request['schema'] != 'scientia-structured-worker-v1'
             or request['operation'] not in ('propose', 'verify')):
@@ -60,6 +67,15 @@ def execute(memory_bytes, cpu_seconds, output_bytes):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from scientia_x._result_packet import result_packet
     from scientia_x.api import _structured_dispatch
+    if sealed:
+        from scientia_x._compute_seal import SealUnavailable, install
+        if channel_fd is None:
+            return b'P'
+        close_inherited_descriptors(channel_fd)
+        try:
+            install()
+        except SealUnavailable:
+            return b'P'
     result = _structured_dispatch(request['operation'], request['data'])
     return result_packet(result, output_bytes)
 
@@ -91,11 +107,12 @@ def main():
         os.dup2(2, 1)
         try:
             close_inherited_descriptors(channel.fileno())
-            memory, cpu, output = map(int, sys.argv[1:])
-            if not (0 <= memory < 2**63 and 0 <= cpu < 2**31 and 1 <= output <= 65536):
+            memory, cpu, output, sealed = map(int, sys.argv[1:])
+            if not (0 <= memory < 2**63 and 0 <= cpu < 2**31 and 1 <= output <= 65536 and sealed in (0, 1)):
                 packet = b'I'
             else:
-                packet = execute(memory, cpu, output)
+                packet = execute(memory, cpu, output, sealed=bool(sealed),
+                                 channel_fd=channel.fileno())
         except MemoryError:
             packet = b'M'
         except (ValueError, TypeError, KeyError, RecursionError):

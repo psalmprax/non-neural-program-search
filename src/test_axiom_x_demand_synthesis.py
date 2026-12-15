@@ -80,3 +80,34 @@ class DemandSynthesisTests(unittest.TestCase):
                          'NO_CODE_IN_PARITY_SUBGRAMMAR')
         with self.assertRaises(ValueError):
             weighted_parity(4, 11, {**costs, 3: 0}, domains)
+
+    def test_full_boolean_milp_comparator_and_anf_cost(self):
+        from scientia_x.axiom_demand_synthesis import anf_cost, milp_compare
+        self.assertEqual(anf_cost(3, 102), 2)  # x xor y
+        self.assertEqual(anf_cost(3, 170), 1)  # forbidden singleton
+        for n, slots, trajectories in ((3, 6, 56), (4, 7, 128)):
+            result = milp_compare(n, slots, cost_model='unit', seconds=1)
+            self.assertEqual(result['status'], 'CERTIFIED_OPTIMAL')
+            self.assertEqual(result['cost'], slots)
+            self.assertIsInstance(result['solver'], int)
+            self.assertEqual(replay(n, result['schedule'])['correct'], trajectories)
+        result = milp_compare(3, 6, seconds=1)
+        self.assertIn(result['status'], ('CERTIFIED_OPTIMAL', 'FEASIBLE_UNCERTIFIED'))
+        self.assertEqual(replay(3, result['schedule'])['correct'], 56)
+        self.assertEqual(result['cost'], sum(anf_cost(3, t) for t in result['schedule']))
+        self.assertGreaterEqual(result['cost'], result['lower_bound'])
+        self.assertEqual(milp_compare(4, 6)['status'], 'IMPOSSIBLE_PACKING_BOUND')
+
+    def test_matched_schedule_search_three_arms(self):
+        from scientia_x.axiom_demand_synthesis import matched_schedule_search
+        for n, slots in ((3, 6), (4, 7)):
+            result = matched_schedule_search(n, slots, evaluations=32)
+            self.assertEqual(result, matched_schedule_search(n, slots, evaluations=32))
+            checks = set()
+            for arm in result['arms'].values():
+                self.assertEqual(arm['evaluations'], 32)
+                checks.add(arm['pair_slot_checks'])
+                receipt = replay(n, arm['schedule'])
+                self.assertEqual(arm['distance'], receipt['distance'])
+                self.assertEqual(arm['feasible'], receipt['correct'] == receipt['trajectories'])
+            self.assertEqual(len(checks), 1)

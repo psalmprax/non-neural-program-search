@@ -130,3 +130,32 @@ def test_exact_structured_requests_do_not_load_numerical_dependencies():
     result = subprocess.run([sys.executable, "-I", "-c", code, source],
                             capture_output=True, text=True, timeout=30)
     assert result.returncode == 0, result.stderr
+
+
+def test_sealed_policy_routes_fresh_only_and_refuses_fallback(monkeypatch):
+    train, evidence = data()
+    calls = []
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("sealed policy fell back to legacy execution")
+
+    def denied(request, **kwargs):
+        assert kwargs["sealed"] is True
+        assert kwargs["cpu_seconds"] == 2
+        assert kwargs["memory_bytes"] == 256*1024**2
+        calls.append(request["operation"])
+        raise isolation.IsolationError("POLICY_UNAVAILABLE")
+
+    monkeypatch.setattr(api, "run_isolated", forbidden)
+    monkeypatch.setattr(api, "run_request", denied)
+    budget = DiscoveryBudget(cpu_seconds=2, memory_bytes=256*1024**2, max_seconds=20)
+    report = discover(train, budget, evidence, sealed_worker=True)
+    assert report.status == "POLICY_UNAVAILABLE" and not report.certificate
+    assert calls == ["propose"]
+    report = discover(train, budget, evidence, sealed_worker=True, oracle=lambda row: 0)
+    assert report.status == "UNSUPPORTED" and not report.certificate
+    assert calls == ["propose"]
+    with pytest.raises(ValueError, match="sealed worker"):
+        discover(train, DiscoveryBudget(), evidence, sealed_worker=True)
+    with pytest.raises(ValueError, match="sealed worker"):
+        discover(train, budget, evidence, sealed_worker=1)

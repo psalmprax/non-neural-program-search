@@ -68,7 +68,7 @@ jobs:
           python -m unittest discover -s tests -p test_package_boundary.py -v
           python -m unittest discover -s tests -p test_static_components.py -v
           python -m unittest discover -s tests -p test_fork_guard.py -v
-          python -m unittest discover -s tests -p test_structured_transport.py -v
+          SCIENTIA_REQUIRE_SEAL=1 python -m unittest discover -s tests -p test_structured_transport.py -v
           python -m unittest discover -s tests -p test_discovery_junit_profile.py -v
           python -m unittest discover -s tests -p test_retention_identity.py -v
           python -m unittest discover -s tests -p test_native_packaging.py -v

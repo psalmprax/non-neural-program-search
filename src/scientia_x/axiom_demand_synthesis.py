@@ -238,3 +238,155 @@ def replay_domain_faults(n, schedule, domain_ids):
     return dict(correct=sum(r not in ambiguous and decoder[r] == x for x, r in trajectories),
                 trajectories=len(trajectories), error_patterns=len(errors),
                 ambiguous_words=len(ambiguous))
+
+
+def _boolean_catalog(n):
+    """Full balanced complement-canonical permission grammar (n <= 4)."""
+    size = 1 << n
+    universe = (1 << size)-1
+    cuts = tuple(sum(1 << x for x in range(size) if x & (1 << i)) for i in range(n))
+    catalog = []
+    for selected in combinations(range(1, size), size//2):
+        table = sum(1 << x for x in selected)
+        if all(table & cut and table & (universe ^ cut)
+               and (universe ^ table) & cut and (universe ^ table) & (universe ^ cut)
+               for cut in cuts):
+            catalog.append(table)
+    return tuple(sorted(catalog))
+
+
+def anf_cost(n, table):
+    """Sum monomial degrees in canonical GF(2) algebraic normal form.
+
+    This is a declared synthetic cost, not a physical gate or latency cost.
+    """
+    if type(n) is not int or n not in (3, 4) or type(table) is not int or not 0 <= table < 1 << (1 << n):
+        raise ValueError('invalid ANF table')
+    coeff = [_bit(table, x) for x in range(1 << n)]
+    for i in range(n):
+        for x in range(1 << n):
+            if x & (1 << i):
+                coeff[x] ^= coeff[x ^ (1 << i)]
+    return sum(x.bit_count() for x, v in enumerate(coeff) if v)
+
+
+def milp_compare(n, slots, *, cost_model='anf', seconds=3, nodes=10000):
+    """Full Boolean MILP comparator for independent single-response faults.
+
+    Solver bounds/status are diagnostics, not formal certificates. A separately
+    replayed incumbent is retained if the solver exhausts its budget. Certify
+    optimum only when the independent packing/cheapest-operator bound meets
+    the replayed cost. Time/node limits are solver limits, not OS enforcement.
+    SciPy/HiGHS is an optional development comparator, imported lazily.
+    """
+    if (type(n) is not int or n not in (3, 4) or type(slots) is not int
+            or not 1 <= slots <= 16 or cost_model not in ('unit', 'anf')
+            or type(seconds) is not int or not 1 <= seconds <= 30
+            or type(nodes) is not int or not 1 <= nodes <= 100000):
+        raise ValueError('invalid MILP contract')
+    size = 1 << n
+    lower = next(k for k in range(1, 17) if size*(k+1) <= 1 << k)
+    catalog = _boolean_catalog(n)
+    costs = {t: 1 if cost_model == 'unit' else anf_cost(n, t) for t in catalog}
+    bound = sum(sorted(costs.values())[:lower])
+    best = None
+
+    def consider(schedule):
+        nonlocal best
+        if (not schedule or len(schedule) > slots or any(t not in costs for t in schedule)):
+            return
+        check = replay(n, schedule)
+        if check['correct'] != check['trajectories']:
+            return
+        candidate = (sum(costs[t] for t in schedule), tuple(sorted(schedule)))
+        if best is None or candidate < best:
+            best = candidate
+
+    def receipt(solver):
+        cost, schedule = best if best else (None, ())
+        return dict(status=('IMPOSSIBLE_PACKING_BOUND' if slots < lower else
+                            'CERTIFIED_OPTIMAL' if cost == bound else
+                            'FEASIBLE_UNCERTIFIED' if best else 'UNRESOLVED'),
+                    cost=cost, schedule=schedule, lower_bound=bound,
+                    packing_slots=lower, catalog_size=len(catalog), solver=solver)
+
+    if slots < lower:
+        return receipt('NOT_RUN')
+    # Conventional witnesses are available independently of the optimizer.
+    if n == 3:
+        consider((30, 102, 120, 172, 178, 202))
+    else:
+        consider(parity_bound(n, slots)['schedule'])
+    try:
+        import numpy as np
+        from scipy.optimize import Bounds, LinearConstraint, milp
+    except ImportError:
+        return receipt('UNAVAILABLE')
+    pairs = tuple(combinations(range(size), 2))
+    matrix = np.asarray([[int(_bit(t, a) != _bit(t, b)) for t in catalog]
+                         for a, b in pairs] + [[1]*len(catalog)], dtype=float)
+    result = milp(np.asarray([costs[t] for t in catalog], dtype=float),
+                  integrality=np.ones(len(catalog)), bounds=Bounds(0, 1),
+                  constraints=LinearConstraint(matrix, [3]*len(pairs)+[lower],
+                                               [np.inf]*len(pairs)+[slots]),
+                  options=dict(time_limit=float(seconds), node_limit=nodes, mip_rel_gap=0.0))
+    if result.x is not None and np.isfinite(result.x).all() and np.max(np.abs(result.x-np.rint(result.x))) <= 1e-6:
+        consider(tuple(t for t, x in zip(catalog, result.x) if x > .5))
+    return receipt(int(result.status))
+
+
+def matched_schedule_search(n, slots, *, evaluations=128, seed=23):
+    """Finite development comparator: uniform, mutation, obstruction guidance.
+
+    All arms share the same catalog, start and exact schedule scoring budget.
+    Count pair/slot scoring and the shared index construction separately;
+    these are not matched wall/CPU/physical-resource budgets.
+    """
+    from random import Random
+    if (type(n) is not int or n not in (3, 4) or type(slots) is not int
+            or not 1 <= slots <= 16 or type(evaluations) is not int
+            or not 1 <= evaluations <= 4096 or type(seed) is not int
+            or not 0 <= seed < 2**32):
+        raise ValueError('invalid comparison contract')
+    pairs = tuple(combinations(range(1 << n), 2))
+    catalog = _boolean_catalog(n)
+    costs = {t: anf_cost(n, t) for t in catalog}
+    separates = {t: tuple(int(_bit(t, a) != _bit(t, b)) for a, b in pairs)
+                 for t in catalog}
+    pools = tuple(tuple(t for t in catalog if separates[t][i]) for i in range(len(pairs)))
+    initial = tuple(sorted(Random(seed).sample(catalog, slots)))
+
+    def score(schedule):
+        distances = tuple(map(sum, zip(*(separates[t] for t in schedule))))
+        return (sum(max(0, 3-d) for d in distances), sum(costs[t] for t in schedule),
+                schedule), distances
+
+    arms = {}
+    for arm in ('uniform', 'mutation', 'obstruction'):
+        rng = Random(seed)
+        best, distances = score(initial)
+        selection_scans = 0
+        for _ in range(evaluations-1):
+            if arm == 'uniform':
+                candidate = tuple(sorted(rng.sample(catalog, slots)))
+            else:
+                current = list(best[2])
+                available = catalog
+                if arm == 'obstruction' and min(distances) < 3:
+                    available = pools[min(range(len(pairs)), key=lambda i: (distances[i], i))]
+                # Bound selection by one pass, including the empty-pool case.
+                selection_scans += len(available)
+                choices = [t for t in available if t not in current]
+                if choices:
+                    current[rng.randrange(slots)] = rng.choice(choices)
+                candidate = tuple(sorted(current))
+            value, ds = score(candidate)
+            if value < best:
+                best, distances = value, ds
+        check = replay(n, best[2])
+        arms[arm] = dict(schedule=best[2], deficits=best[0], cost=best[1],
+                         evaluations=evaluations, pair_slot_checks=evaluations*len(pairs)*slots,
+                         selection_scans=selection_scans,
+                         feasible=check['correct'] == check['trajectories'], distance=check['distance'])
+    return dict(catalog_size=len(catalog), index_pair_checks=len(catalog)*len(pairs),
+                arms=arms)
