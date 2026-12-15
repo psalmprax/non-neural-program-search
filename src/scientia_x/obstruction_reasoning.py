@@ -4,7 +4,8 @@ Uses conventional polynomial arithmetic; a repaired identity is not evidence
 for a scientific model. Every published witness is replayed by PCRG.
 """
 from fractions import Fraction
-from .reasoning_graph import (_claim, _normal, _combine, _poly, _bounded,
+from ._rational_kernel import _snapshot
+from .reasoning_graph import (_claim, _normal, _combine, _poly,
                               Budget, MAX_OPS, node, audit)
 
 
@@ -52,7 +53,7 @@ def diagnose(claim, *, max_ops=MAX_OPS):
     Structural validation and hashing are bounded separately by PCRG.
     An abstention never publishes an unchecked proof or repaired identity.
     """
-    _bounded(claim)
+    claim = _snapshot(claim)
     if type(claim) is not dict or claim.get('kind') != 'claim' or claim != node('claim', claim.get('payload')):
         raise ValueError('expected canonical claim')
     d, left, right = _claim(claim['payload'])

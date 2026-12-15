@@ -4,7 +4,7 @@ Uses V.1's exact counterexample/repair and the existing PCRG/DAG verifier.
 A smaller exact algebraic correction is not a discovered empirical law.
 """
 from itertools import permutations
-from ._rational_kernel import MAX_OPS, Budget, _poly, _json
+from ._rational_kernel import MAX_OPS, Budget, _poly, _json, _snapshot
 from .computational_dag import compile_dag, verify
 from ._dag_separable import separable_factors
 from .dag_grid_verifier import verify_grid
@@ -67,13 +67,22 @@ def _horner(terms, dimension, axes, budget):
     return multiply(result, previous)
 
 
-def synthesize(claim, *, max_ops=MAX_OPS, search='factor', independent=False):
-    """Retain the original falsification and compare bounded verified DAG forms."""
-    if search not in ('factor', 'portfolio') or type(independent) is not bool:
+def synthesize(claim, *, max_ops=MAX_OPS, search='factor', independent=False,
+               independent_grid_mode='degree'):
+    """Retain the original falsification and compare bounded verified DAG forms.
+
+    Independent verification may explicitly select degree, support or auto;
+    degree remains the default. All selected proof work shares max_ops.
+    """
+    if (search not in ('factor', 'portfolio') or type(independent) is not bool
+            or type(independent_grid_mode) is not str
+            or independent_grid_mode not in ('degree', 'support', 'auto')
+            or not independent and independent_grid_mode != 'degree'):
         raise ValueError('invalid residual search')
     budget = Budget(max_ops)
     if max_ops < 2:
         return dict(status='UNRESOLVED_BUDGET', work=0)
+    claim = _snapshot(claim)
     original = diagnose(claim, max_ops=max_ops//2)
     budget.charge(original['work'])
     result = dict(status='UNRESOLVED', original=original, work=budget.used)
@@ -149,7 +158,7 @@ def synthesize(claim, *, max_ops=MAX_OPS, search='factor', independent=False):
                 if remaining < 1:
                     return result
                 checked_grid = verify_grid(compiled['program'], residual, compiled['pin'],
-                                           max_work=remaining)
+                                           max_work=remaining, grid_mode=independent_grid_mode)
                 budget.charge(checked_grid['work'])
                 if checked_grid['status'] != 'EXACT_GRID_PROOF' or checked_grid['arithmetic_cost'] != cost:
                     return result

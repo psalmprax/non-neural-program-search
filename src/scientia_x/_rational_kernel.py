@@ -54,6 +54,55 @@ def _bounded(value):
         raise ValueError('serialized size limit')
 
 
+def _snapshot(value):
+    """Copy bounded, exact JSON values before commitment checks and replay.
+
+    This is not a transactional snapshot of a concurrently edited graph.
+    Validate the actual captured values, never call user copy hooks.
+    """
+    count, text_bytes = 0, 0
+
+    def capture(x, depth):
+        nonlocal count, text_bytes
+        count += 1
+        if count > 100_000 or depth > 16:
+            raise ValueError('JSON structure limit')
+        if type(x) is dict:
+            if len(x) > 256:
+                raise ValueError('invalid JSON object')
+            items = tuple(x.items())
+            if len(items) > 256 or any(type(k) is not str or len(k) > 128 for k, _ in items):
+                raise ValueError('invalid JSON object')
+            text_bytes += sum(len(k)*12+4 for k, _ in items)
+        elif type(x) is list:
+            if len(x) > 1024:
+                raise ValueError('array limit')
+            items = tuple(x)
+            if len(items) > 1024:
+                raise ValueError('array limit')
+        elif type(x) is str:
+            if len(x) > 512:
+                raise ValueError('string limit')
+            text_bytes += len(x)*12+2
+        elif type(x) is int:
+            if x.bit_length() > 64:
+                raise ValueError('integer limit')
+        elif x is not None and type(x) is not bool:
+            raise ValueError('non-JSON value')
+        if text_bytes + count*32 > MAX_BYTES:
+            raise ValueError('conservative serialized size limit')
+        if type(x) is dict:
+            return {k: capture(v, depth+1) for k, v in items}
+        if type(x) is list:
+            return [capture(v, depth+1) for v in items]
+        return x
+
+    captured = capture(value, 0)
+    if len(_json(captured)) > MAX_BYTES:
+        raise ValueError('serialized size limit')
+    return captured
+
+
 def _q(x):
     if type(x) is not str or not re.fullmatch(r'-?(0|[1-9][0-9]{0,17})(/[1-9][0-9]{0,17})?', x):
         raise ValueError('invalid bounded rational')

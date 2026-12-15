@@ -11,7 +11,7 @@ from math import prod
 # Re-export existing helper names for representation_search and compatibility.
 from ._rational_kernel import (
     MAX_BYTES, MAX_OPS, Budget, _json, _pin, _bounded, _q, _int,
-    _exponent, _poly, _expr, _check_poly, _combine, _normal,
+    _exponent, _poly, _expr, _check_poly, _combine, _normal, _snapshot,
 )
 from .computational_dag import verify as _verify_dag, _validate as _validate_dag, pin as _dag_pin
 
@@ -77,11 +77,19 @@ def audit(nodes, *, trusted_pins=(), revoked_ids=(), max_ops=MAX_OPS):
     """
     if type(nodes) is not list or not 1 <= len(nodes) <= MAX_NODES:
         raise ValueError('graph size limit')
-    _bounded(nodes)
-    for pins in (trusted_pins,revoked_ids):
-        if type(pins) not in (tuple,list,set,frozenset) or len(pins)>MAX_NODES or any(not _pin(x) for x in pins):
+    nodes = _snapshot(nodes)
+    if not 1 <= len(nodes) <= MAX_NODES:
+        raise ValueError('graph size limit')
+
+    def freeze_pins(pins):
+        if type(pins) not in (tuple,list,set,frozenset) or len(pins)>MAX_NODES:
             raise ValueError('invalid external trust pins')
-    trusted, revoked = set(trusted_pins),set(revoked_ids)
+        pins = tuple(pins)
+        if len(pins)>MAX_NODES or any(not _pin(x) for x in pins):
+            raise ValueError('invalid external trust pins')
+        return set(pins)
+
+    trusted, revoked = freeze_pins(trusted_pins), freeze_pins(revoked_ids)
     table = {}
     for n in nodes:
         _fields(n, ('id','kind','payload','dependencies'))

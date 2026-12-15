@@ -186,3 +186,7 @@ Optional auto mode reserves a fitting degree-grid budget, bounds speculative pla
 ### Consolidated increment 08 — exact signed-alias degree refinement
 
 Recognize bounded exact structural cancellation and zero products in the independent verifier's degree/support bounds without rewriting its pinned executable or skipping intermediate bit checks. Two new regressions failed on predecessor; all 15 focused tests pass after repair (including one retained safety control). See [increment 08](consolidated_limitation_increment_08.md). Full installed-package CI and broader closure matrix remain open; no parent checkbox closed.
+
+### Consolidated increment 09 — verified input snapshots and integrated grid selection
+
+Snapshot primary DAG, proof graph, external pins and residual claims before commitment replay; expose explicit independent degree/support/auto grid mode in synthesis, with default degree and shared work budget retained. Seven new regressions fail on predecessor, 36 actual production-module subset tests pass after repair. Constructed mixed sparse synthesis: 5240 -> 2963 total metered work, identical 15/13 arithmetic-operation DAGs. Snapshot validation overhead not included in meter; full CI required. See [increment 09](consolidated_limitation_increment_09.md). No parent checkbox closed.

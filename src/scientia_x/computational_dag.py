@@ -6,7 +6,7 @@ representation of all equivalent polynomials. No arbitrary code execution.
 from hashlib import sha256
 from fractions import Fraction
 from ._rational_kernel import (_bounded, _json, _expr, _int, _q, _pin, _normal,
-                               _combine, Budget, MAX_OPS)
+                               _combine, Budget, MAX_OPS, _snapshot)
 
 MAX_INSTRUCTIONS = 1024
 
@@ -133,6 +133,8 @@ def verify(program, expression, *, dimension, expected_pin, max_ops=MAX_OPS):
     Pin authenticates nothing by itself: caller retains expected pin externally.
     Cost is recomputed from validated instructions, never taken from producer.
     """
+    program = _snapshot(program)
+    expression = _snapshot(expression)
     d, ins, output = _validate(program)
     if not _pin(expected_pin) or pin(program) != expected_pin:
         raise ValueError('program commitment mismatch')
