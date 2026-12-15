@@ -63,3 +63,56 @@ def test_dag_portfolio_rejects_bad_binary_compiler(monkeypatch):
     monkeypatch.setattr(algebra, 'compile_dag', corrupt)
     result = algebra.synthesize(claim, search='dag_portfolio', independent=True)
     assert result['status'] == 'UNRESOLVED' and 'programs' not in result
+
+
+def test_direct_portfolio_reuses_only_invocation_local_primary_proof(monkeypatch):
+    terms = [[[2], '1']]
+    claim = node('claim', dict(dimension=1, left=terms, right=[]))
+    primary_calls, grid_calls = [], []
+    original_primary, original_grid = algebra.verify, algebra.verify_grid
+
+    def counted_primary(program, expression, **kwargs):
+        primary_calls.append(kwargs['expected_pin'])
+        return original_primary(program, expression, **kwargs)
+
+    def counted_grid(program, expression, pin, **kwargs):
+        grid_calls.append(pin)
+        return original_grid(program, expression, pin, **kwargs)
+
+    monkeypatch.setattr(algebra, 'verify', counted_primary)
+    monkeypatch.setattr(algebra, 'verify_grid', counted_grid)
+    first = algebra.synthesize(claim, search='dag_portfolio', independent=True)
+    assert first['status'] == 'EXACT_NO_COST_GAIN'
+    assert first['costs'] == [1, 1]
+    assert len(primary_calls) == 1
+    assert len(grid_calls) == 2
+    assert first['programs'][0] == first['programs'][1]
+    assert all(r['status'] == 'EXACT_GRID_PROOF' for r in first['independent_grid'])
+    second = algebra.synthesize(claim, search='dag_portfolio', independent=True)
+    assert second == first
+    assert len(primary_calls) == 2 and len(grid_calls) == 4
+
+
+@pytest.mark.parametrize('corruption', ['distinct_program', 'wrong_pin', 'bool_operand', 'invalid_pin'])
+def test_direct_portfolio_cache_does_not_accept_forged_candidate(monkeypatch, corruption):
+    terms = [[[2], '1']]
+    claim = node('claim', dict(dimension=1, left=terms, right=[]))
+    original = dag.compile_dag
+
+    def corrupt(expression, **kwargs):
+        result = original(expression, **kwargs)
+        if kwargs.get('power_strategy') == 'binary':
+            if corruption == 'distinct_program':
+                result['program'] = original([[[1], '1']], **kwargs)['program']
+            elif corruption == 'wrong_pin':
+                result['program_pin'] = '0'*64
+            elif corruption == 'bool_operand':
+                result['program']['instructions'][-1][1] = False
+            else:
+                result['program_pin'] = []
+        return result
+
+    monkeypatch.setattr(algebra, 'compile_dag', corrupt)
+    result = algebra.synthesize(claim, search='dag_portfolio', independent=True)
+    assert result['status'] == 'UNRESOLVED'
+    assert 'programs' not in result and 'independent_grid' not in result

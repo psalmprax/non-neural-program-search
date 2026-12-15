@@ -1,0 +1,11 @@
+# Consolidated remediation increment 17 — invocation-local verified DAG deduplication
+
+Parent e4dc6bd353fa95112865795b716035c3732d76a6, published to the sole active PR #43 branch. Its predecessor 1bc92f876fa9e7dfb4cd4da41f6664a1f82afaae passed six pull-request workflows before the two prepared optimization commits were fast-forwarded.
+
+## Scope
+
+The opt-in direct DAG portfolio now caches a primary verifier's recomputed arithmetic cost only after EXACT_PROOF, keyed by both the exact captured canonical program bytes and the supplied commitment. All candidates share the same fixed residual and dimension within one invocation. The cache is never shared between calls, claims, trust contexts or independent verification modes. The compiled program is captured before comparison and stored as captured; Python bool/int equality, same-pin different programs, and mismatched or malformed commitments cannot shortcut primary replay. Compilation is always metered; key bytes are charged in 256-byte units, bounding retained key bytes by the existing shared work budget. This is a conservative accounting unit, not a physical runtime or memory measurement. Both selected executable representations still undergo independent grid replay when requested, even if identical, and the final symbolic repair still undergoes proof-graph audit. Old factor and portfolio modes retain their replay path.
+
+## Validation and limits
+
+Added regression controls for duplicate replay counts, invocation-local lifetime, unchanged independent grid receipts, wrong commitments, different programs with a reused commitment, bool/int ambiguity and malformed commitments. These tests are in the already scheduled power-portfolio test file. They have not yet been executed against the installed package in this session: direct GitHub checkout was unavailable from the local runtime (DNS resolution failed); GitHub Actions validation is required. No aggregate work reduction, runtime gain, full resource accounting or global DAG optimality claim is made. The additional canonicalization can increase work for unique small candidates. All 85 previously open acceptance items remain open pending validation and broader requirements; stage remains unchanged. Preserve exact-head CI evidence for the published predecessor before advancing the feature ref to this candidate.

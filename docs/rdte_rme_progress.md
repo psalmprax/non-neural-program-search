@@ -1462,3 +1462,7 @@ Release expanded polynomial references after their last validated DAG use, prese
 ### Consolidated increment 16 — verified direct DAG power lowering
 
 Optional binary power lowering and dag_portfolio compare verified executable forms including the expanded residual itself, retaining the linear default and shared work budget. 58/58 isolated production-subset tests; 63 constructed power-subset cases. Among 60 matched cases, 15 improved and 45 tied; selected arithmetic cost 397 -> 380, metered search/proof work 39770 -> 49718. Preserve increased acquisition cost and opt-in policy. See [increment 16](consolidated_limitation_increment_16.md). Full CI and broader closure matrix remain open; no parent checkbox closed or stage merge.
+
+### Consolidated increment 17 — invocation-local verified DAG deduplication
+
+Opt-in direct portfolio candidate reuses primary exact-proof cost only for identical canonical program bytes and matching commitment within a single synthesis. Charges compilation and key-byte work; both independent grid replays and final repair audit remain mandatory when selected. Added five regression cases in the existing power-portfolio test file. Local checkout unavailable; tests and performance comparison not yet verified in this session. See [increment 17](consolidated_limitation_increment_17.md). No parent checkbox closed or stage merge.

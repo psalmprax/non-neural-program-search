@@ -4,7 +4,7 @@ Uses V.1's exact counterexample/repair and the existing PCRG/DAG verifier.
 A smaller exact algebraic correction is not a discovered empirical law.
 """
 from itertools import permutations
-from ._rational_kernel import MAX_OPS, Budget, _poly, _json, _snapshot
+from ._rational_kernel import MAX_OPS, Budget, _poly, _json, _snapshot, _pin
 from .computational_dag import compile_dag, verify
 from ._dag_separable import separable_factors
 from .dag_grid_verifier import verify_grid
@@ -128,6 +128,8 @@ def synthesize(claim, *, max_ops=MAX_OPS, search='factor', independent=False,
             result['status'] = 'NO_SHARED_FACTOR'
             return result
         costs, programs = [], []
+        # Only the opt-in direct portfolio reuses exact primary proofs.
+        verified_programs = {} if search == 'dag_portfolio' else None
         variants = [(expression, 'linear') for expression in (residual, *candidates)]
         if search == 'dag_portfolio':
             variants += [(expression, 'binary') for expression in (residual, *candidates)]
@@ -142,18 +144,37 @@ def synthesize(claim, *, max_ops=MAX_OPS, search='factor', independent=False,
             budget.charge(compiled['work'])
             if compiled['status'] != 'COMPILED':
                 return result
-            remaining = budget.limit-budget.used
-            if remaining < 1:
-                return result
-            # Recompute the executed DAG against the original residual.
-            # Compiler status and its cost field are not proof evidence.
-            verified = verify(compiled['program'], residual, dimension=dimension,
-                              expected_pin=compiled['program_pin'], max_ops=remaining)
-            budget.charge(verified['work'])
-            if verified['status'] != 'EXACT_PROOF':
-                return result
-            costs.append(verified['arithmetic_cost'])
-            programs.append(dict(program=compiled['program'], pin=compiled['program_pin']))
+            program, program_pin = compiled['program'], compiled['program_pin']
+            key = None
+            if verified_programs is not None:
+                # Match exact captured bytes AND commitment, not an asserted
+                # compiler pin or Python equality (bool compares equal to int).
+                program = _snapshot(program)
+                if not _pin(program_pin):
+                    return result
+                wire = _json(program)
+                # Bound retained key bytes and meter lookup work in 256-byte
+                # units. Compilation remains charged even for cache hits.
+                budget.charge((len(wire)+255)//256)
+                key = (program_pin, wire)
+            if key is not None and key in verified_programs:
+                cost = verified_programs[key]
+            else:
+                remaining = budget.limit-budget.used
+                if remaining < 1:
+                    return result
+                # Recompute the executed DAG against the original residual.
+                # Compiler status and its cost field are not proof evidence.
+                verified = verify(program, residual, dimension=dimension,
+                                  expected_pin=program_pin, max_ops=remaining)
+                budget.charge(verified['work'])
+                if verified['status'] != 'EXACT_PROOF':
+                    return result
+                cost = verified['arithmetic_cost']
+                if key is not None:
+                    verified_programs[key] = cost
+            costs.append(cost)
+            programs.append(dict(program=program, pin=program_pin))
         # The expanded baseline itself is eligible in the direct-DAG
         # portfolio, so a no-gain result never reports a worse executable.
         first = 0 if search == 'dag_portfolio' else 1
