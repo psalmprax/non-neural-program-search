@@ -424,3 +424,54 @@ pending. No complete ENG gate or research phase closed.
 ## Branch preservation and stage integration
 
 The [stage branch integration register](stage_branch_integration.md) tracks all 59 branch refs at the 14 December inspection, the pending candidate sequence and historical content-review queue. Keep it current before promotion; no branches are to be blindly merged or deleted.
+
+
+## Superseding integration update — 14 December 2026
+
+The historical snapshot above is retained for provenance. PR #41 exact head
+a0a224e546252fae3454327dceb2005ffedd55b0 passed all seven PR workflows and
+was merged into stage at 3f1655060c7150bfae8be48e5df1c9a539df6c58 with
+identical tree content. Native cache, actual sdist-derived installation,
+15 direct and 15 derived smoke checks, archival refusal and repaired fused
+snapshot identity are integrated. Restored mixed polyhedral tests passed
+Core CI. Nine Core and one Discovery skips remain; no independent human
+review or scientific acceptance claimed. Post-merge CI not yet observed.
+INT-04/05 bounded tasks closed (17 checked, 75 open in this revision of the
+register); ENG-01/02/08 remain open. The next increment adds actual wheel
+membership/import-boundary audit, eight local fixture tests passed; full CI
+pending. Reuse one active feature branch; do not create new candidate refs.
+Historical deletion remains deferred. No new mathematical experiment.
+
+
+## GSMA-X roadmap extension — 14 December 2026
+
+Added ten open [geometric sparse mathematical attention](geometric_sparse_mathematical_attention.md)
+acceptance tasks to the TODO register: 17 checked, 85 open, 102 total.
+GSMA is a proposed shared non-neural selection layer, not a separate engine.
+RME1-06/UNI-03 remain the next bounded mathematical optimization work after
+engineering prerequisites; GSMA-09 is gated by RME II–V. No new algorithm
+or measured advantage. PR #43 predecessor 5762222c passed applicable
+engineering CI (249 packaged Python sources, zero unreviewed omitted edges,
+four static import cycles); remaining engineering gates stay open.
+
+## 2026-12-14 owner-authorized parallel development update
+
+The owner has released the development sequencing restriction for RDTE V.2,
+RME II, Experiment 015B and research stages 3–7, not their acceptance gates.
+Initial candidates are implemented in src/scientia_x/rdte_residual_algebra.py,
+rme_state.py and axiom_demand_synthesis.py. See the [parallel development
+register](parallel_research_development.md) and current progress register.
+Seven local tests passed with exact production dependencies. Four-bit lazy
+joint synthesis remains unresolved; the full greedy arm succeeds. No
+independent holdout, APEDP transfer, scientific superiority, production
+release, or complete GOV-09 containment is claimed. The matched-worker
+benchmark contract repair and geometric CPU-cap regression are tracked
+separately. Historical status descriptions above remain dated records.
+
+## Current audited gate inventory — 2026-12-15
+
+The older counts above are historical. The live ordered checklist at 634e4e7 contains 17 checked bounded subtasks and 85 open items, including recurring and scientific acceptance gates of unequal scope. See [consolidated limitation audit and implementation evidence](consolidated_limitation_audit.md) for all 13 tracked workstreams, explicit remaining closure requirements, new combined remediation and separate external dependencies. No overall percentage complete is defined.
+
+## Latest consolidated status — 2026-12-15
+
+The live master register remains 17 checked and 85 open, rather than the older historical count above. See [consolidated audit](consolidated_limitation_audit.md) and [increment 02 closure matrix](consolidated_limitation_increment_02.md) for updated scope, exact predecessor CI and tested bounded advances. No new parent gate closed. This is a gate inventory, not a project completion percentage.

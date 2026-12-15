@@ -37,3 +37,27 @@ The modeled optimal execution reduces fixed-index execution attempts by 20.53%. 
 Run PYTHONPATH=src python scripts/bench_retention_plan.py and python -m pytest src/test_retention_plan.py -q. CI exercises the actual installed continuation engine on the six workloads, verifies complete compatible-set parity with shared forward search, reconciles certified and executed costs, resumes the planned checkpoint without supplying a new plan, and publishes retention-plan.json. Regressions cover zero capacity, dense/sparse results, plan mismatch, planning limit, incorrect execution-cost certificate and existing unplanned modes. These newly committed integration tests await CI. Prior 011 head e979b3a3236158acf748a29f4577061c0cd82441 passed reasoning #65 and Core #530.
 
 Next gates: reduce/amortize profiling further by sharing materialized vectors and histograms with execution instead of recomputing; resumable planner and delta checkpoints; multiple-index eviction and arbitrary memory allocation under verified byte limits; common accounting with 009 structural bounds, 008 cost profiles, 007 portfolio scheduling; lifetime budget, first-fit/reordering, parallel scheduling and physical-resource comparisons. Independent frozen workloads, calibrated noise, persistent verified operation knowledge, autonomous representations, APEDP-X boundary and OMLE-X 015 remain gated. Stage and production defaults unchanged.
+
+
+### Continuation/retention dependency separation — 14 December 2026
+
+All five workflows at 6f377a14 succeeded. Advanced the sole feature ref to
+756632e6 for the matched worker benchmark; its CI remains running. Prepared
+this dependent ENG-01/04 candidate without advancing the running head.
+Extract only source identities into _retention_identity.py: domain-separated
+continuation identity binds its source and helper; plan identity binds both
+consumers and helper. Keep retention_plan.planner_id as the same public alias.
+Remove continuation's reverse import; the existing planner -> continuation
+key and checkpoint functions remain. No search/DP, resource, SQLite or
+fit semantics changes. Old source-bound checkpoints and plans deliberately
+reject; regenerate/restart instead of relabelling or rewriting old hashes.
+This includes older scan checkpoints, as on previous source revisions.
+Five actual local unittest controls passed (0.016s, Python 3.13.5): stable
+identities, planner-only edit, continuation edit, helper edit, missing source.
+Exact helper and local-test blob hashes: 1ba61638afc490658571a590ae979437c87cf928
+and ab78d7b9f4d57d1058ec9b57996ae27825f7c2b5. Added real catalog/SQLite
+integration tests for legacy-style identity rejection and resumed cost parity;
+full repo CI not run locally. Source hashes are drift detectors for trusted
+local storage, not authenticated tamper resistance. Expect three static cycles
+to become two; actual installed artifact audit must confirm. Benchmark and
+GOV-09/ENG-08 remain open, no new branch or PR, no acceptance checkbox closed.

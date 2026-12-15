@@ -5,6 +5,10 @@ on:
     paths:
       - 'src/**'
       - 'scripts/bench_sparse.py'
+      - 'scripts/bench_structured_worker.py'
+      - 'scripts/bench_dag_rewrite.py'
+      - 'scripts/bench_gsma_batch.py'
+      - 'scripts/bench_rme_retrieval.py'
       - 'scripts/bench_discovery_portfolio.py'
       - 'scripts/bench_integrated_discovery.py'
       - 'scripts/bench_blind_discovery.py'
@@ -40,6 +44,10 @@ on:
     paths:
       - 'src/**'
       - 'scripts/bench_sparse.py'
+      - 'scripts/bench_structured_worker.py'
+      - 'scripts/bench_dag_rewrite.py'
+      - 'scripts/bench_gsma_batch.py'
+      - 'scripts/bench_rme_retrieval.py'
       - 'scripts/bench_discovery_portfolio.py'
       - 'scripts/bench_integrated_discovery.py'
       - 'scripts/bench_blind_discovery.py'
@@ -83,6 +91,12 @@ jobs:
     env:
       OPENBLAS_NUM_THREADS: '1'
       OMP_NUM_THREADS: '1'
+      # Establish single-native-thread legacy callback test contract before imports.
+      NUMEXPR_MAX_THREADS: '1'
+      NUMEXPR_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      BLIS_NUM_THREADS: '1'
+      VECLIB_MAXIMUM_THREADS: '1'
       PYTHONPATH: src
       ELAN_TOOLCHAIN: leanprover/lean4:v4.24.0
     steps:
@@ -100,6 +114,8 @@ jobs:
             sh -s -- -y --default-toolchain "$ELAN_TOOLCHAIN"
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/lean" --version | grep -F 'version 4.24.0,'
+      - name: Run legacy resource controls in their own interpreter
+        run: python -m pytest -q -rs src/test_scientia_x_isolation_resources.py --junitxml=legacy-resource-regressions.xml
       - name: Run discovery and acquisition tests
         run: |
           python -m pytest -q -rs src/test_scientia_x_sparse*.py src/test_scientia_x_transfer.py \
@@ -109,17 +125,25 @@ jobs:
             src/test_scientia_x_integration.py src/test_scientia_x_api*.py \
             src/test_scientia_x_rdte*.py src/test_scientia_x_coordinate_edits.py \
             src/test_scientia_x_lean*.py src/test_scientia_x_inverse*.py \
-            src/test_scientia_x_operator*.py src/test_scientia_x_obstruction_synthesis.py src/test_scientia_x_sparse_obstruction.py src/test_scientia_x_noisy_obstruction.py src/test_scientia_x_calibrated_obstruction.py src/test_scientia_x_contrast_obstruction.py src/test_scientia_x_annihilator.py src/test_scientia_x_optimal_annihilator.py src/test_scientia_x_covariance_annihilator.py src/test_scientia_x_robust_annihilator.py src/test_scientia_x_covariance_calibration.py src/test_scientia_x_median_obstruction.py src/test_scientia_x_moment_calibration.py src/test_scientia_x_dependent_obstruction.py src/test_scientia_x_dependence_calibration.py src/test_scientia_x_predictive_calibration.py src/test_scientia_x_evidence_ledger.py src/test_scientia_x_evidence_trust.py src/test_scientia_x_governed_evidence.py src/test_scientia_x_release_authority.py src/test_scientia_x_reasoning_graph.py src/test_scientia_x_obstruction_reasoning.py src/test_scientia_x_reasoning_evidence.py src/test_scientia_x_representation_search.py src/test_scientia_x_computational_dag.py src/test_scientia_x_batch_prediction.py src/test_scientia_x_continuous_tradeoff.py \
+            src/test_scientia_x_operator*.py src/test_scientia_x_obstruction_synthesis.py src/test_scientia_x_sparse_obstruction.py src/test_scientia_x_noisy_obstruction.py src/test_scientia_x_calibrated_obstruction.py src/test_scientia_x_contrast_obstruction.py src/test_scientia_x_annihilator.py src/test_scientia_x_optimal_annihilator.py src/test_scientia_x_covariance_annihilator.py src/test_scientia_x_robust_annihilator.py src/test_scientia_x_covariance_calibration.py src/test_scientia_x_median_obstruction.py src/test_scientia_x_moment_calibration.py src/test_scientia_x_dependent_obstruction.py src/test_scientia_x_dependence_calibration.py src/test_scientia_x_predictive_calibration.py src/test_scientia_x_evidence_ledger.py src/test_scientia_x_evidence_trust.py src/test_scientia_x_governed_evidence.py src/test_scientia_x_release_authority.py src/test_scientia_x_reasoning_graph.py src/test_scientia_x_obstruction_reasoning.py src/test_scientia_x_reasoning_evidence.py src/test_scientia_x_representation_search.py src/test_scientia_x_computational_dag.py src/test_scientia_x_dag_rewrite.py src/test_scientia_x_gsma_index.py src/test_scientia_x_gsma_dag.py src/test_scientia_x_gsma_execution.py src/test_scientia_x_gsma_batch.py src/test_scientia_x_gsma_rank.py src/test_scientia_x_gsma_rank_dag.py src/test_scientia_x_gsma_rank_portfolio.py src/test_scientia_x_rme_operator.py src/test_scientia_x_rme_retrieval.py src/test_scientia_x_rme_state.py src/test_scientia_x_rme_state_contract.py src/test_scientia_x_rme_transition_contract.py src/test_scientia_x_rme_public_head.py src/test_scientia_x_rme_replay_efficiency.py src/test_scientia_x_graph_schedule.py src/test_scientia_x_dag_liveness.py src/test_scientia_x_power_portfolio.py src/test_scientia_x_rdte_residual_algebra.py src/test_scientia_x_dag_grid_verifier.py src/test_scientia_x_verified_input_contract.py src/test_scientia_x_grid_graph.py src/test_scientia_x_batch_prediction.py src/test_scientia_x_continuous_tradeoff.py \
             src/test_scientia_x_hidden_structure.py src/test_scientia_x_latent_geometry.py \
             src/test_scientia_x_transition_challenges.py src/test_scientia_x_witness_data.py \
             src/test_scientia_x_vtx*.py \
             src/test_scientia_x_representation_evolution.py src/test_scientia_x_evolution_bench.py \
             src/test_scientia_x_domains.py src/test_scientia_x_history.py \
-            src/test_scientia_x_isolation_resources.py src/test_scientia_x_science.py \
+            src/test_scientia_x_structured_worker.py src/test_scientia_x_science.py \
             src/test_scientia_x_ranking.py src/test_scientia_x_self_improvement.py \
             src/test_scientia_x_scorecard.py src/test_scientia_x_composition.py \
             src/test_scientia_x_gico*.py src/test_scientia_x_rdte_limits.py \
             --junitxml=discovery-regressions.xml
+      - name: Characterize matched one-shot worker costs
+        run: python scripts/bench_structured_worker.py --repeats 5 > structured-worker-profile.json
+      - name: Compare matched DAG objectives and whole-request costs
+        run: python scripts/bench_dag_rewrite.py > dag-rewrite-profile.json
+      - name: Compare verified GSMA single and batch execution
+        run: python scripts/bench_gsma_batch.py > gsma-batch-profile.json
+      - name: Compare exhaustive, modular and exact-complement operator retrieval
+        run: python scripts/bench_rme_retrieval.py > rme-retrieval-profile.json
       - name: Replay sparse recovery and blind validation
         run: |
           python scripts/bench_sparse.py > sparse-benchmark.json
@@ -165,6 +189,7 @@ jobs:
           digest=$(python scripts/bench_blind_discovery.py run blind-trials.json)
           python scripts/bench_blind_discovery.py replay blind-trials.json --digest "$digest" > blind-summary.json
           python scripts/discovery_scorecard.py --junit discovery-regressions.xml \
+            --junit legacy-resource-regressions.xml \
             --results blind-summary.json --output discovery-scorecard
       - name: Compare autonomous and fixed scientific grammars
         run: |
@@ -334,6 +359,11 @@ jobs:
           name: discovery-validation
           path: |
             discovery-regressions.xml
+            legacy-resource-regressions.xml
+            structured-worker-profile.json
+            dag-rewrite-profile.json
+            gsma-batch-profile.json
+            rme-retrieval-profile.json
             sparse-benchmark.json
             portfolio-benchmark.json
             integrated-benchmark.json

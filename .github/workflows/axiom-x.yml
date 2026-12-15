@@ -37,7 +37,7 @@ jobs:
           python-version: '3.12'
       - name: Install existing SCIENTIA-X inference package
         working-directory: .
-        run: python -m pip install -e .
+        run: python -m pip install -e . 'scipy>=1.9'
       - name: Test AXIOM-X and SCIENTIA-X integration with native arithmetic
         working-directory: .
         env:
@@ -164,6 +164,9 @@ jobs:
           python -m unittest discover -s src -p 'test_axiom_x_operator_synthesis.py' -v
           python -m scientia_x.axiom_operator_synthesis_benchmark > axiom_x/operator-synthesis-benchmark.json
           python -c 'import json; d=json.load(open("axiom_x/operator-synthesis-benchmark.json")); print("ODE-X OPERATOR SYNTHESIS", json.dumps(d["summary"], sort_keys=True))'
+      - name: Test demand-driven development code synthesis (015B)
+        working-directory: .
+        run: python -m unittest discover -s src -p 'test_axiom_x_demand_synthesis.py' -v
       - name: Record development-only transfer and acquisition timing
         run: |
           /usr/bin/time -v cargo run --offline --release --bin transfer_benchmark > transfer-benchmark.json 2> transfer-resource-report.txt

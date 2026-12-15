@@ -14,13 +14,13 @@ need validation. This is a research work queue, not a promise of novel results.
   stage delta; five new upstream commits, eleven changed files.
 - [x] INT-03 Prepare ancestry-preserving reconciliation of stage and candidate;
   retain both workflow and implementation-status changes.
-- [ ] INT-04 Verify exact new candidate/PR head against stage and run all
+- [x] INT-04 Verify exact new candidate/PR head against stage and run all
   applicable workflows (including AXIOM-X if triggered); inspect failures,
-  skips and test coverage; fix before claiming completion.
-- [ ] INT-05 Independent review / explicit owner-approved promotion as
-  applicable; merge only when authorized. Preserve failed experiments.
+  skips and test coverage; fix before claiming completion. PR #41 exact head a0a224e passed all seven; nine Core and one Discovery skips remain documented. This bounded gate must repeat on future heads.
+- [x] INT-05 Independent review / explicit owner-approved promotion as
+  applicable; merge only when authorized. Preserve failed experiments. Owner-authorized software merge #41 created 3f165506; no independent human/scientific acceptance claimed.
 - [ ] INT-06 Keep this TODO list and progress log current after every increment.
-  Maintain [stage integration and branch preservation register](stage_branch_integration.md): 22 contained refs and 22 merged records rechecked, 13 historical rows received targeted content review; restored unique mixed-domain tests pending CI. Shared-file reconciliation, promotion and safe retirement remain open.
+  Maintain [stage integration and branch preservation register](stage_branch_integration.md). #41 merged, restored tests validated; historical retirement deferred. One active feature branch/PR only; preserve legacy refs and negative evidence.
 
 ## P0/P1 — implementation quality and maintainability
 
@@ -29,13 +29,13 @@ stage-pinned review, verified counts and acceptance criteria. These tasks
 are engineering controls, not a substitute for the RDTE/RME science gates.
 
 - [ ] ENG-01 Reproducible architecture, complexity, typing and dependency inventory.
-  Full baseline report collected (736 parsed files, 6260 functions); static cycles and missing package imports analyzed. API classification, reachability and native review pending.
+  Full baseline report collected (736 parsed files, 6260 functions); static cycles and missing package imports analyzed. API classification, reachability and native review pending. Actual wheel source membership/import-cycle gate passed PR #43 CI at fe026377 (249 packaged Python files, zero unreviewed omissions, four static cycles). Shared rational-kernel extraction validated in engineering and discovery CI; static cycles reduced from four to three, no missing dependencies. Continuation/retention extraction passed all five applicable workflows at 64b2a8a0; actual package audit confirms two remaining cycles, 254 packaged sources and no omissions. API/RDTE solver/facade separation passed all five applicable workflows at 0e1ae8b2; 255 packaged sources, one static cycle. Final UMSD shared constraint type extraction prepared; full CI pending. Dynamic reachability and public/native API review remain open.
 - [ ] ENG-02 Characterize clean wheel/sdist build and installed-package behavior.
-  Actual installed xe/sx/cmx and voc_dc repairs verified; all eight required smokes passed at 6d0fa3ba. Ten-helper packaging integrated at c2b96130; engineering #4 passed all eleven installed smokes. Remaining full-head CI, broader adapter and actual NNPS sdist-install validation pending. Separate round-trip gate implemented in dependent candidate; actual run pending. Dependent native-cache candidate migrates ctxmix/distsearch/genrel, packages their helpers and adds three more installed checks (14 total); five real GCC tests and fixture packaging passed locally. See [native cache evidence](engineering_native_cache.md). See [helper closure evidence](engineering_helper_dependencies.md).
+  Actual installed xe/sx/cmx and voc_dc repairs verified; all eight required smokes passed at 6d0fa3ba. Ten-helper packaging integrated at c2b96130; engineering #4 passed all eleven installed smokes. Remaining full-head CI, broader adapter and actual NNPS sdist-install validation pending. Actual direct and independent sdist-derived installations each passed 15/15 smoke checks on a0a224e. Actual package boundary check added; full CI pending. Dependent native-cache candidate migrates ctxmix/distsearch/genrel, packages their helpers and adds three more installed checks (14 total); five real GCC tests and fixture packaging passed locally. See [native cache evidence](engineering_native_cache.md). See [helper closure evidence](engineering_helper_dependencies.md).
 - [ ] ENG-03 Separate study scripts and preserve reproduction/entry points.
-  First bounded extraction: installed voc_dc no longer depends on run24 (actual native smoke passed); historical parity checks and further dependency separation remain under review. Archive preflight and explicit installed-wheel refusal implemented as dependent candidate; full historical/installed tests pending.
+  First bounded extraction: installed voc_dc no longer depends on run24 (actual native smoke passed); historical parity checks and further dependency separation remain under review. Archive preflight and explicit installed-wheel refusal integrated and CI validated; full historical replay still pending.
 - [ ] ENG-04 Characterize and refactor high-risk functions, starting with persistent_fused.advance.
-  First narrow snapshot I/O extraction and five actual SQLite tests in dependent candidate; full exact-search parity and seven-cut characterization pending CI. See [snapshot evidence](engineering_fused_snapshot.md). Remaining phase-machine decomposition and other high-risk functions open.
+  First narrow snapshot I/O extraction and checkpoint identity repair integrated; geometric and discovery regression CI passed. Broader characterization and exact parity across the full phase machine remain open. See [snapshot evidence](engineering_fused_snapshot.md). Remaining phase-machine decomposition and other high-risk functions open.
 - [ ] ENG-05 Add precise types to selected public package APIs and check them.
 - [ ] ENG-06 Decompose xe.c and make state ownership explicit; preserve exact behavior and limits.
 - [ ] ENG-07 Complete reliable non-editable packaging, clean-install CI and license decision.
@@ -69,7 +69,7 @@ later research gates intact.
   baselines under matched resources; report failures and uncertainty.
 - [ ] RD-09 Independent mathematical verification of relevant certificates
   (Lean or independently implemented checker); document trust assumptions.
-- [ ] RD-10 Close RDTE V.1 review gate before RDTE V.2.
+- [ ] RD-10 Close RDTE V.1 review gate before RDTE V.2 scientific acceptance/promotion. Development-only V.2 candidates may proceed in parallel under the owner instruction below.
 
 ## P1 — evidence governance (external deployment track)
 
@@ -92,6 +92,20 @@ later research gates intact.
 - [ ] GOV-09 Bound CPU, memory, wall time, file output, subprocesses and callbacks
   at OS level; verify no protected data access. Reuse existing resource-limited
   worker infrastructure where compatible; new PCRG path is not yet isolated.
+  Native-task guard exposed 21 Discovery failures and 3 fixture errors at
+  d03b5499. A data-only fresh-process repair candidate preserves the guard
+  and adds a fixed JSON protocol for built-in proposal/verification. Eight
+  local transport fixture controls passed with exact entry/transport blobs;
+  At 8ad1cc3f all 657 discovery/legacy tests passed (one external skip),
+  no fork warnings reported; sparse/paired validation passed. Workflow still
+  failed after those tests: the scorecard was not supplied the separate
+  resource JUnit report. Repair combines reports without dropping any gate;
+  full workflow, caller migration, matched overhead, checkpoint and OS-level
+  external containment remain open. Historical 656 matched JUnit records
+  identify 88% of added time in three recurrent suites; matched development
+  worker benchmark passed at 756632e6 (40/40 receipt-equivalent requests).
+  Fresh median overhead 142.61–154.814 ms; targeted deferred numerical
+  imports prepared as a dependent candidate. Optimized fresh exact-worker median time reduced 31.27% (proposal) and 27.64% (verification) at 46627d56; numerical requests essentially flat; both profiles had 40/40 successful identical receipts. Further overhead and containment work open. No legacy race-free claim.
 - [ ] GOV-10 Measure integrated overhead, harden malformed-input handling,
   optimize governed full policy replay and audit recovery; verify equivalence
   against full replay, not just speed. External gates remain open even if
@@ -119,10 +133,34 @@ later research gates intact.
   Add competitive equality-saturation or equivalent rewrite-search baseline.
   Include acquisition, verification, storage, repeated evaluation, peak memory
   and CPU/wall time; calculate break-even only in commensurate units.
+  First direct whole-DAG-cost rewrite search implemented with fixed/expanded
+  baselines, shared budget and exact replay; main discovery regression passed.
+  Added exact separable rank-one factor baseline, isolated rational and negative
+  controls passed; five-arm whole-cost development benchmark implemented,
+  five-arm execution passed all 68 cases; direct 981 vs separable 1007
+  operations but acquisition 3.945s vs 1.020s. Added explicit zero/limited
+  rewrite modes and proof reuse; seven-arm CI completed 68/68 per arm: limited search tied separable
+  on every case while costing more; extended retains 26-operation gain
+  at higher acquisition cost. Keep negative result; no default promotion.
 - [ ] RME1-07 Learn reusable factorizations/operators beyond structural CSE:
   typed parameterized patterns, substitution checks, domain constraints,
   generalization and exact proof obligations. Compare equal-library and
   equal-budget hand-designed baselines. If improvement vanishes, report it.
+  First verified polynomial-template admission and explicit substitution pilot
+  implemented; five isolated tests passed. 50 constructed applications tied
+  an equal hand-designed template. Automatic learning/retrieval, strong
+  comparators, whole costs, independent review and full CI remain open.
+  Finite automatic argument-pool binding and verified catalog search added;
+  nine local tests pass. Nine-case shift grid reduces arithmetic cost vs
+  explicit binding but increases acquisition time ~5x. General unification,
+  autonomous discovery, equal-search comparators and full CI remain open.
+  Current finite binding audit: exact-cap status and per-binding refusal
+  repaired, sound modular mismatch screen added; 13 local tests passed.
+  Matched local screen experiment retains all 44 matches and program pins;
+  integrated CI, broader workloads and whole-cost accounting remain open.
+  Screened retrieval CI passed; added exact affine square complement join
+  and tiny-search bypass, 16 local tests passed. Broader inference,
+  screening policy, complete cost accounting and integrated CI remain open.
 - [ ] RME1-08 Broaden non-polynomial rules only with explicitly checked
   domains (division by zero, branch cuts, partiality), counterexamples and
   independent proof kernel. Avoid unsound general equivalence claims.
@@ -150,6 +188,71 @@ the unified RME integration and general asymptotic theory are not.
 - [ ] TG-08 Persistent verified tensor knowledge and reusable operators (gated by RME II–V).
 - [ ] TG-09 Preregister independent frozen tensor benchmarks and matched physical/resource comparisons.
 - [ ] TG-10 Research new geometric invariants and representations; independent novelty and net-benefit evidence (gated by RME VI–VIII).
+
+## P1/P2 — geometric sparse mathematical attention (GSMA-X)
+
+See [GSMA-X design and acceptance criteria](geometric_sparse_mathematical_attention.md).
+This is a non-neural, budgeted selection layer over existing mathematical
+representations, not a new independent reasoning engine or transformer
+requirement. All ten tasks are open research/engineering acceptance gates.
+
+- [ ] GSMA-01 Audit existing NNPS search, SCIENTIA-X information gain, geometric
+  pruning, retrieval and DAG selection; inventory shared contracts and avoid
+  duplicate implementations (ENG-01/02, UNI-01, TG-01).
+- [ ] GSMA-02 Define a typed mathematical attention graph: canonical node/edge
+  identities, domains, shape/field, dependencies, evidence scope, provenance,
+  deterministic ordering, resource bounds and mandatory dependency closure.
+  First bounded declared-signature/tag snapshot pilot implemented; actual
+  typed mathematical identity, provenance, ACL and integration remain open.
+- [ ] GSMA-03 Implement deterministic structural candidate retrieval/ranking
+  using indexes and dependency traversal; compare against ordinary heuristic
+  and exhaustive selection. Count index construction, updates and scoring.
+  Structural pilot matches exhaustive overlap scores in 100 seeded fixtures;
+  dense workloads, full costs and actual mathematical retrieval remain open.
+- [ ] GSMA-04 Implement geometric/tensor-aware selection for compatible
+  transformations, cuts and contractions; preserve exact semantics and
+  compare full costs against ordinary contraction planners (TG-03/04).
+  First exact bounded coefficient-flattening rank certificate pilot implemented;
+  four isolated tests passed including 100 rational known-rank cases.
+  Candidate ordering and rank-informed sum-of-products DAG pilot implemented;
+  seven isolated tests passed. 68 matched development cases: 1201 operations
+  vs separable 1007; retain negative result and no default promotion.
+  Eight-arm integrated comparison, general tensor methods and independent
+  evaluation remain open.
+- [ ] GSMA-05 Prioritize obstructions, counterexamples and failed hypotheses;
+  distinguish scoped certified impossibility from heuristic irrelevance
+  (RME1-02/07, TG-05). Do not generalize failure beyond its proven domain.
+- [ ] GSMA-06 Implement bounded resource/evidence-aware scheduling using
+  information gain, cost uncertainty, exploration and deterministic tie
+  breaks. Charge retrieval, verification and acquisition costs (RD-05, UNI-03).
+- [ ] GSMA-07 Require independent certificates for permanent pruning; retain
+  mandatory dependencies, expand deferred candidates, test adversarial missed
+  dependencies and use finite exhaustive fallback or explicit UNRESOLVED on
+  budget exhaustion. No completeness claim from top-k selection alone.
+  Pilot mandatory closure and budget refusal tested; actual proof-scoped
+  exclusions, expansion and PCRG integration remain open.
+- [ ] GSMA-08 Integrate a bounded vertical slice with the computational DAG
+  and PCRG; verify unchanged exact semantics, dependency closure and proof
+  replay, reject tampering; independently check any exclusion certificates
+  (RME1-06/09, TG-02/04).
+  First verified DAG scheduling adapter with deterministic receipt replay and
+  separate budgets: four isolated integration tests passed; actual execution,
+  exclusion certificates and independent checking remain open.
+  Bounded selected-root execution and failed-index accounting implemented;
+  13 isolated regression tests and all five applicable workflows passed.
+  Added bounded batch execution with one replay per call, cumulative instruction
+  and result-byte limits; 17 isolated tests passed, full CI/profile pending.
+  Whole-output execution retains all prerequisites.
+- [ ] GSMA-09 Persistent recurrent attention and verified memory: versioned
+  indexes, revocation/invalidation, deterministic replay, cycle detection,
+  bounded expansion and rollback. Gated by RME II–V; no protected evaluation
+  feedback or automatic weakening of verification.
+- [ ] GSMA-10 Preregister frozen independent families and matched-budget
+  comparisons with ordinary heuristic search, constraint propagation,
+  indexed retrieval, exact exhaustive controls and relevant sparse-attention
+  baselines; ablate each selection signal, report recall, abstention, failure,
+  correctness, CPU/wall time, memory, acquisition and verification overhead.
+  Do not claim novelty or superiority without evidence (CMP-01–04, UNI-07).
 
 ## P1/P2 — tensor geometry versus neural architectures and quantum-inspired computing
 
@@ -195,7 +298,7 @@ has been reproduced by this repository. Preserve prior TG/CMP/TGSC tasks.
 
 See [unified architecture and evaluation](unified_mathematical_intelligence.md).
 UNI IDs are shared integration acceptance gates, not duplicate implementations.
-Existing ENG, RD, GOV, RME, TG, CMP, TGSC, ATG and OMLE criteria remain intact.
+Existing ENG, RD, GOV, RME, TG, CMP, TGSC, ATG, GSMA and OMLE criteria remain intact.
 
 - [ ] UNI-01 Shared architecture/dependency inventory, typed interfaces and trust/cost boundaries (ENG-01/02, TG-01, TGSC-01, ATG-01).
 - [ ] UNI-02 Independently verified cross-representation translation with domain/shape/field and tamper controls (TG-02/04, TGSC-02, ATG-08, RME1-09).
@@ -218,7 +321,7 @@ Existing ENG, RD, GOV, RME, TG, CMP, TGSC, ATG and OMLE criteria remain intact.
 | RME7 | Governed architecture evolution | Isolated proposals, immutable external verifier, signed artifacts, explicit promotion authority, resource caps, rollback |
 | RME8 | Independent multigeneration RSI evaluation | Preregistered fresh tasks, negative controls, cumulative costs, cold/warm starts, repeatable net benefit with uncertainty and saturation reported |
 
-All RME2–RME8 remain gated. Explicit algorithmic derivation traces and
+All RME2–RME8 remain gated for scientific acceptance and promotion. RME II development-only candidates may now proceed in parallel. Explicit algorithmic derivation traces and
 recurrent state transitions are intended, not neural recurrence or hidden
 natural-language reasoning. No automatic self-modification of evaluation
 standards or evidence access.
@@ -238,16 +341,158 @@ standards or evidence access.
   competing methods, rather than only cheaper acquisition of the same
   library; independent frozen-family transfer and cumulative cost accounting.
 - [ ] GATE-01 RDTE V.2, Experiment 015B, RME II and owner's stages 3–7 require
-  prerequisite closure and review. SEMANTIA-X remains deferred until the
-  owner explicitly releases its sequencing gate.
+  prerequisite closure and review before scientific acceptance or promotion.
+  Owner instruction (2026-12-14): build development-only candidates in
+  parallel with current limitation repairs, without accessing protected
+  holdouts or weakening existing acceptance gates. SEMANTIA-X remains deferred
+  until the owner explicitly releases its sequencing gate.
+  See [parallel research development](parallel_research_development.md).
 
 ## Work ordering and reporting
 
 Resolve regressions, upstream drift and current-head CI first. Carry out
 ENG-01/02 before larger architectural expansion; apply the engineering
 acceptance criteria in bounded increments. Develop
-RME1-05/06 on bounded development-only inputs while separately tracking
+RME1-05/06 on bounded development-only inputs, with GSMA-01–08 scoped to
+existing contracts and bounded selection experiments, while separately tracking
 external deployment requirements; do not promote RME II or other gated stages.
 After every increment update [progress](rdte_rme_progress.md) with evidence,
 limitations, negative results, exact commit, CI state and next TODO IDs.
 No arbitrary percentage-complete score: the tasks have unequal uncertainty.
+
+### Owner-authorized parallel development (2026-12-14)
+
+GATE-01 is a promotion gate, not a blanket development freeze. Continue
+GOV-09/10, ENG and RD-03–10 repairs together with RDTE V.2 residual algebra,
+RME II persistent state, OMLE-03/015B and owner stages 3–7 on bounded
+development-only data. The initial local candidates and negative results
+are recorded in [parallel research development](parallel_research_development.md).
+No unchecked parent gate is closed by this scheduling change.
+
+### Parallel increment 02 — scoped development progress
+
+GOV-09: controlled resource setup errors and early deadline refusal tested locally; hard isolation and protected data remain open. RDTE V.2: compiled DAG receipts are replayed and charged, wider grammar and stronger baselines remain. RME II: externally pinned ancestry recovery candidate, independent authenticated head/rollback and crash tests remain. OMLE-03/015B: four-bit finite feasibility at the seven-call packing bound by distinct restricted parity; joint batching feasible at 12 calls but more work than eager search. Full MILP, weighted correlated faults, total resource costs and independent transfer remain. See [increment 02](parallel_research_increment_02.md). No parent checkbox closed.
+
+### Parallel increment 03 — scoped development progress
+
+GOV-09: validate parent output allocation and worker limits before setup; OS containment and hard aggregate memory remain. RDTE V.2: bounded grouped factoring, broader grammar and matched baselines open. RME II: streaming pinned recovery, authenticated head and complete crash tests open. OMLE-03/015B: exact weighted distinct parity subset comparison with correlated domain replay; nonlinear/MILP comparator, physical costs and independent transfer open. See [increment 03](parallel_research_increment_03.md). No parent checkbox closed.
+
+### GOV09 result packet repair candidate
+
+The worker-side result cap now rejects oversized stable JSON before allocating a full large scalar encoding. Local wire parity and actual transport controls passed; valid small results incur extra traversal. Original dispatcher result memory and complete OS containment remain outside the scope. Full exact-head CI and matched representative overhead validation are required. No parent checkbox closed.
+
+### RME II snapshot read hardening candidate
+
+Local regular-file/no-follow/nonblocking/size and descriptor-identity checks repair symlink acceptance and FIFO blocking at the final path component. Local regression controls passed. Trusted directory, independent authenticated head, crash recovery, hard aggregate memory and complete OS isolation remain open; no parent checkbox closed.
+
+### RME II snapshot envelope and persistence exception repair
+
+Structural load/persist validation now rejects self-hashed malformed graph envelopes and impossible work counters. Explicit temporary descriptor ownership closes on stream setup failure; file/directory fsync exception injection checks cleanup and idempotent retry. These are local bounded checks, not authenticated head history or full power-loss recovery. Additional validation overhead and full CI remain unmeasured/unverified. No parent checkbox closed.
+
+### RME II checkpoint floor and abrupt-exit recovery
+
+Optional externally retained minimum checkpoint is now enforced by ancestry membership and complete replay, rejecting stale and forked histories relative to that pin. The caller must supply a current authenticated checkpoint; old calls without it remain unchanged. Actual process exits before/after link publication pass retained-head recovery and retry. Abandoned temporary blobs remain; safe concurrent reclamation, actual power-loss validation, external head authority and mandatory deployment wiring are open. No parent checkbox closed.
+
+### GOV09 inherited CPU limit handling
+
+Both legacy and fresh worker paths now restore the CPU-limit signal to its default unblocked state even when no explicit tighter CPU budget is supplied. Actual child probes and busy-loop termination pass locally, preserving host limits and masks. OS containment, aggregate process resource limits, pre-startup enforcement and full exact-head validation remain open. No parent checkbox closed.
+
+### GOV09 legacy result preflight alignment
+
+Legacy fork execution now uses the same bounded stable-JSON result preflight as the fresh interpreter, with five pre-encoder overflow controls and twelve exact byte-cap controls passing locally. Full legacy fork-guard suite passed. Original result construction, arbitrary subclass hooks, aggregate resource enforcement, OS containment and representative performance remain open. No parent checkbox closed.
+
+### GOV09 inherited address-space and pre-fork deadline repair
+
+Both workers now compare current mappings against the effective finite inherited/requested address-space limit even without an explicit request cap. Real child entry probes pass; legacy rechecks its deadline after the native-task guard and before fork. Complete local fork guard and structured transport fixtures pass. Aggregate resource limits, pre-startup/atomic ownership, hard parent memory, filesystem/network containment and full candidate CI remain open. No parent checkbox closed.
+
+### ENG/GOV09 shared result helper dependency repair
+
+Engineering acyclicity gate failed on d890c02 because the legacy result helper import reached the structured entry and API. Extract the unchanged encoder into a dependency-free sibling module and preserve the existing gate. Both local subprocess suites pass; exact-head installed wheel/roundtrip and static graph validation remain required. No parent checkbox closed.
+
+### GOV09 post-spawn cleanup repair
+
+The structured transport now covers descriptor-stack cleanup inside its assigned-child ownership region. An actual spawned child is reaped and accounted for even when an injected duplicate-close error occurs after spawn; the status is WORKER_ERROR rather than fallback-eligible UNSUPPORTED. Invalid metrics containers are refused before setup. Atomic spawn-to-ownership, competing reapers, aggregate limits and OS containment remain open. Local fixture passed; exact-head CI required. Stage integration withheld under the owner's latest limitation condition. No parent checkbox closed.
+
+### GOV09 deferred site initialization
+
+Fresh worker now starts with -I -S and initializes trusted site dependencies after descriptor cleanup and resource limits. Actual virtual-environment startup hook regression and full transport fixture pass locally. Initial interpreter bootstrap, trusted site code, aggregate resource enforcement, filesystem/network containment and full exact-head scientific integration validation remain open. No parent checkbox closed.
+
+### RME II cooperative temporary reclamation
+
+Explicit bounded local temporary reclamation now shares a cooperative directory-lock protocol with publishers. Actual interrupted and active publisher tests pass, immutable snapshot names are preserved, and overflow refuses deletion before scanning completes. Requires stable trusted local POSIX store, no mixed old/new writers, reserved tempfile namespace, and flock support. Distributed coordination, authenticated head authority, actual power-loss validation and partial-cleanup I/O recovery remain open. No parent checkbox closed.
+
+### Consolidated limitation remediation — 2026-12-15
+
+See [live inventory, combined implementation and outstanding closure criteria](consolidated_limitation_audit.md). All 102 checklist entries audited: 17 checked and 85 open (not a project completion percentage). Added compute-only profile and request fd closure, authenticated checkpoint recovery, fixed-order Horner portfolio, independent exact grid checker, full finite Boolean MILP/ANF comparator and finite three-arm matched-score controls. 27 research tests, two subtests, nine legacy and two structured fixture tests pass locally. Actual seal enforced in local subprocess. API routing and CI expansion await full repository tests. No parent checkbox closed; all negative evidence and external acceptance gates retained.
+
+### Consolidated increment 02
+
+See [current closure criteria](consolidated_limitation_increment_02.md). Scoped GOV-09 descriptor/TSYNC, RME II public checkpoint rotation, RDTE V.2 separable portfolio and independent grid acceptance, and 015B exact weighted/grouped cost proof candidates locally pass. No parent acceptance checkbox closed; broad engineering/refactors, research integration, OS aggregate controls and independent acceptance remain open. Stage unchanged.
+
+### Consolidated increment 03
+
+GOV-09 descriptor-specific I/O, RME II signed epoch binding and OMLE/015B frozen declared domain model now pass local regressions. See [increment 03](consolidated_limitation_increment_03.md). No parent checkbox closed. Full new-head CI required; stage unchanged.
+
+### Consolidated increment 04 — independent bounded algebra verification
+
+Lower-set interpolation and executable-snapshot pin binding repair the independent RDTE verifier's avoidable Cartesian work and injected pin mismatch. Five focused tests pass, including 48 exact/altered-target pairs. See [increment 04](consolidated_limitation_increment_04.md). Full new-head CI and broader closure criteria remain open; no parent checkbox closed.
+
+### Consolidated increment 05 — support-aware exact grid
+
+Optional bounded support-envelope proof mode, metered planning, exact fallback and 8/8 focused local tests. On the constructed sixth-power sum, 25 versus 210 points, total work 1393 versus 10710 and median 0.844 versus 4.889 ms (nine local runs each). Default degree mode and RDTE routing unchanged; whole-workload characterization, general cancellations and broader closure matrix remain open. See [increment 05](consolidated_limitation_increment_05.md). No parent gate closed.
+
+### Consolidated increment 06 — RME II replay commitment consistency
+
+Freeze replay snapshots, trust history and public key policy entries before validation; recheck final replay head before exposing receipt. Five focused boundary regressions fail on predecessor and pass after repair using exact retrieved interface excerpts and mocked graph/storage boundaries. Actual public-key signature verification exercised. Explicit Discovery coverage added. See [increment 06](consolidated_limitation_increment_06.md). Full installed-package CI, authority deployment and broader closure matrix remain open. No parent acceptance gate closed.
+
+### Consolidated increment 07 — budget-preserving automatic grid selection
+
+Optional auto mode reserves a fitting degree-grid budget, bounds speculative planning to at most one-eighth of baseline evaluation work, and falls back without dropping proof points. Twelve focused tests pass; 48 seeded identities and altered targets tested. Matched local metered work 26087 -> 22291 (13 improved, 35 incurred overhead). Default degree mode unchanged. See [increment 07](consolidated_limitation_increment_07.md). Full CI and broader closure matrix remain open; no parent checkbox closed.
+
+### Consolidated increment 08 — exact signed-alias degree refinement
+
+Recognize bounded exact structural cancellation and zero products in the independent verifier's degree/support bounds without rewriting its pinned executable or skipping intermediate bit checks. Two new regressions failed on predecessor; all 15 focused tests pass after repair (including one retained safety control). See [increment 08](consolidated_limitation_increment_08.md). Full installed-package CI and broader closure matrix remain open; no parent checkbox closed.
+
+### Consolidated increment 09 — verified input snapshots and integrated grid selection
+
+Snapshot primary DAG, proof graph, external pins and residual claims before commitment replay; expose explicit independent degree/support/auto grid mode in synthesis, with default degree and shared work budget retained. Seven new regressions fail on predecessor, 36 actual production-module subset tests pass after repair. Constructed mixed sparse synthesis: 5240 -> 2963 total metered work, identical 15/13 arithmetic-operation DAGs. Snapshot validation overhead not included in meter; full CI required. See [increment 09](consolidated_limitation_increment_09.md). No parent checkbox closed.
+
+### Consolidated increment 10 — replayable independent grid certificates
+
+Add grid_identity proof graph rule and emit content-addressed replay inputs for independently verified residual programs. Existing acceptance, revocation and shared budget retained. Four new graph controls and 40 combined actual mathematical subset tests pass; full authenticated storage/recovery integration test added for CI, not run locally. See [increment 10](consolidated_limitation_increment_10.md). No parent checkbox closed or stage merge.
+
+### Consolidated increment 11 — recurrent transition consistency
+
+Capture appended graph and both trust/revocation sequences before audit and serialization. Two deterministic transition regressions fail on predecessor and pass after repair. Actual signed grid-certificate persistence, revocation and ancestry recovery pass locally; combined exact production subset 43/43 tests. See [increment 11](consolidated_limitation_increment_11.md). Full installed-package CI and broader closure matrix remain open; no parent checkbox closed or stage merge.
+
+### Consolidated increment 12 — authenticated local head publication
+
+Add authenticated Ed25519 local head compare-and-swap and recovery, with independently retained prior digest and freshness floor, complete ancestry replay, bounded regular-file reads, cooperative locking, atomic replace/fsync and verified identical retry. Four new filesystem/authority controls and 47 combined local production-subset tests pass. No actual power-loss, distributed authority, mandatory application integration or performance claim. See [increment 12](consolidated_limitation_increment_12.md). Full CI and broader closure matrix remain open; no parent checkbox closed or stage merge.
+
+### Consolidated increment 13 — recurrent replay efficiency
+
+Reuse validated prior state in shared transition kernel; retain full proof audit, canonical byte comparison, two-pass storage reads and explicit final-head check. Three new controls, 50/50 actual local subset tests. Matched 32-generation fixture: direct loads 95 -> 32, filesystem loads 191 -> 128; median 118.966 -> 65.372 ms and 207.227 -> 153.957 ms respectively (seven runs per arm). See [increment 13](consolidated_limitation_increment_13.md). Full CI and broader closure matrix remain open; no parent checkbox closed or stage merge.
+
+### Consolidated increment 14 — indexed proof-graph scheduling
+
+Dependency-indexed sorted readiness waves preserve proof budget, status order, revocation and recurrent snapshot bytes. 52/52 local production-subset tests, 72 seeded topology fixtures and 18 actual old/new receipt comparisons. On the constructed 241-node deep proof graph, scheduling median 0.561072 -> 0.087564 ms; full audit 9.322781 -> 8.793619 ms. No general runtime or memory claim. See [increment 14](consolidated_limitation_increment_14.md). Full CI and broader closure matrix remain open; no parent checkbox closed or stage merge.
+
+### Consolidated increment 15 — primary DAG polynomial liveness
+
+Release expanded polynomial references after their last validated DAG use, preserving exact evaluation and receipt accounting. Isolated production subset 54/54 tests; old/new receipts match at seven work limits. On a constructed 127-instruction fixture, tracked live combination maps 122 -> 61; traced Python peak 262448 -> 83296 bytes (68.3% reduction); median runtime 3.229738 -> 3.198157 ms. No RSS or general speed claim. See [increment 15](consolidated_limitation_increment_15.md). Full CI and broader closure matrix remain open; no parent checkbox closed or stage merge.
+
+### Consolidated increment 16 — verified direct DAG power lowering
+
+Optional binary power lowering and dag_portfolio compare verified executable forms including the expanded residual itself, retaining the linear default and shared work budget. 58/58 isolated production-subset tests; 63 constructed power-subset cases. Among 60 matched cases, 15 improved and 45 tied; selected arithmetic cost 397 -> 380, metered search/proof work 39770 -> 49718. Preserve increased acquisition cost and opt-in policy. See [increment 16](consolidated_limitation_increment_16.md). Full CI and broader closure matrix remain open; no parent checkbox closed or stage merge.
+
+### Consolidated increment 17 — invocation-local verified DAG deduplication
+
+Opt-in direct portfolio candidate reuses primary exact-proof cost only for identical canonical program bytes and matching commitment within a single synthesis. Charges compilation and key-byte work; both independent grid replays and final repair audit remain mandatory when selected. Added five regression cases in the existing power-portfolio test file. Local checkout unavailable; tests and performance comparison not yet verified in this session. See [increment 17](consolidated_limitation_increment_17.md). No parent checkbox closed or stage merge.
+
+### Consolidated increment 18 — bounded decoded DAG candidate retention
+
+Prepared streaming winner selection retaining baseline and best eligible decoded programs rather than all compiled candidates. Preserves earliest tie, mode-specific baseline eligibility, complete candidate verification, shared work meter and selected independent proof auditing. Six parameterized full-list-oracle regression cases added; local tests and memory benchmarks not executed due to GitHub DNS failure. See [increment 18](consolidated_limitation_increment_18.md). No parent checkbox closed or stage merge.
+
+## PR #43 handoff
+
+See [frozen handoff](pr43_stage_handoff.md) for all 17 checked and 85 open items at consolidation. No acceptance item is closed by the owner-authorized software merge; continue on the sole successor branch after exact-head validation.

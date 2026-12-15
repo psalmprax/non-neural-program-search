@@ -396,3 +396,23 @@ def test_struct006_adapter_propagates_fourier_motzkin_arithmetic_abstention():
     )
     assert result.transformed_source_constraints == ()
     assert result.target_constraints == ()
+
+
+def test_shared_constraint_types_and_authoritative_verdict():
+    from umsd import _linear_constraints as types
+    from umsd import constraint_preservation as compat
+    from umsd import polyhedral_equivalence as poly
+    assert compat.LinearConstraint is types.LinearConstraint
+    assert compat.LinearConstraintSet is poly.LinearConstraintSet is types.LinearConstraintSet
+    assert compat.ConstraintPreservationInputError is poly.ConstraintPreservationInputError is types.ConstraintPreservationInputError
+    with pytest.raises(compat.ConstraintPreservationInputError):
+        types.LinearConstraint((0.5,), "LE", 1)
+    source, target = zero_field("x"), zero_field("y")
+    left = types.LinearConstraintSet(("x",), (constraint((1,), "LE", 2),))
+    for bound, status in ((1, CONSTRAINT_DOMAIN_PRESERVED), (2, CONSTRAINT_DOMAIN_NOT_PRESERVED)):
+        right = LinearConstraintSet(("y",), (constraint((1,), "LE", bound),))
+        direct = poly.verify_polyhedral_equivalence(source, target, ((2,),), left, right)
+        wrapped = compat.adjudicate_linear_constraint_preservation(source, target, ((2,),), left, right)
+        assert wrapped.status == status
+        assert wrapped.polyhedral_verification == direct
+        assert wrapped.complete == direct.complete

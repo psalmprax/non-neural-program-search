@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from fractions import Fraction
 from typing import Sequence
 
-from .constraint_preservation import (
+from ._linear_constraints import (
     ConstraintPreservationInputError,
     LinearConstraintSet,
 )

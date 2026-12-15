@@ -12,6 +12,15 @@ on:
       - "tests/test_native_cache.py"
       - "tests/test_archive_boundary.py"
       - "scripts/audit_codebase.py"
+      - "scripts/audit_package_boundary.py"
+      - "scripts/static_components.py"
+      - "tests/test_static_components.py"
+      - "tests/test_package_boundary.py"
+      - "tests/test_fork_guard.py"
+      - "tests/test_structured_transport.py"
+      - "scripts/compare_discovery_junit.py"
+      - "tests/test_discovery_junit_profile.py"
+      - "tests/test_retention_identity.py"
       - "scripts/probe_package.py"
       - "tests/test_engineering_audit.py"
       - ".github/workflows/engineering.yml"
@@ -26,6 +35,15 @@ on:
       - "tests/test_native_cache.py"
       - "tests/test_archive_boundary.py"
       - "scripts/audit_codebase.py"
+      - "scripts/audit_package_boundary.py"
+      - "scripts/static_components.py"
+      - "tests/test_static_components.py"
+      - "tests/test_package_boundary.py"
+      - "tests/test_fork_guard.py"
+      - "tests/test_structured_transport.py"
+      - "scripts/compare_discovery_junit.py"
+      - "tests/test_discovery_junit_profile.py"
+      - "tests/test_retention_identity.py"
       - "scripts/probe_package.py"
       - "tests/test_engineering_audit.py"
       - ".github/workflows/engineering.yml"
@@ -47,6 +65,12 @@ jobs:
       - name: Test characterization tools and real packaging fixture
         run: |
           python -m unittest discover -s tests -p test_engineering_audit.py -v
+          python -m unittest discover -s tests -p test_package_boundary.py -v
+          python -m unittest discover -s tests -p test_static_components.py -v
+          python -m unittest discover -s tests -p test_fork_guard.py -v
+          SCIENTIA_REQUIRE_SEAL=1 python -m unittest discover -s tests -p test_structured_transport.py -v
+          python -m unittest discover -s tests -p test_discovery_junit_profile.py -v
+          python -m unittest discover -s tests -p test_retention_identity.py -v
           python -m unittest discover -s tests -p test_native_packaging.py -v
           python -m unittest discover -s tests -p test_native_cache.py -v
           python -m unittest discover -s tests -p test_archive_boundary.py -v
@@ -57,6 +81,13 @@ jobs:
       - name: Require independent sdist-derived installation checks
         if: ${{ success() || failure() }}
         run: python scripts/probe_package.py --root . --output engineering-sdist-probe.json --require-smokes --from-sdist
+      - name: Require reviewed actual wheel dependency boundaries
+        run: >-
+          python scripts/audit_package_boundary.py
+          --inventory engineering-inventory.json
+          --direct engineering-package-probe.json
+          --derived engineering-sdist-probe.json
+          --output engineering-package-boundary.json --require-reviewed --require-acyclic
       - name: Upload evidence, including reported packaging failures
         if: always()
         uses: actions/upload-artifact@v4
@@ -67,3 +98,4 @@ jobs:
             engineering-inventory.json
             engineering-package-probe.json
             engineering-sdist-probe.json
+            engineering-package-boundary.json

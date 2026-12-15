@@ -5,8 +5,8 @@ representation of all equivalent polynomials. No arbitrary code execution.
 """
 from hashlib import sha256
 from fractions import Fraction
-from .reasoning_graph import (_bounded, _json, _expr, _int, _q, _pin, _normal,
-                              _combine, Budget, MAX_OPS)
+from ._rational_kernel import (_bounded, _json, _expr, _int, _q, _pin, _normal,
+                               _combine, Budget, MAX_OPS, _snapshot)
 
 MAX_INSTRUCTIONS = 1024
 
@@ -16,12 +16,15 @@ def pin(program):
     return sha256(_json(program)).hexdigest()
 
 
-def compile_dag(expression, *, dimension, max_ops=MAX_OPS):
+def compile_dag(expression, *, dimension, max_ops=MAX_OPS, power_strategy='linear'):
     """Lower tree to arithmetic instructions and share identical instructions.
 
     unshared_cost counts arithmetic emissions before hash-consing (power
     lowering already reuses its base). It is not a measured runtime.
+    Binary lowering is optional; the linear default preserves existing pins.
     """
+    if type(power_strategy) is not str or power_strategy not in ('linear', 'binary'):
+        raise ValueError('invalid power strategy')
     d = _int(dimension, 1, 4)
     _bounded(expression)
     expr = _expr(expression, d)
@@ -45,6 +48,11 @@ def compile_dag(expression, *, dimension, max_ops=MAX_OPS):
         return cache[key]
 
     def power(base, k):
+        if power_strategy == 'binary' and k > 1:
+            if k % 2:
+                return emit('mul', power(base, k-1), base)
+            half = power(base, k//2)
+            return emit('mul', half, half)
         acc = base
         for _ in range(k - 1):
             acc = emit('mul', acc, base)
@@ -133,6 +141,8 @@ def verify(program, expression, *, dimension, expected_pin, max_ops=MAX_OPS):
     Pin authenticates nothing by itself: caller retains expected pin externally.
     Cost is recomputed from validated instructions, never taken from producer.
     """
+    program = _snapshot(program)
+    expression = _snapshot(expression)
     d, ins, output = _validate(program)
     if not _pin(expected_pin) or pin(program) != expected_pin:
         raise ValueError('program commitment mismatch')
@@ -141,10 +151,17 @@ def verify(program, expression, *, dimension, expected_pin, max_ops=MAX_OPS):
     _bounded(expression)
     expr = _expr(expression, d)
     budget = Budget(max_ops)
+    # Determine the final consumer of each validated instruction. Retain the
+    # output for the comparison even if it has no downstream consumer.
+    last_use = [-1]*len(ins)
+    for i, row in enumerate(ins):
+        if row[0] in ('add', 'mul', 'neg'):
+            for ref in row[1:]:
+                last_use[ref] = i
     values = []
     cost = sum(i[0] in ('add', 'mul', 'neg') for i in ins)
     try:
-        for row in ins:
+        for i, row in enumerate(ins):
             budget.charge(1)
             op = row[0]
             if op == 'const':
@@ -152,10 +169,15 @@ def verify(program, expression, *, dimension, expected_pin, max_ops=MAX_OPS):
             elif op == 'var':
                 e = tuple(int(j == row[1]) for j in range(d)); p = {e:Fraction(1)}
             elif op == 'neg':
-                a = values[row[1]]; budget.charge(len(a)); p = {e:-c for e,c in a.items()}
+                budget.charge(len(values[row[1]]))
+                p = {e:-c for e,c in values[row[1]].items()}
             else:
                 p = _combine(values[row[1]], values[row[2]], op, budget)
             values.append(p)
+            if op in ('add', 'mul', 'neg'):
+                for ref in row[1:]:
+                    if last_use[ref] == i:
+                        values[ref] = None
         status = 'EXACT_PROOF' if values[output] == _normal(expr, d, budget) else 'REJECTED'
     except ArithmeticError:
         status = 'BUDGET_EXHAUSTED'

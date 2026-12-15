@@ -1,8 +1,5 @@
 """Small postfix programs for ordering centered, unit-length feature vectors."""
 
-import numpy as np
-
-
 SIGNALS = ("linear", "smooth", "simple", "quadratic", "rank", "concentration")
 _BINARY = {"max": max, "min": min, "mean": lambda x, y: (x + y)/2, "mul": lambda x, y: x*y}
 OPERATORS = tuple(_BINARY)
@@ -28,12 +25,16 @@ def validate_rule(tokens) -> tuple[str, ...]:
 
 
 def _centered(values):
+    import numpy as np
+
     centered = values - values.mean()
     norm = np.linalg.norm(centered)
     return centered / norm if norm > 1e-12 else np.zeros_like(centered)
 
 
 def _ranks(values):
+    import numpy as np
+
     # Give equal observations their average rank for Spearman correlation.
     _, index, counts = np.unique(values, return_inverse=True, return_counts=True)
     midpoints = counts.cumsum() - (counts + 1)/2
@@ -42,6 +43,8 @@ def _ranks(values):
 
 def priority_key(ranking, target):
     """Build a descending sort key for a single fold. Ties favor correlation."""
+    import numpy as np
+
     if ranking == "linear":
         return lambda f: abs(f.direction @ target)
     rule = HYBRID if ranking == "hybrid" else validate_rule(ranking)

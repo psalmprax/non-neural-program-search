@@ -15,17 +15,18 @@ import mmap
 from math import isfinite
 from time import monotonic
 
-from . import _inverse, _operator, rdte
+from . import _inverse, _operator, _rdte_core as rdte
 from ._rdte_arithmetic import fit_arithmetic, verify_arithmetic
 from ._rdte_tensor import fit_tensor, verify_tensor
 from ._sparse import SparseLimits
-from .discovery import _counterexample, _execute, _integer
+from .discovery import PolynomialDiscovery, _counterexample, _execute, _integer
 from .domains import DOMAINS, fit_domain
 from .isolation import IsolationError, run_isolated
+from ._structured_transport import run_request
 from .portfolio import DiscoveryBudget, DiscoveryPortfolio, _ReservedInputs
 from .proposers import (
     DiscoveryProblem, Expression, _canonical_json, _problem_checkpoint_digest,
-    _tuple_tree, expression_complexity, expression_text,
+    _tuple_tree, _plain_json, _freeze_json, expression_complexity, expression_text,
 )
 from .science import ScienceOptions, fit_science
 from .validation import SealedHoldout, _encode, _error, calibration_rank
@@ -355,7 +356,115 @@ def _guarded(fn, args):
         return dict(status="INVALID_EVIDENCE", trace=[], measurements=[])
 
 
-def _run(fn, *args, budget, deadline, usage, search=False):
+
+def _structured_problem(problem):
+    if problem is None:
+        return None
+    if type(problem) is not DiscoveryProblem:
+        raise IsolationError("UNSUPPORTED")
+    return dict(problem_id=problem.problem_id, variable_names=problem.variable_names,
+                target_name=problem.target_name, train_x=problem.train_x,
+                train_y=problem.train_y, metadata=problem.metadata)
+
+
+def _structured_inputs(inputs):
+    if type(inputs) is not _ReservedInputs:
+        raise IsolationError("UNSUPPORTED")
+    return dict(variable_names=inputs.variable_names, target_name=inputs.target_name,
+                train_x=inputs.train_x, metadata=inputs.metadata)
+
+
+def _structured_library(library):
+    if library is None:
+        return None
+    # Only the built-in in-memory library, not subclass behavior, callbacks
+    # or external storage. Preserve insertion order of already admitted maps.
+    if (type(library) is not PolynomialDiscovery
+            or library.verification_timeout is not None
+            or library.verification_memory_bytes is not None):
+        raise IsolationError("UNSUPPORTED")
+    if len(library._operations) > 4096:
+        raise IsolationError("RESOURCE_LIMIT")
+    return list(library._operations.items())
+
+
+def _restore_structured_library(data):
+    if data is None:
+        return None
+    if type(data) is not list or len(data) > 4096:
+        raise ValueError("invalid library snapshot")
+    library = PolynomialDiscovery()
+    for template, params in data:
+        template, params = _tuple_tree(template), tuple(params)
+        if (not params or params != tuple(f"arg{i}" for i in range(len(params)))
+                or len(params) > 64 or expression_complexity(template) > 63
+                or template in library._operations):
+            raise ValueError("invalid library template")
+        library._operations[template] = params
+    return library
+
+
+def _structured_request(fn, args):
+    """Assemble shallow stable views; the transport bounds their encoding.
+
+    Only built-in no-callback operations, never final labels. Callers must
+    not mutate the underlying inputs while preparing the wire request.
+    """
+    if fn is _propose:
+        problem, reserved, budget, strategy, options, portfolio, registry, oracle, history, policy, _ = args
+        if (strategy not in STRATEGIES or any(x is not None for x in
+                (registry, oracle, history, policy, portfolio.residual_engine))):
+            raise IsolationError("UNSUPPORTED")
+        operation = "propose"
+        data = dict(problem=_structured_problem(problem), inputs=_structured_inputs(reserved),
+                    budget=asdict(budget), strategy=strategy, options=options,
+                    library=_structured_library(portfolio.library))
+    elif fn is _verify:
+        problem, inputs, cal, alpha, reference, candidate, samples, budget, options, library, registry = args
+        if registry is not None or candidate["strategy"] not in STRATEGIES:
+            raise IsolationError("UNSUPPORTED")
+        operation = "verify"
+        data = dict(problem=_structured_problem(problem), inputs=_structured_inputs(inputs),
+                    calibration=_structured_problem(cal), alpha=alpha, reference=reference,
+                    candidate=candidate, samples=samples, budget=asdict(budget), options=options,
+                    library=_structured_library(library))
+    else:
+        raise IsolationError("UNSUPPORTED")
+    return dict(schema="scientia-structured-worker-v1", operation=operation,
+                data=data)
+
+
+def _structured_dispatch(operation, data):
+    common = {"problem", "inputs", "budget", "options", "library"}
+    extra = ({"strategy"} if operation == "propose" else
+             {"calibration", "alpha", "reference", "candidate", "samples"})
+    if operation not in ("propose", "verify") or type(data) is not dict or set(data) != common | extra:
+        raise ValueError("invalid structured request")
+    problem = DiscoveryProblem(**data["problem"])
+    rows = data["inputs"]
+    if set(rows) != {"variable_names", "target_name", "train_x", "metadata"}:
+        raise ValueError("invalid reserved inputs")
+    inputs = _ReservedInputs(tuple(rows["variable_names"]), rows["target_name"],
+                             tuple(_freeze_json(r) for r in rows["train_x"]),
+                             _freeze_json(rows["metadata"]))
+    budget = DiscoveryBudget(**data["budget"])
+    library = _restore_structured_library(data["library"])
+    if operation == "propose":
+        if data["strategy"] not in STRATEGIES:
+            raise ValueError("unregistered strategy")
+        # No oracle: no purchase attempts or inherited mmap state.
+        args = (problem, inputs, budget, data["strategy"], data["options"],
+                DiscoveryPortfolio(library), None, None, None, None, bytearray(1))
+        return _guarded(_propose, args)
+    if data["candidate"]["strategy"] not in STRATEGIES:
+        raise ValueError("unregistered strategy")
+    cal = DiscoveryProblem(**data["calibration"]) if data["calibration"] is not None else None
+    args = (problem, inputs, cal, data["alpha"], _tuple_tree(data["reference"]),
+            data["candidate"], data["samples"], budget, data["options"], library, None)
+    return _guarded(_verify, args)
+
+
+def _run(fn, *args, budget, deadline, usage, search=False, sealed=False):
     remaining = deadline - monotonic()
     if remaining <= 0:
         raise IsolationError("TIME_LIMIT")
@@ -364,19 +473,42 @@ def _run(fn, *args, budget, deadline, usage, search=False):
         memory = min(memory or budget.oracle_memory_bytes, budget.oracle_memory_bytes)
     metrics = {}
     usage.append(metrics)
-    return run_isolated(_guarded, fn, args, timeout=remaining, memory_bytes=memory, metrics=metrics,
-                        cpu_seconds=budget.cpu_seconds, output_bytes=budget.output_bytes)
+    if sealed:
+        # A requested policy never falls back to trusted legacy callbacks.
+        request = _structured_request(fn, args)
+        return run_request(request, deadline=deadline, memory_bytes=memory,
+                           cpu_seconds=budget.cpu_seconds, output_bytes=budget.output_bytes,
+                           metrics=metrics, normalize_mappings=True, sealed=True)
+    try:
+        return run_isolated(_guarded, fn, args, timeout=remaining, memory_bytes=memory, metrics=metrics,
+                            cpu_seconds=budget.cpu_seconds, output_bytes=budget.output_bytes)
+    except IsolationError as exc:
+        if exc.status != "UNSUPPORTED":
+            raise
+        # The legacy guard refused before executing the callable. Only the
+        # fixed data-only built-ins can use a fresh interpreter.
+        request = _structured_request(fn, args)
+        return run_request(request, deadline=deadline, memory_bytes=memory,
+                           cpu_seconds=budget.cpu_seconds, output_bytes=budget.output_bytes,
+                           metrics=metrics, normalize_mappings=True)
 
 
 def discover(problem: DiscoveryProblem, budget: DiscoveryBudget, evidence: Evidence, *,
              strategy="auto", options=None, oracle=None, library=None, residual_engine=None,
-             history=None, policy=None, registry=None) -> Report:
+             history=None, policy=None, registry=None, sealed_worker=False) -> Report:
     """Freeze a single model before one-use grading. Only proofs allow refinement.
 
     Auto selects the exact portfolio at zero tolerance and cross-validated
     numerical models otherwise. Use a domain name for its specialized grammar.
     cpu_seconds and memory_bytes apply per worker, max_seconds to the whole run.
+    sealed_worker is an opt-in post-import compute-only policy for fixed
+    data-only built-ins, requiring explicit finite CPU and memory caps.
+    No unsealed fallback; file-backed lazy imports may be refused. This
+    runtime option does not change mathematical certificate semantics.
     """
+    if type(sealed_worker) is not bool or (sealed_worker and
+            (budget.cpu_seconds is None or budget.memory_bytes is None)):
+        raise ValueError("sealed worker requires boolean policy and explicit CPU/memory limits")
     start = monotonic()
     deadline = start + budget.max_seconds
     inputs, binding, reserved = _splits(problem, evidence)
@@ -425,7 +557,8 @@ def discover(problem: DiscoveryProblem, budget: DiscoveryBudget, evidence: Evide
         for attempt in range(budget.max_refinements + 1):
             proposal = _run(_propose, training, forbidden, budget, strategy, options, portfolio,
                             registry, oracle if not attempt else None, history, policy, attempts,
-                            deadline=deadline, budget=budget, usage=usage, search=True)
+                            deadline=deadline, budget=budget, usage=usage, search=True,
+                            sealed=sealed_worker)
             trace.extend(proposal["trace"])
             measurements.extend(proposal["measurements"])
             if proposal.get("decision"):
@@ -439,7 +572,8 @@ def discover(problem: DiscoveryProblem, budget: DiscoveryBudget, evidence: Evide
                 fit_options = {"signed_divisors": True} if signed else {}
             checked = _run(_verify, problem, inputs, evidence.calibration, evidence.alpha,
                            evidence.reference, candidate, measurements + witnesses, budget,
-                           fit_options, library, registry, deadline=deadline, budget=budget, usage=usage)
+                           fit_options, library, registry, deadline=deadline, budget=budget, usage=usage,
+                           sealed=sealed_worker)
             if checked["status"] == "CHECKED":
                 break
             trace.append([candidate["strategy"], checked["status"]])

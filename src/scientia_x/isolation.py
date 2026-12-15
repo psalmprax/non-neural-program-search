@@ -14,6 +14,7 @@ import sys
 import threading
 import time
 from contextlib import suppress
+from ._fork_guard import single_native_task
 
 _MAX_PACKET = 64 * 1024
 _ERRORS = {b"M": "MEMORY_LIMIT", b"R": "RESULT_LIMIT"}
@@ -29,34 +30,38 @@ def _execute(fn, args, kwargs, memory_bytes, cpu_seconds, output_bytes):
     import resource
 
     os.setsid()
+    # Match the structured worker even when no CPU cap is requested.
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    # An inherited CPU limit is still effective when the request does not
+    # specify a tighter limit. Never inherit a disabled soft-limit signal.
+    signal.signal(signal.SIGXCPU, signal.SIG_DFL)
+    signal.pthread_sigmask(signal.SIG_UNBLOCK, {signal.SIGXCPU})
     if cpu_seconds is not None:
-        # Python normally ignores SIGXCPU. Allow the kernel to terminate this
-        # process at the soft limit and leave one second of hard-limit backup.
-        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
-        signal.signal(signal.SIGXCPU, signal.SIG_DFL)
-        signal.pthread_sigmask(signal.SIG_UNBLOCK, {signal.SIGXCPU})
         soft, hard = resource.getrlimit(resource.RLIMIT_CPU)
         limit = min(v for v in (cpu_seconds, soft, hard) if v != resource.RLIM_INFINITY)
         ceiling = limit + 1 if hard == resource.RLIM_INFINITY else min(hard, limit + 1)
         resource.setrlimit(resource.RLIMIT_CPU, (limit, ceiling))
 
-    if memory_bytes is not None:
+    # Lowering RLIMIT_AS does not unmap existing memory. Check the effective
+    # inherited/requested cap before dispatch, including without a request cap.
+    soft, hard = resource.getrlimit(resource.RLIMIT_AS)
+    limit = min((v for v in (memory_bytes or resource.RLIM_INFINITY, soft, hard)
+                 if v != resource.RLIM_INFINITY), default=resource.RLIM_INFINITY)
+    if limit != resource.RLIM_INFINITY:
         with open("/proc/self/statm", "rb") as stat:
             current = int(stat.read().split()[0]) * os.sysconf("SC_PAGE_SIZE")
-        if current > memory_bytes:
+        if current > limit:
             return b"M"
-        soft, hard = resource.getrlimit(resource.RLIMIT_AS)
-        limit = min(v for v in (memory_bytes, soft, hard) if v != resource.RLIM_INFINITY)
-        resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
+        if memory_bytes:
+            resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
+
+    # Share the fresh worker's bounded result preflight. Import only in the
+    # Linux child, after setting its resource limits; no package startup or
+    # entry-point execution is required by this helper.
+    from ._result_packet import result_packet
 
     result = fn(*args, **kwargs)
-    packet = bytearray(b"=")
-    for chunk in json.JSONEncoder(allow_nan=False).iterencode(result):
-        data = chunk.encode("utf-8")
-        if len(data) + len(packet) > output_bytes:
-            return b"R"
-        packet.extend(data)
-    return packet
+    return result_packet(result, output_bytes)
 
 
 def _worker(channel, fn, args, kwargs, memory_bytes, cpu_seconds, output_bytes):
@@ -77,6 +82,13 @@ def run_isolated(fn, *args, timeout: float, memory_bytes: int | None = None,
                  metrics: dict | None = None, **kwargs):
     """Run a trusted callback in a disposable process from single-threaded Linux.
 
+    A native-task snapshot immediately before fork rejects known multithreaded
+    or unverifiable states. Callers must also prevent concurrent native thread
+    creation; the check cannot close that race. The caller must retain exclusive
+    child-reaping ownership and leave SIGCHLD at its default disposition. No
+    concurrent global waitpid or signal-disposition changes. No untrusted-code
+    sandbox.
+
     timeout limits wall time. cpu_seconds caps per-process CPU. memory_bytes
     caps virtual memory per process, including inherited mappings. output_bytes
     bounds the JSON packet, including its one-byte prefix. When supplied,
@@ -96,7 +108,7 @@ def run_isolated(fn, *args, timeout: float, memory_bytes: int | None = None,
     if metrics is not None and not isinstance(metrics, dict):
         raise ValueError("metrics must be a dictionary")
     if (sys.platform != "linux" or threading.active_count() != 1
-            or signal.getsignal(signal.SIGCHLD) == signal.SIG_IGN):
+            or signal.getsignal(signal.SIGCHLD) != signal.SIG_DFL):
         raise IsolationError("UNSUPPORTED")
 
     deadline = time.monotonic() + timeout
@@ -105,6 +117,10 @@ def run_isolated(fn, *args, timeout: float, memory_bytes: int | None = None,
     except OSError as exc:
         raise IsolationError("WORKER_ERROR") from exc
     with rx, tx:
+        if not single_native_task():
+            raise IsolationError("UNSUPPORTED")
+        if time.monotonic() >= deadline:
+            raise IsolationError("TIME_LIMIT")
         try:
             pid = os.fork()
         except OSError as exc:

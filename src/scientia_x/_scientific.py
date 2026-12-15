@@ -7,8 +7,6 @@ from itertools import combinations_with_replacement
 from math import cos, exp, fsum, isfinite, sin
 from typing import Callable, Iterator, Mapping
 
-import numpy as np
-
 from .proposers import DiscoveryProblem
 
 
@@ -22,6 +20,8 @@ class ScientificModel:
 
 def _least_squares(design, y, split):
     """Four Huber reweighting steps, including denominator correction for ratios."""
+    import numpy as np
+
     scales = np.max(np.abs(design), axis=0)
     if np.any(scales == 0):
         raise ValueError("unidentifiable feature")
@@ -47,6 +47,8 @@ def _least_squares(design, y, split):
 
 
 def _fit(problem, y, scale, names, family, parameter):
+    import numpy as np
+
     n = len(names)
     width = {"polynomial": 1 + n + (n*(n+1)//2 if parameter == 2 else 0),
              "rational": 1 + 2*parameter, "sin": 3, "exp": 2}[family]
@@ -125,6 +127,8 @@ def _fit(problem, y, scale, names, family, parameter):
 
 def fit_models(problem: DiscoveryProblem, *, max_models: int) -> Iterator[ScientificModel | None]:
     """Yield one entry per attempted family and parameter, including failed fits."""
+    import numpy as np
+
     if type(max_models) is not int or max_models < 0:
         raise ValueError("max_models must be a nonnegative integer")
     names = problem.variable_names
