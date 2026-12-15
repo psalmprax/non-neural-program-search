@@ -71,6 +71,34 @@ def _annihilator(p, budget):
     return valid
 
 
+def _dependency_layers(table):
+    """Yield the original sorted readiness waves, indexing each edge once.
+
+    This is not a priority-queue topological order: newly ready nodes must
+    wait until the next wave, preserving proof-budget allocation and receipts.
+    Caller has checked unique IDs, unique dependencies and their existence.
+    """
+    pending = {i: len(n['dependencies']) for i, n in table.items()}
+    dependents = {i: [] for i in table}
+    for i, record in table.items():
+        for dependency in record['dependencies']:
+            dependents[dependency].append(i)
+    ready = sorted(i for i, count in pending.items() if not count)
+    remaining = len(table)
+    while remaining:
+        if not ready:
+            raise ValueError('cyclic graph')
+        yield ready
+        remaining -= len(ready)
+        following = []
+        for i in ready:
+            for dependent in dependents[i]:
+                pending[dependent] -= 1
+                if not pending[dependent]:
+                    following.append(dependent)
+        ready = sorted(following)
+
+
 def audit(nodes, *, trusted_pins=(), revoked_ids=(), max_ops=MAX_OPS):
     """Deterministically replay graph; return statuses and counted proof work.
 
@@ -108,11 +136,7 @@ def audit(nodes, *, trusted_pins=(), revoked_ids=(), max_ops=MAX_OPS):
         raise ValueError('unknown revoked node')
     budget = Budget(max_ops)
     done, conclusions, claims = {},{},{}
-    remaining=set(table)
-    while remaining:
-        ready=sorted(i for i in remaining if all(d in done for d in table[i]['dependencies']))
-        if not ready:
-            raise ValueError('cyclic graph')
+    for ready in _dependency_layers(table):
         for i in ready:
             n=table[i];k,p,ds=n['kind'],n['payload'],n['dependencies']
             status, conclusion='UNRESOLVED',None
@@ -225,7 +249,6 @@ def audit(nodes, *, trusted_pins=(), revoked_ids=(), max_ops=MAX_OPS):
                 status='QUARANTINED'
             done[i]=status
             conclusions[i]=conclusion
-            remaining.remove(i)
     # An unverified hypothesis remains a hypothesis; accepted proof nodes
     # separately provide its evidence, without mutating content-addressed IDs.
     return dict(schema='rme-graph-audit-v1',statuses=done,conclusions=conclusions,

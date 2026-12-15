@@ -125,3 +125,7 @@ Add authenticated Ed25519 local head compare-and-swap and recovery, with indepen
 ### Consolidated increment 13 — recurrent replay efficiency
 
 Reuse validated prior state in shared transition kernel; retain full proof audit, canonical byte comparison, two-pass storage reads and explicit final-head check. Three new controls, 50/50 actual local subset tests. Matched 32-generation fixture: direct loads 95 -> 32, filesystem loads 191 -> 128; median 118.966 -> 65.372 ms and 207.227 -> 153.957 ms respectively (seven runs per arm). See [increment 13](consolidated_limitation_increment_13.md). Full CI and broader closure matrix remain open; no parent checkbox closed or stage merge.
+
+### Consolidated increment 14 — indexed proof-graph scheduling
+
+Dependency-indexed sorted readiness waves preserve proof budget, status order, revocation and recurrent snapshot bytes. 52/52 local production-subset tests, 72 seeded topology fixtures and 18 actual old/new receipt comparisons. On the constructed 241-node deep proof graph, scheduling median 0.561072 -> 0.087564 ms; full audit 9.322781 -> 8.793619 ms. No general runtime or memory claim. See [increment 14](consolidated_limitation_increment_14.md). Full CI and broader closure matrix remain open; no parent checkbox closed or stage merge.
