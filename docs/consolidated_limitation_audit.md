@@ -210,3 +210,7 @@ Reuse validated prior state in shared transition kernel; retain full proof audit
 ### Consolidated increment 14 — indexed proof-graph scheduling
 
 Dependency-indexed sorted readiness waves preserve proof budget, status order, revocation and recurrent snapshot bytes. 52/52 local production-subset tests, 72 seeded topology fixtures and 18 actual old/new receipt comparisons. On the constructed 241-node deep proof graph, scheduling median 0.561072 -> 0.087564 ms; full audit 9.322781 -> 8.793619 ms. No general runtime or memory claim. See [increment 14](consolidated_limitation_increment_14.md). Full CI and broader closure matrix remain open; no parent checkbox closed or stage merge.
+
+### Consolidated increment 15 — primary DAG polynomial liveness
+
+Release expanded polynomial references after their last validated DAG use, preserving exact evaluation and receipt accounting. Isolated production subset 54/54 tests; old/new receipts match at seven work limits. On a constructed 127-instruction fixture, tracked live combination maps 122 -> 61; traced Python peak 262448 -> 83296 bytes (68.3% reduction); median runtime 3.229738 -> 3.198157 ms. No RSS or general speed claim. See [increment 15](consolidated_limitation_increment_15.md). Full CI and broader closure matrix remain open; no parent checkbox closed or stage merge.

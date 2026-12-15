@@ -143,10 +143,17 @@ def verify(program, expression, *, dimension, expected_pin, max_ops=MAX_OPS):
     _bounded(expression)
     expr = _expr(expression, d)
     budget = Budget(max_ops)
+    # Determine the final consumer of each validated instruction. Retain the
+    # output for the comparison even if it has no downstream consumer.
+    last_use = [-1]*len(ins)
+    for i, row in enumerate(ins):
+        if row[0] in ('add', 'mul', 'neg'):
+            for ref in row[1:]:
+                last_use[ref] = i
     values = []
     cost = sum(i[0] in ('add', 'mul', 'neg') for i in ins)
     try:
-        for row in ins:
+        for i, row in enumerate(ins):
             budget.charge(1)
             op = row[0]
             if op == 'const':
@@ -154,10 +161,15 @@ def verify(program, expression, *, dimension, expected_pin, max_ops=MAX_OPS):
             elif op == 'var':
                 e = tuple(int(j == row[1]) for j in range(d)); p = {e:Fraction(1)}
             elif op == 'neg':
-                a = values[row[1]]; budget.charge(len(a)); p = {e:-c for e,c in a.items()}
+                budget.charge(len(values[row[1]]))
+                p = {e:-c for e,c in values[row[1]].items()}
             else:
                 p = _combine(values[row[1]], values[row[2]], op, budget)
             values.append(p)
+            if op in ('add', 'mul', 'neg'):
+                for ref in row[1:]:
+                    if last_use[ref] == i:
+                        values[ref] = None
         status = 'EXACT_PROOF' if values[output] == _normal(expr, d, budget) else 'REJECTED'
     except ArithmeticError:
         status = 'BUDGET_EXHAUSTED'
