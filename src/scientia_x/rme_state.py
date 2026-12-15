@@ -136,10 +136,16 @@ def replay_chain(snapshots, expected_head, *, trust_history, minimum_head=None):
     not stale or forged authority supplied by the caller itself.
     """
     if (type(snapshots) not in (tuple, list) or not 1 <= len(snapshots) <= MAX_GENERATIONS
-            or type(trust_history) not in (tuple, list) or len(trust_history) != len(snapshots)
-            or pin(snapshots[-1]) != expected_head):
+            or not _pin(expected_head)):
         raise ValueError('invalid replay chain')
-    _, checked = _replay_iter(snapshots, trust_history, minimum_head=minimum_head)
+    snapshots = tuple(snapshots)
+    trust_history = _freeze_trust_history(trust_history)
+    if (not 1 <= len(snapshots) <= MAX_GENERATIONS
+            or len(trust_history) != len(snapshots) or pin(snapshots[-1]) != expected_head):
+        raise ValueError('invalid replay chain')
+    raw, checked = _replay_iter(snapshots, trust_history, minimum_head=minimum_head)
+    if pin(raw) != expected_head:
+        raise ValueError('replayed head commitment mismatch')
     return checked
 
 
@@ -281,10 +287,9 @@ def recover(directory, expected_head, *, trust_history, minimum_head=None):
     An optional externally retained minimum_head must occur in that ancestry.
     Local trusted store only; this authenticates neither external commitment.
     """
-    if not _pin(expected_head) or type(trust_history) not in (tuple, list):
+    if not _pin(expected_head):
         raise ValueError('invalid recovery contract')
-    if not 1 <= len(trust_history) <= MAX_GENERATIONS:
-        raise ValueError('invalid trust history length')
+    trust_history = _freeze_trust_history(trust_history)
     if minimum_head is not None and not _pin(minimum_head):
         raise ValueError('invalid minimum checkpoint')
     ancestry, seen = [], set()
@@ -315,10 +320,15 @@ def _freeze_trust_history(trust_history):
     if (type(trust_history) not in (list, tuple)
             or not 1 <= len(trust_history) <= MAX_GENERATIONS):
         raise ValueError('invalid checkpoint trust history')
+    trust_history = tuple(trust_history)
+    if not 1 <= len(trust_history) <= MAX_GENERATIONS:
+        raise ValueError('invalid checkpoint trust history')
     history = []
     for trust in trust_history:
-        if (type(trust) not in (list, tuple) or len(trust) > MAX_NODES
-                or any(not _pin(p) for p in trust)):
+        if type(trust) not in (list, tuple) or len(trust) > MAX_NODES:
+            raise ValueError('invalid checkpoint trust history')
+        trust = tuple(trust)
+        if len(trust) > MAX_NODES or any(not _pin(p) for p in trust):
             raise ValueError('invalid checkpoint trust history')
         history.append(tuple(sorted(set(trust))))
     return tuple(history)
@@ -414,10 +424,15 @@ def recover_public(directory, ticket, *, stream, floor_epoch, floor_head, trust_
             or type(public_policy) is not dict or not 1 <= len(public_policy) <= 16):
         raise ValueError('invalid public checkpoint contract')
     # Snapshot caller-owned policy/history before authentication and replay.
+    entries = tuple(public_policy.items())
+    if not 1 <= len(entries) <= 16:
+        raise ValueError('invalid checkpoint key policy')
     intervals = []
-    for authority, policy in public_policy.items():
-        if (type(policy) not in (tuple, list) or len(policy) != 3
-                or type(policy[0]) is not bytes or len(policy[0]) != 32
+    for authority, policy in entries:
+        if not _pin(authority) or type(policy) not in (tuple, list) or len(policy) != 3:
+            raise ValueError('invalid checkpoint key policy')
+        policy = tuple(policy)
+        if (len(policy) != 3 or type(policy[0]) is not bytes or len(policy[0]) != 32
                 or sha256(policy[0]).hexdigest() != authority
                 or type(policy[1]) is not int or type(policy[2]) is not int
                 or not 1 <= policy[1] <= policy[2] < 2**63):

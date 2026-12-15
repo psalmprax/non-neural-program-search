@@ -440,3 +440,7 @@ Lower-set interpolation and executable-snapshot pin binding repair the independe
 ### Consolidated increment 05 — support-aware exact grid
 
 Optional bounded support-envelope proof mode, metered planning, exact fallback and 8/8 focused local tests. On the constructed sixth-power sum, 25 versus 210 points, total work 1393 versus 10710 and median 0.844 versus 4.889 ms (nine local runs each). Default degree mode and RDTE routing unchanged; whole-workload characterization, general cancellations and broader closure matrix remain open. See [increment 05](consolidated_limitation_increment_05.md). No parent gate closed.
+
+### Consolidated increment 06 — RME II replay commitment consistency
+
+Freeze replay snapshots, trust history and public key policy entries before validation; recheck final replay head before exposing receipt. Five focused boundary regressions fail on predecessor and pass after repair using exact retrieved interface excerpts and mocked graph/storage boundaries. Actual public-key signature verification exercised. Explicit Discovery coverage added. See [increment 06](consolidated_limitation_increment_06.md). Full installed-package CI, authority deployment and broader closure matrix remain open. No parent acceptance gate closed.
