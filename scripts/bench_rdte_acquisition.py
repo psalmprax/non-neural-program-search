@@ -71,8 +71,8 @@ def cases():
             yield f'mixed_{d}_{trial}', d, terms
 
 
-def acquire(module, claim, limit):
-    return module.synthesize(claim, search='dag_portfolio', independent=True,
+def acquire(module, claim, limit, *, mode='dag_portfolio'):
+    return module.synthesize(claim, search=mode, independent=True,
                              independent_grid_mode='auto', max_ops=limit)
 
 
@@ -219,6 +219,49 @@ def profile(arms, claim, limit):
     return rows
 
 
+def conventional_pair(module, claim, limit):
+    # Both use the same hash-consing DAG compiler, proof engines, and total
+    # budget. The narrow conventional control is monomial factorization,
+    # not a strong external CAS or a claim that CSE improves on itself.
+    factor = acquire(module, claim, limit, mode='factor')
+    portfolio = acquire(module, claim, limit, mode='dag_portfolio')
+    for result in (factor, portfolio):
+        validate(result, limit)
+    if factor.get('original') != portfolio.get('original'):
+        raise AssertionError('matched modes changed the input residual receipt')
+    if factor['status'] in SOLVED and portfolio['status'] in SOLVED:
+        if factor['costs'][0] != portfolio['costs'][0]:
+            raise AssertionError('matched modes changed the expanded linear DAG cost')
+        delta = portfolio['costs'][1] - factor['costs'][1]
+        comparison = 'portfolio_lower' if delta < 0 else 'factor_lower' if delta > 0 else 'tie'
+    elif factor['status'] in SOLVED:
+        comparison, delta = 'factor_only_solved', None
+    elif portfolio['status'] in SOLVED:
+        comparison, delta = 'portfolio_only_solved', None
+    else:
+        comparison, delta = 'neither_solved', None
+    return dict(result=comparison, selected_cost_delta=delta,
+                arms={name: dict(status=r['status'], costs=r.get('costs'), work=r['work'],
+                                 receipt_sha256=receipt_digest(r))
+                      for name, r in (('factor', factor), ('dag_portfolio', portfolio))})
+
+
+def conventional_baseline_pilot(module):
+    # Predeclared coverage uses all original constructed fixtures, at all
+    # original work caps, including negative/abstention results.
+    pairs = []
+    counts = dict.fromkeys(('portfolio_lower', 'factor_lower', 'tie', 'factor_only_solved',
+                           'portfolio_only_solved', 'neither_solved'), 0)
+    for name, dimension, terms in cases():
+        claim = node('claim', dict(dimension=dimension, left=terms, right=[]))
+        for limit in (100, 1000, MAX_OPS):
+            pair = conventional_pair(module, claim, limit)
+            pairs.append(dict(case=name, dimension=dimension, terms=terms, limit=limit, **pair))
+            counts[pair['result']] += 1
+    return dict(scope='constructed development controls; existing monomial factorization plus hash-consing; no external or held-out claim',
+                counts=counts, pairs=pairs)
+
+
 def run():
     arms = all_arms()
     rows = []
@@ -241,7 +284,8 @@ def run():
                 platform=platform.platform(), head=git('rev-parse', 'HEAD').decode().strip(),
                 historical=[dict(arm=n, revision=r, blob=b) for n, r, b in HISTORY],
                 repeats=REPEATS, scope='constructed development controls; in-process timings and Python allocation peaks',
-                cases=rows, fresh_process_rss_pilot=fresh_process_rss(rows))
+                cases=rows, fresh_process_rss_pilot=fresh_process_rss(rows),
+                conventional_baseline_pilot=conventional_baseline_pilot(current))
 
 
 if __name__ == '__main__':
