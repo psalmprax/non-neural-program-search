@@ -416,3 +416,7 @@ The structured transport now covers descriptor-stack cleanup inside its assigned
 ### GOV09 deferred site initialization
 
 Fresh worker now starts with -I -S and initializes trusted site dependencies after descriptor cleanup and resource limits. Actual virtual-environment startup hook regression and full transport fixture pass locally. Initial interpreter bootstrap, trusted site code, aggregate resource enforcement, filesystem/network containment and full exact-head scientific integration validation remain open. No parent checkbox closed.
+
+### RME II cooperative temporary reclamation
+
+Explicit bounded local temporary reclamation now shares a cooperative directory-lock protocol with publishers. Actual interrupted and active publisher tests pass, immutable snapshot names are preserved, and overflow refuses deletion before scanning completes. Requires stable trusted local POSIX store, no mixed old/new writers, reserved tempfile namespace, and flock support. Distributed coordination, authenticated head authority, actual power-loss validation and partial-cleanup I/O recovery remain open. No parent checkbox closed.

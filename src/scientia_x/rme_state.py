@@ -3,11 +3,13 @@
 Content addressing is not authentication. The caller retains authoritative
 pins and trust/revocation policy externally; no snapshot grants evidence access.
 """
+from contextlib import contextmanager
 from hashlib import sha256
 import errno
 import json
 import os
 from pathlib import Path
+import re
 import stat
 import tempfile
 
@@ -161,40 +163,80 @@ def _replay_iter(snapshots, trust_history, *, minimum_head=None):
     return previous, checked
 
 
+@contextmanager
+def _store_lock(directory, *, exclusive):
+    """Cooperative local POSIX lock on the stable, trusted directory inode."""
+    import fcntl
+
+    dirfd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        mode = fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH
+        fcntl.flock(dirfd, mode | fcntl.LOCK_NB)
+        yield dirfd
+    finally:
+        os.close(dirfd)
+
+
 def persist(directory, raw, expected_pin):
     """Publish immutable blob without overwrite in a trusted local directory.
 
     The caller owns head selection. No mutable head, distributed locking,
     authenticated rollback protection or protection against hostile file owners.
+    Concurrent publishers share a directory lock; reclamation is exclusive.
+    A busy store raises BlockingIOError and may be retried by the caller.
     """
     load(raw, expected_pin)
     directory = Path(directory)
     target = directory / (expected_pin + '.json')
-    fd, temporary = tempfile.mkstemp(prefix='.rme-', dir=directory)
-    try:
-        # Keep descriptor ownership explicit even if constructing the stream
-        # fails. Close before publishing the name; an uncertain directory
-        # sync can be retried idempotently against the same content pin.
+    with _store_lock(directory, exclusive=False) as dirfd:
+        fd, temporary = tempfile.mkstemp(prefix='.rme-', dir=directory)
         try:
-            with os.fdopen(fd, 'wb', closefd=False) as stream:
-                stream.write(raw)
-                stream.flush()
-                os.fsync(stream.fileno())
-        finally:
-            os.close(fd)
-        try:
-            os.link(temporary, target)
-        except FileExistsError:
-            if read(directory, expected_pin) != raw:
-                raise ValueError('existing blob mismatch')
-        dirfd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY)
-        try:
+            # Keep descriptor ownership explicit even if constructing the stream
+            # fails. Close before publishing the name; an uncertain directory
+            # sync can be retried idempotently against the same content pin.
+            try:
+                with os.fdopen(fd, 'wb', closefd=False) as stream:
+                    stream.write(raw)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+            finally:
+                os.close(fd)
+            try:
+                os.link(temporary, target)
+            except FileExistsError:
+                if read(directory, expected_pin) != raw:
+                    raise ValueError('existing blob mismatch')
             os.fsync(dirfd)
         finally:
-            os.close(dirfd)
-    finally:
-        os.unlink(temporary)
+            os.unlink(temporary)
     return target
+
+
+def reclaim_temporaries(directory, *, max_entries=4096):
+    """Reclaim abandoned regular .rme-<8-character> tempfile names only.
+
+    All publishers must use the cooperative directory lock; do not mix with
+    older writers or other code using this reserved namespace. A busy store
+    fails immediately. The scan is bounded before any deletion; immutable
+    snapshot names are never removed. Trusted, stable local directory only.
+    An I/O failure during deletion or fsync can leave partial cleanup.
+    """
+    if type(max_entries) is not int or not 1 <= max_entries <= 65536:
+        raise ValueError('invalid snapshot directory scan limit')
+    with _store_lock(directory, exclusive=True) as dirfd:
+        candidates = []
+        with os.scandir(dirfd) as entries:
+            for i, entry in enumerate(entries, 1):
+                if i > max_entries:
+                    raise ValueError('snapshot directory scan limit exceeded')
+                if (re.fullmatch(r'\.rme-[a-z0-9_]{8}', entry.name)
+                        and entry.is_file(follow_symlinks=False)):
+                    candidates.append(entry.name)
+        for name in candidates:
+            os.unlink(name, dir_fd=dirfd)
+        if candidates:
+            os.fsync(dirfd)
+        return len(candidates)
 
 
 def read(directory, expected_pin):

@@ -369,3 +369,98 @@ def test_abrupt_process_exit_during_publication(tmp_path):
         assert state.recover(tmp_path, pin(child), trust_history=[(), ()]) == (child, child_receipt)
         target.unlink()
     assert len(list(tmp_path.glob('.rme-*'))) == 2
+
+
+def test_reclaim_abandoned_temporaries_after_process_exit(tmp_path):
+    import os
+    from pathlib import Path
+    import subprocess
+    import sys
+    import textwrap
+    from scientia_x import rme_state as state
+    raw, receipt = advance(None, None, [node('claim', dict(dimension=2, left=[], right=[]))])
+    code = textwrap.dedent('''
+        import os, sys
+        sys.path.insert(0, sys.argv[1])
+        from scientia_x import rme_state as state
+        raw = bytes.fromhex(sys.argv[3])
+        real_link = os.link
+        def interrupted(*args, **kwargs):
+            real_link(*args, **kwargs)
+            os._exit(73)
+        state.os.link = interrupted
+        state.persist(sys.argv[2], raw, state.pin(raw))
+    ''')
+    source = str(Path(state.__file__).resolve().parents[1])
+    completed = subprocess.run([sys.executable, '-I', '-c', code, source,
+                                str(tmp_path), raw.hex()], capture_output=True, timeout=15)
+    assert completed.returncode == 73, completed.stderr
+    abandoned, = tmp_path.glob('.rme-*')
+    target = tmp_path / (pin(raw) + '.json')
+    assert abandoned.stat().st_ino == target.stat().st_ino
+    unrelated = tmp_path / '.rme-not-a-temp'
+    unrelated.write_bytes(b'keep')
+    symlink = tmp_path / '.rme-aaaaaaaa'
+    symlink.symlink_to(target)
+    fifo = tmp_path / '.rme-bbbbbbbb'
+    os.mkfifo(fifo)
+    with pytest.raises(ValueError, match='scan limit'):
+        state.reclaim_temporaries(tmp_path, max_entries=1)
+    assert abandoned.exists()
+    assert state.reclaim_temporaries(tmp_path) == 1
+    assert not abandoned.exists()
+    assert state.reclaim_temporaries(tmp_path) == 0
+    assert unrelated.read_bytes() == b'keep' and symlink.is_symlink() and fifo.exists()
+    assert state.recover(tmp_path, pin(raw), trust_history=[()]) == (raw, receipt)
+    for invalid in (0, True, 65537):
+        with pytest.raises(ValueError):
+            state.reclaim_temporaries(tmp_path, max_entries=invalid)
+
+
+def test_reclaim_refuses_active_publisher(tmp_path):
+    import select
+    from pathlib import Path
+    import subprocess
+    import sys
+    import textwrap
+    from scientia_x import rme_state as state
+    raw, receipt = advance(None, None, [node('claim', dict(dimension=2, left=[], right=[]))])
+    code = textwrap.dedent('''
+        import os, sys
+        sys.path.insert(0, sys.argv[1])
+        from scientia_x import rme_state as state
+        raw = bytes.fromhex(sys.argv[3])
+        real_link = os.link
+        def paused(*args, **kwargs):
+            print('ready', flush=True)
+            if sys.stdin.readline().strip() != 'publish':
+                os._exit(74)
+            real_link(*args, **kwargs)
+        state.os.link = paused
+        state.persist(sys.argv[2], raw, state.pin(raw))
+    ''')
+    source = str(Path(state.__file__).resolve().parents[1])
+    child = subprocess.Popen([sys.executable, '-I', '-c', code, source,
+                              str(tmp_path), raw.hex()], stdin=subprocess.PIPE,
+                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    try:
+        assert select.select([child.stdout], [], [], 10)[0], 'publisher did not reach link'
+        assert child.stdout.readline().strip() == 'ready'
+        active, = tmp_path.glob('.rme-*')
+        with pytest.raises(BlockingIOError):
+            state.reclaim_temporaries(tmp_path)
+        assert active.exists()
+        # Shared publisher locks preserve idempotent concurrent publication.
+        assert persist(tmp_path, raw, pin(raw)) == tmp_path / (pin(raw) + '.json')
+        _, errors = child.communicate('publish\n', timeout=10)
+        assert child.returncode == 0, errors
+    finally:
+        if child.poll() is None:
+            child.kill()
+            child.communicate(timeout=10)
+    assert state.reclaim_temporaries(tmp_path) == 0
+    assert state.recover(tmp_path, pin(raw), trust_history=[()]) == (raw, receipt)
+    with state._store_lock(tmp_path, exclusive=True):
+        with pytest.raises(BlockingIOError):
+            persist(tmp_path, raw, pin(raw))
+        assert not list(tmp_path.glob('.rme-*'))
