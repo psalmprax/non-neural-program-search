@@ -19,7 +19,11 @@ import tracemalloc
 
 from scientia_x import rdte_residual_algebra as current
 from scientia_x.reasoning_graph import node
-from scientia_x._rational_kernel import MAX_OPS
+from scientia_x._rational_kernel import MAX_OPS, Budget, _snapshot
+from scientia_x.computational_dag import compile_dag, verify
+from scientia_x.dag_grid_verifier import verify_grid
+from scientia_x.obstruction_reasoning import diagnose
+from scientia_x.reasoning_graph import audit
 
 PATH = 'src/scientia_x/rdte_residual_algebra.py'
 HISTORY = (
@@ -219,31 +223,97 @@ def profile(arms, claim, limit):
     return rows
 
 
-def conventional_pair(module, claim, limit):
-    # Both use the same hash-consing DAG compiler, proof engines, and total
-    # budget. The narrow conventional control is monomial factorization,
-    # not a strong external CAS or a claim that CSE improves on itself.
-    factor = acquire(module, claim, limit, mode='factor')
-    portfolio = acquire(module, claim, limit, mode='dag_portfolio')
-    for result in (factor, portfolio):
-        validate(result, limit)
-    if factor.get('original') != portfolio.get('original'):
+def expanded_cse(claim, limit):
+    """Benchmark-only expanded linear hash-consed DAG, with no factor search."""
+    budget = Budget(limit)
+    if limit < 2:
+        return dict(status='UNRESOLVED_BUDGET', work=0)
+    claim = _snapshot(claim)
+    original = diagnose(claim, max_ops=limit//2)
+    budget.charge(original['work'])
+    result = dict(status='UNRESOLVED', original=original, stop='diagnosis')
+    try:
+        if original['repair_status'] != 'EXACT_PROOF':
+            return result
+        residual = original['residual']
+        dimension = claim['payload']['dimension']
+
+        def metered(step, action, field='work'):
+            result['stop'] = step
+            remaining = budget.limit-budget.used
+            if remaining < 1:
+                raise ArithmeticError('work budget exhausted')
+            reply = action(remaining)
+            budget.charge(reply[field])
+            return reply
+
+        compiled = metered('compile', lambda cap: compile_dag(
+            residual, dimension=dimension, max_ops=cap))
+        if compiled['status'] != 'COMPILED':
+            return result
+        program, pin = compiled['program'], compiled['program_pin']
+        checked = metered('primary_proof', lambda cap: verify(
+            program, residual, dimension=dimension, expected_pin=pin, max_ops=cap))
+        if checked['status'] != 'EXACT_PROOF':
+            return result
+        cost = checked['arithmetic_cost']
+        # The original experiment checks reference and selected slots even
+        # when equal; preserve both proof checks and charge both to the cap.
+        grids = []
+        for _ in range(2):
+            grid = metered('grid_proof', lambda cap: verify_grid(
+                program, residual, pin, max_work=cap, grid_mode='auto'))
+            if grid['status'] != 'EXACT_GRID_PROOF' or grid['arithmetic_cost'] != cost:
+                return result
+            grids.append(grid)
+        corrected = node('claim', dict(dimension=dimension, left=claim['payload']['left'],
+                         right=['add', claim['payload']['right'], residual]))
+        proof = node('identity', {}, [corrected['id']])
+        replay = metered('correction_audit', lambda cap: audit([corrected, proof], max_ops=cap))
+        if replay['statuses'].get(proof['id']) != 'EXACT_PROOF':
+            return result
+        result.update(status='EXACT_NO_COST_GAIN', stop=None, costs=[cost, cost],
+                      programs=[dict(program=program, pin=pin)]*2, independent_grid=grids,
+                      repair_nodes=[corrected, proof])
+        return result
+    except (ValueError, ArithmeticError):
+        return result
+    finally:
+        result['work'] = budget.used
+
+
+def matched_outcome(baseline, portfolio):
+    if baseline.get('original') != portfolio.get('original'):
         raise AssertionError('matched modes changed the input residual receipt')
-    if factor['status'] in SOLVED and portfolio['status'] in SOLVED:
-        if factor['costs'][0] != portfolio['costs'][0]:
+    if baseline['status'] in SOLVED and portfolio['status'] in SOLVED:
+        if baseline['costs'][0] != portfolio['costs'][0]:
             raise AssertionError('matched modes changed the expanded linear DAG cost')
-        delta = portfolio['costs'][1] - factor['costs'][1]
-        comparison = 'portfolio_lower' if delta < 0 else 'factor_lower' if delta > 0 else 'tie'
-    elif factor['status'] in SOLVED:
-        comparison, delta = 'factor_only_solved', None
+        delta = portfolio['costs'][1] - baseline['costs'][1]
+        comparison = 'portfolio_lower' if delta < 0 else 'baseline_lower' if delta > 0 else 'tie'
+    elif baseline['status'] in SOLVED:
+        comparison, delta = 'baseline_only_solved', None
     elif portfolio['status'] in SOLVED:
         comparison, delta = 'portfolio_only_solved', None
     else:
         comparison, delta = 'neither_solved', None
-    return dict(result=comparison, selected_cost_delta=delta,
+    return dict(result=comparison, selected_cost_delta=delta)
+
+
+def conventional_pair(module, claim, limit):
+    # All arms use the same hash-consing DAG compiler, proof engines, and
+    # total budget. Both conventional arms are internal development controls.
+    arms = dict(factor=acquire(module, claim, limit, mode='factor'),
+                dag_portfolio=acquire(module, claim, limit, mode='dag_portfolio'),
+                expanded_cse=expanded_cse(claim, limit))
+    for result in arms.values():
+        validate(result, limit)
+    factor = matched_outcome(arms['factor'], arms['dag_portfolio'])
+    factor['result'] = factor['result'].replace('baseline_', 'factor_')
+    expanded = matched_outcome(arms['expanded_cse'], arms['dag_portfolio'])
+    return dict(**factor, expanded_cse_vs_portfolio=expanded,
                 arms={name: dict(status=r['status'], costs=r.get('costs'), work=r['work'],
-                                 receipt_sha256=receipt_digest(r))
-                      for name, r in (('factor', factor), ('dag_portfolio', portfolio))})
+                                 stop=r.get('stop'), receipt_sha256=receipt_digest(r))
+                      for name, r in arms.items()})
 
 
 def conventional_baseline_pilot(module):
@@ -252,14 +322,17 @@ def conventional_baseline_pilot(module):
     pairs = []
     counts = dict.fromkeys(('portfolio_lower', 'factor_lower', 'tie', 'factor_only_solved',
                            'portfolio_only_solved', 'neither_solved'), 0)
+    expanded_counts = dict.fromkeys(('portfolio_lower', 'baseline_lower', 'tie',
+                                    'baseline_only_solved', 'portfolio_only_solved', 'neither_solved'), 0)
     for name, dimension, terms in cases():
         claim = node('claim', dict(dimension=dimension, left=terms, right=[]))
         for limit in (100, 1000, MAX_OPS):
             pair = conventional_pair(module, claim, limit)
             pairs.append(dict(case=name, dimension=dimension, terms=terms, limit=limit, **pair))
             counts[pair['result']] += 1
-    return dict(scope='constructed development controls; existing monomial factorization plus hash-consing; no external or held-out claim',
-                counts=counts, pairs=pairs)
+            expanded_counts[pair['expanded_cse_vs_portfolio']['result']] += 1
+    return dict(scope='constructed development controls; internal monomial factorization and expanded linear hash-consing; no external or held-out claim',
+                counts=counts, expanded_cse_counts=expanded_counts, pairs=pairs)
 
 
 def run():
