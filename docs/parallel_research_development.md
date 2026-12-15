@@ -113,3 +113,7 @@ Snapshot primary DAG, proof graph, external pins and residual claims before comm
 ### Consolidated increment 10 — replayable independent grid certificates
 
 Add grid_identity proof graph rule and emit content-addressed replay inputs for independently verified residual programs. Existing acceptance, revocation and shared budget retained. Four new graph controls and 40 combined actual mathematical subset tests pass; full authenticated storage/recovery integration test added for CI, not run locally. See [increment 10](consolidated_limitation_increment_10.md). No parent checkbox closed or stage merge.
+
+### Consolidated increment 11 — recurrent transition consistency
+
+Capture appended graph and both trust/revocation sequences before audit and serialization. Two deterministic transition regressions fail on predecessor and pass after repair. Actual signed grid-certificate persistence, revocation and ancestry recovery pass locally; combined exact production subset 43/43 tests. See [increment 11](consolidated_limitation_increment_11.md). Full installed-package CI and broader closure matrix remain open; no parent checkbox closed or stage merge.

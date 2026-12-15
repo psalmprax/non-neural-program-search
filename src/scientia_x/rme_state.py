@@ -13,7 +13,7 @@ import re
 import stat
 import tempfile
 
-from ._rational_kernel import MAX_BYTES, MAX_OPS, _bounded, _json, _pin
+from ._rational_kernel import MAX_BYTES, MAX_OPS, _bounded, _json, _pin, _snapshot
 from .reasoning_graph import MAX_NODES, audit, node
 
 MAX_GENERATIONS = 64
@@ -92,9 +92,17 @@ def advance(previous, expected_parent, added, *, trusted_pins=(), revoked_ids=()
         raise ValueError('invalid cumulative limit')
     if type(added) is not list or len(added) > MAX_NODES:
         raise ValueError('invalid appended nodes')
-    _bounded(added)
+    # Bind the receipt and serialized snapshot to the same captured graph.
+    added = _snapshot(added)
+    if len(added) > MAX_NODES:
+        raise ValueError('invalid appended nodes')
+    if any(type(items) not in (list, tuple) or len(items) > MAX_NODES
+           for items in (trusted_pins, revoked_ids)):
+        raise ValueError('invalid external pins')
+    # Capture both authority inputs before validating either sequence.
+    trusted_pins, revoked_ids = tuple(trusted_pins), tuple(revoked_ids)
     for items in (trusted_pins, revoked_ids):
-        if type(items) not in (list, tuple) or len(items) > MAX_NODES or any(not _pin(i) for i in items):
+        if len(items) > MAX_NODES or any(not _pin(i) for i in items):
             raise ValueError('invalid external pins')
     if previous is None:
         if expected_parent is not None:
