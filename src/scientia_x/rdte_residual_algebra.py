@@ -127,13 +127,14 @@ def synthesize(claim, *, max_ops=MAX_OPS, search='factor', independent=False,
         if not candidates and search != 'dag_portfolio':
             result['status'] = 'NO_SHARED_FACTOR'
             return result
-        costs, programs = [], []
+        # Retain only the baseline and best eligible verified executable.
+        baseline = best = None
         # Only the opt-in direct portfolio reuses exact primary proofs.
         verified_programs = {} if search == 'dag_portfolio' else None
         variants = [(expression, 'linear') for expression in (residual, *candidates)]
         if search == 'dag_portfolio':
             variants += [(expression, 'binary') for expression in (residual, *candidates)]
-        for expression, power_strategy in variants:
+        for index, (expression, power_strategy) in enumerate(variants):
             remaining = budget.limit-budget.used
             if remaining < 1:
                 return result
@@ -173,14 +174,21 @@ def synthesize(claim, *, max_ops=MAX_OPS, search='factor', independent=False,
                 cost = verified['arithmetic_cost']
                 if key is not None:
                     verified_programs[key] = cost
-            costs.append(cost)
-            programs.append(dict(program=program, pin=program_pin))
-        # The expanded baseline itself is eligible in the direct-DAG
-        # portfolio, so a no-gain result never reports a worse executable.
-        first = 0 if search == 'dag_portfolio' else 1
-        best = min(range(first, len(costs)), key=lambda i: (costs[i], i))
-        factor, selected_power_strategy = variants[best]
-        costs, programs = [costs[0], costs[best]], [programs[0], programs[best]]
+            entry = (cost, dict(program=program, pin=program_pin),
+                     expression, power_strategy)
+            if index == 0:
+                baseline = entry
+            # The expanded baseline is eligible only in the direct-DAG
+            # portfolio. Strict comparison preserves the earliest tie.
+            if (index or search == 'dag_portfolio') and (best is None or cost < best[0]):
+                best = entry
+            # A losing candidate needs no retained decoded program. Exact
+            # cache keys, when enabled, remain available until synthesis ends.
+            del entry, program, compiled
+        if baseline is None or best is None:
+            return result
+        factor, selected_power_strategy = best[2:]
+        costs, programs = [baseline[0], best[0]], [baseline[1], best[1]]
         grid_receipts = []
         if independent:
             # Both executable representations must independently prove the

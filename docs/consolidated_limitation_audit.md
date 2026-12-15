@@ -222,3 +222,7 @@ Optional binary power lowering and dag_portfolio compare verified executable for
 ### Consolidated increment 17 — invocation-local verified DAG deduplication
 
 Opt-in direct portfolio candidate reuses primary exact-proof cost only for identical canonical program bytes and matching commitment within a single synthesis. Charges compilation and key-byte work; both independent grid replays and final repair audit remain mandatory when selected. Added five regression cases in the existing power-portfolio test file. Local checkout unavailable; tests and performance comparison not yet verified in this session. See [increment 17](consolidated_limitation_increment_17.md). No parent checkbox closed or stage merge.
+
+### Consolidated increment 18 — bounded decoded DAG candidate retention
+
+Prepared streaming winner selection retaining baseline and best eligible decoded programs rather than all compiled candidates. Preserves earliest tie, mode-specific baseline eligibility, complete candidate verification, shared work meter and selected independent proof auditing. Six parameterized full-list-oracle regression cases added; local tests and memory benchmarks not executed due to GitHub DNS failure. See [increment 18](consolidated_limitation_increment_18.md). No parent checkbox closed or stage merge.

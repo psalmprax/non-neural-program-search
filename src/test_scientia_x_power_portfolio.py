@@ -116,3 +116,40 @@ def test_direct_portfolio_cache_does_not_accept_forged_candidate(monkeypatch, co
     result = algebra.synthesize(claim, search='dag_portfolio', independent=True)
     assert result['status'] == 'UNRESOLVED'
     assert 'programs' not in result and 'independent_grid' not in result
+
+
+@pytest.mark.parametrize('search', ['factor', 'portfolio', 'dag_portfolio'])
+@pytest.mark.parametrize('terms', [
+    [[[2], '1'], [[3], '-2/3'], [[4], '1']],
+    [[[1], '1'], [[2], '1']],
+])
+def test_streamed_winner_matches_full_verified_candidate_order(monkeypatch, search, terms):
+    claim = node('claim', dict(dimension=1, left=terms, right=[]))
+    compiled_candidates = []
+    original = dag.compile_dag
+
+    def record(expression, **kwargs):
+        compiled = original(expression, **kwargs)
+        assert compiled['status'] == 'COMPILED'
+        compiled_candidates.append((expression, kwargs.get('power_strategy', 'linear'), compiled))
+        return compiled
+
+    monkeypatch.setattr(algebra, 'compile_dag', record)
+    result = algebra.synthesize(claim, search=search, independent=True)
+    assert result['status'] in ('EXACT_COMPRESSED_REPAIR', 'EXACT_NO_COST_GAIN')
+    residual = result['original']['residual']
+    verified_costs = []
+    for _, _, compiled in compiled_candidates:
+        checked = dag.verify(compiled['program'], residual, dimension=1,
+                             expected_pin=compiled['program_pin'])
+        assert checked['status'] == 'EXACT_PROOF'
+        verified_costs.append(checked['arithmetic_cost'])
+    first = 0 if search == 'dag_portfolio' else 1
+    winner = min(range(first, len(verified_costs)), key=lambda i: (verified_costs[i], i))
+    expression, strategy, selected = compiled_candidates[winner]
+    assert result['factor'] == expression
+    assert result['costs'] == [verified_costs[0], verified_costs[winner]]
+    assert result['programs'][1] == dict(program=selected['program'], pin=selected['program_pin'])
+    assert all(r['status'] == 'EXACT_GRID_PROOF' for r in result['independent_grid'])
+    if search == 'dag_portfolio':
+        assert result['power_strategy'] == strategy

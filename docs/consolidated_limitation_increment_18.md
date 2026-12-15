@@ -1,0 +1,11 @@
+# Consolidated remediation increment 18 — bounded decoded DAG candidate retention
+
+Parent 66d335a7cfc758a136da6d9287e95a57b8f33dd7, sole PR #43 feature branch. Parent e4dc6bd353fa95112865795b716035c3732d76a6 passed all six pull-request workflows before Increment 17 was published.
+
+## Implementation
+
+Previously every compiled and verified candidate's decoded DAG was retained until the portfolio completed. Retain the baseline and the best eligible candidate, updating the winner only on strictly lower independently recomputed arithmetic cost. The first minimum is therefore still selected, and the original factor and portfolio modes still exclude the expanded baseline from winner eligibility. All candidates must still compile and pass primary proof verification (or the invocation-local exact duplicate check); subsequent invalid or exhausted candidates cause abstention rather than returning an earlier partial result. Selected independent grid and repair-graph auditing are unchanged. Explicitly drop temporary decoded program references after each iteration. Candidate expression lists and the bounded canonical-byte primary proof cache remain retained. This bounds decoded executable retention at the selection layer to baseline, current best and the candidate under evaluation, not total process memory or verifier memory. No change to public options, pin encoding, work charges or output fields is intended.
+
+## Validation and remaining work
+
+Six parameterized controls compare the streamed result against a full-list oracle using independently recomputed DAG arithmetic costs, earliest tie order, baseline eligibility, chosen expression/program and selected independent proof receipts. The existing incorrect compiler control still tests fail-closed behavior. All are in the already scheduled power-portfolio test file. Local git ls-remote failed with Could not resolve host: github.com; tests and memory/latency measurements have not been executed locally. Preserve the running exact-head Increment 17 CI before publishing this candidate. No new acceptance checkbox closed, no claim of measured speed or memory reduction, and no stage merge. Broader optimization, resource accounting, authority, isolation, proof integration, tensor reasoning and engineering requirements remain open.
