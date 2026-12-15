@@ -98,7 +98,7 @@ def verify_grid(program, polynomial, expected_pin, *, max_work=200000,
                 grid_mode='degree', max_boxes=16):
     if type(max_work) is not int or not 1 <= max_work <= 2_000_000:
         raise ValueError('invalid grid work limit')
-    if (type(grid_mode) is not str or grid_mode not in ('degree', 'support')
+    if (type(grid_mode) is not str or grid_mode not in ('degree', 'support', 'auto')
             or type(max_boxes) is not int or not 1 <= max_boxes <= 64):
         raise ValueError('invalid support planning options')
     if type(program) is not dict:
@@ -192,17 +192,21 @@ def verify_grid(program, polynomial, expected_pin, *, max_work=200000,
     per_point = len(rows)+len(terms)*(d+2)
     planning_work = 0
     support_fallback = False
+    selected_grid = 'degree'
+    planning_limit = max_work
 
     def receipt(status, evaluation_work, points, **extra):
         result = dict(status=status, work=planning_work+evaluation_work,
                       points=points, arithmetic_cost=cost, **extra)
-        if grid_mode == 'support':
+        if grid_mode != 'degree':
             result.update(planning_work=planning_work, support_fallback=support_fallback)
+        if grid_mode == 'auto':
+            result['selected_grid'] = selected_grid
         return result
 
     def charge():
         nonlocal planning_work
-        if planning_work >= max_work:
+        if planning_work >= planning_limit:
             raise ArithmeticError('support planning budget exhausted')
         planning_work += 1
 
@@ -210,16 +214,29 @@ def verify_grid(program, polynomial, expected_pin, *, max_work=200000,
         return receipt('UNRESOLVED', 0, 0)
     count = _grid_count(bound, total)
     points = None
-    if grid_mode == 'support':
+    degree_work = count*per_point
+    # Automatic selection is conservative: reserve a complete degree-grid
+    # evaluation whenever it fits, and cap speculative planning overhead.
+    # The explicit support mode retains its original budget semantics.
+    if grid_mode == 'auto' and degree_work <= max_work:
+        planning_limit = min(max_work-degree_work, degree_work//8)
+    if grid_mode != 'degree' and planning_limit:
         try:
             points = _support_points(operations, terms, d, max_boxes, charge)
         except _BoxLimit:
             # Abandon the entire tentative sparse plan, never truncate it.
             support_fallback = True
         except ArithmeticError:
-            return receipt('UNRESOLVED', 0, 0)
+            if grid_mode != 'auto' or degree_work > max_work:
+                return receipt('UNRESOLVED', 0, 0)
+            support_fallback = True
         if points is not None:
-            count = len(points)
+            if grid_mode == 'auto' and len(points)*per_point >= degree_work:
+                # Prefer the streaming degree grid when evaluation ties.
+                points = None
+            else:
+                selected_grid = 'support'
+                count = len(points)
     if planning_work+count*per_point > max_work:
         return receipt('UNRESOLVED', 0, 0)
     done = 0

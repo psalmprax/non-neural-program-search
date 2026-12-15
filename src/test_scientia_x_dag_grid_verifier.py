@@ -171,3 +171,62 @@ def test_support_grid_randomized_controls():
             assert grid.verify_grid(program, terms[1:], pin(program), grid_mode='support')['status'] == 'COUNTEREXAMPLE'
     with pytest.raises(ValueError):
         grid.verify_grid(program, terms, pin(program), grid_mode='unknown')
+
+
+def test_auto_grid_preserves_exact_degree_budget():
+    terms = [[[0, 0, 2], '1'], [[0, 1, 0], '1'], [[4, 0, 0], '1']]
+    program = program_for(terms, 3)
+    baseline = grid.verify_grid(program, terms, pin(program))
+    result = grid.verify_grid(program, terms, pin(program), grid_mode='auto',
+                              max_work=baseline['work'])
+    assert result['status'] == 'EXACT_GRID_PROOF'
+    assert result['selected_grid'] == 'degree'
+    assert result['planning_work'] == 0
+    assert result['work'] == baseline['work']
+
+
+def test_auto_grid_recovers_sparse_proof_under_tighter_budget():
+    terms = sorted([[list(6 if i == axis else 0 for i in range(4)), '1']
+                    for axis in range(4)])
+    program = program_for(terms, 4)
+    result = grid.verify_grid(program, terms, pin(program), grid_mode='auto', max_work=5000)
+    assert result['status'] == 'EXACT_GRID_PROOF'
+    assert result['selected_grid'] == 'support' and result['points'] == 25
+    assert 0 < result['planning_work'] < result['work'] <= 5000
+    assert grid.verify_grid(program, terms[1:], pin(program), grid_mode='auto',
+                            max_work=5000)['status'] == 'COUNTEREXAMPLE'
+
+
+def test_auto_grid_fallback_reserves_degree_evaluation():
+    terms = [[[0, 2], '1'], [[1, 1], '2'], [[2, 0], '1']]
+    program = dict(schema='rme-arithmetic-dag-v1', dimension=2,
+                   instructions=[['var', 0], ['var', 1], ['add', 0, 1], ['mul', 2, 2]], output=3)
+    baseline = grid.verify_grid(program, terms, pin(program))
+    # One unit of slack cannot finish support planning; retain degree proof.
+    result = grid.verify_grid(program, terms, pin(program), grid_mode='auto',
+                              max_work=baseline['work']+1)
+    assert result['status'] == 'EXACT_GRID_PROOF'
+    assert result['selected_grid'] == 'degree' and result['support_fallback']
+    assert result['planning_work'] == 1 and result['work'] == baseline['work']+1
+    limited = grid.verify_grid(program, terms, pin(program), grid_mode='auto', max_boxes=1)
+    assert limited['status'] == 'EXACT_GRID_PROOF' and limited['support_fallback']
+    assert limited['selected_grid'] == 'degree'
+    assert limited['work'] <= baseline['work'] + baseline['work']//8
+
+
+def test_auto_grid_matches_seeded_degree_proofs_and_bounds_overhead():
+    rng = Random(661)
+    for dimension in range(1, 5):
+        exponents = [e for e in itertools.product(range(4), repeat=dimension) if sum(e) <= 3]
+        for _ in range(12):
+            terms = [[list(e), rng.choice(['1', '-2', '1/3', '-5/7'])]
+                     for e in sorted(rng.sample(exponents, min(5, len(exponents))))]
+            program = program_for(terms, dimension)
+            baseline = grid.verify_grid(program, terms, pin(program))
+            cap = baseline['work'] + baseline['work']//8
+            result = grid.verify_grid(program, terms, pin(program), grid_mode='auto', max_work=cap)
+            assert result['status'] == baseline['status'] == 'EXACT_GRID_PROOF'
+            assert result['work'] <= cap
+            assert result['planning_work'] <= baseline['work']//8
+            assert result['points'] <= baseline['points']
+            assert grid.verify_grid(program, terms[1:], pin(program), grid_mode='auto')['status'] == 'COUNTEREXAMPLE'

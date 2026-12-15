@@ -1422,3 +1422,7 @@ Optional bounded support-envelope proof mode, metered planning, exact fallback a
 ### Consolidated increment 06 — RME II replay commitment consistency
 
 Freeze replay snapshots, trust history and public key policy entries before validation; recheck final replay head before exposing receipt. Five focused boundary regressions fail on predecessor and pass after repair using exact retrieved interface excerpts and mocked graph/storage boundaries. Actual public-key signature verification exercised. Explicit Discovery coverage added. See [increment 06](consolidated_limitation_increment_06.md). Full installed-package CI, authority deployment and broader closure matrix remain open. No parent acceptance gate closed.
+
+### Consolidated increment 07 — budget-preserving automatic grid selection
+
+Optional auto mode reserves a fitting degree-grid budget, bounds speculative planning to at most one-eighth of baseline evaluation work, and falls back without dropping proof points. Twelve focused tests pass; 48 seeded identities and altered targets tested. Matched local metered work 26087 -> 22291 (13 improved, 35 incurred overhead). Default degree mode unchanged. See [increment 07](consolidated_limitation_increment_07.md). Full CI and broader closure matrix remain open; no parent checkbox closed.
