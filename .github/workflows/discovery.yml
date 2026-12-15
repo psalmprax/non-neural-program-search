@@ -145,7 +145,21 @@ jobs:
       - name: Profile matched RDTE acquisition and decoded candidate retention
         run: |
           git fetch --no-tags --depth=1 origin e4dc6bd353fa95112865795b716035c3732d76a6 66d335a7cfc758a136da6d9287e95a57b8f33dd7
-          python scripts/bench_rdte_acquisition.py > rdte-acquisition-profile.json
+          anchor=2216c9757c60571ddab5cd5d2ad5cab86a72f62c
+          git fetch --no-tags --depth=1 origin "$anchor"
+          snapshot="$(mktemp -d)"
+          rmdir "$snapshot"
+          git worktree add --detach "$snapshot" "$anchor"
+          trap 'git worktree remove --force "$snapshot"' EXIT
+          (
+            cd "$snapshot"
+            test "$(git rev-parse HEAD)" = "$anchor"
+            export PYTHONPATH="$snapshot/src"
+            python -c 'from pathlib import Path; import scientia_x.rdte_residual_algebra as m; assert Path(m.__file__).resolve().is_relative_to(Path.cwd() / "src")'
+            python scripts/bench_rdte_acquisition.py
+          ) > rdte-acquisition-profile.json
+      - name: Compare RDTE acquisition baselines on the current checkout
+        run: PYTHONPATH="$PWD/src" python scripts/bench_rdte_acquisition.py --current-only > rdte-current-comparison.json
       - name: Compare verified GSMA single and batch execution
         run: python scripts/bench_gsma_batch.py > gsma-batch-profile.json
       - name: Compare exhaustive, modular and exact-complement operator retrieval
@@ -369,6 +383,7 @@ jobs:
             structured-worker-profile.json
             dag-rewrite-profile.json
             rdte-acquisition-profile.json
+            rdte-current-comparison.json
             gsma-batch-profile.json
             rme-retrieval-profile.json
             sparse-benchmark.json

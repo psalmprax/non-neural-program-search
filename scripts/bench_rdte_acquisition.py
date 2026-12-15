@@ -364,7 +364,14 @@ def run():
 if __name__ == '__main__':
     if len(sys.argv) == 4 and sys.argv[1] == '--rss-worker':
         print(json.dumps(rss_worker(*sys.argv[2:]), sort_keys=True))
+    elif sys.argv[1:] == ['--current-only']:
+        if git('diff', '--name-only', 'HEAD', '--', 'src').strip():
+            raise RuntimeError('dirty production/test source tree')
+        print(json.dumps(dict(schema='rdte-current-comparison-v1',
+                              head=git('rev-parse', 'HEAD').decode().strip(),
+                              conventional_baseline_pilot=conventional_baseline_pilot(current)),
+                         sort_keys=True, indent=2))
     elif len(sys.argv) == 1:
         print(json.dumps(run(), sort_keys=True, indent=2))
     else:
-        raise SystemExit('usage: bench_rdte_acquisition.py')
+        raise SystemExit('usage: bench_rdte_acquisition.py [--current-only]')
