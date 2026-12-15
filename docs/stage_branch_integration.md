@@ -200,3 +200,7 @@ Do not use the historical retirement manifest to delete a now-reused feature
 ref. Refresh exact refs and review before any later retirement. Reuse
 rdte-v-obstruction-synthesis for the next increment, one feature ref and one
 PR to stage; do not create candidate branches or move a running CI head.
+
+## PR #43 handoff — 15 December 2026
+
+Owner authorizes software consolidation into stage and a single successor branch `scientia-x-todo-continuation` from the exact resulting stage head. See [frozen handoff and all 85 open TODOs](pr43_stage_handoff.md). This records the intended transition, not a completed merge. Keep exact-head CI, preserve evidence and do not close research gates by merging software. The historical branch deletion limitation remains.

@@ -492,3 +492,7 @@ Opt-in direct portfolio candidate reuses primary exact-proof cost only for ident
 ### Consolidated increment 18 — bounded decoded DAG candidate retention
 
 Prepared streaming winner selection retaining baseline and best eligible decoded programs rather than all compiled candidates. Preserves earliest tie, mode-specific baseline eligibility, complete candidate verification, shared work meter and selected independent proof auditing. Six parameterized full-list-oracle regression cases added; local tests and memory benchmarks not executed due to GitHub DNS failure. See [increment 18](consolidated_limitation_increment_18.md). No parent checkbox closed or stage merge.
+
+## PR #43 handoff
+
+See [frozen handoff](pr43_stage_handoff.md) for all 17 checked and 85 open items at consolidation. No acceptance item is closed by the owner-authorized software merge; continue on the sole successor branch after exact-head validation.
