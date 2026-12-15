@@ -80,7 +80,7 @@ def test_independent_grid_checker_and_recurrent_authenticated_replay(tmp_path):
     for cost, compiled in zip(candidate['costs'], candidate['programs']):
         result = verify_grid(compiled['program'], residual, compiled['pin'])
         assert result['status'] == 'EXACT_GRID_PROOF'
-        assert result['points'] == 16 and result['arithmetic_cost'] == cost
+        assert result['points'] == 11 and result['arithmetic_cost'] == cost
         assert verify_grid(compiled['program'], [], compiled['pin'])['status'] == 'COUNTEREXAMPLE'
         assert verify_grid(compiled['program'], residual, compiled['pin'], max_work=1)['status'] == 'UNRESOLVED'
         with pytest.raises(ValueError, match='pin'):

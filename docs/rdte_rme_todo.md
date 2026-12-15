@@ -432,3 +432,7 @@ See [current closure criteria](consolidated_limitation_increment_02.md). Scoped 
 ### Consolidated increment 03
 
 GOV-09 descriptor-specific I/O, RME II signed epoch binding and OMLE/015B frozen declared domain model now pass local regressions. See [increment 03](consolidated_limitation_increment_03.md). No parent checkbox closed. Full new-head CI required; stage unchanged.
+
+### Consolidated increment 04 — independent bounded algebra verification
+
+Lower-set interpolation and executable-snapshot pin binding repair the independent RDTE verifier's avoidable Cartesian work and injected pin mismatch. Five focused tests pass, including 48 exact/altered-target pairs. See [increment 04](consolidated_limitation_increment_04.md). Full new-head CI and broader closure criteria remain open; no parent checkbox closed.

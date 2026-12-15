@@ -166,3 +166,7 @@ See [current remediation and closure matrix](consolidated_limitation_increment_0
 ## Consolidated increment 03
 
 See [scoped remediation and test evidence](consolidated_limitation_increment_03.md). All six predecessor 8dc11cd workflows passed. Descriptor-scoped compute I/O, signed checkpoint freshness under ticket mutation and immutable 015B fault-domain assignment repaired and locally tested. Broad closure matrix and parent gates remain open.
+
+## Consolidated increment 04
+
+See [independent polynomial verifier improvement](consolidated_limitation_increment_04.md). Exact-head predecessor 27f4ad3 passed all six workflows. Lower-set rational interpolation reduces bounded verification work and binds executable rows to the verified pin. Five focused local tests passed; full new-head CI pending. Parent closure matrix unchanged.

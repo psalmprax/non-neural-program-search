@@ -1410,3 +1410,7 @@ All six exact-head 373c51b workflows passed. New coordinated candidate: GOV-09 r
 ### Consolidated increment 03 — descriptor and authenticated-input consistency
 
 All six exact-head 8dc11cd workflows passed. Three reproduced regressions repaired: unrestricted ordinary writes to result descriptor, stale checkpoint epoch accepted under injected envelope mutation, and inconsistent 015B proof domains after caller-list mutation during solving. 33 research tests + four subtests, nine legacy and three structured tests (seal required) passed locally. Seven exact source/test hashes verified. See [increment 03](consolidated_limitation_increment_03.md). No broader acceptance or stage promotion.
+
+### Consolidated increment 04 — independent verifier cost and commitment consistency
+
+All six exact-head 27f4ad3 workflows passed. Exact predecessor checker hash verified locally. New lower-set grid is sound by the triangular falling-factorial basis; reconstruct pin from executed immutable rows. Four of five new tests failed on predecessor; five pass after repair. Constructed sixth-degree identity uses 210 vs 2401 points, 10710 vs 122451 scalar work, median 4.514 vs 50.161 ms (seven local runs per arm). Focused local subset only; dedicated CI list and prior point-count assertion updated. See [increment 04](consolidated_limitation_increment_04.md). No stage promotion or parent gate closure.

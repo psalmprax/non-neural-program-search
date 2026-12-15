@@ -85,3 +85,7 @@ See [implementation evidence and all remaining closure criteria](consolidated_li
 ## Consolidated increment 03
 
 See [scoped implementation repairs](consolidated_limitation_increment_03.md). Stabilized authenticated checkpoints and grouped-fault proof inputs, narrowed sealed descriptor operations. No new optimum claim or research transfer; previous closure criteria remain active.
+
+## Consolidated increment 04
+
+[Independent lower-set grid and executable commitment repair](consolidated_limitation_increment_04.md) advances RDTE V.2/RD-09 and stage 5 bounded exact verification. This is a local development control, not independent scientific review or stage 7 transfer.
