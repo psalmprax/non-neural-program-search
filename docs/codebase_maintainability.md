@@ -92,3 +92,8 @@ the bytes at each common Python destination. A legacy receipt lacking
 these hashes does not satisfy this check; regenerate both probes. This is
 not whole-wheel reproducibility, native/data parity, or a dynamic
 reachability result.
+
+The same destination-and-payload check covers packaged `.c` and `.h`
+compiler inputs used by the first-use native build. It checks matching
+wheel contents, not compiled binaries or completeness if both builds omit
+the same source. Existing installed native-module smokes remain separate.

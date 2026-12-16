@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from audit_codebase import inspect_file, inventory
-from probe_package import wheel_python_sha256, members, run, probe, required_checks_pass, REQUIRED_SMOKES, SMOKE, wheel_from_sdist
+from probe_package import wheel_members_sha256, wheel_python_sha256, members, run, probe, required_checks_pass, REQUIRED_SMOKES, SMOKE, wheel_from_sdist
 
 
 class EngineeringAuditTests(unittest.TestCase):
@@ -122,7 +122,11 @@ class EngineeringAuditTests(unittest.TestCase):
             with zipfile.ZipFile(wheel, 'w') as archive:
                 archive.writestr('kernel.py', payload)
                 archive.writestr('ignored.txt', b'not Python')
+                archive.writestr('kernel.c', payload)
+                archive.writestr('dom_x.h', b'#define X 1')
             self.assertEqual(wheel_python_sha256(wheel), {'kernel.py': sha256(payload).hexdigest()})
+            self.assertEqual(wheel_members_sha256(wheel, ('.c', '.h')), {
+                'kernel.c': sha256(payload).hexdigest(), 'dom_x.h': sha256(b'#define X 1').hexdigest()})
 
     def test_sdist_probe_installs_only_derived_wheel(self):
         calls = []

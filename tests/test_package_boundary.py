@@ -13,6 +13,8 @@ def audit(inventory, direct, derived):
     for probe, members in ((direct, direct.get('artifacts', {}).get('fixture.whl', [])),
                            (derived, derived.get('sdist_wheel_members', []))):
         probe.setdefault('installed_wheel_python_sha256', dict.fromkeys(members, '0'*64))
+        probe.setdefault('installed_wheel_native_source_sha256',
+                         dict.fromkeys((m for m in members if m.endswith(('.c', '.h'))), '0'*64))
     return audit_receipts(inventory, direct, derived)
 
 
@@ -83,6 +85,21 @@ class BoundaryTests(unittest.TestCase):
         self.derived['installed_wheel_python_sha256']['a.py'] = 'non-digest'
         with self.assertRaisesRegex(ValueError, 'malformed installed Python hash'):
             audit(self.inv, self.direct, self.derived)
+
+    def test_c_source_payloads_and_destinations(self):
+        self.direct['artifacts']['fixture.whl'] += ['kernel.c', 'domain.h']
+        self.derived['sdist_wheel_members'] += ['fixture.data/purelib/kernel.c', 'other.h']
+        report = audit(self.inv, self.direct, self.derived)
+        self.assertEqual(report['checkout_only_native_sources'], ['src/domain.h'])
+        self.assertEqual(report['sdist_only_native_sources'], ['src/other.h'])
+        self.assertFalse(gate(report))
+        self.derived['sdist_wheel_members'][-1] = 'domain.h'
+        self.assertTrue(gate(audit(self.inv, self.direct, self.derived)))
+        self.derived['installed_wheel_native_source_sha256'] = {
+            'fixture.data/purelib/kernel.c': '1'*64, 'domain.h': '0'*64}
+        report = audit(self.inv, self.direct, self.derived)
+        self.assertEqual(report['differing_native_sources'], ['src/kernel.c'])
+        self.assertFalse(gate(report))
 
     def test_missing_hash_receipt_cannot_pass(self):
         with self.assertRaisesRegex(ValueError, 'Python hashes required'):

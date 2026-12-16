@@ -141,21 +141,25 @@ def members(path):
     with tarfile.open(path,'r:gz') as t: return sorted(t.getnames())
 
 
-def wheel_python_sha256(path):
-    """Hash Python member bytes from the ZIP stream, not wheel metadata."""
+def wheel_members_sha256(path, suffixes):
+    """Hash selected member bytes from the ZIP stream, not wheel metadata."""
     digests = {}
     with zipfile.ZipFile(path) as wheel:
         for member in wheel.infolist():
-            if not member.filename.endswith('.py'):
+            if not member.filename.endswith(suffixes):
                 continue
             if member.filename in digests:
-                raise ValueError(f'duplicate Python wheel member: {member.filename}')
+                raise ValueError(f'duplicate wheel member: {member.filename}')
             with wheel.open(member) as payload:
                 digest = hashlib.sha256()
                 for block in iter(lambda: payload.read(65536), b''):
                     digest.update(block)
             digests[member.filename] = digest.hexdigest()
     return digests
+
+
+def wheel_python_sha256(path):
+    return wheel_members_sha256(path, ('.py',))
 
 
 def wheel_from_sdist(archive, work, env, *, build_isolation=True):
@@ -177,7 +181,7 @@ def probe(root, *, from_sdist=False):
     env = {k:v for k,v in os.environ.items() if k not in ('PYTHONPATH','PYTHONHOME','VIRTUAL_ENV','NNPS_BUILD')}
     env['PYTHONNOUSERSITE']='1'
     revision = subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip()
-    report = dict(schema=3, revision=revision, python=sys.version, builds={}, artifacts={}, smokes={},
+    report = dict(schema=4, revision=revision, python=sys.version, builds={}, artifacts={}, smokes={},
                   wheel_source='sdist' if from_sdist else 'checkout')
     with tempfile.TemporaryDirectory(prefix='nnps-package-') as tmp:
         work=Path(tmp); dist=work/'dist'; dist.mkdir()
@@ -204,6 +208,7 @@ def probe(root, *, from_sdist=False):
                 return report
             report['sdist_wheel_members'] = members(wheels[0])
         report['installed_wheel_python_sha256'] = wheel_python_sha256(wheels[0])
+        report['installed_wheel_native_source_sha256'] = wheel_members_sha256(wheels[0], ('.c', '.h'))
         venv=work/'venv'
         report['venv']=run([sys.executable,'-m','venv',str(venv)],work,env)
         if report['venv']['status']!='PASS':
