@@ -1,6 +1,7 @@
 """ENG-01/02: compare static source dependencies with both actual wheel inventories."""
 import argparse
 import json
+import re
 from pathlib import Path
 from static_components import components
 
@@ -10,9 +11,9 @@ from static_components import components
 ARCHIVE_ONLY = {('src/nnps/regress.py', 'src/run18.py')}
 
 
-def wheel_sources(members):
+def wheel_source_members(members):
     """Map wheel-root and wheel-spread Python files to install-relative paths."""
-    paths = set()
+    paths = {}
     for member in members:
         if not member.endswith('.py'):
             continue
@@ -30,8 +31,25 @@ def wheel_sources(members):
         path = 'src/' + '/'.join(parts)
         if path in paths:
             raise ValueError(f'duplicate installed Python path: {path}')
-        paths.add(path)
+        paths[path] = member
     return paths
+
+
+def wheel_sources(members):
+    return set(wheel_source_members(members))
+
+
+def checked_wheel_hashes(probe, members):
+    digests = probe.get('installed_wheel_python_sha256')
+    if not isinstance(digests, dict):
+        raise ValueError('installed wheel Python hashes required')
+    hashes = {}
+    for path, member in members.items():
+        digest = digests.get(member)
+        if not isinstance(digest, str) or re.fullmatch('[a-f0-9]{64}', digest) is None:
+            raise ValueError(f'missing or malformed installed Python hash: {member}')
+        hashes[path] = digest
+    return hashes
 
 
 def audit(inventory, direct, derived):
@@ -52,8 +70,9 @@ def audit(inventory, direct, derived):
     wheels = [v for k, v in direct['artifacts'].items() if k.endswith('.whl')]
     if len(wheels) != 1 or not derived.get('sdist_wheel_members'):
         raise ValueError('exactly one checkout wheel and derived wheel inventory required')
-    direct_paths = wheel_sources(wheels[0])
-    derived_paths = wheel_sources(derived['sdist_wheel_members'])
+    direct_hashes = checked_wheel_hashes(direct, wheel_source_members(wheels[0]))
+    derived_hashes = checked_wheel_hashes(derived, wheel_source_members(derived['sdist_wheel_members']))
+    direct_paths, derived_paths = set(direct_hashes), set(derived_hashes)
     if not direct_paths or not derived_paths:
         raise ValueError('nonempty Python source inventories required')
     tracked = {f['path'] for f in inventory['files']}
@@ -70,7 +89,9 @@ def audit(inventory, direct, derived):
     packaged = direct_paths & derived_paths & source
     omitted = {(a, b) for a, b in edges if a in packaged and b in tracked - packaged}
     # Keep reviewed omissions visible, and do not infer runtime reachability.
-    return dict(schema=1, revision=revision, packaged_python_sources=len(packaged),
+    return dict(schema=2, revision=revision, packaged_python_sources=len(packaged),
+                differing_python_payloads=sorted(p for p in direct_paths & derived_paths
+                                                  if direct_hashes[p] != derived_hashes[p]),
                 checkout_only=sorted(direct_paths - derived_paths),
                 derived_only=sorted(derived_paths - direct_paths),
                 unmapped_wheel_sources=sorted((direct_paths | derived_paths) - source),
@@ -84,7 +105,8 @@ def audit(inventory, direct, derived):
 
 def gate(report, *, require_acyclic=False):
     return (not require_acyclic or not report['packaged_static_cycles']) and not any(report[k] for k in ('checkout_only', 'derived_only',
-                                       'unmapped_wheel_sources', 'declared_missing', 'unreviewed_omitted_edges'))
+                                       'unmapped_wheel_sources', 'declared_missing', 'unreviewed_omitted_edges',
+                                       'differing_python_payloads'))
 
 
 def main():

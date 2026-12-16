@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
 from audit_codebase import inspect_file, inventory
-from probe_package import members, run, probe, required_checks_pass, REQUIRED_SMOKES, SMOKE, wheel_from_sdist
+from probe_package import wheel_python_sha256, members, run, probe, required_checks_pass, REQUIRED_SMOKES, SMOKE, wheel_from_sdist
 
 
 class EngineeringAuditTests(unittest.TestCase):
@@ -114,6 +114,16 @@ class EngineeringAuditTests(unittest.TestCase):
             self.assertEqual(result['status'], 'FAIL')
             self.assertEqual(wheels, [])
 
+    def test_wheel_python_hash_covers_contents_and_multiple_chunks(self):
+        from hashlib import sha256
+        with tempfile.TemporaryDirectory() as folder:
+            wheel = Path(folder) / 'fixture.whl'
+            payload = b'1234567890' * 17000
+            with zipfile.ZipFile(wheel, 'w') as archive:
+                archive.writestr('kernel.py', payload)
+                archive.writestr('ignored.txt', b'not Python')
+            self.assertEqual(wheel_python_sha256(wheel), {'kernel.py': sha256(payload).hexdigest()})
+
     def test_sdist_probe_installs_only_derived_wheel(self):
         calls = []
         def fake(cmd, cwd, env, timeout=300):
@@ -134,6 +144,7 @@ class EngineeringAuditTests(unittest.TestCase):
                 r = probe(tmp, from_sdist=True)
         self.assertTrue(required_checks_pass(r, from_sdist=True))
         self.assertEqual(r['sdist_wheel_members'], ['derived.py'])
+        self.assertEqual(list(r['installed_wheel_python_sha256']), ['derived.py'])
         installs = [c for c in calls if 'install' in c]
         self.assertEqual(len(installs), 1)
         self.assertTrue(installs[0][-1].endswith('derived.whl[core-tests]'))
