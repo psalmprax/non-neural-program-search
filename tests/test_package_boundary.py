@@ -43,6 +43,27 @@ class BoundaryTests(unittest.TestCase):
         self.assertEqual(r['derived_only'], ['src/c.py', 'src/unknown.py'])
         self.assertEqual(r['unmapped_wheel_sources'], ['src/unknown.py'])
 
+    def test_spread_sources_are_counted(self):
+        for scheme in ('purelib', 'platlib'):
+            with self.subTest(scheme=scheme):
+                self.derived['sdist_wheel_members'] = [
+                    'nnps/regress.py', f'fixture.data/{scheme}/a.py', 'b.py',
+                    'fixture.data/scripts/example.py', 'fixture.dist-info/example.py']
+                r = audit(self.inv, self.direct, self.derived)
+                self.assertEqual(r['packaged_python_sources'], 3)
+                self.assertTrue(gate(r))
+                self.derived['sdist_wheel_members'].append(f'fixture.data/{scheme}/extra.py')
+                r = audit(self.inv, self.direct, self.derived)
+                self.assertEqual(r['unmapped_wheel_sources'], ['src/extra.py'])
+                self.assertFalse(gate(r))
+
+    def test_ambiguous_installed_path_rejected(self):
+        for duplicate in ('a.py', 'fixture.data/purelib/a.py', 'fixture.data/platlib/a.py'):
+            with self.subTest(duplicate=duplicate):
+                self.derived['sdist_wheel_members'] = ['nnps/regress.py', 'a.py', 'b.py', duplicate]
+                with self.assertRaisesRegex(ValueError, 'duplicate installed Python path'):
+                    audit(self.inv, self.direct, self.derived)
+
     def test_wrong_revision_and_failed_roundtrip(self):
         self.derived['revision'] = 'other'
         with self.assertRaises(ValueError):

@@ -11,8 +11,27 @@ ARCHIVE_ONLY = {('src/nnps/regress.py', 'src/run18.py')}
 
 
 def wheel_sources(members):
-    return {'src/' + p for p in members if p.endswith('.py') and
-            not any(part.endswith(('.dist-info', '.data')) for part in p.split('/'))}
+    """Map wheel-root and wheel-spread Python files to install-relative paths."""
+    paths = set()
+    for member in members:
+        if not member.endswith('.py'):
+            continue
+        parts = member.split('/')
+        if any(p in ('', '.', '..') for p in parts) or '\\' in member:
+            raise ValueError(f'noncanonical Python wheel member: {member!r}')
+        if len(parts) > 1 and parts[0].endswith('.dist-info'):
+            continue
+        if len(parts) > 1 and parts[0].endswith('.data'):
+            if parts[1] not in ('purelib', 'platlib'):
+                continue
+            if len(parts) < 3:
+                raise ValueError(f'missing spread Python member path: {member!r}')
+            parts = parts[2:]
+        path = 'src/' + '/'.join(parts)
+        if path in paths:
+            raise ValueError(f'duplicate installed Python path: {path}')
+        paths.add(path)
+    return paths
 
 
 def audit(inventory, direct, derived):
