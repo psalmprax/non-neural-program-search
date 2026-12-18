@@ -1,0 +1,56 @@
+{
+ "study": 34,
+ "part": 1,
+ "status": "exploratory (study 31 tasks, already used)",
+ "tasks": 327,
+ "prices": {
+  "cpu_usd_per_core_s": 5e-05,
+  "llm_usd_per_token_low": 5e-07,
+  "llm_usd_per_token_high": 2.2e-06,
+  "sources": [
+   "https://docs.github.com/billing/managing-billing-for-your-products/managing-billing-for-github-actions",
+   "https://getdeploying.com/llms/nemotron-3-ultra-550b-a55b"
+  ]
+ },
+ "arms": [
+  {
+   "arm": "study 31 engine (ETL, registered)",
+   "tasks": 327,
+   "right": 143,
+   "right_share": 0.4373,
+   "cpu_s_total": 1428.37,
+   "cpu_s_median": 0.357,
+   "cpu_s_per_right": 9.989,
+   "usd_per_right": 0.0004994314685314686
+  },
+  {
+   "arm": "plain search (study 30 engine)",
+   "tasks": 327,
+   "right": 82,
+   "right_share": 0.2508,
+   "cpu_s_total": 2079.39,
+   "cpu_s_median": 10.0,
+   "cpu_s_per_right": 25.358,
+   "usd_per_right": 0.0012679219512195122
+  },
+  {
+   "arm": "nvidia/nemotron-3-ultra-550b-a55b (study 31)",
+   "tasks": 327,
+   "right": 249,
+   "right_share": 0.7615,
+   "tokens_total": 1420195,
+   "tokens_median": 2132,
+   "tokens_per_right": 5703.6,
+   "usd_per_right_low": 0.00285179718875502,
+   "usd_per_right_high": 0.012547907630522088,
+   "wall_s_total": 43864.4,
+   "wall_s_median": 30.7,
+   "wall_s_per_right": 176.2
+  }
+ ],
+ "breakeven_llm_usd_per_million_tokens": 0.08756425214451724,
+ "llm_over_engine_cost_per_right": [
+  5.710087105925589,
+  25.12438326607259
+ ]
+}
