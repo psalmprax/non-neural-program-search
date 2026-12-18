@@ -15,7 +15,7 @@ from ._sparse import SparseLimitExceeded, SparseLimits, prime_bases
 from .discovery import PolynomialDiscovery, _execute, _integer
 from .proposers import DiscoveryProblem, Expression, evaluate_expression, expression_text
 from .residual import ResidualExpressionProposer
-from .isolation import IsolationError, run_isolated
+from .isolation import IsolationError, explain_unsupported, run_isolated
 from .residual_adapter import ResidualEngine, ResidualReceipt
 from .strategy_history import AcquisitionHistory, Decision
 from .validation import SealedHoldout, ValidationReceipt, calibration_rank
@@ -450,6 +450,7 @@ class DiscoveryPortfolio:
                                         for _, reason in trace) or trace[-1][0] == "residual"
                         else trace[-1][1])
         except IsolationError as exc:
+            explain_unsupported(exc)
             return fail(exc.status)
         except _Deadline:
             return fail("TIME_LIMIT")

@@ -466,8 +466,8 @@ class TransportTests(unittest.TestCase):
             (package / "api.py").write_text(DISPATCH)
             (package / "isolation.py").write_text(
                 "class IsolationError(RuntimeError):\n"
-                "    def __init__(self,status):\n"
-                "        self.status=status\n"
+                "    def __init__(self,status,reason=None):\n"
+                "        self.status,self.reason=status,reason\n"
                 "        super().__init__(status)\n")
             subprocess.run([sys.executable, "-I", "-S", "-c", CHECK, tmp],
                            check=True, timeout=60)
@@ -512,8 +512,8 @@ Path({str(marker)!r}).write_text(json.dumps({{
             (package / "api.py").write_text(DISPATCH)
             (package / "isolation.py").write_text(
                 "class IsolationError(RuntimeError):\n"
-                "    def __init__(self,status):\n"
-                "        self.status=status\n"
+                "    def __init__(self,status,reason=None):\n"
+                "        self.status,self.reason=status,reason\n"
                 "        super().__init__(status)\n")
             code = r'''
 import json, os, resource, sys, time
@@ -569,8 +569,8 @@ for path, targets, flags in (({str(private)!r}, (0,), os.O_RDONLY),
 """)
             (package / "isolation.py").write_text(
                 "class IsolationError(RuntimeError):\n"
-                "    def __init__(self,status):\n"
-                "        self.status=status\n"
+                "    def __init__(self,status,reason=None):\n"
+                "        self.status,self.reason=status,reason\n"
                 "        super().__init__(status)\n")
             code = r'''
 import sys, time

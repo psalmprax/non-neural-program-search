@@ -164,7 +164,7 @@ def _write_request(request, inp, deadline, *, normalize_mappings=False):
 def run_request(request, *, deadline, memory_bytes, cpu_seconds, output_bytes, metrics,
                 normalize_mappings=False, sealed=False):
     if sys.platform != 'linux' or not hasattr(os, 'posix_spawn'):
-        raise IsolationError('UNSUPPORTED')
+        raise IsolationError('UNSUPPORTED', 'The fresh-interpreter worker needs Linux with os.posix_spawn.')
     # Validate the parent receive allocation and the worker argv before any
     # resources are opened. The entry validates the same protocol limits.
     if (type(output_bytes) is not int or not 1 <= output_bytes <= 65536
@@ -184,7 +184,8 @@ def run_request(request, *, deadline, memory_bytes, cpu_seconds, output_bytes, m
     # reaper could otherwise release the PID before killpg/wait4. Callers must
     # also avoid concurrent waitpid(-1, ...) and signal-disposition changes.
     if signal.getsignal(signal.SIGCHLD) != signal.SIG_DFL:
-        raise IsolationError('UNSUPPORTED')
+        raise IsolationError('UNSUPPORTED', 'SIGCHLD has a handler or is ignored; the fresh-interpreter '
+                                            'worker reaps its own child. Restore signal.SIG_DFL first.')
     import fcntl  # Linux-only; keep module import portable.
 
     # A finite regular-file input avoids pipe deadlock. The worker's result
