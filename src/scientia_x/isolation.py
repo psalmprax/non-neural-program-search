@@ -13,17 +13,70 @@ import socket
 import sys
 import threading
 import time
+import warnings
 from contextlib import suppress
-from ._fork_guard import single_native_task
+from ._fork_guard import native_task_count, single_native_task
 
 _MAX_PACKET = 64 * 1024
 _ERRORS = {b"M": "MEMORY_LIMIT", b"R": "RESULT_LIMIT"}
+_THREAD_HINT = ("Libraries keep such threads alive: numpy's OpenBLAS starts its pool on "
+                "import, and OpenMP pools (LightGBM without num_threads=1) and Z3's timer "
+                "threads persist after use. Set OPENBLAS_NUM_THREADS=1 and OMP_NUM_THREADS=1 "
+                "before Python starts, call the worker before using such libraries, or run "
+                "that work in a separate process.")
 
 
 class IsolationError(RuntimeError):
-    def __init__(self, status: str):
+    """A worker request failed; ``status`` names the outcome.
+
+    ``str(error)`` is the status alone. ``reason``, when present, says why the
+    request was refused and what to change.
+    """
+
+    def __init__(self, status: str, reason: str | None = None):
         self.status = status
+        self.reason = reason
         super().__init__(status)
+        if reason and hasattr(self, "add_note"):  # Python 3.11+: shown in tracebacks
+            self.add_note(reason)
+
+
+class IsolationWarning(RuntimeWarning):
+    """A request ended as UNSUPPORTED; the message says why and what to change."""
+
+
+def explain_unsupported(error, stacklevel=2):
+    """Warn with the reason when a request ends as UNSUPPORTED.
+
+    Reports carry only the status, so code that turns the error into a report
+    status calls this to surface the cause.
+    """
+    if getattr(error, "status", None) == "UNSUPPORTED" and getattr(error, "reason", None):
+        warnings.warn(f"UNSUPPORTED: {error.reason}", IsolationWarning,
+                      stacklevel=stacklevel + 1)
+
+
+def _process_refusal():
+    """Why this process cannot fork the legacy worker, or None (checked in order)."""
+    if sys.platform != "linux":
+        return "The fork-based worker needs Linux."
+    threads = threading.active_count()
+    if threads != 1:
+        return (f"{threads} Python threads are running; the fork-based worker needs "
+                "exactly one. Join the other threads first.")
+    if signal.getsignal(signal.SIGCHLD) != signal.SIG_DFL:
+        return ("SIGCHLD has a handler or is ignored; the fork-based worker reaps its own "
+                "child. Restore signal.SIG_DFL first.")
+    return None
+
+
+def _native_refusal():
+    count = native_task_count()
+    if count is not None and count > 1:
+        return (f"The process has {count} native threads; the fork-based worker needs "
+                f"exactly one. {_THREAD_HINT}")
+    return ("The native thread list (/proc/self/task) could not be read or does not show "
+            "the calling thread alone, so a single-threaded process could not be confirmed.")
 
 
 def _execute(fn, args, kwargs, memory_bytes, cpu_seconds, output_bytes):
@@ -107,9 +160,9 @@ def run_isolated(fn, *args, timeout: float, memory_bytes: int | None = None,
         raise ValueError("output_bytes must be between 1 and 65536")
     if metrics is not None and not isinstance(metrics, dict):
         raise ValueError("metrics must be a dictionary")
-    if (sys.platform != "linux" or threading.active_count() != 1
-            or signal.getsignal(signal.SIGCHLD) != signal.SIG_DFL):
-        raise IsolationError("UNSUPPORTED")
+    refusal = _process_refusal()
+    if refusal is not None:
+        raise IsolationError("UNSUPPORTED", refusal)
 
     deadline = time.monotonic() + timeout
     try:
@@ -118,7 +171,7 @@ def run_isolated(fn, *args, timeout: float, memory_bytes: int | None = None,
         raise IsolationError("WORKER_ERROR") from exc
     with rx, tx:
         if not single_native_task():
-            raise IsolationError("UNSUPPORTED")
+            raise IsolationError("UNSUPPORTED", _native_refusal())
         if time.monotonic() >= deadline:
             raise IsolationError("TIME_LIMIT")
         try:

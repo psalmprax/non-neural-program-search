@@ -44,6 +44,8 @@ def rejected():
             iso.run_isolated(lambda: 42, timeout=2)
         except iso.IsolationError as exc:
             assert exc.status == 'UNSUPPORTED', exc.status
+            assert str(exc) == 'UNSUPPORTED' and exc.reason, (str(exc), exc.reason)
+            return exc
         else:
             raise AssertionError('unsafe execution accepted')
 '''
@@ -72,7 +74,8 @@ try:
     assert threading.active_count() == 1
     assert len(os.listdir('/proc/self/task')) >= 2
     assert not guard.single_native_task()
-    rejected()
+    reason = rejected().reason
+    assert 'native threads' in reason and 'OMP_NUM_THREADS=1' in reason, reason
 finally:
     assert lib.stop() == 0
 # Linux task teardown may briefly lag pthread_join; bound the wait.
@@ -88,11 +91,12 @@ assert iso.run_isolated(lambda: 42, timeout=2) == 42
         self.child('''
 with patch.object(guard.os, 'listdir', side_effect=PermissionError('proc denied')):
     assert not guard.single_native_task()
-    rejected()
-for tasks in ([], ['not-a-task'], ['1', '2']):
+    assert '/proc/self/task' in rejected().reason
+for tasks, expected in (([], '/proc/self/task'), (['not-a-task'], '/proc/self/task'),
+                        (['1', '2'], '2 native threads')):
     with patch.object(guard.os, 'listdir', return_value=tasks):
         assert not guard.single_native_task()
-        rejected()
+        assert expected in rejected().reason, tasks
 ''')
 
     def test_existing_python_thread_rejection(self):
@@ -102,7 +106,7 @@ stop = threading.Event()
 t = threading.Thread(target=stop.wait)
 t.start()
 try:
-    rejected()
+    assert '2 Python threads' in rejected().reason
 finally:
     stop.set()
     t.join()
@@ -116,7 +120,7 @@ original = signal.getsignal(signal.SIGCHLD)
 try:
     for handler in (signal.SIG_IGN, lambda *_: None):
         signal.signal(signal.SIGCHLD, handler)
-        rejected()
+        assert 'SIGCHLD' in rejected().reason
 finally:
     signal.signal(signal.SIGCHLD, original)
 assert iso.run_isolated(lambda: 42, timeout=2) == 42

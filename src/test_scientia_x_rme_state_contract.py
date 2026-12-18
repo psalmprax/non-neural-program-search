@@ -1,6 +1,7 @@
 """Focused replay and checkpoint input consistency controls."""
 from hashlib import sha256
 
+import os
 import pytest
 from scientia_x import rme_state as state
 
@@ -65,6 +66,8 @@ def test_freeze_validates_the_snapshot_not_mutable_trust_list(monkeypatch):
 
 
 def test_public_policy_freezes_key_interval_before_hash_validation(monkeypatch):
+    if not os.environ.get("CI"):  # optional dependency: skip locally, fail loudly in CI
+        pytest.importorskip("cryptography", reason="needs the optional 'cryptography' package")
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
     from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
     seed, stream, head = b'k'*32, 'd'*64, 'e'*64

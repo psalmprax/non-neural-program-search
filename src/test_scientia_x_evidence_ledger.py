@@ -1,7 +1,10 @@
 from concurrent.futures import ThreadPoolExecutor
 import copy
 import sqlite3
+import os
 import pytest
+if not os.environ.get("CI"):  # optional dependency: skip locally, fail loudly in CI
+    pytest.importorskip("cryptography", reason="needs the optional 'cryptography' package")
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from scientia_x import evidence_ledger as ledger
 from scientia_x.evidence_ledger import Journal, IncrementalJournal, ZERO, sign_event

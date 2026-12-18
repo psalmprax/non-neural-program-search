@@ -11,7 +11,7 @@ from operator import add, mul, sub
 from typing import Callable, Mapping, Sequence
 
 from ._sparse import SparseLimitExceeded, SparseLimits, prime_bases, recover
-from .isolation import IsolationError, run_isolated
+from .isolation import IsolationError, explain_unsupported, run_isolated
 from .proposers import (
     DEFAULT_CONSTANTS, DiscoveryProblem, Expression, _leaf_nodes, expression_complexity,
 )
@@ -328,6 +328,7 @@ class PolynomialDiscovery:
             try:
                 check = self._verify(program, reference, names)
             except IsolationError as exc:
+                explain_unsupported(exc)
                 return finish(exc.status)
             if check.status == "VERIFIED_EQUIVALENT":
                 self._learn(program)
@@ -429,6 +430,7 @@ class PolynomialDiscovery:
             try:
                 check = self._verify(candidate, reference, names)
             except IsolationError as exc:
+                explain_unsupported(exc)
                 fits.clear()
                 return finish(exc.status)
             if check.status == "VERIFIED_EQUIVALENT":

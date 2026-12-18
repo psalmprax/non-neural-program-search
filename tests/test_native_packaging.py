@@ -1,4 +1,5 @@
 """Exercise the real setuptools hook on a small package, not the NNPS engine."""
+import importlib.util
 import os
 from pathlib import Path
 import shutil
@@ -17,7 +18,14 @@ NATIVE = ('xe.c', 'dom_b64.h', 'dom_bv.h', 'dom_dc.h', 'dom_il.h',
           'ctxmix.c', 'treeval.c', 'relkern.c')
 
 
+# The fixture builds with this interpreter's setuptools and wheel. Skip locally
+# when either is missing; CI installs both, so there a missing one must fail.
+MISSING = [m for m in ('setuptools', 'wheel') if importlib.util.find_spec(m) is None]
+
+
 class NativePackagingTests(unittest.TestCase):
+    @unittest.skipIf(MISSING and not os.environ.get('CI'),
+                     f"needs {', '.join(MISSING)} in this interpreter")
     def test_sdist_round_trip_wheel_and_installed_native_source(self):
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)

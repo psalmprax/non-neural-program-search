@@ -1,7 +1,10 @@
 from copy import deepcopy
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
+import os
 import pytest
+if not os.environ.get("CI"):  # optional dependency: skip locally, fail loudly in CI
+    pytest.importorskip("cryptography", reason="needs the optional 'cryptography' package")
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from scientia_x.evidence_ledger import ZERO,digest,sign_event,Journal
 from scientia_x.evidence_trust import key_id,sign_policy,sign_checkpoint

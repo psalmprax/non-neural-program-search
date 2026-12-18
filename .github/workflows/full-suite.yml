@@ -1,0 +1,46 @@
+name: Full test suite in one process
+
+# Every other job runs a chosen subset of test files, each in its own process,
+# so a test that leaves state behind (a native thread pool, a fragmented heap,
+# a signal handler) can break later tests without any job noticing. This job
+# runs src/ and tests/ together in a single pytest process, the way a developer
+# runs the whole suite, so such order dependence fails here. The repository's
+# conftest.py pins native thread pools to one thread for the session. No path
+# filter: tests read files from docs/, results/, schemas/ and scripts/ as well.
+
+on:
+  push:
+    branches: [stage]
+  pull_request:
+    branches: [stage]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: full-suite-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  single-process:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install NNPS, the optional test extras and the packaging fixture backend
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[core-tests,chemistry,materials,qec]" "setuptools>=68" wheel build==1.2.2.post1
+      - name: Run src/ and tests/ in one pytest process
+        run: python -m pytest -q -ra src/ tests/ --junitxml=full-suite-junit.xml
+      - name: Upload the JUnit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-suite-junit
+          path: full-suite-junit.xml
+          if-no-files-found: warn
