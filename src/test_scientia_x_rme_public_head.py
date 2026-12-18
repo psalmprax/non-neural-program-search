@@ -1,6 +1,9 @@
 """Local authenticated head publication: actual filesystem and Ed25519."""
 from hashlib import sha256
+import os
 import pytest
+if not os.environ.get("CI"):  # optional dependency: skip locally, fail loudly in CI
+    pytest.importorskip("cryptography", reason="needs the optional 'cryptography' package")
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from scientia_x import rme_state as state
