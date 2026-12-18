@@ -153,3 +153,24 @@ def test_streamed_winner_matches_full_verified_candidate_order(monkeypatch, sear
     assert all(r['status'] == 'EXACT_GRID_PROOF' for r in result['independent_grid'])
     if search == 'dag_portfolio':
         assert result['power_strategy'] == strategy
+
+
+def test_shared_power_lowering_exact_for_all_target_subsets():
+    for mask in range(32):
+        exponents = [1] + [k for k in range(2, 7) if mask & (1 << (k - 2))]
+        terms = [[[k], '1'] for k in exponents]
+        result = dag.compile_dag(terms, dimension=1, power_strategy='shared')
+        assert result['status'] == 'COMPILED'
+        program, pin = result['program'], result['program_pin']
+        assert dag.verify(program, terms, dimension=1, expected_pin=pin)['status'] == 'EXACT_PROOF'
+        assert verify_grid(program, terms, pin)['status'] == 'EXACT_GRID_PROOF'
+
+
+def test_shared_power_lowering_accounts_for_planning_and_respects_budget():
+    terms = [[[k], '1'] for k in (1, 3, 5)]
+    binary = dag.compile_dag(terms, dimension=1, power_strategy='binary')
+    shared = dag.compile_dag(terms, dimension=1, power_strategy='shared')
+    assert (binary['shared_cost'], binary['work']) == (6, 11)
+    assert (shared['shared_cost'], shared['work']) == (5, 10)
+    assert dag.compile_dag(terms, dimension=1, power_strategy='shared',
+                           max_ops=9)['status'] == 'UNRESOLVED'

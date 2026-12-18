@@ -4,7 +4,18 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from audit_package_boundary import audit, components, gate
+from audit_package_boundary import audit as audit_receipts, components, gate
+
+
+def audit(inventory, direct, derived):
+    """Provide equal fixture hashes unless a test explicitly supplies them."""
+    direct, derived = copy.deepcopy(direct), copy.deepcopy(derived)
+    for probe, members in ((direct, direct.get('artifacts', {}).get('fixture.whl', [])),
+                           (derived, derived.get('sdist_wheel_members', []))):
+        probe.setdefault('installed_wheel_python_sha256', dict.fromkeys(members, '0'*64))
+        probe.setdefault('installed_wheel_native_source_sha256',
+                         dict.fromkeys((m for m in members if m.endswith(('.c', '.h'))), '0'*64))
+    return audit_receipts(inventory, direct, derived)
 
 
 class BoundaryTests(unittest.TestCase):
@@ -42,6 +53,57 @@ class BoundaryTests(unittest.TestCase):
         self.assertFalse(gate(r))
         self.assertEqual(r['derived_only'], ['src/c.py', 'src/unknown.py'])
         self.assertEqual(r['unmapped_wheel_sources'], ['src/unknown.py'])
+
+    def test_spread_sources_are_counted(self):
+        for scheme in ('purelib', 'platlib'):
+            with self.subTest(scheme=scheme):
+                self.derived['sdist_wheel_members'] = [
+                    'nnps/regress.py', f'fixture.data/{scheme}/a.py', 'b.py',
+                    'fixture.data/scripts/example.py', 'fixture.dist-info/example.py']
+                r = audit(self.inv, self.direct, self.derived)
+                self.assertEqual(r['packaged_python_sources'], 3)
+                self.assertTrue(gate(r))
+                self.derived['sdist_wheel_members'].append(f'fixture.data/{scheme}/extra.py')
+                r = audit(self.inv, self.direct, self.derived)
+                self.assertEqual(r['unmapped_wheel_sources'], ['src/extra.py'])
+                self.assertFalse(gate(r))
+
+    def test_ambiguous_installed_path_rejected(self):
+        for duplicate in ('a.py', 'fixture.data/purelib/a.py', 'fixture.data/platlib/a.py'):
+            with self.subTest(duplicate=duplicate):
+                self.derived['sdist_wheel_members'] = ['nnps/regress.py', 'a.py', 'b.py', duplicate]
+                with self.assertRaisesRegex(ValueError, 'duplicate installed Python path'):
+                    audit(self.inv, self.direct, self.derived)
+
+    def test_same_inventory_different_python_bytes_fails_gate(self):
+        members = self.derived['sdist_wheel_members']
+        self.derived['installed_wheel_python_sha256'] = dict.fromkeys(members, '0'*64)
+        self.derived['installed_wheel_python_sha256']['a.py'] = 'f'*64
+        report = audit(self.inv, self.direct, self.derived)
+        self.assertEqual(report['differing_python_payloads'], ['src/a.py'])
+        self.assertFalse(gate(report))
+        self.derived['installed_wheel_python_sha256']['a.py'] = 'non-digest'
+        with self.assertRaisesRegex(ValueError, 'malformed installed Python hash'):
+            audit(self.inv, self.direct, self.derived)
+
+    def test_c_source_payloads_and_destinations(self):
+        self.direct['artifacts']['fixture.whl'] += ['kernel.c', 'domain.h']
+        self.derived['sdist_wheel_members'] += ['fixture.data/purelib/kernel.c', 'other.h']
+        report = audit(self.inv, self.direct, self.derived)
+        self.assertEqual(report['checkout_only_native_sources'], ['src/domain.h'])
+        self.assertEqual(report['sdist_only_native_sources'], ['src/other.h'])
+        self.assertFalse(gate(report))
+        self.derived['sdist_wheel_members'][-1] = 'domain.h'
+        self.assertTrue(gate(audit(self.inv, self.direct, self.derived)))
+        self.derived['installed_wheel_native_source_sha256'] = {
+            'fixture.data/purelib/kernel.c': '1'*64, 'domain.h': '0'*64}
+        report = audit(self.inv, self.direct, self.derived)
+        self.assertEqual(report['differing_native_sources'], ['src/kernel.c'])
+        self.assertFalse(gate(report))
+
+    def test_missing_hash_receipt_cannot_pass(self):
+        with self.assertRaisesRegex(ValueError, 'Python hashes required'):
+            audit_receipts(self.inv, self.direct, self.derived)
 
     def test_wrong_revision_and_failed_roundtrip(self):
         self.derived['revision'] = 'other'

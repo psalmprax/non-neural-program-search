@@ -10,6 +10,42 @@ from ._rational_kernel import (_bounded, _json, _expr, _int, _q, _pin, _normal,
 
 MAX_INSTRUCTIONS = 1024
 
+# Shortest chains for target subsets of powers 2 through 6.
+_POWER_CHAINS = (
+    (),  # mask 0
+    ((1, 1),),  # mask 1
+    ((1, 1), (1, 2),),  # mask 2
+    ((1, 1), (1, 2),),  # mask 3
+    ((1, 1), (2, 2),),  # mask 4
+    ((1, 1), (2, 2),),  # mask 5
+    ((1, 1), (1, 2), (1, 3),),  # mask 6
+    ((1, 1), (1, 2), (1, 3),),  # mask 7
+    ((1, 1), (1, 2), (2, 3),),  # mask 8
+    ((1, 1), (1, 2), (2, 3),),  # mask 9
+    ((1, 1), (1, 2), (2, 3),),  # mask 10
+    ((1, 1), (1, 2), (2, 3),),  # mask 11
+    ((1, 1), (2, 2), (1, 4),),  # mask 12
+    ((1, 1), (2, 2), (1, 4),),  # mask 13
+    ((1, 1), (1, 2), (1, 3), (1, 4),),  # mask 14
+    ((1, 1), (1, 2), (1, 3), (1, 4),),  # mask 15
+    ((1, 1), (1, 2), (3, 3),),  # mask 16
+    ((1, 1), (1, 2), (3, 3),),  # mask 17
+    ((1, 1), (1, 2), (3, 3),),  # mask 18
+    ((1, 1), (1, 2), (3, 3),),  # mask 19
+    ((1, 1), (2, 2), (2, 4),),  # mask 20
+    ((1, 1), (2, 2), (2, 4),),  # mask 21
+    ((1, 1), (1, 2), (1, 3), (2, 4),),  # mask 22
+    ((1, 1), (1, 2), (1, 3), (2, 4),),  # mask 23
+    ((1, 1), (1, 2), (2, 3), (1, 5),),  # mask 24
+    ((1, 1), (1, 2), (2, 3), (1, 5),),  # mask 25
+    ((1, 1), (1, 2), (2, 3), (1, 5),),  # mask 26
+    ((1, 1), (1, 2), (2, 3), (1, 5),),  # mask 27
+    ((1, 1), (2, 2), (1, 4), (1, 5),),  # mask 28
+    ((1, 1), (2, 2), (1, 4), (1, 5),),  # mask 29
+    ((1, 1), (1, 2), (1, 3), (1, 4), (1, 5),),  # mask 30
+    ((1, 1), (1, 2), (1, 3), (1, 4), (1, 5),),  # mask 31
+)
+
 
 def pin(program):
     _bounded(program)
@@ -21,9 +57,10 @@ def compile_dag(expression, *, dimension, max_ops=MAX_OPS, power_strategy='linea
 
     unshared_cost counts arithmetic emissions before hash-consing (power
     lowering already reuses its base). It is not a measured runtime.
-    Binary lowering is optional; the linear default preserves existing pins.
+    Binary lowering is optional; the linear default preserves existing pins. Shared lowering jointly plans
+    exponents within each sparse polynomial leaf.
     """
-    if type(power_strategy) is not str or power_strategy not in ('linear', 'binary'):
+    if type(power_strategy) is not str or power_strategy not in ('linear', 'binary', 'shared'):
         raise ValueError('invalid power strategy')
     d = _int(dimension, 1, 4)
     _bounded(expression)
@@ -48,7 +85,7 @@ def compile_dag(expression, *, dimension, max_ops=MAX_OPS, power_strategy='linea
         return cache[key]
 
     def power(base, k):
-        if power_strategy == 'binary' and k > 1:
+        if power_strategy in ('binary', 'shared') and k > 1:
             if k % 2:
                 return emit('mul', power(base, k-1), base)
             half = power(base, k//2)
@@ -62,9 +99,24 @@ def compile_dag(expression, *, dimension, max_ops=MAX_OPS, power_strategy='linea
         budget.charge(1)
         op = e[0]
         if op == 'poly':
+            per_axis = {}
+            if power_strategy == 'shared':
+                masks = [0] * d
+                for exponents, _ in e[1]:
+                    for j, k in enumerate(exponents):
+                        budget.charge(1)
+                        if k > 1:
+                            masks[j] |= 1 << (k - 2)
+                for j, mask in enumerate(masks):
+                    if mask:
+                        powers = {1: emit('var', j)}
+                        for a, b in _POWER_CHAINS[mask]:
+                            powers[a + b] = emit('mul', powers[a], powers[b])
+                        per_axis[j] = powers
             terms = []
             for exponents, coeff in e[1]:
-                factors = [power(emit('var', j), k) for j, k in enumerate(exponents) if k]
+                factors = [per_axis[j][k] if j in per_axis else power(emit('var', j), k)
+                           for j, k in enumerate(exponents) if k]
                 if coeff != 1 or not factors:
                     factors.append(emit('const', str(coeff)))
                 acc = factors[0]

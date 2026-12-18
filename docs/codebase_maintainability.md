@@ -80,3 +80,20 @@ See [verified DeepCoder repair and helper closure](engineering_helper_dependenci
 ## Native-cache ownership candidate
 
 See [native cache and reusable helper closure](engineering_native_cache.md). This dependent candidate keeps compiler writes out of the installation prefix for three standalone C wrappers; full installed and historical validation remains gated.
+
+
+### ENG-01/02 wheel payload parity
+
+The bounded package audit maps wheel-root Python sources and wheel
+`purelib`/`platlib` spread sources to their installed paths, rejecting
+duplicate destinations. The installed-wheel probe also records the SHA-256
+of each Python ZIP member; checkout and source-built wheels must agree on
+the bytes at each common Python destination. A legacy receipt lacking
+these hashes does not satisfy this check; regenerate both probes. This is
+not whole-wheel reproducibility, native/data parity, or a dynamic
+reachability result.
+
+The same destination-and-payload check covers packaged `.c` and `.h`
+compiler inputs used by the first-use native build. It checks matching
+wheel contents, not compiled binaries or completeness if both builds omit
+the same source. Existing installed native-module smokes remain separate.
