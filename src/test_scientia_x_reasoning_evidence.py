@@ -1,4 +1,7 @@
+import os
 import pytest
+if not os.environ.get("CI"):  # optional dependency: skip locally, fail loudly in CI
+    pytest.importorskip("cryptography", reason="needs the optional 'cryptography' package")
 from test_scientia_x_evidence_trust import setup_history
 from scientia_x.evidence_ledger import digest
 from scientia_x.reasoning_graph import node

@@ -15,3 +15,14 @@ def single_native_task() -> bool:
                 and tasks == [str(threading.get_native_id())])
     except (OSError, RuntimeError):
         return False
+
+
+def native_task_count():
+    """Native threads in the process task list, or None when it cannot be read.
+
+    For explaining a refusal only; the guard decision is single_native_task().
+    """
+    try:
+        return len(os.listdir('/proc/self/task'))
+    except OSError:
+        return None

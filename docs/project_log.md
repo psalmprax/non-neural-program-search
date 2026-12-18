@@ -323,6 +323,20 @@ One preregistered control passed (UMSD-GEN-AXIOM-PROP-002); the rest is explorat
 published physical measurements, retrospectively. The [status register](implementation_status.md) has a row for each
 part, with its limits.
 
+## Order-independent tests (18 December 2026)
+
+A review of stage on 18 December found 20 tests that passed alone but failed when the whole suite ran in one
+process, which no CI job did. Nineteen came from the GOV-09 rule that the fork-based worker refuses a process with
+more than one native thread: earlier tests left threads running (OpenMP pools from LightGBM, Z3's timer threads), and
+every later worker test was refused. The twentieth assumed that a 64 MiB allocation in the forked child needs new
+address space, which is false once the parent has free heap. The rule stays. A refusal now says why and what to
+change (an `IsolationWarning` where it becomes a report status). `conftest.py` pins BLAS pools before collection,
+because numpy's OpenBLAS starts its pool on import, and runs the modules marked `fork_worker` first. The memory test
+requests more than the whole inherited address space. Tests that need the optional `cryptography`, `setuptools` or
+`wheel` packages skip with a reason locally and fail in CI. A new CI job runs the whole suite in one process. Outside
+the tests the rule has a real cost: on a multi-core machine, importing numpy without `OPENBLAS_NUM_THREADS=1` is
+enough for the fork-based worker to refuse.
+
 ## What the project supports, and what it does not
 
 - **Supported at toy scale:** a search-based learner with no neural network can match a neural one

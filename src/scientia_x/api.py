@@ -21,7 +21,7 @@ from ._rdte_tensor import fit_tensor, verify_tensor
 from ._sparse import SparseLimits
 from .discovery import PolynomialDiscovery, _counterexample, _execute, _integer
 from .domains import DOMAINS, fit_domain
-from .isolation import IsolationError, run_isolated
+from .isolation import IsolationError, explain_unsupported, run_isolated
 from ._structured_transport import run_request
 from .portfolio import DiscoveryBudget, DiscoveryPortfolio, _ReservedInputs
 from .proposers import (
@@ -485,12 +485,21 @@ def _run(fn, *args, budget, deadline, usage, search=False, sealed=False):
     except IsolationError as exc:
         if exc.status != "UNSUPPORTED":
             raise
-        # The legacy guard refused before executing the callable. Only the
-        # fixed data-only built-ins can use a fresh interpreter.
+        legacy = exc
+    # The legacy guard refused before executing the callable. Only the
+    # fixed data-only built-ins can use a fresh interpreter.
+    try:
         request = _structured_request(fn, args)
-        return run_request(request, deadline=deadline, memory_bytes=memory,
-                           cpu_seconds=budget.cpu_seconds, output_bytes=budget.output_bytes,
-                           metrics=metrics, normalize_mappings=True)
+    except IsolationError as exc:
+        if exc.status != "UNSUPPORTED":
+            raise
+        raise IsolationError("UNSUPPORTED", (
+            f"{legacy.reason or 'The fork-based worker refused the request.'} Only built-in "
+            "operations without your own oracle, registry, history, policy, residual engine "
+            "or registered strategy can fall back to a fresh interpreter.")) from legacy
+    return run_request(request, deadline=deadline, memory_bytes=memory,
+                       cpu_seconds=budget.cpu_seconds, output_bytes=budget.output_bytes,
+                       metrics=metrics, normalize_mappings=True)
 
 
 def discover(problem: DiscoveryProblem, budget: DiscoveryBudget, evidence: Evidence, *,
@@ -613,6 +622,7 @@ def discover(problem: DiscoveryProblem, budget: DiscoveryBudget, evidence: Evide
             return finish("TIME_LIMIT")
         return finish("VALIDATED", certificate)
     except IsolationError as exc:
+        explain_unsupported(exc)
         return finish(exc.status)
     except TimeoutError:
         return finish("TIME_LIMIT")

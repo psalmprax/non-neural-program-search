@@ -1,6 +1,7 @@
 """Actual recurrent transition and independent certificate integration controls."""
 from hashlib import sha256
 
+import os
 import pytest
 from scientia_x import rme_state as state
 from scientia_x.reasoning_graph import node
@@ -57,6 +58,8 @@ def test_advance_freezes_trust_and_revocation_before_validation(monkeypatch):
 
 
 def test_public_checkpoint_replays_grid_certificates_and_revocation(tmp_path):
+    if not os.environ.get("CI"):  # optional dependency: skip locally, fail loudly in CI
+        pytest.importorskip("cryptography", reason="needs the optional 'cryptography' package")
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
     from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 

@@ -1,3 +1,4 @@
+import os
 import pytest
 from scientia_x.reasoning_graph import node
 from scientia_x.rme_state import advance, load, persist, pin, read, replay_chain
@@ -502,6 +503,8 @@ def test_authenticated_checkpoint_binds_stream_epoch_history_and_ancestry(tmp_pa
 
 
 def test_public_checkpoint_key_rotation_and_frozen_history(tmp_path, monkeypatch):
+    if not os.environ.get("CI"):  # optional dependency: skip locally, fail loudly in CI
+        pytest.importorskip("cryptography", reason="needs the optional 'cryptography' package")
     from hashlib import sha256
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
     from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
@@ -548,6 +551,8 @@ def test_public_checkpoint_key_rotation_and_frozen_history(tmp_path, monkeypatch
 
 
 def test_authenticated_ticket_snapshot_and_signed_epoch_floor(tmp_path, monkeypatch):
+    if not os.environ.get("CI"):  # optional dependency: skip locally, fail loudly in CI
+        pytest.importorskip("cryptography", reason="needs the optional 'cryptography' package")
     from hashlib import sha256
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
     from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
@@ -592,6 +597,8 @@ def test_authenticated_ticket_snapshot_and_signed_epoch_floor(tmp_path, monkeypa
 
 
 def test_public_checkpoint_replays_grid_certificates_and_revocation(tmp_path):
+    if not os.environ.get("CI"):  # optional dependency: skip locally, fail loudly in CI
+        pytest.importorskip("cryptography", reason="needs the optional 'cryptography' package")
     from hashlib import sha256
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
     from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat

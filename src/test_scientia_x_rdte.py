@@ -11,6 +11,8 @@ from scientia_x import (
 )
 from scientia_x import rdte
 
+pytestmark = pytest.mark.fork_worker  # needs a single-threaded process; see conftest.py
+
 
 def task(tag, points, f, names=("x", "z")):
     return DiscoveryProblem(tag, names, tuple(dict(zip(names, pt)) for pt in points),

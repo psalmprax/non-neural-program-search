@@ -12,6 +12,8 @@ from scientia_x import (
     DiscoveryBudget, DiscoveryProblem, Evidence, ResidualEngine, SealedHoldout, StrategyRegistry, discover, replay,
 )
 
+pytestmark = pytest.mark.fork_worker  # needs a single-threaded process; see conftest.py
+
 
 def task(xs, f=lambda x: x*x):
     return DiscoveryProblem("demo", ("x",), tuple(dict(x=x) for x in xs), tuple(map(f, xs)))
