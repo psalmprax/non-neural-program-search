@@ -9,6 +9,8 @@ from scientia_x import (
 from scientia_x._coordinate_edits import EDITS, variants
 from scientia_x.discovery import _execute
 
+pytestmark = pytest.mark.fork_worker  # needs a single-threaded process; see conftest.py
+
 
 X, Y, Z = (("var", n) for n in "xyz")
 NAMES = ("x", "y")

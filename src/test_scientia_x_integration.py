@@ -11,6 +11,8 @@ from scientia_x import (
 )
 from scientia_x import strategy_history as history
 
+pytestmark = pytest.mark.fork_worker  # needs a single-threaded process; see conftest.py
+
 
 def task(xs, f, key="case"):
     return DiscoveryProblem(key, ("x",), tuple({"x": x} for x in xs), tuple(map(f, xs)))

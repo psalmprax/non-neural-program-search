@@ -6,7 +6,8 @@ import pytest
 from scientia_x.isolation import IsolationError, run_isolated
 
 
-pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="Linux worker")
+pytestmark = [pytest.mark.skipif(sys.platform != "linux", reason="Linux worker"),
+              pytest.mark.fork_worker]  # needs a single-threaded process; see conftest.py
 
 
 def test_cpu_limit_stops_busy_worker_and_records_usage():

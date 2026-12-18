@@ -9,7 +9,8 @@ from scientia_x.isolation import IsolationError, run_isolated
 from scientia_x.verification import verify_polynomial_equivalence
 
 
-pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="Linux worker")
+pytestmark = [pytest.mark.skipif(sys.platform != "linux", reason="Linux worker"),
+              pytest.mark.fork_worker]  # needs a single-threaded process; see conftest.py
 
 
 def test_local_callback_and_proof_use_private_worker():
@@ -45,8 +46,11 @@ def test_address_space_limits_apply_only_to_child():
     with open("/proc/self/statm", "rb") as stat:
         current = int(stat.read().split()[0]) * os.sysconf("SC_PAGE_SIZE")
     cap = current + 16 * 1024**2
+    # The forked child inherits the parent's free heap, which can already hold
+    # a fixed-size allocation after memory-heavy work. Request more than the
+    # whole inherited address space, so it cannot fit without crossing the cap.
     with pytest.raises(IsolationError, match="MEMORY_LIMIT"):
-        run_isolated(bytearray, 64 * 1024**2, timeout=2, memory_bytes=cap)
+        run_isolated(bytearray, current + 64 * 1024**2, timeout=2, memory_bytes=cap)
     with pytest.raises(IsolationError, match="MEMORY_LIMIT"):
         run_isolated(lambda: True, timeout=2, memory_bytes=1)
     assert resource.getrlimit(resource.RLIMIT_AS) == original
