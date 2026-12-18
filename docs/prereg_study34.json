@@ -1,0 +1,53 @@
+{
+ "study": 34,
+ "title": "Answers that come with proofs: seeded MBA tasks, superopt.py's loop, against clang -O2",
+ "registered": "2026-12-19",
+ "document": "docs/prereg_study34.md",
+ "code": "src/run34.py",
+ "task_generator": "src/mba_tasks.py, as committed with this file",
+ "development_seeds": [1, 2],
+ "development_tasks_per_seed": 20,
+ "development_results": ["results/study34/dev_seed1.json", "results/study34/dev_seed2.json"],
+ "test_seed": 3401,
+ "test_tasks": 60,
+ "test_seed_used_before": "no: seeds used so far are 1 and 2 (development) and 3, 4, 7 and 8 (src/test_mba_tasks.py); test tasks are made only by run34.py test, after this file is committed and pushed",
+ "cpu_seconds_per_task": 60,
+ "solve_seed": 0,
+ "arms": {
+  "partner": "superopt.Superopt(partner=True).solve(task, time_limit=60, seed=0), shrinking on (superopt.py's default): primary",
+  "plain": "superopt.Superopt(partner=False).solve(task, time_limit=60, seed=0): secondary"
+ },
+ "compiler": "clang -O2 (Ubuntu clang version 18.1.3); size is LLVM IR instructions without the return (superopt_vs_clang.clang_ir)",
+ "questions": {
+  "Q1": {
+   "primary": true,
+   "measure": "test tasks where the partner arm returns a program that Z3 proved equal to the specification for all inputs, with no more lines than the planted target",
+   "pass_if": "at least 54 of 60 (90%)",
+   "development": "40 of 40"
+  },
+  "Q2": {
+   "measure": "programs returned by either arm that prove equal to their specification again (run34.py reprove, Z3, 60 s each)",
+   "pass_if": "every one",
+   "development": "80 of 80"
+  },
+  "Q3": {
+   "measure": "test tasks where the partner arm's proved program, compiled by clang -O2, has fewer LLVM IR instructions than clang -O2 makes of the specification, and tasks where it has more",
+   "pass_if": "fewer on at least 15 of 60 (25%) and more on at most 3 of 60 (5%)",
+   "development": "fewer on 16 of 40, more on 0"
+  },
+  "Q4": {
+   "measure": "partner arm within the planted target's lines against plain arm, on the same tasks",
+   "test": "exact two-sided McNemar on the discordant tasks",
+   "pass_if": "partner ahead with p below 0.05",
+   "development": "40 against 25"
+  }
+ },
+ "reported_without_a_pass_mark": ["Wilson 95% interval for Q1", "CPU seconds per task for each arm", "tasks clang -O2 alone brings to the planted target's size", "candidates skipped at generation because Z3 returned unknown", "every row"],
+ "exclusions": "MUL is not among the planted operations: in development Z3 returned unknown after 20 s on a 64-bit product of variables hidden by MBA, and superopt.py's final proof uses the same solver. A candidate task that Z3 cannot settle at generation is skipped and counted.",
+ "exploratory_parts": {
+  "part1_cost": "results/study34/part1_cost.json: cost per right answer on study 31's 327 PROSE tasks (already used), computed before this registration",
+  "part3_hybrid": "results/study34/part3_hybrid.json: three routing rules fixed in the approved plan, on the same tasks, computed before this registration",
+  "proposer_run": "src/llm_repair34.py and scripts/llm34/run_propose_repair.py: written and tested with a fake model; not run, since it spends the owner's credits"
+ },
+ "not_tested_here": ["a language model on these tasks (needs new runs)", "real code: the tasks are synthetic", "programs longer than three lines", "another compiler, version or flag"]
+}
