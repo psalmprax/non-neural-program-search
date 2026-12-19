@@ -19,7 +19,8 @@ problems.
 | `FAILED` | A criterion registered in advance was not met |
 | `UNRESOLVED` | The method or proof did not finish within its limits |
 
-Last revised 19 December 2026: study 34 ([`results_study34.md`](results_study34.md)), in its own section. Before that, 14 December 2026: rows for the work added after Phase 1. Before that, 9 December 2026, with the repair recorded in
+Last revised 19 December 2026: study 35 ([`results_study35.md`](results_study35.md)), in its own section, and
+before it the same day study 34 ([`results_study34.md`](results_study34.md)). Before that, 14 December 2026: rows for the work added after Phase 1. Before that, 9 December 2026, with the repair recorded in
 [`check_242bc30.md`](check_242bc30.md), and again that evening with study 33 ([`results_study33.md`](results_study33.md)).
 
 ## Phase 0: repository integrity and CI
@@ -87,6 +88,16 @@ Three claims the owner chose to pursue at once ([registration](prereg_study34.md
 | Cost per right answer against Nemotron 3 Ultra | `BENCHMARKED_EXPLORATORY` | `scripts/study34_parts13.py` | | engine $0.0005 per right answer, model $0.0029 to $0.0125; right on 143 against 249 | study 31's tasks, already used; list prices |
 | Routing hybrid: the engine answers when a fixed rule trusts it, otherwise the model | `BENCHMARKED_EXPLORATORY` | `scripts/study34_parts13.py` | | no rule beats the model alone (best 72.5% against 76.1%); ceiling 80.1% | same tasks; rules fixed before computing |
 | Proposer run: the model writes programs, the restricted runner checks them, the engine repairs with their constants | `SOFTWARE_VERIFIED` | `src/llm_repair34.py`, `scripts/llm34/run_propose_repair.py` | `src/test_llm_repair34.py` (fake model) | not run: it spends the owner's credits | needs a fresh task set and the owner's approval |
+
+## Study 35 (19 December 2026)
+
+Study 34's proposer run, run with the owner's approval on tasks people wrote, with the changes its registration lists
+([registration](prereg_study35.md), [results](results_study35.md)).
+
+| Item | State | Code | Tests | Evidence | Limits |
+|---|---|---|---|---|---|
+| Hybrid (Nemotron 3 Ultra writes programs, the restricted runner checks them, the engine repairs) against the model's first program (P1) and against the model with the same check (P2), on BUSTLE's 38 and SyGuS's 89 string tasks | `INCONCLUSIVE` | `src/propose35.py`, `scripts/llm35/run35.py`, `src/analyze35.py` | `src/test_propose35.py` (fake model and HTTP), `src/test_analyze35.py` | P1 4 to 0 (p 0.125), P2 0 to 0; the hybrid and the model with the check right on 127 of 127, the first program on 123, the engine alone on 96; every checked answer right | the repair was never needed, so it is untested; public tasks the model may have seen; one model, one run |
+| The engine first, the model only where the engine has no checked program within a budget | `BENCHMARKED_EXPLORATORY` | `results/study35/exploratory_routing.json` | | at 1 to 10 CPU seconds, 127 of 127 right with 34% to 47% of the model's tokens; at 30 s, 125 | budgets chosen after the run; waiting time not priced; list prices |
 
 ## Quantum adapters
 

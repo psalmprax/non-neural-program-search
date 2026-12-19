@@ -1,0 +1,5757 @@
+{
+ "run": "psalmprax/science actions run 50421887568",
+ "branch": "nnps35-test-1",
+ "commit": "553e637e46162484bfb2062124256efdc6499cd7",
+ "workflow": "NNPS study 35 test (model proposes, engine checks and repairs)",
+ "jobs": {
+  "shard (2)": [
+   "completed",
+   "success"
+  ],
+  "shard (0)": [
+   "completed",
+   "success"
+  ],
+  "shard (3)": [
+   "completed",
+   "success"
+  ],
+  "shard (1)": [
+   "completed",
+   "success"
+  ]
+ },
+ "marks": [
+  {
+   "tag": "NNPS35_START",
+   "mode": "test",
+   "shard": 2,
+   "of": 4,
+   "tasks": 32,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "k": 5,
+   "engine_seconds": 30.0,
+   "max_tokens": 8192,
+   "budget": 1750000
+  },
+  {
+   "tag": "NNPS35_DONE",
+   "shard": 2,
+   "tasks": 32,
+   "tokens": 60451,
+   "seconds": 1293.0
+  },
+  {
+   "tag": "NNPS35_START",
+   "mode": "test",
+   "shard": 0,
+   "of": 4,
+   "tasks": 32,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "k": 5,
+   "engine_seconds": 30.0,
+   "max_tokens": 8192,
+   "budget": 1750000
+  },
+  {
+   "tag": "NNPS35_DONE",
+   "shard": 0,
+   "tasks": 32,
+   "tokens": 75560,
+   "seconds": 1601.6
+  },
+  {
+   "tag": "NNPS35_START",
+   "mode": "test",
+   "shard": 3,
+   "of": 4,
+   "tasks": 31,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "k": 5,
+   "engine_seconds": 30.0,
+   "max_tokens": 8192,
+   "budget": 1750000
+  },
+  {
+   "tag": "NNPS35_DONE",
+   "shard": 3,
+   "tasks": 31,
+   "tokens": 60278,
+   "seconds": 1229.8
+  },
+  {
+   "tag": "NNPS35_START",
+   "mode": "test",
+   "shard": 1,
+   "of": 4,
+   "tasks": 32,
+   "model": "nvidia/nemotron-3-ultra-550b-a55b",
+   "k": 5,
+   "engine_seconds": 30.0,
+   "max_tokens": 8192,
+   "budget": 1750000
+  },
+  {
+   "tag": "NNPS35_DONE",
+   "shard": 1,
+   "tasks": 32,
+   "tokens": 58740,
+   "seconds": 1241.6
+  }
+ ],
+ "rows": [
+  {
+   "name": "addDecimal",
+   "set": "bustle",
+   "train": 4,
+   "test": 10,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 281,
+     "ctok": 2292,
+     "ttok": 2573,
+     "sec": 48.06,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Substitute(in1, Substitute(in1, '.', ''), Concatenate(in1, '.0'))",
+    "weight": 9,
+    "cpu": 0.204,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 51.11
+  },
+  {
+   "name": "addPlusSign",
+   "set": "bustle",
+   "train": 4,
+   "test": 8,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 224,
+     "ctok": 843,
+     "ttok": 1067,
+     "sec": 16.75,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Substitute(Concatenate('+', in1), Concatenate('+', '-'), '-')",
+    "weight": 8,
+    "cpu": 0.087,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 21.07
+  },
+  {
+   "name": "appendAmOrPm",
+   "set": "bustle",
+   "train": 4,
+   "test": 8,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 281,
+     "ctok": 2194,
+     "ttok": 2475,
+     "sec": 26.02,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Substitute(in1, ':00', If(Exact('morning', in2), ' AM', ' PM'))",
+    "weight": 9,
+    "cpu": 11.172,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 39.54
+  },
+  {
+   "name": "capitalizeCityAndState",
+   "set": "bustle",
+   "train": 2,
+   "test": 6,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 202,
+     "ctok": 1948,
+     "ttok": 2150,
+     "sec": 30.03,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Replace(Proper(in1), Len(in1), 1, Right(Upper(in1), 1))",
+    "weight": 10,
+    "cpu": 1.686,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 34.85
+  },
+  {
+   "name": "capitalizeSentence",
+   "set": "bustle",
+   "train": 2,
+   "test": 7,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 199,
+     "ctok": 2370,
+     "ttok": 2569,
+     "sec": 43.64,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Replace(Lower(in1), 1, 1, Left(Upper(in1), 1))",
+    "weight": 9,
+    "cpu": 0.095,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 45.36
+  },
+  {
+   "name": "containsString",
+   "set": "bustle",
+   "train": 5,
+   "test": 10,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 313,
+     "ctok": 1408,
+     "ttok": 1721,
+     "sec": 39.71,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "If(Exact('the text to search in', Substitute(in1, in2, '')), 'FALSE', 'TRUE')",
+    "weight": 9,
+    "cpu": 13.064,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 54.4
+  },
+  {
+   "name": "containsStringIgnoreCase",
+   "set": "bustle",
+   "train": 4,
+   "test": 10,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 303,
+     "ctok": 2129,
+     "ttok": 2432,
+     "sec": 44.58,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 13.203,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 59.4
+  },
+  {
+   "name": "countStringOccurrences",
+   "set": "bustle",
+   "train": 4,
+   "test": 9,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 269,
+     "ctok": 4235,
+     "ttok": 4504,
+     "sec": 79.11,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "To_Text(Minus(Len(Substitute('the text to search in', in2, Concatenate(' ', in2))), Len('the text to search in')))",
+    "weight": 11,
+    "cpu": 21.946,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 102.68
+  },
+  {
+   "name": "createEmailAddress",
+   "set": "bustle",
+   "train": 2,
+   "test": 5,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 216,
+     "ctok": 889,
+     "ttok": 1105,
+     "sec": 26.01,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 24.766,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 52.4
+  },
+  {
+   "name": "dateTransformation1",
+   "set": "bustle",
+   "train": 2,
+   "test": 5,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 220,
+     "ctok": 1134,
+     "ttok": 1354,
+     "sec": 28.51,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Concatenate(Mid(in1, 3, 2), Concatenate('/', Replace(in1, 3, 2, '/')))",
+    "weight": 12,
+    "cpu": 9.303,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 39.44
+  },
+  {
+   "name": "dateTransformation2",
+   "set": "bustle",
+   "train": 2,
+   "test": 5,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 234,
+     "ctok": 579,
+     "ttok": 813,
+     "sec": 41.69,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Substitute(in1, '-', '/')",
+    "weight": 4,
+    "cpu": 0.011,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 43.32
+  },
+  {
+   "name": "dateTransformation3",
+   "set": "bustle",
+   "train": 2,
+   "test": 5,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 224,
+     "ctok": 1123,
+     "ttok": 1347,
+     "sec": 28.7,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Right(Substitute(in1, '-', '/'), Add(2, 3))",
+    "weight": 8,
+    "cpu": 0.03,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 30.36
+  },
+  {
+   "name": "extractUrl1",
+   "set": "bustle",
+   "train": 3,
+   "test": 8,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 263,
+     "ctok": 2015,
+     "ttok": 2278,
+     "sec": 48.98,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 20.328,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 70.94
+  },
+  {
+   "name": "extractUrl2",
+   "set": "bustle",
+   "train": 3,
+   "test": 9,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 267,
+     "ctok": 3017,
+     "ttok": 3284,
+     "sec": 72.56,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Mid(in1, Find('/', in1, Find('.', in1)), 99)",
+    "weight": 9,
+    "cpu": 1.497,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 75.68
+  },
+  {
+   "name": "firstNameSecondColumn",
+   "set": "bustle",
+   "train": 2,
+   "test": 6,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 212,
+     "ctok": 6038,
+     "ttok": 6250,
+     "sec": 130.52,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Trim(Left(in2, Find(' ', in2)))",
+    "weight": 6,
+    "cpu": 0.001,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 132.14
+  },
+  {
+   "name": "isLowerCase",
+   "set": "bustle",
+   "train": 4,
+   "test": 8,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 200,
+     "ctok": 1407,
+     "ttok": 1607,
+     "sec": 45.53,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "If(Exact(in1, Lower(in1)), 'true', 'false')",
+    "weight": 7,
+    "cpu": 0.065,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 47.22
+  },
+  {
+   "name": "lastNameFirstColumn",
+   "set": "bustle",
+   "train": 2,
+   "test": 6,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "length",
+     "ptok": 210,
+     "ctok": 8192,
+     "ttok": 8402,
+     "sec": 150.47,
+     "parsed": false,
+     "refused": false,
+     "ran": false,
+     "fits": false,
+     "passes": false,
+     "right": false
+    },
+    {
+     "i": 1,
+     "err": null,
+     "finish": "stop",
+     "ptok": 210,
+     "ctok": 1178,
+     "ttok": 1388,
+     "sec": 18.87,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Replace(in1, 1, Find(' ', in1), '')",
+    "weight": 7,
+    "cpu": 0.022,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": false,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked2",
+   "seconds": 172.58
+  },
+  {
+   "name": "multipleIfStatus",
+   "set": "bustle",
+   "train": 8,
+   "test": 4,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 245,
+     "ctok": 629,
+     "ttok": 874,
+     "sec": 17.25,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 29.568,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 48.45
+  },
+  {
+   "name": "negativeInParentheses",
+   "set": "bustle",
+   "train": 4,
+   "test": 8,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 225,
+     "ctok": 833,
+     "ttok": 1058,
+     "sec": 20.49,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Substitute(Concatenate(Substitute(in1, '-', '('), ')'), Concatenate(in1, ')'), in1)",
+    "weight": 11,
+    "cpu": 1.511,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 23.62
+  },
+  {
+   "name": "padSpaceToGivenWidth",
+   "set": "bustle",
+   "train": 3,
+   "test": 9,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 229,
+     "ctok": 1373,
+     "ttok": 1602,
+     "sec": 23.53,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 28.843,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 54.0
+  },
+  {
+   "name": "padZerosToFixedWidth",
+   "set": "bustle",
+   "train": 5,
+   "test": 10,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 265,
+     "ctok": 1614,
+     "ttok": 1879,
+     "sec": 39.16,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Concatenate(Mid(Concatenate('0', '000'), Len(in1), 99), in1)",
+    "weight": 9,
+    "cpu": 0.064,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 40.85
+  },
+  {
+   "name": "pathDepth",
+   "set": "bustle",
+   "train": 3,
+   "test": 6,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 195,
+     "ctok": 1332,
+     "ttok": 1527,
+     "sec": 32.42,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "To_Text(Minus(Len(in1), Len(Substitute(in1, '/', ''))))",
+    "weight": 9,
+    "cpu": 0.241,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 34.28
+  },
+  {
+   "name": "prefixRemainder",
+   "set": "bustle",
+   "train": 3,
+   "test": 8,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 233,
+     "ctok": 6319,
+     "ttok": 6552,
+     "sec": 123.23,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Substitute(in1, in2, '', 1)",
+    "weight": 5,
+    "cpu": 0.001,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 124.85
+  },
+  {
+   "name": "prependMr",
+   "set": "bustle",
+   "train": 2,
+   "test": 6,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 178,
+     "ctok": 1509,
+     "ttok": 1687,
+     "sec": 34.91,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Replace(in1, 1, Find(' ', in1), 'Mr. ')",
+    "weight": 7,
+    "cpu": 0.034,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 36.57
+  },
+  {
+   "name": "prependMrOrMs",
+   "set": "bustle",
+   "train": 4,
+   "test": 8,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 262,
+     "ctok": 743,
+     "ttok": 1005,
+     "sec": 10.84,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 30.001,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 42.46
+  },
+  {
+   "name": "removeWhitespaceLowercase",
+   "set": "bustle",
+   "train": 3,
+   "test": 10,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 222,
+     "ctok": 3649,
+     "ttok": 3871,
+     "sec": 76.71,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Trim(Lower(in1))",
+    "weight": 3,
+    "cpu": 0.001,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 78.34
+  },
+  {
+   "name": "replaceAllCompany",
+   "set": "bustle",
+   "train": 2,
+   "test": 6,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 266,
+     "ctok": 742,
+     "ttok": 1008,
+     "sec": 11.73,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 17.548,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 30.89
+  },
+  {
+   "name": "replaceInUrl",
+   "set": "bustle",
+   "train": 2,
+   "test": 4,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 205,
+     "ctok": 1588,
+     "ttok": 1793,
+     "sec": 30.15,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Substitute(in1, 'https://www.google.com/', 'https://www.google.org/')",
+    "weight": 4,
+    "cpu": 0.001,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 31.77
+  },
+  {
+   "name": "secondStringIfFirstIsNone",
+   "set": "bustle",
+   "train": 5,
+   "test": 6,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 245,
+     "ctok": 859,
+     "ttok": 1104,
+     "sec": 14.62,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "If(Exact('NONE', in1), in2, in1)",
+    "weight": 6,
+    "cpu": 0.034,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 16.28
+  },
+  {
+   "name": "selectLongerString",
+   "set": "bustle",
+   "train": 5,
+   "test": 7,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 290,
+     "ctok": 1883,
+     "ttok": 2173,
+     "sec": 45.74,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "If(Gt(Len(in2), Len(in1)), in2, in1)",
+    "weight": 8,
+    "cpu": 0.262,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 47.63
+  },
+  {
+   "name": "stringEqual",
+   "set": "bustle",
+   "train": 4,
+   "test": 8,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 239,
+     "ctok": 757,
+     "ttok": 996,
+     "sec": 21.75,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "If(Exact(in1, in2), 'yes', 'no')",
+    "weight": 6,
+    "cpu": 0.031,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 23.39
+  },
+  {
+   "name": "stringEqualIgnoreCase",
+   "set": "bustle",
+   "train": 5,
+   "test": 9,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 281,
+     "ctok": 1443,
+     "ttok": 1724,
+     "sec": 26.71,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "If(Exact(Lower(in1), Lower(in2)), 'yes', 'no')",
+    "weight": 8,
+    "cpu": 1.09,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 29.43
+  },
+  {
+   "name": "stringLength",
+   "set": "bustle",
+   "train": 2,
+   "test": 5,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 165,
+     "ctok": 1991,
+     "ttok": 2156,
+     "sec": 47.44,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "To_Text(Len(in1))",
+    "weight": 3,
+    "cpu": 0.001,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 49.06
+  },
+  {
+   "name": "suffixRemainder",
+   "set": "bustle",
+   "train": 3,
+   "test": 8,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 235,
+     "ctok": 1935,
+     "ttok": 2170,
+     "sec": 42.87,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Left(in1, Minus(Len(in1), Len(in2)))",
+    "weight": 7,
+    "cpu": 0.006,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 44.5
+  },
+  {
+   "name": "swapCase",
+   "set": "bustle",
+   "train": 4,
+   "test": 6,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 202,
+     "ctok": 1203,
+     "ttok": 1405,
+     "sec": 23.38,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Substitute(Lower(in1), in1, Upper(in1))",
+    "weight": 6,
+    "cpu": 0.002,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 25.0
+  },
+  {
+   "name": "truncateIfTooLong",
+   "set": "bustle",
+   "train": 4,
+   "test": 10,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 303,
+     "ctok": 2641,
+     "ttok": 2944,
+     "sec": 54.13,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 20.965,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 76.72
+  },
+  {
+   "name": "twoLetterAcronym",
+   "set": "bustle",
+   "train": 2,
+   "test": 6,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 173,
+     "ctok": 1252,
+     "ttok": 1425,
+     "sec": 19.73,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Concatenate(Left(in1, 1), Trim(Mid(in1, Find(' ', in1), 2)))",
+    "weight": 11,
+    "cpu": 1.363,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 22.72
+  },
+  {
+   "name": "twoLetterAcronymCapitalization",
+   "set": "bustle",
+   "train": 2,
+   "test": 6,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 181,
+     "ctok": 1332,
+     "ttok": 1513,
+     "sec": 24.22,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Left(Replace(Upper(in1), 2, Minus(Find(' ', in1), 1), ''), 2)",
+    "weight": 12,
+    "cpu": 13.37,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 39.22
+  },
+  {
+   "name": "11604909.sl",
+   "set": "sygus",
+   "train": 6,
+   "test": 6,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 390,
+     "ctok": 2805,
+     "ttok": 3195,
+     "sec": 68.49,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Mid(in1, Minus(Find('.', in1), 1), 3)",
+    "weight": 8,
+    "cpu": 4.413,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 74.52
+  },
+  {
+   "name": "17212077.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 226,
+     "ctok": 537,
+     "ttok": 763,
+     "sec": 7.26,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Replace(in1, 3, 3, '')",
+    "weight": 5,
+    "cpu": 0.006,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 8.88
+  },
+  {
+   "name": "2171308.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 170,
+     "ctok": 1022,
+     "ttok": 1192,
+     "sec": 21.83,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Trim(Replace(in1, 2, Add(1, 3), ' '))",
+    "weight": 8,
+    "cpu": 0.022,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 23.48
+  },
+  {
+   "name": "25239569.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 392,
+     "ctok": 3141,
+     "ttok": 3533,
+     "sec": 42.52,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 20.677,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 64.82
+  },
+  {
+   "name": "28627624_1.sl",
+   "set": "sygus",
+   "train": 2,
+   "test": 2,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 312,
+     "ctok": 976,
+     "ttok": 1288,
+     "sec": 12.55,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Left(in1, Add(2, Find(' PM - +91 90000 80000= loren', in1)))",
+    "weight": 7,
+    "cpu": 0.048,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 14.23
+  },
+  {
+   "name": "30732554.sl",
+   "set": "sygus",
+   "train": 4,
+   "test": 4,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 253,
+     "ctok": 1110,
+     "ttok": 1363,
+     "sec": 19.26,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Left(in1, Find(' ', Concatenate(Substitute(in1, 'TL-', '-'), ' ')))",
+    "weight": 10,
+    "cpu": 2.858,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 23.74
+  },
+  {
+   "name": "31753108.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 244,
+     "ctok": 1327,
+     "ttok": 1571,
+     "sec": 19.14,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 30.001,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 50.77
+  },
+  {
+   "name": "33619752.sl",
+   "set": "sygus",
+   "train": 7,
+   "test": 7,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 241,
+     "ctok": 4702,
+     "ttok": 4943,
+     "sec": 60.79,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 14.262,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 76.68
+  },
+  {
+   "name": "34801680.sl",
+   "set": "sygus",
+   "train": 2,
+   "test": 2,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 160,
+     "ctok": 814,
+     "ttok": 974,
+     "sec": 15.64,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Replace(in1, 1, Find(' ', in1), '')",
+    "weight": 7,
+    "cpu": 0.011,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 17.28
+  },
+  {
+   "name": "35016216.sl",
+   "set": "sygus",
+   "train": 4,
+   "test": 4,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 213,
+     "ctok": 598,
+     "ttok": 811,
+     "sec": 9.69,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Substitute(in1, Lower(in1), in2)",
+    "weight": 5,
+    "cpu": 0.004,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 11.31
+  },
+  {
+   "name": "35744094.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 203,
+     "ctok": 2318,
+     "ttok": 2521,
+     "sec": 59.04,
+     "parsed": true,
+     "refused": true,
+     "ran": false,
+     "fits": false,
+     "passes": false,
+     "right": false
+    },
+    {
+     "i": 1,
+     "err": null,
+     "finish": "stop",
+     "ptok": 203,
+     "ctok": 3114,
+     "ttok": 3317,
+     "sec": 42.14,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 24.214,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": false,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked2",
+   "seconds": 128.62
+  },
+  {
+   "name": "36462127.sl",
+   "set": "sygus",
+   "train": 2,
+   "test": 2,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 181,
+     "ctok": 735,
+     "ttok": 916,
+     "sec": 12.47,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Right(Mid(in1, Len('ABCDE/FGHI/JKL'), 99), Add(3, 3))",
+    "weight": 9,
+    "cpu": 0.207,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 14.3
+  },
+  {
+   "name": "37534494.sl",
+   "set": "sygus",
+   "train": 2,
+   "test": 2,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 189,
+     "ctok": 587,
+     "ttok": 776,
+     "sec": 9.69,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Substitute('I love apples', Substitute('I love apples', in3, ''), 'I hate bananas')",
+    "weight": 7,
+    "cpu": 0.031,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 11.35
+  },
+  {
+   "name": "38664547.sl",
+   "set": "sygus",
+   "train": 7,
+   "test": 7,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 233,
+     "ctok": 1326,
+     "ttok": 1559,
+     "sec": 21.13,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Substitute(in1, Substitute('that', in1, ''), '')",
+    "weight": 7,
+    "cpu": 0.043,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 22.79
+  },
+  {
+   "name": "38871714.sl",
+   "set": "sygus",
+   "train": 2,
+   "test": 2,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 205,
+     "ctok": 2333,
+     "ttok": 2538,
+     "sec": 39.65,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Trim(Substitute(Substitute(in1, '<', ''), '>', ''))",
+    "weight": 8,
+    "cpu": 0.19,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 41.46
+  },
+  {
+   "name": "39060015.sl",
+   "set": "sygus",
+   "train": 2,
+   "test": 2,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 183,
+     "ctok": 7013,
+     "ttok": 7196,
+     "sec": 148.49,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Substitute(in1, '/delete words in the area /', '')",
+    "weight": 4,
+    "cpu": 0.001,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 150.11
+  },
+  {
+   "name": "41503046.sl",
+   "set": "sygus",
+   "train": 6,
+   "test": 6,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 296,
+     "ctok": 4382,
+     "ttok": 4678,
+     "sec": 86.54,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Trim(Left(in1, Find(' ', in1, Len(' vulgaris'))))",
+    "weight": 8,
+    "cpu": 5.714,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 93.89
+  },
+  {
+   "name": "43120683.sl",
+   "set": "sygus",
+   "train": 4,
+   "test": 4,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 201,
+     "ctok": 949,
+     "ttok": 1150,
+     "sec": 16.85,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 19.769,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 38.24
+  },
+  {
+   "name": "43606446.sl",
+   "set": "sygus",
+   "train": 4,
+   "test": 4,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 263,
+     "ctok": 943,
+     "ttok": 1206,
+     "sec": 25.07,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Right(Substitute(in1, '>', ''), 3)",
+    "weight": 6,
+    "cpu": 0.016,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 26.71
+  },
+  {
+   "name": "add-a-line-break-with-a-formula.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 355,
+     "ctok": 303,
+     "ttok": 658,
+     "sec": 5.74,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Concatenate(in1, Concatenate('/n', Concatenate(in2, Concatenate('/n', in3))))",
+    "weight": 9,
+    "cpu": 4.708,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 12.07
+  },
+  {
+   "name": "bikes.sl",
+   "set": "sygus",
+   "train": 6,
+   "test": 6,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 265,
+     "ctok": 882,
+     "ttok": 1147,
+     "sec": 36.42,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Left(in1, Minus(Len(in1), 3))",
+    "weight": 6,
+    "cpu": 0.008,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 38.05
+  },
+  {
+   "name": "change-negative-numbers-to-positive.sl",
+   "set": "sygus",
+   "train": 4,
+   "test": 4,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 210,
+     "ctok": 1146,
+     "ttok": 1356,
+     "sec": 21.92,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Substitute(in1, '-', '')",
+    "weight": 4,
+    "cpu": 0.004,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 23.55
+  },
+  {
+   "name": "clean-and-reformat-telephone-numbers.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 251,
+     "ctok": 749,
+     "ttok": 1000,
+     "sec": 10.8,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Right(Substitute(Substitute(in1, '-', ''), '0299', '9786540299'), Len('9786540299'))",
+    "weight": 10,
+    "cpu": 9.072,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 21.49
+  },
+  {
+   "name": "create-email-address-from-name.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 193,
+     "ctok": 660,
+     "ttok": 853,
+     "sec": 15.32,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Concatenate(Left(in2, 1), Concatenate(in1, '_acme.com'))",
+    "weight": 7,
+    "cpu": 0.013,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 16.96
+  },
+  {
+   "name": "create-email-address-with-name-and-domain.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 225,
+     "ctok": 654,
+     "ttok": 879,
+     "sec": 9.71,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Concatenate(Left(in1, 1), Concatenate(in2, Concatenate('_', in3)))",
+    "weight": 9,
+    "cpu": 0.53,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 11.87
+  },
+  {
+   "name": "dr-name.sl",
+   "set": "sygus",
+   "train": 4,
+   "test": 4,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 205,
+     "ctok": 716,
+     "ttok": 921,
+     "sec": 13.53,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Concatenate('Dr. ', Trim(Left(in1, Find(' ', in1))))",
+    "weight": 8,
+    "cpu": 0.191,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 15.35
+  },
+  {
+   "name": "exceljet1.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 234,
+     "ctok": 1722,
+     "ttok": 1956,
+     "sec": 38.98,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Replace(in2, 1, Find('_', in2), '')",
+    "weight": 7,
+    "cpu": 0.048,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 40.65
+  },
+  {
+   "name": "exceljet2.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 170,
+     "ctok": 492,
+     "ttok": 662,
+     "sec": 11.18,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Substitute(Right(in1, 3), '.', '')",
+    "weight": 6,
+    "cpu": 0.009,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 12.8
+  },
+  {
+   "name": "exceljet3.sl",
+   "set": "sygus",
+   "train": 4,
+   "test": 4,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 224,
+     "ctok": 1058,
+     "ttok": 1282,
+     "sec": 14.24,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Mid(in1, Add(2, Find('= ', in1)), 99)",
+    "weight": 8,
+    "cpu": 0.295,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 16.16
+  },
+  {
+   "name": "exceljet4.sl",
+   "set": "sygus",
+   "train": 4,
+   "test": 4,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 250,
+     "ctok": 822,
+     "ttok": 1072,
+     "sec": 18.98,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Mid(in1, Add(2, Find('/', in1)), 99)",
+    "weight": 8,
+    "cpu": 0.53,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 21.14
+  },
+  {
+   "name": "extract-word-containing-specific-text.sl",
+   "set": "sygus",
+   "train": 2,
+   "test": 2,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 172,
+     "ctok": 2031,
+     "ttok": 2203,
+     "sec": 32.74,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 30.001,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 64.36
+  },
+  {
+   "name": "extract-word-that-begins-with-specific-character.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 197,
+     "ctok": 991,
+     "ttok": 1188,
+     "sec": 17.49,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 16.215,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 35.32
+  },
+  {
+   "name": "firstname.sl",
+   "set": "sygus",
+   "train": 4,
+   "test": 4,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 198,
+     "ctok": 537,
+     "ttok": 735,
+     "sec": 14.87,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Trim(Left(in1, Find(' ', in1)))",
+    "weight": 6,
+    "cpu": 0.008,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 16.51
+  },
+  {
+   "name": "get-domain-from-email-address_2.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 229,
+     "ctok": 1108,
+     "ttok": 1337,
+     "sec": 15.07,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Left(in2, Minus(Find('_', in2), 1))",
+    "weight": 7,
+    "cpu": 0.04,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 16.74
+  },
+  {
+   "name": "get-domain-name-from-url.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 225,
+     "ctok": 2679,
+     "ttok": 2904,
+     "sec": 64.77,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 16.873,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 83.28
+  },
+  {
+   "name": "get-first-name-from-name.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 177,
+     "ctok": 609,
+     "ttok": 786,
+     "sec": 13.23,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Left(in1, Add(2, 3))",
+    "weight": 5,
+    "cpu": 0.013,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 14.87
+  },
+  {
+   "name": "get-first-word.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 166,
+     "ctok": 3327,
+     "ttok": 3493,
+     "sec": 72.13,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Left(in1, Minus(Find(' ', Substitute(in1, 'fox', ' ')), 1))",
+    "weight": 10,
+    "cpu": 3.534,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 77.28
+  },
+  {
+   "name": "get-last-line-in-cell.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 338,
+     "ctok": 1820,
+     "ttok": 2158,
+     "sec": 47.33,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 21.91,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 70.87
+  },
+  {
+   "name": "get-last-name-from-name-with-comma.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 179,
+     "ctok": 1533,
+     "ttok": 1712,
+     "sec": 25.87,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 21.801,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 49.3
+  },
+  {
+   "name": "get-last-name-from-name.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 160,
+     "ctok": 1376,
+     "ttok": 1536,
+     "sec": 28.57,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Right(in1, 3)",
+    "weight": 3,
+    "cpu": 0.001,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 30.2
+  },
+  {
+   "name": "get-last-word.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 189,
+     "ctok": 562,
+     "ttok": 751,
+     "sec": 15.41,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Right(in1, Len(' is '))",
+    "weight": 4,
+    "cpu": 0.004,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 17.03
+  },
+  {
+   "name": "get-middle-name-from-full-name.sl",
+   "set": "sygus",
+   "train": 4,
+   "test": 4,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 202,
+     "ctok": 1403,
+     "ttok": 1605,
+     "sec": 24.84,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 19.739,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 46.2
+  },
+  {
+   "name": "initials.sl",
+   "set": "sygus",
+   "train": 4,
+   "test": 4,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 200,
+     "ctok": 821,
+     "ttok": 1021,
+     "sec": 18.37,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 26.587,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 46.59
+  },
+  {
+   "name": "join-cells-with-comma.sl",
+   "set": "sygus",
+   "train": 2,
+   "test": 2,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 185,
+     "ctok": 378,
+     "ttok": 563,
+     "sec": 6.26,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Concatenate(Substitute(Concatenate(in1, in2), Left('s, ', 1), 's, '), in3)",
+    "weight": 10,
+    "cpu": 4.984,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 12.88
+  },
+  {
+   "name": "join-first-and-last-name.sl",
+   "set": "sygus",
+   "train": 2,
+   "test": 2,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 160,
+     "ctok": 270,
+     "ttok": 430,
+     "sec": 6.12,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Concatenate(in1, Concatenate(' ', in2))",
+    "weight": 5,
+    "cpu": 0.001,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 7.74
+  },
+  {
+   "name": "lastname.sl",
+   "set": "sygus",
+   "train": 4,
+   "test": 4,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 204,
+     "ctok": 619,
+     "ttok": 823,
+     "sec": 10.75,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Replace(in1, 1, Find(' ', in1), '')",
+    "weight": 7,
+    "cpu": 0.018,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 12.39
+  },
+  {
+   "name": "most-frequently-occurring-text.sl",
+   "set": "sygus",
+   "train": 4,
+   "test": 4,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 223,
+     "ctok": 977,
+     "ttok": 1200,
+     "sec": 14.74,
+     "parsed": true,
+     "refused": true,
+     "ran": false,
+     "fits": false,
+     "passes": false,
+     "right": false
+    },
+    {
+     "i": 1,
+     "err": null,
+     "finish": "stop",
+     "ptok": 223,
+     "ctok": 1627,
+     "ttok": 1850,
+     "sec": 23.81,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Substitute(in3, 'soft', in1)",
+    "weight": 4,
+    "cpu": 0.001,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": false,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked2",
+   "seconds": 41.77
+  },
+  {
+   "name": "name-combine-2.sl",
+   "set": "sygus",
+   "train": 4,
+   "test": 4,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 220,
+     "ctok": 570,
+     "ttok": 790,
+     "sec": 6.78,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Concatenate(in1, Concatenate(' ', Concatenate(Left(in2, 1), '.')))",
+    "weight": 9,
+    "cpu": 0.658,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 9.06
+  },
+  {
+   "name": "name-combine-3.sl",
+   "set": "sygus",
+   "train": 6,
+   "test": 6,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 285,
+     "ctok": 551,
+     "ttok": 836,
+     "sec": 13.58,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Concatenate(Left(in1, 1), Concatenate('. ', in2))",
+    "weight": 7,
+    "cpu": 0.118,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 15.33
+  },
+  {
+   "name": "name-combine-4.sl",
+   "set": "sygus",
+   "train": 5,
+   "test": 5,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 258,
+     "ctok": 420,
+     "ttok": 678,
+     "sec": 6.39,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Concatenate(in2, Concatenate(', ', Concatenate(Left(in1, 1), '.')))",
+    "weight": 9,
+    "cpu": 3.007,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 11.03
+  },
+  {
+   "name": "name-combine.sl",
+   "set": "sygus",
+   "train": 6,
+   "test": 6,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 287,
+     "ctok": 538,
+     "ttok": 825,
+     "sec": 11.46,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Concatenate(in1, Concatenate(' ', in2))",
+    "weight": 5,
+    "cpu": 0.002,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 13.09
+  },
+  {
+   "name": "phone-1.sl",
+   "set": "sygus",
+   "train": 6,
+   "test": 6,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 334,
+     "ctok": 578,
+     "ttok": 912,
+     "sec": 14.49,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Mid(in1, Add(2, 3), 3)",
+    "weight": 6,
+    "cpu": 0.006,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 16.12
+  },
+  {
+   "name": "phone-10.sl",
+   "set": "sygus",
+   "train": 7,
+   "test": 7,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 515,
+     "ctok": 1159,
+     "ttok": 1674,
+     "sec": 24.04,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 30.004,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 55.67
+  },
+  {
+   "name": "phone-2.sl",
+   "set": "sygus",
+   "train": 6,
+   "test": 6,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 334,
+     "ctok": 813,
+     "ttok": 1147,
+     "sec": 8.73,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Right(in1, 3)",
+    "weight": 3,
+    "cpu": 0.002,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 10.36
+  },
+  {
+   "name": "phone-3.sl",
+   "set": "sygus",
+   "train": 7,
+   "test": 7,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 435,
+     "ctok": 746,
+     "ttok": 1181,
+     "sec": 15.04,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": false,
+     "passes": false,
+     "right": false
+    },
+    {
+     "i": 1,
+     "err": null,
+     "finish": "stop",
+     "ptok": 435,
+     "ctok": 440,
+     "ttok": 875,
+     "sec": 21.15,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Concatenate('(', Substitute(in1, '-', ') ', 1))",
+    "weight": 7,
+    "cpu": 0.176,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": false,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked2",
+   "seconds": 39.6
+  },
+  {
+   "name": "phone-4.sl",
+   "set": "sygus",
+   "train": 6,
+   "test": 6,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 382,
+     "ctok": 374,
+     "ttok": 756,
+     "sec": 4.86,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Substitute(in1, '-', '.')",
+    "weight": 4,
+    "cpu": 0.002,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 6.49
+  },
+  {
+   "name": "phone-5.sl",
+   "set": "sygus",
+   "train": 7,
+   "test": 7,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 424,
+     "ctok": 1044,
+     "ttok": 1468,
+     "sec": 26.14,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Mid(in1, 2, Minus(Find(' ', in1), 2))",
+    "weight": 8,
+    "cpu": 2.758,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 30.53
+  },
+  {
+   "name": "phone-6.sl",
+   "set": "sygus",
+   "train": 7,
+   "test": 7,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 430,
+     "ctok": 1193,
+     "ttok": 1623,
+     "sec": 16.55,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Mid(in1, Add(1, Find(' ', in1)), 3)",
+    "weight": 8,
+    "cpu": 2.288,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 20.47
+  },
+  {
+   "name": "phone-7.sl",
+   "set": "sygus",
+   "train": 7,
+   "test": 7,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 430,
+     "ctok": 1680,
+     "ttok": 2110,
+     "sec": 34.67,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Left(Right(in1, Add(3, Len('72 0'))), 3)",
+    "weight": 8,
+    "cpu": 1.785,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 38.08
+  },
+  {
+   "name": "phone-8.sl",
+   "set": "sygus",
+   "train": 7,
+   "test": 7,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 430,
+     "ctok": 1221,
+     "ttok": 1651,
+     "sec": 25.93,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Right(in1, 3)",
+    "weight": 3,
+    "cpu": 0.002,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 27.55
+  },
+  {
+   "name": "phone-9.sl",
+   "set": "sygus",
+   "train": 7,
+   "test": 7,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 508,
+     "ctok": 1299,
+     "ttok": 1807,
+     "sec": 24.79,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 30.002,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 56.42
+  },
+  {
+   "name": "phone.sl",
+   "set": "sygus",
+   "train": 6,
+   "test": 6,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 334,
+     "ctok": 496,
+     "ttok": 830,
+     "sec": 5.92,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Left(in1, 3)",
+    "weight": 3,
+    "cpu": 0.002,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 7.55
+  },
+  {
+   "name": "remove-file-extension-from-filename.sl",
+   "set": "sygus",
+   "train": 4,
+   "test": 4,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 208,
+     "ctok": 1479,
+     "ttok": 1687,
+     "sec": 33.99,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Left(in1, Minus(Find('.', in1), 1))",
+    "weight": 7,
+    "cpu": 0.039,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 35.65
+  },
+  {
+   "name": "remove-leading-and-trailing-spaces-from-text.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 178,
+     "ctok": 1258,
+     "ttok": 1436,
+     "sec": 20.48,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "in1",
+    "weight": 1,
+    "cpu": 0.007,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 22.11
+  },
+  {
+   "name": "remove-text-by-matching.sl",
+   "set": "sygus",
+   "train": 2,
+   "test": 2,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 200,
+     "ctok": 895,
+     "ttok": 1095,
+     "sec": 16.73,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Substitute(in1, '-', '')",
+    "weight": 4,
+    "cpu": 0.001,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 18.35
+  },
+  {
+   "name": "remove-text-by-position.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 216,
+     "ctok": 919,
+     "ttok": 1135,
+     "sec": 55.82,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Substitute(in1, 'c=/users/dave/', '')",
+    "weight": 4,
+    "cpu": 0.001,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 57.44
+  },
+  {
+   "name": "remove-unwanted-characters.sl",
+   "set": "sygus",
+   "train": 5,
+   "test": 5,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 299,
+     "ctok": 1260,
+     "ttok": 1559,
+     "sec": 19.6,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Substitute('zx66448', in2, '')",
+    "weight": 4,
+    "cpu": 0.001,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 21.23
+  },
+  {
+   "name": "replace-one-character-with-another.sl",
+   "set": "sygus",
+   "train": 2,
+   "test": 2,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 204,
+     "ctok": 1558,
+     "ttok": 1762,
+     "sec": 31.49,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Substitute(in1, ' ', '-')",
+    "weight": 4,
+    "cpu": 0.001,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 33.12
+  },
+  {
+   "name": "reverse-name.sl",
+   "set": "sygus",
+   "train": 6,
+   "test": 6,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 284,
+     "ctok": 745,
+     "ttok": 1029,
+     "sec": 10.64,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Concatenate(in2, Concatenate(' ', in1))",
+    "weight": 5,
+    "cpu": 0.002,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 12.26
+  },
+  {
+   "name": "stackoverflow1.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 184,
+     "ctok": 2380,
+     "ttok": 2564,
+     "sec": 54.52,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Trim(Left(in1, Find(' ', in1, Len('Truck'))))",
+    "weight": 8,
+    "cpu": 0.502,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 56.65
+  },
+  {
+   "name": "stackoverflow10.sl",
+   "set": "sygus",
+   "train": 16,
+   "test": 16,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 616,
+     "ctok": 1819,
+     "ttok": 2435,
+     "sec": 24.14,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 9.925,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 35.69
+  },
+  {
+   "name": "stackoverflow11.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 360,
+     "ctok": 2794,
+     "ttok": 3154,
+     "sec": 28.5,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Mid(in1, Add(2, Find('_', in1)), 99)",
+    "weight": 8,
+    "cpu": 0.478,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 30.6
+  },
+  {
+   "name": "stackoverflow2.sl",
+   "set": "sygus",
+   "train": 2,
+   "test": 2,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 153,
+     "ctok": 2072,
+     "ttok": 2225,
+     "sec": 49.63,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Left(in1, Minus(Len(in1), Add(3, 3)))",
+    "weight": 8,
+    "cpu": 0.018,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 51.28
+  },
+  {
+   "name": "stackoverflow3.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 236,
+     "ctok": 3025,
+     "ttok": 3261,
+     "sec": 48.87,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "If(Exact('geb. 14 oct 1956', in1), '', 'Westerkerk HRL')",
+    "weight": 6,
+    "cpu": 0.027,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 50.52
+  },
+  {
+   "name": "stackoverflow4.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 256,
+     "ctok": 1153,
+     "ttok": 1409,
+     "sec": 20.22,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Substitute(Substitute(Substitute(in1, ',', ' '), '<', ' '), '>', '')",
+    "weight": 10,
+    "cpu": 5.934,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 27.77
+  },
+  {
+   "name": "stackoverflow5.sl",
+   "set": "sygus",
+   "train": 2,
+   "test": 2,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 234,
+     "ctok": 1905,
+     "ttok": 2139,
+     "sec": 35.51,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Left(in1, Minus(Find('=191', in1), 1))",
+    "weight": 7,
+    "cpu": 0.02,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 37.15
+  },
+  {
+   "name": "stackoverflow6.sl",
+   "set": "sygus",
+   "train": 2,
+   "test": 2,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 283,
+     "ctok": 2109,
+     "ttok": 2392,
+     "sec": 27.44,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Mid(in1, Find('loren', in1), 99)",
+    "weight": 6,
+    "cpu": 0.008,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 29.07
+  },
+  {
+   "name": "stackoverflow7.sl",
+   "set": "sygus",
+   "train": 2,
+   "test": 2,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 242,
+     "ctok": 2170,
+     "ttok": 2412,
+     "sec": 44.37,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Trim(Substitute(in1, in2, ''))",
+    "weight": 5,
+    "cpu": 0.002,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 45.99
+  },
+  {
+   "name": "stackoverflow8.sl",
+   "set": "sygus",
+   "train": 2,
+   "test": 2,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 170,
+     "ctok": 747,
+     "ttok": 917,
+     "sec": 19.39,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "'Sheet1.xls'",
+    "weight": 1,
+    "cpu": 0.003,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 21.01
+  },
+  {
+   "name": "stackoverflow9.sl",
+   "set": "sygus",
+   "train": 2,
+   "test": 2,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 149,
+     "ctok": 1043,
+     "ttok": 1192,
+     "sec": 20.33,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Mid(in1, Add(Len(' Jane '), Find(' ', in1)), 99)",
+    "weight": 9,
+    "cpu": 0.138,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 22.09
+  },
+  {
+   "name": "strip-html-from-text-or-numbers.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 220,
+     "ctok": 1020,
+     "ttok": 1240,
+     "sec": 18.51,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Substitute(in1, Left('<b>0.', 3), '')",
+    "weight": 6,
+    "cpu": 0.006,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 20.14
+  },
+  {
+   "name": "strip-non-numeric-characters.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 199,
+     "ctok": 3038,
+     "ttok": 3237,
+     "sec": 47.85,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 18.963,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 68.44
+  },
+  {
+   "name": "strip-numeric-characters-from-cell.sl",
+   "set": "sygus",
+   "train": 3,
+   "test": 3,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 193,
+     "ctok": 3362,
+     "ttok": 3555,
+     "sec": 81.36,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 20.042,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 103.02
+  },
+  {
+   "name": "univ_1.sl",
+   "set": "sygus",
+   "train": 6,
+   "test": 6,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 388,
+     "ctok": 319,
+     "ttok": 707,
+     "sec": 5.68,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Concatenate(in1, Concatenate(', ', in2))",
+    "weight": 5,
+    "cpu": 0.01,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 7.31
+  },
+  {
+   "name": "univ_2.sl",
+   "set": "sygus",
+   "train": 6,
+   "test": 6,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 380,
+     "ctok": 907,
+     "ttok": 1287,
+     "sec": 14.26,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 16.526,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 32.41
+  },
+  {
+   "name": "univ_3.sl",
+   "set": "sygus",
+   "train": 6,
+   "test": 6,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 356,
+     "ctok": 1784,
+     "ttok": 2140,
+     "sec": 28.23,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": true,
+    "passes": true,
+    "text": "Concatenate(Substitute(in2, ', USA', ''), ', USA')",
+    "weight": 6,
+    "cpu": 0.12,
+    "err": null,
+    "right": true
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": true
+   },
+   "source": "checked1",
+   "seconds": 29.98
+  },
+  {
+   "name": "univ_4.sl",
+   "set": "sygus",
+   "train": 8,
+   "test": 8,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 435,
+     "ctok": 3796,
+     "ttok": 4231,
+     "sec": 64.99,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 15.158,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 81.77
+  },
+  {
+   "name": "univ_5.sl",
+   "set": "sygus",
+   "train": 8,
+   "test": 8,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 435,
+     "ctok": 5437,
+     "ttok": 5872,
+     "sec": 96.1,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 21.865,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 119.59
+  },
+  {
+   "name": "univ_6.sl",
+   "set": "sygus",
+   "train": 8,
+   "test": 8,
+   "props": [
+    {
+     "i": 0,
+     "err": null,
+     "finish": "stop",
+     "ptok": 435,
+     "ctok": 8003,
+     "ttok": 8438,
+     "sec": 155.31,
+     "parsed": true,
+     "refused": false,
+     "ran": true,
+     "fits": true,
+     "passes": true,
+     "right": true
+    }
+   ],
+   "engine": {
+    "fits": false,
+    "passes": false,
+    "text": null,
+    "weight": null,
+    "cpu": 21.876,
+    "err": null,
+    "right": false
+   },
+   "repair": null,
+   "arms": {
+    "L1": true,
+    "LC": true,
+    "H": true,
+    "E": false
+   },
+   "source": "checked1",
+   "seconds": 178.82
+  }
+ ],
+ "codes": {
+  "appendAmOrPm": {
+   "0": "def transform(row):\n    time_str, period = row[0], row[1].lower()\n    hour = int(time_str.split(':')[0])\n    if period == \"morning\":\n        meridiem = \"AM\"\n    else:  # afternoon, night, evening, noon\n        meridiem = \"PM\"\n    return f\"{hour} {meridiem}\""
+  },
+  "containsStringIgnoreCase": {
+   "0": "def transform(row):\n    \"\"\"\n    Returns \"TRUE\" if the second string is a case-insensitive substring of the first string,\n    otherwise returns \"FALSE\".\n    \"\"\"\n    text, pattern = row[0], row[1]\n    return \"TRUE\" if pattern.lower() in text.lower() else \"FALSE\""
+  },
+  "dateTransformation2": {
+   "0": "def transform(row):\n    # Assuming row is a list with at least one string element\n    date_str = row[0]\n    # Replace hyphens with slashes\n    return date_str.replace('-', '/')"
+  },
+  "firstNameSecondColumn": {
+   "0": "def transform(row):\n    \"\"\"\n    Returns the first word of the last string in the list.\n    If the list is empty or the last string has no words, returns an empty string.\n    \"\"\"\n    if not row:\n        return \"\"\n    last = row[-1]\n    parts = last.split()\n    return parts[0] if parts else \"\""
+  },
+  "negativeInParentheses": {
+   "0": "def transform(row):\n    \"\"\"\n    Transforms a list containing a single numeric string.\n    If the string starts with '-', returns the absolute value enclosed in parentheses.\n    Otherwise returns the string unchanged.\n    \"\"\"\n    s = row[0]\n    if s.startswith('-'):\n        return '(' + s[1:] + ')'\n    return s"
+  },
+  "prefixRemainder": {
+   "0": "def transform(row):\n    word, prefix = row[0], row[1]\n    if word.startswith(prefix):\n        return word[len(prefix):]\n    return word"
+  },
+  "replaceAllCompany": {
+   "0": "def transform(row):\n    \"\"\"\n    Replaces all occurrences of the placeholder \"<COMPANY>\" in the first string of the input list\n    with the second string (the company name). If the list has fewer than two elements, the placeholder\n    is replaced with an empty string.\n    \"\"\"\n    if not row:\n        return \"\"\n    template = row[0]\n    replacement = row[1] if len(row) > 1 else \"\"\n    return template.replace(\"<COMPANY>\", replacement)"
+  },
+  "stringEqual": {
+   "0": "def transform(row):\n    # Return \"yes\" if the two strings are exactly equal (case-sensitive), otherwise \"no\"\n    return \"yes\" if row[0] == row[1] else \"no\""
+  },
+  "swapCase": {
+   "0": "def transform(row):\n    # The transformation is simply swapping the case of each character in the string.\n    # The input is a list of strings; we assume the first element is the string to transform.\n    s = row[0]\n    return s.swapcase()"
+  },
+  "bikes.sl": {
+   "0": "import re\n\ndef transform(row):\n    if not row:\n        return \"\"\n    s = row[0]\n    # Remove trailing digits\n    return re.sub(r'\\d+$', '', s)"
+  },
+  "lastname.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Extracts the last name from a full name string.\n    Assumes the input list `row` contains a single string with the full name.\n    Returns the last word (last name) after splitting by whitespace.\n    \"\"\"\n    if not row:\n        return \"\"\n    # Take the first element of the list (the full name string)\n    full_name = row[0]\n    # Split by whitespace and return the last part\n    parts = full_name.split()\n    return parts[-1] if parts else \"\""
+  },
+  "name-combine.sl": {
+   "0": "def transform(row):\n    return ' '.join(row)"
+  },
+  "phone-3.sl": {
+   "0": "import re\n\ndef transform(row):\n    \"\"\"\n    Transforms a phone number string from format \"XXX-XXX-XXXX\" to \"(XXX) XXX-XXXX\".\n    Expects `row` to be a list with at least one string element.\n    \"\"\"\n    phone = row[0].strip()\n    # Match exactly three groups of digits separated by hyphens\n    match = re.fullmatch(r'(\\d{3})-(\\d{3})-(\\d{4})', phone)\n    if match:\n        return f\"({match.group(1)}) {match.group(2)}-{match.group(3)}\"\n    # If format is unexpected, return the original string unchanged\n    return phone",
+   "1": "def transform(row):\n    \"\"\"\n    Transforms a phone number from \"XXX-XXX-XXXX\" format to \"(XXX) XXX-XXXX\".\n    Expects `row` to be a list with a single string element.\n    \"\"\"\n    if not row:\n        return \"\"\n    phone = row[0]\n    # Split by hyphen\n    parts = phone.split('-')\n    if len(parts) == 3:\n        area, prefix, line = parts\n        return f\"({area}) {prefix}-{line}\"\n    # If format is unexpected, return original (or handle differently)\n    return phone"
+  },
+  "phone-7.sl": {
+   "0": "import re\n\ndef transform(row):\n    \"\"\"\n    Extract the middle three-digit group from a phone number string.\n    The input `row` is a list of strings; the first element is expected to contain\n    a phone number in the format '+<country> <xxx>-<yyy>-<zzz>'.\n    Returns the middle group (yyy) as a string.\n    \"\"\"\n    if not row:\n        return \"\"\n    s = row[0]\n    # Use regex to capture the middle group of digits between hyphens after the space\n    match = re.search(r'\\+\\d+\\s+\\d+-(\\d+)-\\d+', s)\n    if match:\n        return match.group(1)\n    # Fallback: split manually\n    parts = s.split()\n    if len(parts) >= 2:\n        groups = parts[1].split('-')\n        if len(groups) >= 2:\n            return groups[1]\n    return \"\""
+  },
+  "reverse-name.sl": {
+   "0": "def transform(row):\n    return ' '.join(reversed(row))"
+  },
+  "univ_4.sl": {
+   "0": "import re\n\ndef transform(row):\n    \"\"\"\n    Transforms a location string into a standardized format: \"City, StateAbbrev, USA\".\n    The input `row` is a list of two strings: [university_name, location_string].\n    Only the location_string is used.\n    \"\"\"\n    # State name to abbreviation mapping (case-insensitive)\n    state_map = {\n        'alabama': 'AL', 'al': 'AL',\n        'alaska': 'AK', 'ak': 'AK',\n        'arizona': 'AZ', 'az': 'AZ',\n        'arkansas': 'AR', 'ar': 'AR',\n        'california': 'CA', 'ca': 'CA',\n        'colorado': 'CO', 'co': 'CO',\n        'connecticut': 'CT', 'ct': 'CT',\n        'delaware': 'DE', 'de': 'DE',\n        'florida': 'FL', 'fl': 'FL',\n        'georgia': 'GA', 'ga': 'GA',\n        'hawaii': 'HI', 'hi': 'HI',\n        'idaho': 'ID', 'id': 'ID',\n        'illinois': 'IL', 'il': 'IL',\n        'indiana': 'IN', 'in': 'IN',\n        'iowa': 'IA', 'ia': 'IA',\n        'kansas': 'KS', 'ks': 'KS',\n        'kentucky': 'KY', 'ky': 'KY',\n        'louisiana': 'LA', 'la': 'LA',\n        'maine': 'ME', 'me': 'ME',\n        'maryland': 'MD', 'md': 'MD',\n        'massachusetts': 'MA', 'ma': 'MA',\n        'michigan': 'MI', 'mi': 'MI',\n        'minnesota': 'MN', 'mn': 'MN',\n        'mississippi': 'MS', 'ms': 'MS',\n        'missouri': 'MO', 'mo': 'MO',\n        'montana': 'MT', 'mt': 'MT',\n        'nebraska': 'NE', 'ne': 'NE',\n        'nevada': 'NV', 'nv': 'NV',\n        'new hampshire': 'NH', 'nh': 'NH',\n        'new jersey': 'NJ', 'nj': 'NJ',\n        'new mexico': 'NM', 'nm': 'NM',\n        'new york': 'NY', 'ny': 'NY',\n        'north carolina': 'NC', 'nc': 'NC',\n        'north dakota': 'ND', 'nd': 'ND',\n        'ohio': 'OH', 'oh': 'OH',\n        'oklahoma': 'OK', 'ok': 'OK',\n        'oregon': 'OR', 'or': 'OR',\n        'pennsylvania': 'PA', 'pa': 'PA',\n        'rhode island': 'RI', 'ri': 'RI',\n        'south carolina': 'SC', 'sc': 'SC',\n        'south dakota': 'SD', 'sd': 'SD',\n        'tennessee': 'TN', 'tn': 'TN',\n        'texas': 'TX', 'tx': 'TX',\n        'utah': 'UT', 'ut': 'UT',\n        'vermont': 'VT', 'vt': 'VT',\n        'virginia': 'VA', 'va': 'VA',\n        'washington': 'WA', 'wa': 'WA',\n        'west virginia': 'WV', 'wv': 'WV',\n        'wisconsin': 'WI', 'wi': 'WI',\n        'wyoming': 'WY', 'wy': 'WY',\n        'district of columbia': 'DC', 'dc': 'DC',\n    }\n\n    # Extract the location string (second element)\n    location = row[1].strip()\n    # Split by commas, strip whitespace\n    parts = [part.strip() for part in location.split(',')]\n    \n    # At least city and state are expected\n    if len(parts) < 2:\n        # Fallback: return original if format is unexpected\n        return location\n    \n    city = parts[0]\n    state_raw = parts[1]\n    country_raw = parts[2] if len(parts) >= 3 else None\n\n    # Normalize state: look up in map (case-insensitive)\n    state_key = state_raw.lower()\n    state_abbrev = state_map.get(state_key, state_raw.upper())  # default to uppercase if not found\n\n    # Normalize country: default to USA if missing or not USA\n    if not country_raw or country_raw.strip().upper() != \"USA\":\n        country = \"USA\"\n    else:\n        country = \"USA\"\n\n    return f\"{city}, {state_abbrev}, {country}\""
+  },
+  "17212077.sl": {
+   "0": "import re\n\ndef transform(row):\n    \"\"\"\n    Transforms a date string from MM/DD/YYYY format to MM/YYYY format.\n    Expects `row` to be a list with a single string element.\n    \"\"\"\n    if not row:\n        return \"\"\n    date_str = row[0]\n    # Use regex to extract month and year\n    match = re.match(r'^(\\d{2})/\\d{2}/(\\d{4})$', date_str)\n    if match:\n        month, year = match.groups()\n        return f\"{month}/{year}\"\n    # Fallback: if format is unexpected, return original string\n    return date_str"
+  },
+  "30732554.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Transforms the input row (list of strings) by extracting the part before the first '|' if present.\n    If no '|' is found, returns the string as is (stripped of surrounding whitespace).\n    Assumes the first element of the list is the relevant string.\n    \"\"\"\n    if not row:\n        return \"\"\n    s = row[0]\n    if '|' in s:\n        # Split on the first occurrence of '|' and take the left part\n        return s.split('|', 1)[0].strip()\n    return s.strip()"
+  },
+  "35016216.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Transforms a list of strings based on the first element.\n    If the first string starts with \"C0\", return the first string.\n    Otherwise, return the second string.\n    \"\"\"\n    if row[0].startswith(\"C0\"):\n        return row[0]\n    else:\n        return row[1]"
+  },
+  "38664547.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Transforms the input list of strings by removing the prefix or suffix \"that\"\n    from the first string if it is longer than 4 characters.\n    If the string is exactly \"that\" or does not start/end with \"that\", it is returned unchanged.\n    \"\"\"\n    if not row:\n        return \"\"\n    s = row[0]\n    if len(s) > 4 and s.startswith(\"that\"):\n        return s[4:]\n    elif len(s) > 4 and s.endswith(\"that\"):\n        return s[:-4]\n    else:\n        return s"
+  },
+  "43120683.sl": {
+   "0": "def transform(row):\n    # Expect row to be a list with one string like \"one, 1\"\n    if not row:\n        return \"\"\n    s = row[0].strip()\n    # Split by comma\n    parts = s.split(',')\n    if len(parts) != 2:\n        # Fallback: return original if format unexpected\n        return s\n    word = parts[0].strip()\n    num_str = parts[1].strip()\n    try:\n        num = int(num_str)\n    except ValueError:\n        return s\n    \n    fruit_map = {\n        1: \"apple\",\n        2: \"bananas\",\n        3: \"strawberries\",\n        4: \"oranges\"\n    }\n    fruit = fruit_map.get(num, \"\")\n    if fruit:\n        return f\"{word} {fruit}\"\n    else:\n        # If number not in map, return original word and number? But per examples, only 1-4 expected.\n        return f\"{word} {num_str}\""
+  },
+  "clean-and-reformat-telephone-numbers.sl": {
+   "0": "import re\n\ndef transform(row):\n    # Join all strings in the input list and remove any non-digit characters\n    return re.sub(r'\\D', '', ''.join(row))"
+  },
+  "exceljet2.sl": {
+   "0": "def transform(row):\n    # Extract the first string from the list (assuming non-empty list)\n    domain = row[0] if row else \"\"\n    # Split by '.' and return the last segment (top-level domain)\n    return domain.split('.')[-1] if domain else \"\""
+  },
+  "extract-word-that-begins-with-specific-character.sl": {
+   "0": "import re\n\ndef transform(row):\n    # Combine all strings in the row into a single text\n    text = ' '.join(row)\n    # Find the first occurrence of an underscore followed by word characters\n    match = re.search(r'_\\w+', text)\n    return match.group(0) if match else ''"
+  },
+  "get-first-word.sl": {
+   "0": "def transform(row):\n    if not row:\n        return \"\"\n    text = row[0]\n    words = text.split()\n    if len(words) > 1:\n        return words[0]\n    return \"\""
+  },
+  "get-last-word.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Given a list of strings `row`, return the last word of the first string.\n    Assumes row is non-empty and the first string contains at least one word.\n    \"\"\"\n    if not row:\n        return \"\"\n    # Take the first element, split by whitespace, and return the last word\n    words = row[0].split()\n    return words[-1] if words else \"\""
+  },
+  "most-frequently-occurring-text.sl": {
+   "0": "from collections import Counter\n\ndef transform(row):\n    if not row:\n        return \"\"\n    counts = Counter(row)\n    return counts.most_common(1)[0][0]",
+   "1": "def transform(row):\n    # Count the frequency of each string in the list\n    freq = {}\n    for item in row:\n        freq[item] = freq.get(item, 0) + 1\n    \n    # Determine the maximum frequency\n    max_freq = max(freq.values())\n    \n    # Return the first element in the original list that has the maximum frequency\n    for item in row:\n        if freq[item] == max_freq:\n            return item"
+  },
+  "remove-text-by-position.sl": {
+   "0": "def transform(row):\n    # Extract the first string from the list\n    s = row[0]\n    # Split by '/' and return the last segment (the filename)\n    return s.split('/')[-1]"
+  },
+  "stackoverflow10.sl": {
+   "0": "import re\n\ndef transform(row):\n    # Combine all strings in the row into a single text\n    text = ' '.join(row)\n    # Find the first 4-digit number (the year)\n    match = re.search(r'\\b(\\d{4})\\b', text)\n    if match:\n        return match.group(1)\n    return ''"
+  },
+  "stackoverflow4.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Transforms a list containing a single string of the format \"PREFIX<num1,num2,num3>\"\n    into a string \"PREFIX num1 num2 num3\".\n    \"\"\"\n    # Assume row is a non-empty list; take the first element\n    s = row[0]\n    # Replace angle brackets and commas with spaces\n    s = s.replace('<', ' ').replace('>', '').replace(',', ' ')\n    return s"
+  },
+  "stackoverflow8.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Extracts the filename from a path given as the first element of the input list.\n    \"\"\"\n    if not row:\n        return \"\"\n    path = row[0]\n    # Split by '/' and return the last non-empty component\n    parts = path.split('/')\n    for part in reversed(parts):\n        if part:\n            return part\n    return \"\""
+  },
+  "strip-numeric-characters-from-cell.sl": {
+   "0": "def transform(row):\n    # Combine all strings in the input list into a single string\n    text = ' '.join(row)\n    # Split into tokens by whitespace\n    tokens = text.split()\n    # Remove tokens that consist entirely of digits\n    filtered = [token for token in tokens if not token.isdigit()]\n    # Join the remaining tokens with a single space and prepend a space\n    return ' ' + ' '.join(filtered)"
+  },
+  "addDecimal": {
+   "0": "def transform(row):\n    s = row[0]\n    if '.' in s:\n        # If the string ends with a decimal point, append a zero\n        if s.endswith('.'):\n            return s + '0'\n        return s\n    else:\n        return s + '.0'"
+  },
+  "capitalizeSentence": {
+   "0": "def transform(row):\n    if not row:\n        return \"\"\n    # Take the first string from the list (the examples show a single-element list)\n    text = row[0]\n    # Capitalize the first character and lowercase the rest\n    return text.capitalize()"
+  },
+  "createEmailAddress": {
+   "0": "def transform(row):\n    \"\"\"\n    Transforms a list of three strings [first_name, last_name, company] into an email address\n    of the form: first_initial + last_name + \"@\" + company + \".com\", all in lowercase.\n    \"\"\"\n    first, last, company = row[0], row[1], row[2]\n    # Take first character of first name, lowercased\n    first_initial = first[0].lower() if first else ''\n    # Lowercase last name and company\n    last_lower = last.lower()\n    company_lower = company.lower()\n    return f\"{first_initial}{last_lower}@{company_lower}.com\""
+  },
+  "extractUrl1": {
+   "0": "import re\n\ndef transform(row):\n    url = row[0]\n    # Extract the host part (between :// and the next / or end of string)\n    match = re.match(r'^https?://([^/]+)', url)\n    if match:\n        return match.group(1)\n    # Fallback: return the original string if pattern doesn't match\n    return url"
+  },
+  "lastNameFirstColumn": {
+   "1": "def transform(row):\n    \"\"\"\n    Returns the last word of the first string in the input list.\n    Handles empty lists, non-string elements, and strings with no words.\n    \"\"\"\n    if not row:\n        return \"\"\n    first = row[0]\n    if not isinstance(first, str):\n        first = str(first)\n    parts = first.split()\n    return parts[-1] if parts else \"\""
+  },
+  "padZerosToFixedWidth": {
+   "0": "def transform(row):\n    # Take the first element of the list (all examples have a single string)\n    # Pad with leading zeros to a total width of 5\n    if not row:\n        return \"00000\"\n    s = row[0]\n    return s.zfill(5)"
+  },
+  "prependMrOrMs": {
+   "0": "def transform(row):\n    \"\"\"\n    Transforms a row containing a name and gender into a formatted string with title and last name.\n    \n    Args:\n        row: List of two strings [name, gender]\n        \n    Returns:\n        Formatted string: \"Mr. Lastname\" for male, \"Ms. Lastname\" for female.\n    \"\"\"\n    name = row[0]\n    gender = row[1]\n    \n    # Split the name by whitespace and take the last part as the last name\n    parts = name.split()\n    last_name = parts[-1] if parts else \"\"\n    \n    # Determine title based on gender\n    title = \"Mr.\" if gender == \"male\" else \"Ms.\"\n    \n    return f\"{title} {last_name}\""
+  },
+  "secondStringIfFirstIsNone": {
+   "0": "def transform(row):\n    \"\"\"\n    Returns the first element of the row unless it is exactly \"NONE\",\n    in which case the second element is returned (if available).\n    \"\"\"\n    if row[0] == \"NONE\":\n        return row[1] if len(row) > 1 else row[0]\n    return row[0]"
+  },
+  "stringLength": {
+   "0": "def transform(row):\n    \"\"\"\n    Returns the length of the first string in the input list as a string.\n    If the list is empty, returns \"0\".\n    \"\"\"\n    if not row:\n        return \"0\"\n    return str(len(row[0]))"
+  },
+  "twoLetterAcronym": {
+   "0": "def transform(row):\n    if not row:\n        return \"\"\n    text = row[0]\n    words = text.split()\n    return ''.join(word[0] for word in words if word)"
+  },
+  "firstname.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Extract the first name from the first string in the input list.\n    \"\"\"\n    if not row:\n        return \"\"\n    # Assume the first element contains the full name\n    full_name = row[0]\n    # Split by whitespace and return the first token\n    parts = full_name.split()\n    return parts[0] if parts else \"\""
+  },
+  "name-combine-3.sl": {
+   "0": "def transform(row):\n    # Assuming row is a list with at least two strings: [first_name, last_name]\n    first_name = row[0]\n    last_name = row[1]\n    # Take the first character of the first name, capitalize it, add period and space, then the last name\n    return f\"{first_name[0].upper()}. {last_name}\""
+  },
+  "phone-10.sl": {
+   "0": "import re\n\ndef transform(row):\n    s = row[0]\n    # Match the pattern: +<country_code> <area_code>-<prefix>-<line_number>\n    match = re.match(r'^\\+(\\d+)\\s+(\\d+)-(\\d+)-(\\d+)$', s)\n    if match:\n        country, area, prefix, line = match.groups()\n        return f\"+{country} ({area}) {prefix}-{line}\"\n    return s"
+  },
+  "phone-5.sl": {
+   "0": "import re\n\ndef transform(row):\n    \"\"\"\n    Extracts the country code from a phone number string in the format \"+<country_code> ...\".\n    The input `row` is a list of strings; the first string is processed.\n    Returns the country code as a string (without the '+').\n    \"\"\"\n    if not row:\n        return \"\"\n    phone_str = row[0]\n    # Match a '+' followed by one or more digits at the start of the string\n    match = re.match(r'\\+(\\d+)', phone_str)\n    if match:\n        return match.group(1)\n    return \"\""
+  },
+  "phone-9.sl": {
+   "0": "import re\n\ndef transform(row):\n    s = row[0]\n    if s.startswith('+'):\n        s = s[1:]\n    return re.sub(r'\\D', '.', s)"
+  },
+  "univ_2.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Combine institution name and location, ensuring the location ends with ', USA'.\n    \"\"\"\n    if not row or len(row) < 2:\n        return \"\"\n    institution = row[0].strip()\n    location = row[1].strip()\n    # Ensure location ends with \"USA\"\n    if not location.endswith(\"USA\"):\n        location += \", USA\"\n    return f\"{institution}, {location}\""
+  },
+  "univ_6.sl": {
+   "0": "# State name to abbreviation mapping (includes full names and common abbreviations)\n_STATES = [\n    ('Alabama', 'AL'), ('Alaska', 'AK'), ('Arizona', 'AZ'), ('Arkansas', 'AR'), ('California', 'CA'),\n    ('Colorado', 'CO'), ('Connecticut', 'CT'), ('Delaware', 'DE'), ('Florida', 'FL'), ('Georgia', 'GA'),\n    ('Hawaii', 'HI'), ('Idaho', 'ID'), ('Illinois', 'IL'), ('Indiana', 'IN'), ('Iowa', 'IA'),\n    ('Kansas', 'KS'), ('Kentucky', 'KY'), ('Louisiana', 'LA'), ('Maine', 'ME'), ('Maryland', 'MD'),\n    ('Massachusetts', 'MA'), ('Michigan', 'MI'), ('Minnesota', 'MN'), ('Mississippi', 'MS'), ('Missouri', 'MO'),\n    ('Montana', 'MT'), ('Nebraska', 'NE'), ('Nevada', 'NV'), ('New Hampshire', 'NH'), ('New Jersey', 'NJ'),\n    ('New Mexico', 'NM'), ('New York', 'NY'), ('North Carolina', 'NC'), ('North Dakota', 'ND'), ('Ohio', 'OH'),\n    ('Oklahoma', 'OK'), ('Oregon', 'OR'), ('Pennsylvania', 'PA'), ('Rhode Island', 'RI'), ('South Carolina', 'SC'),\n    ('South Dakota', 'SD'), ('Tennessee', 'TN'), ('Texas', 'TX'), ('Utah', 'UT'), ('Vermont', 'VT'),\n    ('Virginia', 'VA'), ('Washington', 'WA'), ('West Virginia', 'WV'), ('Wisconsin', 'WI'), ('Wyoming', 'WY'),\n    ('District of Columbia', 'DC')\n]\n_STATE_MAP = {}\nfor _name, _abbr in _STATES:\n    _STATE_MAP[_name.lower()] = _abbr\n    _STATE_MAP[_abbr.lower()] = _abbr\n\ndef transform(row):\n    \"\"\"\n    Transforms a location string into the standard format \"City, StateAbbrev, USA\".\n    The input `row` is a list where the second element (index 1) is the location string.\n    \"\"\"\n    # Extract location string (second element of the row)\n    location = row[1] if len(row) > 1 else row[0]\n    \n    # Split by commas and strip whitespace\n    parts = [part.strip() for part in location.split(',')]\n    \n    # Need at least city and state\n    if len(parts) < 2:\n        return location  # fallback, though not expected in given examples\n    \n    city = parts[0]\n    state = parts[1]\n    \n    # Convert state to standard two-letter abbreviation (case-insensitive)\n    state_abbrev = _STATE_MAP.get(state.lower(), state.upper())\n    \n    # Always output with USA as the country\n    return f\"{city}, {state_abbrev}, USA\""
+  },
+  "25239569.sl": {
+   "0": "def transform(row):\n    if not row:\n        return \"\"\n    s = row[0]\n    # Mapping of abbreviations to their expanded forms\n    replacements = {\n        \"_BRD\": \"_Branding\",\n        \"_LDS\": \"_Leads\",\n        \"_DRS\": \"_Direct Response\"\n    }\n    for abbr, full in replacements.items():\n        s = s.replace(abbr, full)\n    return s"
+  },
+  "33619752.sl": {
+   "0": "def transform(row):\n    if not row:\n        return \"\"\n    text = row[0].strip()\n    # Common corporate suffixes (lowercase, without trailing periods)\n    suffixes = {\n        \"inc\", \"company\", \"corporation\", \"enterprises\",\n        \"ltd\", \"llc\", \"co\", \"corp\", \"limited\",\n        \"group\", \"holdings\", \"international\", \"intl\",\n        \"technologies\", \"technology\", \"systems\", \"solutions\", \"services\",\n        \"industries\", \"industry\", \"manufacturing\", \"mfg\",\n        \"development\", \"dev\", \"labs\", \"lab\", \"studio\", \"studios\",\n        \"works\", \"factory\", \"factories\", \"plant\", \"plants\", \"division\",\n        \"div\", \"subsidiary\", \"sub\", \"affiliate\",\n        \"associate\", \"associates\", \"partner\", \"partners\", \"partnership\",\n        \"lp\", \"llp\", \"plc\", \"ag\", \"gmbh\", \"kg\", \"ohg\", \"sa\", \"nv\", \"bv\",\n        \"spa\", \"srl\", \"sas\", \"se\", \"kk\", \"oy\", \"oyj\", \"ab\", \"abp\", \"as\", \"asa\", \"aps\",\n        \"bvba\", \"cvba\", \"sg\", \"sl\", \"sp\", \"spka\"\n    }\n    words = text.split()\n    # Remove trailing words that are known suffixes (case-insensitive, ignore trailing periods)\n    while words and words[-1].lower().rstrip('.') in suffixes:\n        words.pop()\n    return \" \".join(words)"
+  },
+  "36462127.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Extract the last segment from a slash-separated string.\n    The input `row` is a list of strings; we use the first element.\n    \"\"\"\n    if not row:\n        return \"\"\n    s = row[0]\n    parts = s.split('/')\n    return parts[-1] if parts else \"\""
+  },
+  "39060015.sl": {
+   "0": "import re\n\ndef transform(row):\n    # Join all strings in the row to form the full text\n    text = ''.join(row)\n    # Split by '/' delimiter\n    parts = text.split('/')\n    if not parts:\n        return ''\n    # The first segment (before any '/') is always kept\n    result = [parts[0]]\n    # Process subsequent segments\n    for part in parts[1:]:\n        # If a segment starts with \"delete\", discard it entirely\n        if part.startswith('delete'):\n            continue\n        # Otherwise keep the segment\n        result.append(part)\n    # Concatenate kept segments (the '/' delimiters are removed)\n    return ''.join(result)"
+  },
+  "add-a-line-break-with-a-formula.sl": {
+   "0": "def transform(row):\n    return \"/n\".join(row)"
+  },
+  "create-email-address-with-name-and-domain.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Transforms a list of three strings [first_name, last_name, domain] into a string\n    of the form: first_initial + last_name + \"_\" + domain.\n    \"\"\"\n    if len(row) < 3:\n        # If the input doesn't have three elements, return an empty string or handle as needed.\n        # Based on the examples, we assume exactly three elements.\n        return \"\"\n    first_initial = row[0][0] if row[0] else \"\"\n    last_name = row[1]\n    domain = row[2]\n    return f\"{first_initial}{last_name}_{domain}\""
+  },
+  "exceljet4.sl": {
+   "0": "def transform(row):\n    if not row:\n        return \"\"\n    s = row[0]\n    parts = s.split(\"=//\", 1)\n    return parts[1] if len(parts) > 1 else s"
+  },
+  "get-domain-name-from-url.sl": {
+   "0": "import re\n\ndef transform(row):\n    \"\"\"\n    Transforms a URL-like string with '=//' instead of '://' by extracting the scheme and hostname.\n    If the hostname contains exactly one dot (indicating a bare second-level domain), a trailing slash is added.\n    Otherwise, the hostname is returned without a trailing slash.\n    \"\"\"\n    s = row[0]\n    # Split into scheme and the rest after '=//'\n    if \"=//\" not in s:\n        return s\n    scheme, rest = s.split(\"=//\", 1)\n    # Extract hostname (up to first '/' or end of string)\n    hostname = rest.split('/', 1)[0]\n    # Determine if we need a trailing slash: exactly one dot in hostname\n    if hostname.count('.') == 1:\n        return f\"{scheme}=//{hostname}/\"\n    else:\n        return f\"{scheme}=//{hostname}\""
+  },
+  "get-last-name-from-name-with-comma.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Transforms a list containing a single string of the format \"lastname,firstname\"\n    into a string of the format \"firstname,lastname\".\n    If the list is empty, returns an empty string.\n    If the list contains multiple strings, only the first is processed (based on examples).\n    \"\"\"\n    if not row:\n        return \"\"\n    # Take the first string in the list\n    s = row[0]\n    # Split by comma, reverse the parts, and join back with a comma\n    parts = s.split(',')\n    parts.reverse()\n    return ','.join(parts)"
+  },
+  "join-cells-with-comma.sl": {
+   "0": "def transform(row):\n    # Filter out empty strings and join the rest with \", \"\n    return \", \".join(item for item in row if item != \"\")"
+  },
+  "remove-leading-and-trailing-spaces-from-text.sl": {
+   "0": "def transform(row):\n    # The transformation appears to be identity: return the first (and only) string in the list.\n    # If the list contains multiple strings, we join them with a space to form a single string.\n    return ' '.join(row)"
+  },
+  "replace-one-character-with-another.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Transforms a list of strings representing a phone number with spaces into a hyphenated format.\n    Assumes the phone number is in the first element of the list.\n    \"\"\"\n    if not row:\n        return \"\"\n    # Replace spaces with hyphens in the first string\n    return row[0].replace(' ', '-')"
+  },
+  "stackoverflow2.sl": {
+   "0": "def transform(row):\n    if not row:\n        return \"\"\n    # The input list contains a single string with space-separated words.\n    # Take the first element, split into words, drop the last word, and rejoin.\n    text = row[0]\n    words = text.split()\n    if len(words) <= 1:\n        return \"\"\n    return \" \".join(words[:-1])"
+  },
+  "stackoverflow6.sl": {
+   "0": "def transform(row):\n    if not row:\n        return \"\"\n    s = row[0]\n    # Split on the first occurrence of \" - \" to separate timestamp from the rest\n    parts = s.split(\" - \", 1)\n    if len(parts) != 2:\n        return \"\"\n    # The rest should be in the format \"phone= message\"\n    rest = parts[1]\n    # Split on the first \"=\" to separate phone from message\n    msg_parts = rest.split(\"=\", 1)\n    if len(msg_parts) != 2:\n        return \"\"\n    return msg_parts[1].strip()"
+  },
+  "strip-html-from-text-or-numbers.sl": {
+   "0": "import re\n\ndef transform(row):\n    # Join all strings in the row (in case there are multiple fragments)\n    s = ''.join(row)\n    # Remove all occurrences of the tag <b>\n    cleaned = re.sub(r'<b>', '', s)\n    return cleaned"
+  },
+  "capitalizeCityAndState": {
+   "0": "def transform(row):\n    if not row:\n        return \"\"\n    s = row[0].strip()\n    parts = s.split(',', 1)\n    if len(parts) != 2:\n        # Fallback: if no comma, just title-case the whole string\n        return s.title()\n    city, state = parts[0].strip(), parts[1].strip()\n    city = city.title()\n    state = state.upper()\n    return f\"{city}, {state}\""
+  },
+  "countStringOccurrences": {
+   "0": "def transform(row):\n    text, pattern = row\n    return str(text.count(pattern))"
+  },
+  "dateTransformation3": {
+   "0": "from datetime import datetime\n\ndef transform(row):\n    date_str = row[0]\n    dt = datetime.strptime(date_str, \"%Y-%m-%d\")\n    return dt.strftime(\"%m/%d\")"
+  },
+  "isLowerCase": {
+   "0": "def transform(row):\n    # Assume row is a non-empty list of strings; take the first element.\n    s = row[0] if row else \"\"\n    # Return \"true\" if the string contains no uppercase letters, else \"false\".\n    return \"true\" if s == s.lower() else \"false\""
+  },
+  "padSpaceToGivenWidth": {
+   "0": "def transform(row):\n    \"\"\"\n    Left-pads the first string in the row with spaces to match the width\n    specified by the second string (interpreted as an integer).\n    \"\"\"\n    text = row[0]\n    width = int(row[1])\n    return text.rjust(width)"
+  },
+  "prependMr": {
+   "0": "def transform(row):\n    # Join all parts of the row into a single string and strip whitespace\n    full_name = \" \".join(row).strip()\n    # Split by whitespace to get name components\n    parts = full_name.split()\n    # If there are no parts, return a default (though not expected in given examples)\n    if not parts:\n        return \"Mr. \"\n    # The last part is considered the last name\n    last_name = parts[-1]\n    return \"Mr. \" + last_name"
+  },
+  "replaceInUrl": {
+   "0": "def transform(row):\n    url = row[0]\n    # Replace the first occurrence of the domain 'www.google.com' with 'www.google.org'\n    return url.replace('www.google.com', 'www.google.org', 1)"
+  },
+  "stringEqualIgnoreCase": {
+   "0": "def transform(row):\n    \"\"\"\n    Returns \"yes\" if the two strings in the input list are equal case-insensitively,\n    otherwise returns \"no\".\n    \"\"\"\n    # Expect row to be a list of exactly two strings\n    if len(row) != 2:\n        return \"no\"\n    s1, s2 = row[0], row[1]\n    return \"yes\" if s1.lower() == s2.lower() else \"no\""
+  },
+  "truncateIfTooLong": {
+   "0": "def transform(row):\n    \"\"\"\n    Transforms the first string in the input list by truncating it to 15 characters\n    and appending '...' if its length exceeds 15. Otherwise returns the string as is.\n    \"\"\"\n    if not row:\n        return \"\"\n    s = row[0]\n    if len(s) > 15:\n        return s[:15] + \"...\"\n    return s"
+  },
+  "dr-name.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Transforms a list containing a full name into a string with the title \"Dr.\" followed by the first name.\n    \n    Args:\n        row (list of str): A list where the first element is a full name (e.g., \"Nancy FreeHafer\").\n        \n    Returns:\n        str: The transformed string (e.g., \"Dr. Nancy\").\n    \"\"\"\n    if not row:\n        return \"\"\n    # Take the first element, strip whitespace, split by whitespace, and get the first token.\n    full_name = row[0].strip()\n    first_name = full_name.split()[0] if full_name else \"\"\n    return f\"Dr. {first_name}\""
+  },
+  "name-combine-2.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Transforms a list containing a first name and a last name into a string\n    with the first name followed by the initial of the last name and a period.\n    Example: [\"Nancy\", \"FreeHafer\"] -> \"Nancy F.\"\n    \"\"\"\n    if not row:\n        return \"\"\n    first_name = row[0]\n    last_name = row[1] if len(row) > 1 else \"\"\n    initial = last_name[0] if last_name else \"\"\n    return f\"{first_name} {initial}.\""
+  },
+  "phone-1.sl": {
+   "0": "def transform(row):\n    # Extract the first string from the list\n    s = row[0]\n    # Split by hyphen and return the middle segment\n    parts = s.split('-')\n    return parts[1]"
+  },
+  "phone-4.sl": {
+   "0": "def transform(row):\n    # The input row is a list containing a single string with hyphens.\n    # Replace all hyphens with dots and return the result.\n    return row[0].replace('-', '.')"
+  },
+  "phone-8.sl": {
+   "0": "def transform(row):\n    # row is a list of strings; we assume the first element contains the phone number\n    s = row[0].strip()\n    # The desired output is the last three digits of the string\n    return s[-3:]"
+  },
+  "univ_1.sl": {
+   "0": "def transform(row):\n    return \", \".join(row)"
+  },
+  "univ_5.sl": {
+   "0": "def transform(row):\n    STATE_ABBREV = {\n        'alabama': 'AL', 'alaska': 'AK', 'arizona': 'AZ', 'arkansas': 'AR',\n        'california': 'CA', 'colorado': 'CO', 'connecticut': 'CT', 'delaware': 'DE',\n        'florida': 'FL', 'georgia': 'GA', 'hawaii': 'HI', 'idaho': 'ID',\n        'illinois': 'IL', 'indiana': 'IN', 'iowa': 'IA', 'kansas': 'KS',\n        'kentucky': 'KY', 'louisiana': 'LA', 'maine': 'ME', 'maryland': 'MD',\n        'massachusetts': 'MA', 'michigan': 'MI', 'minnesota': 'MN', 'mississippi': 'MS',\n        'missouri': 'MO', 'montana': 'MT', 'nebraska': 'NE', 'nevada': 'NV',\n        'new hampshire': 'NH', 'new jersey': 'NJ', 'new mexico': 'NM', 'new york': 'NY',\n        'north carolina': 'NC', 'north dakota': 'ND', 'ohio': 'OH', 'oklahoma': 'OK',\n        'oregon': 'OR', 'pennsylvania': 'PA', 'rhode island': 'RI', 'south carolina': 'SC',\n        'south dakota': 'SD', 'tennessee': 'TN', 'texas': 'TX', 'utah': 'UT',\n        'vermont': 'VT', 'virginia': 'VA', 'washington': 'WA', 'west virginia': 'WV',\n        'wisconsin': 'WI', 'wyoming': 'WY', 'district of columbia': 'DC'\n    }\n\n    if not row or len(row) < 2:\n        return \"\"\n\n    location = row[1]\n    parts = [p.strip() for p in location.split(',')]\n\n    city = parts[0] if parts else \"\"\n    state_raw = parts[1] if len(parts) > 1 else \"\"\n    country_raw = parts[2] if len(parts) > 2 else \"\"\n\n    # Normalize state to two-letter abbreviation\n    state_clean = state_raw.strip().lower()\n    if state_clean in STATE_ABBREV:\n        state_abbr = STATE_ABBREV[state_clean]\n    elif len(state_raw.strip()) == 2 and state_raw.strip().isalpha():\n        state_abbr = state_raw.strip().upper()\n    else:\n        state_abbr = state_raw.strip().upper()\n\n    # Normalize country to USA\n    country_clean = country_raw.strip().lower()\n    if country_clean in ('usa', 'united states', 'us', 'u.s.', 'u.s.a.'):\n        country = 'USA'\n    else:\n        country = 'USA'\n\n    return f\"{city}, {state_abbr}, {country}\""
+  },
+  "2171308.sl": {
+   "0": "def transform(row):\n    # Join all strings in the row to form the full name\n    full_name = \" \".join(row)\n    # Split into words (handles multiple spaces)\n    parts = full_name.split()\n    if not parts:\n        return \"\"\n    # Take the first character of the first word and the last word\n    first_initial = parts[0][0]\n    last_name = parts[-1]\n    return f\"{first_initial} {last_name}\""
+  },
+  "31753108.sl": {
+   "0": "import re\n\ndef transform(row):\n    text = ' '.join(row)\n    match = re.search(r'[A-Z]+[0-9]+', text)\n    return match.group(0) if match else ''"
+  },
+  "35744094.sl": {
+   "0": "from urllib.parse import urlparse\n\ndef transform(row):\n    s = row[0]\n    # Convert the given string to a standard URL by replacing the first '=' with '://'\n    url = s.replace('=', '://', 1) if '=' in s else s\n    parsed = urlparse(url)\n    \n    # Extract non-empty path segments\n    path_segments = [seg for seg in parsed.path.split('/') if seg]\n    if path_segments:\n        return path_segments[-1]\n    \n    # If path is empty, derive from the domain (netloc)\n    netloc = parsed.netloc\n    # Remove port if present\n    if ':' in netloc:\n        netloc = netloc.split(':')[0]\n    # Remove leading 'www.' if present\n    if netloc.startswith('www.'):\n        netloc = netloc[4:]\n    # Return the first part of the domain (second-level domain)\n    domain_parts = netloc.split('.')\n    return domain_parts[0] if domain_parts else ''",
+   "1": "def transform(row):\n    \"\"\"\n    Extracts the last non-empty path segment from a URL-like string.\n    If there is no path segment, extracts the second-level domain name.\n    The input string uses '=//' instead of '://'.\n    \"\"\"\n    s = row[0]\n    # Find the start of the domain after \"//\"\n    idx = s.find(\"//\")\n    if idx == -1:\n        return \"\"\n    rest = s[idx + 2:]  # skip \"//\"\n    parts = rest.split(\"/\")\n    domain = parts[0]\n    # Collect non-empty path segments\n    path_segments = [p for p in parts[1:] if p]\n    if path_segments:\n        return path_segments[-1]\n    else:\n        # No path: extract main domain name (skip 'www' if present)\n        domain_parts = domain.split(\".\")\n        if domain_parts[0] == \"www\" and len(domain_parts) > 1:\n            return domain_parts[1]\n        else:\n            return domain_parts[0]"
+  },
+  "38871714.sl": {
+   "0": "import re\n\ndef transform(row):\n    # Join the list of strings into a single string\n    text = ' '.join(row)\n    # Remove all '<' and '>' characters\n    text = text.replace('<', '').replace('>', '')\n    # Collapse any sequence of whitespace characters into a single space\n    text = re.sub(r'\\s+', ' ', text)\n    # Strip leading and trailing whitespace\n    return text.strip()"
+  },
+  "43606446.sl": {
+   "0": "import re\n\ndef transform(row):\n    \"\"\"\n    Extracts the currency code from a string in the format:\n    \"PAIR<EXCHANGE,TYPE,CURRENCY>\"\n    The input is a list of strings; we process the first element.\n    \"\"\"\n    if not row:\n        return \"\"\n    s = row[0]\n    # Find the content inside angle brackets\n    match = re.search(r'<([^>]+)>', s)\n    if not match:\n        return \"\"\n    # Split by commas and take the last part (the currency)\n    parts = match.group(1).split(',')\n    return parts[-1].strip() if parts else \"\""
+  },
+  "create-email-address-from-name.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Transforms a list of two strings (last name, first name) into an email-like string.\n    Format: first initial of first name + last name + \"_acme.com\"\n    \"\"\"\n    # Ensure we have at least two elements\n    if len(row) < 2:\n        return \"\"\n    last_name = row[0]\n    first_name = row[1]\n    first_initial = first_name[0] if first_name else ''\n    return f\"{first_initial}{last_name}_acme.com\""
+  },
+  "exceljet3.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Extracts the value part from a key-value string in the format \"key= value\".\n    Assumes `row` is a list of strings; uses the first string if multiple are present.\n    Returns the stripped value after the first '='.\n    \"\"\"\n    if not row:\n        return \"\"\n    # Take the first string in the list\n    s = row[0]\n    # Split on the first '=' only\n    parts = s.split('=', 1)\n    if len(parts) < 2:\n        return \"\"\n    # Return the value part with leading/trailing whitespace removed\n    return parts[1].strip()"
+  },
+  "get-domain-from-email-address_2.sl": {
+   "0": "def transform(row):\n    # Extract the part before the first underscore in the second string\n    return row[1].split('_')[0]"
+  },
+  "get-last-line-in-cell.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Extract the last segment from a string that contains multiple records separated by \"/n\".\n    The input `row` is a list of strings; we assume the first element contains the data.\n    \"\"\"\n    if not row:\n        return \"\"\n    # Take the first string in the list (as per examples)\n    s = row[0]\n    # Split by the literal \"/n\" delimiter and return the last part\n    parts = s.split(\"/n\")\n    return parts[-1]"
+  },
+  "get-middle-name-from-full-name.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Extract middle name(s) from a full name.\n    Given a list of strings `row`, treat the concatenated string as a name.\n    Return the middle part(s) (i.e., all tokens except first and last) joined by space.\n    If there are fewer than 3 tokens, return empty string.\n    \"\"\"\n    if not row:\n        return \"\"\n    # Combine all fields in case the name is split across columns\n    name = \" \".join(row)\n    parts = name.split()\n    if len(parts) < 3:\n        return \"\"\n    return \" \".join(parts[1:-1])"
+  },
+  "remove-file-extension-from-filename.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Extract the base filename before the first dot.\n    Assumes row is a non-empty list of strings; uses the first element.\n    \"\"\"\n    if not row:\n        return \"\"\n    return row[0].split('.')[0]"
+  },
+  "remove-unwanted-characters.sl": {
+   "0": "def transform(row):\n    # Remove all occurrences of the second string from the first string\n    return row[0].replace(row[1], '')"
+  },
+  "stackoverflow11.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Transforms a list of strings by extracting the substring after the last token ending with '_'.\n    \n    Args:\n        row: List of strings (typically a single string containing space-separated tokens).\n        \n    Returns:\n        A string consisting of all tokens after the last token that ends with an underscore,\n        joined by spaces. Returns an empty string if no such token exists or it is the last token.\n    \"\"\"\n    # Combine all input strings into a single string (handles both single and multiple elements)\n    text = ' '.join(row)\n    tokens = text.split()\n    \n    # Find the index of the last token that ends with '_'\n    last_underscore_idx = -1\n    for i, token in enumerate(tokens):\n        if token.endswith('_'):\n            last_underscore_idx = i\n    \n    # Extract tokens after that index\n    if last_underscore_idx != -1 and last_underscore_idx + 1 < len(tokens):\n        result_tokens = tokens[last_underscore_idx + 1:]\n    else:\n        result_tokens = []\n    \n    return ' '.join(result_tokens)"
+  },
+  "stackoverflow5.sl": {
+   "0": "import re\n\ndef transform(row):\n    s = row[0]\n    match = re.search(r'=\\d{4}=', s)\n    if match:\n        return s[:match.start()]\n    return s"
+  },
+  "stackoverflow9.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Extracts the last word from the first string in the input list.\n    Assumes the input list contains at least one string representing a full name.\n    \"\"\"\n    if not row:\n        return \"\"\n    # Take the first element, strip whitespace, split by whitespace, return last part\n    full_name = row[0].strip()\n    parts = full_name.split()\n    return parts[-1] if parts else \"\""
+  },
+  "addPlusSign": {
+   "0": "def transform(row):\n    \"\"\"\n    Transforms a list containing a single numeric string by ensuring positive numbers\n    have an explicit '+' sign, while negative numbers remain unchanged.\n    \n    Args:\n        row: List of strings, where the first element is the number to transform.\n        \n    Returns:\n        Transformed string with '+' prepended to non-negative numbers.\n    \"\"\"\n    s = row[0]\n    if s.startswith('-'):\n        return s\n    return '+' + s"
+  },
+  "containsString": {
+   "0": "def transform(row):\n    \"\"\"\n    Returns \"TRUE\" if the second string is a substring of the first string (case-sensitive),\n    otherwise returns \"FALSE\".\n    \"\"\"\n    if len(row) < 2:\n        return \"FALSE\"\n    haystack, needle = row[0], row[1]\n    return \"TRUE\" if needle in haystack else \"FALSE\""
+  },
+  "dateTransformation1": {
+   "0": "def transform(row):\n    s = row[0]\n    # Extract day, month, year from DDMMYYYY format\n    day = s[0:2]\n    month = s[2:4]\n    year = s[4:8]\n    # Return in MM/DD/YYYY format\n    return f\"{month}/{day}/{year}\""
+  },
+  "extractUrl2": {
+   "0": "def transform(row):\n    url = row[0]\n    # Locate the scheme delimiter\n    scheme_end = url.find(\"://\")\n    if scheme_end == -1:\n        # No scheme found; default to root path\n        return \"/\"\n    # Everything after the scheme\n    rest = url[scheme_end + 3:]\n    # Find the first slash that starts the path\n    path_start = rest.find('/')\n    if path_start == -1:\n        # No path component\n        return \"/\"\n    # Return the path including the leading slash\n    return rest[path_start:]"
+  },
+  "multipleIfStatus": {
+   "0": "def transform(row):\n    \"\"\"\n    Transforms a percentage string in a list to a status string.\n    \n    Args:\n        row: List of strings, where the first element is a percentage like \"43%\".\n        \n    Returns:\n        \"Not Yet Started\" for 0%, \"Completed\" for 100%, \"In Progress\" otherwise.\n    \"\"\"\n    if not row:\n        return \"Not Yet Started\"  # default fallback\n    \n    s = row[0].strip()\n    # Extract numeric part before '%'\n    if s.endswith('%'):\n        num_str = s[:-1]\n    else:\n        num_str = s  # assume it's just a number if no '%'\n    \n    try:\n        val = int(num_str)\n    except ValueError:\n        # If conversion fails, treat as 0%\n        val = 0\n    \n    if val == 0:\n        return \"Not Yet Started\"\n    elif val == 100:\n        return \"Completed\"\n    else:\n        return \"In Progress\""
+  },
+  "pathDepth": {
+   "0": "def transform(row):\n    # Assuming row is a non-empty list with the path as the first element\n    path = row[0] if row else \"\"\n    # Split by '/' and count non-empty components\n    components = [part for part in path.split('/') if part]\n    return str(len(components))"
+  },
+  "removeWhitespaceLowercase": {
+   "0": "import re\n\ndef transform(row):\n    if not row:\n        return \"\"\n    # Take the first string from the row (assuming single-element list as per examples)\n    text = row[0]\n    # Strip leading/trailing whitespace\n    text = text.strip()\n    # Convert to lowercase\n    text = text.lower()\n    # Collapse any sequence of whitespace characters into a single space\n    text = re.sub(r'\\s+', ' ', text)\n    return text"
+  },
+  "selectLongerString": {
+   "0": "def transform(row):\n    # Return the longest string; if multiple have the same maximum length, return the first one.\n    return max(row, key=len)"
+  },
+  "suffixRemainder": {
+   "0": "def transform(row):\n    \"\"\"\n    Removes the suffix (second element) from the word (first element) if the word ends with that suffix.\n    Returns the word with the suffix removed, or the original word if the suffix is not at the end.\n    \"\"\"\n    word, suffix = row[0], row[1]\n    if suffix and word.endswith(suffix):\n        return word[:-len(suffix)]\n    return word"
+  },
+  "twoLetterAcronymCapitalization": {
+   "0": "def transform(row):\n    # Join all strings in the row with spaces, split into words, take first character of each word, uppercase, and concatenate\n    words = \" \".join(row).split()\n    return \"\".join(word[0].upper() for word in words if word)"
+  },
+  "initials.sl": {
+   "0": "def transform(row):\n    # Combine all strings in the row with a space, then split into words\n    full_name = \" \".join(row)\n    words = full_name.split()\n    if not words:\n        return \"\"\n    # Take first character of first word and first character of last word\n    first_initial = words[0][0].upper() if words[0] else \"\"\n    last_initial = words[-1][0].upper() if words[-1] else \"\"\n    return f\"{first_initial}.{last_initial}.\""
+  },
+  "name-combine-4.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Transforms a list containing a first name and last name into the format \"Lastname, F.\"\n    where F is the first initial of the first name.\n    \"\"\"\n    if not row or len(row) < 2:\n        return \"\"\n    first_name = row[0]\n    last_name = row[1]\n    initial = first_name[0].upper() if first_name else \"\"\n    return f\"{last_name}, {initial}.\""
+  },
+  "phone-2.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Extract the last segment after the final hyphen from the first string in the input list.\n    \"\"\"\n    if not row:\n        return \"\"\n    s = row[0]\n    # Split by hyphen and return the last part\n    return s.split('-')[-1]"
+  },
+  "phone-6.sl": {
+   "0": "import re\n\ndef transform(row):\n    \"\"\"\n    Extracts the first three-digit group after the country code and space from a phone number string.\n    Example: \"+106 769-858-438\" -> \"769\"\n    \"\"\"\n    s = row[0]\n    # Pattern: plus sign, digits (country code), space, then capture three digits before a hyphen\n    match = re.search(r'\\+\\d+\\s(\\d{3})-', s)\n    if match:\n        return match.group(1)\n    # Fallback using simple splitting (should not be needed for given examples)\n    parts = s.split()\n    if len(parts) >= 2:\n        return parts[1].split('-')[0]\n    return \"\""
+  },
+  "phone.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Extract the first segment before the first hyphen from the first string in the list.\n    \"\"\"\n    if not row:\n        return \"\"\n    # Take the first string in the list\n    s = row[0]\n    # Split by '-' and return the first part\n    return s.split('-')[0]"
+  },
+  "univ_3.sl": {
+   "0": "def transform(row):\n    location = row[1].strip()\n    if not location.upper().endswith(\"USA\"):\n        location += \", USA\"\n    return location"
+  },
+  "11604909.sl": {
+   "0": "import re\n\ndef transform(row):\n    # Join all parts of the row into a single string\n    text = ' '.join(row)\n    # Search for the first occurrence of a major.minor version pattern\n    match = re.search(r'\\d+\\.\\d+', text)\n    if match:\n        return match.group(0)\n    return ''"
+  },
+  "28627624_1.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Extracts the timestamp part from a chat log line.\n    The input is a list with a single string in the format:\n    \"Dec 2, 2014, 11=23 PM - +91 90000 80000= loren ipsum\"\n    The output is the substring before the first \" - \".\n    \"\"\"\n    if not row:\n        return \"\"\n    s = row[0]\n    # Split on the first occurrence of \" - \" to separate timestamp from the rest\n    parts = s.split(\" - \", 1)\n    return parts[0].strip()"
+  },
+  "34801680.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Extracts the substring after the first '=' character from the first element of the input list,\n    stripping any leading/trailing whitespace. If the list is empty or no '=' is found,\n    returns the stripped original string (or empty string).\n    \"\"\"\n    if not row:\n        return \"\"\n    s = row[0]\n    # Split on the first '=' only\n    parts = s.split('=', 1)\n    if len(parts) > 1:\n        return parts[1].strip()\n    else:\n        return s.strip()"
+  },
+  "37534494.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Given a list `row` with three strings: two sentences and a keyword,\n    return the sentence that contains the keyword (case-insensitive substring match).\n    \"\"\"\n    if len(row) < 3:\n        return \"\"\n    keyword = row[2].lower()\n    # Check first sentence\n    if keyword in row[0].lower():\n        return row[0]\n    # Check second sentence\n    if keyword in row[1].lower():\n        return row[1]\n    # Fallback: return empty string if no match (should not happen per examples)\n    return \"\""
+  },
+  "41503046.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Transforms a list of strings representing a scientific name into a specific format.\n    If the name contains a subspecies indicator (\"ssp.\" or \"subsp.\"), returns the binomial (genus + species).\n    Otherwise, returns only the genus (first word).\n    \"\"\"\n    # Join all parts of the row into a single string (handles both single-string and pre-split inputs)\n    name = \" \".join(row).strip()\n    if not name:\n        return \"\"\n    \n    # Check for subspecies markers (with surrounding spaces to avoid partial matches)\n    if \" ssp. \" in name or \" subsp. \" in name:\n        parts = name.split()\n        # Return the first two words (genus and species) if available\n        if len(parts) >= 2:\n            return \" \".join(parts[:2])\n        return name  # fallback (should not happen with valid names)\n    else:\n        # Return the first word (genus)\n        parts = name.split()\n        return parts[0] if parts else name"
+  },
+  "change-negative-numbers-to-positive.sl": {
+   "0": "def transform(row):\n    # Assume row is a non-empty list of strings; take the first element\n    s = row[0]\n    # Remove a leading hyphen only if it is directly followed by a percent sign\n    if s.startswith('-%'):\n        return s[1:]\n    return s"
+  },
+  "exceljet1.sl": {
+   "0": "def transform(row):\n    # The second string in the row contains an underscore separating a prefix and a domain.\n    # We return the substring after the first underscore.\n    s = row[1]\n    parts = s.split('_', 1)\n    return parts[1] if len(parts) > 1 else s"
+  },
+  "extract-word-containing-specific-text.sl": {
+   "0": "import re\n\ndef transform(row):\n    text = ' '.join(row)\n    match = re.search(r'\\b\\w+\\.\\w+\\b', text)\n    return match.group(0) if match else ''"
+  },
+  "get-first-name-from-name.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Extracts the first name (first word) from a list of strings representing a full name.\n    \n    Args:\n        row: List of strings (typically a single string containing a full name).\n        \n    Returns:\n        The first word of the combined string, or an empty string if no words are present.\n    \"\"\"\n    # Join all parts of the row in case the name is split across multiple list elements\n    full_name = \" \".join(row)\n    # Split by whitespace and return the first token\n    parts = full_name.split()\n    return parts[0] if parts else \"\""
+  },
+  "get-last-name-from-name.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Transforms a list of strings (representing a row) by extracting the last word\n    from the first string in the list.\n    \n    Args:\n        row: A list of strings. The first element is expected to contain a name\n             with at least two space-separated parts.\n    \n    Returns:\n        The last word of the first string, or an empty string if the input is invalid.\n    \"\"\"\n    if not row:\n        return \"\"\n    # Take the first string in the row\n    name_str = row[0]\n    # Split by whitespace to get parts\n    parts = name_str.split()\n    if not parts:\n        return \"\"\n    # Return the last part\n    return parts[-1]"
+  },
+  "join-first-and-last-name.sl": {
+   "0": "def transform(row):\n    return \" \".join(row)"
+  },
+  "remove-text-by-matching.sl": {
+   "0": "import re\n\ndef transform(row):\n    # Join all strings in the input list and remove any non-digit characters\n    return re.sub(r'\\D', '', ''.join(row))"
+  },
+  "stackoverflow1.sl": {
+   "0": "import re\n\ndef transform(row):\n    \"\"\"\n    Transforms a company name by removing common corporate suffixes (e.g., Inc, LLC, Corp, etc.)\n    and any trailing commas, periods, or whitespace.\n    \n    Args:\n        row: A list of strings. The first element is expected to be the company name.\n        \n    Returns:\n        The cleaned company name as a string.\n    \"\"\"\n    if not row:\n        return \"\"\n    \n    text = row[0].strip()\n    \n    # Common corporate suffixes (case-insensitive)\n    suffixes = [\n        r\"Inc\\.?\", r\"LLC\\.?\", r\"L\\.L\\.C\\.\", r\"Corp\\.?\", r\"Corporation\",\n        r\"Company\", r\"Co\\.?\", r\"Ltd\\.?\", r\"Limited\", r\"LLP\\.?\",\n        r\"L\\.L\\.P\\.\", r\"LP\\.?\", r\"L\\.P\\.\", r\"PC\\.?\", r\"P\\.C\\.\",\n        r\"PLLC\\.?\", r\"P\\.L\\.L\\.C\\.\"\n    ]\n    \n    # Pattern to match one or more suffixes at the end, each possibly preceded by a comma and/or whitespace\n    suffix_pattern = r\"(?:\\s*,?\\s*(?:\" + \"|\".join(suffixes) + r\"))+$\"\n    \n    # Remove the suffixes\n    cleaned = re.sub(suffix_pattern, \"\", text, flags=re.IGNORECASE)\n    \n    # Strip any remaining trailing punctuation or whitespace\n    cleaned = cleaned.rstrip(\" ,.\")\n    \n    return cleaned"
+  },
+  "stackoverflow3.sl": {
+   "0": "import re\n\ndef transform(row):\n    if not row:\n        return \"\"\n    text = row[0]\n    # Match the Dutch birth date pattern and capture any trailing location\n    pattern = re.compile(r'^geb\\.\\s+\\d{1,2}\\s+[a-z]{3}\\s+\\d{4}\\s*(.*)$', re.IGNORECASE)\n    match = pattern.match(text.strip())\n    if match:\n        return match.group(1).strip()\n    return \"\""
+  },
+  "stackoverflow7.sl": {
+   "0": "def transform(row):\n    \"\"\"\n    Transforms a list of strings by removing the first occurrence of the second string\n    from the first string and stripping any leading/trailing whitespace.\n\n    Args:\n        row: A list of strings. Expected to have at least two elements.\n\n    Returns:\n        The transformed string.\n    \"\"\"\n    if len(row) < 2:\n        return \"\"\n    s1, s2 = row[0], row[1]\n    # Remove the first occurrence of s2 from s1\n    result = s1.replace(s2, \"\", 1)\n    # Strip whitespace to clean up any leftover spaces\n    return result.strip()"
+  },
+  "strip-non-numeric-characters.sl": {
+   "0": "import re\n\ndef transform(row):\n    \"\"\"\n    Extracts the first sequence of digits from the input strings.\n    The input `row` is a list of strings; they are joined with a space\n    before searching for a digit sequence.\n    \"\"\"\n    text = ' '.join(row)\n    match = re.search(r'\\d+', text)\n    return match.group() if match else ''"
+  }
+ }
+}

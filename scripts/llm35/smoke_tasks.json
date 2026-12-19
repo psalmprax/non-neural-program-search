@@ -1,0 +1,14 @@
+[
+ {"name": "smoke-email-first", "train_in": [["ann.lee@globex.org"], ["bo.diaz@initech.net"], ["xavier.y@acme.com"]],
+  "train_out": ["ann", "bo", "xavier"], "test_in": [["jo.king@umbrella.io"], ["mia.chen@hooli.com"]], "test_out": ["jo", "mia"]},
+ {"name": "smoke-initials", "train_in": [["Grace Brewster Hopper"], ["Alan Turing"]], "train_out": ["G.B.H.", "A.T."],
+  "test_in": [["Ada Lovelace"], ["Edsger Wybe Dijkstra"]], "test_out": ["A.L.", "E.W.D."]},
+ {"name": "smoke-phone", "train_in": [["5551234567"], ["2125550000"]], "train_out": ["(555) 123-4567", "(212) 555-0000"],
+  "test_in": [["4155552671"]], "test_out": ["(415) 555-2671"]},
+ {"name": "smoke-date", "train_in": [["2026-12-19"], ["1999-01-05"]], "train_out": ["19/12/2026", "05/01/1999"],
+  "test_in": [["2000-02-29"], ["1987-11-30"]], "test_out": ["29/02/2000", "30/11/1987"]},
+ {"name": "smoke-last-first", "train_in": [["Grace", "Hopper"], ["Alan", "Turing"]], "train_out": ["Hopper, G.", "Turing, A."],
+  "test_in": [["Ada", "Lovelace"]], "test_out": ["Lovelace, A."]},
+ {"name": "smoke-parens", "train_in": [["Widget (42) blue"], ["Gadget (7) red"]], "train_out": ["42", "7"],
+  "test_in": [["Thing (1234) green"], ["Box (5) tan"]], "test_out": ["1234", "5"]}
+]
