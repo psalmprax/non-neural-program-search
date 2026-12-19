@@ -1,0 +1,49 @@
+{
+ "note": "exploratory, not registered: the engine answers when its program passes the check within the budget (its recorded CPU time), otherwise the hybrid H answers; computed from results/study35/rows.json",
+ "budgets": {
+  "1.0": {
+   "engine_answers": 76,
+   "engine_wrong": 0,
+   "model_tasks": 51,
+   "right": 127,
+   "tokens": 119056,
+   "token_share": 0.4668,
+   "engine_cpu_s": 56.8,
+   "usd": 0.2394,
+   "usd_per_right": 0.001885
+  },
+  "3.0": {
+   "engine_answers": 85,
+   "engine_wrong": 0,
+   "model_tasks": 42,
+   "right": 127,
+   "tokens": 102851,
+   "token_share": 0.4033,
+   "engine_cpu_s": 148.7,
+   "usd": 0.2129,
+   "usd_per_right": 0.001677
+  },
+  "10.0": {
+   "engine_answers": 94,
+   "engine_wrong": 0,
+   "model_tasks": 33,
+   "right": 127,
+   "tokens": 85823,
+   "token_share": 0.3365,
+   "engine_cpu_s": 403.3,
+   "usd": 0.1922,
+   "usd_per_right": 0.001514
+  },
+  "30.0": {
+   "engine_answers": 98,
+   "engine_wrong": 2,
+   "model_tasks": 29,
+   "right": 125,
+   "tokens": 75610,
+   "token_share": 0.2965,
+   "engine_cpu_s": 764.5,
+   "usd": 0.1896,
+   "usd_per_right": 0.001517
+  }
+ }
+}

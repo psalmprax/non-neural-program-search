@@ -10,11 +10,11 @@ scientific claims require their own data, independent validation, forward tests,
 
 **SCIENTIA-X (independent package):** competing hypotheses, Bayesian updates, expected-information-gain experiment selection, a hash-chained evidence ledger, and independent non-neural symbolic/random/evolutionary proposers, an exact rational-polynomial equivalence checker, and context-scoped validation-driven adaptive compute allocation with append-only, configuration-bound decision logging and restart/replay, plus problem-bound evolutionary search checkpoints that preserve RNG, population, evaluated candidates and pending tranche work, and continuous/censored Gaussian likelihood inference with correlated mean/noise particles and exact ledger replay. Its initial continuous/censored software benchmark passed in CI; see [docs/results_scientia_x_continuous_001.md](docs/results_scientia_x_continuous_001.md) for the numerical results and limits. Its actual-proposer allocation protocol is specified in [docs/prereg_scientia_x_real_allocation_001.md](docs/prereg_scientia_x_real_allocation_001.md). Its first measured comparison is reported in [docs/results_scientia_x_real_allocation_001.md](docs/results_scientia_x_real_allocation_001.md); the result is inconclusive on superiority and fixed equal allocation remains the default. Its matched static-work proposer protocol is specified in [docs/prereg_scientia_x_proposers_001.md](docs/prereg_scientia_x_proposers_001.md) and reported in [docs/results_scientia_x_proposers_001.md](docs/results_scientia_x_proposers_001.md); it is a synthetic benchmark, not a real-world discovery claim. The adaptive-allocation protocol is specified in [docs/prereg_scientia_x_allocation_001.md](docs/prereg_scientia_x_allocation_001.md) and its refreshed results are in [docs/results_scientia_x_allocation_001.md](docs/results_scientia_x_allocation_001.md); its synthetic policy benchmark does not establish real-world scientific benefit.
 
-The thirty-four pre-registered studies below remain the empirical research record; they are not
+The thirty-five pre-registered studies below remain the empirical research record; they are not
 evidence that every intended scientific domain is already implemented or validated. Every study
 fixed its pass/fail criteria before running on fresh seeds, except that study 33 reused study 24's
-benchmark tasks (with fresh training seeds), as its registration states; every reported program
-solution was re-executed. The last of these studies ran on 19 December 2026.
+benchmark tasks (with fresh training seeds) and study 35 reused study 30's (new to the language model,
+not to the engine), as their registrations state; every reported program solution was re-executed. The last of these studies ran on 19 December 2026.
 
 **Licence:** none. The repository is public to read, but no licence is granted, so all rights are
 reserved: beyond what GitHub's terms allow for public repositories (viewing and forking on GitHub), its
@@ -64,7 +64,7 @@ and replication contract. The QPhase backend is one domain-specific user of that
 - [UMSD PDE foundation](docs/umsd_pde_foundation.md): exact differential-polynomial algebra, advection–diffusion and reaction–diffusion representations, and formal/numerical validation gates.
 - [UMSD PDE discovery](docs/umsd_pde_discovery_v0.1.md): bounded sparse PDE-RHS proposals using precomputed field jets, train-only fitting, held-out validation and fail-closed identifiability checks.
 - [What goes into the final system](docs/final_system.md): every tested component in one of five categories.
-- [Project log](docs/project_log.md): the path from the opening question to thirty-four studies.
+- [Project log](docs/project_log.md): the path from the opening question to thirty-five studies.
 - [Architecture](docs/architecture.md): the system drawn as a layered network, and where each part
   lives in the code.
 - [Prior work](docs/prior_work.md): what was published before, with links.
@@ -169,7 +169,7 @@ on pool 10, the trees and trees & neural net scale-test runs for seed 3, and stu
 `logs/regress_*.log`), and after study 16 the default per-line guides on the DeepCoder-style language as
 well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as the record of each study.
 
-## The thirty-four studies in brief
+## The thirty-five studies in brief
 
 - **Study 1 (failed).** A Born-machine tensor network in chain form captured 86% / 45% of the neural
   proposer's gain over blind search (pass mark 90%).
@@ -430,6 +430,15 @@ well (`logs/regress16_*.log`). The study scripts (`run*.py`) stay unchanged as t
   study 31's tasks: the engine costs 6 to 25 times less per right answer than Nemotron 3 Ultra but is right on 143
   against 249, and none of three fixed rules for routing tasks between them beats the model alone (best 72.5%
   against 76.1%). Details: [docs/results_study34.md](docs/results_study34.md).
+- **Study 35 (a language model writes programs, the engine checks and repairs them).** On BUSTLE's 38 and
+  SyGuS's 89 string tasks, Nemotron 3 Ultra's first Python program was right on the held-out examples of 123
+  tasks, and with each program checked against the training examples and a second try allowed, on all 127.
+  The engine's repair was never needed, so the hybrid equalled the model with the check, and both registered
+  tests are inconclusive (hybrid against the first program 4 tasks to 0, p = 0.125; against the model with
+  the check 0 to 0). The engine alone was right on 96. Every answer that passed the check was right.
+  Exploratory: letting the engine answer first when it finds a checked program within 1 to 10 CPU seconds kept
+  all 127 right with 34% to 47% of the model's tokens. The tasks are public and the model may have seen them.
+  Details: [docs/results_study35.md](docs/results_study35.md).
 - Nothing here is a new principle (see [prior work](docs/prior_work.md)), and nothing here says
   anything about superintelligence. It is a controlled toy-scale measurement. At this scale a plain
   enumerator written in C beats the learned search of studies 20-24 on CPU time (study 25), and a
@@ -535,7 +544,7 @@ exploratory.
   not a threshold, not compared with an established simulator or decoder, and not a hardware result.
 - No adapter has been run on real data, and none of the three areas has been compared with an existing tool.
   The title "cross-science discovery" describes an intention; the evidence in this repository is still the
-  thirty-four program-search studies below.
+  thirty-five program-search studies below.
 - Left as found: the QPhase search is unchanged; the molecular, spectral, mechanism and pathway adapters are
   still tested on exact inputs only.
 
