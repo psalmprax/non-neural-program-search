@@ -1,8 +1,9 @@
 # Study 35 of psalmprax/non-neural-program-search (docs/prereg_study35.md): nvidia/nemotron-3-ultra-550b-a55b writes
 # programs through NVIDIA's hosted API and the engine checks and repairs them, on BUSTLE's 38 and SyGuS's 89 string
-# tasks (google-research/crossbeam at c43cb52, study 30's hashes), in 8 shards. It runs in psalmprax/science, whose
-# secrets hold the key, from a run branch that holds only this file (so no other workflow starts) and is never merged.
-# The key is never echoed (GitHub masks it in logs); the logs carry names, scores, tokens and the model's code.
+# tasks (google-research/crossbeam at c43cb52, study 30's hashes), in 4 shards (about 20 calls a minute in all, to stay
+# well under the API's rate limit). It runs in psalmprax/science, whose secrets hold the key, from a run branch that
+# holds only this file (so no other workflow starts) and is never merged. The key is never echoed (GitHub masks it in
+# logs); the logs carry names, scores, tokens and the model's code.
 #   push to nnps35-test-*       (NNPS_COMMIT is set to the registered commit in the run branch's copy)
 name: NNPS study 35 test (model proposes, engine checks and repairs)
 
@@ -26,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        k: [0, 1, 2, 3, 4, 5, 6, 7]
+        k: [0, 1, 2, 3]
     steps:
       - name: Require the secret
         run: |
@@ -51,5 +52,5 @@ jobs:
           git remote add origin https://github.com/google-research/crossbeam
           git fetch -q --depth 1 origin "$CROSSBEAM_COMMIT"
           git checkout -q FETCH_HEAD
-      - name: The protocol on shard ${{ matrix.k }} of 8
-        run: python nnps/scripts/llm35/run35.py test crossbeam/crossbeam/data ${{ matrix.k }} 8
+      - name: The protocol on shard ${{ matrix.k }} of 4
+        run: python nnps/scripts/llm35/run35.py test crossbeam/crossbeam/data ${{ matrix.k }} 4
