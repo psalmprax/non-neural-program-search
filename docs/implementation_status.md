@@ -19,7 +19,7 @@ problems.
 | `FAILED` | A criterion registered in advance was not met |
 | `UNRESOLVED` | The method or proof did not finish within its limits |
 
-Last revised 14 December 2026: rows for the work added after Phase 1 (last section). Before that, 9 December 2026, with the repair recorded in
+Last revised 19 December 2026: study 34 ([`results_study34.md`](results_study34.md)), in its own section. Before that, 14 December 2026: rows for the work added after Phase 1. Before that, 9 December 2026, with the repair recorded in
 [`check_242bc30.md`](check_242bc30.md), and again that evening with study 33 ([`results_study33.md`](results_study33.md)).
 
 ## Phase 0: repository integrity and CI
@@ -76,6 +76,17 @@ sits beside it.
 | RDTE IV: hidden structure in published measurements (Takahashi et al. 2026; Zenodo record 15114443, CC-BY 4.0, with attribution in `data/rdte_iv/`) | `BENCHMARKED_EXPLORATORY` | `src/scientia_x/hidden_structure.py`, `latent_geometry.py`, `witness_data.py`, `witness_models.py` | `src/test_scientia_x_hidden_structure.py`, `test_scientia_x_latent_geometry.py`, `test_scientia_x_transition_challenges.py`, `test_scientia_x_witness_data.py` | [RDTE IV](rdte_iv.md); `scripts/bench_rdte_iv.py` reproduced its tables exactly on 14 December | Retrospective, on one published data set. Interpolation is the best point predictor; the competing response models are phenomenological. Not a replication |
 | VTX pilot and VTX-II | `BENCHMARKED_EXPLORATORY` | `src/scientia_x/vtx.py`, `vtx_alternatives.py`, `_vtx_physics.py` | `src/test_scientia_x_vtx*.py`; one test needs an external APEDP checkout and runs on stage only once the APEDP workflow of pull request #41 is merged | [VTX pilot](vtx_pilot.md), [VTX-II](vtx_ii.md) | Bounded pilots on published figures, with documented controls. No new measurement |
 | Geometric and residual reasoning for the program search: partner projection for the 64-bit domain, residual search and ablations, cost profiles, resource-limited worker runners | `SOFTWARE_VERIFIED`; its benchmarks `BENCHMARKED_EXPLORATORY` | `src/xe.c` (`DOM_PARTNER_PROJECTION`, defined by `src/dom_b64.h` only), `src/scientia_x/residual*.py` and planners, `physical_fused.py`, `metered_fused.py` | 28 test files in the geometric and residual reasoning workflow | [geometric reasoning](geometric-reasoning.md) | The engine change is confined to the 64-bit domain: `check_engine.py` found 360 of 360 searches identical for the existing domains (14 December). The worker runners now report output that reached the file-size limit as `FILE_LIMIT`; before 14 December that outcome depended on the platform |
+
+## Study 34 (19 December 2026)
+
+Three claims the owner chose to pursue at once ([registration](prereg_study34.md), [results](results_study34.md)).
+
+| Item | State | Code | Tests | Evidence | Limits |
+|---|---|---|---|---|---|
+| Answers that come with proofs: superopt.py's loop on seeded tasks that hide a 1- to 3-line 64-bit program behind MBA rewrites | `CONFIRMATORY_PASS` | `src/run34.py`, `src/mba_tasks.py`, `src/superopt.py` | `src/test_run34.py`, `src/test_mba_tasks.py` | Q1 60 of 60 within the hidden program's lines (bar 54); 120 of 120 proofs reproduced; smaller than clang -O2's output on 26 of 60, larger on none | synthetic tasks, at most three lines, easy for the search; MUL left out; one compiler; no language model tested |
+| Cost per right answer against Nemotron 3 Ultra | `BENCHMARKED_EXPLORATORY` | `scripts/study34_parts13.py` | | engine $0.0005 per right answer, model $0.0029 to $0.0125; right on 143 against 249 | study 31's tasks, already used; list prices |
+| Routing hybrid: the engine answers when a fixed rule trusts it, otherwise the model | `BENCHMARKED_EXPLORATORY` | `scripts/study34_parts13.py` | | no rule beats the model alone (best 72.5% against 76.1%); ceiling 80.1% | same tasks; rules fixed before computing |
+| Proposer run: the model writes programs, the restricted runner checks them, the engine repairs with their constants | `SOFTWARE_VERIFIED` | `src/llm_repair34.py`, `scripts/llm34/run_propose_repair.py` | `src/test_llm_repair34.py` (fake model) | not run: it spends the owner's credits | needs a fresh task set and the owner's approval |
 
 ## Quantum adapters
 

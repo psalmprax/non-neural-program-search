@@ -1,0 +1,68 @@
+{
+ "study": 34,
+ "part": 3,
+ "status": "exploratory (study 31 tasks; rules fixed in the approved plan before computing)",
+ "tasks": 327,
+ "llm_alone": {
+  "right": 249,
+  "right_share": 0.7615,
+  "usd_low": 0.7100974999999999,
+  "usd_high": 3.124429
+ },
+ "either_right_ceiling": {
+  "right": 262,
+  "right_share": 0.8012
+ },
+ "engine_only_right": 13,
+ "rules": [
+  {
+   "rule": "R1 both engines agree",
+   "routed_to_engine": 103,
+   "engine_right_when_routed": 76,
+   "llm_right_when_routed": 88,
+   "right": 237,
+   "right_share": 0.7248,
+   "gain_vs_llm_points": -3.7,
+   "hybrid_only_right": 4,
+   "llm_only_right": 16,
+   "exact_mcnemar_p": 0.01181793212890625,
+   "llm_tokens": 1044882,
+   "llm_token_share_of_llm_alone": 0.736,
+   "usd_low": 0.5938596999999999,
+   "usd_high": 2.3701591000000004
+  },
+  {
+   "rule": "R2 any fitting program",
+   "routed_to_engine": 265,
+   "engine_right_when_routed": 143,
+   "llm_right_when_routed": 210,
+   "right": 182,
+   "right_share": 0.5566,
+   "gain_vs_llm_points": -20.5,
+   "hybrid_only_right": 13,
+   "llm_only_right": 80,
+   "exact_mcnemar_p": 6.224673473360482e-13,
+   "llm_tokens": 345039,
+   "llm_token_share_of_llm_alone": 0.243,
+   "usd_low": 0.2439382,
+   "usd_high": 0.8305045
+  },
+  {
+   "rule": "R3 fitting program of weight <= 10",
+   "routed_to_engine": 156,
+   "engine_right_when_routed": 112,
+   "llm_right_when_routed": 129,
+   "right": 232,
+   "right_share": 0.7095,
+   "gain_vs_llm_points": -5.2,
+   "hybrid_only_right": 10,
+   "llm_only_right": 27,
+   "exact_mcnemar_p": 0.007632078602910042,
+   "llm_tokens": 924689,
+   "llm_token_share_of_llm_alone": 0.651,
+   "usd_low": 0.5337632,
+   "usd_high": 2.1057345
+  }
+ ],
+ "r1_needs_full_copies": false
+}
