@@ -1,0 +1,2011 @@
+{
+ "study": 34,
+ "part": 2,
+ "mode": "test",
+ "seed": 3401,
+ "n": 60,
+ "cpu_seconds_per_task": 60.0,
+ "skipped_unknown_at_generation": 0,
+ "generation_s": 5.3,
+ "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+ "summary": {
+  "tasks": 60,
+  "plain": {
+   "proved": 60,
+   "within_target": 37,
+   "cpu_s_median": 0.0183,
+   "beats_clang_ir": 26,
+   "ties_clang_ir": 34
+  },
+  "partner": {
+   "proved": 60,
+   "within_target": 60,
+   "cpu_s_median": 0.0212,
+   "beats_clang_ir": 26,
+   "ties_clang_ir": 34
+  },
+  "clang_reaches_target_ir": 34
+ },
+ "rows": [
+  {
+   "id": "S3401-000",
+   "nin": 2,
+   "target_lines": 2,
+   "target": "t0 = SUB(x1, x0); t1 = AND(t0, x1)",
+   "spec_ops": 8,
+   "clang_spec_ir": 2,
+   "clang_target_ir": 2,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = SUB(x1, x0); t1 = AND(x1, t0)",
+     "lines": 2,
+     "spent": 0.0005,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 2,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = SUB(x1, x0); t1 = AND(x1, t0)",
+     "lines": 2,
+     "spent": 0.0044,
+     "rounds": 2,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 2,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-001",
+   "nin": 1,
+   "target_lines": 1,
+   "target": "t0 = INC(x0)",
+   "spec_ops": 8,
+   "clang_spec_ir": 4,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = INC(x0)",
+     "lines": 1,
+     "spent": 0.0139,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = INC(x0)",
+     "lines": 1,
+     "spent": 0.0133,
+     "rounds": 1,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-002",
+   "nin": 1,
+   "target_lines": 2,
+   "target": "t0 = ADD(x0, x0); t1 = AND(t0, x0)",
+   "spec_ops": 16,
+   "clang_spec_ir": 2,
+   "clang_target_ir": 2,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = SHL1(x0); t1 = AND(x0, t0)",
+     "lines": 2,
+     "spent": 0.0014,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 2,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = SHL1(x0); t1 = AND(x0, t0)",
+     "lines": 2,
+     "spent": 0.0051,
+     "rounds": 2,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 2,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-003",
+   "nin": 1,
+   "target_lines": 1,
+   "target": "t0 = NOT(x0)",
+   "spec_ops": 7,
+   "clang_spec_ir": 6,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NOT(x0)",
+     "lines": 1,
+     "spent": 0.0202,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = NOT(x0)",
+     "lines": 1,
+     "spent": 0.0184,
+     "rounds": 1,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-004",
+   "nin": 1,
+   "target_lines": 1,
+   "target": "t0 = SHL1(x0)",
+   "spec_ops": 16,
+   "clang_spec_ir": 1,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NEG(x0); t1 = SUB(x0, t0)",
+     "lines": 2,
+     "spent": 0.0002,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": false
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = SHL1(x0)",
+     "lines": 1,
+     "spent": 0.0012,
+     "rounds": 2,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-005",
+   "nin": 1,
+   "target_lines": 1,
+   "target": "t0 = DEC(x0)",
+   "spec_ops": 11,
+   "clang_spec_ir": 5,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = DEC(x0)",
+     "lines": 1,
+     "spent": 0.008,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = DEC(x0)",
+     "lines": 1,
+     "spent": 0.0094,
+     "rounds": 1,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-006",
+   "nin": 2,
+   "target_lines": 2,
+   "target": "t0 = ANDN(x1, x0); t1 = DEC(t0)",
+   "spec_ops": 7,
+   "clang_spec_ir": 5,
+   "clang_target_ir": 3,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = DEC(x1); t1 = AND(x0, x1); t2 = SUB(t0, t1)",
+     "lines": 3,
+     "spent": 0.0289,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 3,
+     "within_target": false
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = ANDN(x1, x0); t1 = DEC(t0)",
+     "lines": 2,
+     "spent": 0.0582,
+     "rounds": 3,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 3,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-007",
+   "nin": 1,
+   "target_lines": 1,
+   "target": "t0 = ADD(x0, x0)",
+   "spec_ops": 25,
+   "clang_spec_ir": 1,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NEG(x0); t1 = SUB(x0, t0)",
+     "lines": 2,
+     "spent": 0.0002,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": false
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = SHL1(x0)",
+     "lines": 1,
+     "spent": 0.0012,
+     "rounds": 2,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-008",
+   "nin": 1,
+   "target_lines": 1,
+   "target": "t0 = NOT(x0)",
+   "spec_ops": 11,
+   "clang_spec_ir": 7,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NOT(x0)",
+     "lines": 1,
+     "spent": 0.0226,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = NOT(x0)",
+     "lines": 1,
+     "spent": 0.0212,
+     "rounds": 1,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-009",
+   "nin": 2,
+   "target_lines": 3,
+   "target": "t0 = ADD(x1, x0); t1 = SUB(t0, x0); t2 = NOT(t1)",
+   "spec_ops": 10,
+   "clang_spec_ir": 6,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NOT(x1)",
+     "lines": 1,
+     "spent": 0.0533,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = NOT(x1)",
+     "lines": 1,
+     "spent": 0.0502,
+     "rounds": 1,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-010",
+   "nin": 1,
+   "target_lines": 2,
+   "target": "t0 = NEG(x0); t1 = DEC(t0)",
+   "spec_ops": 6,
+   "clang_spec_ir": 1,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NOT(x0)",
+     "lines": 1,
+     "spent": 0.0058,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = NOT(x0)",
+     "lines": 1,
+     "spent": 0.0081,
+     "rounds": 1,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-011",
+   "nin": 2,
+   "target_lines": 1,
+   "target": "t0 = SUB(x1, x0)",
+   "spec_ops": 9,
+   "clang_spec_ir": 5,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NOT(x0); t1 = NOT(x1); t2 = SUB(t0, t1)",
+     "lines": 3,
+     "spent": 0.1138,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": false
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = SUB(x1, x0)",
+     "lines": 1,
+     "spent": 0.1548,
+     "rounds": 2,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-012",
+   "nin": 2,
+   "target_lines": 1,
+   "target": "t0 = ANDN(x0, x1)",
+   "spec_ops": 21,
+   "clang_spec_ir": 7,
+   "clang_target_ir": 2,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = AND(x0, x1); t1 = XOR(t0, x0)",
+     "lines": 2,
+     "spent": 0.1195,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 2,
+     "within_target": false
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = ANDN(x0, x1)",
+     "lines": 1,
+     "spent": 0.3146,
+     "rounds": 2,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 2,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-013",
+   "nin": 1,
+   "target_lines": 3,
+   "target": "t0 = DEC(x0); t1 = OR(x0, t0); t2 = DEC(t1)",
+   "spec_ops": 13,
+   "clang_spec_ir": 7,
+   "clang_target_ir": 3,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NEG(x0); t1 = DEC(x0); t2 = DEC(t1); t3 = AND(x0, t0); t4 = ADD(t3, t2)",
+     "lines": 5,
+     "spent": 0.0392,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 4,
+     "within_target": false
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = DEC(x0); t1 = OR(x0, t0); t2 = DEC(t1)",
+     "lines": 3,
+     "spent": 0.0565,
+     "rounds": 3,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 3,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-014",
+   "nin": 1,
+   "target_lines": 3,
+   "target": "t0 = NEG(x0); t1 = ADD(t0, t0); t2 = DEC(t1)",
+   "spec_ops": 18,
+   "clang_spec_ir": 2,
+   "clang_target_ir": 2,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NOT(x0); t1 = SUB(t0, x0)",
+     "lines": 2,
+     "spent": 0.0151,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 2,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = NOT(x0); t1 = SUB(t0, x0)",
+     "lines": 2,
+     "spent": 0.0176,
+     "rounds": 2,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 2,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-015",
+   "nin": 2,
+   "target_lines": 1,
+   "target": "t0 = ANDN(x0, x1)",
+   "spec_ops": 10,
+   "clang_spec_ir": 7,
+   "clang_target_ir": 2,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = AND(x0, x1); t1 = XOR(t0, x0)",
+     "lines": 2,
+     "spent": 0.0266,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 2,
+     "within_target": false
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = ANDN(x0, x1)",
+     "lines": 1,
+     "spent": 0.0606,
+     "rounds": 2,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 2,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-016",
+   "nin": 2,
+   "target_lines": 3,
+   "target": "t0 = SUB(x0, x0); t1 = ANDN(x0, t0); t2 = SUB(x1, t1)",
+   "spec_ops": 10,
+   "clang_spec_ir": 1,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NOT(x0); t1 = NOT(x1); t2 = SUB(t0, t1)",
+     "lines": 3,
+     "spent": 0.0073,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = SUB(x1, x0)",
+     "lines": 1,
+     "spent": 0.0073,
+     "rounds": 2,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-017",
+   "nin": 2,
+   "target_lines": 3,
+   "target": "t0 = ADD(x1, x0); t1 = ANDN(x0, t0); t2 = NOT(t1)",
+   "spec_ops": 6,
+   "clang_spec_ir": 3,
+   "clang_target_ir": 3,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NOT(x0); t1 = ADD(x0, x1); t2 = AND(x0, t1); t3 = XOR(t2, t0)",
+     "lines": 4,
+     "spent": 0.0012,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 3,
+     "within_target": false
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = ADD(x0, x1); t1 = ANDN(x0, t0); t2 = NOT(t1)",
+     "lines": 3,
+     "spent": 0.0085,
+     "rounds": 3,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 3,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-018",
+   "nin": 1,
+   "target_lines": 3,
+   "target": "t0 = NOT(x0); t1 = INC(t0); t2 = OR(t1, t0)",
+   "spec_ops": 11,
+   "clang_spec_ir": 6,
+   "clang_target_ir": 3,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NOT(x0); t1 = NEG(x0); t2 = AND(x0, t1); t3 = XOR(t2, t0)",
+     "lines": 4,
+     "spent": 0.0078,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 3,
+     "within_target": false
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = DEC(x0); t1 = AND(x0, t0); t2 = NOT(t1)",
+     "lines": 3,
+     "spent": 0.0204,
+     "rounds": 3,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 3,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-019",
+   "nin": 2,
+   "target_lines": 3,
+   "target": "t0 = SUB(x0, x0); t1 = DEC(t0); t2 = SUB(x1, t1)",
+   "spec_ops": 10,
+   "clang_spec_ir": 1,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = INC(x1)",
+     "lines": 1,
+     "spent": 0.0096,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = INC(x1)",
+     "lines": 1,
+     "spent": 0.0091,
+     "rounds": 1,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-020",
+   "nin": 2,
+   "target_lines": 1,
+   "target": "t0 = XOR(x1, x0)",
+   "spec_ops": 15,
+   "clang_spec_ir": 1,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NOT(x0); t1 = NOT(x1); t2 = XOR(t1, t0)",
+     "lines": 3,
+     "spent": 0.0178,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": false
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = XOR(x0, x1)",
+     "lines": 1,
+     "spent": 0.0313,
+     "rounds": 2,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-021",
+   "nin": 2,
+   "target_lines": 3,
+   "target": "t0 = ANDN(x1, x0); t1 = SHL1(t0); t2 = AND(t1, x1)",
+   "spec_ops": 23,
+   "clang_spec_ir": 4,
+   "clang_target_ir": 4,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = SHL1(x1); t1 = AND(x0, x1); t2 = SHL1(t1); t3 = AND(x1, t0); t4 = AND(x1, t2); t5 = XOR(t4, t3)",
+     "lines": 6,
+     "spent": 0.4501,
+     "rounds": 2,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 4,
+     "within_target": false
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = ANDN(x1, x0); t1 = SHL1(t0); t2 = AND(x1, t1)",
+     "lines": 3,
+     "spent": 0.7502,
+     "rounds": 4,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 4,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-022",
+   "nin": 2,
+   "target_lines": 3,
+   "target": "t0 = SUB(x1, x0); t1 = DEC(t0); t2 = NOT(t1)",
+   "spec_ops": 9,
+   "clang_spec_ir": 5,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NOT(x0); t1 = NOT(x1); t2 = SUB(t1, t0)",
+     "lines": 3,
+     "spent": 0.2914,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = SUB(x0, x1)",
+     "lines": 1,
+     "spent": 0.4661,
+     "rounds": 2,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-023",
+   "nin": 2,
+   "target_lines": 2,
+   "target": "t0 = SHL1(x1); t1 = AND(x0, t0)",
+   "spec_ops": 13,
+   "clang_spec_ir": 2,
+   "clang_target_ir": 2,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = SHL1(x1); t1 = AND(x0, t0)",
+     "lines": 2,
+     "spent": 0.0449,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 2,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = SHL1(x1); t1 = AND(x0, t0)",
+     "lines": 2,
+     "spent": 0.0477,
+     "rounds": 2,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 2,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-024",
+   "nin": 2,
+   "target_lines": 2,
+   "target": "t0 = ANDN(x0, x1); t1 = ADD(x1, t0)",
+   "spec_ops": 8,
+   "clang_spec_ir": 1,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = OR(x0, x1)",
+     "lines": 1,
+     "spent": 0.0182,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = OR(x0, x1)",
+     "lines": 1,
+     "spent": 0.0171,
+     "rounds": 1,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-025",
+   "nin": 1,
+   "target_lines": 2,
+   "target": "t0 = SUB(x0, x0); t1 = SUB(t0, x0)",
+   "spec_ops": 5,
+   "clang_spec_ir": 1,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NEG(x0)",
+     "lines": 1,
+     "spent": 0.0002,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = NEG(x0)",
+     "lines": 1,
+     "spent": 0.0002,
+     "rounds": 1,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-026",
+   "nin": 1,
+   "target_lines": 2,
+   "target": "t0 = SHL1(x0); t1 = SHL1(t0)",
+   "spec_ops": 10,
+   "clang_spec_ir": 1,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = SHL1(x0); t1 = ADD(t0, t0)",
+     "lines": 2,
+     "spent": 0.0015,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = SHL1(x0); t1 = ADD(t0, t0)",
+     "lines": 2,
+     "spent": 0.0053,
+     "rounds": 2,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-027",
+   "nin": 2,
+   "target_lines": 1,
+   "target": "t0 = XOR(x1, x0)",
+   "spec_ops": 5,
+   "clang_spec_ir": 1,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NOT(x0); t1 = NOT(x1); t2 = XOR(t1, t0)",
+     "lines": 3,
+     "spent": 0.0009,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": false
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = XOR(x0, x1)",
+     "lines": 1,
+     "spent": 0.0009,
+     "rounds": 2,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-028",
+   "nin": 1,
+   "target_lines": 2,
+   "target": "t0 = INC(x0); t1 = SHL1(t0)",
+   "spec_ops": 22,
+   "clang_spec_ir": 2,
+   "clang_target_ir": 2,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = INC(x0); t1 = ADD(t0, t0)",
+     "lines": 2,
+     "spent": 0.0336,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 2,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = INC(x0); t1 = ADD(t0, t0)",
+     "lines": 2,
+     "spent": 0.0395,
+     "rounds": 2,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 2,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-029",
+   "nin": 1,
+   "target_lines": 3,
+   "target": "t0 = NOT(x0); t1 = INC(t0); t2 = OR(t1, x0)",
+   "spec_ops": 14,
+   "clang_spec_ir": 10,
+   "clang_target_ir": 2,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NEG(x0); t1 = XOR(x0, x0); t2 = AND(x0, t0); t3 = SUB(t1, t2)",
+     "lines": 4,
+     "spent": 0.594,
+     "rounds": 4,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 3,
+     "within_target": false
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = NEG(x0); t1 = OR(x0, t0)",
+     "lines": 2,
+     "spent": 0.682,
+     "rounds": 6,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 2,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-030",
+   "nin": 2,
+   "target_lines": 3,
+   "target": "t0 = DEC(x1); t1 = SUB(x0, t0); t2 = OR(t1, t1)",
+   "spec_ops": 8,
+   "clang_spec_ir": 2,
+   "clang_target_ir": 2,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NOT(x0); t1 = NEG(x1); t2 = SUB(t1, t0)",
+     "lines": 3,
+     "spent": 0.007,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 2,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = SUB(x0, x1); t1 = INC(t0)",
+     "lines": 2,
+     "spent": 0.0127,
+     "rounds": 3,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 2,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-031",
+   "nin": 1,
+   "target_lines": 2,
+   "target": "t0 = INC(x0); t1 = ADD(t0, x0)",
+   "spec_ops": 9,
+   "clang_spec_ir": 5,
+   "clang_target_ir": 2,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NOT(x0); t1 = SUB(x0, t0)",
+     "lines": 2,
+     "spent": 0.0279,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 2,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = NOT(x0); t1 = SUB(x0, t0)",
+     "lines": 2,
+     "spent": 0.0322,
+     "rounds": 2,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 2,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-032",
+   "nin": 1,
+   "target_lines": 3,
+   "target": "t0 = OR(x0, x0); t1 = AND(t0, t0); t2 = SHL1(t1)",
+   "spec_ops": 39,
+   "clang_spec_ir": 1,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NEG(x0); t1 = SUB(x0, t0)",
+     "lines": 2,
+     "spent": 0.0002,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = SHL1(x0)",
+     "lines": 1,
+     "spent": 0.0013,
+     "rounds": 2,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-033",
+   "nin": 2,
+   "target_lines": 3,
+   "target": "t0 = ADD(x1, x0); t1 = XOR(t0, t0); t2 = ADD(t0, t1)",
+   "spec_ops": 33,
+   "clang_spec_ir": 1,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NEG(x0); t1 = SUB(x1, t0)",
+     "lines": 2,
+     "spent": 0.0002,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = ADD(x0, x1)",
+     "lines": 1,
+     "spent": 0.0004,
+     "rounds": 2,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-034",
+   "nin": 1,
+   "target_lines": 3,
+   "target": "t0 = AND(x0, x0); t1 = AND(x0, t0); t2 = NEG(t1)",
+   "spec_ops": 13,
+   "clang_spec_ir": 1,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NEG(x0)",
+     "lines": 1,
+     "spent": 0.0077,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = NEG(x0)",
+     "lines": 1,
+     "spent": 0.0075,
+     "rounds": 1,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-035",
+   "nin": 1,
+   "target_lines": 3,
+   "target": "t0 = INC(x0); t1 = DEC(t0); t2 = DEC(t1)",
+   "spec_ops": 24,
+   "clang_spec_ir": 15,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = DEC(x0)",
+     "lines": 1,
+     "spent": 0.0542,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = DEC(x0)",
+     "lines": 1,
+     "spent": 0.0538,
+     "rounds": 1,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-036",
+   "nin": 1,
+   "target_lines": 1,
+   "target": "t0 = DEC(x0)",
+   "spec_ops": 6,
+   "clang_spec_ir": 5,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = DEC(x0)",
+     "lines": 1,
+     "spent": 0.016,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = DEC(x0)",
+     "lines": 1,
+     "spent": 0.0152,
+     "rounds": 1,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-037",
+   "nin": 2,
+   "target_lines": 1,
+   "target": "t0 = AND(x0, x1)",
+   "spec_ops": 18,
+   "clang_spec_ir": 7,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = AND(x0, x1)",
+     "lines": 1,
+     "spent": 5.318,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = AND(x0, x1)",
+     "lines": 1,
+     "spent": 5.0311,
+     "rounds": 1,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-038",
+   "nin": 2,
+   "target_lines": 2,
+   "target": "t0 = ANDN(x1, x0); t1 = XOR(x0, t0)",
+   "spec_ops": 12,
+   "clang_spec_ir": 9,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = OR(x0, x1)",
+     "lines": 1,
+     "spent": 0.0301,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = OR(x0, x1)",
+     "lines": 1,
+     "spent": 0.0307,
+     "rounds": 1,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-039",
+   "nin": 2,
+   "target_lines": 1,
+   "target": "t0 = ANDN(x1, x0)",
+   "spec_ops": 9,
+   "clang_spec_ir": 2,
+   "clang_target_ir": 2,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = AND(x0, x1); t1 = XOR(t0, x1)",
+     "lines": 2,
+     "spent": 0.0232,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 2,
+     "within_target": false
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = ANDN(x1, x0)",
+     "lines": 1,
+     "spent": 0.0426,
+     "rounds": 2,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 2,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-040",
+   "nin": 1,
+   "target_lines": 2,
+   "target": "t0 = ADD(x0, x0); t1 = DEC(t0)",
+   "spec_ops": 21,
+   "clang_spec_ir": 2,
+   "clang_target_ir": 2,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = DEC(x0); t1 = ADD(t0, x0)",
+     "lines": 2,
+     "spent": 0.0002,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 2,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = DEC(x0); t1 = ADD(t0, x0)",
+     "lines": 2,
+     "spent": 0.0041,
+     "rounds": 2,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 2,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-041",
+   "nin": 2,
+   "target_lines": 2,
+   "target": "t0 = OR(x0, x1); t1 = ANDN(t0, x0)",
+   "spec_ops": 19,
+   "clang_spec_ir": 5,
+   "clang_target_ir": 2,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = AND(x0, x1); t1 = XOR(t0, x1)",
+     "lines": 2,
+     "spent": 0.0546,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 2,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = ANDN(x1, x0)",
+     "lines": 1,
+     "spent": 0.1247,
+     "rounds": 2,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 2,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-042",
+   "nin": 1,
+   "target_lines": 1,
+   "target": "t0 = SHL1(x0)",
+   "spec_ops": 5,
+   "clang_spec_ir": 1,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NEG(x0); t1 = SUB(x0, t0)",
+     "lines": 2,
+     "spent": 0.0002,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": false
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = SHL1(x0)",
+     "lines": 1,
+     "spent": 0.0014,
+     "rounds": 2,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-043",
+   "nin": 1,
+   "target_lines": 1,
+   "target": "t0 = ADD(x0, x0)",
+   "spec_ops": 8,
+   "clang_spec_ir": 1,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NEG(x0); t1 = SUB(x0, t0)",
+     "lines": 2,
+     "spent": 0.0002,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": false
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = SHL1(x0)",
+     "lines": 1,
+     "spent": 0.0013,
+     "rounds": 2,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-044",
+   "nin": 2,
+   "target_lines": 2,
+   "target": "t0 = AND(x0, x0); t1 = XOR(x1, t0)",
+   "spec_ops": 13,
+   "clang_spec_ir": 1,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NOT(x0); t1 = NOT(x1); t2 = XOR(t1, t0)",
+     "lines": 3,
+     "spent": 0.0288,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": false
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = XOR(x0, x1)",
+     "lines": 1,
+     "spent": 0.0553,
+     "rounds": 2,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-045",
+   "nin": 2,
+   "target_lines": 2,
+   "target": "t0 = AND(x0, x1); t1 = NOT(t0)",
+   "spec_ops": 5,
+   "clang_spec_ir": 2,
+   "clang_target_ir": 2,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NOT(x0); t1 = ANDN(x0, x1); t2 = XOR(t1, t0)",
+     "lines": 3,
+     "spent": 0.0079,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 2,
+     "within_target": false
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = AND(x0, x1); t1 = NOT(t0)",
+     "lines": 2,
+     "spent": 0.0189,
+     "rounds": 3,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 2,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-046",
+   "nin": 1,
+   "target_lines": 3,
+   "target": "t0 = AND(x0, x0); t1 = ADD(t0, t0); t2 = OR(t0, t1)",
+   "spec_ops": 15,
+   "clang_spec_ir": 2,
+   "clang_target_ir": 2,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = SHL1(x0); t1 = OR(x0, t0)",
+     "lines": 2,
+     "spent": 0.0012,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 2,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = SHL1(x0); t1 = OR(x0, t0)",
+     "lines": 2,
+     "spent": 0.0049,
+     "rounds": 2,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 2,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-047",
+   "nin": 2,
+   "target_lines": 2,
+   "target": "t0 = OR(x0, x0); t1 = XOR(x1, t0)",
+   "spec_ops": 9,
+   "clang_spec_ir": 1,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NOT(x0); t1 = NOT(x1); t2 = XOR(t1, t0)",
+     "lines": 3,
+     "spent": 0.0263,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": false
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = XOR(x0, x1)",
+     "lines": 1,
+     "spent": 0.0505,
+     "rounds": 2,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-048",
+   "nin": 2,
+   "target_lines": 1,
+   "target": "t0 = AND(x1, x0)",
+   "spec_ops": 7,
+   "clang_spec_ir": 1,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = AND(x0, x1)",
+     "lines": 1,
+     "spent": 0.0547,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = AND(x0, x1)",
+     "lines": 1,
+     "spent": 0.0534,
+     "rounds": 1,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-049",
+   "nin": 1,
+   "target_lines": 2,
+   "target": "t0 = INC(x0); t1 = SHL1(t0)",
+   "spec_ops": 9,
+   "clang_spec_ir": 2,
+   "clang_target_ir": 2,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = INC(x0); t1 = ADD(t0, t0)",
+     "lines": 2,
+     "spent": 0.0183,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 2,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = INC(x0); t1 = ADD(t0, t0)",
+     "lines": 2,
+     "spent": 0.0206,
+     "rounds": 2,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 2,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-050",
+   "nin": 2,
+   "target_lines": 1,
+   "target": "t0 = ADD(x0, x1)",
+   "spec_ops": 10,
+   "clang_spec_ir": 7,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NEG(x0); t1 = SUB(x1, t0)",
+     "lines": 2,
+     "spent": 0.0632,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": false
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = ADD(x0, x1)",
+     "lines": 1,
+     "spent": 0.1514,
+     "rounds": 2,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-051",
+   "nin": 1,
+   "target_lines": 2,
+   "target": "t0 = INC(x0); t1 = XOR(x0, t0)",
+   "spec_ops": 16,
+   "clang_spec_ir": 2,
+   "clang_target_ir": 2,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = INC(x0); t1 = XOR(t0, x0)",
+     "lines": 2,
+     "spent": 0.0281,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 2,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = INC(x0); t1 = XOR(t0, x0)",
+     "lines": 2,
+     "spent": 0.0316,
+     "rounds": 2,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 2,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-052",
+   "nin": 2,
+   "target_lines": 1,
+   "target": "t0 = ANDN(x1, x0)",
+   "spec_ops": 10,
+   "clang_spec_ir": 7,
+   "clang_target_ir": 2,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = AND(x0, x1); t1 = XOR(t0, x1)",
+     "lines": 2,
+     "spent": 0.0143,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 2,
+     "within_target": false
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = ANDN(x1, x0)",
+     "lines": 1,
+     "spent": 0.0252,
+     "rounds": 2,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 2,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-053",
+   "nin": 2,
+   "target_lines": 2,
+   "target": "t0 = OR(x1, x1); t1 = ADD(t0, x0)",
+   "spec_ops": 9,
+   "clang_spec_ir": 1,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NEG(x0); t1 = SUB(x1, t0)",
+     "lines": 2,
+     "spent": 0.0198,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = ADD(x0, x1)",
+     "lines": 1,
+     "spent": 0.0381,
+     "rounds": 2,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-054",
+   "nin": 2,
+   "target_lines": 1,
+   "target": "t0 = ADD(x1, x0)",
+   "spec_ops": 14,
+   "clang_spec_ir": 7,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NEG(x0); t1 = SUB(x1, t0)",
+     "lines": 2,
+     "spent": 0.0827,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": false
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = ADD(x0, x1)",
+     "lines": 1,
+     "spent": 0.1683,
+     "rounds": 2,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-055",
+   "nin": 2,
+   "target_lines": 2,
+   "target": "t0 = SHL1(x0); t1 = XOR(t0, x1)",
+   "spec_ops": 13,
+   "clang_spec_ir": 5,
+   "clang_target_ir": 2,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = SHL1(x0); t1 = XOR(t0, x1)",
+     "lines": 2,
+     "spent": 0.0315,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 2,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = SHL1(x0); t1 = XOR(t0, x1)",
+     "lines": 2,
+     "spent": 0.0437,
+     "rounds": 2,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 2,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-056",
+   "nin": 1,
+   "target_lines": 2,
+   "target": "t0 = INC(x0); t1 = ADD(t0, x0)",
+   "spec_ops": 12,
+   "clang_spec_ir": 8,
+   "clang_target_ir": 2,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NOT(x0); t1 = SUB(x0, t0)",
+     "lines": 2,
+     "spent": 0.0299,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 2,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = NOT(x0); t1 = SUB(x0, t0)",
+     "lines": 2,
+     "spent": 0.0382,
+     "rounds": 2,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 2,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-057",
+   "nin": 2,
+   "target_lines": 2,
+   "target": "t0 = OR(x1, x0); t1 = DEC(t0)",
+   "spec_ops": 11,
+   "clang_spec_ir": 6,
+   "clang_target_ir": 2,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = DEC(x1); t1 = ANDN(x0, x1); t2 = ADD(t1, t0)",
+     "lines": 3,
+     "spent": 0.0304,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 4,
+     "within_target": false
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = OR(x0, x1); t1 = DEC(t0)",
+     "lines": 2,
+     "spent": 0.0471,
+     "rounds": 3,
+     "found_by": "plain, shrinking",
+     "shortest": "fewer exhausted",
+     "ir": 2,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-058",
+   "nin": 1,
+   "target_lines": 2,
+   "target": "t0 = SHL1(x0); t1 = NOT(t0)",
+   "spec_ops": 11,
+   "clang_spec_ir": 2,
+   "clang_target_ir": 2,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NOT(x0); t1 = SUB(t0, x0)",
+     "lines": 2,
+     "spent": 0.0086,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 2,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = NOT(x0); t1 = SUB(t0, x0)",
+     "lines": 2,
+     "spent": 0.0112,
+     "rounds": 2,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 2,
+     "within_target": true
+    }
+   }
+  },
+  {
+   "id": "S3401-059",
+   "nin": 1,
+   "target_lines": 2,
+   "target": "t0 = INC(x0); t1 = NEG(t0)",
+   "spec_ops": 9,
+   "clang_spec_ir": 5,
+   "clang_target_ir": 1,
+   "arms": {
+    "plain": {
+     "status": "proved",
+     "program": "t0 = NOT(x0)",
+     "lines": 1,
+     "spent": 0.013,
+     "rounds": 1,
+     "found_by": "plain",
+     "shortest": "line order",
+     "ir": 1,
+     "within_target": true
+    },
+    "partner": {
+     "status": "proved",
+     "program": "t0 = NOT(x0)",
+     "lines": 1,
+     "spent": 0.0139,
+     "rounds": 1,
+     "found_by": "partner lookup",
+     "shortest": "fewer exhausted",
+     "ir": 1,
+     "within_target": true
+    }
+   }
+  }
+ ]
+}
