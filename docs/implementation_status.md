@@ -19,7 +19,7 @@ problems.
 | `FAILED` | A criterion registered in advance was not met |
 | `UNRESOLVED` | The method or proof did not finish within its limits |
 
-Last revised 19 December 2026: study 34 ([`results_study34.md`](results_study34.md)), in its own section. Before that, 14 December 2026: rows for the work added after Phase 1. Before that, 9 December 2026, with the repair recorded in
+Last revised 22 December 2026: the UMSD skeleton miner and the Phase 1 and 2 software, in their own section. Before that, 19 December 2026: study 34 ([`results_study34.md`](results_study34.md)), in its own section. Before that, 14 December 2026: rows for the work added after Phase 1. Before that, 9 December 2026, with the repair recorded in
 [`check_242bc30.md`](check_242bc30.md), and again that evening with study 33 ([`results_study33.md`](results_study33.md)).
 
 ## Phase 0: repository integrity and CI
@@ -87,6 +87,18 @@ Three claims the owner chose to pursue at once ([registration](prereg_study34.md
 | Cost per right answer against Nemotron 3 Ultra | `BENCHMARKED_EXPLORATORY` | `scripts/study34_parts13.py` | | engine $0.0005 per right answer, model $0.0029 to $0.0125; right on 143 against 249 | study 31's tasks, already used; list prices |
 | Routing hybrid: the engine answers when a fixed rule trusts it, otherwise the model | `BENCHMARKED_EXPLORATORY` | `scripts/study34_parts13.py` | | no rule beats the model alone (best 72.5% against 76.1%); ceiling 80.1% | same tasks; rules fixed before computing |
 | Proposer run: the model writes programs, the restricted runner checks them, the engine repairs with their constants | `SOFTWARE_VERIFIED` | `src/llm_repair34.py`, `scripts/llm34/run_propose_repair.py` | `src/test_llm_repair34.py` (fake model) | not run: it spends the owner's credits | needs a fresh task set and the owner's approval |
+
+## UMSD skeleton miner and its follow-on phases (22 December 2026)
+
+| Item | State | Code | Tests | Evidence | Limits |
+|---|---|---|---|---|---|
+| Skeleton canonical form v1.1, Python reference | `SOFTWARE_VERIFIED` | `src/skeleton_canon.py` | `src/test_skeleton_canon.py` (T-BS1 to T-BS10, worked examples, parser, divergence set) | `docs/umsd_skeleton_canonical_form_v1.1.md` | Exhaustive over S_n, so n ≤ 8; larger systems are refused. |
+| Independent Rust implementation and T-BS4 | `SOFTWARE_VERIFIED` | psalmprax/axiom-gtc `rust/skeleton_canon` (commit `33052ba`, pull request 3 into stage) | 54 crate tests; `scripts/umsd_skeleton/differential_fuzz.py` | `results/umsd_skeleton_miner_001/fuzz_full_report.json`: 1,002,000 cases, 0 divergences; three batch-encoding divergences found earlier and resolved for Rust (`src/fixtures/umsd_skeleton_divergences_v1.json`) | Written by an AI agent from the specification alone: weaker independence than a second human author. Rust 1.85.1 is first tested by CI. |
+| Phase 0 miner (gates, store, lift, replay, transfer, null model) | `SOFTWARE_VERIFIED` | `src/skeleton_mine.py`, `src/skeleton_store.py` | `src/test_skeleton_mine.py` | | Exact identity up to permutation and one global scale only. |
+| UMSD-SKEL-MINER-001 (Phase 0 study) | `FAILED` (O5); O1 to O4 passed | `scripts/umsd_skeleton/run_001.py` | | `docs/results_umsd_skeleton_miner_001.md`; `results/umsd_skeleton_miner_001/` | The null margin failed (fixture rate 1/24, null rate 43/240) and the registered stop rule ended Phase 0's iteration. Planted recovery tests the machinery, not discovery. |
+| Phase 1: holdout orchestrator, L2 (Z3), H2 ledger, scoring, regression fixture | `SOFTWARE_VERIFIED` | `src/holdout_tiers.py`, `src/vendor/experiment_ledger.py` | `src/test_holdout_tiers.py`, `src/test_vendor_ledger.py` | `docs/umsd_holdout_tiers_v1.md` | No study: Phase 1 is registered only after Phase 0's primary analysis closes. Witnesses count only once Lean has checked their certificates (CI). |
+| Phase 1: C generator, levels L1 and L3 | `IMPLEMENTED_UNTESTED` until its own tests pass in CI | `src/adversary_gen/` | its `make test` | `docs/umsd_adversary_generator_interface_v1.md` | Written by a fresh AI agent from the two specifications alone. |
+| Phase 2: definition discovery by compression and the Lean definition path | `SOFTWARE_VERIFIED` on a development corpus | `src/definition_mdl.py`, `src/definition_transfer.py`, `src/umsd/lean_import.py` (definition path), `formal/umsd-lean/scripts/check_definition_axioms.py` | `src/test_definition_mdl.py`; the umsd-lean CI job builds the definitions and audits `#print axioms` | `docs/umsd_definition_discovery_v0.1.md` | The Phase 2 corpora do not exist yet. Finite-model consequence counts stand in for derivability. |
 
 ## Quantum adapters
 

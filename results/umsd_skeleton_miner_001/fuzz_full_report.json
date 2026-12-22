@@ -1,0 +1,58 @@
+{
+ "spec": "docs/umsd_skeleton_canonical_form_v1.1.md",
+ "spec_sha256": "839342570f40e117ee30469dcd36d3b2d5201020a4604f56fa1ba3a905dd001c",
+ "harness_sha256": "31dafe83618f036ed7db13c46839ab819cc4015ac621918c8dda5b2beccc4f8a",
+ "reference_sha256": "ee3c1b4fdb4fa24f10c6a1fda9740505e8ee906b40e7c5aa25f97cff4e53dc30",
+ "rust_binary_sha256": "04b7431c38ec4db3e22826f714eb1473cca9c27081b6de7a2a87cfc0447df3d0",
+ "rust_commit": "33052ba",
+ "scale": 1.0,
+ "seeds": {
+  "A": 36001,
+  "B": 36002,
+  "C": 36003,
+  "D": 36004,
+  "E": 36005
+ },
+ "registered_counts": {
+  "A": 400000,
+  "B": 200000,
+  "C": 200000,
+  "D": 200000,
+  "E": 2000
+ },
+ "counts": {
+  "G": {
+   "cases": 53,
+   "agree": 53,
+   "both_error": 37
+  },
+  "A": {
+   "cases": 400000,
+   "agree": 400000,
+   "both_error": 0
+  },
+  "B": {
+   "cases": 200000,
+   "agree": 200000,
+   "both_error": 0
+  },
+  "C": {
+   "cases": 200000,
+   "agree": 200000,
+   "both_error": 0
+  },
+  "D": {
+   "cases": 200000,
+   "agree": 200000,
+   "both_error": 0
+  },
+  "E": {
+   "cases": 2000,
+   "agree": 2000,
+   "both_error": 0
+  }
+ },
+ "total_divergences": 0,
+ "divergences_shown": [],
+ "seconds": 3124.2
+}
