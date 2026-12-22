@@ -495,7 +495,7 @@ def to_polynomial(expr, n, consts):
             return {m: -c for m, c in p.items()} if isinstance(node.op, ast.USub) else p
         if isinstance(node, ast.BinOp):
             a = walk(node.left)
-            if isinstance(node.op, ast.Pow):
+            if isinstance(node.op, (ast.Pow, ast.BitXor)):   # ODEBench writes some powers as ^ (amendment 1)
                 b = walk(node.right)
                 if list(b) != [(0,) * n] or b[(0,) * n].denominator != 1 or b[(0,) * n] < 0:
                     raise NotPolynomial("power")

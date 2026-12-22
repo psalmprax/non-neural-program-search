@@ -1,0 +1,3658 @@
+{
+ "fixtures": "UMSD-SKELETON-FIXTURES-001",
+ "registration": "docs/prereg_umsd_skeleton_miner_001.md",
+ "development_seeds": false,
+ "seeds": {
+  "population": 35101,
+  "dynamics": 35201,
+  "reaction_vf": 35301,
+  "reaction_if": 35401,
+  "reaction_ph": 35501
+ },
+ "odebench": {
+  "commit": "c9193012ad07a97186290b98d8290d1a177f4609",
+  "sha256": "06bbb9dae2886a82f0a1d4b0cd062d063241bcfed56c01ef2a3a01d863bcf8b4"
+ },
+ "catalog_sha256": "cf74ca9a978d5e1d21219d92cd388e97dedcfbe9bbe3701291e173a615480f46",
+ "drawn": [
+  {
+   "id": "ADP-VF-pop-35101",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:1/2*x0^1|-1/5*x0^2;E1:1/10*x0^1*x1^1|1/2*x1^1|-1/4*x1^2",
+   "field": "ecology",
+   "source": "population_dynamics adapter fitted to GLV seed 35101",
+   "stratum": "ADP",
+   "variables": [
+    "N1",
+    "N2"
+   ],
+   "dims": [
+    [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "x0^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x0^2": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x0^1*x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x1^2": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {}
+  },
+  {
+   "id": "ADP-VF-pop-35102",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:1/2*x0^1|1/20*x0^1*x1^1|-1/5*x0^2;E1:3/2*x1^1|-1/5*x1^2",
+   "field": "ecology",
+   "source": "population_dynamics adapter fitted to GLV seed 35102",
+   "stratum": "ADP",
+   "variables": [
+    "N1",
+    "N2"
+   ],
+   "dims": [
+    [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "x0^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x0^2": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x0^1*x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x1^2": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {}
+  },
+  {
+   "id": "ADP-VF-dyn-35201",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:-1/1*x0^1*x1^1|-1/2*x0^2;E1:-3/2*x0^1|1/1*x1^1",
+   "field": "generic",
+   "source": "dynamics_discovery adapter fitted to polynomial field seed 35201",
+   "stratum": "ADP",
+   "variables": [
+    "u",
+    "w"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "ADP-VF-rxn-35301",
+   "kind": "VF",
+   "n": 4,
+   "body": "E0:2/1*x1^1;E1:-1/1*x1^1|-1/1*x1^1*x3^1;E2:1/1*x1^1*x3^1;E3:-1/1*x1^1*x3^1",
+   "field": "chemistry",
+   "source": "reaction_network_discovery adapter fitted to mass-action seed 35301",
+   "stratum": "ADP",
+   "variables": [
+    "S0",
+    "S1",
+    "S2",
+    "S3"
+   ],
+   "dims": [
+    [
+     "-3",
+     "0",
+     "0",
+     "0",
+     "0",
+     "1",
+     "0"
+    ],
+    [
+     "-3",
+     "0",
+     "0",
+     "0",
+     "0",
+     "1",
+     "0"
+    ],
+    [
+     "-3",
+     "0",
+     "0",
+     "0",
+     "0",
+     "1",
+     "0"
+    ],
+    [
+     "-3",
+     "0",
+     "0",
+     "0",
+     "0",
+     "1",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x1^1*x3^1": [
+      "3",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "-1",
+      "0"
+     ]
+    },
+    {
+     "x1^1*x3^1": [
+      "3",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "-1",
+      "0"
+     ]
+    },
+    {
+     "x1^1*x3^1": [
+      "3",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "-1",
+      "0"
+     ]
+    }
+   ],
+   "results": {}
+  },
+  {
+   "id": "ADP-IF-rxn-35401",
+   "kind": "IF",
+   "n": 4,
+   "body": "-1/1*x0^1|-2/1*x1^1|1/1*x2^1;1/1*x0^1|1/1*x1^1|1/1*x3^1",
+   "field": "chemistry",
+   "source": "conservation laws of the reaction_network_discovery output, seed 35401",
+   "stratum": "ADP",
+   "variables": [
+    "S0",
+    "S1",
+    "S2",
+    "S3"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "ADP-IF-rxn-35402",
+   "kind": "IF",
+   "n": 4,
+   "body": "-1/1*x0^1|1/2*x1^1|1/1*x2^1;1/1*x0^1|1/1*x3^1",
+   "field": "chemistry",
+   "source": "conservation laws of the reaction_network_discovery output, seed 35402",
+   "stratum": "ADP",
+   "variables": [
+    "S0",
+    "S1",
+    "S2",
+    "S3"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "ADP-IF-rxn-35403",
+   "kind": "IF",
+   "n": 4,
+   "body": "-1/1*x0^1|2/1*x1^1|1/1*x2^1;1/1*x0^1|1/1*x3^1",
+   "field": "chemistry",
+   "source": "conservation laws of the reaction_network_discovery output, seed 35403",
+   "stratum": "ADP",
+   "variables": [
+    "S0",
+    "S1",
+    "S2",
+    "S3"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "ADP-IF-rxn-35404",
+   "kind": "IF",
+   "n": 4,
+   "body": "2/1*x0^1|3/1*x1^1|1/1*x2^1;-1/1*x0^1|-1/1*x1^1|1/1*x3^1",
+   "field": "chemistry",
+   "source": "conservation laws of the reaction_network_discovery output, seed 35404",
+   "stratum": "ADP",
+   "variables": [
+    "S0",
+    "S1",
+    "S2",
+    "S3"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "ADP-PH-rxn-35502",
+   "kind": "PH",
+   "n": 4,
+   "body": "-1/1,0/1,0/1,0/1<=0/1;0/1,-1/1,0/1,0/1<=0/1;0/1,0/1,-1/1,0/1<=0/1;0/1,0/1,0/1,-1/1<=0/1;1/1,1/1,1/1,0/1<=3/1;-1/1,-1/1,-1/1,0/1<=-3/1;2/1,1/1,0/1,1/1<=4/1;-2/1,-1/1,0/1,-1/1<=-4/1",
+   "field": "chemistry",
+   "source": "stoichiometric compatibility class of the reaction_network_discovery output through (1, ..., 1), seed 35502",
+   "stratum": "ADP",
+   "variables": [
+    "S0",
+    "S1",
+    "S2",
+    "S3"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "ADP-PH-rxn-35503",
+   "kind": "PH",
+   "n": 4,
+   "body": "-1/1,0/1,0/1,0/1<=0/1;0/1,-1/1,0/1,0/1<=0/1;0/1,0/1,-1/1,0/1<=0/1;0/1,0/1,0/1,-1/1<=0/1;-1/1,2/1,1/1,0/1<=2/1;1/1,-2/1,-1/1,0/1<=-2/1;1/1,0/1,0/1,1/1<=2/1;-1/1,0/1,0/1,-1/1<=-2/1",
+   "field": "chemistry",
+   "source": "stoichiometric compatibility class of the reaction_network_discovery output through (1, ..., 1), seed 35503",
+   "stratum": "ADP",
+   "variables": [
+    "S0",
+    "S1",
+    "S2",
+    "S3"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "ADP-PH-rxn-35504",
+   "kind": "PH",
+   "n": 4,
+   "body": "-1/1,0/1,0/1,0/1<=0/1;0/1,-1/1,0/1,0/1<=0/1;0/1,0/1,-1/1,0/1<=0/1;0/1,0/1,0/1,-1/1<=0/1;1/2,1/1,0/1,0/1<=3/2;-1/2,-1/1,0/1,0/1<=-3/2;0/1,0/1,1/1,0/1<=1/1;0/1,0/1,-1/1,0/1<=-1/1;0/1,0/1,0/1,1/1<=1/1;0/1,0/1,0/1,-1/1<=-1/1",
+   "field": "chemistry",
+   "source": "stoichiometric compatibility class of the reaction_network_discovery output through (1, ..., 1), seed 35504",
+   "stratum": "ADP",
+   "variables": [
+    "S0",
+    "S1",
+    "S2",
+    "S3"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "ADP-PH-rxn-35505",
+   "kind": "PH",
+   "n": 4,
+   "body": "-1/1,0/1,0/1,0/1<=0/1;0/1,-1/1,0/1,0/1<=0/1;0/1,0/1,-1/1,0/1<=0/1;0/1,0/1,0/1,-1/1<=0/1;-1/1,1/1,0/1,0/1<=0/1;1/1,-1/1,0/1,0/1<=0/1;0/1,0/1,1/1,0/1<=1/1;0/1,0/1,-1/1,0/1<=-1/1;2/1,0/1,0/1,1/1<=3/1;-2/1,0/1,0/1,-1/1<=-3/1",
+   "field": "chemistry",
+   "source": "stoichiometric compatibility class of the reaction_network_discovery output through (1, ..., 1), seed 35505",
+   "stratum": "ADP",
+   "variables": [
+    "S0",
+    "S1",
+    "S2",
+    "S3"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "ADP-PH-rxn-35507",
+   "kind": "PH",
+   "n": 4,
+   "body": "-1/1,0/1,0/1,0/1<=0/1;0/1,-1/1,0/1,0/1<=0/1;0/1,0/1,-1/1,0/1<=0/1;0/1,0/1,0/1,-1/1<=0/1;2/1,0/1,1/1,0/1<=3/1;-2/1,0/1,-1/1,0/1<=-3/1;-1/2,1/2,0/1,1/1<=1/1;1/2,-1/2,0/1,-1/1<=-1/1",
+   "field": "chemistry",
+   "source": "stoichiometric compatibility class of the reaction_network_discovery output through (1, ..., 1), seed 35507",
+   "stratum": "ADP",
+   "variables": [
+    "S0",
+    "S1",
+    "S2",
+    "S3"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "ADP-PH-rxn-35508",
+   "kind": "PH",
+   "n": 4,
+   "body": "-1/1,0/1,0/1,0/1<=0/1;0/1,-1/1,0/1,0/1<=0/1;0/1,0/1,-1/1,0/1<=0/1;0/1,0/1,0/1,-1/1<=0/1;1/2,1/1,0/1,0/1<=3/2;-1/2,-1/1,0/1,0/1<=-3/2;1/2,0/1,2/1,1/1<=7/2;-1/2,0/1,-2/1,-1/1<=-7/2",
+   "field": "chemistry",
+   "source": "stoichiometric compatibility class of the reaction_network_discovery output through (1, ..., 1), seed 35508",
+   "stratum": "ADP",
+   "variables": [
+    "S0",
+    "S1",
+    "S2",
+    "S3"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "ADP-OT-GEN-ALG-SEMIGROUP-REF-001-2",
+   "kind": "OT",
+   "n": 2,
+   "body": "0,0,0,0",
+   "field": "finite-model search",
+   "source": "first finite model of GEN-ALG-SEMIGROUP-REF-001 at size 2 (umsd.finite_models)",
+   "stratum": "ADP",
+   "variables": null,
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "ADP-OT-GEN-ALG-MONOID-REF-001-2",
+   "kind": "OT",
+   "n": 2,
+   "body": "0,0,0,1",
+   "field": "finite-model search",
+   "source": "first finite model of GEN-ALG-MONOID-REF-001 at size 2 (umsd.finite_models)",
+   "stratum": "ADP",
+   "variables": null,
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "ADP-OT-GEN-ALG-GROUP-REF-001-2",
+   "kind": "OT",
+   "n": 2,
+   "body": "0,1,1,0",
+   "field": "finite-model search",
+   "source": "first finite model of GEN-ALG-GROUP-REF-001 at size 2 (umsd.finite_models)",
+   "stratum": "ADP",
+   "variables": null,
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "ADP-OT-GEN-ALG-SEMIGROUP-REF-001-3",
+   "kind": "OT",
+   "n": 3,
+   "body": "0,0,0,0,0,0,0,0,0",
+   "field": "finite-model search",
+   "source": "first finite model of GEN-ALG-SEMIGROUP-REF-001 at size 3 (umsd.finite_models)",
+   "stratum": "ADP",
+   "variables": null,
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "ADP-OT-GEN-ALG-MONOID-REF-001-3",
+   "kind": "OT",
+   "n": 3,
+   "body": "0,0,0,0,0,1,0,1,2",
+   "field": "finite-model search",
+   "source": "first finite model of GEN-ALG-MONOID-REF-001 at size 3 (umsd.finite_models)",
+   "stratum": "ADP",
+   "variables": null,
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "ADP-OT-GEN-ALG-GROUP-REF-001-3",
+   "kind": "OT",
+   "n": 3,
+   "body": "0,1,2,1,2,0,2,0,1",
+   "field": "finite-model search",
+   "source": "first finite model of GEN-ALG-GROUP-REF-001 at size 3 (umsd.finite_models)",
+   "stratum": "ADP",
+   "variables": null,
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "ODB-VF-1",
+   "kind": "VF",
+   "n": 1,
+   "body": "E0:10/33|-250/693*x0^1",
+   "field": "electronics",
+   "source": "ODEBench id 1 (strogatz p.20; sdascoli/odeformer c9193012)",
+   "stratum": "ODB",
+   "variables": [
+    "x_0"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "ODB-VF-2",
+   "kind": "VF",
+   "n": 1,
+   "body": "E0:23/100*x0^1",
+   "field": "ecology",
+   "source": "ODEBench id 2 (strogatz p.22; sdascoli/odeformer c9193012)",
+   "stratum": "ODB",
+   "variables": [
+    "x_0"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "ODB-VF-3",
+   "kind": "VF",
+   "n": 1,
+   "body": "E0:79/100*x0^1|-79/7430*x0^2",
+   "field": "ecology",
+   "source": "ODEBench id 3 (strogatz p.22; sdascoli/odeformer c9193012)",
+   "stratum": "ODB",
+   "variables": [
+    "x_0"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "ODB-VF-8",
+   "kind": "VF",
+   "n": 1,
+   "body": "E0:-7/50*x0^1|588/17875*x0^2|-7/28600*x0^3",
+   "field": "ecology",
+   "source": "ODEBench id 8 (strogatz p.39; sdascoli/odeformer c9193012)",
+   "stratum": "ODB",
+   "variables": [
+    "x_0"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "ODB-IF-24",
+   "kind": "IF",
+   "n": 2,
+   "body": "1/1*x0^2|10/21*x1^2",
+   "field": "physics",
+   "source": "degree <= 2 polynomial first integrals (umsd.invariants) of ODEBench id 24",
+   "stratum": "ODB",
+   "variables": [
+    "x_0",
+    "x_1"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "ODB-IF-63",
+   "kind": "IF",
+   "n": 4,
+   "body": "1/1*x0^1|1/1*x1^1|1/1*x2^1|1/1*x3^1;2/1*x0^1*x1^1|2/1*x0^1*x2^1|2/1*x0^1*x3^1|1/1*x0^2|2/1*x1^1*x2^1|2/1*x1^1*x3^1|1/1*x1^2|2/1*x2^1*x3^1|1/1*x2^2|1/1*x3^2",
+   "field": "epidemiology",
+   "source": "degree <= 2 polynomial first integrals (umsd.invariants) of ODEBench id 63",
+   "stratum": "ODB",
+   "variables": [
+    "x_0",
+    "x_1",
+    "x_2",
+    "x_3"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "CAT-IF-5",
+   "kind": "IF",
+   "n": 2,
+   "body": "16/1*x0^2|1/1*x1^2",
+   "field": "electronics",
+   "source": "Energy of an LC circuit, L = 1/2 H, C = 1/8 F (any circuits text)",
+   "stratum": "CAT",
+   "variables": [
+    "q",
+    "i"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "CAT-IF-6",
+   "kind": "IF",
+   "n": 2,
+   "body": "1/1*x0^1|2/1*x1^1",
+   "field": "chemistry",
+   "source": "Atom conservation for 2A <-> B (any kinetics text)",
+   "stratum": "CAT",
+   "variables": [
+    "A",
+    "B"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "CAT-VF-1",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:1/1*x1^1;E1:-4/1*x0^1|-1/2*x1^1",
+   "field": "physics",
+   "source": "Damped mass-spring oscillator, k/m = 4, c/m = 1/2 (Strogatz 1994, Nonlinear Dynamics and Chaos, ch. 5)",
+   "stratum": "CAT",
+   "variables": [
+    "x",
+    "v"
+   ],
+   "dims": [
+    [
+     "1",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "1",
+     "0",
+     "-1",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "x1^1": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x0^1": [
+      "0",
+      "0",
+      "-2",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {
+    "equilibria": [
+     [
+      "0",
+      "0"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "CAT-VF-2",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:1/1*x1^1;E1:-16/1*x0^1|-1/2*x1^1",
+   "field": "electronics",
+   "source": "Series RLC circuit, R = 1/4 ohm, L = 1/2 H, C = 1/8 F (Horowitz and Hill 2015, The Art of Electronics, ch. 1)",
+   "stratum": "CAT",
+   "variables": [
+    "q",
+    "i"
+   ],
+   "dims": [
+    [
+     "0",
+     "0",
+     "1",
+     "1",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "0",
+     "0",
+     "0",
+     "1",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "x1^1": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x0^1": [
+      "0",
+      "0",
+      "-2",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {
+    "equilibria": [
+     [
+      "0",
+      "0"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "CAT-VF-3",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:-1/1*x0^1|1/1*x0^2*x1^1|1/10*x1^1;E1:1/2|-1/1*x0^2*x1^1|-1/10*x1^1",
+   "field": "chemistry",
+   "source": "Sel'kov glycolysis model, a = 1/10, b = 1/2 (Sel'kov 1968, Eur. J. Biochem. 4:79)",
+   "stratum": "CAT",
+   "variables": [
+    "ADP",
+    "F6P"
+   ],
+   "dims": [
+    [
+     "-3",
+     "0",
+     "0",
+     "0",
+     "0",
+     "1",
+     "0"
+    ],
+    [
+     "-3",
+     "0",
+     "0",
+     "0",
+     "0",
+     "1",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "x0^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x0^2*x1^1": [
+      "6",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "-2",
+      "0"
+     ]
+    },
+    {
+     "": [
+      "-3",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "1",
+      "0"
+     ],
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x0^2*x1^1": [
+      "6",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "-2",
+      "0"
+     ]
+    }
+   ],
+   "results": {
+    "equilibria": [
+     [
+      "1/2",
+      "10/7"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "CAT-VF-4",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:1/2|1/1*x0^1|-1/3*x0^3|-1/1*x1^1;E1:7/125|2/25*x0^1|-8/125*x1^1",
+   "field": "neuroscience",
+   "source": "FitzHugh-Nagumo model, a = 7/10, b = 4/5, epsilon = 2/25, I = 1/2 (FitzHugh 1961, Biophys. J. 1:445)",
+   "stratum": "CAT",
+   "variables": [
+    "v",
+    "w"
+   ],
+   "dims": [
+    [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x0^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x0^3": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x0^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {}
+  },
+  {
+   "id": "CAT-IF-1",
+   "kind": "IF",
+   "n": 2,
+   "body": "4/1*x0^2|1/1*x1^2",
+   "field": "physics",
+   "source": "Energy of a mass-spring oscillator, k = 4, m = 1 (any mechanics text)",
+   "stratum": "CAT",
+   "variables": [
+    "x",
+    "v"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "CAT-IF-2",
+   "kind": "IF",
+   "n": 3,
+   "body": "1/1*x0^1|1/1*x2^1;1/1*x1^1|2/1*x2^1",
+   "field": "chemistry",
+   "source": "Atom conservation for A + 2B -> C (any kinetics text)",
+   "stratum": "CAT",
+   "variables": [
+    "A",
+    "B",
+    "C"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "CAT-IF-3",
+   "kind": "IF",
+   "n": 3,
+   "body": "1/1*x0^2|2/1*x1^2|3/1*x2^2;1/1*x0^2|4/1*x1^2|9/1*x2^2",
+   "field": "physics",
+   "source": "Euler's free rigid body, moments 1, 2, 3: energy and angular momentum (Goldstein, Classical Mechanics, ch. 5)",
+   "stratum": "CAT",
+   "variables": [
+    "w1",
+    "w2",
+    "w3"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "CAT-IF-4",
+   "kind": "IF",
+   "n": 2,
+   "body": "2/1*x0^2|1/1*x0^4|2/1*x1^2",
+   "field": "physics",
+   "source": "Energy of the undamped Duffing oscillator x'' = -x - x^3 (Strogatz 1994, sec. 6.5)",
+   "stratum": "CAT",
+   "variables": [
+    "x",
+    "v"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "CAT-PH-1",
+   "kind": "PH",
+   "n": 2,
+   "body": "-1/1,0/1<=0/1;0/1,-1/1<=0/1;3/1,2/1<=12/1;1/1,0/1<=3/1",
+   "field": "social",
+   "source": "Two-product production plan (Hillier and Lieberman, Introduction to Operations Research, ch. 3)",
+   "stratum": "CAT",
+   "variables": [
+    "product1",
+    "product2"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "CAT-PH-2",
+   "kind": "PH",
+   "n": 3,
+   "body": "-1/1,0/1,0/1<=0/1;0/1,-1/1,0/1<=0/1;0/1,0/1,-1/1<=0/1;1/1,0/1,1/1<=2/1;-1/1,0/1,-1/1<=-2/1;0/1,1/1,1/1<=3/1;0/1,-1/1,-1/1<=-3/1",
+   "field": "chemistry",
+   "source": "Stoichiometric compatibility class of A + B <-> C with totals 2 and 3 (Feinberg 2019, Foundations of Chemical Reaction Network Theory, ch. 3)",
+   "stratum": "CAT",
+   "variables": [
+    "A",
+    "B",
+    "C"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "CAT-PH-3",
+   "kind": "PH",
+   "n": 3,
+   "body": "-1/1,0/1,0/1<=0/1;0/1,-1/1,0/1<=0/1;0/1,0/1,-1/1<=0/1;1/1,1/1,1/1<=1/1;0/1,0/1,1/1<=1/2",
+   "field": "epidemiology",
+   "source": "SIR state simplex with at most half the population removed (Keeling and Rohani 2008, Modeling Infectious Diseases, ch. 2)",
+   "stratum": "CAT",
+   "variables": [
+    "S",
+    "I",
+    "R"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "CAT-PH-4",
+   "kind": "PH",
+   "n": 2,
+   "body": "-1/1,0/1<=0/1;1/1,0/1<=10/1;0/1,-1/1<=2/1;0/1,1/1<=2/1",
+   "field": "physics",
+   "source": "Phase-space box of a particle confined to 0 <= x <= 10 with |v| <= 2 (any mechanics text)",
+   "stratum": "CAT",
+   "variables": [
+    "x",
+    "v"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "CAT-PH-5",
+   "kind": "PH",
+   "n": 2,
+   "body": "-1/1,0/1<=0/1;0/1,-1/1<=0/1;1/1,0/1<=5/1;0/1,1/1<=12/1;2/1,1/1<=20/1",
+   "field": "electronics",
+   "source": "Safe operating area: current <= 5, voltage <= 12, u + 2i <= 20 (datasheet-style limits)",
+   "stratum": "CAT",
+   "variables": [
+    "i",
+    "u"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "CAT-PH-6",
+   "kind": "PH",
+   "n": 2,
+   "body": "-1/1,0/1<=0/1;0/1,-1/1<=0/1;1/1,2/1<=100/1",
+   "field": "ecology",
+   "source": "Two species sharing one resource with per-capita use 1 and 2, total 100 (Tilman 1982, Resource Competition and Community Structure)",
+   "stratum": "CAT",
+   "variables": [
+    "N1",
+    "N2"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "CAT-OT-1",
+   "kind": "OT",
+   "n": 3,
+   "body": "0,1,2,1,2,0,2,0,1",
+   "field": "number theory",
+   "source": "Addition modulo 3",
+   "stratum": "CAT",
+   "variables": null,
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "CAT-OT-2",
+   "kind": "OT",
+   "n": 3,
+   "body": "0,1,0,1,1,2,0,2,2",
+   "field": "game theory",
+   "source": "Rock-paper-scissors winner operation",
+   "stratum": "CAT",
+   "variables": null,
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "CAT-OT-3",
+   "kind": "OT",
+   "n": 3,
+   "body": "0,0,0,1,1,1,2,2,2",
+   "field": "semigroup theory",
+   "source": "Left-zero semigroup on three elements",
+   "stratum": "CAT",
+   "variables": null,
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "CAT-OT-4",
+   "kind": "OT",
+   "n": 2,
+   "body": "1,1,0,1",
+   "field": "logic",
+   "source": "Boolean implication",
+   "stratum": "CAT",
+   "variables": null,
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "CAT-OT-5",
+   "kind": "OT",
+   "n": 3,
+   "body": "0,1,2,1,1,2,2,2,2",
+   "field": "order theory",
+   "source": "Join (maximum) on the chain 0 < 1 < 2",
+   "stratum": "CAT",
+   "variables": null,
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  },
+  {
+   "id": "CAT-OT-6",
+   "kind": "OT",
+   "n": 4,
+   "body": "0,0,0,0,0,1,2,3,0,2,0,2,0,3,2,1",
+   "field": "number theory",
+   "source": "Multiplication modulo 4",
+   "stratum": "CAT",
+   "variables": null,
+   "dims": null,
+   "cdims": null,
+   "results": {}
+  }
+ ],
+ "planted": [
+  {
+   "id": "PL-SIR-1",
+   "kind": "VF",
+   "n": 3,
+   "body": "E0:-3/10*x0^1*x1^1;E1:3/10*x0^1*x1^1|-1/10*x1^1;E2:1/10*x1^1",
+   "field": "epidemiology",
+   "source": "SIR epidemic model (Kermack and McKendrick 1927, Proc. R. Soc. A 115:700)",
+   "stratum": "PLANTED",
+   "variables": [
+    "S",
+    "I",
+    "R"
+   ],
+   "dims": [
+    [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "x0^1*x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x0^1*x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {
+    "invariants": [
+     "1/1*x0^1|1/1*x1^1|1/1*x2^1"
+    ],
+    "equilibria": [
+     [
+      "1",
+      "0",
+      "0"
+     ],
+     [
+      "0",
+      "0",
+      "1"
+     ]
+    ]
+   },
+   "note": "planted: written from one form by construction; the source names a field where this shape is standard"
+  },
+  {
+   "id": "PL-SIR-2",
+   "kind": "VF",
+   "n": 3,
+   "body": "E0:-3/10*x0^1*x1^1;E1:3/10*x0^1*x1^1|-1/10*x1^1;E2:1/10*x1^1",
+   "field": "chemistry",
+   "source": "Autocatalysis A + B -> 2B with decay B -> C under mass action (Espenson 1995, Chemical Kinetics and Reaction Mechanisms)",
+   "stratum": "PLANTED",
+   "variables": [
+    "A",
+    "B",
+    "C"
+   ],
+   "dims": [
+    [
+     "-3",
+     "0",
+     "0",
+     "0",
+     "0",
+     "1",
+     "0"
+    ],
+    [
+     "-3",
+     "0",
+     "0",
+     "0",
+     "0",
+     "1",
+     "0"
+    ],
+    [
+     "-3",
+     "0",
+     "0",
+     "0",
+     "0",
+     "1",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "x0^1*x1^1": [
+      "3",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "-1",
+      "0"
+     ]
+    },
+    {
+     "x0^1*x1^1": [
+      "3",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "-1",
+      "0"
+     ],
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {
+    "invariants": [
+     "1/1*x0^1|1/1*x1^1|1/1*x2^1"
+    ],
+    "equilibria": [
+     [
+      "1",
+      "0",
+      "0"
+     ],
+     [
+      "0",
+      "0",
+      "1"
+     ]
+    ]
+   },
+   "note": "planted: written from one form by construction; the source names a field where this shape is standard"
+  },
+  {
+   "id": "PL-SIR-3",
+   "kind": "VF",
+   "n": 3,
+   "body": "E0:-3/10*x0^1*x1^1;E1:3/10*x0^1*x1^1|-1/10*x1^1;E2:1/10*x1^1",
+   "field": "social",
+   "source": "Spread of ideas as an epidemic (Goffman and Newill 1964, Nature 204:225)",
+   "stratum": "PLANTED",
+   "variables": [
+    "susceptible",
+    "adopters",
+    "removed"
+   ],
+   "dims": [
+    [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "x0^1*x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x0^1*x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {
+    "invariants": [
+     "1/1*x0^1|1/1*x1^1|1/1*x2^1"
+    ],
+    "equilibria": [
+     [
+      "1",
+      "0",
+      "0"
+     ],
+     [
+      "0",
+      "0",
+      "1"
+     ]
+    ]
+   },
+   "note": "planted: written from one form by construction; the source names a field where this shape is standard"
+  },
+  {
+   "id": "PL-SN-1",
+   "kind": "VF",
+   "n": 1,
+   "body": "E0:-1/1|1/1*x0^2",
+   "field": "physics",
+   "source": "Overdamped particle in the potential V = x - x^3/3, the saddle-node normal form (Strogatz 1994, sec. 3.1)",
+   "stratum": "PLANTED",
+   "variables": [
+    "x"
+   ],
+   "dims": [
+    [
+     "1",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "": [
+      "1",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x0^2": [
+      "-1",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {
+    "equilibria": [
+     [
+      "1"
+     ],
+     [
+      "-1"
+     ]
+    ]
+   },
+   "note": "planted: written from one form by construction; the source names a field where this shape is standard"
+  },
+  {
+   "id": "PL-SN-2",
+   "kind": "VF",
+   "n": 1,
+   "body": "E0:-1/1|1/1*x0^2",
+   "field": "chemistry",
+   "source": "Cubic autocatalysis 2X -> 3X with constant outflow (Gray and Scott 1990, Chemical Oscillations and Instabilities)",
+   "stratum": "PLANTED",
+   "variables": [
+    "X"
+   ],
+   "dims": [
+    [
+     "-3",
+     "0",
+     "0",
+     "0",
+     "0",
+     "1",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "": [
+      "-3",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "1",
+      "0"
+     ],
+     "x0^2": [
+      "3",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "-1",
+      "0"
+     ]
+    }
+   ],
+   "results": {
+    "equilibria": [
+     [
+      "1"
+     ],
+     [
+      "-1"
+     ]
+    ]
+   },
+   "note": "planted: written from one form by construction; the source names a field where this shape is standard"
+  },
+  {
+   "id": "PL-SN-3",
+   "kind": "VF",
+   "n": 1,
+   "body": "E0:-1/1|1/1*x0^2",
+   "field": "neuroscience",
+   "source": "Quadratic integrate-and-fire neuron below threshold, v' = v^2 + I, I = -1 (Ermentrout and Kopell 1986, SIAM J. Appl. Math. 46:233)",
+   "stratum": "PLANTED",
+   "variables": [
+    "v"
+   ],
+   "dims": [
+    [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x0^2": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {
+    "equilibria": [
+     [
+      "1"
+     ],
+     [
+      "-1"
+     ]
+    ]
+   },
+   "note": "planted: written from one form by construction; the source names a field where this shape is standard"
+  },
+  {
+   "id": "PL-PH-1",
+   "kind": "PH",
+   "n": 2,
+   "body": "-1/1,0/1<=0/1;0/1,-1/1<=0/1;1/1,0/1<=2/1;1/1,2/1<=4/1",
+   "field": "social",
+   "source": "Production-planning feasible region (Dantzig 1963, Linear Programming and Extensions, ch. 3)",
+   "stratum": "PLANTED",
+   "variables": [
+    "a",
+    "b"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {},
+   "note": "planted: written from one form by construction; the source names a field where this shape is standard"
+  },
+  {
+   "id": "PL-PH-2",
+   "kind": "PH",
+   "n": 2,
+   "body": "-1/1,0/1<=0/1;0/1,-1/1<=0/1;1/1,0/1<=2/1;1/1,2/1<=4/1",
+   "field": "ecology",
+   "source": "Diet selection as a linear program (Belovsky 1978, Theor. Popul. Biol. 14:105)",
+   "stratum": "PLANTED",
+   "variables": [
+    "food1",
+    "food2"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {},
+   "note": "planted: written from one form by construction; the source names a field where this shape is standard"
+  },
+  {
+   "id": "PL-PH-3",
+   "kind": "PH",
+   "n": 2,
+   "body": "-1/1,0/1<=0/1;0/1,-1/1<=0/1;1/1,0/1<=2/1;1/1,2/1<=4/1",
+   "field": "electronics",
+   "source": "Two loads under current and power limits as linear constraints (Boyd and Vandenberghe 2004, Convex Optimization, ch. 4)",
+   "stratum": "PLANTED",
+   "variables": [
+    "load1",
+    "load2"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {},
+   "note": "planted: written from one form by construction; the source names a field where this shape is standard"
+  }
+ ],
+ "control_bases": [
+  {
+   "id": "CB-1",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:1/1*x1^1;E1:-9/1*x0^1|-1/5*x1^1",
+   "field": "physics",
+   "source": "Control base CB-1: heterogeneous dimensions, written for the kind-shuffle control",
+   "stratum": "CONTROL-BASE",
+   "variables": [
+    "x",
+    "v"
+   ],
+   "dims": [
+    [
+     "1",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "1",
+     "0",
+     "-1",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "x1^1": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x0^1": [
+      "0",
+      "0",
+      "-2",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {}
+  },
+  {
+   "id": "CB-2",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:1/1*x1^1;E1:-25/1*x0^1|-1/10*x1^1",
+   "field": "electronics",
+   "source": "Control base CB-2: heterogeneous dimensions, written for the kind-shuffle control",
+   "stratum": "CONTROL-BASE",
+   "variables": [
+    "q",
+    "i"
+   ],
+   "dims": [
+    [
+     "0",
+     "0",
+     "1",
+     "1",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "0",
+     "0",
+     "0",
+     "1",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "x1^1": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x0^1": [
+      "0",
+      "0",
+      "-2",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {}
+  },
+  {
+   "id": "CB-3",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:1/1*x1^1;E1:-4/1*x0^1|2/3*x0^3",
+   "field": "physics",
+   "source": "Control base CB-3: heterogeneous dimensions, written for the kind-shuffle control",
+   "stratum": "CONTROL-BASE",
+   "variables": [
+    "theta",
+    "omega"
+   ],
+   "dims": [
+    [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "0",
+     "0",
+     "-1",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "x1^1": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x0^1": [
+      "0",
+      "0",
+      "-2",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x0^3": [
+      "0",
+      "0",
+      "-2",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {}
+  },
+  {
+   "id": "CB-4",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:1/1|-1/1*x0^1|-1/2*x0^1*x1^1;E1:1/4*x0^1*x1^1|-1/1*x1^1",
+   "field": "chemistry",
+   "source": "Control base CB-4: heterogeneous dimensions, written for the kind-shuffle control",
+   "stratum": "CONTROL-BASE",
+   "variables": [
+    "c",
+    "T"
+   ],
+   "dims": [
+    [
+     "-3",
+     "0",
+     "0",
+     "0",
+     "0",
+     "1",
+     "0"
+    ],
+    [
+     "0",
+     "0",
+     "0",
+     "0",
+     "1",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "": [
+      "-3",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "1",
+      "0"
+     ],
+     "x0^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x0^1*x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "-1",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x0^1*x1^1": [
+      "3",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "-1",
+      "0"
+     ]
+    }
+   ],
+   "results": {}
+  },
+  {
+   "id": "CB-5",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:1/2*x0^1|-1/100*x0^1*x1^1;E1:1/50*x0^1*x1^1|-1/3*x1^1",
+   "field": "ecology",
+   "source": "Control base CB-5: heterogeneous dimensions, written for the kind-shuffle control",
+   "stratum": "CONTROL-BASE",
+   "variables": [
+    "B",
+    "N"
+   ],
+   "dims": [
+    [
+     "0",
+     "1",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "x0^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x0^1*x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x0^1*x1^1": [
+      "0",
+      "-1",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {}
+  },
+  {
+   "id": "CB-6",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:-1/2*x0^1|1/1*x1^1;E1:-1/5*x1^1",
+   "field": "physics",
+   "source": "Control base CB-6: heterogeneous dimensions, written for the kind-shuffle control",
+   "stratum": "CONTROL-BASE",
+   "variables": [
+    "h",
+    "m"
+   ],
+   "dims": [
+    [
+     "0",
+     "0",
+     "0",
+     "0",
+     "1",
+     "0",
+     "0"
+    ],
+    [
+     "-3",
+     "1",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "x0^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x1^1": [
+      "3",
+      "-1",
+      "-1",
+      "0",
+      "1",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {}
+  },
+  {
+   "id": "CB-7",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:-1/2*x0^1|1/1*x1^1;E1:-1/1*x1^1",
+   "field": "physics",
+   "source": "Control base CB-7: heterogeneous dimensions, written for the kind-shuffle control",
+   "stratum": "CONTROL-BASE",
+   "variables": [
+    "v",
+    "a"
+   ],
+   "dims": [
+    [
+     "1",
+     "0",
+     "-1",
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "1",
+     "0",
+     "-2",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "x0^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x1^1": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {}
+  },
+  {
+   "id": "CB-8",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:-1/2*x0^1;E1:1/10*x0^1|-1/5*x1^1",
+   "field": "pharmacology",
+   "source": "Control base CB-8: heterogeneous dimensions, written for the kind-shuffle control",
+   "stratum": "CONTROL-BASE",
+   "variables": [
+    "gut",
+    "plasma"
+   ],
+   "dims": [
+    [
+     "0",
+     "1",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "-3",
+     "1",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "x0^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x0^1": [
+      "-3",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {}
+  },
+  {
+   "id": "CB-9",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:-1/2*x0^1|1/4*x1^1;E1:-1/1*x1^1",
+   "field": "engineering",
+   "source": "Control base CB-9: heterogeneous dimensions, written for the kind-shuffle control",
+   "stratum": "CONTROL-BASE",
+   "variables": [
+    "h",
+    "q"
+   ],
+   "dims": [
+    [
+     "1",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "3",
+     "0",
+     "-1",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "x1^1": [
+      "-2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x0^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {}
+  },
+  {
+   "id": "CB-10",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:2/1*x1^1;E1:-1/3*x0^1|-1/4*x1^1",
+   "field": "electronics",
+   "source": "Control base CB-10: heterogeneous dimensions, written for the kind-shuffle control",
+   "stratum": "CONTROL-BASE",
+   "variables": [
+    "u",
+    "i"
+   ],
+   "dims": [
+    [
+     "2",
+     "1",
+     "-3",
+     "-1",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "0",
+     "0",
+     "0",
+     "1",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "x1^1": [
+      "2",
+      "1",
+      "-4",
+      "-2",
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x0^1": [
+      "-2",
+      "-1",
+      "2",
+      "2",
+      "0",
+      "0",
+      "0"
+     ],
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {}
+  }
+ ],
+ "kind_shuffled": [
+  {
+   "id": "CB-1-shuffled",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:1/1*x1^1;E1:-9/1*x0^1|-1/5*x1^1",
+   "field": "physics",
+   "source": "Control base CB-1: heterogeneous dimensions, written for the kind-shuffle control",
+   "stratum": "CONTROL-SHUFFLED",
+   "variables": [
+    "x",
+    "v"
+   ],
+   "dims": [
+    [
+     "1",
+     "0",
+     "-1",
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "1",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "x1^1": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x0^1": [
+      "0",
+      "0",
+      "-2",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {},
+   "twin_of": "CB-1"
+  },
+  {
+   "id": "CB-2-shuffled",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:1/1*x1^1;E1:-25/1*x0^1|-1/10*x1^1",
+   "field": "electronics",
+   "source": "Control base CB-2: heterogeneous dimensions, written for the kind-shuffle control",
+   "stratum": "CONTROL-SHUFFLED",
+   "variables": [
+    "q",
+    "i"
+   ],
+   "dims": [
+    [
+     "0",
+     "0",
+     "0",
+     "1",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "0",
+     "0",
+     "1",
+     "1",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "x1^1": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x0^1": [
+      "0",
+      "0",
+      "-2",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {},
+   "twin_of": "CB-2"
+  },
+  {
+   "id": "CB-3-shuffled",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:1/1*x1^1;E1:-4/1*x0^1|2/3*x0^3",
+   "field": "physics",
+   "source": "Control base CB-3: heterogeneous dimensions, written for the kind-shuffle control",
+   "stratum": "CONTROL-SHUFFLED",
+   "variables": [
+    "theta",
+    "omega"
+   ],
+   "dims": [
+    [
+     "0",
+     "0",
+     "-1",
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "x1^1": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x0^1": [
+      "0",
+      "0",
+      "-2",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x0^3": [
+      "0",
+      "0",
+      "-2",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {},
+   "twin_of": "CB-3"
+  },
+  {
+   "id": "CB-4-shuffled",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:1/1|-1/1*x0^1|-1/2*x0^1*x1^1;E1:1/4*x0^1*x1^1|-1/1*x1^1",
+   "field": "chemistry",
+   "source": "Control base CB-4: heterogeneous dimensions, written for the kind-shuffle control",
+   "stratum": "CONTROL-SHUFFLED",
+   "variables": [
+    "c",
+    "T"
+   ],
+   "dims": [
+    [
+     "0",
+     "0",
+     "0",
+     "0",
+     "1",
+     "0",
+     "0"
+    ],
+    [
+     "-3",
+     "0",
+     "0",
+     "0",
+     "0",
+     "1",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "": [
+      "-3",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "1",
+      "0"
+     ],
+     "x0^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x0^1*x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "-1",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x0^1*x1^1": [
+      "3",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "-1",
+      "0"
+     ]
+    }
+   ],
+   "results": {},
+   "twin_of": "CB-4"
+  },
+  {
+   "id": "CB-5-shuffled",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:1/2*x0^1|-1/100*x0^1*x1^1;E1:1/50*x0^1*x1^1|-1/3*x1^1",
+   "field": "ecology",
+   "source": "Control base CB-5: heterogeneous dimensions, written for the kind-shuffle control",
+   "stratum": "CONTROL-SHUFFLED",
+   "variables": [
+    "B",
+    "N"
+   ],
+   "dims": [
+    [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "0",
+     "1",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "x0^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x0^1*x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x0^1*x1^1": [
+      "0",
+      "-1",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {},
+   "twin_of": "CB-5"
+  },
+  {
+   "id": "CB-6-shuffled",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:-1/2*x0^1|1/1*x1^1;E1:-1/5*x1^1",
+   "field": "physics",
+   "source": "Control base CB-6: heterogeneous dimensions, written for the kind-shuffle control",
+   "stratum": "CONTROL-SHUFFLED",
+   "variables": [
+    "h",
+    "m"
+   ],
+   "dims": [
+    [
+     "-3",
+     "1",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "0",
+     "0",
+     "0",
+     "0",
+     "1",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "x0^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x1^1": [
+      "3",
+      "-1",
+      "-1",
+      "0",
+      "1",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {},
+   "twin_of": "CB-6"
+  },
+  {
+   "id": "CB-7-shuffled",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:-1/2*x0^1|1/1*x1^1;E1:-1/1*x1^1",
+   "field": "physics",
+   "source": "Control base CB-7: heterogeneous dimensions, written for the kind-shuffle control",
+   "stratum": "CONTROL-SHUFFLED",
+   "variables": [
+    "v",
+    "a"
+   ],
+   "dims": [
+    [
+     "1",
+     "0",
+     "-2",
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "1",
+     "0",
+     "-1",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "x0^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x1^1": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {},
+   "twin_of": "CB-7"
+  },
+  {
+   "id": "CB-8-shuffled",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:-1/2*x0^1;E1:1/10*x0^1|-1/5*x1^1",
+   "field": "pharmacology",
+   "source": "Control base CB-8: heterogeneous dimensions, written for the kind-shuffle control",
+   "stratum": "CONTROL-SHUFFLED",
+   "variables": [
+    "gut",
+    "plasma"
+   ],
+   "dims": [
+    [
+     "-3",
+     "1",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "0",
+     "1",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "x0^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x0^1": [
+      "-3",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {},
+   "twin_of": "CB-8"
+  },
+  {
+   "id": "CB-9-shuffled",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:-1/2*x0^1|1/4*x1^1;E1:-1/1*x1^1",
+   "field": "engineering",
+   "source": "Control base CB-9: heterogeneous dimensions, written for the kind-shuffle control",
+   "stratum": "CONTROL-SHUFFLED",
+   "variables": [
+    "h",
+    "q"
+   ],
+   "dims": [
+    [
+     "3",
+     "0",
+     "-1",
+     "0",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "1",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "x1^1": [
+      "-2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+     ],
+     "x0^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {},
+   "twin_of": "CB-9"
+  },
+  {
+   "id": "CB-10-shuffled",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:2/1*x1^1;E1:-1/3*x0^1|-1/4*x1^1",
+   "field": "electronics",
+   "source": "Control base CB-10: heterogeneous dimensions, written for the kind-shuffle control",
+   "stratum": "CONTROL-SHUFFLED",
+   "variables": [
+    "u",
+    "i"
+   ],
+   "dims": [
+    [
+     "0",
+     "0",
+     "0",
+     "1",
+     "0",
+     "0",
+     "0"
+    ],
+    [
+     "2",
+     "1",
+     "-3",
+     "-1",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "cdims": [
+    {
+     "x1^1": [
+      "2",
+      "1",
+      "-4",
+      "-2",
+      "0",
+      "0",
+      "0"
+     ]
+    },
+    {
+     "x0^1": [
+      "-2",
+      "-1",
+      "2",
+      "2",
+      "0",
+      "0",
+      "0"
+     ],
+     "x1^1": [
+      "0",
+      "0",
+      "-1",
+      "0",
+      "0",
+      "0",
+      "0"
+     ]
+    }
+   ],
+   "results": {},
+   "twin_of": "CB-10"
+  }
+ ],
+ "degree_shifted": [
+  {
+   "id": "CAT-VF-1-shifted",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:1/1*x1^2;E1:-4/1*x0^1|-1/2*x1^1",
+   "field": "physics",
+   "source": "Damped mass-spring oscillator, k/m = 4, c/m = 1/2 (Strogatz 1994, Nonlinear Dynamics and Chaos, ch. 5)",
+   "stratum": "CONTROL-SHIFTED",
+   "variables": [
+    "x",
+    "v"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {},
+   "twin_of": "CAT-VF-1"
+  },
+  {
+   "id": "CAT-VF-2-shifted",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:1/1*x1^2;E1:-16/1*x0^1|-1/2*x1^1",
+   "field": "electronics",
+   "source": "Series RLC circuit, R = 1/4 ohm, L = 1/2 H, C = 1/8 F (Horowitz and Hill 2015, The Art of Electronics, ch. 1)",
+   "stratum": "CONTROL-SHIFTED",
+   "variables": [
+    "q",
+    "i"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {},
+   "twin_of": "CAT-VF-2"
+  },
+  {
+   "id": "CAT-VF-3-shifted",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:-1/1*x0^2|1/1*x0^2*x1^1|1/10*x1^1;E1:1/2|-1/1*x0^2*x1^1|-1/10*x1^1",
+   "field": "chemistry",
+   "source": "Sel'kov glycolysis model, a = 1/10, b = 1/2 (Sel'kov 1968, Eur. J. Biochem. 4:79)",
+   "stratum": "CONTROL-SHIFTED",
+   "variables": [
+    "ADP",
+    "F6P"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {},
+   "twin_of": "CAT-VF-3"
+  },
+  {
+   "id": "CAT-VF-4-shifted",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:3/2*x0^1|-1/3*x0^3|-1/1*x1^1;E1:7/125|2/25*x0^1|-8/125*x1^1",
+   "field": "neuroscience",
+   "source": "FitzHugh-Nagumo model, a = 7/10, b = 4/5, epsilon = 2/25, I = 1/2 (FitzHugh 1961, Biophys. J. 1:445)",
+   "stratum": "CONTROL-SHIFTED",
+   "variables": [
+    "v",
+    "w"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {},
+   "twin_of": "CAT-VF-4"
+  },
+  {
+   "id": "PL-SIR-1-shifted",
+   "kind": "VF",
+   "n": 3,
+   "body": "E0:-3/10*x0^2*x1^1;E1:3/10*x0^1*x1^1|-1/10*x1^1;E2:1/10*x1^1",
+   "field": "epidemiology",
+   "source": "SIR epidemic model (Kermack and McKendrick 1927, Proc. R. Soc. A 115:700)",
+   "stratum": "CONTROL-SHIFTED",
+   "variables": [
+    "S",
+    "I",
+    "R"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {},
+   "note": "planted: written from one form by construction; the source names a field where this shape is standard",
+   "twin_of": "PL-SIR-1"
+  },
+  {
+   "id": "PL-SN-1-shifted",
+   "kind": "VF",
+   "n": 1,
+   "body": "E0:-1/1*x0^1|1/1*x0^2",
+   "field": "physics",
+   "source": "Overdamped particle in the potential V = x - x^3/3, the saddle-node normal form (Strogatz 1994, sec. 3.1)",
+   "stratum": "CONTROL-SHIFTED",
+   "variables": [
+    "x"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {},
+   "note": "planted: written from one form by construction; the source names a field where this shape is standard",
+   "twin_of": "PL-SN-1"
+  },
+  {
+   "id": "CB-1-shifted",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:1/1*x1^2;E1:-9/1*x0^1|-1/5*x1^1",
+   "field": "physics",
+   "source": "Control base CB-1: heterogeneous dimensions, written for the kind-shuffle control",
+   "stratum": "CONTROL-SHIFTED",
+   "variables": [
+    "x",
+    "v"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {},
+   "twin_of": "CB-1"
+  },
+  {
+   "id": "CB-2-shifted",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:1/1*x1^2;E1:-25/1*x0^1|-1/10*x1^1",
+   "field": "electronics",
+   "source": "Control base CB-2: heterogeneous dimensions, written for the kind-shuffle control",
+   "stratum": "CONTROL-SHIFTED",
+   "variables": [
+    "q",
+    "i"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {},
+   "twin_of": "CB-2"
+  },
+  {
+   "id": "CB-3-shifted",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:1/1*x1^2;E1:-4/1*x0^1|2/3*x0^3",
+   "field": "physics",
+   "source": "Control base CB-3: heterogeneous dimensions, written for the kind-shuffle control",
+   "stratum": "CONTROL-SHIFTED",
+   "variables": [
+    "theta",
+    "omega"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {},
+   "twin_of": "CB-3"
+  },
+  {
+   "id": "CB-4-shifted",
+   "kind": "VF",
+   "n": 2,
+   "body": "E0:-1/2*x0^1*x1^1;E1:1/4*x0^1*x1^1|-1/1*x1^1",
+   "field": "chemistry",
+   "source": "Control base CB-4: heterogeneous dimensions, written for the kind-shuffle control",
+   "stratum": "CONTROL-SHIFTED",
+   "variables": [
+    "c",
+    "T"
+   ],
+   "dims": null,
+   "cdims": null,
+   "results": {},
+   "twin_of": "CB-4"
+  }
+ ],
+ "log": [
+  {
+   "draw": "reaction",
+   "seed": 35501,
+   "skipped": "no validated candidate"
+  },
+  {
+   "draw": "reaction",
+   "seed": 35506,
+   "skipped": "no validated candidate"
+  },
+  {
+   "draw": "OT",
+   "candidate": "GEN-ALG-NONTRIVIAL-GROUP-REF-001",
+   "size": 2,
+   "skipped": "duplicate table"
+  },
+  {
+   "draw": "ODB",
+   "id": 4,
+   "skipped": "not polynomial (Call)"
+  },
+  {
+   "draw": "ODB",
+   "id": 5,
+   "skipped": "not polynomial (BinOp)"
+  },
+  {
+   "draw": "ODB",
+   "id": 6,
+   "skipped": "not polynomial (BinOp)"
+  },
+  {
+   "draw": "ODB",
+   "id": 7,
+   "skipped": "not polynomial (Call)"
+  },
+  {
+   "draw": "ODB",
+   "id": 10,
+   "skipped": "not polynomial (BinOp)"
+  },
+  {
+   "draw": "ODB",
+   "id": 11,
+   "skipped": "not polynomial (BinOp)"
+  },
+  {
+   "draw": "ODB",
+   "id": 12,
+   "skipped": "not polynomial (BinOp)"
+  },
+  {
+   "draw": "ODB",
+   "id": 13,
+   "skipped": "not polynomial (Call)"
+  },
+  {
+   "draw": "ODB",
+   "id": 14,
+   "skipped": "not polynomial (BinOp)"
+  },
+  {
+   "draw": "ODB",
+   "id": 15,
+   "skipped": "not polynomial (BinOp)"
+  },
+  {
+   "draw": "ODB",
+   "id": 16,
+   "skipped": "not polynomial (BinOp)"
+  },
+  {
+   "draw": "ODB",
+   "id": 18,
+   "skipped": "not polynomial (division by a non-constant)"
+  },
+  {
+   "draw": "ODB",
+   "id": 19,
+   "skipped": "not polynomial (division by a non-constant)"
+  },
+  {
+   "draw": "ODB",
+   "id": 20,
+   "skipped": "not polynomial (BinOp)"
+  },
+  {
+   "draw": "ODB",
+   "id": 21,
+   "skipped": "not polynomial (Call)"
+  },
+  {
+   "draw": "ODB",
+   "id": 22,
+   "skipped": "not polynomial (BinOp)"
+  },
+  {
+   "draw": "ODB",
+   "id": 23,
+   "skipped": "not polynomial (Call)"
+  },
+  {
+   "draw": "ODB",
+   "id": 28,
+   "skipped": "not polynomial (Call)"
+  },
+  {
+   "draw": "ODB",
+   "id": 29,
+   "skipped": "not polynomial (BinOp)"
+  },
+  {
+   "draw": "ODB",
+   "id": 32,
+   "skipped": "not polynomial (BinOp)"
+  },
+  {
+   "draw": "ODB",
+   "id": 33,
+   "skipped": "not polynomial (Call)"
+  },
+  {
+   "draw": "ODB",
+   "id": 34,
+   "skipped": "not polynomial (Call)"
+  },
+  {
+   "draw": "ODB",
+   "id": 35,
+   "skipped": "not polynomial (Call)"
+  },
+  {
+   "draw": "ODB",
+   "id": 36,
+   "skipped": "not polynomial (Call)"
+  },
+  {
+   "draw": "ODB",
+   "id": 37,
+   "skipped": "not polynomial (BinOp)"
+  },
+  {
+   "draw": "ODB",
+   "id": 38,
+   "skipped": "not polynomial (BinOp)"
+  },
+  {
+   "draw": "ODB",
+   "id": 39,
+   "skipped": "not polynomial (BinOp)"
+  },
+  {
+   "draw": "ODB",
+   "id": 40,
+   "skipped": "not polynomial (BinOp)"
+  },
+  {
+   "draw": "ODB",
+   "id": 41,
+   "skipped": "not polynomial (BinOp)"
+  },
+  {
+   "draw": "ODB",
+   "id": 42,
+   "skipped": "not polynomial (BinOp)"
+  },
+  {
+   "draw": "ODB",
+   "id": 43,
+   "skipped": "not polynomial (Call)"
+  },
+  {
+   "draw": "ODB",
+   "id": 44,
+   "skipped": "not polynomial (Call)"
+  },
+  {
+   "draw": "ODB",
+   "id": 45,
+   "skipped": "not polynomial (BinOp)"
+  },
+  {
+   "draw": "ODB",
+   "id": 46,
+   "skipped": "not polynomial (Call)"
+  },
+  {
+   "draw": "ODB",
+   "id": 47,
+   "skipped": "not polynomial (Call)"
+  },
+  {
+   "draw": "ODB",
+   "id": 48,
+   "skipped": "not polynomial (BinOp)"
+  },
+  {
+   "draw": "ODB",
+   "id": 49,
+   "skipped": "not polynomial (BinOp)"
+  },
+  {
+   "draw": "ODB",
+   "id": 50,
+   "skipped": "not polynomial (BinOp)"
+  },
+  {
+   "draw": "ODB",
+   "id": 51,
+   "skipped": "not polynomial (Call)"
+  },
+  {
+   "draw": "ODB",
+   "id": 53,
+   "skipped": "not polynomial (division by a non-constant)"
+  },
+  {
+   "draw": "ODB",
+   "id": 55,
+   "skipped": "dimension or constants unreadable"
+  },
+  {
+   "draw": "ODB",
+   "id": 56,
+   "skipped": "dimension or constants unreadable"
+  },
+  {
+   "draw": "ODB",
+   "id": 60,
+   "skipped": "not polynomial (BinOp)"
+  },
+  {
+   "draw": "ODB",
+   "id": 62,
+   "skipped": "not polynomial (Call)"
+  },
+  {
+   "draw": "IF",
+   "fallback": "CAT-IF-5",
+   "reason": "ODEBench supplied fewer than 4 families"
+  },
+  {
+   "draw": "IF",
+   "fallback": "CAT-IF-6",
+   "reason": "ODEBench supplied fewer than 4 families"
+  }
+ ]
+}
