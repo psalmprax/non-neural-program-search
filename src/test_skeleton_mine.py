@@ -71,7 +71,7 @@ def test_cluster_gates_and_transfers():
             vf("p3", 1, SN, "neuroscience", "src3")]
     res = M.mine(pool)
     (c,) = [c for c in res["clusters"] if "members" in c]
-    assert c["status"] == "LIFTED" and c["diversity"] == 3 and c["support"] == 3 and c["lift"]["transfers_checked"] == 6
+    assert c["status"] == "LIFTED" and c["diversity"] == 3 and c["support"] == 3 and c["lift"]["transfers_checked"] == 4   # 2 equilibria x 2 other members
     same_source = [dict(r, source="one") for r in pool]
     (c,) = [c for c in M.mine(same_source)["clusters"] if "members" in c]
     assert c["status"] == "SINGLE_SOURCE"
@@ -120,3 +120,48 @@ def test_null_model_is_deterministic_and_matched():
     kinds = {r["id"]: r["kind"] for r in drawn}
     assert all(x["kind"] == kinds[x["id"][5:].rsplit("-", 1)[0]] for x in a)
     assert all(K.parse(K.encode(x["kind"], x["n"], x["body"])) for x in a)
+
+
+# ---- replay in both directions (miner specification, section 6) ----
+
+def _records():
+    doc = json.load(open(os.path.join(os.path.dirname(__file__), "fixtures", "umsd_skeleton_fixtures_001.json")))
+    return doc["drawn"] + doc["planted"] + doc["control_bases"]
+
+
+def test_every_fixture_is_rebuilt_from_its_canonical_form():
+    for rec in _records():
+        sys_ = K.parse(M.record_bytes(rec))
+        if sys_.kind == K.PH:
+            sys_ = M.irredundant(sys_)[0]
+        can = K.canonical_of(sys_)
+        assert M._same_member(M.rebuild(can), sys_), rec["id"]
+
+
+def test_rebuild_notices_a_wrong_scale_or_a_lost_row():
+    import dataclasses
+    from fractions import Fraction
+    vf = K.parse(K.encode("VF", 2, OSC))
+    can = K.canonical_of(vf)
+    assert not M._same_member(M.rebuild(dataclasses.replace(can, lam=can.lam * 2)), vf)
+    ph = K.parse(K.encode("PH", 2, "-1/1,0/1<=0/1;0/1,-1/1<=0/1;1/1,2/1<=4/1"))
+    can = K.canonical_of(ph)
+    body = can.canonical[7:].decode().split(";")
+    short = dataclasses.replace(can, canonical=K.encode("PH", 2, ";".join(body[:-1])))
+    assert not M._same_member(M.rebuild(short), ph)
+
+
+def test_a_fault_shared_by_canonicalization_and_forward_replay_is_caught_by_the_rebuild(monkeypatch):
+    real = K.body_and_lambda
+
+    def drops_last_row(sys_, s):
+        body, lam = real(sys_, s)
+        if sys_.kind == K.PH and ";" in body:
+            body = body.rsplit(";", 1)[0]
+        return body, lam
+    rows = "-1/1,0/1<=0/1;0/1,-1/1<=0/1;1/1,0/1<=2/1;1/1,2/1<=4/1"
+    pool = [{"id": f"p{i}", "kind": "PH", "n": 2, "body": rows, "field": f, "source": f"s{i}"}
+            for i, f in enumerate(["economics", "ecology", "electronics"])]
+    monkeypatch.setattr(K, "body_and_lambda", drops_last_row)
+    (c,) = [c for c in M.mine(pool)["clusters"] if "members" in c]
+    assert c["status"] == "REPLAY_FAIL"

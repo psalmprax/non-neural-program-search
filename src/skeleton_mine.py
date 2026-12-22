@@ -180,11 +180,47 @@ def _results_hold(field, invariants, equilibria):
     return all(all(_eval(fk, x) == 0 for fk in field) for x in equilibria)
 
 
+def rebuild(can: K.Canonical) -> K.System:
+    """The member rebuilt from the canonical system with its sigma and lambda (section 6): canonical variable j is the
+    member's variable tau(j), tau = sigma^-1, and every coefficient is multiplied back by lambda."""
+    c = K.parse(can.canonical)
+    n, sigma, lam = c.n, can.sigma, can.lam
+    tau = [0] * n
+    for i, j in enumerate(sigma):
+        tau[j] = i
+    tau = tuple(tau)
+    if c.kind == K.VF:
+        eqs = [None] * n
+        for j, eq in enumerate(c.data):
+            eqs[tau[j]] = tuple((K._rename(m, tau), v * lam) for m, v in eq)
+        return K.System(K.VF, n, tuple(eqs))
+    if c.kind == K.PI:
+        return K.System(K.PI, n, (tuple((K._rename(m, tau), v * lam) for m, v in c.data[0]),))
+    if c.kind == K.IF:
+        return K.System(K.IF, n, tuple(tuple((K._rename(m, tau), v) for m, v in g) for g in c.data))
+    if c.kind == K.PH:
+        return K.System(K.PH, n, tuple((tuple(a[sigma[i]] for i in range(n)), b) for a, b in c.data))
+    table = tuple(tuple(tau[c.data[sigma[a]][sigma[b]]] for b in range(n)) for a in range(n))
+    return K.System(K.OT, n, table)
+
+
+def _same_member(rebuilt: K.System, sys_: K.System) -> bool:
+    """Equal as the member's own input, up to what the input grammar leaves free: term order (VF, PI exactly, with
+    their scale), the basis of a span (IF) and the order and positive scale of rows (PH); OT exactly."""
+    ident = tuple(range(sys_.n))
+    if sys_.kind in (K.VF, K.PI):
+        return [dict(e) for e in rebuilt.data] == [dict(e) for e in sys_.data]
+    if sys_.kind in (K.IF, K.PH):
+        return K.body_and_lambda(rebuilt, ident)[0] == K.body_and_lambda(sys_, ident)[0]
+    return tuple(map(tuple, rebuilt.data)) == tuple(map(tuple, sys_.data))
+
+
 def lift(members: list[tuple[dict, dict, K.System, K.Canonical]]) -> tuple[str, dict]:
-    """Replay every member from the canonical form, and carry every declared result to every member."""
+    """Replay every member both ways (its sigma and lambda carry it to the canonical body, and the canonical system
+    rebuilt with them is the member's own input), then carry every declared result to every other member."""
     canonical_body = members[0][3].body
     for rec, out, sys_, can in members:
-        if K.apply(sys_, can.sigma, can.lam) != canonical_body:
+        if K.apply(sys_, can.sigma, can.lam) != canonical_body or not _same_member(rebuild(can), sys_):
             return "REPLAY_FAIL", {"member": rec["id"]}
     transfers = 0
     if members[0][2].kind == K.VF:
@@ -195,6 +231,10 @@ def lift(members: list[tuple[dict, dict, K.System, K.Canonical]]) -> tuple[str, 
             if not invs and not eqs:
                 continue
             for b_rec, b_out, b_sys, b_can in members:
+                if b_rec is a_rec:
+                    if not _results_hold([dict(e) for e in a_sys.data], invs, eqs):
+                        return "TRANSFER_FAIL", {"from": a_rec["id"], "to": a_rec["id"]}
+                    continue
                 inv_sigma_b = {c: j for j, c in enumerate(b_can.sigma)}
                 to_b = [inv_sigma_b[a_can.sigma[i]] for i in range(a_sys.n)]   # A's variable i is B's variable to_b[i]
                 b_invs = [{tuple(m[to_b.index(j)] for j in range(b_sys.n)): c for m, c in inv.items()} for inv in invs]

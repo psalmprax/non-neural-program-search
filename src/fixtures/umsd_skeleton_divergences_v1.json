@@ -7,7 +7,7 @@
     {
       "id": "DIV-001",
       "found": "2026-12-22",
-      "found_by": "hand-written grammar probe (53 edge inputs), run before the frozen differential fuzz",
+      "found_by": "hand-written grammar probe of 53 edge inputs, run before the differential fuzz was frozen",
       "input_line": "534B454C310201",
       "python_output_before_repair": "534b454c310201\t02dc878d3447b2c644e402e2d6bdfd0d7575193038bd0fd6918bf943e7d9fea5\t1\t0\t1/1",
       "rust_output": "ERROR\tnot lowercase hexadecimal at offset 2",
@@ -20,7 +20,7 @@
     {
       "id": "DIV-002",
       "found": "2026-12-22",
-      "found_by": "hand-written grammar probe, run before the frozen differential fuzz",
+      "found_by": "follow-up check of the reference's batch command (blank input line), prompted by the reading the Rust author's README states for blank lines; run before the differential fuzz was frozen",
       "input_line": "",
       "python_output_before_repair": "(no output line: the reference's batch mode skipped blank input lines, so every later output was off by one)",
       "rust_output": "ERROR\tinput has 0 bytes, shorter than the 7-byte header",
@@ -33,7 +33,7 @@
     {
       "id": "DIV-003",
       "found": "2026-12-22",
-      "found_by": "hand-written grammar probe, run before the frozen differential fuzz",
+      "found_by": "follow-up check of the reference's batch command (trailing carriage return, inner space), prompted by the reading the Rust author's README states for stray carriage returns; run before the differential fuzz was frozen",
       "input_line": "534b454c310201\r",
       "python_output_before_repair": "534b454c310201\t02dc878d3447b2c644e402e2d6bdfd0d7575193038bd0fd6918bf943e7d9fea5\t1\t0\t1/1",
       "rust_output": "ERROR\thex input has odd length 15",
@@ -43,5 +43,6 @@
       "expected_after_repair": "ERROR",
       "status": "repaired in the reference (src/skeleton_canon.py batch_line and main), commit after d1982e6"
     }
-  ]
+  ],
+  "provenance_note": "found_by corrected on 22 December 2026 after the independent review: only DIV-001 came from the 53-input probe (which calls batch_line in process and contains no whitespace); DIV-002 and DIV-003 came from a follow-up check of the batch command."
 }

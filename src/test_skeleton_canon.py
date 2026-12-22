@@ -3,6 +3,7 @@ T-BS1 to T-BS10 of docs/umsd_skeleton_miner_v0.1.md (T-BS4 needs the independent
 import json
 import os
 import random
+import re
 import subprocess
 import sys
 import zlib
@@ -190,24 +191,59 @@ def test_tbs8_idempotent(rec):
 
 
 # ----------------------------------------------------------------------------------------------------- T-BS9
-def _orbit_by_transpositions(sys_):
-    n = sys_.n
-    seen, frontier = set(), [tuple(range(n))]
-    perms = {tuple(range(n))}
+_FACTOR = re.compile(r"x(\d+)\^")
+
+
+def _text_relabel(kind, n, body, sigma):
+    """Rename the variables of an input by editing its text (sigma[i] = new index of variable i), without any of the
+    reference's own renaming code: the oracle of section 9 must be able to catch a mistake there."""
+    sub = lambda text: _FACTOR.sub(lambda m: f"x{sigma[int(m.group(1))]}^", text)
+    if kind == "VF":
+        eqs = []
+        for part in body.split(";"):
+            label, rhs = part.split(":", 1)
+            eqs.append(f"E{sigma[int(label[1:])]}:" + sub(rhs))
+        return ";".join(eqs)
+    if kind in ("PI", "IF"):
+        return sub(body)
+    if kind == "PH":
+        rows = []
+        for row in (body.split(";") if body else []):
+            a, b = row.split("<=")
+            a = a.split(",")
+            new = [None] * n
+            for i, v in enumerate(a):
+                new[sigma[i]] = v
+            rows.append(",".join(new) + "<=" + b)
+        return ";".join(rows)
+    t = [int(v) for v in body.split(",")]
+    new = [0] * (n * n)
+    for a in range(n):
+        for b in range(n):
+            new[sigma[a] * n + sigma[b]] = sigma[t[a * n + b]]
+    return ",".join(map(str, new))
+
+
+def _orbit_by_transpositions(kind, n, body):
+    """Section 9: apply the adjacent transpositions to the input, repeatedly, until no new body appears; the body of
+    each relabelled input is taken at the identity, so the reference's permutation code is not used."""
+    ident = tuple(range(n))
+    body_of = lambda text: K.body_and_lambda(K.parse(enc(kind, n, text)), ident)[0]
+    seen = {body_of(body): body}
+    frontier = [body]
     while frontier:
         nxt = []
-        for p in frontier:
+        for text in frontier:
             for i in range(n - 1):
-                q = list(p)
-                q[i], q[i + 1] = q[i + 1], q[i]
-                q = tuple(q)
-                if q not in perms:
-                    perms.add(q)
-                    nxt.append(q)
+                swap = list(ident)
+                swap[i], swap[i + 1] = swap[i + 1], swap[i]
+                moved = _text_relabel(kind, n, text, swap)
+                key = body_of(moved)
+                if key not in seen:
+                    seen[key] = moved
+                    nxt.append(moved)
         frontier = nxt
-    for p in perms:
-        seen.add(K.body_and_lambda(sys_, p)[0])
-    return seen
+    return set(seen)
 
 
 def _random_system(rng, kind, n):
@@ -240,7 +276,7 @@ def test_tbs9_orbit_completeness_small_n(kind):
         n = rng.randrange(1, 5)
         data = _random_system(rng, kind, n)
         sys_ = K.parse(data)
-        orbit = _orbit_by_transpositions(sys_)
+        orbit = _orbit_by_transpositions(kind, n, data[7:].decode())
         c = K.canonical_of(sys_)
         assert c.body == min(orbit, key=lambda b: b.encode()) and c.orbit_size == len(orbit)
         assert K.apply(sys_, c.sigma, c.lam) == c.body       # reachability through explain
@@ -249,7 +285,7 @@ def test_tbs9_orbit_completeness_small_n(kind):
 @pytest.mark.parametrize("rec", [r for r in RECORDS if r["n"] <= 4], ids=lambda r: r["id"])
 def test_tbs9_every_fixture(rec):
     sys_ = K.parse(enc(rec["kind"], rec["n"], rec["body"]))
-    orbit = _orbit_by_transpositions(sys_)
+    orbit = _orbit_by_transpositions(rec["kind"], rec["n"], rec["body"])
     c = K.canonical_of(sys_)
     assert c.body == min(orbit, key=lambda b: b.encode()) and c.orbit_size == len(orbit)
     assert K.apply(sys_, c.sigma, c.lam) == c.body
