@@ -1,0 +1,47 @@
+{
+  "description": "Permanent divergence set for T-BS4 (docs/umsd_skeleton_canonical_form_v1.1.md, section 11): every input on which the Python reference (src/skeleton_canon.py) and the independent Rust implementation (psalmprax/axiom-gtc, rust/skeleton_canon) disagreed, smallest form, with the verdict recorded before any repair. Inputs are batch-mode lines (section 7). Tests re-run every entry against both implementations.",
+  "spec": "docs/umsd_skeleton_canonical_form_v1.1.md",
+  "spec_sha256": "839342570f40e117ee30469dcd36d3b2d5201020a4604f56fa1ba3a905dd001c",
+  "rust_commit": "d53d0e74773f9bda68f6d4d128f9f122591071c3",
+  "entries": [
+    {
+      "id": "DIV-001",
+      "found": "2026-12-22",
+      "found_by": "hand-written grammar probe (53 edge inputs), run before the frozen differential fuzz",
+      "input_line": "534B454C310201",
+      "python_output_before_repair": "534b454c310201\t02dc878d3447b2c644e402e2d6bdfd0d7575193038bd0fd6918bf943e7d9fea5\t1\t0\t1/1",
+      "rust_output": "ERROR\tnot lowercase hexadecimal at offset 2",
+      "verdict": "rust",
+      "basis": "Section 7: an input line is the lowercase hexadecimal of its bytes. Uppercase digits are not that encoding; the reference's decoder (bytes.fromhex) accepted them.",
+      "oracle": "specification text; the section 9 oracles do not cover the batch encoding",
+      "expected_after_repair": "ERROR",
+      "status": "verdict recorded; repair pending"
+    },
+    {
+      "id": "DIV-002",
+      "found": "2026-12-22",
+      "found_by": "hand-written grammar probe, run before the frozen differential fuzz",
+      "input_line": "",
+      "python_output_before_repair": "(no output line: the reference's batch mode skipped blank input lines, so every later output was off by one)",
+      "rust_output": "ERROR\tinput has 0 bytes, shorter than the 7-byte header",
+      "verdict": "rust",
+      "basis": "Section 7: one output line per input line. An empty line is a zero-byte input, which is invalid, so it gets an ERROR line.",
+      "oracle": "specification text; the section 9 oracles do not cover the batch encoding",
+      "expected_after_repair": "ERROR",
+      "status": "verdict recorded; repair pending"
+    },
+    {
+      "id": "DIV-003",
+      "found": "2026-12-22",
+      "found_by": "hand-written grammar probe, run before the frozen differential fuzz",
+      "input_line": "534b454c310201\r",
+      "python_output_before_repair": "534b454c310201\t02dc878d3447b2c644e402e2d6bdfd0d7575193038bd0fd6918bf943e7d9fea5\t1\t0\t1/1",
+      "rust_output": "ERROR\thex input has odd length 15",
+      "verdict": "rust",
+      "basis": "Section 7: lowercase hexadecimal, nothing else on the line. The reference stripped surrounding whitespace and bytes.fromhex skipped whitespace inside the line (53 4b... was accepted too).",
+      "oracle": "specification text; the section 9 oracles do not cover the batch encoding",
+      "expected_after_repair": "ERROR",
+      "status": "verdict recorded; repair pending"
+    }
+  ]
+}
