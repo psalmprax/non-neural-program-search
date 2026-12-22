@@ -15,7 +15,7 @@
       "basis": "Section 7: an input line is the lowercase hexadecimal of its bytes. Uppercase digits are not that encoding; the reference's decoder (bytes.fromhex) accepted them.",
       "oracle": "specification text; the section 9 oracles do not cover the batch encoding",
       "expected_after_repair": "ERROR",
-      "status": "verdict recorded; repair pending"
+      "status": "repaired in the reference (src/skeleton_canon.py batch_line and main), commit after d1982e6"
     },
     {
       "id": "DIV-002",
@@ -28,7 +28,7 @@
       "basis": "Section 7: one output line per input line. An empty line is a zero-byte input, which is invalid, so it gets an ERROR line.",
       "oracle": "specification text; the section 9 oracles do not cover the batch encoding",
       "expected_after_repair": "ERROR",
-      "status": "verdict recorded; repair pending"
+      "status": "repaired in the reference (src/skeleton_canon.py batch_line and main), commit after d1982e6"
     },
     {
       "id": "DIV-003",
@@ -41,7 +41,7 @@
       "basis": "Section 7: lowercase hexadecimal, nothing else on the line. The reference stripped surrounding whitespace and bytes.fromhex skipped whitespace inside the line (53 4b... was accepted too).",
       "oracle": "specification text; the section 9 oracles do not cover the batch encoding",
       "expected_after_repair": "ERROR",
-      "status": "verdict recorded; repair pending"
+      "status": "repaired in the reference (src/skeleton_canon.py batch_line and main), commit after d1982e6"
     }
   ]
 }

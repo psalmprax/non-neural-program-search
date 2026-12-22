@@ -318,9 +318,18 @@ def apply(sys_: System, s: tuple, lam: Fraction) -> str:
 
 
 # --------------------------------------------------------------------------------------------------- batch mode
+_HEX_LINE = re.compile(r"(?:[0-9a-f]{2})*")
+
+
 def batch_line(line: str) -> str:
+    """One batch-mode line (section 7): the lowercase hexadecimal of the input bytes and nothing else (no
+    uppercase, no whitespace; only a trailing newline is removed). An empty line is a zero-byte input."""
+    if line.endswith("\n"):
+        line = line[:-1]
+    if not _HEX_LINE.fullmatch(line):
+        return "ERROR\tnot lowercase hexadecimal of even length"
     try:
-        data = bytes.fromhex(line.strip())
+        data = bytes.fromhex(line)
         c = canonical_of(parse(data))
     except (SkeletonInputError, ValueError) as exc:
         return f"ERROR\t{str(exc).replace(chr(9), ' ')}"
@@ -332,9 +341,8 @@ def main(argv=None) -> int:
     if argv != ["--batch"]:
         print(__doc__)
         return 2
-    for line in sys.stdin:
-        if line.strip():
-            sys.stdout.write(batch_line(line) + "\n")
+    for line in sys.stdin:                      # one output line for every input line, blank ones included
+        sys.stdout.write(batch_line(line) + "\n")
     return 0
 
 

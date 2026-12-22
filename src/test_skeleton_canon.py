@@ -264,3 +264,40 @@ def test_tbs4_independent_rust_implementation_agrees_on_every_fixture():
     assert len(theirs) == len(ours)
     diverging = [(r["id"], a, b) for r, a, b in zip(RECORDS, ours, theirs) if a != b]
     assert diverging == []
+
+
+# ---- the permanent divergence set (section 11) ----
+
+DIVERGENCES = os.path.join(HERE, "fixtures", "umsd_skeleton_divergences_v1.json")
+
+
+def _token(line):
+    return "ERROR" if line.startswith("ERROR") else line
+
+
+def _batch(cmd, lines):
+    out = subprocess.run(cmd, input="".join(x + "\n" for x in lines), capture_output=True, text=True, check=True).stdout
+    return out.split("\n")[:-1]
+
+
+def test_divergence_set_holds_for_the_reference():
+    entries = json.load(open(DIVERGENCES))["entries"]
+    assert entries, "the divergence set is never empty once a divergence has been found"
+    lines = [e["input_line"] for e in entries]
+    got = _batch([sys.executable, os.path.join(HERE, "skeleton_canon.py"), "--batch"], lines)
+    assert len(got) == len(lines)                      # one output line per input line, blank ones included
+    for e, g in zip(entries, got):
+        assert _token(g) == e["expected_after_repair"], e["id"]
+
+
+@pytest.mark.skipif(not RUST and os.environ.get("SKELETON_REQUIRE_RUST") != "1", reason="no Rust build given (SKELETON_CANON_RUST)")
+def test_divergence_set_holds_for_the_rust_build():
+    entries = json.load(open(DIVERGENCES))["entries"]
+    got = _batch([RUST], [e["input_line"] for e in entries])
+    assert [_token(g) for g in got] == [e["expected_after_repair"] for e in entries]
+
+
+def test_batch_mode_keeps_one_output_line_per_input_line():
+    good = K.encode("PI", 1, "1/1*x0^1").hex()
+    got = _batch([sys.executable, os.path.join(HERE, "skeleton_canon.py"), "--batch"], ["", good, good.upper(), good + " "])
+    assert [_token(g) for g in got] == ["ERROR", K.batch_line(good), "ERROR", "ERROR"]
