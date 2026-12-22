@@ -2,7 +2,8 @@ name: UMSD Phase 1 and 2 software
 
 # The C adversary generator (src/adversary_gen, levels L1 and L3) built and tested with gcc and clang, then the
 # Phase 1 orchestrator (src/holdout_tiers.py, with L2 in Z3), the vendored H2 ledger and the Phase 2 definition
-# discovery tests, with the generator required. No study runs here.
+# discovery tests, with the generator required, and the saved rows of the two studies against their summaries. No study
+# runs here.
 
 on:
   push:
@@ -21,6 +22,15 @@ on:
       - "src/test_holdout_tiers.py"
       - "src/test_vendor_ledger.py"
       - "src/test_definition_mdl.py"
+      - "src/etp_laws.py"
+      - "src/umsd/axiom_proposer_v3.py"
+      - "src/umsd/axiom_proposers.py"
+      - "src/test_axiom_proposer_v3.py"
+      - "src/test_umsd_studies.py"
+      - "scripts/umsd_holdout/**"
+      - "scripts/umsd_definitions/**"
+      - "results/umsd_holdout_001/**"
+      - "results/umsd_definitions_001/**"
       - "src/fixtures/umsd_holdout_h1_calibration_v1.json"
       - "src/fixtures/umsd_definition_dev_corpus_v0.json"
       - "src/fixtures/umsd_gen_posthoc_square_commutation_v1.json"
@@ -41,6 +51,15 @@ on:
       - "src/test_holdout_tiers.py"
       - "src/test_vendor_ledger.py"
       - "src/test_definition_mdl.py"
+      - "src/etp_laws.py"
+      - "src/umsd/axiom_proposer_v3.py"
+      - "src/umsd/axiom_proposers.py"
+      - "src/test_axiom_proposer_v3.py"
+      - "src/test_umsd_studies.py"
+      - "scripts/umsd_holdout/**"
+      - "scripts/umsd_definitions/**"
+      - "results/umsd_holdout_001/**"
+      - "results/umsd_definitions_001/**"
       - "src/fixtures/umsd_holdout_h1_calibration_v1.json"
       - "src/fixtures/umsd_definition_dev_corpus_v0.json"
       - "src/fixtures/umsd_gen_posthoc_square_commutation_v1.json"
@@ -72,4 +91,4 @@ jobs:
       - name: Phase 1 and Phase 2 tests, with the generator required
         env:
           HOLDOUT_REQUIRE_ADVGEN: "1"
-        run: PYTHONPATH=src python -m pytest -q -rs src/test_holdout_tiers.py src/test_vendor_ledger.py src/test_definition_mdl.py
+        run: PYTHONPATH=src python -m pytest -q -rs src/test_holdout_tiers.py src/test_vendor_ledger.py src/test_definition_mdl.py src/test_axiom_proposer_v3.py src/test_umsd_studies.py

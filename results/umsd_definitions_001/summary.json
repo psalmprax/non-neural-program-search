@@ -1,0 +1,56 @@
+{
+ "Q1": {
+  "transferred": 3,
+  "admitted": 3,
+  "pass": true,
+  "random_sets_that_pass": 200
+ },
+ "Q2": {
+  "saving": 0.11713395638629283,
+  "random_at_least_as_high": 51,
+  "p": 0.25870646766169153,
+  "pass": false,
+  "random_min_median_max": [
+   0.10903426791277258,
+   0.11401869158878504,
+   0.13457943925233645
+  ]
+ },
+ "Q3": {
+  "jaccard": [
+   0.5,
+   0.6666666666666666,
+   0.6666666666666666
+  ],
+  "pass": false,
+  "random_sets_that_pass": 171
+ },
+ "definitions": [
+  "(x·y)·z",
+  "x·(y·(z·x))",
+  "x·(y·z)"
+ ],
+ "definitions_of_random_sets": {
+  "(x·y)·z, x·(y·z)": 150,
+  "(x·y)·z, x·(x·y), x·(y·z)": 21,
+  "(x·y)·y, (x·y)·z, x·(y·z)": 12,
+  "(x·x)·y, (x·y)·z, x·(y·z)": 6,
+  "(x·y)·x, (x·y)·z, x·(y·z)": 4,
+  "(x·y)·z, x·(y·y), x·(y·z)": 4,
+  "(x·y)·z, x·(y·x), x·(y·z)": 2,
+  "(x·x)·y, (x·y)·y, (x·y)·z, x·(y·z)": 1
+ },
+ "declarations_charged": {
+  "real": 320,
+  "random_median": 332.0,
+  "random_at_least_as_high": 195
+ },
+ "accepted_by_cycle": [
+  true,
+  true,
+  false
+ ],
+ "kill_rule": false,
+ "equivalence_flags": 0,
+ "seconds": 149.7
+}
