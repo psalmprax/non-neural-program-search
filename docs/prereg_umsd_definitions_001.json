@@ -1,0 +1,24 @@
+{
+ "study": "UMSD-DEFINITIONS-001",
+ "code_sha256": {
+  "scripts/umsd_definitions/study_001.py": "bae21a65996e29dc464a9b2f3d30f7474a26f135e73460cc7b4ec78cb9d8efd1",
+  "src/definition_mdl.py": "5a0bc85a04e318e04e6e30a6d1981bdef98804b3fd14da4ee70c599ac77be012",
+  "src/definition_transfer.py": "8bd890291820993a85a037315c5701063799b21b47fbd95f815b7534a7c2eda3",
+  "src/etp_laws.py": "44f5ff6f036a7414aee5ab4b8d46aada4458b88c6b65179971fa344d4537b79d",
+  "src/holdout_tiers.py": "3e971ff969ed268edc57eed0699e22171c100a5bbf1df7f48be77fe51dd5eeca",
+  "src/skeleton_store.py": "72231c6d16f6b93ba58946bea97265570da689a698025bfd00445bb3e9a8878a"
+ },
+ "model_sha256": [
+  "d5eee89cd562ba97952e202fe034729c1268e92c8e58cf040d46df17868830b6",
+  "17f0801562ac38d4988b05e0bb14a67861d46c103f638d3d2d864778f4d4dd3a"
+ ],
+ "packed_table_sha256": "8436e0f18646f2cda99313a803431d3b86913ea54403a3caa77c99401cb5a0ea",
+ "etp_commit": "c680a76783d26778c910823416cc40a48df7518d",
+ "theories": 5,
+ "laws_per_theory": 24,
+ "cycles": 3,
+ "min_consequences": 60,
+ "seed": 42001,
+ "null_seed": 42100,
+ "nulls": 200
+}
