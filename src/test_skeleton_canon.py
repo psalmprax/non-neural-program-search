@@ -142,12 +142,17 @@ def test_tbs5_scale(rec):
         assert flipped == base
     else:
         assert flipped != base                      # a negative scale turns every halfspace round
+        rows = K.parse(enc("PH", rec["n"], rec["body"])).data      # and a different positive scale on each row
+        per_row = ";".join(",".join(K.fmt(v * k) for v in a) + "<=" + K.fmt(b * k)
+                           for (a, b), k in zip(rows, [Fraction(2), Fraction(3, 7)] * len(rows)))
+        assert K.canonicalize(enc("PH", rec["n"], per_row)) == base
 
 
 # ----------------------------------------------------------------------------------------------------- T-BS3
 def test_tbs3_hash_seeds_in_separate_processes():
     code = ("import json,sys; sys.path.insert(0, %r); import skeleton_canon as K;"
-            "doc=json.load(open(%r)); rs=doc['drawn']+doc['planted']+doc['control_bases'];"
+            "doc=json.load(open(%r)); rs=doc['drawn']+doc['planted']+doc['control_bases']+doc['kind_shuffled']"
+            "+doc['degree_shifted'];"
             "print(''.join(K.canonical_sha(K.encode(r['kind'],r['n'],r['body'])).hex() for r in rs))") % (HERE, FIXTURES)
     outs = set()
     for seed in ("0", "1", "12345"):
@@ -239,6 +244,15 @@ def test_tbs9_orbit_completeness_small_n(kind):
         c = K.canonical_of(sys_)
         assert c.body == min(orbit, key=lambda b: b.encode()) and c.orbit_size == len(orbit)
         assert K.apply(sys_, c.sigma, c.lam) == c.body       # reachability through explain
+
+
+@pytest.mark.parametrize("rec", [r for r in RECORDS if r["n"] <= 4], ids=lambda r: r["id"])
+def test_tbs9_every_fixture(rec):
+    sys_ = K.parse(enc(rec["kind"], rec["n"], rec["body"]))
+    orbit = _orbit_by_transpositions(sys_)
+    c = K.canonical_of(sys_)
+    assert c.body == min(orbit, key=lambda b: b.encode()) and c.orbit_size == len(orbit)
+    assert K.apply(sys_, c.sigma, c.lam) == c.body
 
 
 # ---------------------------------------------------------------------------------------------------- T-BS10

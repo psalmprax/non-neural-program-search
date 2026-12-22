@@ -1,0 +1,84 @@
+name: UMSD skeleton miner (Phase 0)
+
+# T-BS1 to T-BS10 of docs/umsd_skeleton_miner_v0.1.md. T-BS4 runs against the independent Rust implementation of
+# docs/umsd_skeleton_canonical_form_v1.1.md (psalmprax/axiom-gtc, rust/skeleton_canon), built here with Rust 1.85.1 at
+# the pinned commit below; the two meet only through the batch interface. A small slice of the registered
+# differential fuzz (scripts/umsd_skeleton/differential_fuzz.py, scale 0.005) runs on every change; the full
+# 1,002,000 cases are the registered check, run once per canonicalizer change.
+
+on:
+  push:
+    branches: [stage]
+    paths:
+      - "src/skeleton_*.py"
+      - "src/test_skeleton_*.py"
+      - "src/fixtures/umsd_skeleton_*.json"
+      - "src/umsd/polyhedral_equivalence.py"
+      - "scripts/umsd_skeleton/**"
+      - "docs/umsd_skeleton_canonical_form_v1.1.md"
+      - ".github/workflows/umsd-skeleton.yml"
+  pull_request:
+    branches: [stage]
+    paths:
+      - "src/skeleton_*.py"
+      - "src/test_skeleton_*.py"
+      - "src/fixtures/umsd_skeleton_*.json"
+      - "src/umsd/polyhedral_equivalence.py"
+      - "scripts/umsd_skeleton/**"
+      - "docs/umsd_skeleton_canonical_form_v1.1.md"
+      - ".github/workflows/umsd-skeleton.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: umsd-skeleton-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  AXIOM_GTC_COMMIT: 33052ba29eab89224acfcba384b317d391e0cdf1
+
+jobs:
+  skeleton:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out the independent Rust implementation at the pinned commit
+        uses: actions/checkout@v4
+        with:
+          repository: psalmprax/axiom-gtc
+          ref: ${{ env.AXIOM_GTC_COMMIT }}
+          path: axiom-gtc
+          persist-credentials: false
+      - name: Build it with Rust 1.85.1
+        run: |
+          rustup toolchain install 1.85.1 --profile minimal
+          cargo +1.85.1 build --release --locked --manifest-path axiom-gtc/rust/skeleton_canon/Cargo.toml
+          cargo +1.85.1 test --locked --manifest-path axiom-gtc/rust/skeleton_canon/Cargo.toml
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pytest
+        run: python -m pip install pytest
+      - name: T-BS1 to T-BS10, with T-BS4 required
+        env:
+          SKELETON_REQUIRE_RUST: "1"
+          SKELETON_CANON_RUST: ${{ github.workspace }}/axiom-gtc/rust/skeleton_canon/target/release/skeleton-canon
+        run: PYTHONPATH=src python -m pytest -q -rs src/test_skeleton_canon.py src/test_skeleton_mine.py
+      - name: Differential fuzz slice (set G and 0.5% of classes A to E)
+        run: >
+          PYTHONPATH=src python scripts/umsd_skeleton/differential_fuzz.py run
+          --rust axiom-gtc/rust/skeleton_canon/target/release/skeleton-canon
+          --report fuzz_slice.json --divergences fuzz_slice_divergences.jsonl
+          --scale 0.005 --rust-commit "$AXIOM_GTC_COMMIT"
+      - name: Upload the fuzz report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: umsd-skeleton-fuzz-slice
+          if-no-files-found: warn
+          retention-days: 30
+          path: |
+            fuzz_slice.json
+            fuzz_slice_divergences.jsonl
