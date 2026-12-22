@@ -53,10 +53,60 @@ def test_a_cycle_respects_the_caps_and_both_cost_models_agree():
     assert D.audit_overlap(a["live"], b["live"]) == {"jaccard": 1.0, "suspect": False}
 
 
-def test_retirement_of_an_unused_definition():
+def test_retirement_of_unused_and_of_costly_definitions_leaves_the_callers_copies_alone():
     stale = D.Definition("D0_9", M(M(M(H(0), H(0)), H(0)), H(0)), "test")     # occurs nowhere in the corpus
-    out = D.run_cycle(C["source"], [stale], D.MODEL_A, 2)
-    assert stale.status == "RETIRED" and stale not in out["live"]
+    costly = D.Definition("D0_8", M(H(0), H(1)), "test", [3])                  # a renaming of mul: costs more
+    out = D.run_cycle(C["source"], [stale, costly], D.MODEL_A, 2)
+    assert {d.name for d in out["retired"]} >= {"D0_9", "D0_8"} and not {"D0_9", "D0_8"} & {d.name for d in out["live"]}
+    assert stale.status == "PROVISIONAL" and stale.ledger == [] and costly.ledger == [3]
+    first = D.run_cycle(C["source"], [], D.MODEL_A, 1)["live"]
+    before = [list(d.ledger) for d in first]
+    audited = D.audited_cycle(C["source"], first, 2, D.finite_models([("mul", 2)], AXIOMS, 2))
+    assert [d.ledger for d in first] == before and not audited["audit"]["suspect"]
+    assert audited["possibly_equivalent"] and audited["model_sha256"] == D.cost_model_hash(D.MODEL_A)
+    assert audited["uses"][0] and all(len(d.ledger) == 2 for d in audited["live"])
+
+
+def test_each_gate_can_refuse():
+    v = lambda *n: [("var", x) for x in n]
+    x, y, z, w = v("x", "y", "z", "w")
+    st = lambda l, r: ("forall", ("x", "y", "z", "w"), ("eq", l, r))
+    run = lambda body, corpus: D.gates(D.refit(D.Candidate(body), corpus), "d", corpus, D.MODEL_A)["status"]
+    wide = M(M(H(0), H(1)), M(H(2), H(3)))
+    corpus = [st(M(M(x, y), M(z, w)), x), st(M(M(x, x), M(z, w)), y), st(M(M(x, y), M(y, w)), z)]
+    assert run(wide, corpus) == "G1"
+    same = [st(M(x, M(y, x)), a) for a in (x, y, M(x, y))]
+    assert run(SANDWICH, same) == "G2"                          # three uses of one instantiation
+    renamed = same[:2] + [("forall", ("p", "q"), ("eq", M(v("p")[0], M(v("q")[0], v("p")[0])), v("p")[0]))]
+    assert run(SANDWICH, renamed) == "G2"                       # a change of variable names is no new instantiation
+    two = [st(M(x, M(y, x)), x), st(M(M(x, y), M(z, M(x, y))), x)]
+    copies = two + [("forall", ("a", "b"), ("eq", M(v("a")[0], M(v("b")[0], v("a")[0])), v("a")[0]))]
+    assert run(SANDWICH, copies) == "G3"                        # one of the three is a renamed copy
+    assert run(M(H(0), H(1)), C["source"]) == "G4"
+    assert run(M(H(0), M(H(1), H(2))), C["source"]) == "G6"
+
+
+def test_the_caps_hold_and_admission_follows_the_corpus_as_it_changes(monkeypatch):
+    assert (D.MAX_LIVE, D.MAX_NEW_PER_CYCLE) == (40, 5)
+    out = D.run_cycle(C["source"], [], D.MODEL_A, 1)
+    assert len(out["admitted"]) == 2 and all(d.ledger[-1] <= -4 for d in out["live"])
+    assert [D.expand(f, {d.name: d.body for d in out["live"]}) for f in out["corpus"]] == C["source"]
+    monkeypatch.setattr(D, "MAX_NEW_PER_CYCLE", 1)
+    one = D.run_cycle(C["source"], [], D.MODEL_A, 1)
+    assert [d.ledger for d in one["live"]] == [[-15]]                    # the largest saving first
+    monkeypatch.setattr(D, "MAX_NEW_PER_CYCLE", 5)
+    monkeypatch.setattr(D, "MAX_LIVE", 1)
+    assert len(D.run_cycle(C["source"], [], D.MODEL_A, 1)["live"]) == 1
+
+
+def test_expansion_restores_the_arguments_in_order():
+    a, b = M(("var", "x"), ("var", "y")), ("var", "z")
+    body = M(M(H(0), H(1)), H(1))
+    f = ("forall", ("x", "y", "z"), ("eq", M(M(a, b), b), b))
+    g = D.rewrite(f, "d", body)
+    assert g[2][1] == ("def", "d", (a, b)) and D.expand(g, {"d": body}) == f
+    with pytest.raises(ValueError):
+        D.Definition("d", M(H(1), H(0)), "test")
 
 
 def test_transfer_admits_what_generalizes_and_records_what_does_not(tmp_path):
@@ -72,8 +122,82 @@ def test_transfer_admits_what_generalizes_and_records_what_does_not(tmp_path):
         T.transfer(cyc["live"][0], C["source"], [C["source"][:2], C["target_2"]], D.MODEL_A)
 
 
+def test_a_retired_definition_is_removed_from_the_statements_and_not_proposed_again(tmp_path):
+    cyc = D.run_cycle(C["source"], [], D.MODEL_A, 1)
+    ledger = T.StrategyLedger(str(tmp_path / "transfer.jsonl"))
+    T.apply_transfer(cyc["live"], C["source"], [C["target_1"], C["target_2"]], D.MODEL_A, ledger, 1)
+    assert ledger.rejected() == {FRONT}
+    drop = {d.name for d in cyc["live"] if d.status == "RETIRED"}
+    corpus = D.without(cyc["corpus"], cyc["live"], drop)
+    kept = [d for d in cyc["live"] if d.name not in drop]
+    assert all(set(D.used_definitions(f)) <= {d.name for d in kept} for f in corpus)
+    nxt = D.run_cycle(corpus, kept, D.MODEL_A, 2, rejected=ledger.rejected())
+    assert FRONT not in {d.body for d in nxt["live"]} and SANDWICH in {d.body for d in nxt["live"]}
+
+
+def test_disjointness_sees_through_definitions_and_side_order():
+    cyc = D.run_cycle(C["source"], [], D.MODEL_A, 1)
+    d = next(x for x in cyc["live"] if x.body == SANDWICH)
+    defs = {x.name: x.body for x in cyc["live"]}
+    with pytest.raises(T.TransferError):
+        T.transfer(d, cyc["corpus"], [C["source"][1:], C["target_2"]], D.MODEL_A, defs)
+    flipped = [("forall", f[1], ("eq", f[2][2], f[2][1])) for f in C["source"]]
+    with pytest.raises(T.TransferError):
+        T.transfer(d, C["source"], [flipped, C["target_2"]], D.MODEL_A)
+
+
+def test_statement_keys_ignore_what_does_not_change_a_statement():
+    x, y = ("var", "x"), ("var", "y")
+    f = ("forall", ("x", "y"), ("eq", M(x, y), x))
+    for g in (("forall", ("y", "x"), f[2]), ("forall", ("x",), ("forall", ("y",), f[2])), ("forall", ("x", "y", "z"), f[2]),
+              ("forall", ("y", "x"), ("eq", y, M(y, x)))):
+        assert D.statement_key(g) == D.statement_key(f)
+    assert D.statement_key(("forall", ("x", "y"), ("eq", M(x, y), y))) != D.statement_key(f)
+    assert D.statement_key(("exists", ("x", "y"), f[2])) != D.statement_key(f)
+
+
+def test_transfer_needs_both_corpora():
+    d = D.Definition("d", SANDWICH, "test")
+    x, y = ("var", "x"), ("var", "y")
+    barren = [("forall", ("x", "y"), ("eq", M(x, y), M(y, x)))]
+    for targets in ([C["target_1"], barren], [barren, C["target_1"]]):
+        assert not T.transfer(d, C["source"], targets, D.MODEL_A)["transferred"]
+
+
+def test_the_two_target_corpora_must_differ_from_each_other():
+    with pytest.raises(T.TransferError):
+        T.check_disjoint(C["source"], [C["target_1"], C["target_1"][:1] + C["target_2"]])
+
+
+def test_the_audit_threshold():
+    ds = [D.Definition(f"d{i}", b, "t") for i, b in enumerate([SANDWICH, FRONT, M(H(0), H(0))])]
+    assert D.audit_overlap(ds[:1], ds[:2])["suspect"] and not D.audit_overlap(ds[:2], ds)["suspect"]
+
+
+def test_the_consequence_count_catches_a_rewrite_that_changes_meaning(monkeypatch):
+    models = D.finite_models([("mul", 2)], AXIOMS, 2)
+    true = [parse_formula(f) for f in DOC["axioms"]] * 1
+    x, y = ("var", "x"), ("var", "y")
+    true.append(("forall", ("x", "y"), ("eq", M(x, M(y, x)), M(M(x, y), x))))
+    assert D.accept_cycle(true, {}, {"d": SANDWICH}, models, D.MODEL_A)["accepted"]
+    real = D.rewrite
+    monkeypatch.setattr(D, "rewrite", lambda f, n, b, o=None: _swap(real(f, n, b, o)))
+    assert not D.accept_cycle(true, {}, {"d": SANDWICH}, models, D.MODEL_A)["accepted"]
+    with pytest.raises(ValueError):
+        D.accept_cycle(true, {}, {"d": SANDWICH}, [], D.MODEL_A)
+    with pytest.raises(ValueError):
+        D.finite_models([("f", 2), ("g", 2)], [], 3)
+
+
+def _swap(f):
+    if f[0] != "eq":                                            # rewrite calls itself: swap once, at the equation
+        return f
+    t = lambda x: ("def", x[1], x[2][::-1]) if x[0] == "def" else x
+    return ("eq", t(f[1]), t(f[2]))
+
+
 def test_the_kill_criterion():
-    assert D.kill([0.1, 0.15, 0.19]) and not D.kill([0.1, 0.3, 0.1]) and not D.kill([0.0, 0.0])
+    assert not D.kill([0.1, 0.2, 0.1]) and D.kill([0.1, 0.15, 0.19]) and not D.kill([0.1, 0.3, 0.1]) and not D.kill([0.0, 0.0])
 
 
 def test_finite_models_redundancy_flags_and_cycle_acceptance():

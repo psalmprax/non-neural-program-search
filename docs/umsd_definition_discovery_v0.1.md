@@ -94,3 +94,18 @@ Definition transfer below 20% over three cycles: the vocabulary is not generaliz
 - MDL cannot see interest: a definition can compress, lower depth and still be dull. Only transfer, and the
   out-degree it later earns, reflect that, and both lag.
 - The corpora for Phase 2 do not exist yet; the software is tested on a development corpus written for the tests.
+
+## 12. Amendment 1 (22 December 2026, before any Phase 2 study)
+
+From the same independent review; fixed in `src/definition_mdl.py` and `src/definition_transfer.py`.
+
+1. A cycle never changes the definitions passed to it, so running it under both cost models (section 7) no longer
+   writes both models' ΔDL into one ledger. Each cycle records the cost model's hash, the signature version and the
+   definitions each statement uses. `audited_cycle` runs section 7's audit and section 5's equivalence flags.
+2. Admission is one definition at a time, each passing every gate on the corpus as the earlier ones left it.
+3. G2 counts instantiations up to variable names. Statements are compared up to variable names, quantifier order
+   and nesting, unused variables and the order of an equation's sides, with definitions expanded (G3 keeps side order).
+4. A body that failed transfer is not proposed again; statements are rewritten without a retired definition.
+5. **Section 8's second condition cannot fail for a true definition**: definitions are conservative, so the
+   consequences are the same by construction. It now evaluates the rewritten statements directly, as a guard
+   on the software, and is no evidence about the definitions. The net change with declarations included is reported.

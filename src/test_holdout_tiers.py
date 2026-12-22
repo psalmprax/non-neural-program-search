@@ -103,19 +103,45 @@ def test_holdout_fingerprint_ignores_order_names_and_carrier_labels():
 
 
 # ------------------------------------------------------------------------------------------------ the ledger
-def test_h2_holdout_is_used_once_and_recognized_as_a_subset_superset_or_relabelled_copy(tmp_path):
-    ledger = H.AlgebraHoldoutLedger(str(tmp_path / "h2.jsonl"))
-    ms = members()
-    ledger.use("proposer-v1", ms[:4])
-    ledger.use("proposer-v1", ms[:4])                                   # the same version may look again
+Z = lambda n: (MUL, {"mul": tuple((a + b) % n for a in range(n) for b in range(n))}, n)
+SUB = lambda n: (MUL, {"mul": tuple((a - b) % n for a in range(n) for b in range(n))}, n)
+FRESH = [Z(2), Z(3), Z(5), SUB(3), SUB(4)]
+
+
+def test_an_algebra_is_used_once_by_anyone_and_in_any_disguise(tmp_path):
+    path = str(tmp_path / "h2.jsonl")
+    ledger, early = H.AlgebraHoldoutLedger(path), H.AlgebraHoldoutLedger(path)
+    early.used()                                                        # a handle opened before the first use
+    ledger.use("v1", FRESH[:4])
     rng = random.Random(3)
-    for other in (ms[:3], ms, [(sig, relabel(s, n, rng), n) for sig, s, n in ms[:4]]):
+    flipped = lambda order: H.Signature(tuple((x, {"mul": 2, "e": 0}[x]) for x in order))
+    pointed = {"mul": Z(4)[1]["mul"], "e": (0,)}
+    refused = {
+        "same set, same version": ("v1", FRESH[:4]), "same set": ("v2", FRESH[:4]), "subset": ("v2", FRESH[:2]),
+        "subset, same version": ("v1", FRESH[:2]), "superset": ("v2", FRESH), "one shared member": ("v2", [FRESH[0], FRESH[4]]),
+        "relabelled": ("v2", [(sig, relabel(s, n, rng), n) for sig, s, n in FRESH[:4]]),
+        "a constant added": ("v2", [(flipped(["mul", "e"]), dict(Z(3)[1], e=(0,)), 3)])}
+    for name, (version, ms) in refused.items():
+        for handle in (ledger, early, H.AlgebraHoldoutLedger(path)):
+            with pytest.raises(HoldoutContaminationError):
+                handle.use(version, ms)
+                pytest.fail(name)
+    ledger.use("v2", [FRESH[4]])                                        # disjoint: fresh
+    other = str(tmp_path / "order.jsonl")
+    H.AlgebraHoldoutLedger(other).use("v1", [(flipped(["mul", "e"]), pointed, 4)])
+    for ms in ([(flipped(["e", "mul"]), pointed, 4)], [Z(4)]):          # symbol order changed; the constant removed
         with pytest.raises(HoldoutContaminationError):
-            ledger.use("proposer-v2", other)
-    ledger.use("proposer-v2", ms[4:])                                   # disjoint: a fresh holdout
-    reopened = H.AlgebraHoldoutLedger(str(tmp_path / "h2.jsonl"))
-    with pytest.raises(HoldoutContaminationError):
-        reopened.use("proposer-v3", ms[:2])
+            H.AlgebraHoldoutLedger(other).use("v2", ms)
+
+
+def test_the_ledger_refuses_empty_repeated_and_calibration_holdouts_and_records_the_outcome(tmp_path):
+    ledger = H.AlgebraHoldoutLedger(str(tmp_path / "h2.jsonl"))
+    for bad in ([], [Z(2), Z(2)], members()[:1]):
+        with pytest.raises(H.HoldoutError):
+            ledger.use("v1", bad)
+    ledger.use("v1", [Z(3)])
+    ledger.close("v1", passed=False, reason="score did not improve")
+    assert len(ledger._open().get_burned_holdouts()) == 1
 
 
 # ------------------------------------------------------------------------------------------------------ L2
@@ -135,15 +161,32 @@ def test_l2_refuses_a_grounding_beyond_its_cap():
 
 
 # ---------------------------------------------------------------------------------- scoring and regression
-def test_scoring_weights_and_the_keep_floor():
-    ds = [{"admitted": True, "true": True}] * 5 + [{"admitted": True, "true": False}] + [{"admitted": False,
-                                                                                          "true": False}] * 3
-    s = H.score(ds, min_keep=4)
+T = {"admitted": True, "true": True, "basis": "decision_procedure"}
+F = {"admitted": True, "true": False, "basis": "certified_witness"}
+
+
+def test_scoring_weights_the_keep_floor_and_the_basis_of_a_truth_value():
+    s = H.score([T] * 5 + [F] + [dict(F, admitted=False)] * 3, min_keep=4)
     assert (s["score"], s["false_admitted"], s["true_kept"], s["meets_min_keep"]) == (-14, 1, 5, True)
-    assert not H.score([{"admitted": False, "true": True}], min_keep=1)["meets_min_keep"]   # silence cannot win
-    prev = H.score([{"admitted": True, "true": True}] * 2, min_keep=1)
-    assert H.accept_version(H.score([{"admitted": True, "true": True}] * 3, 1), prev, [])
-    assert not H.accept_version(H.score([{"admitted": True, "true": True}] * 3, 1), prev, ["CONJ-SQUARES-COMMUTE"])
+    assert not H.score([dict(T, admitted=False)], min_keep=1)["meets_min_keep"]            # silence cannot win
+    unknown = H.score([{"admitted": True, "true": None}] * 50 + [T], min_keep=1)
+    assert unknown["unknown_admitted"] == 50 and unknown["score"] == 1
+    for bad in ({"admitted": True, "true": False}, dict(F, basis="uncertified"), dict(T, basis="certified_witness")):
+        with pytest.raises(H.HoldoutError):
+            H.score([bad], 0)
+    prev = H.score([T] * 2, min_keep=1)
+    assert H.accept_version(H.score([T] * 3, 1), prev, [])
+    assert not H.accept_version(H.score([T] * 3, 1), prev, ["CONJ-SQUARES-COMMUTE"])
+    assert not H.accept_version(H.score([T] * 2, 1), prev, [])                              # equal is not better
+    assert not H.accept_version(H.score([T] * 3, 4), prev, [])                              # below the floor
+
+
+def test_only_a_certified_witness_makes_a_conjecture_false():
+    witness = {"n": 2, "structure": {"mul": [0, 0, 1, 1]}, "certified": False}
+    assert H.refutation({"refuted": True, "witness": witness})["true"] is None
+    assert H.refutation({"refuted": True, "witness": dict(witness, certified=True)}) == \
+        {"true": False, "basis": "certified_witness"}
+    assert H.certify(FIXTURE, "CONJ-SQUARES-COMMUTE", witness, lean="")["certified"] is False or H.shutil.which("lean")
 
 
 def test_the_squares_commute_identity_fails_permanently_however_it_is_written():
@@ -151,9 +194,15 @@ def test_the_squares_commute_identity_fails_permanently_however_it_is_written():
     renamed = json.loads(json.dumps(st).replace('"mul"', '"op"').replace('"x"', '"p"').replace('"y"', '"q"'))
     swapped = copy.deepcopy(st)
     swapped["forall"]["body"]["equals"].reverse()
-    for f in (st, renamed, swapped):
-        assert H.regression_failures([f]) == ["CONJ-SQUARES-COMMUTE"]
-    assert H.regression_failures([ASSOC, COMM]) == []
+    body = st["forall"]["body"]
+    xx = mul(var("x"), var("x"))
+    rewordings = [st, renamed, swapped, forall(["x"], forall(["y"], body)), forall(["x", "y", "z"], body),
+                  {"not": {"not": st}}, forall(["x", "y"], {"and": [body, eq(var("x"), var("x"))]}),
+                  {"implies": {"if": ASSOC, "then": st}}, forall(["x", "y"], eq(mul(xx, var("y")), mul(var("y"), xx)))]
+    for f in rewordings:
+        assert H.regression_failures([ASSOC, f]) == ["CONJ-SQUARES-COMMUTE"]
+    assert H.regression_failures([ASSOC]) == []
+    assert H.regression_failures([st], axioms=[COMM]) == []             # true there: the fixture is no model of it
 
 
 def test_a_witness_goes_through_the_lean_countermodel_certificate_path(tmp_path):
@@ -188,6 +237,136 @@ def test_search_and_load_bearing_antecedents():
     conj = H.conjecture_of(candidate([("AX-ASSOC", ASSOC), ("AX-COMM", COMM)],
                                      FIXTURE["predicted_consequences"][0]["statement"]), "CONJ")
     res = H.search(conj, 990_001, ADVGEN, budgets)
-    assert not res["refuted"] and [lv["level"] for lv in res["levels"]] == ["L1", "L2", "L3"]
+    assert res["status"] == "SURVIVED" and [lv["level"] for lv in res["levels"]] == ["L1", "L2", "L3"]
+    assert res["reach"]["exhausted_to"] == 3 and res["reach"]["z3_unsat_sizes"] == [4] and res["reach"]["l3_models"] > 0
     lb = {x["dropped"]: x["load_bearing"] for x in H.load_bearing(conj, 990_001, ADVGEN, budgets)}
-    assert lb == {"AX-ASSOC": False, "AX-COMM": "candidate"}            # commutativity alone implies it
+    assert lb == {"AX-ASSOC": "not shown", "AX-COMM": "candidate"}            # commutativity alone implies it
+
+
+# ----------------------------------------------------------------------- unsound verdicts and lost results
+def brute_force(conj, n):
+    """The smallest-index countermodel of size n, by trying every structure."""
+    import itertools
+    sizes = [n ** a for _, a in conj.signature.symbols]
+    for flat in itertools.product(range(n), repeat=sum(sizes)):
+        s, k = {}, 0
+        for (name, _), z in zip(conj.signature.symbols, sizes):
+            s[name], k = flat[k:k + z], k + z
+        if H.is_countermodel(conj, s, n):
+            return s
+    return None
+
+
+def random_conjecture(rng, sig):
+    def term(d):
+        if d == 0 or rng.random() < 0.3:
+            return ("var", rng.choice("xy"))
+        name, a = rng.choice(sig.symbols)
+        return ("const", name) if a == 0 else ("app", name, tuple(term(d - 1) for _ in range(a)))
+    f = lambda: ("forall", ("x", "y"), ("eq", term(2), term(2)))
+    return H.Conjecture("R", "C", sig, tuple((f"A{i}", f()) for i in range(rng.randint(1, 2))), f())
+
+
+def test_l2_agrees_with_brute_force_at_sizes_2_and_3():
+    rng, seen = random.Random(5), set()
+    for sig, n in [(MUL, 2), (H.Signature((("f", 1), ("c", 0))), 3), (H.Signature((("f", 1), ("g", 1))), 3)] * 20:
+        conj = random_conjecture(rng, sig)
+        truth = brute_force(conj, n)
+        res = H.level_l2(conj, H.BUDGETS, n)
+        assert (res["verdict"] == "WITNESS") == (truth is not None), conj
+        assert truth is not None or res["solver_unsat_at_size"] == n
+        seen.add(truth is not None)
+    assert seen == {True, False}
+
+
+def test_a_solver_timeout_is_never_a_proof():
+    out = H.level_l2(SQ, dict(H.BUDGETS, L2_timeout_ms=1, L2_calls=3), 4)
+    assert out["verdict"] in ("BUDGET_SPENT", "WITNESS")
+    if out["verdict"] == "BUDGET_SPENT":
+        assert set(out["consumed"]["outcomes"]) == {"unknown"} and out["solver_unsat_at_size"] is None
+
+
+def test_two_open_handles_see_each_others_uses(tmp_path):
+    a, b = (H.AlgebraHoldoutLedger(str(tmp_path / "h2.jsonl")) for _ in range(2))
+    a.use("v1", [Z(2)])
+    b.use("v2", [Z(3)])
+    for handle, member in ((a, Z(3)), (b, Z(2))):
+        with pytest.raises(HoldoutContaminationError):
+            handle.use("v3", [member])
+
+
+def test_a_false_witness_is_refused():
+    with pytest.raises(H.HoldoutError):                                 # falsifies the consequence, breaks the axiom
+        H._accept_witness(SQ, {"level": "L2", "n": 2, "structure": {"mul": [1, 0, 1, 0]}})
+    with pytest.raises(H.HoldoutError):
+        H._accept_witness(SQ, {"level": "L1", "n": 2, "structure": {"mul": [0, 1, 1, 0]}, "assignment": {"x": 0, "y": 1}})
+    with pytest.raises(H.HoldoutError):
+        H._accept_witness(SQ, {"level": "L1", "n": 2, "structure": {"mul": [0, 0, 1, 1]}, "assignment": {"x": 0, "y": 0}})
+
+
+def _stub(tmp_path, text):
+    p = tmp_path / "stub"
+    p.write_text("#!/bin/sh\n" + text)
+    p.chmod(0o755)
+    return str(p)
+
+
+def test_a_missing_or_slow_generator_is_a_verdict_and_not_a_survival(tmp_path):
+    budgets = dict(H.BUDGETS, L2_calls=1, L2_max_size=2, L3_seconds=1)
+    res = H.search(SQ.without("AX-ASSOC"), 7, str(tmp_path / "absent"), budgets)
+    assert res["levels"][0]["verdict"] == "UNAVAILABLE" and res["refuted"]         # Z3 still ran, from size 1
+    theorem = H.conjecture_of(candidate([("A", ASSOC)], ASSOC), "CONJ")
+    assert H.search(theorem, 7, str(tmp_path / "absent"), budgets)["status"] == "INCOMPLETE"
+    out = H.level_l3(SQ, 7, _stub(tmp_path, "exec sleep 5\n"), budgets)
+    assert out["verdict"] == "BUDGET_SPENT" and out["consumed"]["complete"] is False
+
+
+def test_the_seed_reaches_the_generator_and_study_seeds_avoid_development(tmp_path):
+    log = tmp_path / "args"
+    stub = _stub(tmp_path, f'echo "$@" > {log}\necho \'{{"verdict":"BUDGET_SPENT","level":"L3","consumed":{{}}}}\'\n')
+    H.level_l3(SQ, 4242, stub)
+    assert "--seed 4242" in log.read_text() and "--restarts 10000" in log.read_text()
+    a, b = H.study_seeds("STUDY-A", 5), H.study_seeds("STUDY-B", 5)
+    assert len(set(a + b)) == 10 and not set(a + b) & set(H.DEVELOPMENT_SEEDS) and a == H.study_seeds("STUDY-A", 5)
+
+
+def test_ablation_keeps_a_valid_candidate():
+    from umsd.generative_schema import validate_candidate_document
+    c = H.ablate(FIXTURE, "AX-ASSOC")
+    validate_candidate_document(c)
+    assert [a["id"] for a in c["axioms"]] == ["AX-TRIVIAL"]
+
+
+@needs_advgen
+def test_size_3_is_searched_when_l1_stops_at_size_2():
+    syms = [{"id": x, "kind": "function", "input_sorts": ["Carrier", "Carrier"], "output_sort": "Carrier"} for x in ("mul", "add")]
+    add = lambda a, b: {"apply": {"symbol": "add", "arguments": [a, b]}}
+    x, y = var("x"), var("y")
+    conj = H.conjecture_of(candidate([("I", forall(["x"], eq(mul(x, x), x))), ("C", COMM),
+                                      ("S", forall(["x", "y"], eq(mul(x, mul(x, y)), y))),
+                                      ("D", forall(["x", "y"], eq(add(x, y), add(y, x))))],
+                                     forall(["x", "y"], eq(x, y)), syms), "CONJ")
+    res = H.search(conj, 990_001, ADVGEN, dict(H.BUDGETS, L3_restarts=1))
+    assert res["refuted"] and res["witness"]["n"] == 3 and res["witness"]["level"] == "L2"
+
+
+@needs_advgen
+def test_schema_names_the_generator_cannot_take_are_renamed_and_mapped_back():
+    text = json.dumps(FIXTURE).replace('"mul"', '"mul.op:1"').replace("AX-ASSOC", "AX.ASSOC")
+    conj = H.conjecture_of(json.loads(text), "CONJ-SQUARES-COMMUTE")
+    res = H.level_l1(conj, ADVGEN)
+    assert res["verdict"] == "WITNESS" and set(res["structure"]) == {"mul.op:1"} and set(res["assignment"]) == {"x", "y"}
+    wide = forall([f"v{i}" for i in range(9)], eq(var("v0"), var("v8")))
+    out = H.level_l1(H.conjecture_of(candidate([("A", ASSOC)], wide), "CONJ"), ADVGEN)
+    assert out["verdict"] == "UNAVAILABLE" and "refused" in out["reason"]
+
+
+@pytest.mark.skipif(not os.environ.get("LEAN") and not H.shutil.which("lean"), reason="needs Lean 4")
+def test_the_lean_kernel_certifies_a_witness_and_refuses_a_false_one():
+    lean = os.environ.get("LEAN")
+    good = H.certify(FIXTURE, "CONJ-SQUARES-COMMUTE", {"n": 2, "structure": {"mul": [0, 0, 1, 1]}}, lean)
+    assert good["certified"], good
+    bad = H.certify(FIXTURE, "CONJ-SQUARES-COMMUTE", {"n": 2, "structure": {"mul": [0, 1, 1, 0]}}, lean)
+    assert not bad["certified"]
+    dropped = H.ablate(FIXTURE, "AX-ASSOC")
+    assert H.certify(dropped, "CONJ-SQUARES-COMMUTE", {"n": 2, "structure": {"mul": [0, 0, 1, 1]}}, lean)["certified"]

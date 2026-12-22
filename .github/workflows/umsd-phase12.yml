@@ -14,6 +14,10 @@ on:
       - "src/definition_mdl.py"
       - "src/definition_transfer.py"
       - "src/umsd/lean_import.py"
+      - "src/umsd/finite_models.py"
+      - "src/umsd/lean_finite_certificate.py"
+      - "src/umsd/generative_schema.py"
+      - "src/skeleton_store.py"
       - "src/test_holdout_tiers.py"
       - "src/test_vendor_ledger.py"
       - "src/test_definition_mdl.py"
@@ -30,6 +34,10 @@ on:
       - "src/definition_mdl.py"
       - "src/definition_transfer.py"
       - "src/umsd/lean_import.py"
+      - "src/umsd/finite_models.py"
+      - "src/umsd/lean_finite_certificate.py"
+      - "src/umsd/generative_schema.py"
+      - "src/skeleton_store.py"
       - "src/test_holdout_tiers.py"
       - "src/test_vendor_ledger.py"
       - "src/test_definition_mdl.py"
@@ -60,7 +68,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install what the tests import
-        run: python -m pip install numpy z3-solver pytest
+        run: python -m pip install numpy==2.2.6 z3-solver==5.5.0.0 pytest
       - name: Phase 1 and Phase 2 tests, with the generator required
         env:
           HOLDOUT_REQUIRE_ADVGEN: "1"

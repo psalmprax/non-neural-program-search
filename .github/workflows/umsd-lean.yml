@@ -150,7 +150,7 @@ jobs:
           test: false
           lake-package-directory: formal/umsd-lean
           use-mathlib-cache: true
-      - name: Audit the admitted definitions with #print axioms (only propext, Quot.sound, Classical.choice)
+      - name: "Audit the admitted definitions with #print axioms (only propext, Quot.sound, Classical.choice)"
         working-directory: formal/umsd-lean
         run: python3 scripts/check_definition_axioms.py --module UmsdLean/GeneratedDevDefinitions.lean --audit UmsdLean/DevDefinitionsAudit.lean --require-lean
       - name: Test transitive Lean field-audit fail-closed controls

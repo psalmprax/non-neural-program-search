@@ -18,9 +18,12 @@ No study runs here: the corpora for Phase 2 do not exist yet.
 """
 from __future__ import annotations
 
+import copy
+import hashlib
 import itertools
+import json
 import statistics
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from typing import Iterable
 
 from holdout_tiers import parse_formula
@@ -47,6 +50,11 @@ class CostModel:
 
 MODEL_A = CostModel("A", 1, 1, 2, 3, 4, 1, 3, 1)
 MODEL_B = CostModel("B (every symbol 1)", 1, 1, 1, 1, 1, 1, 1, 0)
+
+
+def cost_model_hash(m: CostModel) -> str:
+    """Pin of a frozen cost model (section 4): registered before a study, recorded by every cycle."""
+    return hashlib.sha256(json.dumps(asdict(m), sort_keys=True).encode()).hexdigest()
 
 
 # ------------------------------------------------------------------------------------------------ term tools
@@ -185,8 +193,35 @@ def rewrite(f: tuple, name: str, body: tuple, occurrences: list | None = None) -
     return (tag, f[1], rewrite(f[2], name, body, occurrences))
 
 
+def _side_orders(f: tuple):
+    tag = f[0]
+    if tag == "eq":
+        yield f
+        yield ("eq", f[2], f[1])
+    elif tag == "not":
+        for x in _side_orders(f[1]):
+            yield ("not", x)
+    elif tag in ("and", "or"):
+        for parts in itertools.product(*[list(_side_orders(x)) for x in f[1]]):
+            yield (tag, tuple(parts))
+    elif tag == "implies":
+        for a, b in itertools.product(list(_side_orders(f[1])), list(_side_orders(f[2]))):
+            yield ("implies", a, b)
+    else:
+        for x in _side_orders(f[2]):
+            yield (tag, f[1], x)
+
+
+def statement_key(f: tuple) -> str:
+    """A statement up to renaming of bound variables, the order of a quantifier's variables and the order of the two
+    sides of each equation."""
+    return min(alpha_key(g) for g in _side_orders(f))
+
+
 def alpha_key(f: tuple) -> str:
-    """A statement up to renaming of bound variables (first appearance, quantifier lists included)."""
+    """A statement up to renaming of bound variables: named by first appearance in the body, so the order in which a
+    quantifier lists them does not matter, nor does nesting one quantifier in another of the same kind or quantifying a
+    variable that is not used (every carrier is nonempty)."""
     names: dict = {}
 
     def t(x):
@@ -206,8 +241,12 @@ def alpha_key(f: tuple) -> str:
             return tag + "(" + ",".join(g(y) for y in x[1]) + ")"
         if tag == "implies":
             return "imp(" + g(x[1]) + "," + g(x[2]) + ")"
-        bound = ",".join(names.setdefault(v, f"v{len(names)}") for v in x[1])
-        return f"{tag}[{bound}]" + g(x[2])
+        bound, inner = list(x[1]), x[2]
+        while inner[0] == tag:                                   # forall x forall y = forall x y
+            bound, inner = bound + list(inner[1]), inner[2]
+        body = g(inner)
+        used = sorted(names[v] for v in bound if v in names)
+        return (f"{tag}[{','.join(used)}]" if used else "") + body
     return g(f)
 
 
@@ -222,6 +261,17 @@ class Candidate:
     @property
     def arity(self) -> int:
         return len(holes(self.body))
+
+
+def _up_to_names(args: tuple) -> tuple:
+    """An instantiation with its variables named by first appearance: x*(y*x) and p*(q*p) fill the holes alike."""
+    names: dict = {}
+
+    def go(x):
+        if x[0] == "var":
+            return ("var", names.setdefault(x[1], len(names)))
+        return (x[0], x[1], tuple(go(a) for a in x[2])) if x[0] in ("app", "def") else x
+    return tuple(go(a) for a in args)
 
 
 def generate(statements: list[tuple]) -> list[Candidate]:
@@ -248,7 +298,7 @@ def generate(statements: list[tuple]) -> list[Candidate]:
             if hits:
                 c.family.append(i)
                 for _, sub in hits:
-                    c.instantiations.add(tuple(sub[h] for h in holes(p)))
+                    c.instantiations.add(_up_to_names(tuple(sub[h] for h in holes(p))))
         if len(c.family) >= MIN_FAMILY and len(c.instantiations) >= MIN_INSTANTIATIONS:
             out.append(c)
     return out
@@ -307,16 +357,22 @@ class Definition:
     ledger: list[int] = field(default_factory=list)   # ΔDL per cycle
     status: str = "PROVISIONAL"
 
+    def __post_init__(self):
+        if normalize(self.body) != self.body:
+            raise ValueError("a definition's holes are numbered by first appearance")
+
     @property
     def balance(self) -> int:
         return -sum(self.ledger)
 
 
-def expand(f: tuple, defs: dict[str, tuple]) -> tuple:
+def expand(f: tuple, defs: dict[str, tuple], keep: set | frozenset = frozenset()) -> tuple:
     """Replace defined symbols by their bodies (definitions are conservative: meaning is unchanged)."""
     def t(x):
         if x[0] == "def":
             args = [t(a) for a in x[2]]
+            if x[1] in keep:
+                return ("def", x[1], tuple(args))
             body = defs[x[1]]
 
             def inst(y):
@@ -344,37 +400,94 @@ def expand(f: tuple, defs: dict[str, tuple]) -> tuple:
     return g(f)
 
 
-def run_cycle(statements: list[tuple], live: list[Definition], m: CostModel, cycle: int) -> dict:
-    """One cycle: generate, gate, admit at most 5 new definitions (most negative ΔDL first, at most 40 live),
-    rewrite the corpus with every live definition, record each one's ΔDL, retire the unused and the negative."""
+def refit(c: Candidate, statements: list[tuple]) -> Candidate:
+    """The candidate's family and instantiations on the corpus as it now stands."""
+    out = Candidate(c.body, strategy=c.strategy)
+    for i, f in enumerate(statements):
+        hits: list = []
+        rewrite(f, "_probe", c.body, hits)
+        if hits:
+            out.family.append(i)
+            out.instantiations |= {_up_to_names(tuple(sub[h] for h in holes(c.body))) for _, sub in hits}
+    return out
+
+
+def used_definitions(f: tuple) -> list[str]:
+    return sorted({t[1] for x in formula_terms(f) for t in subterms(x) if t[0] == "def"})
+
+
+def signature_version(signature: list, defs: list[Definition]) -> str:
+    """Section 7: the immutable version of a signature with its live definitions."""
+    doc = [[list(x) for x in signature], sorted([d.name, repr(d.body)] for d in defs)]
+    return hashlib.sha256(json.dumps(doc, sort_keys=True).encode()).hexdigest()
+
+
+def run_cycle(statements: list[tuple], live: list[Definition], m: CostModel, cycle: int,
+              rejected: set | None = None, signature: list | None = None) -> dict:
+    """One cycle. The definitions passed in are copied, never changed, so one cycle can be run under both cost models
+    (section 7). The corpus is expanded, then rewritten with each live definition; then new definitions are admitted one
+    at a time, the most negative ΔDL first, each passing every gate on the corpus as it then stands (at most 5 new, at
+    most 40 live). rejected: bodies that failed transfer before; they are not proposed again. Every live
+    definition's ΔDL goes on its ledger; an unused one, or one with a negative balance, is retired."""
+    live = copy.deepcopy(live)
     base = [expand(f, {d.name: d.body for d in live}) for f in statements]
-    known = {d.body for d in live}
-    reports, admitted = [], []
-    for k, c in enumerate(generate(base)):
-        if c.body in known:
-            continue
-        r = gates(c, f"D{cycle}_{k}", base, m)
-        reports.append(r)
-        if r["status"] == "PROVISIONAL":
-            admitted.append((r["delta_dl"], k, c))
-    room = max(0, MAX_LIVE - len([d for d in live if d.status != "RETIRED"]))
-    new = [Definition(f"D{cycle}_{k}", c.body, c.strategy) for _, k, c in sorted(admitted, key=lambda x: x[:2])]
-    new = new[:min(MAX_NEW_PER_CYCLE, room)]
-    current = [d for d in live if d.status != "RETIRED"] + new
-    corpus = base
-    for d in current:                                # each definition's ΔDL against the corpus as it stands
-        cand = Candidate(d.body)
-        ddl, rewritten, _ = delta_dl(cand, d.name, corpus, m)
+    current = [d for d in live if d.status != "RETIRED"]
+    corpus, retired = base, [d for d in live if d.status == "RETIRED"]
+    for d in current:
+        ddl, rewritten, _ = delta_dl(Candidate(d.body), d.name, corpus, m)
         used = any(f != g for f, g in zip(corpus, rewritten))
         d.ledger.append(ddl if used else 0)
         if not used or d.balance < 0:
             d.status = "RETIRED"
+            retired.append(d)
         else:
             corpus = rewritten
-    return {"cycle": cycle, "model": m.name, "reports": reports, "admitted": [d.name for d in new],
-            "live": [d for d in current if d.status != "RETIRED"], "corpus": corpus,
+    current = [d for d in current if d.status != "RETIRED"]
+    known = {d.body for d in current} | set(rejected or ()) | {d.body for d in retired}
+    pool = [(k, c) for k, c in enumerate(generate(base)) if c.body not in known]
+    reports = [gates(refit(c, corpus), f"D{cycle}_{k}", corpus, m) for k, c in pool]
+    new: list[Definition] = []
+    while len(new) < MAX_NEW_PER_CYCLE and len(current) < MAX_LIVE:
+        best = None
+        for k, c in pool:
+            r = gates(refit(c, corpus), f"D{cycle}_{k}", corpus, m)
+            if r["status"] == "PROVISIONAL" and (best is None or r["delta_dl"] < best[0]):
+                best = (r["delta_dl"], k, c)
+        if best is None:
+            break
+        ddl, k, c = best
+        d = Definition(f"D{cycle}_{k}", c.body, c.strategy, [ddl])
+        _, corpus, _ = delta_dl(c, d.name, corpus, m)
+        new.append(d)
+        current.append(d)
+        pool = [(j, x) for j, x in pool if j != k]
+    for d in current:                                            # a later definition can absorb an earlier one's uses
+        if not any(d.name in used_definitions(f) for f in corpus):
+            d.status = "RETIRED"
+            retired.append(d)
+    current = [d for d in current if d.status != "RETIRED"]
+    return {"cycle": cycle, "model": m.name, "model_sha256": cost_model_hash(m), "reports": reports,
+            "admitted": [d.name for d in new], "live": current, "retired": retired, "corpus": corpus,
+            "uses": [used_definitions(f) for f in corpus],
+            "signature_version": signature_version(signature or [], current),
             "mean_cost_before": statistics.mean(formula_cost(f, m) for f in base) if base else 0,
             "mean_cost_after": statistics.mean(formula_cost(f, m) for f in corpus) if corpus else 0}
+
+
+def audited_cycle(statements: list[tuple], live: list[Definition], cycle: int, models, rejected: set | None = None,
+                  signature: list | None = None) -> dict:
+    """The cycle under model A with section 7's audit under model B, and section 5's possible-equivalence flags."""
+    a = run_cycle(statements, live, MODEL_A, cycle, rejected, signature)
+    b = run_cycle(statements, live, MODEL_B, cycle, rejected, signature)
+    flags = [(x.name, y.name) for x, y in itertools.combinations(a["live"], 2)
+             if possibly_equivalent(x.body, y.body, models)]
+    return {**a, "audit": audit_overlap(a["live"], b["live"]), "possibly_equivalent": flags}
+
+
+def without(statements: list[tuple], defs: list[Definition], drop: set) -> list[tuple]:
+    """Section 6: the statements rewritten without the retired definitions."""
+    return [expand(f, {d.name: d.body for d in defs if d.name in drop},
+                   keep={d.name for d in defs if d.name not in drop}) for f in statements]
 
 
 def audit_overlap(a: list[Definition], b: list[Definition]) -> dict:
@@ -392,7 +505,7 @@ def finite_models(signature: list[tuple[str, int]], axioms: list[tuple], max_siz
     for n in range(1, max_size + 1):
         sizes = [n ** a for _, a in signature]
         if n ** sum(sizes) > cap:
-            break
+            raise ValueError(f"size {n} needs {n ** sum(sizes)} structures, above the cap of {cap}")
         for flat in itertools.product(range(n), repeat=sum(sizes)):
             s, pos = {}, 0
             for (name, _), k in zip(signature, sizes):
@@ -426,29 +539,60 @@ def possibly_equivalent(a: tuple, b: tuple, models) -> bool:
 
 
 # ------------------------------------------------------------------------------------- acceptance and the kill
-def consequences_holding(statements: list[tuple], defs: dict[str, tuple], models) -> int:
+def _holds_with_definitions(f: tuple, defs: dict[str, tuple], n: int, s: dict) -> bool:
+    """Evaluate a statement whose defined symbols are read as operation tables computed from their bodies, without
+    expanding it: an independent check on rewriting and expansion."""
     from holdout_tiers import holds
-    return sum(1 for f in statements if all(holds(expand(f, defs), s, n) for n, s in models))
+    tables = dict(s)
+    for name, body in defs.items():
+        tables["def " + name] = body_values(body, n, s)
+
+    def t(x):
+        if x[0] in ("app", "def"):
+            return ("app", ("def " if x[0] == "def" else "") + x[1], tuple(t(a) for a in x[2]))
+        return x
+
+    def g(x):
+        tag = x[0]
+        if tag == "eq":
+            return ("eq", t(x[1]), t(x[2]))
+        if tag == "not":
+            return ("not", g(x[1]))
+        if tag in ("and", "or"):
+            return (tag, tuple(g(y) for y in x[1]))
+        if tag == "implies":
+            return ("implies", g(x[1]), g(x[2]))
+        return (tag, x[1], g(x[2]))
+    return holds(g(f), tables, n)
+
+
+def consequences_holding(statements: list[tuple], defs: dict[str, tuple], models) -> int:
+    return sum(1 for f in statements if all(_holds_with_definitions(f, defs, n, s) for n, s in models))
 
 
 def accept_cycle(heldout: list[tuple], before_defs: dict, after_defs: dict, models, m: CostModel) -> dict:
     """Section 8: on a held-out corpus the mean statement cost must fall and the finite-model consequence count must
-    not fall; both, or the cycle is rejected."""
+    not fall; both, or the cycle is rejected. Definitions are conservative, so the count can fall only if rewriting
+    changed a statement's meaning: the second condition guards the software and is no evidence about the definitions.
+    net_change also counts the new definitions' declarations; it is reported, not a gate."""
+    if not models:
+        raise ValueError("no finite model was given: the consequence count would be empty")
+
     def rewrite_all(stmts, defs):
         out = []
         for f in stmts:
-            g = expand(f, defs)
             for name, body in defs.items():
-                g = rewrite(g, name, body)
-            out.append(g)
+                f = rewrite(f, name, body)
+            out.append(f)
         return out
     b, a = rewrite_all(heldout, before_defs), rewrite_all(heldout, after_defs)
-    cost_b = statistics.mean(formula_cost(f, m) for f in b)
-    cost_a = statistics.mean(formula_cost(f, m) for f in a)
+    total_b, total_a = sum(formula_cost(f, m) for f in b), sum(formula_cost(f, m) for f in a)
+    declared = sum(definition_cost(Candidate(body), m) for name, body in after_defs.items() if name not in before_defs)
     cons_b = consequences_holding(b, before_defs, models)
     cons_a = consequences_holding(a, after_defs, models)
-    return {"mean_cost_before": cost_b, "mean_cost_after": cost_a, "consequences_before": cons_b,
-            "consequences_after": cons_a, "accepted": cost_a < cost_b and cons_a >= cons_b}
+    return {"mean_cost_before": total_b / len(b), "mean_cost_after": total_a / len(a), "consequences_before": cons_b,
+            "consequences_after": cons_a, "net_change": total_a - total_b + declared,
+            "accepted": total_a < total_b and cons_a >= cons_b}
 
 
 def kill(transfer_rates: list[float]) -> bool:

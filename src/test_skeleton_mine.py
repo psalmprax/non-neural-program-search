@@ -165,3 +165,36 @@ def test_a_fault_shared_by_canonicalization_and_forward_replay_is_caught_by_the_
     monkeypatch.setattr(K, "body_and_lambda", drops_last_row)
     (c,) = [c for c in M.mine(pool)["clusters"] if "members" in c]
     assert c["status"] == "REPLAY_FAIL"
+
+
+@pytest.mark.parametrize("kind", ["PH", "IF"])
+def test_replay_catches_a_canonicalizer_that_merges_different_systems(monkeypatch, kind):
+    """The replay must not rest on the canonicalizer's own body code: plant a fault that loses data and mine three
+    genuinely different systems."""
+    import re
+    real = K.body_and_lambda
+
+    def lossy(sys_, s):
+        body, lam = real(sys_, s)
+        if sys_.kind == K.PH:
+            body = re.sub(r"<=[^;]*", "<=1/1", body)
+        elif sys_.kind == K.IF:
+            body = re.sub(r"-?\d+/\d+", "1/1", body)
+        return body, lam
+    bodies = {"PH": [f"-1/1,0/1<=0/1;0/1,-1/1<=0/1;1/1,2/1<={b}/1" for b in (3, 4, 5)],
+              "IF": [f"1/1*x0^1|{c}/1*x1^2|3/1*x1^1" for c in (2, 5, 7)]}[kind]
+    pool = [{"id": f"p{i}", "kind": kind, "n": 2, "body": b, "field": f"f{i}", "source": f"s{i}"}
+            for i, b in enumerate(bodies)]
+    assert not [c for c in M.mine(pool)["clusters"] if "members" in c]
+    monkeypatch.setattr(K, "body_and_lambda", lossy)
+    assert all(c["status"] == "REPLAY_FAIL" for c in M.mine(pool)["clusters"] if "members" in c)
+    assert [c for c in M.mine(pool)["clusters"] if "members" in c]
+
+
+def test_rebuild_of_tables_uses_the_inverse_permutation():
+    table = "1,2,0,0,0,1,2,1,1"
+    sys_ = K.parse(K.encode("OT", 3, table))
+    for s in [(1, 2, 0), (2, 0, 1)]:
+        body, _ = K.body_and_lambda(sys_, s)
+        can = K.Canonical(K.encode("OT", 3, body), s, K.Fraction(1), 6)
+        assert M._same_member(M.rebuild(can), sys_)

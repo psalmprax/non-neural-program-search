@@ -204,14 +204,36 @@ def rebuild(can: K.Canonical) -> K.System:
     return K.System(K.OT, n, table)
 
 
+def _row_basis(gens) -> tuple:
+    """Reduced row echelon basis of a span, eliminated here and not by the canonicalizer, whose faults the replay is
+    there to catch."""
+    rows = [dict(g) for g in gens]
+    basis: list[tuple] = []
+    for r in rows:
+        r = {m: Fraction(c) for m, c in r.items() if c != 0}
+        for p, b in basis:
+            if p in r:
+                k = r[p]
+                r = {m: v for m in set(r) | set(b) if (v := r.get(m, 0) - k * b.get(m, 0)) != 0}
+        if not r:
+            continue
+        p = min(r)
+        r = {m: v / r[p] for m, v in r.items()}
+        basis = [(q, {m: v for m in set(b) | set(r) if (v := b.get(m, 0) - b.get(p, 0) * r.get(m, 0)) != 0})
+                 for q, b in basis] + [(p, r)]
+    return tuple(sorted((p, tuple(sorted(b.items()))) for p, b in basis))
+
+
 def _same_member(rebuilt: K.System, sys_: K.System) -> bool:
     """Equal as the member's own input, up to what the input grammar leaves free: term order (VF, PI exactly, with
-    their scale), the basis of a span (IF) and the order and positive scale of rows (PH); OT exactly."""
-    ident = tuple(range(sys_.n))
+    their scale), the basis of a span (IF) and the order and positive scale of rows (PH); OT exactly. Uses none of the
+    canonicalizer's body code."""
     if sys_.kind in (K.VF, K.PI):
         return [dict(e) for e in rebuilt.data] == [dict(e) for e in sys_.data]
-    if sys_.kind in (K.IF, K.PH):
-        return K.body_and_lambda(rebuilt, ident)[0] == K.body_and_lambda(sys_, ident)[0]
+    if sys_.kind == K.PH:
+        return {_normal(r) for r in rebuilt.data} == {_normal(r) for r in sys_.data}
+    if sys_.kind == K.IF:
+        return _row_basis(rebuilt.data) == _row_basis(sys_.data)
     return tuple(map(tuple, rebuilt.data)) == tuple(map(tuple, sys_.data))
 
 

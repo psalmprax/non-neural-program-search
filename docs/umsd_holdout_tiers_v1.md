@@ -120,3 +120,29 @@ the fixtures. Both, or it does not ship.
 **Correction (22 December 2026, before any Phase 1 code):** section 6 first named
 `src/umsd/lean_finite_model_certificate.py`, which certifies that a structure is a model; the countermodel path,
 which also proves the consequence false, is `src/umsd/lean_finite_certificate.py`.
+
+## 14. Amendment 1 (22 December 2026, before any Phase 1 study)
+
+An independent review of the software (a fresh AI agent, read-only) found no wrong verdict from any level and the
+following gaps, fixed in `src/holdout_tiers.py`. Where this section differs from the text above, it holds.
+
+1. **One use per algebra** (sections 2 and 8). "Contains, or is contained in" let a holdout share all but one member with
+   a used one. Now one shared algebra is enough to refuse, for every proposer version, the one that used it included.
+   An algebra matches another when one is the other with symbols removed, whatever the names or order of symbols.
+   Empty holdouts, repeated members and H1 calibration algebras are refused. The file is re-read under a lock.
+2. **Canonical form of algebras** (section 4): symbols are ordered by arity and minimized over orders within one arity,
+   not taken in declared order. Digests for one operation are unchanged.
+3. **L2 at every size up to 4 that L1 did not exhaust** (section 4), 20 calls of 2 s per size. Before, size 3 was never
+   searched for a signature whose size-3 classes exceed the cap.
+4. **L3 has a wall-clock limit** of 3,600 s; reaching it is `BUDGET_SPENT` with `complete: false`. A missing generator, or
+   an input beyond its limits, is `UNAVAILABLE`. A search with an unavailable or cut-short level is `INCOMPLETE`, not a survival.
+5. **Several L3 seeds**, derived from the study's name (section 7's rotation), never from the development range. One seed
+   is weak: at the full budget, group axioms ⇒ commutativity was refuted with seed 1 and survived with seed 2.
+6. **Scoring needs a basis** (sections 6 and 9): false only by a certified witness, a decision procedure for the axioms'
+   theory, or a proof; true only by the last two. Admitted conjectures of unknown truth are counted and reported.
+7. **Load-bearing**: "not shown" where the search found no witness, instead of "false". Certification uses the
+   candidate without the dropped axiom.
+8. **Permanent regression** (section 10): each admitted formula is evaluated in the left-zero semigroup, so rewording
+   the identity, or proposing something that implies it, also fails.
+
+L2 depends on wall-clock timeouts, so its outcome can differ between machines; a study records the machine.

@@ -3,8 +3,8 @@
 
 Copied from psalmprax/science, scripts/check_lean_checked.py at commit 01c5f7610724f0f98629cb8b72bf054661f50d66
 (SHA-256 49bfb01a2654b750352db6631ddd6db205ec67e3f3f9acd832fbdba6fd64b996; MIT licence, Copyright (c) 2026 APEDP
-Contributors, whose notice is reproduced at the end of this file), with its list of permitted axioms and its forbidden
-patterns unchanged. Adapted to this repository: it audits one generated definitions module and its audit file
+Contributors, whose notice is reproduced at the end of this file), with its list of permitted axioms unchanged and its
+forbidden patterns extended (`admit`, attributes before `axiom`). Adapted to this repository: it audits one generated definitions module and its audit file
 instead of science's lean_checked/ project, and it audits every `def` as well as every `theorem`.
 
 Two layers:
@@ -32,14 +32,15 @@ from pathlib import Path
 PROJECT = Path(__file__).resolve().parent.parent
 STANDARD_AXIOMS = frozenset({"propext", "Quot.sound", "Classical.choice"})
 FORBIDDEN = {
-    "sorry": re.compile(r"\bsorry\b"),
-    "axiom declaration": re.compile(r"^\s*(?:private\s+|protected\s+)?axiom\s", re.M),
+    "sorry": re.compile(r"\b(?:sorry|admit)\b"),
+    "axiom declaration": re.compile(r"^\s*(?:@\[[^\]]*\]\s*)*(?:private\s+|protected\s+)?axiom\s", re.M),
     "native_decide": re.compile(r"\bnative_decide\b"),
     "unsafe": re.compile(r"^\s*(?:private\s+|protected\s+)?unsafe\s", re.M),
     "opaque": re.compile(r"^\s*(?:private\s+|protected\s+)?opaque\s", re.M),
     "implemented_by": re.compile(r"implemented_by"),
 }
-_DECLARATION = re.compile(r"^\s*(?:theorem|def)\s+([A-Za-z_][\w.']*)", re.M)
+_MOD = r"^\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|partial|local|scoped)\s+)*"
+_DECLARATION = re.compile(_MOD + r"(?:theorem|def|lemma|abbrev|instance)\s+([A-Za-z_][\w.']*)", re.M)
 _COMMENT = re.compile(r"/-.*?-/", re.S)
 _LINE_COMMENT = re.compile(r"--.*$", re.M)
 _AXIOM_LINE = re.compile(r"^'([^']+)' (does not depend on any axioms|depends on axioms: \[(.*)\])$")
