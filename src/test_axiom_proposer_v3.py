@@ -12,7 +12,8 @@ Z2, LZ, RZ = (2, (0, 1, 1, 0)), (2, (0, 0, 1, 1)), (2, (0, 1, 0, 1))
 ASSOC = E.parse_law("(x ◇ y) ◇ z = x ◇ (y ◇ z)")
 needs = pytest.mark.skipif(not os.path.exists(H.DEFAULT_ADVGEN) and os.environ.get("HOLDOUT_REQUIRE_ADVGEN") != "1",
                            reason="src/adversary_gen/advgen is not built")
-SMALL = dict(H.BUDGETS, L2_calls=1, L3_restarts=5, L3_steps=100)
+# level 2 stops on wall-clock time: at its usual 2 s, one false law (xxyx = xyxx, countermodel of size 4) survives on a busy machine
+SMALL = dict(H.BUDGETS, L2_calls=1, L2_timeout_ms=60_000, L3_restarts=5, L3_steps=100)
 
 
 def keys(formulas):

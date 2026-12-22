@@ -2,6 +2,8 @@
 import gzip
 import importlib.util
 import json
+import os
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -29,25 +31,57 @@ def test_the_run_used_the_registered_code(study, rows, head):
     assert json.loads((rows / head).read_text())["code_sha256"] == reg["code_sha256"]
 
 
-def test_phase1_summary_matches_the_rows():
-    s = json.loads((R1 / "summary.json").read_text())
-    adv = [json.loads(x) for x in (R1 / "adversary.jsonl").read_text().splitlines()]
-    cert = {(r["arm"], r["i"], r["j"]) for r in map(json.loads, (R1 / "certified.jsonl").read_text().splitlines()) if r["certified"]}
-    for arm, a in s["arms"].items():
-        rs = [r for r in adv if r["arm"] == arm]
-        assert (a["pairs"], a["refuted"]) == (len(rs), sum(r["refuted"] for r in rs))
-        assert a["certified"] == sum((arm, r["i"], r["j"]) in cert for r in rs)
+def _phase1():
     with gzip.open(R1 / "proposers.jsonl.gz", "rt") as f:
         props = [json.loads(x) for x in f]
-    for v in ("v2", "v3"):
-        assert sum(n for k, n in s["proposers"][v].items() if k != "score") == sum(len(r[v]) for r in props)
+    return (json.loads((R1 / "summary.json").read_text()), [json.loads(x) for x in (R1 / "adversary.jsonl").read_text().splitlines()],
+            [json.loads(x) for x in (R1 / "certified.jsonl").read_text().splitlines()], props, json.loads((R1 / "confirm.json").read_text()))
 
 
-def test_phase1_witness_tables_are_well_formed():
-    for r in map(json.loads, (R1 / "adversary.jsonl").read_text().splitlines()):
+def test_phase1_summary_follows_from_the_rows():
+    """Everything that can be recomputed without the laws and outcomes of the Equational Theories Project."""
+    s, adv, cert, props, conf = _phase1()
+    ok = {(r["arm"], r["i"], r["j"]) for r in cert if r["certified"]}
+    for arm, a in s["arms"].items():
+        rs = [r for r in adv if r["arm"] == arm]
+        good = sum((arm, r["i"], r["j"]) in ok for r in rs)
+        assert (a["pairs"], a["refuted"], a["certified"]) == (len(rs), sum(r["refuted"] for r in rs), good)
+        assert a["interval95"] == A1.interval(good, len(rs))
+        assert sum(a["by_level_and_size"].values()) == a["refuted"] and sum(a["status"].values()) == len(rs)
+    assert s["survivors"] == [{"pair": f"E{r['i'] + 1} -> E{r['j'] + 1}", **r["reach"]} for r in adv
+                              if r["arm"] == "hard_false" and not r["refuted"]]
+    v2, v3 = s["proposers"]["v2"], s["proposers"]["v3"]
+    for v, c in (("v2", v2), ("v3", v3)):
+        assert sum(n for k, n in c.items() if k != "score") == sum(len(r[v]) for r in props)
+        assert c["score"] == c["true"] - 19 * (c.get("false", 0) + c.get("false_but_finitely_true", 0))
+        assert Counter({k: n for k, n in c.items() if k != "score"}) == sum((Counter(t[v]) for t in s["theories"]), Counter())
+    there = [r for r in props if str(r["law"]) in conf["members"]]
+    c = s["confirmation"]
+    assert (c["algebras"], c["v3_laws"], c["v2_laws"]) == (len(there), sum(len(r["v3"]) for r in there), sum(len(r["v2"]) for r in there))
+    assert c["v3_falsified"] == sum(map(len, conf["falsified"].values()))
+    import holdout_tiers as H
+    assert c["v2_falsified"] == sum(not A1.holds(H.parse_formula(f), m["table"], m["n"]) for r in there
+                                    for m in [conf["members"][str(r["law"])]] for f in r["v2"])
+    assert s["P1"] is (s["arms"]["true"]["refuted"] == 0 and s["true_laws_refuted_in_v3"] == 0)
+    assert s["P2"] is (s["arms"]["random_false"]["certified"] >= 190)
+    assert s["P3"] is (v3["score"] > v2["score"] and s["true_laws_kept"] >= 0.9) and s["true_laws_kept"] == v3["true"] / v2["true"]
+
+
+def test_phase1_witnesses_match_their_digests():
+    import holdout_tiers as H
+    sig = H.Signature((("mul", 2),))
+    for r in _phase1()[1]:
         if r["refuted"]:
             w = r["witness"]
-            assert len(w["structure"]["mul"]) == w["n"] ** 2 and all(0 <= x < w["n"] for x in w["structure"]["mul"])
+            assert H.algebra_digest(sig, {"mul": tuple(w["structure"]["mul"])}, w["n"]) == w["digest"]
+
+
+@pytest.mark.skipif(not (os.environ.get("ETP_DATA") and os.environ.get("ETP_TABLE")),
+                    reason="needs the Equational Theories Project's files: ETP_DATA (folder) and ETP_TABLE (packed table)")
+def test_phase1_summary_is_reproduced_from_the_laws_and_outcomes():
+    laws = E.load_laws(os.path.join(os.environ["ETP_DATA"], "equations.txt"))
+    out = A1.analyse(str(R1), laws, Path(os.environ["ETP_TABLE"]).read_bytes())
+    assert json.loads(json.dumps(out)) == json.loads((R1 / "summary.json").read_text())
 
 
 def test_phase2_summary_is_reproduced():

@@ -1,0 +1,230 @@
+{
+ "exploratory": true,
+ "pairs": [
+  {
+   "pair": "E1286 -> E518",
+   "sizes": {
+    "4": {
+     "result": "unsat",
+     "table": null,
+     "seconds": 0.1
+    },
+    "5": {
+     "result": "unsat",
+     "table": null,
+     "seconds": 0.3
+    },
+    "6": {
+     "result": "unsat",
+     "table": null,
+     "seconds": 1.8
+    }
+   }
+  },
+  {
+   "pair": "E1486 -> E3386",
+   "sizes": {
+    "4": {
+     "result": "sat",
+     "table": [
+      0,
+      0,
+      1,
+      1,
+      3,
+      3,
+      2,
+      2,
+      3,
+      3,
+      2,
+      2,
+      0,
+      0,
+      1,
+      1
+     ],
+     "seconds": 0.4
+    }
+   }
+  },
+  {
+   "pair": "E2328 -> E3675",
+   "sizes": {
+    "4": {
+     "result": "unsat",
+     "table": null,
+     "seconds": 0.1
+    },
+    "5": {
+     "result": "unsat",
+     "table": null,
+     "seconds": 0.3
+    },
+    "6": {
+     "result": "unsat",
+     "table": null,
+     "seconds": 4.5
+    }
+   }
+  },
+  {
+   "pair": "E1313 -> E2506",
+   "sizes": {
+    "4": {
+     "result": "unsat",
+     "table": null,
+     "seconds": 0.1
+    },
+    "5": {
+     "result": "unsat",
+     "table": null,
+     "seconds": 0.3
+    },
+    "6": {
+     "result": "unsat",
+     "table": null,
+     "seconds": 1.7
+    }
+   }
+  },
+  {
+   "pair": "E2301 -> E4547",
+   "sizes": {
+    "4": {
+     "result": "unsat",
+     "table": null,
+     "seconds": 0.2
+    },
+    "5": {
+     "result": "unsat",
+     "table": null,
+     "seconds": 0.3
+    },
+    "6": {
+     "result": "unsat",
+     "table": null,
+     "seconds": 1.9
+    }
+   }
+  },
+  {
+   "pair": "E692 -> E3862",
+   "sizes": {
+    "4": {
+     "result": "unsat",
+     "table": null,
+     "seconds": 0.3
+    },
+    "5": {
+     "result": "unsat",
+     "table": null,
+     "seconds": 0.8
+    },
+    "6": {
+     "result": "unsat",
+     "table": null,
+     "seconds": 2.0
+    }
+   }
+  },
+  {
+   "pair": "E1286 -> E3690",
+   "sizes": {
+    "4": {
+     "result": "unsat",
+     "table": null,
+     "seconds": 0.1
+    },
+    "5": {
+     "result": "unsat",
+     "table": null,
+     "seconds": 0.3
+    },
+    "6": {
+     "result": "unsat",
+     "table": null,
+     "seconds": 1.6
+    }
+   }
+  },
+  {
+   "pair": "E1286 -> E702",
+   "sizes": {
+    "4": {
+     "result": "unsat",
+     "table": null,
+     "seconds": 0.1
+    },
+    "5": {
+     "result": "unsat",
+     "table": null,
+     "seconds": 0.3
+    },
+    "6": {
+     "result": "unsat",
+     "table": null,
+     "seconds": 2.3
+    }
+   }
+  },
+  {
+   "pair": "E2328 -> E817",
+   "sizes": {
+    "4": {
+     "result": "unsat",
+     "table": null,
+     "seconds": 0.2
+    },
+    "5": {
+     "result": "unsat",
+     "table": null,
+     "seconds": 0.4
+    },
+    "6": {
+     "result": "unsat",
+     "table": null,
+     "seconds": 2.9
+    }
+   }
+  },
+  {
+   "pair": "E1286 -> E692",
+   "sizes": {
+    "4": {
+     "result": "unsat",
+     "table": null,
+     "seconds": 0.1
+    },
+    "5": {
+     "result": "unsat",
+     "table": null,
+     "seconds": 0.3
+    },
+    "6": {
+     "result": "unsat",
+     "table": null,
+     "seconds": 2.6
+    }
+   }
+  }
+ ],
+ "mirror": {
+  "E1286": "E2301",
+  "E1486": "E2126",
+  "E2328": "E1279",
+  "E1313": "E2294",
+  "E2301": "E1286",
+  "E692": "E2992"
+ },
+ "project_table_for_E1286": {
+  "size": 7,
+  "refutes": [
+   "E1286 -> E518",
+   "E2301 -> E4547",
+   "E1286 -> E3690",
+   "E1286 -> E702",
+   "E1286 -> E692"
+  ]
+ }
+}

@@ -46,11 +46,22 @@ restarts of 2,000 steps at sizes 5 and 6). They are false in truth, so every one
 | E1313 → E2506 | Z3: none | 7,977 |
 | E692 → E3862 | Z3: none | 19,458 |
 
-In six of the ten the local search never met a model of the premise at all, so it had nothing to test the conclusion on. Four of those
-have the premise E1286; the Equational Theories Project reports that E1286's smallest nontrivial finite model has 7 elements, one more
-than this search looks at (their statement, not checked here). "None" at size 4 is Z3's word, without a proof that was checked.
+"None" at size 4 is Z3's word, without a proof that was checked.
 
-**The limit is reach:** countermodels above size 6, and premises whose models random restarts do not hit.
+### Why these ten were missed (exploratory, after the run)
+
+`scripts/umsd_holdout/posthoc_001.py` asked the same question at sizes 4, 5 and 6 with a different encoding (every table cell and
+subterm one-hot, Z3's finite-domain solver). Rows: `results/umsd_holdout_001/posthoc.json`.
+
+- **Nine have no countermodel up to size 6**, so nothing in the registered search could have refuted them. (The solver's word; no
+  proof was checked.) Five of the nine are one case: E2301 is the mirror image of E1286. The Equational Theories Project's 7-element
+  table for E1286, or its mirror image, refutes all five.
+- **One is a failure inside the range.** E1486 → E3386 has a countermodel of size 4, certified by Lean. Level 2 returned "unknown"
+  on all 20 calls; the other encoding found it in under a second.
+
+So the registered search found 50 of the 51 hard pairs that have a countermodel of its sizes. The other encoding settled all ten pairs in
+under a minute in total, where the registered levels 2 and 3 spent about 15 minutes on them. That makes it the first thing to try as a
+new level 2, on fresh pairs. **The limits are therefore two:** nothing above size 6 is searched, and level 2's encoding is weak.
 
 ## The proposers
 
@@ -63,11 +74,18 @@ than this search looks at (their statement, not checked here). "None" at size 4 
 | outside the table (more than 4 operations), not scored | 9,433 | 4,810 |
 
 - **80% of what version 0.3 admits is unscored** (4,810 of 6,035). Nothing here says how many of those laws are true.
-- The three false laws it keeps all belong to the theory of E1924. They hold in every finite magma, so no finite search can refute them.
+- **What it admits can depend on the machine's load.** Level 2 stops on wall-clock time. In a later test on semigroups, version 0.3
+  dropped the false law ((x·x)·y)·x = (x·y)·(x·x) at a limit of 2 s and kept it at 1 s. No false law that finite search can refute
+  got through among those in the table, but some of the 4,810 unscored ones may have.
+- The three false laws it keeps all belong to the theory of E1924. They hold in every finite magma, so no finite search can refute
+  them.
+- Seven of the 1,222 true laws are the theory's own axiom, in both versions.
 - Confirmation algebras, one of size 4 for each of 38 theories, used once: they falsify none of version 0.3's 5,650 laws there, and
   3,772 of version 0.2's 11,316 (the second count was not registered). None was found for E1395 and E1924.
-- In 9 of the 40 theories version 0.3 removed nothing; version 0.2 had admitted no false law of the table there.
-- 5,942 of the 6,039 laws removed fell to a countermodel already found for another law; 97 needed a search with a witness of its own.
+- In 8 of the 40 theories version 0.3 admits no law at all. In 9 it removed nothing; version 0.2 had admitted no false law of the
+  table there.
+- 5,942 of the 6,039 laws removed fell to a countermodel already found for another law; 97 needed a search with a witness of its
+  own.
 
 ## Forecasts
 
@@ -77,16 +95,26 @@ right (3, all beyond finite search).
 ## Deviations and time
 
 - The container restarted after 38 of 40 theories. The proposer stage was run again and did the two that were missing, with the same
-  code and seeds; no finished row was redone. The confirmation set was drawn and used after that, once.
+  code and seeds; no finished row was redone. The time lost on the two interrupted searches is not counted below. The confirmation
+  set was drawn and used after that, once.
+- The scoring script was written after the run and is not among the registered hashes; the criteria are the registered ones, and an
+  independent reviewer's own code gave the same numbers.
 - All searches ended as complete: no quarantined row.
-- Time: 8,128 s of search for the 320 pairs and 10,162 s for the 40 theories, summed over two processes. One true pair, E1274 → E2269,
-  took 4,122 s with an ordinary number of steps; the cause was not found. Wall-clock limits bind only level 2 and the hour per seed.
+- Time: 8,128 s of search for the 320 pairs and 10,162 s for the 40 theories, summed over two processes. One true pair, E1274 →
+  E2269, took 4,122 s: its premise has five variables and the local search ran 32 million steps on it. Wall-clock limits bind only
+  level 2 and the hour per seed.
 
 ## What it shows, and what it does not
 
 The adversary refuted nothing true on this sample and leaves certificates that a third party can check with Lean alone. It clears
 random false laws at once and five in six of the hard ones. A law that survives is a law with no countermodel **found** up to size 6,
 not a theorem. For open questions, where published searches already go beyond size 6, this reach is not enough.
+
+## Review
+
+A fresh AI agent recomputed every scored number with its own code, compared the packed outcome table with the project's raw file (all
+22,033,636 entries agree) and had Lean re-check six witnesses. It found the first version's explanation of the ten misses wrong; the
+section above replaces it.
 
 ## Source
 
