@@ -1,0 +1,3 @@
+symbol mul 2
+axiom never false
+consequence c (forall (x y) (= (mul x y) x))

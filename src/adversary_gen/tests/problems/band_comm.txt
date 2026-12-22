@@ -1,0 +1,4 @@
+symbol mul 2
+axiom assoc (forall (x y z) (= (mul (mul x y) z) (mul x (mul y z))))
+axiom idem (forall (x) (= (mul x x) x))
+consequence comm (forall (x y) (= (mul x y) (mul y x)))

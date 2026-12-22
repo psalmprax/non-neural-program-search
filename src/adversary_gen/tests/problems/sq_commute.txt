@@ -1,0 +1,3 @@
+symbol mul 2
+axiom assoc (forall (x y z) (= (mul (mul x y) z) (mul x (mul y z))))
+consequence sqcomm (forall (x y) (= (mul (mul x x) (mul y y)) (mul (mul y y) (mul x x))))

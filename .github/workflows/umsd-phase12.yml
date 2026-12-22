@@ -1,0 +1,67 @@
+name: UMSD Phase 1 and 2 software
+
+# The C adversary generator (src/adversary_gen, levels L1 and L3) built and tested with gcc and clang, then the
+# Phase 1 orchestrator (src/holdout_tiers.py, with L2 in Z3), the vendored H2 ledger and the Phase 2 definition
+# discovery tests, with the generator required. No study runs here.
+
+on:
+  push:
+    branches: [stage]
+    paths:
+      - "src/adversary_gen/**"
+      - "src/holdout_tiers.py"
+      - "src/vendor/**"
+      - "src/definition_mdl.py"
+      - "src/definition_transfer.py"
+      - "src/umsd/lean_import.py"
+      - "src/test_holdout_tiers.py"
+      - "src/test_vendor_ledger.py"
+      - "src/test_definition_mdl.py"
+      - "src/fixtures/umsd_holdout_h1_calibration_v1.json"
+      - "src/fixtures/umsd_definition_dev_corpus_v0.json"
+      - "src/fixtures/umsd_gen_posthoc_square_commutation_v1.json"
+      - ".github/workflows/umsd-phase12.yml"
+  pull_request:
+    branches: [stage]
+    paths:
+      - "src/adversary_gen/**"
+      - "src/holdout_tiers.py"
+      - "src/vendor/**"
+      - "src/definition_mdl.py"
+      - "src/definition_transfer.py"
+      - "src/umsd/lean_import.py"
+      - "src/test_holdout_tiers.py"
+      - "src/test_vendor_ledger.py"
+      - "src/test_definition_mdl.py"
+      - "src/fixtures/umsd_holdout_h1_calibration_v1.json"
+      - "src/fixtures/umsd_definition_dev_corpus_v0.json"
+      - "src/fixtures/umsd_gen_posthoc_square_commutation_v1.json"
+      - ".github/workflows/umsd-phase12.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: umsd-phase12-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  phase12:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test the C generator with clang, then with gcc
+        run: |
+          make -C src/adversary_gen CC=clang test
+          make -C src/adversary_gen clean
+          make -C src/adversary_gen CC=gcc test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install what the tests import
+        run: python -m pip install numpy z3-solver pytest
+      - name: Phase 1 and Phase 2 tests, with the generator required
+        env:
+          HOLDOUT_REQUIRE_ADVGEN: "1"
+        run: PYTHONPATH=src python -m pytest -q -rs src/test_holdout_tiers.py src/test_vendor_ledger.py src/test_definition_mdl.py

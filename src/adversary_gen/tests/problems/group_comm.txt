@@ -1,0 +1,7 @@
+symbol mul 2
+symbol e 0
+symbol inv 1
+axiom assoc (forall (x y z) (= (mul (mul x y) z) (mul x (mul y z))))
+axiom left_identity (forall (x) (= (mul e x) x))
+axiom left_inverse (forall (x) (= (mul (inv x) x) e))
+consequence comm (forall (x y) (= (mul x y) (mul y x)))

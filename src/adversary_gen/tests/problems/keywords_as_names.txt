@@ -1,0 +1,5 @@
+symbol and 2
+symbol not 1
+symbol true 0
+axiom a (forall (or forall) (= (and or forall) (and forall or)))
+consequence c (forall (or) (= (not or) (and or true)))

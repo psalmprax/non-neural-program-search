@@ -1,0 +1,4 @@
+symbol mul 2
+symbol inv 1
+axiom a1 (forall (x) (forall (y) (or (= (mul x y) (mul y x)) (not (= (inv x) (inv y))))))
+consequence c1 (forall (x) (forall (y z) (implies (= (mul x y) z) (= (mul y x) z))))

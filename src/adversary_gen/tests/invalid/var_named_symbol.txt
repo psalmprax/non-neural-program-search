@@ -1,0 +1,2 @@
+symbol f 1
+consequence c (forall (f) (= f f))

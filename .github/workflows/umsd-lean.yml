@@ -25,6 +25,8 @@ on:
       - "src/holdout_tiers.py"
       - "src/fixtures/umsd_definition_dev_corpus_v0.json"
       - "scripts/umsd_definitions/**"
+      - "src/adversary_gen/**"
+      - "scripts/umsd_holdout/**"
       - ".github/workflows/umsd-lean.yml"
   pull_request:
     branches: [stage, research/umsd-018-frozen-cross-domain-fixtures]
@@ -49,6 +51,8 @@ on:
       - "src/holdout_tiers.py"
       - "src/fixtures/umsd_definition_dev_corpus_v0.json"
       - "scripts/umsd_definitions/**"
+      - "src/adversary_gen/**"
+      - "scripts/umsd_holdout/**"
       - ".github/workflows/umsd-lean.yml"
 
 permissions:
@@ -126,6 +130,10 @@ jobs:
         with:
           name: umsd-gen-posthoc-square-countermodel-001
           path: /tmp/umsd-gen-posthoc-square-search.json
+      - name: Build the C adversary generator (levels L1 and L3)
+        run: make -C src/adversary_gen
+      - name: Certify the generator's L1 witness for the permanent regression fixture (squares commute)
+        run: PYTHONPATH=src python3 scripts/umsd_holdout/certify_regression_witness.py --advgen src/adversary_gen/advgen --output formal/umsd-lean/UmsdLean/GeneratedHoldoutSquareChecks.lean
       - name: Generate the Phase 2 definition path on the development corpus (defs with rfl equations, no axiom)
         run: PYTHONPATH=src python3 scripts/umsd_definitions/build_dev_definitions.py --output-dir formal/umsd-lean/UmsdLean
       - name: Generate pinned Lake dependency manifest

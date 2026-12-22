@@ -1,0 +1,6 @@
+symbol c 0
+symbol d 0
+symbol t 3
+axiom tc (forall (x y) (= (t x y c) x))
+axiom td (forall (x y) (= (t x y (d)) y))
+consequence cd (= c d)

@@ -1,0 +1,1 @@
+consequence all_equal (forall (x y) (= x y))

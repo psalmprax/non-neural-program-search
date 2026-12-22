@@ -1,0 +1,3 @@
+symbol f 1
+axiom injective (forall (x y) (implies (= (f x) (f y)) (= x y)))
+consequence surjective (forall (y) (exists (x) (= (f x) y)))

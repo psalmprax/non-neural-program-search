@@ -1,0 +1,2 @@
+symbol f 4
+consequence c true

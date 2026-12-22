@@ -1,0 +1,6 @@
+symbol a 2
+symbol b 2
+symbol c 2
+symbol d 2
+symbol e 2
+consequence t true

@@ -1,0 +1,1 @@
+consequence c (forall (x) (exists (x) (= x x)))

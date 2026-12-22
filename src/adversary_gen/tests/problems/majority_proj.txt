@@ -1,0 +1,5 @@
+symbol m 3
+axiom maj1 (forall (x y) (= (m x x y) x))
+axiom maj2 (forall (x y) (= (m x y x) x))
+axiom maj3 (forall (x y) (= (m y x x) x))
+consequence projection (forall (x y z) (= (m x y z) x))

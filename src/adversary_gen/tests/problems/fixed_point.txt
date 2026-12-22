@@ -1,0 +1,2 @@
+symbol f 1
+consequence fp (exists (x) (= (f x) x))

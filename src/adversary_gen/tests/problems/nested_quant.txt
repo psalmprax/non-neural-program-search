@@ -1,0 +1,3 @@
+symbol mul 2
+axiom local_unit (forall (x) (exists (y) (= (mul x y) x)))
+consequence global_unit (exists (e) (forall (x) (= (mul x e) x)))

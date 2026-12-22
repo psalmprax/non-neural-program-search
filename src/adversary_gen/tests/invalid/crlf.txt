@@ -1,0 +1,2 @@
+symbol mul 2
+consequence c true

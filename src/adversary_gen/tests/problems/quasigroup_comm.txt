@@ -1,0 +1,4 @@
+symbol mul 2
+axiom left_div (forall (x y) (exists (z) (= (mul x z) y)))
+axiom right_div (forall (x y) (exists (z) (= (mul z x) y)))
+consequence comm (forall (x y) (= (mul x y) (mul y x)))

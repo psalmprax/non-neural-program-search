@@ -1,0 +1,3 @@
+symbol mul 2
+symbol add 2
+consequence t true

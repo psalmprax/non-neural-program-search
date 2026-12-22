@@ -1,0 +1,9 @@
+symbol join 2
+symbol meet 2
+axiom join_comm (forall (x y) (= (join x y) (join y x)))
+axiom meet_comm (forall (x y) (= (meet x y) (meet y x)))
+axiom join_assoc (forall (x y z) (= (join (join x y) z) (join x (join y z))))
+axiom meet_assoc (forall (x y z) (= (meet (meet x y) z) (meet x (meet y z))))
+axiom absorb_jm (forall (x y) (= (join x (meet x y)) x))
+axiom absorb_mj (forall (x y) (= (meet x (join x y)) x))
+consequence distrib (forall (x y z) (= (meet x (join y z)) (join (meet x y) (meet x z))))

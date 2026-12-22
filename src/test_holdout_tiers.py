@@ -17,7 +17,8 @@ FIXTURE = json.load(open(H.REGRESSION_FIXTURE))["candidates"][0]
 SQ = H.conjecture_of(FIXTURE, "CONJ-SQUARES-COMMUTE")
 MUL = H.Signature((("mul", 2),))
 ADVGEN = os.environ.get("ADVGEN", H.DEFAULT_ADVGEN)
-needs_advgen = pytest.mark.skipif(not os.path.exists(ADVGEN), reason="src/adversary_gen/advgen is not built")
+needs_advgen = pytest.mark.skipif(not os.path.exists(ADVGEN) and os.environ.get("HOLDOUT_REQUIRE_ADVGEN") != "1",
+                                  reason="src/adversary_gen/advgen is not built")
 
 
 def var(x):

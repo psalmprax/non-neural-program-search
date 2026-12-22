@@ -1,0 +1,5 @@
+advgen
+*.o
+tests/unit_tests
+tests/indep
+tests/out/
