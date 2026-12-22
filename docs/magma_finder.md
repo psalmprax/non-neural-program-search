@@ -39,4 +39,4 @@ sizes 4 (6 laws), 5 (8), 9 (1), 11 (2) and 17 (1). Most of the others probably h
 
 ## Next
 
-The blind test on five known hard models: [draft registration](prereg_magma_finder_001_draft.md).
+The blind test on five known hard models, registered on 22 December 2026: [registration](prereg_magma_finder_001.md).

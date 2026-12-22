@@ -1,7 +1,7 @@
-# MAGMA-FINDER-001: draft registration (22 December 2026). NOT REGISTERED, NOT RUN
+# MAGMA-FINDER-001: registration (22 December 2026, before any sealed law is opened)
 
-The owner has to approve this before it is registered. Until `docs/prereg_magma_finder_001.json` exists, `scripts/magma_finder/blind_001.py`
-refuses to open the sealed laws.
+Approved by the owner as drafted; only this heading and the file's name changed. **Code:** `scripts/magma_finder/blind_001.py`; SHA-256 of
+every file it runs in `docs/prereg_magma_finder_001.json`. The script refuses to open the sealed laws if one of them differs.
 
 ## 1. Question
 

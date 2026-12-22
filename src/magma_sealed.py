@@ -1,4 +1,4 @@
-"""Laws set aside for the blind test of the model finder (docs/prereg_magma_finder_001_draft.md) and the open laws it is meant for.
+"""Laws set aside for the blind test of the model finder (docs/prereg_magma_finder_001.md) and the open laws it is meant for.
 
 Development must not run a search on any of them: magma_finder.find(forbidden=sealed_keys(...)) refuses each law and its mirror image.
 Numbers are those of the Equational Theories Project's list of laws with up to 5 operations (data/eq_size5.txt, line = number). The

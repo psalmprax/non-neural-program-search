@@ -1,4 +1,4 @@
-"""MAGMA-FINDER-001: rediscover five known hard finite models without being told a size (docs/prereg_magma_finder_001_draft.md).
+"""MAGMA-FINDER-001: rediscover five known hard finite models without being told a size (docs/prereg_magma_finder_001.md).
 
     python3 scripts/magma_finder/blind_001.py --out <dir> --etp <etp data dir> [--rehearse]
 

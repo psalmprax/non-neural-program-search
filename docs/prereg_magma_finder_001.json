@@ -1,0 +1,32 @@
+{
+ "study": "MAGMA-FINDER-001",
+ "code_sha256": {
+  "scripts/magma_finder/blind_001.py": "acee5be41965e81cd2196dc0ac8f507312782895ba002aa4554ef906d2e5e71c",
+  "src/magma_finder.py": "1f4d4c0399bdda527fce8645b1d8bf71bf26f95b431992bab6aee57528b9a9b2",
+  "src/magma_sealed.py": "ce9205a48eb78ec3900cdad0f5d5e65c875fa21f22a74fb89c464402291b9e58",
+  "src/etp_laws.py": "44f5ff6f036a7414aee5ab4b8d46aada4458b88c6b65179971fa344d4537b79d",
+  "src/symsearch/symsearch.c": "ed486167a10302805894b92dde0f38b7fe294c7b536488d82a64408d037d3957",
+  "src/symsearch/Makefile": "65045baabbba724738dc9304fb9287f24f163e0645290bd9e1bea778589ad864"
+ },
+ "laws": {
+  "A": 5296,
+  "B": 5363,
+  "C": 22823,
+  "D": 1286,
+  "E": 12820
+ },
+ "eq_size5_sha256": "7fb9c0e85bee412baa7030bafec311c65a75502a2c25bdd0b94171b324585b1d",
+ "settings": {
+  "max_size": 40,
+  "sat_sizes": 8,
+  "sat_steps": 50000000,
+  "rounds": [
+   100000,
+   3000000,
+   100000000,
+   1000000000
+  ]
+ },
+ "lean": "4.19.0",
+ "z3": "5.5.0"
+}
