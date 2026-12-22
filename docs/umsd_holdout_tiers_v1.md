@@ -146,3 +146,8 @@ following gaps, fixed in `src/holdout_tiers.py`. Where this section differs from
    the identity, or proposing something that implies it, also fails.
 
 L2 depends on wall-clock timeouts, so its outcome can differ between machines; a study records the machine.
+
+**Second review (22 December 2026).** A second fresh agent attacked these fixes and found, among others, that `certify()`
+could never return true, that a calibration algebra with a constant added passed as a holdout, and that levels given no
+budget counted as run. Fixed. Two limits stay: an algebra that shares one operation with a used one, or is its mirror
+image, is a different algebra here; and witnesses for formulas with "exists" need Mathlib to certify.

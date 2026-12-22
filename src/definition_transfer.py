@@ -11,8 +11,15 @@ from __future__ import annotations
 import ast
 from collections import Counter
 
+import os
+
 import definition_mdl as D
-from skeleton_store import SkeletonStore, read
+
+from skeleton_store import SkeletonStore, read as read_store
+
+
+def read(path: str) -> list:
+    return read_store(path) if os.path.exists(path) else []
 
 
 class TransferError(ValueError):
@@ -40,7 +47,7 @@ def transfer(defn: D.Definition, source: list[tuple], targets: list[list[tuple]]
     cand = D.Candidate(defn.body, strategy=defn.strategy)
     per = []
     for corpus in targets:
-        corpus = [D.expand(f, defs) for f in corpus]
+        corpus = list({D.statement_key(g): g for g in (D.expand(f, defs) for f in corpus)}.values())   # each once
         ddl, rewritten, _ = D.delta_dl(cand, defn.name, corpus, m)
         per.append({"delta_dl": ddl, "users": sum(1 for f, g in zip(corpus, rewritten) if f != g)})
     passed = all(p["delta_dl"] < 0 for p in per)

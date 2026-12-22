@@ -109,3 +109,7 @@ From the same independent review; fixed in `src/definition_mdl.py` and `src/defi
 5. **Section 8's second condition cannot fail for a true definition**: definitions are conservative, so the
    consequences are the same by construction. It now evaluates the rewritten statements directly, as a guard
    on the software, and is no evidence about the definitions. The net change with declarations included is reported.
+
+**Second review (22 December 2026).** The audit started model B from model A's ledgers; B now keeps definitions and
+ledgers of its own (`live_b`). Statement keys name variables per quantifier, so names shared by quantifiers side by side no
+longer make equal statements look different. A target statement counts once in transfer. Cycle numbers cannot repeat.

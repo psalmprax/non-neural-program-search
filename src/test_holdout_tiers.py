@@ -136,12 +136,15 @@ def test_an_algebra_is_used_once_by_anyone_and_in_any_disguise(tmp_path):
 
 def test_the_ledger_refuses_empty_repeated_and_calibration_holdouts_and_records_the_outcome(tmp_path):
     ledger = H.AlgebraHoldoutLedger(str(tmp_path / "h2.jsonl"))
-    for bad in ([], [Z(2), Z(2)], members()[:1]):
+    point = lambda m: (H.Signature((("mul", 2), ("e", 0))), dict(m[1], e=(0,)), m[2])
+    for bad in ([], [Z(2), Z(2)], [Z(3), point(Z(3))], members()[:1], [point(members()[0])]):
         with pytest.raises(H.HoldoutError):
             ledger.use("v1", bad)
     ledger.use("v1", [Z(3)])
     ledger.close("v1", passed=False, reason="score did not improve")
     assert len(ledger._open().get_burned_holdouts()) == 1
+    with pytest.raises(H.HoldoutError):
+        ledger.close("v1", passed=True)
 
 
 # ------------------------------------------------------------------------------------------------------ L2
@@ -171,7 +174,7 @@ def test_scoring_weights_the_keep_floor_and_the_basis_of_a_truth_value():
     assert not H.score([dict(T, admitted=False)], min_keep=1)["meets_min_keep"]            # silence cannot win
     unknown = H.score([{"admitted": True, "true": None}] * 50 + [T], min_keep=1)
     assert unknown["unknown_admitted"] == 50 and unknown["score"] == 1
-    for bad in ({"admitted": True, "true": False}, dict(F, basis="uncertified"), dict(T, basis="certified_witness")):
+    for bad in ({"admitted": "no", "true": None}, dict(T, true=1), {"admitted": True, "true": False}, dict(F, basis="uncertified"), dict(T, basis="certified_witness")):
         with pytest.raises(H.HoldoutError):
             H.score([bad], 0)
     prev = H.score([T] * 2, min_keep=1)
@@ -202,6 +205,8 @@ def test_the_squares_commute_identity_fails_permanently_however_it_is_written():
     for f in rewordings:
         assert H.regression_failures([ASSOC, f]) == ["CONJ-SQUARES-COMMUTE"]
     assert H.regression_failures([ASSOC]) == []
+    right_zero = forall(["x", "y"], eq(mul(var("x"), var("y")), var("y")))
+    assert H.regression_failures([st], axioms=[ASSOC, right_zero]) == ["CONJ-SQUARES-COMMUTE"]
     assert H.regression_failures([st], axioms=[COMM]) == []             # true there: the fixture is no model of it
 
 
@@ -334,7 +339,29 @@ def test_ablation_keeps_a_valid_candidate():
     from umsd.generative_schema import validate_candidate_document
     c = H.ablate(FIXTURE, "AX-ASSOC")
     validate_candidate_document(c)
-    assert [a["id"] for a in c["axioms"]] == ["AX-TRIVIAL"]
+    assert [a["id"] for a in c["axioms"]] == ["AX-TRIVIAL-X-EQ-X"]
+    proved = json.loads(json.dumps(FIXTURE))
+    proved["axioms"].append(dict(proved["axioms"][0], id="AX-B"))
+    proved["predicted_consequences"][0].update(status="proved_theorem", uses_axioms=["AX-ASSOC", "AX-B"], proof={
+        "system": "Lean", "artifact_ref": "x", "axiom_dependencies": ["AX-ASSOC", "AX-B"]})
+    validate_candidate_document(proved)
+    validate_candidate_document(H.ablate(proved, "AX-B"))
+    for bad in (lambda: H.ablate(FIXTURE, "NO"), lambda: SQ.without("NO")):
+        with pytest.raises(H.HoldoutError):
+            bad()
+
+
+@needs_advgen
+def test_a_level_that_did_no_work_is_not_a_survival():
+    conj = H.conjecture_of(candidate([("A", ASSOC)], ASSOC), "CONJ")
+    small = dict(H.BUDGETS, L3_restarts=2, L3_steps=10, L2_calls=1)
+    ok = H.search(conj, [990_001], ADVGEN, small)
+    assert ok["status"] == "SURVIVED" and ok["development_seeds"] and ok["l3_seeds"] == [990_001]
+    assert H.search(conj, [], ADVGEN, small)["status"] == "INCOMPLETE"
+    for k in ("L3_restarts", "L2_calls"):
+        assert H.search(conj, [990_001], ADVGEN, dict(small, **{k: 0}))["status"] == "INCOMPLETE"
+    with pytest.raises(H.HoldoutError):
+        H.search(conj, [1, 1], ADVGEN, small)
 
 
 @needs_advgen

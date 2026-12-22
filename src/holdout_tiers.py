@@ -96,6 +96,8 @@ class Conjecture:
     consequence: tuple
 
     def without(self, axiom_id: str) -> "Conjecture":
+        if axiom_id not in {a for a, _ in self.axioms}:
+            raise HoldoutError(f"{axiom_id!r} is not an axiom of the conjecture")
         return Conjecture(self.candidate_id, self.consequence_id, self.signature,
                           tuple(a for a in self.axioms if a[0] != axiom_id), self.consequence)
 
@@ -304,8 +306,8 @@ def _advgen(binary: str, args: list[str], conj: Conjecture, timeout: float) -> d
     try:
         proc = subprocess.run([binary] + args, input=problem_text(small), capture_output=True, text=True,
                               timeout=timeout)
-    except FileNotFoundError:
-        return {"verdict": "UNAVAILABLE", "level": level, "reason": f"generator not found: {binary}"}
+    except OSError as exc:
+        return {"verdict": "UNAVAILABLE", "level": level, "reason": f"generator not found or not runnable: {exc}"}
     except subprocess.TimeoutExpired:
         return {"verdict": "BUDGET_SPENT", "level": level, "reason": f"wall-clock limit of {timeout} s",
                 "consumed": {"seconds": timeout, "complete": False}}
@@ -313,6 +315,8 @@ def _advgen(binary: str, args: list[str], conj: Conjecture, timeout: float) -> d
         out = json.loads(proc.stdout)
     except json.JSONDecodeError as exc:
         raise HoldoutError(f"advgen printed no JSON (exit {proc.returncode}): {proc.stderr[-300:]}") from exc
+    if not isinstance(out, dict):
+        raise HoldoutError("advgen printed something other than an object")
     if "error" in out:
         return {"verdict": "UNAVAILABLE", "level": level, "reason": f"generator refused the input: {out['error']}"}
     if proc.returncode != 0:
@@ -490,13 +494,18 @@ def search(conj: Conjecture, l3_seeds: int | list[int], binary: str = DEFAULT_AD
     status: REFUTED; SURVIVED (every level ran to its budget); or INCOMPLETE (a level could not run, so this is not a
     survival). A survival is a statement about the sizes and budgets in "reach", never evidence of absence."""
     seeds = [l3_seeds] if isinstance(l3_seeds, int) else list(l3_seeds)
+    if len(set(seeds)) != len(seeds):
+        raise HoldoutError("L3 seeds must differ")
+    empty = not seeds or min(budgets["L2_calls"], budgets["L2_timeout_ms"], budgets["L3_restarts"],
+                             budgets["L3_steps"]) < 1 or not budgets["L3_sizes"]
     levels: list[dict] = []
 
     def done(status, witness=None):
         l1 = levels[0]
         return {"candidate_id": conj.candidate_id, "consequence_id": conj.consequence_id, "status": status,
                 "refuted": status == "REFUTED", "witness": witness, "levels": levels, "budgets": dict(budgets),
-                "generator_sha256": generator_hash(binary),
+                "generator_sha256": generator_hash(binary), "l3_seeds": seeds,
+                "development_seeds": any(x in DEVELOPMENT_SEEDS for x in seeds),
                 "reach": {"exhausted_to": l1.get("n", 0) if l1["verdict"] == "EXHAUSTED" else 0,
                           "z3_unsat_sizes": [r["n"] for r in levels if r["level"] == "L2"
                                              and r.get("solver_unsat_at_size")],
@@ -515,7 +524,7 @@ def search(conj: Conjecture, l3_seeds: int | list[int], binary: str = DEFAULT_AD
         levels.append(level_l3(conj, seed, binary, budgets))
         if levels[-1]["verdict"] == "WITNESS":
             return done("REFUTED", levels[-1])
-    incomplete = any(r["verdict"] == "UNAVAILABLE" or r.get("dropped_sizes")
+    incomplete = empty or any(r["verdict"] == "UNAVAILABLE" or r.get("dropped_sizes")
                      or (r.get("consumed") or {}).get("complete") is False for r in levels)
     return done("INCOMPLETE" if incomplete else "SURVIVED")
 
@@ -582,13 +591,18 @@ def ablate(candidate: dict, axiom_id: str) -> dict:
     """The candidate without one axiom, for certifying a load-bearing witness. The schema needs at least one axiom,
     so dropping the only one leaves the trivial x = x."""
     c = json.loads(json.dumps(candidate))
+    if axiom_id not in {a["id"] for a in c["axioms"]}:
+        raise HoldoutError(f"{axiom_id!r} is not an axiom of the candidate")
     c["candidate_id"] = f"{candidate['candidate_id']}-WITHOUT-{axiom_id}"
     c["axioms"] = [a for a in c["axioms"] if a["id"] != axiom_id]
     if not c["axioms"]:
-        c["axioms"] = [{"id": "AX-TRIVIAL", "kind": "axiom", "label": "Trivial (x = x)", "formula": {
+        c["axioms"] = [{"id": "AX-TRIVIAL-X-EQ-X", "kind": "axiom", "label": "Trivial (x = x)", "formula": {
             "forall": {"variables": ["x"], "body": {"equals": [{"variable": "x"}, {"variable": "x"}]}}}}]
     kept = [a["id"] for a in c["axioms"]]
     for cons in c["predicted_consequences"]:
+        if cons["status"] == "proved_theorem":                   # the recorded proof used the dropped axiom or may have
+            cons["status"] = "conjecture"
+            cons.pop("proof", None)
         cons["uses_axioms"] = [a for a in cons["uses_axioms"] if a in kept] or kept[:1]
     return c
 
@@ -598,7 +612,8 @@ LEAN_AXIOMS = {"propext", "Quot.sound", "Classical.choice"}
 
 def certify(candidate: dict, consequence_id: str, witness: dict, lean: str | None = None) -> dict:
     """Have the Lean kernel check a witness and return it with "certified" set to what the kernel said. The candidate
-    declarations use nothing from Mathlib, so its import is dropped and plain Lean suffices. Without Lean the witness
+    declarations use nothing from Mathlib, so its import is dropped and plain Lean suffices for formulas without
+    "exists" (deciding those needs a Mathlib instance: such a witness comes back uncertified). Without Lean the witness
     comes back uncertified, with the reason."""
     from umsd.lean_import import render_lean_module
     lean = lean or shutil.which("lean")
@@ -616,14 +631,18 @@ def certify(candidate: dict, consequence_id: str, witness: dict, lean: str | Non
             f.write("\n" + "\n".join(f"#print axioms {namespace}.{n}" for n in names) + "\n")
         env = dict(os.environ, LEAN_PATH=tmp)
         for args in (["-o", "HoldoutCandidate.olean", "HoldoutCandidate.lean"], ["Check.lean"]):
-            run = subprocess.run([lean] + args, cwd=tmp, env=env, capture_output=True, text=True, timeout=1_800)
+            try:
+                run = subprocess.run([lean] + args, cwd=tmp, env=env, capture_output=True, text=True, timeout=1_800)
+            except subprocess.TimeoutExpired:
+                return dict(witness, certified=False, certification="lean did not finish in 1,800 s")
             if run.returncode != 0:
                 return dict(witness, certified=False, certification="lean refused: " + run.stdout[-500:])
-        used = set()
-        for group in re.findall(r"depends on axioms: \[([^\]]*)\]", run.stdout):
-            used |= {a.strip() for a in group.split(",")}
-        audited = len(re.findall(r"depends on axioms|does not depend on any axioms", run.stdout))
-        ok = bool(names) and audited == len(names) and used <= LEAN_AXIOMS
+        used, audited = set(), set()                             # the certificate prints some of these lines itself
+        for name, group in re.findall(r"'([^']+)' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])",
+                                      run.stdout):
+            audited.add(name)
+            used |= {a.strip() for a in group.split(",") if a.strip()}
+        ok = bool(names) and audited == {f"{namespace}.{n}" for n in names} and used <= LEAN_AXIOMS
         return dict(witness, certified=ok, certification=f"lean kernel, axioms {sorted(used)}",
                     certificate_sha256=hashlib.sha256(text.encode()).hexdigest())
 
@@ -660,6 +679,12 @@ class AlgebraHoldoutLedger:
         own = algebra_digest(sig, s, n)
         return "/".join([own] + [d for d in reduct_digests(sig, s, n) if d != own])
 
+    @staticmethod
+    def _match(a: str, b: str) -> bool:
+        """One member is the other with symbols removed (or the same algebra)."""
+        a, b = a.split("/"), b.split("/")
+        return a[0] in b or b[0] in a
+
     def used(self, ledger=None) -> list[tuple[str, str]]:
         """(proposer version, member key) for every algebra used so far."""
         out = []
@@ -675,16 +700,15 @@ class AlgebraHoldoutLedger:
             raise HoldoutError("an empty holdout confirms nothing")
         keys = sorted(self._member_key(*m) for m in members)
         own = [k.split("/")[0] for k in keys]
-        if len(set(own)) != len(own):
+        if any(self._match(a, b) for a, b in itertools.combinations(keys, 2)):
             raise HoldoutError("the holdout holds one algebra twice")
-        if set(own) & calibration_digests():
+        if any(self._match(k, d) for k in keys for d in calibration_digests()):
             raise HoldoutError("the holdout holds an H1 calibration algebra, which every proposer may have seen")
         with self._lock():
             ledger = self._open()
             for user, old in self.used(ledger):
-                old_all = old.split("/")
                 for k in keys:
-                    if old_all[0] in k.split("/") or k.split("/")[0] in old_all:
+                    if self._match(old, k):
                         raise HoldoutContaminationError(
                             f"H2 algebra {k[:12]} was already used by {user!r}: a confirmation algebra is used once")
             if proposer_version not in {c.candidate_id for c in ledger.get_all_candidates()}:
@@ -700,7 +724,10 @@ class AlgebraHoldoutLedger:
         """Record the confirmation's outcome; a rejection burns every slice the version inspected."""
         from vendor.experiment_ledger import CandidateLifecycleState as State
         with self._lock():
-            return self._open().update_lifecycle_state(
+            ledger = self._open()
+            if ledger.get_candidate(proposer_version).state != State.PROPOSED:
+                raise HoldoutError(f"{proposer_version!r} already has an outcome")
+            return ledger.update_lifecycle_state(
                 proposer_version, State.CONFIRMED_VALID if passed else State.CONFIRMATION_REJECTED, reason or None)
 
 
@@ -722,6 +749,8 @@ def score(decisions: list[dict], min_keep: int) -> dict:
     not score and are reported. A version that keeps fewer than the registered minimum of true identities fails
     whatever its score."""
     for d in decisions:
+        if type(d["admitted"]) is not bool or not (d["true"] is None or type(d["true"]) is bool):
+            raise HoldoutError("admitted must be a bool, and true a bool or None")
         if d["true"] is not None and d.get("basis") not in TRUTH_BASES:
             raise HoldoutError(f"a truth value needs a basis from {sorted(TRUTH_BASES)}")
         if d.get("basis") == "certified_witness" and d["true"] is not False:
@@ -759,18 +788,18 @@ def _function_symbols(f: tuple) -> set:
 
 def regression_failures(proposed: list[dict], axioms: list[dict] | None = None) -> list[str]:
     """proposed: schema v1.1 formulas over one binary operation that a proposer version admits as supported by the
-    axioms (default: associativity). Each is evaluated in the fixture's algebra, the two-element left-zero
-    semigroup, so no rewording of the squares-commute identity, and nothing that implies it, gets past."""
+    axioms (default: associativity). Each is evaluated in the two-element left-zero semigroup, which refuted the
+    squares-commute identity, and in its mirror image, wherever they are models of the axioms; so no rewording of the
+    identity, and nothing that implies it, gets past."""
     with open(REGRESSION_FIXTURE) as f:
         cand = json.load(f)["candidates"][0]
-    left_zero = (0, 0, 1, 1)
 
-    def value(formula):
+    def value(formula, table):
         parsed = parse_formula(formula)
         symbols = _function_symbols(parsed)
         if len(symbols) > 1 or any(a != 2 for _, a in symbols):
             raise HoldoutError("the regression fixture covers one binary operation")
-        return holds(parsed, {name: left_zero for name, _ in symbols}, 2)
-    if not all(value(a) for a in (axioms if axioms is not None else [x["formula"] for x in cand["axioms"]])):
-        return []                                                # the fixture's algebra is not a model: no bearing
-    return [cand["predicted_consequences"][0]["id"]] if any(not value(f) for f in proposed) else []
+        return holds(parsed, {name: table for name, _ in symbols}, 2)
+    given = axioms if axioms is not None else [x["formula"] for x in cand["axioms"]]
+    tables = [t for t in ((0, 0, 1, 1), (0, 1, 0, 1)) if all(value(a, t) for a in given)]
+    return [cand["predicted_consequences"][0]["id"]] if any(not value(f, t) for f in proposed for t in tables) else []

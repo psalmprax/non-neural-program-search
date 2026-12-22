@@ -219,35 +219,56 @@ def statement_key(f: tuple) -> str:
 
 
 def alpha_key(f: tuple) -> str:
-    """A statement up to renaming of bound variables: named by first appearance in the body, so the order in which a
-    quantifier lists them does not matter, nor does nesting one quantifier in another of the same kind or quantifying a
-    variable that is not used (every carrier is nonempty)."""
-    names: dict = {}
+    """A statement up to renaming of bound variables: each is named by its quantifier's depth and its first appearance
+    there, so neither the order in which a quantifier lists them matters, nor nesting one quantifier in another of the
+    same kind, nor quantifying a variable that is not used (every carrier is nonempty), nor names shared by
+    quantifiers side by side."""
+    def lookup(name, scopes):
+        for depth in range(len(scopes) - 1, -1, -1):
+            bound, names = scopes[depth]
+            if name in bound:
+                return names.setdefault(name, f"v{depth}.{len(names)}")
+        return f"free:{name}"
 
-    def t(x):
+    def t(x, sc):
         if x[0] == "var":
-            return names.setdefault(x[1], f"v{len(names)}")
+            return lookup(x[1], sc)
         if x[0] in ("const", "hole"):
             return f"{x[0]}:{x[1]}"
-        return f"{x[0]}:{x[1]}(" + ",".join(t(a) for a in x[2]) + ")"
+        return f"{x[0]}:{x[1]}(" + ",".join(t(a, sc) for a in x[2]) + ")"
 
-    def g(x):
+    def g(x, sc):
         tag = x[0]
         if tag == "eq":
-            return f"({t(x[1])}={t(x[2])})"
+            return f"({t(x[1], sc)}={t(x[2], sc)})"
         if tag == "not":
-            return "~" + g(x[1])
+            return "~" + g(x[1], sc)
         if tag in ("and", "or"):
-            return tag + "(" + ",".join(g(y) for y in x[1]) + ")"
+            return tag + "(" + ",".join(g(y, sc) for y in x[1]) + ")"
         if tag == "implies":
-            return "imp(" + g(x[1]) + "," + g(x[2]) + ")"
-        bound, inner = list(x[1]), x[2]
+            return "imp(" + g(x[1], sc) + "," + g(x[2], sc) + ")"
+        bound, inner = set(x[1]), x[2]
         while inner[0] == tag:                                   # forall x forall y = forall x y
-            bound, inner = bound + list(inner[1]), inner[2]
-        body = g(inner)
-        used = sorted(names[v] for v in bound if v in names)
-        return (f"{tag}[{','.join(used)}]" if used else "") + body
-    return g(f)
+            bound, inner = bound | set(inner[1]), inner[2]
+        if not bound & _free(inner):                             # nothing bound is used: the quantifier says nothing
+            return g(inner, sc)
+        names: dict = {}
+        body = g(inner, sc + [(bound, names)])
+        return f"{tag}{len(names)}[" + body + "]"
+    return g(f, [])
+
+
+def _free(f: tuple) -> set:
+    tag = f[0]
+    if tag == "eq":
+        return {x[1] for s in f[1:] for x in subterms(s) if x[0] == "var"}
+    if tag == "not":
+        return _free(f[1])
+    if tag in ("and", "or"):
+        return set().union(*[_free(x) for x in f[1]])
+    if tag == "implies":
+        return _free(f[1]) | _free(f[2])
+    return _free(f[2]) - set(f[1])
 
 
 # ------------------------------------------------------------------------------------------------ candidates
@@ -430,6 +451,8 @@ def run_cycle(statements: list[tuple], live: list[Definition], m: CostModel, cyc
     most 40 live). rejected: bodies that failed transfer before; they are not proposed again. Every live
     definition's ΔDL goes on its ledger; an unused one, or one with a negative balance, is retired."""
     live = copy.deepcopy(live)
+    if len({d.name for d in live}) != len(live) or any(d.name.startswith(f"D{cycle}_") for d in live):
+        raise ValueError("definition names must be distinct, and each cycle needs a number of its own")
     base = [expand(f, {d.name: d.body for d in live}) for f in statements]
     current = [d for d in live if d.status != "RETIRED"]
     corpus, retired = base, [d for d in live if d.status == "RETIRED"]
@@ -475,13 +498,17 @@ def run_cycle(statements: list[tuple], live: list[Definition], m: CostModel, cyc
 
 
 def audited_cycle(statements: list[tuple], live: list[Definition], cycle: int, models, rejected: set | None = None,
-                  signature: list | None = None) -> dict:
-    """The cycle under model A with section 7's audit under model B, and section 5's possible-equivalence flags."""
+                  signature: list | None = None, live_b: list[Definition] | None = None) -> dict:
+    """The cycle under model A with section 7's audit under model B, and section 5's possible-equivalence flags. Model
+    B keeps definitions and ledgers of its own: pass the last cycle's "live_b" back in (needed once live is not empty)."""
+    if live and live_b is None:
+        raise ValueError("pass the audit's own definitions (live_b) from the last cycle")
     a = run_cycle(statements, live, MODEL_A, cycle, rejected, signature)
-    b = run_cycle(statements, live, MODEL_B, cycle, rejected, signature)
+    b = run_cycle([expand(f, {d.name: d.body for d in live}) for f in statements], live_b or [], MODEL_B, cycle, rejected,
+                  signature)
     flags = [(x.name, y.name) for x, y in itertools.combinations(a["live"], 2)
              if possibly_equivalent(x.body, y.body, models)]
-    return {**a, "audit": audit_overlap(a["live"], b["live"]), "possibly_equivalent": flags}
+    return {**a, "live_b": b["live"], "audit": audit_overlap(a["live"], b["live"]), "possibly_equivalent": flags}
 
 
 def without(statements: list[tuple], defs: list[Definition], drop: set) -> list[tuple]:
@@ -575,6 +602,8 @@ def accept_cycle(heldout: list[tuple], before_defs: dict, after_defs: dict, mode
     not fall; both, or the cycle is rejected. Definitions are conservative, so the count can fall only if rewriting
     changed a statement's meaning: the second condition guards the software and is no evidence about the definitions.
     net_change also counts the new definitions' declarations; it is reported, not a gate."""
+    if not heldout:
+        raise ValueError("the held-out corpus is empty")
     if not models:
         raise ValueError("no finite model was given: the consequence count would be empty")
 

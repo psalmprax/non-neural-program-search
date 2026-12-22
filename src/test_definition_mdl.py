@@ -61,7 +61,14 @@ def test_retirement_of_unused_and_of_costly_definitions_leaves_the_callers_copie
     assert stale.status == "PROVISIONAL" and stale.ledger == [] and costly.ledger == [3]
     first = D.run_cycle(C["source"], [], D.MODEL_A, 1)["live"]
     before = [list(d.ledger) for d in first]
-    audited = D.audited_cycle(C["source"], first, 2, D.finite_models([("mul", 2)], AXIOMS, 2))
+    first_b = D.run_cycle(C["source"], [], D.MODEL_B, 1)["live"]
+    audited = D.audited_cycle(C["source"], first, 2, D.finite_models([("mul", 2)], AXIOMS, 2), live_b=first_b)
+    own = D.run_cycle(C["source"], first_b, D.MODEL_B, 2)["live"]
+    assert {d.body: d.ledger for d in audited["live_b"]} == {d.body: d.ledger for d in own}
+    with pytest.raises(ValueError):
+        D.audited_cycle(C["source"], first, 2, [])
+    with pytest.raises(ValueError):
+        D.run_cycle(C["source"], first, D.MODEL_A, 1)            # the cycle number is taken
     assert [d.ledger for d in first] == before and not audited["audit"]["suspect"]
     assert audited["possibly_equivalent"] and audited["model_sha256"] == D.cost_model_hash(D.MODEL_A)
     assert audited["uses"][0] and all(len(d.ledger) == 2 for d in audited["live"])
@@ -154,6 +161,13 @@ def test_statement_keys_ignore_what_does_not_change_a_statement():
         assert D.statement_key(g) == D.statement_key(f)
     assert D.statement_key(("forall", ("x", "y"), ("eq", M(x, y), y))) != D.statement_key(f)
     assert D.statement_key(("exists", ("x", "y"), f[2])) != D.statement_key(f)
+    p, q = ("eq", M(x, x), x), ("eq", M(x, M(x, x)), x)
+    q_y = ("eq", M(y, M(y, y)), y)
+    side = lambda a, va, b, vb: ("and", (("forall", va, a), ("forall", vb, b)))
+    assert D.alpha_key(side(p, ("x",), q, ("x",))) == D.alpha_key(side(p, ("x",), q_y, ("y",))) == \
+        D.alpha_key(side(p, ("x", "y"), q_y, ("y",)))
+    e = lambda a, b: ("forall", ("x",), ("exists", ("y",), ("eq", M(a, b), a)))
+    assert D.alpha_key(e(x, y)) != D.alpha_key(e(y, x))
 
 
 def test_transfer_needs_both_corpora():
@@ -162,6 +176,17 @@ def test_transfer_needs_both_corpora():
     barren = [("forall", ("x", "y"), ("eq", M(x, y), M(y, x)))]
     for targets in ([C["target_1"], barren], [barren, C["target_1"]]):
         assert not T.transfer(d, C["source"], targets, D.MODEL_A)["transferred"]
+
+
+def test_a_repeated_target_statement_counts_once_and_a_new_ledger_is_empty(tmp_path):
+    d = D.Definition("d", SANDWICH, "test")
+    x, y = ("var", "x"), ("var", "y")
+    one = ("forall", ("x", "y"), ("eq", M(x, M(y, x)), y))
+    renamed = ("forall", ("y", "x"), ("eq", M(y, M(x, y)), x))
+    a = T.transfer(d, C["source"], [[one] * 4 + [renamed] * 4, C["target_2"]], D.MODEL_A)
+    assert a["targets"][0]["delta_dl"] > 0 and not a["transferred"]
+    ledger = T.StrategyLedger(str(tmp_path / "none.jsonl"))
+    assert ledger.rejected() == set() and ledger.rates() == [] and not ledger.failures_by_strategy()
 
 
 def test_the_two_target_corpora_must_differ_from_each_other():

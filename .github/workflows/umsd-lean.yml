@@ -153,5 +153,7 @@ jobs:
       - name: "Audit the admitted definitions with #print axioms (only propext, Quot.sound, Classical.choice)"
         working-directory: formal/umsd-lean
         run: python3 scripts/check_definition_axioms.py --module UmsdLean/GeneratedDevDefinitions.lean --audit UmsdLean/DevDefinitionsAudit.lean --require-lean
+      - name: Certify and refuse witnesses through holdout_tiers.certify
+        run: LEAN="$(cd formal/umsd-lean && elan which lean)" PYTHONPATH=src python3 -m pytest -q src/test_holdout_tiers.py -k lean_kernel
       - name: Test transitive Lean field-audit fail-closed controls
         run: python3 formal/umsd-lean/scripts/test_field_dependency_audit_fail_closed.py
