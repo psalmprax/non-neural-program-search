@@ -23,6 +23,11 @@ on:
       - "src/test_vendor_ledger.py"
       - "src/test_definition_mdl.py"
       - "src/etp_laws.py"
+      - "src/magma_finder.py"
+      - "src/magma_sealed.py"
+      - "src/symsearch/**"
+      - "src/test_magma_finder.py"
+      - "scripts/magma_finder/**"
       - "src/umsd/axiom_proposer_v3.py"
       - "src/umsd/axiom_proposers.py"
       - "src/test_axiom_proposer_v3.py"
@@ -52,6 +57,11 @@ on:
       - "src/test_vendor_ledger.py"
       - "src/test_definition_mdl.py"
       - "src/etp_laws.py"
+      - "src/magma_finder.py"
+      - "src/magma_sealed.py"
+      - "src/symsearch/**"
+      - "src/test_magma_finder.py"
+      - "scripts/magma_finder/**"
       - "src/umsd/axiom_proposer_v3.py"
       - "src/umsd/axiom_proposers.py"
       - "src/test_axiom_proposer_v3.py"
@@ -91,4 +101,5 @@ jobs:
       - name: Phase 1 and Phase 2 tests, with the generator required
         env:
           HOLDOUT_REQUIRE_ADVGEN: "1"
-        run: PYTHONPATH=src python -m pytest -q -rs src/test_holdout_tiers.py src/test_vendor_ledger.py src/test_definition_mdl.py src/test_axiom_proposer_v3.py src/test_umsd_studies.py
+          MAGMA_REQUIRE_SYMSEARCH: "1"
+        run: make -C src/symsearch && PYTHONPATH=src python -m pytest -q -rs src/test_holdout_tiers.py src/test_vendor_ledger.py src/test_definition_mdl.py src/test_axiom_proposer_v3.py src/test_umsd_studies.py src/test_magma_finder.py

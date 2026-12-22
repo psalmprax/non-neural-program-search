@@ -1,0 +1,40 @@
+{"i": 2165, "j": 1840, "old": "REFUTED", "old_n": 4, "old_level": "L2", "old_s": 1.7, "new": [[4, "FOUND", 118814]], "new_s": 0.4, "sym": null, "sym_s": 0.0}
+{"i": 2511, "j": 4622, "old": "REFUTED", "old_n": 5, "old_level": "L3", "old_s": 1.3, "new": [[4, "NONE", 90326], [5, "FOUND", 247110]], "new_s": 1.0, "sym": null, "sym_s": 0.0}
+{"i": 2744, "j": 4176, "old": "REFUTED", "old_n": 4, "old_level": "L2", "old_s": 3.7, "new": [[4, "FOUND", 35996]], "new_s": 0.1, "sym": null, "sym_s": 0.0}
+{"i": 2912, "j": 622, "old": "REFUTED", "old_n": 4, "old_level": "L2", "old_s": 10.0, "new": [[4, "FOUND", 25485]], "new_s": 0.1, "sym": null, "sym_s": 0.0}
+{"i": 3888, "j": 3867, "old": "REFUTED", "old_n": 4, "old_level": "L2", "old_s": 0.7, "new": [[4, "FOUND", 21138]], "new_s": 0.1, "sym": null, "sym_s": 0.0}
+{"i": 883, "j": 2776, "old": "REFUTED", "old_n": 4, "old_level": "L2", "old_s": 1.6, "new": [[4, "FOUND", 35806]], "new_s": 0.1, "sym": null, "sym_s": 0.0}
+{"i": 2744, "j": 883, "old": "REFUTED", "old_n": 5, "old_level": "L3", "old_s": 3.7, "new": [[4, "NONE", 36396], [5, "FOUND", 97374]], "new_s": 0.4, "sym": null, "sym_s": 0.0}
+{"i": 2163, "j": 4380, "old": "REFUTED", "old_n": 4, "old_level": "L2", "old_s": 1.8, "new": [[4, "FOUND", 103459]], "new_s": 0.4, "sym": null, "sym_s": 0.0}
+{"i": 2947, "j": 2291, "old": "REFUTED", "old_n": 4, "old_level": "L2", "old_s": 1.9, "new": [[4, "FOUND", 22881]], "new_s": 0.1, "sym": null, "sym_s": 0.0}
+{"i": 2744, "j": 2246, "old": "REFUTED", "old_n": 4, "old_level": "L2", "old_s": 1.2, "new": [[4, "FOUND", 35762]], "new_s": 0.1, "sym": null, "sym_s": 0.0}
+{"i": 1276, "j": 1635, "old": "REFUTED", "old_n": 5, "old_level": "L3", "old_s": 1.7, "new": [[4, "NONE", 26839], [5, "FOUND", 64548]], "new_s": 0.4, "sym": null, "sym_s": 0.0}
+{"i": 3475, "j": 3500, "old": "SURVIVED", "old_n": null, "old_level": null, "old_s": 2.3, "new": [[4, "NONE", 52646], [5, "FOUND", 159511]], "new_s": 0.3, "sym": null, "sym_s": 0.0}
+{"i": 1764, "j": 2199, "old": "REFUTED", "old_n": 4, "old_level": "L2", "old_s": 1.5, "new": [[4, "FOUND", 106594]], "new_s": 0.4, "sym": null, "sym_s": 0.0}
+{"i": 3008, "j": 1983, "old": "REFUTED", "old_n": 4, "old_level": "L2", "old_s": 1.9, "new": [[4, "FOUND", 60900]], "new_s": 0.2, "sym": null, "sym_s": 0.0}
+{"i": 1119, "j": 385, "old": "REFUTED", "old_n": 5, "old_level": "L3", "old_s": 2.1, "new": [[4, "NONE", 28152], [5, "FOUND", 72204]], "new_s": 0.3, "sym": null, "sym_s": 0.0}
+{"i": 883, "j": 622, "old": "REFUTED", "old_n": 4, "old_level": "L2", "old_s": 1.7, "new": [[4, "FOUND", 35605]], "new_s": 0.1, "sym": null, "sym_s": 0.0}
+{"i": 3008, "j": 2744, "old": "REFUTED", "old_n": 4, "old_level": "L2", "old_s": 1.6, "new": [[4, "FOUND", 60495]], "new_s": 0.2, "sym": null, "sym_s": 0.0}
+{"i": 1119, "j": 2004, "old": "REFUTED", "old_n": 5, "old_level": "L3", "old_s": 40.3, "new": [[4, "NONE", 33788], [5, "FOUND", 119105]], "new_s": 0.3, "sym": null, "sym_s": 0.0}
+{"i": 2450, "j": 3541, "old": "REFUTED", "old_n": 5, "old_level": "L3", "old_s": 40.3, "new": [[4, "NONE", 34346], [5, "FOUND", 118641]], "new_s": 0.3, "sym": null, "sym_s": 0.0}
+{"i": 617, "j": 1223, "old": "REFUTED", "old_n": 4, "old_level": "L2", "old_s": 2.1, "new": [[4, "FOUND", 25037]], "new_s": 0.1, "sym": null, "sym_s": 0.0}
+{"i": 2912, "j": 2355, "old": "REFUTED", "old_n": 4, "old_level": "L2", "old_s": 38.2, "new": [[4, "FOUND", 25948]], "new_s": 0.1, "sym": null, "sym_s": 0.0}
+{"i": 2457, "j": 2470, "old": "REFUTED", "old_n": 4, "old_level": "L2", "old_s": 2.0, "new": [[4, "FOUND", 29813]], "new_s": 0.1, "sym": null, "sym_s": 0.0}
+{"i": 3149, "j": 2238, "old": "REFUTED", "old_n": 4, "old_level": "L2", "old_s": 1.7, "new": [[4, "FOUND", 20981]], "new_s": 0.1, "sym": null, "sym_s": 0.0}
+{"i": 883, "j": 1898, "old": "SURVIVED", "old_n": null, "old_level": null, "old_s": 32.7, "new": [[4, "NONE", 36863], [5, "NONE", 101100], [6, "NONE", 295513], [7, "NONE", 756192], [8, "FOUND", 1062754]], "new_s": 5.2, "sym": null, "sym_s": 0.0}
+{"i": 3095, "j": 1665, "old": "REFUTED", "old_n": 4, "old_level": "L2", "old_s": 1.1, "new": [[4, "FOUND", 80537]], "new_s": 0.3, "sym": null, "sym_s": 0.0}
+{"i": 1587, "j": 2733, "old": "SURVIVED", "old_n": null, "old_level": null, "old_s": 174.1, "new": [[4, "NONE", 107923], [5, "NONE", 375776], [6, "NONE", 1065433], [7, "NONE", 2654093], [8, "FOUND", 5624892]], "new_s": 31.2, "sym": null, "sym_s": 0.0}
+{"i": 138, "j": 375, "old": "REFUTED", "old_n": 4, "old_level": "L2", "old_s": 1.3, "new": [[4, "FOUND", 54399]], "new_s": 0.2, "sym": null, "sym_s": 0.0}
+{"i": 215, "j": 326, "old": "REFUTED", "old_n": 4, "old_level": "L2", "old_s": 1.6, "new": [[4, "FOUND", 54299]], "new_s": 0.2, "sym": null, "sym_s": 0.0}
+{"i": 1967, "j": 3955, "old": "REFUTED", "old_n": 4, "old_level": "L2", "old_s": 1.8, "new": [[4, "FOUND", 105325]], "new_s": 0.4, "sym": null, "sym_s": 0.0}
+{"i": 3115, "j": 23, "old": "REFUTED", "old_n": 4, "old_level": "L2", "old_s": 1.7, "new": [[4, "FOUND", 23059]], "new_s": 0.1, "sym": null, "sym_s": 0.0}
+{"i": 3096, "j": 1475, "old": "REFUTED", "old_n": 4, "old_level": "L2", "old_s": 1.1, "new": [[4, "FOUND", 145049]], "new_s": 0.5, "sym": null, "sym_s": 0.0}
+{"i": 695, "j": 759, "old": "REFUTED", "old_n": 4, "old_level": "L2", "old_s": 5.9, "new": [[4, "FOUND", 60838]], "new_s": 0.2, "sym": null, "sym_s": 0.0}
+{"i": 1098, "j": 4380, "old": "REFUTED", "old_n": 4, "old_level": "L2", "old_s": 1.5, "new": [[4, "FOUND", 76148]], "new_s": 0.3, "sym": null, "sym_s": 0.0}
+{"i": 883, "j": 500, "old": "REFUTED", "old_n": 4, "old_level": "L2", "old_s": 2.0, "new": [[4, "FOUND", 35465]], "new_s": 0.1, "sym": null, "sym_s": 0.0}
+{"i": 1322, "j": 608, "old": "REFUTED", "old_n": 5, "old_level": "L3", "old_s": 40.4, "new": [[4, "FOUND", 35947]], "new_s": 0.1, "sym": null, "sym_s": 0.0}
+{"i": 2688, "j": 3256, "old": "REFUTED", "old_n": 6, "old_level": "L3", "old_s": 1.7, "new": [[4, "NONE", 107148], [5, "NONE", 370900], [6, "FOUND", 1025711]], "new_s": 5.1, "sym": null, "sym_s": 0.0}
+{"i": 2338, "j": 2909, "old": "REFUTED", "old_n": 4, "old_level": "L2", "old_s": 1.8, "new": [[4, "FOUND", 28615]], "new_s": 0.1, "sym": null, "sym_s": 0.0}
+{"i": 3933, "j": 3936, "old": "REFUTED", "old_n": 4, "old_level": "L2", "old_s": 1.3, "new": [[4, "FOUND", 155569]], "new_s": 0.4, "sym": null, "sym_s": 0.0}
+{"i": 1119, "j": 194, "old": "REFUTED", "old_n": 5, "old_level": "L3", "old_s": 6.0, "new": [[4, "NONE", 32014], [5, "FOUND", 77633]], "new_s": 0.3, "sym": null, "sym_s": 0.0}
+{"i": 1483, "j": 2050, "old": "SURVIVED", "old_n": null, "old_level": null, "old_s": 145.4, "new": [[4, "NONE", 119041], [5, "NONE", 414526], [6, "NONE", 1408508], [7, "NONE", 4590710], [8, "FOUND", 10048471]], "new_s": 33.4, "sym": null, "sym_s": 0.0}
