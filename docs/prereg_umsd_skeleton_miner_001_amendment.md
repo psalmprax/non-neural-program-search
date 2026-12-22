@@ -26,3 +26,12 @@ and CAT-IF-6 filling the shortfall. Its adapter and catalog parts do not depend 
 3. This rule was fixed before the corrected draw was run: whatever it selects is used.
 
 The superseded file stays in the repository for comparison.
+
+## Outcome of the corrected draw (recorded after it ran)
+
+`src/fixtures/umsd_skeleton_fixtures_001.json`, SHA-256
+`6666e997197b281f7089f08d6adfd84482ff766105251aa1e8f2fef23a8177ed`, from the corrected code (SHA-256
+`0787b88977c5349c81553394e02beff3e11c2bfcb91ceecda1d6bba7a83453ac`). ODEBench now gives 27 polynomial entries of 63
+(34 not polynomial, 2 unreadable); the vector fields come from entries 1, 2, 3 and 5 (entry 5 replaces entry 8); the
+invariant families are unchanged (entries 24 and 63, with CAT-IF-5 and CAT-IF-6 as fallbacks). The adapter and catalog
+records, the planted triples and every control are byte-identical to the first draw.
