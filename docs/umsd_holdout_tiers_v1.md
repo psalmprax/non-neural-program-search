@@ -58,7 +58,7 @@ the feedback to the proposer is the witness itself: its size and the falsifying 
 ## 6. Certification
 
 Every witness goes through the existing finite-countermodel certificate path
-(`src/umsd/lean_finite_model_certificate.py`): the structure is written over `Fin n`, each axiom is proved and the
+(`src/umsd/lean_finite_certificate.py`): the structure is written over `Fin n`, each axiom is proved and the
 consequence is proved false by the Lean kernel in the pinned toolchain. An uncertified witness does not score.
 
 ## 7. Independence, freezing and budgets
@@ -116,3 +116,7 @@ the fixtures. Both, or it does not ship.
 - Finite search refutes; it never proves. A survival is a statement about the sizes and budgets reached.
 - Lean certifies the witness, not the search's completeness: `EXHAUSTED(n)` rests on the C enumeration and its tests.
 - No study runs before Phase 0's primary analysis closes, as the owner's sequencing requires.
+
+**Correction (22 December 2026, before any Phase 1 code):** section 6 first named
+`src/umsd/lean_finite_model_certificate.py`, which certifies that a structure is a model; the countermodel path,
+which also proves the consequence false, is `src/umsd/lean_finite_certificate.py`.

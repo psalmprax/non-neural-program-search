@@ -1,0 +1,186 @@
+{
+ "fixture": "UMSD-HOLDOUT-H1-CALIBRATION-001",
+ "specification": "docs/umsd_holdout_tiers_v1.md, section 2 (H1 calibration: reusable without limit, development only)",
+ "canonical_form": "ALG1 namespace of src/holdout_tiers.py (algebra_canonical); digest = SHA-256 of the canonical bytes",
+ "members": [
+  {
+   "id": "H1-TR-003",
+   "from": "src/fixtures/umsd_gen_axiom_observations_v2.json#TR-003",
+   "name": "Left-zero semigroup (x*y = x)",
+   "role": "semigroup diversity; noncommuting idempotents",
+   "n": 3,
+   "signature": [
+    [
+     "mul",
+     2
+    ]
+   ],
+   "structure": {
+    "mul": [
+     0,
+     0,
+     0,
+     1,
+     1,
+     1,
+     2,
+     2,
+     2
+    ]
+   },
+   "digest": "0f5f39b9024a2f7aedba99044d2bdd836c92eb236d388d31edb704d78a0edc9a"
+  },
+  {
+   "id": "H1-TR-004",
+   "from": "src/fixtures/umsd_gen_axiom_observations_v2.json#TR-004",
+   "name": "Right-zero semigroup (x*y = y)",
+   "role": "semigroup diversity; noncommuting idempotents",
+   "n": 3,
+   "signature": [
+    [
+     "mul",
+     2
+    ]
+   ],
+   "structure": {
+    "mul": [
+     0,
+     1,
+     2,
+     0,
+     1,
+     2,
+     0,
+     1,
+     2
+    ]
+   },
+   "digest": "344b547ec3e10e387478023d41bd6d6dc64e524d9c9d4b4006f882c58be206af"
+  },
+  {
+   "id": "H1-TR-005",
+   "from": "src/fixtures/umsd_gen_axiom_observations_v2.json#TR-005",
+   "name": "Rectangular band B(2,2), (i,j)(k,l) = (i,l)",
+   "role": "noncommuting idempotents",
+   "n": 4,
+   "signature": [
+    [
+     "mul",
+     2
+    ]
+   ],
+   "structure": {
+    "mul": [
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     2,
+     3,
+     2,
+     3,
+     2,
+     3,
+     2,
+     3
+    ]
+   },
+   "digest": "6d1355d746e5b4431abc37bd7cd61e4aff9396dc0e8d0ad4f413906da2210e5e"
+  },
+  {
+   "id": "H1-TR-006",
+   "from": "src/fixtures/umsd_gen_axiom_observations_v2.json#TR-006",
+   "name": "Null semigroup (x*y = 0)",
+   "role": "degenerate associative control",
+   "n": 3,
+   "signature": [
+    [
+     "mul",
+     2
+    ]
+   ],
+   "structure": {
+    "mul": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "digest": "b44efb230ee2d4dee64d90733cda63af9aa31ef5cfdc6906a712a0bef6996999"
+  },
+  {
+   "id": "H1-HO-003",
+   "from": "src/fixtures/umsd_gen_axiom_observations_v2.json#HO-003",
+   "name": "Full transformation monoid T2 on two points, under composition",
+   "role": "non-group associative control with noncommuting idempotents",
+   "n": 4,
+   "signature": [
+    [
+     "mul",
+     2
+    ]
+   ],
+   "structure": {
+    "mul": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     2,
+     3,
+     3,
+     2,
+     1,
+     0,
+     3,
+     3,
+     3,
+     3
+    ]
+   },
+   "digest": "94e96e7ce5e2486312714e244b231e5587451fdb759869108e8c9ef0066d6652"
+  },
+  {
+   "id": "H1-LZ2",
+   "from": "src/fixtures/umsd_gen_posthoc_square_commutation_v1.json (the post-hoc countermodel)",
+   "name": "Two-element left-zero semigroup (x*y = x)",
+   "role": "permanent regression fixture: refutes (x*x)*(y*y) = (y*y)*(x*x) under associativity (section 10)",
+   "n": 2,
+   "signature": [
+    [
+     "mul",
+     2
+    ]
+   ],
+   "structure": {
+    "mul": [
+     0,
+     0,
+     1,
+     1
+    ]
+   },
+   "digest": "951146dcb3764445e1dc19d770f40f72329fb792443725e7cf31e186afbbd86c"
+  }
+ ],
+ "fingerprint": [
+  "0f5f39b9024a2f7aedba99044d2bdd836c92eb236d388d31edb704d78a0edc9a",
+  "344b547ec3e10e387478023d41bd6d6dc64e524d9c9d4b4006f882c58be206af",
+  "6d1355d746e5b4431abc37bd7cd61e4aff9396dc0e8d0ad4f413906da2210e5e",
+  "94e96e7ce5e2486312714e244b231e5587451fdb759869108e8c9ef0066d6652",
+  "951146dcb3764445e1dc19d770f40f72329fb792443725e7cf31e186afbbd86c",
+  "b44efb230ee2d4dee64d90733cda63af9aa31ef5cfdc6906a712a0bef6996999"
+ ]
+}

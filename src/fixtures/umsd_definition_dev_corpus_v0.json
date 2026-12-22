@@ -1,0 +1,1255 @@
+{
+ "corpus": "UMSD-DEFINITION-DEV-CORPUS-000",
+ "purpose": "development corpus written for the Phase 2 software tests (docs/umsd_definition_discovery_v0.1.md, section 11); not a study corpus",
+ "signature": [
+  [
+   "mul",
+   2
+  ]
+ ],
+ "axioms": [
+  {
+   "forall": {
+    "variables": [
+     "x",
+     "y",
+     "z"
+    ],
+    "body": {
+     "equals": [
+      {
+       "apply": {
+        "symbol": "mul",
+        "arguments": [
+         {
+          "apply": {
+           "symbol": "mul",
+           "arguments": [
+            {
+             "variable": "x"
+            },
+            {
+             "variable": "y"
+            }
+           ]
+          }
+         },
+         {
+          "variable": "z"
+         }
+        ]
+       }
+      },
+      {
+       "apply": {
+        "symbol": "mul",
+        "arguments": [
+         {
+          "variable": "x"
+         },
+         {
+          "apply": {
+           "symbol": "mul",
+           "arguments": [
+            {
+             "variable": "y"
+            },
+            {
+             "variable": "z"
+            }
+           ]
+          }
+         }
+        ]
+       }
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "corpora": {
+  "source": [
+   {
+    "forall": {
+     "variables": [
+      "x",
+      "y"
+     ],
+     "body": {
+      "equals": [
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "x"
+          },
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "variable": "y"
+             },
+             {
+              "variable": "x"
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "variable": "x"
+             },
+             {
+              "variable": "y"
+             }
+            ]
+           }
+          },
+          {
+           "variable": "x"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   {
+    "forall": {
+     "variables": [
+      "x",
+      "y",
+      "z"
+     ],
+     "body": {
+      "equals": [
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "variable": "x"
+             },
+             {
+              "variable": "z"
+             }
+            ]
+           }
+          },
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "variable": "y"
+             },
+             {
+              "apply": {
+               "symbol": "mul",
+               "arguments": [
+                {
+                 "variable": "x"
+                },
+                {
+                 "variable": "z"
+                }
+               ]
+              }
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "y"
+          },
+          {
+           "variable": "x"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   {
+    "forall": {
+     "variables": [
+      "x"
+     ],
+     "body": {
+      "equals": [
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "x"
+          },
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "variable": "x"
+             },
+             {
+              "variable": "x"
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "variable": "x"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "forall": {
+     "variables": [
+      "x",
+      "y"
+     ],
+     "body": {
+      "equals": [
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "y"
+          },
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "apply": {
+               "symbol": "mul",
+               "arguments": [
+                {
+                 "variable": "x"
+                },
+                {
+                 "variable": "x"
+                }
+               ]
+              }
+             },
+             {
+              "variable": "y"
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "y"
+          },
+          {
+           "variable": "y"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   {
+    "forall": {
+     "variables": [
+      "x",
+      "y",
+      "z"
+     ],
+     "body": {
+      "equals": [
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "z"
+          },
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "apply": {
+               "symbol": "mul",
+               "arguments": [
+                {
+                 "variable": "x"
+                },
+                {
+                 "variable": "y"
+                }
+               ]
+              }
+             },
+             {
+              "variable": "z"
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "z"
+          },
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "variable": "x"
+             },
+             {
+              "variable": "z"
+             }
+            ]
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   {
+    "forall": {
+     "variables": [
+      "x",
+      "y"
+     ],
+     "body": {
+      "equals": [
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "variable": "x"
+             },
+             {
+              "variable": "y"
+             }
+            ]
+           }
+          },
+          {
+           "variable": "y"
+          }
+         ]
+        }
+       },
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "x"
+          },
+          {
+           "variable": "y"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   {
+    "forall": {
+     "variables": [
+      "x",
+      "y",
+      "z"
+     ],
+     "body": {
+      "equals": [
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "apply": {
+               "symbol": "mul",
+               "arguments": [
+                {
+                 "variable": "x"
+                },
+                {
+                 "variable": "y"
+                }
+               ]
+              }
+             },
+             {
+              "variable": "z"
+             }
+            ]
+           }
+          },
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "variable": "x"
+             },
+             {
+              "variable": "y"
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "z"
+          },
+          {
+           "variable": "x"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   {
+    "forall": {
+     "variables": [
+      "x",
+      "y",
+      "z"
+     ],
+     "body": {
+      "equals": [
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "apply": {
+               "symbol": "mul",
+               "arguments": [
+                {
+                 "variable": "y"
+                },
+                {
+                 "variable": "x"
+                }
+               ]
+              }
+             },
+             {
+              "variable": "z"
+             }
+            ]
+           }
+          },
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "variable": "y"
+             },
+             {
+              "variable": "x"
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "x"
+          },
+          {
+           "variable": "z"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   {
+    "forall": {
+     "variables": [
+      "x",
+      "y",
+      "z"
+     ],
+     "body": {
+      "equals": [
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "apply": {
+               "symbol": "mul",
+               "arguments": [
+                {
+                 "variable": "z"
+                },
+                {
+                 "variable": "z"
+                }
+               ]
+              }
+             },
+             {
+              "variable": "x"
+             }
+            ]
+           }
+          },
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "variable": "z"
+             },
+             {
+              "variable": "z"
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "x"
+          },
+          {
+           "variable": "y"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "target_1": [
+   {
+    "forall": {
+     "variables": [
+      "a",
+      "b"
+     ],
+     "body": {
+      "equals": [
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "a"
+          },
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "variable": "b"
+             },
+             {
+              "variable": "a"
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "b"
+          },
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "variable": "a"
+             },
+             {
+              "variable": "b"
+             }
+            ]
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   {
+    "forall": {
+     "variables": [
+      "a",
+      "b",
+      "c"
+     ],
+     "body": {
+      "equals": [
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "c"
+          },
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "apply": {
+               "symbol": "mul",
+               "arguments": [
+                {
+                 "variable": "a"
+                },
+                {
+                 "variable": "b"
+                }
+               ]
+              }
+             },
+             {
+              "variable": "c"
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "a"
+          },
+          {
+           "variable": "c"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   {
+    "forall": {
+     "variables": [
+      "a"
+     ],
+     "body": {
+      "equals": [
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "variable": "a"
+             },
+             {
+              "variable": "a"
+             }
+            ]
+           }
+          },
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "variable": "a"
+             },
+             {
+              "apply": {
+               "symbol": "mul",
+               "arguments": [
+                {
+                 "variable": "a"
+                },
+                {
+                 "variable": "a"
+                }
+               ]
+              }
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "variable": "a"
+       }
+      ]
+     }
+    }
+   },
+   {
+    "forall": {
+     "variables": [
+      "a",
+      "b"
+     ],
+     "body": {
+      "equals": [
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "variable": "a"
+             },
+             {
+              "variable": "b"
+             }
+            ]
+           }
+          },
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "variable": "b"
+             },
+             {
+              "apply": {
+               "symbol": "mul",
+               "arguments": [
+                {
+                 "variable": "a"
+                },
+                {
+                 "variable": "b"
+                }
+               ]
+              }
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "variable": "b"
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "target_2": [
+   {
+    "forall": {
+     "variables": [
+      "p",
+      "q"
+     ],
+     "body": {
+      "equals": [
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "q"
+          },
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "variable": "p"
+             },
+             {
+              "variable": "q"
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "p"
+          },
+          {
+           "variable": "p"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   {
+    "forall": {
+     "variables": [
+      "p",
+      "q",
+      "r"
+     ],
+     "body": {
+      "equals": [
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "variable": "p"
+             },
+             {
+              "variable": "r"
+             }
+            ]
+           }
+          },
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "variable": "q"
+             },
+             {
+              "apply": {
+               "symbol": "mul",
+               "arguments": [
+                {
+                 "variable": "p"
+                },
+                {
+                 "variable": "r"
+                }
+               ]
+              }
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "r"
+          },
+          {
+           "variable": "r"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   {
+    "forall": {
+     "variables": [
+      "p"
+     ],
+     "body": {
+      "equals": [
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "p"
+          },
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "apply": {
+               "symbol": "mul",
+               "arguments": [
+                {
+                 "variable": "p"
+                },
+                {
+                 "variable": "p"
+                }
+               ]
+              }
+             },
+             {
+              "variable": "p"
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "p"
+          },
+          {
+           "variable": "p"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   {
+    "forall": {
+     "variables": [
+      "p",
+      "q"
+     ],
+     "body": {
+      "equals": [
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "p"
+          },
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "apply": {
+               "symbol": "mul",
+               "arguments": [
+                {
+                 "variable": "q"
+                },
+                {
+                 "variable": "q"
+                }
+               ]
+              }
+             },
+             {
+              "variable": "p"
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "q"
+          },
+          {
+           "variable": "p"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   }
+  ],
+  "heldout": [
+   {
+    "forall": {
+     "variables": [
+      "u",
+      "v"
+     ],
+     "body": {
+      "equals": [
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "v"
+          },
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "variable": "u"
+             },
+             {
+              "variable": "v"
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "u"
+          },
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "variable": "v"
+             },
+             {
+              "variable": "u"
+             }
+            ]
+           }
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   {
+    "forall": {
+     "variables": [
+      "u",
+      "v",
+      "w"
+     ],
+     "body": {
+      "equals": [
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "w"
+          },
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "apply": {
+               "symbol": "mul",
+               "arguments": [
+                {
+                 "variable": "u"
+                },
+                {
+                 "variable": "v"
+                }
+               ]
+              }
+             },
+             {
+              "variable": "w"
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "w"
+          },
+          {
+           "variable": "w"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   {
+    "forall": {
+     "variables": [
+      "u"
+     ],
+     "body": {
+      "equals": [
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "u"
+          },
+          {
+           "apply": {
+            "symbol": "mul",
+            "arguments": [
+             {
+              "variable": "u"
+             },
+             {
+              "variable": "u"
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       {
+        "apply": {
+         "symbol": "mul",
+         "arguments": [
+          {
+           "variable": "u"
+          },
+          {
+           "variable": "u"
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   }
+  ]
+ }
+}

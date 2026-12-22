@@ -17,6 +17,8 @@ import UmsdLean.GeneratedHidden001AblateLeftIdentityCandidate
 import UmsdLean.GeneratedHidden001AblateLeftIdentityCountermodel
 import UmsdLean.GeneratedHidden001AblateLeftInverseCandidate
 import UmsdLean.GeneratedHidden001AblateLeftInverseCountermodel
+import UmsdLean.GeneratedDevDefinitionsCandidate
+import UmsdLean.GeneratedDevDefinitions
 
 /-!
 # UMSD frozen cross-domain fixture v1: Lean verification kernel.
