@@ -1,0 +1,91 @@
+{
+ "registration": "UMSD-SKEL-MINER-001",
+ "registered": "2026-12-22",
+ "composition": {
+  "VF": {
+   "ADP": 4,
+   "ODB": 4,
+   "CAT": 4
+  },
+  "IF": {
+   "ADP": 4,
+   "ODB": 4,
+   "CAT": 4
+  },
+  "PH": {
+   "ADP": 6,
+   "CAT": 6
+  },
+  "OT": {
+   "ADP": 6,
+   "CAT": 6
+  }
+ },
+ "seeds": {
+  "population": 35101,
+  "dynamics": 35201,
+  "reaction_vf": 35301,
+  "reaction_if": 35401,
+  "reaction_ph": 35501,
+  "null_base": 35900
+ },
+ "odebench": {
+  "repository": "sdascoli/odeformer",
+  "commit": "c9193012ad07a97186290b98d8290d1a177f4609",
+  "path": "odeformer/odebench/strogatz_equations.py",
+  "sha256": "06bbb9dae2886a82f0a1d4b0cd062d063241bcfed56c01ef2a3a01d863bcf8b4",
+  "licence": "MIT"
+ },
+ "planted": [
+  "PL-SIR-1",
+  "PL-SIR-2",
+  "PL-SIR-3",
+  "PL-SN-1",
+  "PL-SN-2",
+  "PL-SN-3",
+  "PL-PH-1",
+  "PL-PH-2",
+  "PL-PH-3"
+ ],
+ "thresholds": {
+  "nodes_min": 4,
+  "symmetry_max": 0.5,
+  "diversity_min": 3,
+  "support_min": 2,
+  "n_max": 8,
+  "seconds_per_canonicalization": 5,
+  "cluster_cap": 200,
+  "ph_elimination_ops": 100000,
+  "finite_model_interpretations": 2000000,
+  "rounding_denominator": 100
+ },
+ "primary": {
+  "O1": "bit-stability 100%",
+  "O2": "3 of 3 planted triples recovered",
+  "O3": "kind-shuffled twins passing the envelope <= 1 of 10",
+  "O4": "degree-shifted pairs clustered <= 1 of 10",
+  "O5": "fixture cluster rate >= 2 x null and >= null + 0.05"
+ },
+ "stop": {
+  "quarantined_share": 0.25,
+  "bit_stability": 1.0,
+  "null_ratio": 1.5,
+  "null_additive": 0.025
+ },
+ "forecasts": {
+  "O1": "pass",
+  "O2": "3 of 3",
+  "O3": "0 of 10",
+  "O4": "0 of 10",
+  "O5": "likely fail (stop rule)"
+ },
+ "code_sha256": {
+  "docs/prereg_umsd_skeleton_miner_001.md": "59b2e03a78d055032b9cf57ebbf7536aca2e9822ea18769bb06dc9c93f5a9643",
+  "docs/umsd_skeleton_miner_v0.1.md": "6bfe58ac5fce2f18b44e2e9cf15c6bd8ad3411411ec1e1afca22d181185a57c4",
+  "docs/umsd_skeleton_canonical_form_v1.1.md": "839342570f40e117ee30469dcd36d3b2d5201020a4604f56fa1ba3a905dd001c",
+  "scripts/umsd_skeleton/systems.py": "5feb2a9a73bf16711de11f63f395ad7ffc9ee7d601d2ac6d8828880dcd532a93",
+  "scripts/umsd_skeleton/catalog_v1.py": "406fa53325d76d18a7ed6d1fc2454f14ca619a2e1eefe7c872446f6e68933276",
+  "scripts/umsd_skeleton/draw_001.py": "79f2f0aa67e5736a4ae848d0c5dcf1cb778f21f6050f2562ad81938155f2277a",
+  "src/fixtures/umsd_skeleton_catalog_v1.json": "cf74ca9a978d5e1d21219d92cd388e97dedcfbe9bbe3701291e173a615480f46"
+ }
+}
