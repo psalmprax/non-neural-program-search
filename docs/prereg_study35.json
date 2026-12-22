@@ -1,0 +1,97 @@
+{
+ "study": 35,
+ "registered": "2026-12-19",
+ "question": "On BUSTLE's 38 and SyGuS's 89 string tasks, is the hybrid (model proposes, engine checks and repairs) right on the held-out examples more often than the model alone (P1) and than the model with the same check and proposals but no engine (P2)?",
+ "tasks": {
+  "repository": "google-research/crossbeam",
+  "commit": "c43cb523fa9887513fb18bf088eb588f3fec5835",
+  "files": {
+   "crossbeam/data/new/new_benchmarks.json": {
+    "tasks": 38,
+    "sha256": "908f224cf8a2f904e057e1baf805c20b61c4eb40f4f7bad9b8d98b6d8920623e"
+   },
+   "crossbeam/data/sygus/sygus_benchmarks.json": {
+    "tasks": 89,
+    "sha256": "e16b74d241acfb7d29a68f543148f360a8c0af177b44ff8dc9f8d6ebcf6ba4ca"
+   }
+  }
+ },
+ "model": "nvidia/nemotron-3-ultra-550b-a55b",
+ "api": "https://integrate.api.nvidia.com/v1",
+ "protocol": {
+  "proposals_max": 5,
+  "temperatures": [
+   0.0,
+   0.4
+  ],
+  "max_tokens": 8192,
+  "held_out_inputs_shown": 10,
+  "code_cpu_seconds": 2,
+  "code_wall_seconds": 3.0,
+  "engine": "study 30 plain search, synthesize_strings(unify=False, no unlabeled rows)",
+  "engine_cpu_seconds": 30.0,
+  "repair_constants": "strings of 1-30 characters and integers within +-100 from the proposals' code, not already given by BUSTLE's extractor, weight 1",
+  "api_attempts": 6,
+  "token_guard_total": 7000000,
+  "shards": 4
+ },
+ "arms": {
+  "L1": "the first proposal, whether or not it passes",
+  "LC": "the first proposal that passes; if none passes, the first proposal",
+  "H": "as LC, but when no proposal passes: the repair search's program if it passes, else the engine alone's if it passes, else the first proposal",
+  "E": "the engine alone's program if it passes, else no answer"
+ },
+ "right": "every held-out output exactly equal",
+ "primary": {
+  "P1": {
+   "arms": [
+    "H",
+    "L1"
+   ],
+   "forecast": "H ahead"
+  },
+  "P2": {
+   "arms": [
+    "H",
+    "LC"
+   ],
+   "forecast": "inconclusive"
+  },
+  "test": "exact two-sided McNemar",
+  "correction": "Holm over P1 and P2",
+  "alpha": 0.05,
+  "pass": "rejected with H ahead"
+ },
+ "prices": {
+  "usd_per_prompt_token": 5e-07,
+  "usd_per_completion_token": 2.2e-06,
+  "usd_per_cpu_second": 5e-05
+ },
+ "smoke_test": {
+  "commit": "99eccc4693f45e730db4b3bcacdf536a78bba3a3",
+  "run": "psalmprax/science actions run 50421205751",
+  "tasks": 6,
+  "first_proposals_right": 6,
+  "tokens": 4775
+ },
+ "code_sha256": {
+  "docs/prereg_study35.md": "656bad714fdb0cb3a6d4a537c28d87d3924cb83d62b4b28386bfc291df0ddd5a",
+  "src/propose35.py": "b4b33f8dc49e71033625747e7a5782967c5f29490cbf3efa98d5948e11ffffbf",
+  "src/analyze35.py": "48e9ad8c46997d814960cfa8a466e133bff36921cd290338d334cc94dd7694d0",
+  "src/llm_repair34.py": "518adec5e942843c026e10dcb610897a71cd9a5dd2e7c500b53b89f9968d668d",
+  "src/slm_hybrid.py": "cf2311155bf8583d6550901bd4203457d1fb45a014a9643ffc585b683e4ad509",
+  "src/nnps/strings.py": "d05a34fb39651463765eef969bc35e3484ae5468f1334ff76db52f13aa0f984d",
+  "src/sx.c": "3521d5213a792a6dcc739ac515becdeb3af9af0aca1d0f416fa7e64e3db43fb5",
+  "src/sx.py": "a4057bfe1bb44e2acbf6b77aa10dd63f7548003ca62bbcbb32af01b7b472b3e0",
+  "src/bustle.py": "5f7a8054dceaf9578cd3f6f56d536113794f604d8050d2d5650d35da2b6a7c26",
+  "src/run30.py": "ad30ee7c05d5b6105ca4d11cf174e6332aca19f8247ccb26b957b7b891a26733",
+  "src/views.py": "729e757e50e85e3c576c9dd533802124451c2cf848aa04958eec6bf5306595df",
+  "scripts/llm35/run35.py": "a48d316ddc5984a83cd56aad0c11736c008f19d3b558be8b9a6904f3fe945531",
+  "scripts/llm35/collect35.py": "69a9277b0cfc61dd8590ac60eed3ab88e1350a15faf028f5123cd5d32259e6a9",
+  "scripts/llm35/nnps35-run.yml": "cdbf7778ece0b8d8639bf9c8ab086f231b7cc6078bf1ac0eb2653fb93c4e1f38",
+  "scripts/llm35/nnps35-smoke.yml": "c957e24a5e4eac929e80f706b3d7fef872e69f6f38658c8420d2704451738e0d",
+  "scripts/llm35/smoke_tasks.json": "14ae62be2bbb853ac3f3980e97986f2dde9fe7a5b5fc6f836088802d56b706ad",
+  "src/test_propose35.py": "c177d1e5932548f30c25fdefbed3b1c4aa9f8dd5fa981c552d88e270f22801ca",
+  "src/test_analyze35.py": "7046e54db3aa8548de52e541ea88f696ed5e2b1807e1524d7161a549835f2d86"
+ }
+}
