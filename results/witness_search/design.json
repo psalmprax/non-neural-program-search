@@ -1,0 +1,3808 @@
+{
+  "simplex": {
+    "cases": 36,
+    "ambiguous": 29,
+    "initial_classes_ambiguous_only": 196,
+    "uniform_expected_identified": 7.973809523809524,
+    "oracle_identifiable_with_one": 21,
+    "sequence_lengths": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      3,
+      4,
+      2,
+      3
+    ],
+    "after_one_measurement": {
+      "random": {
+        "identified": 8,
+        "remaining": 108,
+        "reduced": 21
+      },
+      "first_pair": {
+        "identified": 12,
+        "remaining": 91,
+        "reduced": 29
+      },
+      "minimax": {
+        "identified": 20,
+        "remaining": 67,
+        "reduced": 29
+      },
+      "eig_classes": {
+        "identified": 20,
+        "remaining": 67,
+        "reduced": 29
+      },
+      "eig_trees": {
+        "identified": 20,
+        "remaining": 67,
+        "reduced": 29
+      }
+    },
+    "rows": [
+      {
+        "case": "binary-0",
+        "uniform_success": 0.3333333333333333,
+        "oracle_can_identify": true,
+        "classes": 3,
+        "worst_remaining": 1,
+        "design_checks": 15,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 1
+          },
+          "first_pair": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "label": 2.0
+          }
+        ]
+      },
+      {
+        "case": "binary-1",
+        "uniform_success": 0.3333333333333333,
+        "oracle_can_identify": true,
+        "classes": 3,
+        "worst_remaining": 1,
+        "design_checks": 15,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 0,
+              "z": 2,
+              "w": 1
+            },
+            "remaining": 3
+          },
+          "first_pair": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "label": 4.0
+          }
+        ]
+      },
+      {
+        "case": "binary-2",
+        "uniform_success": 0.3333333333333333,
+        "oracle_can_identify": true,
+        "classes": 3,
+        "worst_remaining": 1,
+        "design_checks": 15,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 0
+            },
+            "remaining": 3
+          },
+          "first_pair": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "label": 8.0
+          }
+        ]
+      },
+      {
+        "case": "binary-3",
+        "uniform_success": 0.3333333333333333,
+        "oracle_can_identify": true,
+        "classes": 3,
+        "worst_remaining": 2,
+        "design_checks": 60,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 1
+          },
+          "first_pair": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "label": 4.0
+          }
+        ]
+      },
+      {
+        "case": "binary-4",
+        "uniform_success": 0.3333333333333333,
+        "oracle_can_identify": true,
+        "classes": 3,
+        "worst_remaining": 2,
+        "design_checks": 60,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 0,
+              "z": 2,
+              "w": 0
+            },
+            "remaining": 2
+          },
+          "first_pair": {
+            "row": {
+              "x": 0,
+              "z": 2,
+              "w": 0
+            },
+            "remaining": 2
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "label": -4.0
+          }
+        ]
+      },
+      {
+        "case": "binary-5",
+        "uniform_success": 0.08333333333333333,
+        "oracle_can_identify": true,
+        "classes": 3,
+        "worst_remaining": 2,
+        "design_checks": 60,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 0,
+              "z": 0,
+              "w": 3
+            },
+            "remaining": 3
+          },
+          "first_pair": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "label": 4.0
+          }
+        ]
+      },
+      {
+        "case": "binary-6",
+        "uniform_success": 0.0,
+        "oracle_can_identify": false,
+        "classes": 3,
+        "worst_remaining": 2,
+        "design_checks": 60,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 0,
+              "z": 1,
+              "w": 2
+            },
+            "remaining": 3
+          },
+          "first_pair": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 2
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 2
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 2
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 2
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "label": 2.0
+          },
+          {
+            "input": {
+              "x": 1,
+              "z": 2,
+              "w": 0
+            },
+            "label": 2.0
+          }
+        ]
+      },
+      {
+        "case": "binary-7",
+        "uniform_success": 0.0,
+        "oracle_can_identify": false,
+        "classes": 3,
+        "worst_remaining": 2,
+        "design_checks": 60,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 2
+            },
+            "remaining": 3
+          },
+          "first_pair": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 2
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 2
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 2
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 2
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "label": 2.0
+          },
+          {
+            "input": {
+              "x": 0,
+              "z": 2,
+              "w": 0
+            },
+            "label": 2.0
+          }
+        ]
+      },
+      {
+        "case": "binary-8",
+        "uniform_success": 0.0,
+        "oracle_can_identify": false,
+        "classes": 3,
+        "worst_remaining": 2,
+        "design_checks": 60,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 0
+            },
+            "remaining": 3
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 2
+            },
+            "remaining": 2
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 2
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 2
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 2
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 0,
+              "w": 1
+            },
+            "label": 2.0
+          },
+          {
+            "input": {
+              "x": 1,
+              "z": 0,
+              "w": 2
+            },
+            "label": 2.0
+          }
+        ]
+      },
+      {
+        "case": "binary-9",
+        "status": "already_identified"
+      },
+      {
+        "case": "binary-10",
+        "status": "already_identified"
+      },
+      {
+        "case": "binary-11",
+        "uniform_success": 0.0,
+        "oracle_can_identify": false,
+        "classes": 3,
+        "worst_remaining": 2,
+        "design_checks": 60,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 2
+          },
+          "first_pair": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 2
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 2
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 2
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 2
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "label": 2.0
+          },
+          {
+            "input": {
+              "x": 0,
+              "z": 0,
+              "w": 2
+            },
+            "label": -2.0
+          }
+        ]
+      },
+      {
+        "case": "coupled-0",
+        "uniform_success": 0.9333333333333333,
+        "oracle_can_identify": true,
+        "classes": 4,
+        "worst_remaining": 1,
+        "design_checks": 8,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "minimax": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "label": 1.0
+          }
+        ]
+      },
+      {
+        "case": "coupled-1",
+        "uniform_success": 0.5333333333333333,
+        "oracle_can_identify": true,
+        "classes": 3,
+        "worst_remaining": 1,
+        "design_checks": 36,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 0,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 2
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "label": 4.0
+          }
+        ]
+      },
+      {
+        "case": "coupled-2",
+        "uniform_success": 0.5333333333333333,
+        "oracle_can_identify": true,
+        "classes": 4,
+        "worst_remaining": 1,
+        "design_checks": 48,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "label": 8.0
+          }
+        ]
+      },
+      {
+        "case": "coupled-3",
+        "uniform_success": 0.26666666666666666,
+        "oracle_can_identify": true,
+        "classes": 6,
+        "worst_remaining": 2,
+        "design_checks": 120,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 0,
+              "z": 3,
+              "w": 0
+            },
+            "remaining": 2
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 3
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "label": 5.0
+          }
+        ]
+      },
+      {
+        "case": "coupled-4",
+        "uniform_success": 0.5333333333333333,
+        "oracle_can_identify": true,
+        "classes": 6,
+        "worst_remaining": 2,
+        "design_checks": 120,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 0,
+              "z": 2,
+              "w": 1
+            },
+            "remaining": 2
+          },
+          "first_pair": {
+            "row": {
+              "x": 0,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 2
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "label": -3.0
+          }
+        ]
+      },
+      {
+        "case": "coupled-5",
+        "uniform_success": 0.13333333333333333,
+        "oracle_can_identify": true,
+        "classes": 4,
+        "worst_remaining": 1,
+        "design_checks": 48,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 3
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "label": 4.0
+          }
+        ]
+      },
+      {
+        "case": "coupled-6",
+        "uniform_success": 0.13333333333333333,
+        "oracle_can_identify": true,
+        "classes": 3,
+        "worst_remaining": 1,
+        "design_checks": 36,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 0,
+              "z": 2,
+              "w": 1
+            },
+            "remaining": 2
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 2
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "label": 2.0
+          }
+        ]
+      },
+      {
+        "case": "coupled-7",
+        "uniform_success": 0.9333333333333333,
+        "oracle_can_identify": true,
+        "classes": 3,
+        "worst_remaining": 1,
+        "design_checks": 6,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 0,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 1
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "minimax": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "label": 1.0
+          }
+        ]
+      },
+      {
+        "case": "coupled-8",
+        "uniform_success": 0.4,
+        "oracle_can_identify": true,
+        "classes": 2,
+        "worst_remaining": 1,
+        "design_checks": 14,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 3,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 2
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 1
+          },
+          "minimax": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "label": 1.0
+          }
+        ]
+      },
+      {
+        "case": "coupled-9",
+        "uniform_success": 0.13333333333333333,
+        "oracle_can_identify": true,
+        "classes": 3,
+        "worst_remaining": 1,
+        "design_checks": 36,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 0,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 2
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 2
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "label": 2.0
+          }
+        ]
+      },
+      {
+        "case": "coupled-10",
+        "uniform_success": 0.4,
+        "oracle_can_identify": true,
+        "classes": 3,
+        "worst_remaining": 1,
+        "design_checks": 21,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 2
+            },
+            "remaining": 1
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 1
+          },
+          "minimax": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "label": 1.0
+          }
+        ]
+      },
+      {
+        "case": "coupled-11",
+        "uniform_success": 0.9333333333333333,
+        "oracle_can_identify": true,
+        "classes": 2,
+        "worst_remaining": 1,
+        "design_checks": 4,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 3,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "minimax": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "label": 1.0
+          }
+        ]
+      },
+      {
+        "case": "axis-0",
+        "uniform_success": 0.07142857142857142,
+        "oracle_can_identify": true,
+        "classes": 7,
+        "worst_remaining": 3,
+        "design_checks": 140,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 0
+            },
+            "remaining": 5
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 5
+          },
+          "minimax": {
+            "row": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "label": 1.0
+          }
+        ]
+      },
+      {
+        "case": "axis-1",
+        "uniform_success": 0.07142857142857142,
+        "oracle_can_identify": true,
+        "classes": 5,
+        "worst_remaining": 2,
+        "design_checks": 100,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 3
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 3
+          },
+          "minimax": {
+            "row": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "label": 1.0
+          }
+        ]
+      },
+      {
+        "case": "axis-2",
+        "status": "already_identified"
+      },
+      {
+        "case": "axis-3",
+        "status": "already_identified"
+      },
+      {
+        "case": "axis-4",
+        "status": "already_identified"
+      },
+      {
+        "case": "axis-5",
+        "uniform_success": 0.0,
+        "oracle_can_identify": false,
+        "classes": 26,
+        "worst_remaining": 10,
+        "design_checks": 520,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 0,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 26
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 15
+          },
+          "minimax": {
+            "row": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 10
+          },
+          "eig_classes": {
+            "row": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 10
+          },
+          "eig_trees": {
+            "row": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 10
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "label": 1.0
+          },
+          {
+            "input": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "label": 4.0
+          }
+        ]
+      },
+      {
+        "case": "axis-6",
+        "uniform_success": 0.0,
+        "oracle_can_identify": false,
+        "classes": 26,
+        "worst_remaining": 10,
+        "design_checks": 520,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 0,
+              "z": 1,
+              "w": 2
+            },
+            "remaining": 15
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 15
+          },
+          "minimax": {
+            "row": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 10
+          },
+          "eig_classes": {
+            "row": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 10
+          },
+          "eig_trees": {
+            "row": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 10
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "label": 1.0
+          },
+          {
+            "input": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "label": 2.0
+          },
+          {
+            "input": {
+              "x": 1,
+              "z": 2,
+              "w": 0
+            },
+            "label": 2.0
+          }
+        ]
+      },
+      {
+        "case": "axis-7",
+        "status": "already_identified"
+      },
+      {
+        "case": "axis-8",
+        "uniform_success": 0.0,
+        "oracle_can_identify": false,
+        "classes": 26,
+        "worst_remaining": 10,
+        "design_checks": 520,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 2
+            },
+            "remaining": 6
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 7
+          },
+          "minimax": {
+            "row": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 10
+          },
+          "eig_classes": {
+            "row": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 10
+          },
+          "eig_trees": {
+            "row": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 10
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "label": 1.0
+          },
+          {
+            "input": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "label": 0.0
+          },
+          {
+            "input": {
+              "x": 2,
+              "z": 0,
+              "w": 1
+            },
+            "label": 2.0
+          },
+          {
+            "input": {
+              "x": 1,
+              "z": 0,
+              "w": 2
+            },
+            "label": 2.0
+          }
+        ]
+      },
+      {
+        "case": "axis-9",
+        "uniform_success": 0.21428571428571427,
+        "oracle_can_identify": true,
+        "classes": 7,
+        "worst_remaining": 3,
+        "design_checks": 140,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 5
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 5
+          },
+          "minimax": {
+            "row": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 3
+          },
+          "eig_classes": {
+            "row": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 3
+          },
+          "eig_trees": {
+            "row": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 3
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "label": 2.0
+          },
+          {
+            "input": {
+              "x": 1,
+              "z": 1,
+              "w": 0
+            },
+            "label": 1.0
+          }
+        ]
+      },
+      {
+        "case": "axis-10",
+        "uniform_success": 0.0,
+        "oracle_can_identify": false,
+        "classes": 26,
+        "worst_remaining": 10,
+        "design_checks": 520,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 6
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 7
+          },
+          "minimax": {
+            "row": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 6
+          },
+          "eig_classes": {
+            "row": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 6
+          },
+          "eig_trees": {
+            "row": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 6
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 1,
+              "z": 1,
+              "w": 1
+            },
+            "label": 2.0
+          },
+          {
+            "input": {
+              "x": 1,
+              "z": 1,
+              "w": 0
+            },
+            "label": 0.0
+          },
+          {
+            "input": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "label": 1.0
+          }
+        ]
+      },
+      {
+        "case": "axis-11",
+        "status": "already_identified"
+      }
+    ]
+  },
+  "cube": {
+    "cases": 36,
+    "ambiguous": 29,
+    "initial_classes_ambiguous_only": 196,
+    "uniform_expected_identified": 13.261979399910434,
+    "oracle_identifiable_with_one": 29,
+    "sequence_lengths": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      2,
+      1,
+      2
+    ],
+    "after_one_measurement": {
+      "random": {
+        "identified": 14,
+        "remaining": 85,
+        "reduced": 24
+      },
+      "first_pair": {
+        "identified": 12,
+        "remaining": 91,
+        "reduced": 29
+      },
+      "minimax": {
+        "identified": 25,
+        "remaining": 34,
+        "reduced": 29
+      },
+      "eig_classes": {
+        "identified": 25,
+        "remaining": 34,
+        "reduced": 29
+      },
+      "eig_trees": {
+        "identified": 25,
+        "remaining": 34,
+        "reduced": 29
+      }
+    },
+    "rows": [
+      {
+        "case": "binary-0",
+        "uniform_success": 0.5714285714285714,
+        "oracle_can_identify": true,
+        "classes": 3,
+        "worst_remaining": 1,
+        "design_checks": 99,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 1,
+              "z": 3,
+              "w": 0
+            },
+            "remaining": 3
+          },
+          "first_pair": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "label": 2.0
+          }
+        ]
+      },
+      {
+        "case": "binary-1",
+        "uniform_success": 0.5714285714285714,
+        "oracle_can_identify": true,
+        "classes": 3,
+        "worst_remaining": 1,
+        "design_checks": 99,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 2,
+              "z": 3,
+              "w": 1
+            },
+            "remaining": 1
+          },
+          "first_pair": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "label": 4.0
+          }
+        ]
+      },
+      {
+        "case": "binary-2",
+        "uniform_success": 0.5714285714285714,
+        "oracle_can_identify": true,
+        "classes": 3,
+        "worst_remaining": 1,
+        "design_checks": 99,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 1
+          },
+          "first_pair": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "label": 8.0
+          }
+        ]
+      },
+      {
+        "case": "binary-3",
+        "uniform_success": 0.42857142857142855,
+        "oracle_can_identify": true,
+        "classes": 3,
+        "worst_remaining": 1,
+        "design_checks": 135,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 1,
+              "z": 3,
+              "w": 0
+            },
+            "remaining": 2
+          },
+          "first_pair": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 3,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 3,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 3,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 3,
+              "w": 0
+            },
+            "label": 7.0
+          }
+        ]
+      },
+      {
+        "case": "binary-4",
+        "uniform_success": 0.5714285714285714,
+        "oracle_can_identify": true,
+        "classes": 3,
+        "worst_remaining": 1,
+        "design_checks": 123,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 0,
+              "z": 2,
+              "w": 0
+            },
+            "remaining": 2
+          },
+          "first_pair": {
+            "row": {
+              "x": 0,
+              "z": 2,
+              "w": 0
+            },
+            "remaining": 2
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 2,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 2,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 2,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 2,
+              "w": 0
+            },
+            "label": -2.0
+          }
+        ]
+      },
+      {
+        "case": "binary-5",
+        "uniform_success": 0.2857142857142857,
+        "oracle_can_identify": true,
+        "classes": 3,
+        "worst_remaining": 1,
+        "design_checks": 135,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 3,
+              "z": 1,
+              "w": 3
+            },
+            "remaining": 1
+          },
+          "first_pair": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 3,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 3,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 3,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 3,
+              "w": 0
+            },
+            "label": 12.0
+          }
+        ]
+      },
+      {
+        "case": "binary-6",
+        "uniform_success": 0.2857142857142857,
+        "oracle_can_identify": true,
+        "classes": 3,
+        "worst_remaining": 1,
+        "design_checks": 135,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 3,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 3
+          },
+          "first_pair": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 2
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 3,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 3,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 3,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 3,
+              "w": 0
+            },
+            "label": 6.0
+          }
+        ]
+      },
+      {
+        "case": "binary-7",
+        "uniform_success": 0.2857142857142857,
+        "oracle_can_identify": true,
+        "classes": 3,
+        "worst_remaining": 1,
+        "design_checks": 135,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 2
+          },
+          "first_pair": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 2
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 3,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 3,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 3,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 3,
+              "w": 0
+            },
+            "label": 5.0
+          }
+        ]
+      },
+      {
+        "case": "binary-8",
+        "uniform_success": 0.2857142857142857,
+        "oracle_can_identify": true,
+        "classes": 3,
+        "worst_remaining": 1,
+        "design_checks": 108,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 3
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 2
+            },
+            "remaining": 2
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 3
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 3
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 3
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 0,
+              "w": 3
+            },
+            "label": 6.0
+          }
+        ]
+      },
+      {
+        "case": "binary-9",
+        "status": "already_identified"
+      },
+      {
+        "case": "binary-10",
+        "status": "already_identified"
+      },
+      {
+        "case": "binary-11",
+        "uniform_success": 0.2857142857142857,
+        "oracle_can_identify": true,
+        "classes": 3,
+        "worst_remaining": 1,
+        "design_checks": 105,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 1,
+              "z": 3,
+              "w": 1
+            },
+            "remaining": 3
+          },
+          "first_pair": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 2
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 2
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 2
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 0,
+              "w": 2
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 0,
+              "w": 2
+            },
+            "label": 0.0
+          }
+        ]
+      },
+      {
+        "case": "coupled-0",
+        "uniform_success": 0.8727272727272727,
+        "oracle_can_identify": true,
+        "classes": 4,
+        "worst_remaining": 1,
+        "design_checks": 20,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 0,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "minimax": {
+            "row": {
+              "x": 0,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 0,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 0,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 0,
+              "z": 1,
+              "w": 0
+            },
+            "label": 0.0
+          }
+        ]
+      },
+      {
+        "case": "coupled-1",
+        "uniform_success": 0.6545454545454545,
+        "oracle_can_identify": true,
+        "classes": 3,
+        "worst_remaining": 1,
+        "design_checks": 75,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 0,
+              "z": 2,
+              "w": 2
+            },
+            "remaining": 2
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "minimax": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 1,
+              "z": 2,
+              "w": 0
+            },
+            "label": 1.0
+          }
+        ]
+      },
+      {
+        "case": "coupled-2",
+        "uniform_success": 0.6545454545454545,
+        "oracle_can_identify": true,
+        "classes": 4,
+        "worst_remaining": 1,
+        "design_checks": 100,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 2,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 1
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "minimax": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 1,
+              "z": 2,
+              "w": 0
+            },
+            "label": 1.0
+          }
+        ]
+      },
+      {
+        "case": "coupled-3",
+        "uniform_success": 0.43636363636363634,
+        "oracle_can_identify": true,
+        "classes": 6,
+        "worst_remaining": 1,
+        "design_checks": 270,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 3,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 1
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 3
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 3,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 3,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 3,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 3,
+              "w": 0
+            },
+            "label": 7.0
+          }
+        ]
+      },
+      {
+        "case": "coupled-4",
+        "uniform_success": 0.6545454545454545,
+        "oracle_can_identify": true,
+        "classes": 6,
+        "worst_remaining": 1,
+        "design_checks": 270,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 3,
+              "z": 3,
+              "w": 0
+            },
+            "remaining": 6
+          },
+          "first_pair": {
+            "row": {
+              "x": 0,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 2
+          },
+          "minimax": {
+            "row": {
+              "x": 2,
+              "z": 3,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 2,
+              "z": 3,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 2,
+              "z": 3,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 2,
+              "z": 3,
+              "w": 0
+            },
+            "label": -1.0
+          }
+        ]
+      },
+      {
+        "case": "coupled-5",
+        "uniform_success": 0.43636363636363634,
+        "oracle_can_identify": true,
+        "classes": 4,
+        "worst_remaining": 1,
+        "design_checks": 100,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 2,
+              "z": 3,
+              "w": 2
+            },
+            "remaining": 1
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 3
+          },
+          "minimax": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 1,
+              "z": 2,
+              "w": 0
+            },
+            "label": 2.0
+          }
+        ]
+      },
+      {
+        "case": "coupled-6",
+        "uniform_success": 0.43636363636363634,
+        "oracle_can_identify": true,
+        "classes": 3,
+        "worst_remaining": 1,
+        "design_checks": 75,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 3,
+              "z": 2,
+              "w": 1
+            },
+            "remaining": 1
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 2
+          },
+          "minimax": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 1,
+              "z": 2,
+              "w": 0
+            },
+            "label": 2.0
+          }
+        ]
+      },
+      {
+        "case": "coupled-7",
+        "uniform_success": 0.8727272727272727,
+        "oracle_can_identify": true,
+        "classes": 3,
+        "worst_remaining": 1,
+        "design_checks": 15,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 3
+            },
+            "remaining": 1
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "minimax": {
+            "row": {
+              "x": 0,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 0,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 0,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 0,
+              "z": 1,
+              "w": 0
+            },
+            "label": 1.0
+          }
+        ]
+      },
+      {
+        "case": "coupled-8",
+        "uniform_success": 0.6545454545454545,
+        "oracle_can_identify": true,
+        "classes": 2,
+        "worst_remaining": 1,
+        "design_checks": 12,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 1,
+              "z": 3,
+              "w": 3
+            },
+            "remaining": 1
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 1
+          },
+          "minimax": {
+            "row": {
+              "x": 0,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 0,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 0,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 0,
+              "z": 1,
+              "w": 1
+            },
+            "label": 0.0
+          }
+        ]
+      },
+      {
+        "case": "coupled-9",
+        "uniform_success": 0.43636363636363634,
+        "oracle_can_identify": true,
+        "classes": 3,
+        "worst_remaining": 1,
+        "design_checks": 75,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 2
+            },
+            "remaining": 1
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 2
+          },
+          "minimax": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 1,
+              "z": 2,
+              "w": 0
+            },
+            "label": 2.0
+          }
+        ]
+      },
+      {
+        "case": "coupled-10",
+        "uniform_success": 0.6545454545454545,
+        "oracle_can_identify": true,
+        "classes": 3,
+        "worst_remaining": 1,
+        "design_checks": 18,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 3,
+              "z": 0,
+              "w": 3
+            },
+            "remaining": 1
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 1
+          },
+          "minimax": {
+            "row": {
+              "x": 0,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 0,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 0,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 0,
+              "z": 1,
+              "w": 1
+            },
+            "label": 1.0
+          }
+        ]
+      },
+      {
+        "case": "coupled-11",
+        "uniform_success": 0.8727272727272727,
+        "oracle_can_identify": true,
+        "classes": 2,
+        "worst_remaining": 1,
+        "design_checks": 10,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 1,
+              "z": 3,
+              "w": 2
+            },
+            "remaining": 1
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "minimax": {
+            "row": {
+              "x": 0,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 0,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 0,
+              "z": 1,
+              "w": 0
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 0,
+              "z": 1,
+              "w": 0
+            },
+            "label": 0.0
+          }
+        ]
+      },
+      {
+        "case": "axis-0",
+        "uniform_success": 0.46551724137931033,
+        "oracle_can_identify": true,
+        "classes": 7,
+        "worst_remaining": 1,
+        "design_checks": 196,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 3,
+              "z": 3,
+              "w": 2
+            },
+            "remaining": 1
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 5
+          },
+          "minimax": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 3
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 3
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 3
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 1,
+              "z": 2,
+              "w": 3
+            },
+            "label": 1.0
+          }
+        ]
+      },
+      {
+        "case": "axis-1",
+        "uniform_success": 0.46551724137931033,
+        "oracle_can_identify": true,
+        "classes": 5,
+        "worst_remaining": 1,
+        "design_checks": 115,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 1,
+              "z": 3,
+              "w": 0
+            },
+            "remaining": 3
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 3
+          },
+          "minimax": {
+            "row": {
+              "x": 1,
+              "z": 1,
+              "w": 2
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 1,
+              "z": 1,
+              "w": 2
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 1,
+              "z": 1,
+              "w": 2
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 1,
+              "z": 1,
+              "w": 2
+            },
+            "label": 1.0
+          }
+        ]
+      },
+      {
+        "case": "axis-2",
+        "status": "already_identified"
+      },
+      {
+        "case": "axis-3",
+        "status": "already_identified"
+      },
+      {
+        "case": "axis-4",
+        "status": "already_identified"
+      },
+      {
+        "case": "axis-5",
+        "uniform_success": 0.05172413793103448,
+        "oracle_can_identify": true,
+        "classes": 26,
+        "worst_remaining": 3,
+        "design_checks": 1664,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 0,
+              "z": 1,
+              "w": 1
+            },
+            "remaining": 15
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 15
+          },
+          "minimax": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 3
+            },
+            "remaining": 2
+          },
+          "eig_classes": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 3
+            },
+            "remaining": 2
+          },
+          "eig_trees": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 3
+            },
+            "remaining": 2
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 1,
+              "z": 2,
+              "w": 3
+            },
+            "label": 2.0
+          },
+          {
+            "input": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "label": 4.0
+          }
+        ]
+      },
+      {
+        "case": "axis-6",
+        "uniform_success": 0.034482758620689655,
+        "oracle_can_identify": true,
+        "classes": 26,
+        "worst_remaining": 3,
+        "design_checks": 1664,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 3,
+              "z": 2,
+              "w": 0
+            },
+            "remaining": 5
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 15
+          },
+          "minimax": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 3
+            },
+            "remaining": 2
+          },
+          "eig_classes": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 3
+            },
+            "remaining": 2
+          },
+          "eig_trees": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 3
+            },
+            "remaining": 2
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 1,
+              "z": 2,
+              "w": 3
+            },
+            "label": 2.0
+          },
+          {
+            "input": {
+              "x": 2,
+              "z": 1,
+              "w": 0
+            },
+            "label": 2.0
+          }
+        ]
+      },
+      {
+        "case": "axis-7",
+        "status": "already_identified"
+      },
+      {
+        "case": "axis-8",
+        "uniform_success": 0.034482758620689655,
+        "oracle_can_identify": true,
+        "classes": 26,
+        "worst_remaining": 3,
+        "design_checks": 1664,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 2,
+              "z": 3,
+              "w": 0
+            },
+            "remaining": 15
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 7
+          },
+          "minimax": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 3
+            },
+            "remaining": 3
+          },
+          "eig_classes": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 3
+            },
+            "remaining": 3
+          },
+          "eig_trees": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 3
+            },
+            "remaining": 3
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 1,
+              "z": 2,
+              "w": 3
+            },
+            "label": 3.0
+          },
+          {
+            "input": {
+              "x": 2,
+              "z": 0,
+              "w": 1
+            },
+            "label": 2.0
+          }
+        ]
+      },
+      {
+        "case": "axis-9",
+        "uniform_success": 0.3620689655172414,
+        "oracle_can_identify": true,
+        "classes": 7,
+        "worst_remaining": 1,
+        "design_checks": 196,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 0,
+              "z": 3,
+              "w": 2
+            },
+            "remaining": 5
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 5
+          },
+          "minimax": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 3
+            },
+            "remaining": 1
+          },
+          "eig_classes": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 3
+            },
+            "remaining": 1
+          },
+          "eig_trees": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 3
+            },
+            "remaining": 1
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 1,
+              "z": 2,
+              "w": 3
+            },
+            "label": 5.0
+          }
+        ]
+      },
+      {
+        "case": "axis-10",
+        "uniform_success": 0.06896551724137931,
+        "oracle_can_identify": true,
+        "classes": 26,
+        "worst_remaining": 3,
+        "design_checks": 1664,
+        "arms": {
+          "random": {
+            "row": {
+              "x": 1,
+              "z": 3,
+              "w": 1
+            },
+            "remaining": 2
+          },
+          "first_pair": {
+            "row": {
+              "x": 1,
+              "z": 0,
+              "w": 1
+            },
+            "remaining": 7
+          },
+          "minimax": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 3
+            },
+            "remaining": 2
+          },
+          "eig_classes": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 3
+            },
+            "remaining": 2
+          },
+          "eig_trees": {
+            "row": {
+              "x": 1,
+              "z": 2,
+              "w": 3
+            },
+            "remaining": 2
+          }
+        },
+        "queries": [
+          {
+            "input": {
+              "x": 1,
+              "z": 2,
+              "w": 3
+            },
+            "label": 9.0
+          },
+          {
+            "input": {
+              "x": 0,
+              "z": 1,
+              "w": 1
+            },
+            "label": 1.0
+          }
+        ]
+      },
+      {
+        "case": "axis-11",
+        "status": "already_identified"
+      }
+    ]
+  }
+}

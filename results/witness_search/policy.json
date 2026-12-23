@@ -1,0 +1,823 @@
+[
+  {
+    "case": "binary-0",
+    "grid": "simplex",
+    "classes": 3,
+    "worst": 1,
+    "possible_first": 20,
+    "first": 4,
+    "branches": []
+  },
+  {
+    "case": "binary-0",
+    "grid": "cube",
+    "classes": 3,
+    "worst": 1,
+    "possible_first": 64,
+    "first": 32,
+    "branches": []
+  },
+  {
+    "case": "binary-1",
+    "grid": "simplex",
+    "classes": 3,
+    "worst": 1,
+    "possible_first": 20,
+    "first": 4,
+    "branches": []
+  },
+  {
+    "case": "binary-1",
+    "grid": "cube",
+    "classes": 3,
+    "worst": 1,
+    "possible_first": 64,
+    "first": 32,
+    "branches": []
+  },
+  {
+    "case": "binary-2",
+    "grid": "simplex",
+    "classes": 3,
+    "worst": 1,
+    "possible_first": 20,
+    "first": 4,
+    "branches": []
+  },
+  {
+    "case": "binary-2",
+    "grid": "cube",
+    "classes": 3,
+    "worst": 1,
+    "possible_first": 64,
+    "first": 32,
+    "branches": []
+  },
+  {
+    "case": "binary-3",
+    "grid": "simplex",
+    "classes": 3,
+    "worst": 2,
+    "possible_first": 8,
+    "first": 4,
+    "branches": [
+      {
+        "live": [
+          0,
+          1
+        ],
+        "second": 7
+      }
+    ]
+  },
+  {
+    "case": "binary-3",
+    "grid": "cube",
+    "classes": 3,
+    "worst": 1,
+    "possible_first": 64,
+    "first": 44,
+    "branches": []
+  },
+  {
+    "case": "binary-4",
+    "grid": "simplex",
+    "classes": 3,
+    "worst": 2,
+    "possible_first": 8,
+    "first": 4,
+    "branches": [
+      {
+        "live": [
+          1,
+          2
+        ],
+        "second": 7
+      }
+    ]
+  },
+  {
+    "case": "binary-4",
+    "grid": "cube",
+    "classes": 3,
+    "worst": 1,
+    "possible_first": 64,
+    "first": 40,
+    "branches": []
+  },
+  {
+    "case": "binary-5",
+    "grid": "simplex",
+    "classes": 3,
+    "worst": 2,
+    "possible_first": 2,
+    "first": 11,
+    "branches": [
+      {
+        "live": [
+          0,
+          1
+        ],
+        "second": 13
+      }
+    ]
+  },
+  {
+    "case": "binary-5",
+    "grid": "cube",
+    "classes": 3,
+    "worst": 1,
+    "possible_first": 64,
+    "first": 44,
+    "branches": []
+  },
+  {
+    "case": "binary-6",
+    "grid": "simplex",
+    "classes": 3,
+    "worst": 2,
+    "possible_first": 2,
+    "first": 11,
+    "branches": [
+      {
+        "live": [
+          0,
+          1
+        ],
+        "second": 13
+      }
+    ]
+  },
+  {
+    "case": "binary-6",
+    "grid": "cube",
+    "classes": 3,
+    "worst": 1,
+    "possible_first": 64,
+    "first": 44,
+    "branches": []
+  },
+  {
+    "case": "binary-7",
+    "grid": "simplex",
+    "classes": 3,
+    "worst": 2,
+    "possible_first": 8,
+    "first": 4,
+    "branches": [
+      {
+        "live": [
+          0,
+          1
+        ],
+        "second": 7
+      }
+    ]
+  },
+  {
+    "case": "binary-7",
+    "grid": "cube",
+    "classes": 3,
+    "worst": 1,
+    "possible_first": 64,
+    "first": 44,
+    "branches": []
+  },
+  {
+    "case": "binary-8",
+    "grid": "simplex",
+    "classes": 3,
+    "worst": 2,
+    "possible_first": 2,
+    "first": 12,
+    "branches": [
+      {
+        "live": [
+          0,
+          1
+        ],
+        "second": 15
+      }
+    ]
+  },
+  {
+    "case": "binary-8",
+    "grid": "cube",
+    "classes": 3,
+    "worst": 1,
+    "possible_first": 64,
+    "first": 35,
+    "branches": []
+  },
+  {
+    "case": "binary-11",
+    "grid": "simplex",
+    "classes": 3,
+    "worst": 2,
+    "possible_first": 8,
+    "first": 4,
+    "branches": [
+      {
+        "live": [
+          0,
+          1
+        ],
+        "second": 9
+      }
+    ]
+  },
+  {
+    "case": "binary-11",
+    "grid": "cube",
+    "classes": 3,
+    "worst": 1,
+    "possible_first": 64,
+    "first": 34,
+    "branches": []
+  },
+  {
+    "case": "coupled-0",
+    "grid": "simplex",
+    "classes": 4,
+    "worst": 1,
+    "possible_first": 20,
+    "first": 1,
+    "branches": []
+  },
+  {
+    "case": "coupled-0",
+    "grid": "cube",
+    "classes": 4,
+    "worst": 1,
+    "possible_first": 64,
+    "first": 4,
+    "branches": []
+  },
+  {
+    "case": "coupled-1",
+    "grid": "simplex",
+    "classes": 3,
+    "worst": 1,
+    "possible_first": 20,
+    "first": 11,
+    "branches": []
+  },
+  {
+    "case": "coupled-1",
+    "grid": "cube",
+    "classes": 3,
+    "worst": 1,
+    "possible_first": 64,
+    "first": 24,
+    "branches": []
+  },
+  {
+    "case": "coupled-2",
+    "grid": "simplex",
+    "classes": 4,
+    "worst": 1,
+    "possible_first": 20,
+    "first": 11,
+    "branches": []
+  },
+  {
+    "case": "coupled-2",
+    "grid": "cube",
+    "classes": 4,
+    "worst": 1,
+    "possible_first": 64,
+    "first": 24,
+    "branches": []
+  },
+  {
+    "case": "coupled-3",
+    "grid": "simplex",
+    "classes": 6,
+    "worst": 2,
+    "possible_first": 14,
+    "first": 11,
+    "branches": [
+      {
+        "live": [
+          0,
+          3
+        ],
+        "second": 1
+      }
+    ]
+  },
+  {
+    "case": "coupled-3",
+    "grid": "cube",
+    "classes": 6,
+    "worst": 1,
+    "possible_first": 64,
+    "first": 44,
+    "branches": []
+  },
+  {
+    "case": "coupled-4",
+    "grid": "simplex",
+    "classes": 6,
+    "worst": 2,
+    "possible_first": 14,
+    "first": 11,
+    "branches": [
+      {
+        "live": [
+          2,
+          5
+        ],
+        "second": 1
+      }
+    ]
+  },
+  {
+    "case": "coupled-4",
+    "grid": "cube",
+    "classes": 6,
+    "worst": 1,
+    "possible_first": 64,
+    "first": 44,
+    "branches": []
+  },
+  {
+    "case": "coupled-5",
+    "grid": "simplex",
+    "classes": 4,
+    "worst": 1,
+    "possible_first": 20,
+    "first": 11,
+    "branches": []
+  },
+  {
+    "case": "coupled-5",
+    "grid": "cube",
+    "classes": 4,
+    "worst": 1,
+    "possible_first": 64,
+    "first": 24,
+    "branches": []
+  },
+  {
+    "case": "coupled-6",
+    "grid": "simplex",
+    "classes": 3,
+    "worst": 1,
+    "possible_first": 20,
+    "first": 11,
+    "branches": []
+  },
+  {
+    "case": "coupled-6",
+    "grid": "cube",
+    "classes": 3,
+    "worst": 1,
+    "possible_first": 64,
+    "first": 24,
+    "branches": []
+  },
+  {
+    "case": "coupled-7",
+    "grid": "simplex",
+    "classes": 3,
+    "worst": 1,
+    "possible_first": 20,
+    "first": 1,
+    "branches": []
+  },
+  {
+    "case": "coupled-7",
+    "grid": "cube",
+    "classes": 3,
+    "worst": 1,
+    "possible_first": 64,
+    "first": 4,
+    "branches": []
+  },
+  {
+    "case": "coupled-8",
+    "grid": "simplex",
+    "classes": 2,
+    "worst": 1,
+    "possible_first": 20,
+    "first": 6,
+    "branches": []
+  },
+  {
+    "case": "coupled-8",
+    "grid": "cube",
+    "classes": 2,
+    "worst": 1,
+    "possible_first": 64,
+    "first": 5,
+    "branches": []
+  },
+  {
+    "case": "coupled-9",
+    "grid": "simplex",
+    "classes": 3,
+    "worst": 1,
+    "possible_first": 20,
+    "first": 11,
+    "branches": []
+  },
+  {
+    "case": "coupled-9",
+    "grid": "cube",
+    "classes": 3,
+    "worst": 1,
+    "possible_first": 64,
+    "first": 24,
+    "branches": []
+  },
+  {
+    "case": "coupled-10",
+    "grid": "simplex",
+    "classes": 3,
+    "worst": 1,
+    "possible_first": 20,
+    "first": 6,
+    "branches": []
+  },
+  {
+    "case": "coupled-10",
+    "grid": "cube",
+    "classes": 3,
+    "worst": 1,
+    "possible_first": 64,
+    "first": 5,
+    "branches": []
+  },
+  {
+    "case": "coupled-11",
+    "grid": "simplex",
+    "classes": 2,
+    "worst": 1,
+    "possible_first": 20,
+    "first": 1,
+    "branches": []
+  },
+  {
+    "case": "coupled-11",
+    "grid": "cube",
+    "classes": 2,
+    "worst": 1,
+    "possible_first": 64,
+    "first": 4,
+    "branches": []
+  },
+  {
+    "case": "axis-0",
+    "grid": "simplex",
+    "classes": 7,
+    "worst": null,
+    "possible_first": 0,
+    "first": null,
+    "branches": []
+  },
+  {
+    "case": "axis-0",
+    "grid": "cube",
+    "classes": 7,
+    "worst": 1,
+    "possible_first": 64,
+    "first": 27,
+    "branches": []
+  },
+  {
+    "case": "axis-1",
+    "grid": "simplex",
+    "classes": 5,
+    "worst": 2,
+    "possible_first": 7,
+    "first": 14,
+    "branches": [
+      {
+        "live": [
+          0,
+          1
+        ],
+        "second": 5
+      },
+      {
+        "live": [
+          3,
+          4
+        ],
+        "second": 5
+      }
+    ]
+  },
+  {
+    "case": "axis-1",
+    "grid": "cube",
+    "classes": 5,
+    "worst": 1,
+    "possible_first": 64,
+    "first": 22,
+    "branches": []
+  },
+  {
+    "case": "axis-5",
+    "grid": "simplex",
+    "classes": 26,
+    "worst": null,
+    "possible_first": 0,
+    "first": null,
+    "branches": []
+  },
+  {
+    "case": "axis-5",
+    "grid": "cube",
+    "classes": 26,
+    "worst": 2,
+    "possible_first": 25,
+    "first": 27,
+    "branches": [
+      {
+        "live": [
+          2,
+          3
+        ],
+        "second": 5
+      },
+      {
+        "live": [
+          8,
+          9
+        ],
+        "second": 36
+      },
+      {
+        "live": [
+          13,
+          14,
+          18
+        ],
+        "second": 33
+      },
+      {
+        "live": [
+          10,
+          11,
+          19
+        ],
+        "second": 20
+      },
+      {
+        "live": [
+          7,
+          17,
+          20
+        ],
+        "second": 37
+      },
+      {
+        "live": [
+          16,
+          22
+        ],
+        "second": 5
+      },
+      {
+        "live": [
+          23,
+          25
+        ],
+        "second": 5
+      }
+    ]
+  },
+  {
+    "case": "axis-6",
+    "grid": "simplex",
+    "classes": 26,
+    "worst": null,
+    "possible_first": 0,
+    "first": null,
+    "branches": []
+  },
+  {
+    "case": "axis-6",
+    "grid": "cube",
+    "classes": 26,
+    "worst": 2,
+    "possible_first": 25,
+    "first": 27,
+    "branches": [
+      {
+        "live": [
+          2,
+          3
+        ],
+        "second": 5
+      },
+      {
+        "live": [
+          8,
+          9
+        ],
+        "second": 36
+      },
+      {
+        "live": [
+          13,
+          14,
+          18
+        ],
+        "second": 33
+      },
+      {
+        "live": [
+          10,
+          11,
+          19
+        ],
+        "second": 20
+      },
+      {
+        "live": [
+          7,
+          17,
+          20
+        ],
+        "second": 37
+      },
+      {
+        "live": [
+          16,
+          22
+        ],
+        "second": 5
+      },
+      {
+        "live": [
+          23,
+          25
+        ],
+        "second": 5
+      }
+    ]
+  },
+  {
+    "case": "axis-8",
+    "grid": "simplex",
+    "classes": 26,
+    "worst": null,
+    "possible_first": 0,
+    "first": null,
+    "branches": []
+  },
+  {
+    "case": "axis-8",
+    "grid": "cube",
+    "classes": 26,
+    "worst": 2,
+    "possible_first": 25,
+    "first": 27,
+    "branches": [
+      {
+        "live": [
+          2,
+          3
+        ],
+        "second": 5
+      },
+      {
+        "live": [
+          8,
+          9
+        ],
+        "second": 36
+      },
+      {
+        "live": [
+          13,
+          14,
+          18
+        ],
+        "second": 33
+      },
+      {
+        "live": [
+          10,
+          11,
+          19
+        ],
+        "second": 20
+      },
+      {
+        "live": [
+          7,
+          17,
+          20
+        ],
+        "second": 37
+      },
+      {
+        "live": [
+          16,
+          22
+        ],
+        "second": 5
+      },
+      {
+        "live": [
+          23,
+          25
+        ],
+        "second": 5
+      }
+    ]
+  },
+  {
+    "case": "axis-9",
+    "grid": "simplex",
+    "classes": 7,
+    "worst": null,
+    "possible_first": 0,
+    "first": null,
+    "branches": []
+  },
+  {
+    "case": "axis-9",
+    "grid": "cube",
+    "classes": 7,
+    "worst": 1,
+    "possible_first": 64,
+    "first": 27,
+    "branches": []
+  },
+  {
+    "case": "axis-10",
+    "grid": "simplex",
+    "classes": 26,
+    "worst": null,
+    "possible_first": 0,
+    "first": null,
+    "branches": []
+  },
+  {
+    "case": "axis-10",
+    "grid": "cube",
+    "classes": 26,
+    "worst": 2,
+    "possible_first": 25,
+    "first": 27,
+    "branches": [
+      {
+        "live": [
+          2,
+          3
+        ],
+        "second": 5
+      },
+      {
+        "live": [
+          8,
+          9
+        ],
+        "second": 36
+      },
+      {
+        "live": [
+          13,
+          14,
+          18
+        ],
+        "second": 33
+      },
+      {
+        "live": [
+          10,
+          11,
+          19
+        ],
+        "second": 20
+      },
+      {
+        "live": [
+          7,
+          17,
+          20
+        ],
+        "second": 37
+      },
+      {
+        "live": [
+          16,
+          22
+        ],
+        "second": 5
+      },
+      {
+        "live": [
+          23,
+          25
+        ],
+        "second": 5
+      }
+    ]
+  }
+]

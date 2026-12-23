@@ -1,0 +1,504 @@
+{
+  "protocol": "witness-search-exploratory-001",
+  "seed": 14432026,
+  "result_sha256": "e122e5d92c9cd41356f1edc3a32a0f5f952d6e15a82f45d11e39fa0361b25e0f",
+  "training": {
+    "shared": {
+      "checks": 940658,
+      "writes": 240,
+      "ms": 276.167578
+    },
+    "uniform": {
+      "checks": 956622,
+      "writes": 240,
+      "ms": 252.332701,
+      "checkpoint_sha256": "af47389c4ece93d1fa42e31dc903242e737b15f1024feedb71007a418fde4be3"
+    },
+    "ucb": {
+      "checks": 956622,
+      "writes": 240,
+      "ms": 223.447086,
+      "checkpoint_sha256": "92ce46a95082c87956657f848f66d0a343e47cc0dd32165c27359c8ba21525bd"
+    }
+  },
+  "memory_bytes": 77568,
+  "kernel": {
+    "selected": "cpu-O3",
+    "selection": "minimum even-row median host ns",
+    "suffix_evaluation": {
+      "numpy": {
+        "median_ns": 860960,
+        "p90_ns": 1017589,
+        "n": 9
+      },
+      "cpu-O2": {
+        "median_ns": 83196,
+        "p90_ns": 125842,
+        "n": 9
+      },
+      "cpu-O3": {
+        "median_ns": 67392,
+        "p90_ns": 96225,
+        "n": 9
+      }
+    },
+    "calibration": {
+      "numpy": {
+        "median_ns": 718300.5,
+        "p90_ns": 946669,
+        "n": 108
+      },
+      "cpu-O2": {
+        "median_ns": 79940.5,
+        "p90_ns": 139171,
+        "n": 108
+      },
+      "cpu-O3": {
+        "median_ns": 63075.5,
+        "p90_ns": 158533,
+        "n": 108
+      }
+    },
+    "evaluation": {
+      "numpy": {
+        "median_ns": 726562.5,
+        "p90_ns": 1280924,
+        "n": 108
+      },
+      "cpu-O2": {
+        "median_ns": 79419.5,
+        "p90_ns": 152336,
+        "n": 108
+      },
+      "cpu-O3": {
+        "median_ns": 71217.5,
+        "p90_ns": 170554,
+        "n": 108
+      }
+    },
+    "first_call_ns": {
+      "numpy": 897926,
+      "cpu-O2": 118405861,
+      "cpu-O3": 65058293
+    },
+    "problem": "d403b1028d8c71aa84d0e65831356b3c4a1756a6132ebc069f4f2300e5eeb472",
+    "programs": 11396,
+    "cuda": null,
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "kernel_sha256": "08c1cf45c91bfe75e05fd4289c08dd6a9203e148b3ea4bfe93f2ac0be5947660"
+  },
+  "summaries": {
+    "repository": {
+      "tasks": 48,
+      "dense_checks": 1336320,
+      "floor": 64512,
+      "identifiable": 48,
+      "ambiguous": 0,
+      "mean_first_step_mse": 0.22611,
+      "mean_constant_mse": 1.43507,
+      "zero_prediction_spread_tasks": 0,
+      "arms": {
+        "input": {
+          "checks": 88437,
+          "median_search_us": 193.96,
+          "median_verified_us": 1384.59
+        },
+        "random": {
+          "checks": 89217,
+          "median_search_us": 303.05,
+          "median_verified_us": 1566.47
+        },
+        "magnitude": {
+          "checks": 65288,
+          "median_search_us": 188.51,
+          "median_verified_us": 1233.49
+        },
+        "diversity": {
+          "checks": 66083,
+          "median_search_us": 267.05,
+          "median_verified_us": 1292.22
+        },
+        "cold": {
+          "checks": 100620,
+          "median_search_us": 1357.31,
+          "median_verified_us": 2715.98
+        },
+        "frozen": {
+          "checks": 65351,
+          "median_search_us": 925.05,
+          "median_verified_us": 2006.56
+        },
+        "adaptive": {
+          "checks": 65335,
+          "median_search_us": 1236.24,
+          "median_verified_us": 2313.96
+        },
+        "reward_uniform": {
+          "checks": 65352,
+          "median_search_us": 813.89,
+          "median_verified_us": 1882.08
+        },
+        "reward_ucb": {
+          "checks": 65426,
+          "median_search_us": 863.61,
+          "median_verified_us": 1907.59
+        },
+        "predict_ucb": {
+          "checks": 65434,
+          "median_search_us": 882.32,
+          "median_verified_us": 2005.3
+        },
+        "predict_once": {
+          "checks": 65800,
+          "median_search_us": 439.34,
+          "median_verified_us": 1508.1
+        },
+        "numpy_magnitude": {
+          "checks": 65288,
+          "median_search_us": 840.99,
+          "median_verified_us": 1994.06
+        },
+        "unfused_magnitude": {
+          "checks": 65288,
+          "median_search_us": 823.94,
+          "median_verified_us": 1932.74
+        }
+      }
+    },
+    "shift": {
+      "tasks": 48,
+      "dense_checks": 7299072,
+      "floor": 306888,
+      "identifiable": 48,
+      "ambiguous": 0,
+      "mean_first_step_mse": 0.4705,
+      "mean_constant_mse": 5.07945,
+      "zero_prediction_spread_tasks": 0,
+      "arms": {
+        "input": {
+          "checks": 505093,
+          "median_search_us": 394.03,
+          "median_verified_us": 7332.64
+        },
+        "random": {
+          "checks": 431645,
+          "median_search_us": 517.63,
+          "median_verified_us": 6909.58
+        },
+        "magnitude": {
+          "checks": 307296,
+          "median_search_us": 443.97,
+          "median_verified_us": 5405.53
+        },
+        "diversity": {
+          "checks": 308333,
+          "median_search_us": 491.61,
+          "median_verified_us": 5493.61
+        },
+        "cold": {
+          "checks": 611778,
+          "median_search_us": 1554.66,
+          "median_verified_us": 9431.93
+        },
+        "frozen": {
+          "checks": 307409,
+          "median_search_us": 1235.92,
+          "median_verified_us": 6148.41
+        },
+        "adaptive": {
+          "checks": 307427,
+          "median_search_us": 1425.62,
+          "median_verified_us": 6535.36
+        },
+        "reward_uniform": {
+          "checks": 307407,
+          "median_search_us": 1101.47,
+          "median_verified_us": 6127.9
+        },
+        "reward_ucb": {
+          "checks": 307706,
+          "median_search_us": 1114.72,
+          "median_verified_us": 6004.76
+        },
+        "predict_ucb": {
+          "checks": 307584,
+          "median_search_us": 1082.37,
+          "median_verified_us": 6152.25
+        },
+        "predict_once": {
+          "checks": 308475,
+          "median_search_us": 660.77,
+          "median_verified_us": 5546.83
+        },
+        "numpy_magnitude": {
+          "checks": 307296,
+          "median_search_us": 1228.38,
+          "median_verified_us": 6117.77
+        },
+        "unfused_magnitude": {
+          "checks": 307296,
+          "median_search_us": 939.54,
+          "median_verified_us": 5949.93
+        }
+      }
+    },
+    "binary": {
+      "tasks": 48,
+      "dense_checks": 2253312,
+      "floor": 96970,
+      "identifiable": 47,
+      "ambiguous": 1,
+      "mean_first_step_mse": 0.03446,
+      "mean_constant_mse": 0.2155,
+      "zero_prediction_spread_tasks": 0,
+      "arms": {
+        "input": {
+          "checks": 171382,
+          "median_search_us": 210.31,
+          "median_verified_us": 2383.26
+        },
+        "random": {
+          "checks": 178711,
+          "median_search_us": 303.18,
+          "median_verified_us": 2633.43
+        },
+        "magnitude": {
+          "checks": 163144,
+          "median_search_us": 221.29,
+          "median_verified_us": 2311.98
+        },
+        "diversity": {
+          "checks": 206912,
+          "median_search_us": 299.8,
+          "median_verified_us": 2710.98
+        },
+        "cold": {
+          "checks": 201009,
+          "median_search_us": 1400.4,
+          "median_verified_us": 4112.35
+        },
+        "frozen": {
+          "checks": 155365,
+          "median_search_us": 938.9,
+          "median_verified_us": 3186.88
+        },
+        "adaptive": {
+          "checks": 155365,
+          "median_search_us": 1222.59,
+          "median_verified_us": 3497.04
+        },
+        "reward_uniform": {
+          "checks": 155365,
+          "median_search_us": 883.44,
+          "median_verified_us": 3092.82
+        },
+        "reward_ucb": {
+          "checks": 136790,
+          "median_search_us": 890.11,
+          "median_verified_us": 2852.97
+        },
+        "predict_ucb": {
+          "checks": 132389,
+          "median_search_us": 832.99,
+          "median_verified_us": 2783.82
+        },
+        "predict_once": {
+          "checks": 130202,
+          "median_search_us": 488.4,
+          "median_verified_us": 2339.42
+        },
+        "numpy_magnitude": {
+          "checks": 163144,
+          "median_search_us": 941.45,
+          "median_verified_us": 3034.14
+        },
+        "unfused_magnitude": {
+          "checks": 163144,
+          "median_search_us": 793.02,
+          "median_verified_us": 2969.52
+        }
+      }
+    },
+    "pooled": {
+      "tasks": 144,
+      "dense_checks": 10888704,
+      "floor": 468370,
+      "identifiable": 143,
+      "ambiguous": 1,
+      "mean_first_step_mse": 0.24369,
+      "mean_constant_mse": 2.24334,
+      "zero_prediction_spread_tasks": 0,
+      "arms": {
+        "input": {
+          "checks": 764912,
+          "median_search_us": 246.77,
+          "median_verified_us": 2475.72
+        },
+        "random": {
+          "checks": 699573,
+          "median_search_us": 343.6,
+          "median_verified_us": 2686.74
+        },
+        "magnitude": {
+          "checks": 535728,
+          "median_search_us": 248.09,
+          "median_verified_us": 2391.78
+        },
+        "diversity": {
+          "checks": 581328,
+          "median_search_us": 335.53,
+          "median_verified_us": 2826.3
+        },
+        "cold": {
+          "checks": 913407,
+          "median_search_us": 1457.21,
+          "median_verified_us": 4372.73
+        },
+        "frozen": {
+          "checks": 528125,
+          "median_search_us": 1027.29,
+          "median_verified_us": 3255.46
+        },
+        "adaptive": {
+          "checks": 528127,
+          "median_search_us": 1294.24,
+          "median_verified_us": 3546.18
+        },
+        "reward_uniform": {
+          "checks": 528124,
+          "median_search_us": 958.87,
+          "median_verified_us": 3129.29
+        },
+        "reward_ucb": {
+          "checks": 509922,
+          "median_search_us": 942.91,
+          "median_verified_us": 2914.11
+        },
+        "predict_ucb": {
+          "checks": 505407,
+          "median_search_us": 946.52,
+          "median_verified_us": 2868.43
+        },
+        "predict_once": {
+          "checks": 504477,
+          "median_search_us": 525.38,
+          "median_verified_us": 2362.08
+        },
+        "numpy_magnitude": {
+          "checks": 535728,
+          "median_search_us": 1016.02,
+          "median_verified_us": 3194.12
+        },
+        "unfused_magnitude": {
+          "checks": 535728,
+          "median_search_us": 864.68,
+          "median_verified_us": 3004.51
+        }
+      }
+    }
+  },
+  "comparisons": {
+    "adaptive vs input": {
+      "wins": 114,
+      "ties": 7,
+      "losses": 23,
+      "saved_pct": 30.956,
+      "bootstrap95_pct": [
+        25.116,
+        36.028
+      ]
+    },
+    "adaptive vs random": {
+      "wins": 111,
+      "ties": 5,
+      "losses": 28,
+      "saved_pct": 24.507,
+      "bootstrap95_pct": [
+        19.653,
+        29.12
+      ]
+    },
+    "adaptive vs magnitude": {
+      "wins": 36,
+      "ties": 59,
+      "losses": 49,
+      "saved_pct": 1.419,
+      "bootstrap95_pct": [
+        -0.323,
+        3.255
+      ]
+    },
+    "adaptive vs diversity": {
+      "wins": 75,
+      "ties": 23,
+      "losses": 46,
+      "saved_pct": 9.152,
+      "bootstrap95_pct": [
+        5.06,
+        13.496
+      ]
+    },
+    "adaptive vs frozen": {
+      "wins": 2,
+      "ties": 141,
+      "losses": 1,
+      "saved_pct": -0.0,
+      "bootstrap95_pct": [
+        -0.009,
+        0.008
+      ]
+    },
+    "reward_ucb vs reward_uniform": {
+      "wins": 51,
+      "ties": 76,
+      "losses": 17,
+      "saved_pct": 3.447,
+      "bootstrap95_pct": [
+        2.158,
+        4.916
+      ]
+    },
+    "predict_ucb vs frozen": {
+      "wins": 66,
+      "ties": 59,
+      "losses": 19,
+      "saved_pct": 4.302,
+      "bootstrap95_pct": [
+        2.946,
+        5.832
+      ]
+    },
+    "predict_ucb vs magnitude": {
+      "wins": 53,
+      "ties": 53,
+      "losses": 38,
+      "saved_pct": 5.66,
+      "bootstrap95_pct": [
+        2.969,
+        8.476
+      ]
+    },
+    "predict_ucb vs input": {
+      "wins": 124,
+      "ties": 6,
+      "losses": 14,
+      "saved_pct": 33.926,
+      "bootstrap95_pct": [
+        28.47,
+        38.613
+      ]
+    },
+    "predict_once vs predict_ucb": {
+      "wins": 30,
+      "ties": 48,
+      "losses": 66,
+      "saved_pct": 0.184,
+      "bootstrap95_pct": [
+        -0.839,
+        1.306
+      ]
+    }
+  }
+}
