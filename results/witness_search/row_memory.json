@@ -1,0 +1,59 @@
+[
+  {
+    "seed": 312,
+    "tasks": 48,
+    "bytes": 219072,
+    "setup_ms": 24.857093,
+    "total_ms": {
+      "scalar": 351.360858,
+      "archive": 394.908537,
+      "panel": 73.248222,
+      "ordered": 81.927587
+    },
+    "checks": {
+      "scalar": 259014,
+      "archive": 99291,
+      "panel": 259014,
+      "ordered": 98824
+    },
+    "ratio": 4.2886757790144605
+  },
+  {
+    "seed": 313,
+    "tasks": 48,
+    "bytes": 219072,
+    "setup_ms": 16.591044,
+    "total_ms": {
+      "scalar": 245.815228,
+      "archive": 247.619199,
+      "panel": 46.08112,
+      "ordered": 46.157417
+    },
+    "checks": {
+      "scalar": 257849,
+      "archive": 99274,
+      "panel": 257849,
+      "ordered": 98828
+    },
+    "ratio": 5.325584575064068
+  },
+  {
+    "seed": 314,
+    "tasks": 48,
+    "bytes": 219072,
+    "setup_ms": 24.942054,
+    "total_ms": {
+      "scalar": 234.184105,
+      "archive": 288.259149,
+      "panel": 65.840238,
+      "ordered": 66.166243
+    },
+    "checks": {
+      "scalar": 256638,
+      "archive": 99009,
+      "panel": 256638,
+      "ordered": 98825
+    },
+    "ratio": 3.539329035200019
+  }
+]

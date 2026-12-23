@@ -1,0 +1,56 @@
+[
+  {
+    "seed": 77122,
+    "tasks": 72,
+    "cache_bytes": 422496,
+    "counts": {
+      "cold": 28,
+      "panel": 44
+    },
+    "milliseconds": {
+      "scalar": 429.343903,
+      "routed": 248.456257
+    },
+    "ratio": 1.7280462492035369,
+    "checks": {
+      "routed": 389310,
+      "scalar": 389310
+    }
+  },
+  {
+    "seed": 77123,
+    "tasks": 72,
+    "cache_bytes": 406848,
+    "counts": {
+      "cold": 28,
+      "panel": 44
+    },
+    "milliseconds": {
+      "scalar": 513.501015,
+      "routed": 306.875117
+    },
+    "ratio": 1.6733224251609817,
+    "checks": {
+      "routed": 390153,
+      "scalar": 390153
+    }
+  },
+  {
+    "seed": 77124,
+    "tasks": 72,
+    "cache_bytes": 422496,
+    "counts": {
+      "cold": 28,
+      "panel": 44
+    },
+    "milliseconds": {
+      "scalar": 382.003766,
+      "routed": 235.256587
+    },
+    "ratio": 1.6237750061382978,
+    "checks": {
+      "routed": 389426,
+      "scalar": 389426
+    }
+  }
+]
