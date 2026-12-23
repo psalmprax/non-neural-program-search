@@ -99,3 +99,19 @@ def test_second_evaluator():
     left_zero, implication = [0, 0, 1, 1], [1, 1, 0, 1]
     assert not A1.holds(comm, left_zero, 2) and A1.holds(assoc, left_zero, 2)
     assert not A1.holds(assoc, implication, 2)
+
+
+def test_the_model_finder_rows_support_the_reported_result():
+    import magma_finder as M
+    reg = json.loads((ROOT / "docs/prereg_magma_finder_001.json").read_text())
+    rows = {r["name"]: r for r in map(json.loads, (ROOT / "results/magma_finder_001/rows.jsonl").read_text().splitlines())}
+    laws = {"A": "x = y ◇ (z ◇ (y ◇ (y ◇ (x ◇ z))))", "B": "x = y ◇ (z ◇ (z ◇ (x ◇ (z ◇ y))))",
+            "C": "x = (y ◇ (z ◇ y)) ◇ ((x ◇ y) ◇ z)", "D": "x = y ◇ (((x ◇ y) ◇ x) ◇ y)"}
+    assert {k: r["law"] for k, r in rows.items()} == reg["laws"]
+    assert {k: r["found"] and r["found"]["n"] for k, r in rows.items()} == {"A": 17, "B": 17, "C": 17, "D": 7, "E": None}
+    for k, text in laws.items():
+        x = rows[k]["found"]
+        assert rows[k]["certified"] and M.holds(E.parse_law(text), x["table"], x["n"]) and A1.holds(E.parse_law(text), x["table"], x["n"])
+    tried = {(q["n"], tuple(q["cycles"])): q["verdict"] for q in rows["E"]["tried"] if q["how"] == "symmetric"}
+    assert Counter(tried.values()) == {"EXHAUSTED": 160, "LIMIT": 148}
+    assert {c for (n, c), v in tried.items() if n == 26 and v == "LIMIT"} == {(13, 13), (1, 5, 5, 5, 5, 5), (2,) * 13}

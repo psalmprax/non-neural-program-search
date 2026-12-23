@@ -37,6 +37,6 @@ study's result.
 **400 random laws of order 5** with no model of size 2 or 3, structured search alone, sizes to 30, two rounds: models for 18 laws, of
 sizes 4 (6 laws), 5 (8), 9 (1), 11 (2) and 17 (1). Most of the others probably have no nontrivial model at all, so 18 of 400 is not a success rate.
 
-## Next
+## The registered test
 
-The blind test on five known hard models, registered on 22 December 2026: [registration](prereg_magma_finder_001.md).
+The blind test on five known hard models, registered on 22 December 2026: [registration](prereg_magma_finder_001.md), [results](results_magma_finder_001.md). It failed: four of five.
