@@ -1,0 +1,12 @@
+{
+ "study": "MAGMA-COMPARE-001",
+ "seconds": 45,
+ "sha256": {
+  "scripts/magma_finder/compare_001.py": "a47b90afe0d8be93512b824b5555d6b102442d69f7aec85a9924a7741c274941",
+  "src/magma_finder.py": "1f4d4c0399bdda527fce8645b1d8bf71bf26f95b431992bab6aee57528b9a9b2",
+  "src/magma_sealed.py": "ce9205a48eb78ec3900cdad0f5d5e65c875fa21f22a74fb89c464402291b9e58",
+  "src/etp_laws.py": "44f5ff6f036a7414aee5ab4b8d46aada4458b88c6b65179971fa344d4537b79d",
+  "src/symsearch/symsearch.c": "ed486167a10302805894b92dde0f38b7fe294c7b536488d82a64408d037d3957",
+  "results/magma_compare_001/laws.json": "bca44925e34ae646fc4f11b5ca57b4d7265c2490a6045d0c296d727ad1e353e8"
+ }
+}
