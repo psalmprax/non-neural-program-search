@@ -1,0 +1,140 @@
+[
+  {
+    "seed": 780000,
+    "intervening_writes": 10752,
+    "intervening_checks": 854541,
+    "bytes": 155196,
+    "digest": "12ab6727cf02914afe73061c855f31fc3cc6a0f9f5379d26b0770b0fdc4d3a09",
+    "binary": {
+      "before": {
+        "checks": 148457,
+        "mse": 0.1463249816508293,
+        "writes": 1536
+      },
+      "routed": {
+        "checks": 148457,
+        "mse": 0.1463249816508293,
+        "writes": 1536
+      },
+      "pooled": {
+        "checks": 153462,
+        "mse": 0.16707930962593046,
+        "writes": 12288
+      },
+      "cold": {
+        "checks": 177514,
+        "mse": 0.3662365101743551,
+        "writes": 0
+      }
+    },
+    "repository": {
+      "routed": {
+        "checks": 65369,
+        "mse": 0.07735020642104036,
+        "writes": 10752
+      },
+      "pooled": {
+        "checks": 65373,
+        "mse": 0.0782677275411447,
+        "writes": 12288
+      },
+      "cold": {
+        "checks": 85409,
+        "mse": 0.4195924180175812,
+        "writes": 0
+      }
+    }
+  },
+  {
+    "seed": 790000,
+    "intervening_writes": 10752,
+    "intervening_checks": 852259,
+    "bytes": 155196,
+    "digest": "99a84720f753961e60e938518b235789db1bfde595b44add79cc51d5a2fd5dc6",
+    "binary": {
+      "before": {
+        "checks": 142847,
+        "mse": 0.1536109799960654,
+        "writes": 1536
+      },
+      "routed": {
+        "checks": 142847,
+        "mse": 0.1536109799960654,
+        "writes": 1536
+      },
+      "pooled": {
+        "checks": 151166,
+        "mse": 0.1706194324867624,
+        "writes": 12288
+      },
+      "cold": {
+        "checks": 191220,
+        "mse": 0.3723582039208696,
+        "writes": 0
+      }
+    },
+    "repository": {
+      "routed": {
+        "checks": 65206,
+        "mse": 0.08029811256011059,
+        "writes": 10752
+      },
+      "pooled": {
+        "checks": 65241,
+        "mse": 0.08274674485446394,
+        "writes": 12288
+      },
+      "cold": {
+        "checks": 91380,
+        "mse": 0.3973356449497565,
+        "writes": 0
+      }
+    }
+  },
+  {
+    "seed": 800000,
+    "intervening_writes": 10752,
+    "intervening_checks": 863449,
+    "bytes": 155196,
+    "digest": "feb0f4dbebe199b4060ca00df250f6ea5f91cfaf2c074a56d40b0d0bd5f06dc1",
+    "binary": {
+      "before": {
+        "checks": 150142,
+        "mse": 0.1438637546520266,
+        "writes": 1536
+      },
+      "routed": {
+        "checks": 150142,
+        "mse": 0.1438637546520266,
+        "writes": 1536
+      },
+      "pooled": {
+        "checks": 150758,
+        "mse": 0.17260295410017376,
+        "writes": 12288
+      },
+      "cold": {
+        "checks": 195044,
+        "mse": 0.3814104447316727,
+        "writes": 0
+      }
+    },
+    "repository": {
+      "routed": {
+        "checks": 65120,
+        "mse": 0.089838968902107,
+        "writes": 10752
+      },
+      "pooled": {
+        "checks": 65184,
+        "mse": 0.09118534780803873,
+        "writes": 12288
+      },
+      "cold": {
+        "checks": 90109,
+        "mse": 0.37343547081071016,
+        "writes": 0
+      }
+    }
+  }
+]
