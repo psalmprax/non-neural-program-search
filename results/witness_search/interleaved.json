@@ -1,0 +1,74 @@
+[
+  {
+    "seed": 2611,
+    "bytes": 123466,
+    "tasks": 48,
+    "evictions": 0,
+    "specialist_reads": 0,
+    "results": {
+      "pooled": {
+        "seconds": 0.1276609850000341,
+        "checks": 80537,
+        "first_family": 16065
+      },
+      "schema": {
+        "seconds": 0.1316226800000777,
+        "checks": 80537,
+        "first_family": 16065
+      },
+      "routed": {
+        "seconds": 0.146781500999964,
+        "checks": 80537,
+        "first_family": 16065
+      }
+    }
+  },
+  {
+    "seed": 2612,
+    "bytes": 123466,
+    "tasks": 48,
+    "evictions": 0,
+    "specialist_reads": 13,
+    "results": {
+      "pooled": {
+        "seconds": 0.12722749399995337,
+        "checks": 80637,
+        "first_family": 16056
+      },
+      "schema": {
+        "seconds": 0.1440800189999436,
+        "checks": 80637,
+        "first_family": 16056
+      },
+      "routed": {
+        "seconds": 0.16851903899998888,
+        "checks": 80499,
+        "first_family": 16056
+      }
+    }
+  },
+  {
+    "seed": 2613,
+    "bytes": 123466,
+    "tasks": 48,
+    "evictions": 0,
+    "specialist_reads": 10,
+    "results": {
+      "pooled": {
+        "seconds": 0.10788530199999968,
+        "checks": 80749,
+        "first_family": 16129
+      },
+      "schema": {
+        "seconds": 0.13497841499997776,
+        "checks": 80749,
+        "first_family": 16129
+      },
+      "routed": {
+        "seconds": 0.14204560000007405,
+        "checks": 80744,
+        "first_family": 16129
+      }
+    }
+  }
+]
