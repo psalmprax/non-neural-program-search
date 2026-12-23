@@ -1,0 +1,149 @@
+[
+  {
+    "seed": 208,
+    "tasks": 144,
+    "stages": [
+      {
+        "phase": 0,
+        "transfers": 35,
+        "ms": {
+          "cold": 71.283079,
+          "overlap": 78.076919,
+          "structure": 32.968735
+        }
+      },
+      {
+        "phase": 1,
+        "transfers": 36,
+        "ms": {
+          "cold": 72.794652,
+          "overlap": 76.980573,
+          "structure": 22.569431
+        }
+      },
+      {
+        "phase": 2,
+        "transfers": 36,
+        "ms": {
+          "cold": 71.339201,
+          "overlap": 69.041902,
+          "structure": 20.79534
+        }
+      },
+      {
+        "phase": 3,
+        "transfers": 36,
+        "ms": {
+          "cold": 74.977686,
+          "overlap": 74.236834,
+          "structure": 20.648787
+        }
+      }
+    ],
+    "ratio": 2.9943055481272234,
+    "numeric_and_key_bytes": 23628,
+    "grammar": {
+      "route": "transfer",
+      "classes": 262,
+      "trees": 1956
+    }
+  },
+  {
+    "seed": 209,
+    "tasks": 144,
+    "stages": [
+      {
+        "phase": 0,
+        "transfers": 35,
+        "ms": {
+          "cold": 71.392817,
+          "overlap": 70.14459,
+          "structure": 35.570991
+        }
+      },
+      {
+        "phase": 1,
+        "transfers": 36,
+        "ms": {
+          "cold": 77.441002,
+          "overlap": 93.328272,
+          "structure": 33.912637
+        }
+      },
+      {
+        "phase": 2,
+        "transfers": 36,
+        "ms": {
+          "cold": 71.53479,
+          "overlap": 73.368146,
+          "structure": 21.161996
+        }
+      },
+      {
+        "phase": 3,
+        "transfers": 36,
+        "ms": {
+          "cold": 74.440381,
+          "overlap": 80.611371,
+          "structure": 28.224501
+        }
+      }
+    ],
+    "ratio": 2.4800932109729,
+    "numeric_and_key_bytes": 23628,
+    "grammar": {
+      "route": "transfer",
+      "classes": 262,
+      "trees": 1956
+    }
+  },
+  {
+    "seed": 210,
+    "tasks": 144,
+    "stages": [
+      {
+        "phase": 0,
+        "transfers": 35,
+        "ms": {
+          "cold": 74.892164,
+          "overlap": 75.083162,
+          "structure": 32.751528
+        }
+      },
+      {
+        "phase": 1,
+        "transfers": 36,
+        "ms": {
+          "cold": 64.659357,
+          "overlap": 69.027856,
+          "structure": 20.183983
+        }
+      },
+      {
+        "phase": 2,
+        "transfers": 36,
+        "ms": {
+          "cold": 80.55554,
+          "overlap": 70.203879,
+          "structure": 31.910868
+        }
+      },
+      {
+        "phase": 3,
+        "transfers": 36,
+        "ms": {
+          "cold": 70.210459,
+          "overlap": 73.166698,
+          "structure": 24.987308
+        }
+      }
+    ],
+    "ratio": 2.6432466024745214,
+    "numeric_and_key_bytes": 23628,
+    "grammar": {
+      "route": "transfer",
+      "classes": 262,
+      "trees": 1956
+    }
+  }
+]
