@@ -115,3 +115,15 @@ def test_the_model_finder_rows_support_the_reported_result():
     tried = {(q["n"], tuple(q["cycles"])): q["verdict"] for q in rows["E"]["tried"] if q["how"] == "symmetric"}
     assert Counter(tried.values()) == {"EXHAUSTED": 160, "LIMIT": 148}
     assert {c for (n, c), v in tried.items() if n == 26 and v == "LIMIT"} == {(13, 13), (1, 5, 5, 5, 5, 5), (2,) * 13}
+
+
+def test_the_comparison_rows_support_the_reported_result():
+    d = ROOT / "results/magma_compare_001"
+    laws, rows = json.loads((d / "laws.json").read_text()), [json.loads(x) for x in (d / "rows.jsonl").read_text().splitlines()]
+    assert len(laws) == len(set(laws)) == 80 and {(r["law"], r["tool"]) for r in rows} == {(i, t) for i in laws for t in ("ours", "mace4", "vampire")}
+    assert len(rows) == 240
+    for r in rows:
+        assert not r["n"] or (r["checked"] is True and len(r["table"]) == r["n"] ** 2 and set(r["table"]) <= set(range(r["n"])))
+    won = {t: {r["law"] for r in rows if r["tool"] == t and r["n"]} for t in ("ours", "mace4", "vampire")}
+    assert {t: len(v) for t, v in won.items()} == {"ours": 71, "mace4": 61, "vampire": 69}
+    assert won["vampire"] < won["ours"] and won["mace4"] < won["vampire"]
