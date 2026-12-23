@@ -1,0 +1,41 @@
+[
+  {
+    "seed": 919,
+    "tasks": 72,
+    "partial_hits": 70,
+    "scalar_checks": 4800,
+    "bytes": 187776,
+    "milliseconds": {
+      "cold": 140.591894,
+      "panel": 165.500034,
+      "overlap": 47.450229
+    },
+    "ratio": 2.962933940740307
+  },
+  {
+    "seed": 920,
+    "tasks": 72,
+    "partial_hits": 70,
+    "scalar_checks": 4817,
+    "bytes": 187776,
+    "milliseconds": {
+      "cold": 137.586318,
+      "panel": 152.289883,
+      "overlap": 41.373639
+    },
+    "ratio": 3.325458464023433
+  },
+  {
+    "seed": 921,
+    "tasks": 72,
+    "partial_hits": 70,
+    "scalar_checks": 4813,
+    "bytes": 187776,
+    "milliseconds": {
+      "cold": 122.022187,
+      "panel": 131.645264,
+      "overlap": 37.407036
+    },
+    "ratio": 3.26201164401264
+  }
+]
