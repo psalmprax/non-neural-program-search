@@ -1,0 +1,194 @@
+[
+  {
+    "seed": 1120000,
+    "bytes": 61667,
+    "full_bytes": 232752,
+    "one_model_bytes": 77584,
+    "digest": "a11ab7525455ffc736fffa2f69b6e97c259668a2e5b71f47bb669b57f9ed9902",
+    "results": {
+      "binary": {
+        "route": 5,
+        "compact": {
+          "checks": 99751,
+          "mse": 0.1271326900443154,
+          "writes": 1536
+        },
+        "full": {
+          "checks": 99751,
+          "mse": 0.12713269212983747,
+          "writes": 1536
+        },
+        "pooled": {
+          "checks": 100016,
+          "mse": 0.1530937391542094,
+          "writes": 14592
+        }
+      },
+      "repository": {
+        "route": 2,
+        "compact": {
+          "checks": 43424,
+          "mse": 0.08197095885390633,
+          "writes": 10752
+        },
+        "full": {
+          "checks": 43424,
+          "mse": 0.0819709571107865,
+          "writes": 10752
+        },
+        "pooled": {
+          "checks": 43492,
+          "mse": 0.08554212199303197,
+          "writes": 14592
+        }
+      },
+      "dense": {
+        "route": 4,
+        "compact": {
+          "checks": 72647,
+          "mse": 0.040052615735841866,
+          "writes": 2304
+        },
+        "full": {
+          "checks": 72647,
+          "mse": 0.040052615795306425,
+          "writes": 2304
+        },
+        "pooled": {
+          "checks": 72920,
+          "mse": 0.08317950941229185,
+          "writes": 14592
+        }
+      }
+    },
+    "retained": true
+  },
+  {
+    "seed": 1140000,
+    "bytes": 61667,
+    "full_bytes": 232752,
+    "one_model_bytes": 77584,
+    "digest": "7518149f350b8f649edf3224c775f0a68fd148a9f092c5ad7c09f6dfe7804c0c",
+    "results": {
+      "binary": {
+        "route": 5,
+        "compact": {
+          "checks": 95208,
+          "mse": 0.13846084836357633,
+          "writes": 1536
+        },
+        "full": {
+          "checks": 95208,
+          "mse": 0.13846084750575585,
+          "writes": 1536
+        },
+        "pooled": {
+          "checks": 92122,
+          "mse": 0.17654340291228374,
+          "writes": 14592
+        }
+      },
+      "repository": {
+        "route": 2,
+        "compact": {
+          "checks": 43168,
+          "mse": 0.0851569230409246,
+          "writes": 10752
+        },
+        "full": {
+          "checks": 43168,
+          "mse": 0.08515692510419688,
+          "writes": 10752
+        },
+        "pooled": {
+          "checks": 43188,
+          "mse": 0.08771751189817663,
+          "writes": 14592
+        }
+      },
+      "dense": {
+        "route": 4,
+        "compact": {
+          "checks": 73138,
+          "mse": 0.0387630210726544,
+          "writes": 2304
+        },
+        "full": {
+          "checks": 73138,
+          "mse": 0.03876302286768946,
+          "writes": 2304
+        },
+        "pooled": {
+          "checks": 73062,
+          "mse": 0.08708150720579157,
+          "writes": 14592
+        }
+      }
+    },
+    "retained": true
+  },
+  {
+    "seed": 1160000,
+    "bytes": 61667,
+    "full_bytes": 232752,
+    "one_model_bytes": 77584,
+    "digest": "5314a7849822789d4ffd827ed4a62f0f95e660c8d75cc7a957a80909a438754b",
+    "results": {
+      "binary": {
+        "route": 5,
+        "compact": {
+          "checks": 98564,
+          "mse": 0.13160397398894622,
+          "writes": 1536
+        },
+        "full": {
+          "checks": 98564,
+          "mse": 0.13160397147310784,
+          "writes": 1536
+        },
+        "pooled": {
+          "checks": 98829,
+          "mse": 0.16755865459835495,
+          "writes": 14592
+        }
+      },
+      "repository": {
+        "route": 2,
+        "compact": {
+          "checks": 43774,
+          "mse": 0.0812209391582426,
+          "writes": 10752
+        },
+        "full": {
+          "checks": 43774,
+          "mse": 0.08122093490967766,
+          "writes": 10752
+        },
+        "pooled": {
+          "checks": 43776,
+          "mse": 0.08254296865378609,
+          "writes": 14592
+        }
+      },
+      "dense": {
+        "route": 4,
+        "compact": {
+          "checks": 72904,
+          "mse": 0.04619318119306462,
+          "writes": 2304
+        },
+        "full": {
+          "checks": 72904,
+          "mse": 0.04619318249453877,
+          "writes": 2304
+        },
+        "pooled": {
+          "checks": 72778,
+          "mse": 0.08698351066106609,
+          "writes": 14592
+        }
+      }
+    },
+    "retained": true
+  }
+]
