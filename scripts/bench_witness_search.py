@@ -154,6 +154,7 @@ def run(cuda=False, *, base_seed=SEED):
     }
     names = list(policies)
     results, rows = {}, []
+    survivors = []
     for j, split in enumerate(("repository", "shift", "binary")):
         part = []
         for i in range(48):
@@ -190,6 +191,7 @@ def run(cuda=False, *, base_seed=SEED):
                    "dense": ROWS * len(space.trees), "floor": len(space.trees)+(ROWS-1)*len(actual),
                    "survivors": len(actual), "verdict": decision["status"], "arms": arms,
                    "probe": diagnose(p, m)}
+            survivors.append([row["digest"], reference])
             part.append(row)
         rows.extend(part)
         results[split] = summarize(part, names)
@@ -202,6 +204,7 @@ def run(cuda=False, *, base_seed=SEED):
     stable = [[r["digest"], r["verdict"], r["survivors"],
                {a:r["arms"][a]["checks"] for a in names}] for r in rows]
     return {"protocol": "witness-search-exploratory-001", "seed": base_seed,
+            "survivors_sha256": hashlib.sha256(json.dumps(survivors, sort_keys=True).encode()).hexdigest(),
             "result_sha256": hashlib.sha256(json.dumps(stable, sort_keys=True).encode()).hexdigest(),
             "training": training, "memory_bytes": m.nbytes, "kernel": tuning, "summaries": results,
             "comparisons": {f"{a} vs {b}": paired(rows, a, b) for a, b in comparisons}}, rows

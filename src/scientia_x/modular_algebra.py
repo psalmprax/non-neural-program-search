@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from fractions import Fraction
+from functools import lru_cache
 from math import gcd, isqrt
 from typing import Any, Mapping, Sequence
 
@@ -28,6 +29,22 @@ PRIMES_31BIT: tuple[int, ...] = (
 
 class _ModEvalError(Exception):
     pass
+
+
+@lru_cache(maxsize=128)
+def _is_prime(p: int) -> bool:
+    return all(p % divisor for divisor in range(3, isqrt(p) + 1, 2))
+
+
+def _validated_primes(values: Sequence[int]) -> tuple[int, ...]:
+    """Validate the entire input before letting any point produce a verdict."""
+    primes = tuple(values)
+    if not primes or any(type(p) is not int or not 3 <= p <= 2**31 - 1
+                         or p % 2 == 0 or not _is_prime(p) for p in primes):
+        raise ValueError("expected one or more odd primes in the 31-bit range")
+    if len(set(primes)) != len(primes):
+        raise ValueError("duplicate primes")
+    return primes
 
 
 def _eval_ast_mod(expr: Any, env: Mapping[str, int], p: int) -> int:
@@ -104,6 +121,9 @@ def modular_equivalence_screen(
     multinomials. Otherwise returns ``CANDIDATE_EQUIVALENT`` (or invokes
     ``verify_polynomial_equivalence`` when ``escalate_exact=True``).
     """
+    primes = _validated_primes(primes)
+    if type(points_per_prime) is not int or points_per_prime < 1:
+        raise ValueError("expected a positive point count")
     var_names = tuple(variables)
     if len(set(var_names)) != len(var_names):
         raise ValueError("duplicate variable names")
@@ -235,8 +255,13 @@ def exact_modular_linear_solve(
     primes: Sequence[int] = PRIMES_31BIT,
 ) -> tuple[tuple[Fraction, ...] | None, tuple[int, ...]]:
     """Solve ``A x = b`` over Q via multi-prime F_p RREF + CRT + exact verification."""
+    primes = _validated_primes(primes)
     m = len(matrix)
+    if not m or len(rhs) != m:
+        raise ValueError("expected exactly one right-hand side per nonempty matrix row")
     n = len(matrix[0])
+    if not n or any(len(row) != n for row in matrix):
+        raise ValueError("expected a nonempty rectangular matrix")
     a_q = [[Fraction(v) for v in row] for row in matrix]
     b_q = [Fraction(v) for v in rhs]
     aug: list[list[int]] = []

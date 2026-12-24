@@ -18,6 +18,31 @@ def _pow_ast(base, exp):
 
 
 class ModularAlgebraTests(unittest.TestCase):
+    def test_validate_all_moduli_before_returning_a_witness(self):
+        half = ("div", ("const", 2), ("const", 2))
+        one = ("const", 1)
+        for primes in ((), (9,), (2,), (True,), (7, 7), (7, 9), (3.0,), (2**31+1,)):
+            with self.subTest(primes=primes):
+                with self.assertRaises(ValueError):
+                    modular_equivalence_screen(half, one, variables=("x",), primes=primes,
+                                               escalate_exact=True)
+                with self.assertRaises(ValueError):
+                    exact_modular_linear_solve([[1]], [3], primes=primes)
+        with self.assertRaises(ValueError):
+            modular_equivalence_screen(one, ("const", 2), variables=("x",), primes=(7, 9))
+        for count in (False, 0, -1):
+            with self.assertRaises(ValueError):
+                modular_equivalence_screen(one, one, variables=("x",), points_per_prime=count)
+        result = modular_equivalence_screen(half, one, variables=("x",), escalate_exact=True)
+        self.assertEqual(result.exact_check.status, "VERIFIED_EQUIVALENT")
+
+    def test_matrix_shape_is_checked_before_solving(self):
+        for matrix, rhs in (([], []), ([[]], [0]), ([[1]], [3, 4]), ([[1]], []),
+                            ([[1, 2], [3]], [1, 2]), ([[1], [1, 2]], [1, 2])):
+            with self.subTest(matrix=matrix, rhs=rhs), self.assertRaises(ValueError):
+                exact_modular_linear_solve(matrix, rhs)
+        self.assertEqual(exact_modular_linear_solve([[1], [2]], [3, 6])[0], (Fraction(3),))
+
     def test_zero_false_negative_equivalence_screen_and_escalation(self):
         # Equivalent pair: (x + y) * (x - y) == x*x - y*y
         left = ("mul", ("add", ("var", "x"), ("var", "y")), ("sub", ("var", "x"), ("var", "y")))

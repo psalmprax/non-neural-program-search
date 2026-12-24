@@ -65,3 +65,21 @@ python scripts/bench_witness_policy.py --plan cpu
 The audit reconstructs summaries from [per-task records](../results/witness_search/screens.jsonl.gz) and replays the seeded searches, design and binary reference. Hashes cover semantic summaries and work. Host timings vary. On a CUDA host, use WITNESS_TEST_CUDA=1 for the tests and pass --cuda to scripts/bench_witness_search.py. The optional GTC scoring backend is separate from the packed AST evaluation kernels.
 
 Further reading includes [representative examples in synthesis](https://proceedings.mlr.press/v80/pu18b.html), [fast-weight programming](https://proceedings.mlr.press/v139/schlag21a.html), [external fast weights](https://arxiv.org/abs/2612.27029) and [action-conditioned prediction](https://arxiv.org/abs/2506.09985).
+
+### Strict replay
+
+Every replay checks per-task verdicts, survivor counts, arm names, recorded
+order prefixes and exact comparison counts. A difference fails the audit
+even if aggregate work is close. Timings are excluded. The old
+`--strict-blas` option remains accepted. Replay makes no assumption about
+why two hosts disagree.
+
+The historical rows only stored survivor counts. The new
+[reference digests](../results/witness_search/survivor_sets.json) were
+computed separately from the original 432 inputs at d67aeaa by testing
+every grammar tree against the observations with the scalar interpreter.
+For each seed the digest covers the UTF-8 bytes of Python
+`json.dumps(pairs, sort_keys=True)` with default separators. Each pair is
+the problem digest and all matching trees in grammar order. The running
+benchmark independently verifies each arm and checks all survivor sets
+for equality before computing that digest.

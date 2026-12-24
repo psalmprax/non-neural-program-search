@@ -18,11 +18,28 @@ def check(ok, label):
         raise ArithmeticError(label)
 
 
-def audit(replay=False, plan=None, strict_blas=False):
+def check_replay(saved, fresh, report, expected_work, expected_survivors):
+    """Only timings are host-specific. Never infer a score tie from changed work."""
+    check(len(saved) == len(fresh), "fresh count")
+    for old, new in zip(saved, fresh, strict=True):
+        label = f"fresh task {old['seed']}"
+        for field in ("seed", "split", "digest", "verdict", "survivors"):
+            check(old[field] == new[field], f"{label} {field}")
+        check(old["arms"].keys() == new["arms"].keys(), f"{label} arms")
+        for arm, before in old["arms"].items():
+            after = new["arms"][arm]
+            check(before["checks"] == after["checks"], f"{label} {arm} work drift")
+            check(tuple(before["prefix"]) == tuple(after["prefix"]), f"{label} {arm} order drift")
+    check(report["result_sha256"] == expected_work, "fresh work digest")
+    check(report["survivors_sha256"] == expected_survivors, "fresh survivor identities")
+
+
+def audit(replay=False, plan=None, strict_blas=True):
+    """Exact replay is unconditional. Keep strict_blas for existing callers."""
     rows = [json.loads(s) for s in gzip.decompress((ROOT/"screens.jsonl.gz").read_bytes()).splitlines()]
     check(len(rows) == 432, "record count")
-    det_arms = ("input", "random", "magnitude", "diversity", "numpy_magnitude", "unfused_magnitude")
-    fp_notes = []
+    if replay:
+        identities = json.loads((ROOT/"survivor_sets.json").read_text())
     for j, seed in enumerate((12232026, 13332026, 14432026)):
         report = json.loads((ROOT/f"bench-{seed}.json").read_text())
         chunk = rows[j*144:(j+1)*144]
@@ -37,29 +54,7 @@ def audit(replay=False, plan=None, strict_blas=False):
             check(paired(chunk, *label.split(" vs ")) == saved, "comparisons")
         if replay:
             fresh_rep, fresh_rows = run(base_seed=seed)
-            if fresh_rep["result_sha256"] != digest:
-                if strict_blas:
-                    check(False, "fresh run")
-                # Cross-CPU BLAS/FMA rounding can flip exact/near-tied learned probe orders on a few
-                # tasks while preserving 100% identical mathematical certificates and deterministic arms.
-                check(len(fresh_rows) == len(chunk), "fresh count")
-                bl_diffs = 0
-                for old, new in zip(chunk, fresh_rows, strict=True):
-                    check(old["digest"] == new["digest"], "fresh problem digest")
-                    check(old["verdict"] == new["verdict"], "fresh verdict")
-                    check(old["survivors"] == new["survivors"], "fresh survivors")
-                    for arm in det_arms:
-                        if arm in old["arms"]:
-                            check(old["arms"][arm]["checks"] == new["arms"][arm]["checks"], f"fresh {arm}")
-                    if any(old["arms"][a]["checks"] != new["arms"][a]["checks"] for a in old["arms"]):
-                        bl_diffs += 1
-                # Require learned-arm aggregate checks within 0.5% and <= 5% of tasks affected by ties.
-                check(bl_diffs <= 8, f"excessive cross-CPU tie diffs ({bl_diffs}/144)")
-                for arm in chunk[0]["arms"]:
-                    old_sum = sum(r["arms"][arm]["checks"] for r in chunk)
-                    new_sum = sum(r["arms"][arm]["checks"] for r in fresh_rows)
-                    check(abs(new_sum - old_sum) <= max(1000, int(0.005 * old_sum)), f"fresh {arm} drift")
-                fp_notes.append(f"seed={seed}:{bl_diffs}/144_blas_tie_rows")
+            check_replay(chunk, fresh_rows, fresh_rep, digest, identities[str(seed)])
     if replay:
         check({"simplex": design(), "cube": design(cube=True)} ==
               json.loads((ROOT/"design.json").read_text()), "design")
@@ -79,14 +74,14 @@ def audit(replay=False, plan=None, strict_blas=False):
                 for record in (base, fast):
                     record.pop("design_checks", None)
                 check(base == fast, "different design")
-    note = f" [cross-cpu-blas-ties: {', '.join(fp_notes)}]" if fp_notes else ""
-    print("verified", len(rows), "rows, replay", replay, "GTC", plan, note)
+    print("verified", len(rows), "rows, replay", replay, "GTC", plan)
+
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--replay", action="store_true")
     parser.add_argument("--gtc")
-    parser.add_argument("--strict-blas", action="store_true")
+    parser.add_argument("--strict-blas", action="store_true", help="retained for compatibility, replay is always strict")
     args = parser.parse_args()
     audit(args.replay, args.gtc, strict_blas=args.strict_blas)
