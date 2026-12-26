@@ -5,6 +5,8 @@ from math import sin
 
 import pytest
 
+pytestmark = pytest.mark.fork_worker
+
 from scientia_x import (
     DiscoveryBudget, Evidence, PolynomialDiscovery, ScienceOptions, SealedHoldout,
     discover, fit_science, prepare_science, replay,

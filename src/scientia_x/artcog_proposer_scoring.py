@@ -23,6 +23,7 @@ def score_programs(problem,programs,*,chunk_size=64,force_live=False,statistics_
         for col in cols:
             if any(type(x) is not float for x in col):scores.append(None);continue
             errors=[(x-y) for x,y in zip(col,problem.train_y)]
-            mse=math.fsum(x*x for x in errors)/len(errors)
+            try:mse=math.fsum(x*x for x in errors)/len(errors) if errors else math.inf
+            except (ArithmeticError,ValueError):mse=math.inf
             scores.append(mse if math.isfinite(mse) else None)
     return tuple(scores)

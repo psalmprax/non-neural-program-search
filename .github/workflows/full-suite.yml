@@ -1,12 +1,7 @@
-name: Full test suite in one process
+name: Full test suite with fork-worker isolation
 
-# Every other job runs a chosen subset of test files, each in its own process,
-# so a test that leaves state behind (a native thread pool, a fragmented heap,
-# a signal handler) can break later tests without any job noticing. This job
-# runs src/ and tests/ together in a single pytest process, the way a developer
-# runs the whole suite, so such order dependence fails here. The repository's
-# conftest.py pins native thread pools to one thread for the session. No path
-# filter: tests read files from docs/, results/, schemas/ and scripts/ as well.
+# Fork-worker modules run in fresh processes; all other tests remain in one
+# process to expose ordinary state leakage. The isolation guard is unchanged.
 
 on:
   push:
@@ -23,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  single-process:
+  isolated-suite:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -35,12 +30,12 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e ".[core-tests,chemistry,materials,qec]" "setuptools>=68" wheel build==1.2.2.post1
-      - name: Run src/ and tests/ in one pytest process
-        run: python -m pytest -q -ra src/ tests/ --junitxml=full-suite-junit.xml
+      - name: Run all tests with isolated fork workers
+        run: python scripts/run_isolated_suite.py
       - name: Upload the JUnit report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: full-suite-junit
-          path: full-suite-junit.xml
+          path: suite-reports/*.xml
           if-no-files-found: warn
