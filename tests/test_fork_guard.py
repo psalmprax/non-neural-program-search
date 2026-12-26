@@ -5,6 +5,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import pytest
+
+pytestmark = pytest.mark.fork_worker
 
 ROOT = Path(__file__).resolve().parents[1] / 'src' / 'scientia_x'
 NATIVE = r'''

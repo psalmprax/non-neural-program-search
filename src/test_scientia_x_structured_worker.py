@@ -10,7 +10,7 @@ from scientia_x import DiscoveryBudget, DiscoveryProblem, Evidence, discover, re
 from scientia_x import api, isolation
 from scientia_x.portfolio import DiscoveryPortfolio
 
-pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="Linux structured worker")
+pytestmark = [pytest.mark.fork_worker, pytest.mark.skipif(sys.platform != "linux", reason="Linux structured worker")]
 
 
 def data():
@@ -159,3 +159,4 @@ def test_sealed_policy_routes_fresh_only_and_refuses_fallback(monkeypatch):
         discover(train, DiscoveryBudget(), evidence, sealed_worker=True)
     with pytest.raises(ValueError, match="sealed worker"):
         discover(train, budget, evidence, sealed_worker=1)
+

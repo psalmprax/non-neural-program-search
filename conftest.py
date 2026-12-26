@@ -15,9 +15,10 @@ use it independent of test order and of the machine's core count:
 
        pytestmark = pytest.mark.fork_worker
 
-   and its tests run before all others. The order within each group is
-   unchanged. If a test fails with UNSUPPORTED and a reason naming native
-   threads, its module needs this marker.
+   and CI runs each marked module in a fresh interpreter using
+   scripts/run_isolated_suite.py. Ordering here is only a best-effort local
+   convenience: importing an unrelated module can start threads during
+   collection. A worker refusal must never be treated as successful.
 """
 import os
 

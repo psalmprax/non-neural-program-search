@@ -16,7 +16,7 @@ from scientia_x import (
 from scientia_x import isolation
 from scientia_x.isolation import IsolationError, IsolationWarning, explain_unsupported
 
-pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="Linux worker")
+pytestmark = [pytest.mark.fork_worker, pytest.mark.skipif(sys.platform != "linux", reason="Linux worker")]
 
 
 def task(xs, f=lambda x: x*x, key="demo"):

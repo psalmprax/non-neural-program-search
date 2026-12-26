@@ -319,9 +319,9 @@ def _training_mse(
                 output_column.append(predicted)
             error = predicted - expected
             errors.append(error * error)
+        mse = math.fsum(errors) / len(errors) if errors else math.inf
     except (ArithmeticError, KeyError, OverflowError, ValueError):
         return None
-    mse = math.fsum(errors) / len(errors)
     return mse if math.isfinite(mse) else None
 
 

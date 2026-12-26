@@ -4,6 +4,8 @@ from random import Random
 import numpy as np
 import pytest
 
+pytestmark = pytest.mark.fork_worker
+
 from scientia_x import DiscoveryBudget, DiscoveryProblem, Evidence, discover, replay
 from scientia_x._operator import Meter, _decode, _decode_bracket, valid
 from scientia_x.blocked_prediction import evaluate, predict_frozen, replay as replay_blocked
