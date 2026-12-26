@@ -1,4 +1,4 @@
-"""Run fork-sensitive test modules in clean processes, then the rest together.
+"""Run fork- and resource-sensitive test modules in clean processes, then the rest together.
 
 Collecting unrelated modules can start native threads before pytest ordering
 hooks run. Never weaken the worker's native-thread guard to accommodate CI.
@@ -17,6 +17,14 @@ def marked(path):
 def main():
     sensitive = sorted(p.relative_to(ROOT) for directory in ("src","tests")
                        for p in (ROOT / directory).rglob("test_*.py") if marked(p))
+    # The frozen finite-countermodel fixture uses 20 calls with a 2 s wall-
+    # clock budget per call. A mixed process failed it while the unchanged
+    # module passed independently; isolate the entire module, never retry or
+    # alter the solver budget or any acceptance check.
+    resource_sensitive = [Path("src/test_holdout_tiers.py")]
+    if any(not (ROOT / p).is_file() for p in resource_sensitive):
+        raise FileNotFoundError("resource-sensitive test module missing")
+    resource_sensitive = [p for p in resource_sensitive if p not in sensitive]
     reports = ROOT / "suite-reports"
     reports.mkdir(exist_ok=True)
     failed = []
@@ -27,7 +35,10 @@ def main():
             failed.append(label)
     for index, path in enumerate(sensitive):
         run(f"fork-{index}-{path.stem}", [str(path)])
-    run("remaining", ["src/", "tests/", *["--ignore="+str(p) for p in sensitive]])
+    for index, path in enumerate(resource_sensitive):
+        run(f"resource-{index}-{path.stem}", [str(path)])
+    isolated = sensitive + resource_sensitive
+    run("remaining", ["src/", "tests/", *["--ignore="+str(p) for p in isolated]])
     if failed:
         print("Failed test groups:", ", ".join(failed), file=sys.stderr)
     return bool(failed)
