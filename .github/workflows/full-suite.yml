@@ -21,6 +21,14 @@ jobs:
   isolated-suite:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # Bound native math and Joblib/LightGBM worker counts. This preserves the
+    # full test inventory and prevents host core count from dominating runtime.
+    env:
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMEXPR_NUM_THREADS: '1'
+      LOKY_MAX_CPU_COUNT: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
