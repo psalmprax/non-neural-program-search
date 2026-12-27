@@ -19,7 +19,7 @@ def point(a):return np.stack([a[...,0,0].real,a[...,0,0].imag,a[...,0,1].real,a[
 
 @lru_cache(maxsize=3)
 def library(depth):
-    if type(depth) is not int or not 1<=depth<=8:raise ValueError('search depth')
+    if type(depth) is not int or not 1<=depth<=10:raise ValueError('search depth')
     # Each generator determinant is +1, with exact eighth-root global phase.
     H=(('H',0),('G2',));S=(('S',0),('G7',));M=(('T',0),('H',0),('T',0),('H',0),('G7',));gg=(H,inverse(H),S,inverse(S),M,inverse(M));gm=[matrix(g) for g in gg]
     seen={};mats=[np.eye(2,dtype=complex)];words=[()];seen[tuple(np.round(point(mats[0]),11))]=0;front=[0]
