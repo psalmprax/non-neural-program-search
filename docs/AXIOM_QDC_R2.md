@@ -1,0 +1,2 @@
+# AXIOM-QDC R2 (experimental)
+`src/scientia_x/omega_qdc_unitary.py` generates commuting Pauli cancellation, compatible single-qubit basis blocks and signed Clifford-frame conjugation. It never certifies candidates; the sign introduces a compensating global eighth-root phase rather than being discarded. Search is bounded (256 frame gates, 128 rotations); unsupported patterns may retain the source. See AXIOM-LOOP R2 for paired benchmarks, including mixed noncommuting Pauli and mixed native source families.
