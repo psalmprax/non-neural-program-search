@@ -1,0 +1,9 @@
+{
+  "all_input_SMT_replays": 80,
+  "independent_native_interpreter_input_checks": 5120,
+  "shortest_chain_certificates_replayed": 36,
+  "independent_minimality_vector_work": 91020,
+  "independent_minimality_wall_s": 1.9039565929999753,
+  "total_verification_wall_s": 5.051860135999959,
+  "scope": "separate proof replay using actual native interpreter and solver; shortestness exclusively known-input chain grammar."
+}

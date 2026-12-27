@@ -26,11 +26,11 @@ NK = ["contains", "length is", "equal", "smaller", "larger", "bits within", "bit
 BUILD = os.environ.get("NNPS_BUILD") or os.path.join(os.path.expanduser("~"), ".cache", "nnps")
 
 
-def build(name, reentrant=False):
+def build(name, reentrant=False, long_programs=False):
     """The compiled engine for a vocabulary: built once per content of xe.c, the vocabulary header and the flags,
     into a cache folder (NNPS_BUILD, else ~/.cache/nnps), never next to the source."""
     src, dom = os.path.join(HERE, "xe.c"), os.path.join(HERE, f"dom_{name}.h")
-    flags = ["-O2", "-pthread", "-shared", "-fPIC", "-std=gnu11", f"-DDOM=\"dom_{name}.h\""] + (["-DXE_REENTRANT"] if reentrant else [])
+    flags = ["-O2", "-pthread", "-shared", "-fPIC", "-std=gnu11", f"-DDOM=\"dom_{name}.h\""] + (["-DXE_REENTRANT"] if reentrant else []) + (["-DXE_LONG"] if long_programs else [])
     h = hashlib.sha256(open(src, "rb").read() + open(dom, "rb").read() + " ".join(flags).encode()).hexdigest()[:12]
     so = os.path.join(BUILD, f"libxe_{name}{'_r' if reentrant else ''}_{h}.so")
     if not os.path.exists(so):
@@ -44,16 +44,18 @@ def build(name, reentrant=False):
 
 
 class Engine:
-    def __init__(self, V, reentrant=False):
+    def __init__(self, V, reentrant=False, long_programs=False):
         """reentrant: the build in which each thread has its own context (xe_new / xe_use / xe_free); a thread that
         never sets one gets its own on first use, so searches can run in several threads at once."""
         self.V, self.reentrant = V, reentrant
+        self.long_programs = bool(long_programs)
+        self._multi_active = False
         E, M = V.ELEM, V.MAXLEN
 
         class Cell(ctypes.Structure):
             _fields_ = [("len", E), ("v", E * M)]
         self.Cell = Cell
-        lib = ctypes.CDLL(build(V.NAME, reentrant))
+        lib = ctypes.CDLL(build(V.NAME, reentrant, long_programs))
         P, I, D, LL, F, I8 = ctypes.POINTER, ctypes.c_int, ctypes.c_double, ctypes.c_longlong, ctypes.c_float, ctypes.c_int8
         lib.xe_apply.argtypes = [I, P(Cell), P(Cell), P(Cell)]
         lib.xe_dom_setup.argtypes = [ctypes.c_long, ctypes.c_long]
@@ -72,6 +74,8 @@ class Engine:
         lib.xe_set_pairfilter.argtypes = [I]
         lib.xe_set_dupl.argtypes = [I]
         lib.xe_set_max_values.argtypes = [LL]
+        lib.xe_set_multitarget.argtypes = [P(Cell), P(I), I, I, I]
+        lib.xe_set_multitarget.restype = I
         lib.xe_set_partner.argtypes = [I]
         lib.xe_set_partner_projection.argtypes = [I]
         lib.xe_set_partner_projection.restype = None
@@ -167,6 +171,8 @@ class Engine:
         return (ctypes.c_int * nf)(*([int(c) for c in cost] if cost is not None else [1] * nf))
 
     def search(self, task, cost=None, model=False, wpen=1.0, zref=-2.0, pmax=8, maxl=6, max_exec=0, time_limit=0.0, perm=None):
+        if self.long_programs and not 1 <= maxl <= 8:
+            raise ValueError("opt-in long search supports 1–8 lines")
         nin, types, cells, tt, tgt, nex = self.arrays(task)
         out, cpu = (ctypes.c_longlong * 64)(), ctypes.c_double()
         self.lib.xe_search(nin, types, cells, tt, tgt, nex, maxl, self._costs(cost), int(model), float(wpen), float(zref), int(pmax), int(max_exec),
@@ -179,7 +185,51 @@ class Engine:
         r["error"] = {0: None, 1: "out of memory", 2: "bad arguments"}[int(out[56])]
         r["value_cap_hit"], r["partner_hits"] = bool(out[57]), int(out[58])
         r["projection_checks"], r["projection_rejections"] = int(out[59]), int(out[60])
+        if self._multi_active: r["multi_hit"] = int(out[61]) - 1
         return r
+
+    def search_multitarget(self, task, targets, suffix_lengths, total_max=8, **kwargs):
+        """One actual native prefix search for many exact example targets.
+        targets are supplied in strictly increasing native-cell byte order;
+        result.multi_hit is the original caller index, or -1 for no hit/direct
+        partner. Suffix semantics must be checked by the caller independently.
+        This does not certify shortest programs or completeness.
+        """
+        if not self.long_programs:
+            raise ValueError("multitarget requires opt-in long_programs build")
+        if self._multi_active:
+            raise RuntimeError("nested multi-target search")
+        if kwargs.get("model", False):
+            raise ValueError("multi-target search does not enable learned or alternating ranking")
+        nex = len(task["ins"])
+        if not 1 <= len(targets) <= 32768 or len(targets) != len(suffix_lengths):
+            raise ValueError("target length")
+        tuples = []
+        for i, (values, n) in enumerate(zip(targets, suffix_lengths)):
+            if len(values) != nex or type(n) is not int or not 0 <= n < total_max:
+                raise ValueError("target domain")
+            row = (self.Cell * nex)(*[self.cell(v, task["out_type"]) for v in values])
+            tuples.append((bytes(row), n, i, row))
+        tuples.sort(key=lambda t:(t[0],t[1],t[2]))
+        unique = []
+        for x in tuples:
+            if not unique or x[0] != unique[-1][0]:
+                unique.append(x)
+        rows = (self.Cell * (len(unique)*nex))()
+        for i, x in enumerate(unique):
+            for j in range(nex): rows[i*nex+j] = x[3][j]
+        lengths = (ctypes.c_int * len(unique))(*[x[1] for x in unique])
+        if not self.lib.xe_set_multitarget(rows,lengths,len(unique),nex,total_max):
+            raise ValueError("native target domain")
+        self._multi_active = True
+        try:
+            r = self.search(task, **kwargs)
+            i = r["multi_hit"]
+            if i >= 0: r["multi_hit"] = unique[i][2]
+            return r
+        finally:
+            self.lib.xe_set_multitarget(None,None,0,0,0)
+            self._multi_active = False
 
     def width(self):
         return self.lib.xe_width()

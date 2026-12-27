@@ -1,0 +1,7682 @@
+{
+  "fixture_sha256": "339ebcf886eda4a88ef29d52f9f615b8fd8d73310ebdfc959d42d0291c17c079",
+  "scope": "complete shortest known-input reversible-chain grammar only, proof of no shorter fit independent BFS on final examples, global 64-bit Z3 equality for every admitted chain. Native full DAG comparator allowed shorter equivalent programs; not a global DAG optimality claim. Equal max500k vector work and2s wall, cap160k native values. Fixed all tasks, no filtering.",
+  "cases": 36,
+  "chain_proved": 36,
+  "chain_minimum_6_to_8": 30,
+  "minimum_counts": {
+    "6": 14,
+    "4": 3,
+    "7": 8,
+    "5": 3,
+    "8": 8
+  },
+  "native_proved": 3,
+  "native_proved_on_chain_hard": 0,
+  "independent_shortest_certificates": 36,
+  "fresh_evaluations": 9216,
+  "rows": [
+    {
+      "id": "chain-6-0",
+      "reference_length": 6,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 6,
+        "minimum_fit_length": 6,
+        "program": [
+          [
+            25,
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              2,
+              0
+            ]
+          ],
+          [
+            26,
+            [
+              3,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              5,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              6,
+              1
+            ]
+          ]
+        ],
+        "program_text": "t0 = ADD(x0, x0); t1 = XOR(t0, x0); t2 = SUB(t1, x0); t3 = XOR(t2, x1); t4 = ADD(t3, x0); t5 = XOR(t4, x1)",
+        "path": [
+          [
+            "ADD",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "SUB",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ]
+        ],
+        "start_input": 0,
+        "work": 11568,
+        "wall": 1.0479080239999803,
+        "samples": [
+          [
+            8934607814656,
+            1152921504606846984
+          ],
+          [
+            -2531906049332683556,
+            170
+          ],
+          [
+            1150287875,
+            1073741823
+          ],
+          [
+            6423886895809119753,
+            136
+          ],
+          [
+            4194304,
+            262143
+          ],
+          [
+            -7595718147998050666,
+            288230376151711745
+          ],
+          [
+            18014398509481983,
+            2048
+          ],
+          [
+            144115183780888576,
+            134217729
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 6,
+            "work": 11568,
+            "frontier": [
+              2581,
+              2866
+            ],
+            "minimum_fit_length": 6,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.8478946319999068,
+        "spent_cpu": 0.67044151,
+        "native_exec": 333046,
+        "reverse_vectors": 0,
+        "total_vector_work": 333046,
+        "proof_wall": 0.0,
+        "forward_wall": 0.8477722540000059,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 333046,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.6698970000000001,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            8934607814656,
+            1152921504606846984
+          ],
+          [
+            -2531906049332683556,
+            170
+          ],
+          [
+            1150287875,
+            1073741823
+          ],
+          [
+            6423886895809119753,
+            136
+          ],
+          [
+            4194304,
+            262143
+          ],
+          [
+            -7595718147998050666,
+            288230376151711745
+          ],
+          [
+            18014398509481983,
+            2048
+          ],
+          [
+            144115183780888576,
+            134217729
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 83,
+        "backward_unique": 502,
+        "independent_vector_work": 1224
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-6-1",
+      "reference_length": 6,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 6,
+        "minimum_fit_length": 6,
+        "program": [
+          [
+            23,
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              2,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            26,
+            [
+              4,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              5,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              6,
+              0
+            ]
+          ]
+        ],
+        "program_text": "t0 = XOR(x0, x1); t1 = ADD(t0, x0); t2 = XOR(t1, x1); t3 = SUB(t2, x0); t4 = XOR(t3, x1); t5 = ADD(t4, x0)",
+        "path": [
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "SUB",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            0,
+            0
+          ]
+        ],
+        "start_input": 0,
+        "work": 11568,
+        "wall": 0.15669263500001307,
+        "samples": [
+          [
+            1125899906842623,
+            34359738367
+          ],
+          [
+            1073217536,
+            33
+          ],
+          [
+            248,
+            5016229097977845569
+          ],
+          [
+            506381209866536711,
+            101
+          ],
+          [
+            576460752303423487,
+            2097152
+          ],
+          [
+            325455441821704,
+            -1736164148113840153
+          ],
+          [
+            193,
+            2459565876494606882
+          ],
+          [
+            108,
+            4398046511103
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 6,
+            "work": 11568,
+            "frontier": [
+              2576,
+              2870
+            ],
+            "minimum_fit_length": 6,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.22170115300002635,
+        "spent_cpu": 0.1949631049999998,
+        "native_exec": 330836,
+        "reverse_vectors": 0,
+        "total_vector_work": 330836,
+        "proof_wall": 0.0,
+        "forward_wall": 0.2216344079999999,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 330836,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.19452199999999986,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            1125899906842623,
+            34359738367
+          ],
+          [
+            1073217536,
+            33
+          ],
+          [
+            248,
+            5016229097977845569
+          ],
+          [
+            506381209866536711,
+            101
+          ],
+          [
+            576460752303423487,
+            2097152
+          ],
+          [
+            325455441821704,
+            -1736164148113840153
+          ],
+          [
+            193,
+            2459565876494606882
+          ],
+          [
+            108,
+            4398046511103
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 83,
+        "backward_unique": 502,
+        "independent_vector_work": 1224
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-6-2",
+      "reference_length": 6,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 4,
+        "minimum_fit_length": 4,
+        "program": [
+          [
+            25,
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            26,
+            [
+              0,
+              3
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              0
+            ]
+          ]
+        ],
+        "program_text": "t0 = ADD(x0, x1); t1 = XOR(t0, x1); t2 = SUB(x0, t1); t3 = XOR(t2, x0)",
+        "path": [
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "SUB",
+            0,
+            1
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ]
+        ],
+        "start_input": 0,
+        "work": 11568,
+        "wall": 0.1089461950000441,
+        "samples": [
+          [
+            8029759185026510703,
+            -5208492444341520457
+          ],
+          [
+            -211,
+            162
+          ],
+          [
+            1152921504606846975,
+            36034569463406592
+          ],
+          [
+            -578721382704613385,
+            43
+          ],
+          [
+            -148,
+            4096
+          ],
+          [
+            8319119876378817395,
+            138
+          ],
+          [
+            144115188075855872,
+            2305843009213693951
+          ],
+          [
+            3,
+            530413664689305899
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 4,
+            "work": 11568,
+            "frontier": [
+              2578,
+              2863
+            ],
+            "minimum_fit_length": 4,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "proved",
+        "program": [
+          [
+            25,
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            26,
+            [
+              0,
+              3
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              0
+            ]
+          ]
+        ],
+        "lines": 4,
+        "program_text": "t0 = ADD(x0, x1); t1 = XOR(x1, t0); t2 = SUB(x0, t1); t3 = XOR(t2, x0)",
+        "spent_wall": 0.11832822200005921,
+        "spent_cpu": 0.09494006099999996,
+        "native_exec": 147322,
+        "reverse_vectors": 0,
+        "total_vector_work": 147322,
+        "proof_wall": 0.02493217200003528,
+        "forward_wall": 0.09323083200001747,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 147322,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 79312,
+            "native_cpu": 0.07919300000000007,
+            "candidate_lines": 4,
+            "proof": "proved"
+          }
+        ],
+        "samples": [
+          [
+            8029759185026510703,
+            -5208492444341520457
+          ],
+          [
+            -211,
+            162
+          ],
+          [
+            1152921504606846975,
+            36034569463406592
+          ],
+          [
+            -578721382704613385,
+            43
+          ],
+          [
+            -148,
+            4096
+          ],
+          [
+            8319119876378817395,
+            138
+          ],
+          [
+            144115188075855872,
+            2305843009213693951
+          ],
+          [
+            3,
+            530413664689305899
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 17,
+        "backward_unique": 85,
+        "independent_vector_work": 180
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-6-3",
+      "reference_length": 6,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 6,
+        "minimum_fit_length": 6,
+        "program": [
+          [
+            25,
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              2,
+              0
+            ]
+          ],
+          [
+            26,
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              5,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              6,
+              0
+            ]
+          ]
+        ],
+        "program_text": "t0 = ADD(x1, x1); t1 = XOR(t0, x0); t2 = SUB(t1, x1); t3 = XOR(t2, x1); t4 = ADD(t3, x1); t5 = XOR(t4, x0)",
+        "path": [
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "SUB",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ]
+        ],
+        "start_input": 1,
+        "work": 11388,
+        "wall": 0.15244388200005687,
+        "samples": [
+          [
+            3987294479563626648,
+            8070450532247928832
+          ],
+          [
+            567453553048682496,
+            17454747090944
+          ],
+          [
+            84,
+            72057594037927935
+          ],
+          [
+            1729382256910270464,
+            -220
+          ],
+          [
+            7991150569883991481,
+            288230376151711744
+          ],
+          [
+            -4353804141943715234,
+            36028797016866816
+          ],
+          [
+            549755813887,
+            40
+          ],
+          [
+            5282202196124843743,
+            524288
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 1,
+            "lines": 6,
+            "work": 11388,
+            "frontier": [
+              2549,
+              2755
+            ],
+            "minimum_fit_length": 6,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.6976491570000007,
+        "spent_cpu": 0.6131351780000003,
+        "native_exec": 465272,
+        "reverse_vectors": 0,
+        "total_vector_work": 465272,
+        "proof_wall": 0.23588704500002677,
+        "forward_wall": 0.46025758700000097,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 123498,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 66314,
+            "native_cpu": 0.14329599999999987,
+            "candidate_lines": 7,
+            "proof": "counterexample"
+          },
+          {
+            "examples": 9,
+            "native_exec": 341774,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.24892000000000003,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            3987294479563626648,
+            8070450532247928832
+          ],
+          [
+            567453553048682496,
+            17454747090944
+          ],
+          [
+            84,
+            72057594037927935
+          ],
+          [
+            1729382256910270464,
+            -220
+          ],
+          [
+            7991150569883991481,
+            288230376151711744
+          ],
+          [
+            -4353804141943715234,
+            36028797016866816
+          ],
+          [
+            549755813887,
+            40
+          ],
+          [
+            5282202196124843743,
+            524288
+          ],
+          [
+            6224993949619064807,
+            597027786174669817
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 83,
+        "backward_unique": 488,
+        "independent_vector_work": 1212
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-6-4",
+      "reference_length": 6,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 6,
+        "minimum_fit_length": 6,
+        "program": [
+          [
+            23,
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              2,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              3,
+              0
+            ]
+          ],
+          [
+            26,
+            [
+              4,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              5,
+              0
+            ]
+          ],
+          [
+            25,
+            [
+              6,
+              1
+            ]
+          ]
+        ],
+        "program_text": "t0 = XOR(x0, x1); t1 = ADD(t0, x0); t2 = XOR(t1, x0); t3 = SUB(t2, x1); t4 = XOR(t3, x0); t5 = ADD(t4, x1)",
+        "path": [
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "SUB",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "ADD",
+            1,
+            0
+          ]
+        ],
+        "start_input": 0,
+        "work": 11568,
+        "wall": 0.14163216300005388,
+        "samples": [
+          [
+            73183493961589248,
+            -218
+          ],
+          [
+            2305843009213693952,
+            268435455
+          ],
+          [
+            16777216,
+            2305843009213693952
+          ],
+          [
+            1048575,
+            -206
+          ],
+          [
+            1048575,
+            4616189635234627584
+          ],
+          [
+            68719476735,
+            549755813888
+          ],
+          [
+            4194303,
+            16777216
+          ],
+          [
+            -2025524839466146845,
+            8398072024658404661
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 6,
+            "work": 11568,
+            "frontier": [
+              2574,
+              2866
+            ],
+            "minimum_fit_length": 6,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.3706700500000579,
+        "spent_cpu": 0.3082297110000001,
+        "native_exec": 348239,
+        "reverse_vectors": 0,
+        "total_vector_work": 348239,
+        "proof_wall": 0.0,
+        "forward_wall": 0.37061445699998785,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 348239,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.30778799999999995,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            73183493961589248,
+            -218
+          ],
+          [
+            2305843009213693952,
+            268435455
+          ],
+          [
+            16777216,
+            2305843009213693952
+          ],
+          [
+            1048575,
+            -206
+          ],
+          [
+            1048575,
+            4616189635234627584
+          ],
+          [
+            68719476735,
+            549755813888
+          ],
+          [
+            4194303,
+            16777216
+          ],
+          [
+            -2025524839466146845,
+            8398072024658404661
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 83,
+        "backward_unique": 502,
+        "independent_vector_work": 1224
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-6-5",
+      "reference_length": 6,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 6,
+        "minimum_fit_length": 6,
+        "program": [
+          [
+            26,
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              0
+            ]
+          ],
+          [
+            26,
+            [
+              1,
+              5
+            ]
+          ],
+          [
+            23,
+            [
+              6,
+              1
+            ]
+          ]
+        ],
+        "program_text": "t0 = SUB(x0, x1); t1 = XOR(t0, x1); t2 = ADD(t1, x1); t3 = XOR(t2, x0); t4 = SUB(x1, t3); t5 = XOR(t4, x1)",
+        "path": [
+          [
+            "SUB",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "SUB",
+            1,
+            1
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ]
+        ],
+        "start_input": 0,
+        "work": 11568,
+        "wall": 0.23045081299994763,
+        "samples": [
+          [
+            4294967295,
+            1098974756864
+          ],
+          [
+            4611686018427387905,
+            34359738368
+          ],
+          [
+            17592186028032,
+            -40
+          ],
+          [
+            274877906943,
+            512
+          ],
+          [
+            8310596440732140684,
+            4702111234474983745
+          ],
+          [
+            576460752303423488,
+            9136636026577134076
+          ],
+          [
+            72056494526300160,
+            2689448378807458028
+          ],
+          [
+            4503599627370496,
+            251
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 6,
+            "work": 11568,
+            "frontier": [
+              2565,
+              2868
+            ],
+            "minimum_fit_length": 6,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.29111608499999875,
+        "spent_cpu": 0.24644097200000026,
+        "native_exec": 328268,
+        "reverse_vectors": 0,
+        "total_vector_work": 328268,
+        "proof_wall": 0.0,
+        "forward_wall": 0.29106447899994237,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 328268,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.24550899999999976,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            4294967295,
+            1098974756864
+          ],
+          [
+            4611686018427387905,
+            34359738368
+          ],
+          [
+            17592186028032,
+            -40
+          ],
+          [
+            274877906943,
+            512
+          ],
+          [
+            8310596440732140684,
+            4702111234474983745
+          ],
+          [
+            576460752303423488,
+            9136636026577134076
+          ],
+          [
+            72056494526300160,
+            2689448378807458028
+          ],
+          [
+            4503599627370496,
+            251
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 83,
+        "backward_unique": 502,
+        "independent_vector_work": 1224
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-6-6",
+      "reference_length": 6,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 6,
+        "minimum_fit_length": 6,
+        "program": [
+          [
+            25,
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            26,
+            [
+              3,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              0
+            ]
+          ],
+          [
+            25,
+            [
+              5,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              6,
+              1
+            ]
+          ]
+        ],
+        "program_text": "t0 = ADD(x1, x1); t1 = XOR(t0, x1); t2 = SUB(t1, x0); t3 = XOR(t2, x0); t4 = ADD(t3, x1); t5 = XOR(t4, x1)",
+        "path": [
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "SUB",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ]
+        ],
+        "start_input": 1,
+        "work": 11568,
+        "wall": 0.11221229499994934,
+        "samples": [
+          [
+            281474976710657,
+            1152921508901814336
+          ],
+          [
+            1,
+            -9223372036586340352
+          ],
+          [
+            17179869185,
+            8388607
+          ],
+          [
+            54043195528445952,
+            91
+          ],
+          [
+            1125899906842624,
+            72057594037927935
+          ],
+          [
+            2147483648,
+            34359738368
+          ],
+          [
+            7,
+            -219
+          ],
+          [
+            1617214754248548403,
+            -2150008455437831428
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 1,
+            "lines": 6,
+            "work": 11568,
+            "frontier": [
+              2581,
+              2867
+            ],
+            "minimum_fit_length": 6,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.2650771449999638,
+        "spent_cpu": 0.20869560999999992,
+        "native_exec": 334597,
+        "reverse_vectors": 0,
+        "total_vector_work": 334597,
+        "proof_wall": 0.0,
+        "forward_wall": 0.2650104800000008,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 334597,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.208237,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            281474976710657,
+            1152921508901814336
+          ],
+          [
+            1,
+            -9223372036586340352
+          ],
+          [
+            17179869185,
+            8388607
+          ],
+          [
+            54043195528445952,
+            91
+          ],
+          [
+            1125899906842624,
+            72057594037927935
+          ],
+          [
+            2147483648,
+            34359738368
+          ],
+          [
+            7,
+            -219
+          ],
+          [
+            1617214754248548403,
+            -2150008455437831428
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 83,
+        "backward_unique": 502,
+        "independent_vector_work": 1224
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-6-7",
+      "reference_length": 6,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 6,
+        "minimum_fit_length": 6,
+        "program": [
+          [
+            23,
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              2,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            26,
+            [
+              0,
+              4
+            ]
+          ],
+          [
+            23,
+            [
+              5,
+              0
+            ]
+          ],
+          [
+            25,
+            [
+              6,
+              1
+            ]
+          ]
+        ],
+        "program_text": "t0 = XOR(x0, x1); t1 = ADD(t0, x0); t2 = XOR(t1, x1); t3 = SUB(x0, t2); t4 = XOR(t3, x0); t5 = ADD(t4, x1)",
+        "path": [
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "SUB",
+            0,
+            1
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "ADD",
+            1,
+            0
+          ]
+        ],
+        "start_input": 0,
+        "work": 11568,
+        "wall": 0.38152940599991325,
+        "samples": [
+          [
+            -7957419012188434031,
+            -1446803456761533461
+          ],
+          [
+            32,
+            147
+          ],
+          [
+            -6582955728264977244,
+            0
+          ],
+          [
+            576460752303423487,
+            32769
+          ],
+          [
+            9007199254740992,
+            -8
+          ],
+          [
+            108086597215584264,
+            -22
+          ],
+          [
+            -3448312929642952701,
+            1099511611392
+          ],
+          [
+            72057594037927935,
+            -5208492444341520457
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 6,
+            "work": 11568,
+            "frontier": [
+              2582,
+              2872
+            ],
+            "minimum_fit_length": 6,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.3863320499999645,
+        "spent_cpu": 0.23898132899999958,
+        "native_exec": 350200,
+        "reverse_vectors": 0,
+        "total_vector_work": 350200,
+        "proof_wall": 0.0,
+        "forward_wall": 0.3862618879999218,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 350200,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.23810299999999973,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            -7957419012188434031,
+            -1446803456761533461
+          ],
+          [
+            32,
+            147
+          ],
+          [
+            -6582955728264977244,
+            0
+          ],
+          [
+            576460752303423487,
+            32769
+          ],
+          [
+            9007199254740992,
+            -8
+          ],
+          [
+            108086597215584264,
+            -22
+          ],
+          [
+            -3448312929642952701,
+            1099511611392
+          ],
+          [
+            72057594037927935,
+            -5208492444341520457
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 83,
+        "backward_unique": 502,
+        "independent_vector_work": 1224
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-6-8",
+      "reference_length": 6,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 6,
+        "minimum_fit_length": 6,
+        "program": [
+          [
+            26,
+            [
+              1,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              1
+            ]
+          ],
+          [
+            26,
+            [
+              0,
+              5
+            ]
+          ],
+          [
+            23,
+            [
+              6,
+              0
+            ]
+          ]
+        ],
+        "program_text": "t0 = SUB(x1, x0); t1 = XOR(t0, x1); t2 = ADD(t1, x1); t3 = XOR(t2, x1); t4 = SUB(x0, t3); t5 = XOR(t4, x0)",
+        "path": [
+          [
+            "SUB",
+            1,
+            1
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "SUB",
+            0,
+            1
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ]
+        ],
+        "start_input": 0,
+        "work": 11148,
+        "wall": 0.3109460189999709,
+        "samples": [
+          [
+            562949953421280,
+            -8447848400397725289
+          ],
+          [
+            -34,
+            1073741824
+          ],
+          [
+            3093518415413486718,
+            33554431
+          ],
+          [
+            72057594037927936,
+            -208
+          ],
+          [
+            110,
+            2199828594688
+          ],
+          [
+            202,
+            131071
+          ],
+          [
+            3182967604875373612,
+            2147483647
+          ],
+          [
+            -90,
+            7668058320836127338
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 6,
+            "work": 11148,
+            "frontier": [
+              2422,
+              2701
+            ],
+            "minimum_fit_length": 6,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.5034408320000239,
+        "spent_cpu": 0.2559618780000008,
+        "native_exec": 343080,
+        "reverse_vectors": 0,
+        "total_vector_work": 343080,
+        "proof_wall": 0.0,
+        "forward_wall": 0.5033690779999915,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 343080,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.2550889999999999,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            562949953421280,
+            -8447848400397725289
+          ],
+          [
+            -34,
+            1073741824
+          ],
+          [
+            3093518415413486718,
+            33554431
+          ],
+          [
+            72057594037927936,
+            -208
+          ],
+          [
+            110,
+            2199828594688
+          ],
+          [
+            202,
+            131071
+          ],
+          [
+            3182967604875373612,
+            2147483647
+          ],
+          [
+            -90,
+            7668058320836127338
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 82,
+        "backward_unique": 484,
+        "independent_vector_work": 1212
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-6-9",
+      "reference_length": 6,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 6,
+        "minimum_fit_length": 6,
+        "program": [
+          [
+            25,
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              2,
+              0
+            ]
+          ],
+          [
+            26,
+            [
+              1,
+              3
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              0
+            ]
+          ],
+          [
+            25,
+            [
+              5,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              6,
+              0
+            ]
+          ]
+        ],
+        "program_text": "t0 = ADD(x0, x0); t1 = XOR(t0, x0); t2 = SUB(x1, t1); t3 = XOR(t2, x0); t4 = ADD(t3, x1); t5 = XOR(t4, x0)",
+        "path": [
+          [
+            "ADD",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "SUB",
+            1,
+            1
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ]
+        ],
+        "start_input": 0,
+        "work": 11568,
+        "wall": 0.1625598570000193,
+        "samples": [
+          [
+            8678363237468329022,
+            4611615649683210240
+          ],
+          [
+            -132,
+            72057594037927936
+          ],
+          [
+            1152921504606846976,
+            -4613691794423805445
+          ],
+          [
+            -247,
+            221
+          ],
+          [
+            97,
+            -103
+          ],
+          [
+            72057594037927935,
+            1
+          ],
+          [
+            -6475166767027530802,
+            9223372002495037440
+          ],
+          [
+            -3050788021471776482,
+            1152921504606846975
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 6,
+            "work": 11568,
+            "frontier": [
+              2578,
+              2868
+            ],
+            "minimum_fit_length": 6,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.3073260469999468,
+        "spent_cpu": 0.2746951380000002,
+        "native_exec": 341840,
+        "reverse_vectors": 0,
+        "total_vector_work": 341840,
+        "proof_wall": 0.0,
+        "forward_wall": 0.30725950299995475,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 341840,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.27376300000000064,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            8678363237468329022,
+            4611615649683210240
+          ],
+          [
+            -132,
+            72057594037927936
+          ],
+          [
+            1152921504606846976,
+            -4613691794423805445
+          ],
+          [
+            -247,
+            221
+          ],
+          [
+            97,
+            -103
+          ],
+          [
+            72057594037927935,
+            1
+          ],
+          [
+            -6475166767027530802,
+            9223372002495037440
+          ],
+          [
+            -3050788021471776482,
+            1152921504606846975
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 83,
+        "backward_unique": 502,
+        "independent_vector_work": 1224
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-6-10",
+      "reference_length": 6,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 6,
+        "minimum_fit_length": 6,
+        "program": [
+          [
+            23,
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              3,
+              0
+            ]
+          ],
+          [
+            26,
+            [
+              4,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              5,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              6,
+              1
+            ]
+          ]
+        ],
+        "program_text": "t0 = XOR(x0, x1); t1 = ADD(t0, x1); t2 = XOR(t1, x0); t3 = SUB(t2, x0); t4 = XOR(t3, x1); t5 = ADD(t4, x1)",
+        "path": [
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "SUB",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            1,
+            0
+          ]
+        ],
+        "start_input": 0,
+        "work": 11568,
+        "wall": 0.1665000330000339,
+        "samples": [
+          [
+            -149,
+            -7523377975159973993
+          ],
+          [
+            16385,
+            -30
+          ],
+          [
+            1170938205218930688,
+            576460752303423488
+          ],
+          [
+            1152921504606846977,
+            393216
+          ],
+          [
+            1073741824,
+            -50
+          ],
+          [
+            -6799976246779207263,
+            32768
+          ],
+          [
+            140737488355328,
+            2147483648
+          ],
+          [
+            68719476735,
+            1024
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 6,
+            "work": 11568,
+            "frontier": [
+              2580,
+              2863
+            ],
+            "minimum_fit_length": 6,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.3339164899999787,
+        "spent_cpu": 0.24651637799999992,
+        "native_exec": 349837,
+        "reverse_vectors": 0,
+        "total_vector_work": 349837,
+        "proof_wall": 0.0,
+        "forward_wall": 0.33385381400000824,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 349837,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.24573299999999954,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            -149,
+            -7523377975159973993
+          ],
+          [
+            16385,
+            -30
+          ],
+          [
+            1170938205218930688,
+            576460752303423488
+          ],
+          [
+            1152921504606846977,
+            393216
+          ],
+          [
+            1073741824,
+            -50
+          ],
+          [
+            -6799976246779207263,
+            32768
+          ],
+          [
+            140737488355328,
+            2147483648
+          ],
+          [
+            68719476735,
+            1024
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 83,
+        "backward_unique": 502,
+        "independent_vector_work": 1224
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-6-11",
+      "reference_length": 6,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 4,
+        "minimum_fit_length": 4,
+        "program": [
+          [
+            25,
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            26,
+            [
+              1,
+              3
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              0
+            ]
+          ]
+        ],
+        "program_text": "t0 = ADD(x0, x0); t1 = XOR(t0, x1); t2 = SUB(x1, t1); t3 = XOR(t2, x0)",
+        "path": [
+          [
+            "ADD",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "SUB",
+            1,
+            1
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ]
+        ],
+        "start_input": 0,
+        "work": 11568,
+        "wall": 0.21239932399998906,
+        "samples": [
+          [
+            18014398543037441,
+            -217020518514230020
+          ],
+          [
+            2251799813685247,
+            -8404378581547436185
+          ],
+          [
+            262143,
+            4398046248960
+          ],
+          [
+            5642533481369980494,
+            -211
+          ],
+          [
+            4503599627370496,
+            201
+          ],
+          [
+            67,
+            1154188146297012257
+          ],
+          [
+            16777215,
+            1152921504606846848
+          ],
+          [
+            2147483640,
+            2048
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 4,
+            "work": 11568,
+            "frontier": [
+              2582,
+              2871
+            ],
+            "minimum_fit_length": 4,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "proved",
+        "program": [
+          [
+            4,
+            [
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            26,
+            [
+              1,
+              3
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              0
+            ]
+          ]
+        ],
+        "lines": 4,
+        "program_text": "t0 = SHL1(x0); t1 = XOR(x1, t0); t2 = SUB(x1, t1); t3 = XOR(t2, x0)",
+        "spent_wall": 0.14642152300007183,
+        "spent_cpu": 0.11848608099999947,
+        "native_exec": 136032,
+        "reverse_vectors": 0,
+        "total_vector_work": 136032,
+        "proof_wall": 0.0522437860000764,
+        "forward_wall": 0.09403486999997313,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 136032,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 74042,
+            "native_cpu": 0.08258199999999949,
+            "candidate_lines": 4,
+            "proof": "proved"
+          }
+        ],
+        "samples": [
+          [
+            18014398543037441,
+            -217020518514230020
+          ],
+          [
+            2251799813685247,
+            -8404378581547436185
+          ],
+          [
+            262143,
+            4398046248960
+          ],
+          [
+            5642533481369980494,
+            -211
+          ],
+          [
+            4503599627370496,
+            201
+          ],
+          [
+            67,
+            1154188146297012257
+          ],
+          [
+            16777215,
+            1152921504606846848
+          ],
+          [
+            2147483640,
+            2048
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 17,
+        "backward_unique": 85,
+        "independent_vector_work": 180
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-7-0",
+      "reference_length": 7,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 7,
+        "minimum_fit_length": 7,
+        "program": [
+          [
+            25,
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            26,
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              5,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              6,
+              1
+            ]
+          ],
+          [
+            26,
+            [
+              0,
+              7
+            ]
+          ]
+        ],
+        "program_text": "t0 = ADD(x0, x1); t1 = XOR(t0, x1); t2 = SUB(t1, x1); t3 = XOR(t2, x1); t4 = ADD(t3, x0); t5 = XOR(t4, x1); t6 = SUB(x0, t5)",
+        "path": [
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "SUB",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "SUB",
+            0,
+            1
+          ]
+        ],
+        "start_input": 0,
+        "work": 11568,
+        "wall": 0.21587862900003074,
+        "samples": [
+          [
+            592557741404257548,
+            144115188075855872
+          ],
+          [
+            108086391056891904,
+            210
+          ],
+          [
+            8246779703540740722,
+            576460752303423484
+          ],
+          [
+            -8259331186664730539,
+            -2513226710009550695
+          ],
+          [
+            324259173170675712,
+            68719476737
+          ],
+          [
+            -92,
+            -200
+          ],
+          [
+            -1591483802437686807,
+            4194304
+          ],
+          [
+            71494644084506624,
+            -4797365504941148757
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 7,
+            "work": 11568,
+            "frontier": [
+              2573,
+              2872
+            ],
+            "minimum_fit_length": 7,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.26064073999998527,
+        "spent_cpu": 0.19986661499999947,
+        "native_exec": 341986,
+        "reverse_vectors": 0,
+        "total_vector_work": 341986,
+        "proof_wall": 0.0,
+        "forward_wall": 0.26056560799997897,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 341986,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.1994119999999997,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            592557741404257548,
+            144115188075855872
+          ],
+          [
+            108086391056891904,
+            210
+          ],
+          [
+            8246779703540740722,
+            576460752303423484
+          ],
+          [
+            -8259331186664730539,
+            -2513226710009550695
+          ],
+          [
+            324259173170675712,
+            68719476737
+          ],
+          [
+            -92,
+            -200
+          ],
+          [
+            -1591483802437686807,
+            4194304
+          ],
+          [
+            71494644084506624,
+            -4797365504941148757
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 462,
+        "backward_unique": 502,
+        "independent_vector_work": 2016
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-7-1",
+      "reference_length": 7,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 7,
+        "minimum_fit_length": 7,
+        "program": [
+          [
+            23,
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              2,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              3,
+              0
+            ]
+          ],
+          [
+            26,
+            [
+              4,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              5,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              6,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              7,
+              0
+            ]
+          ]
+        ],
+        "program_text": "t0 = XOR(x0, x1); t1 = ADD(t0, x0); t2 = XOR(t1, x0); t3 = SUB(t2, x1); t4 = XOR(t3, x1); t5 = ADD(t4, x0); t6 = XOR(t5, x0)",
+        "path": [
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "SUB",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ]
+        ],
+        "start_input": 0,
+        "work": 11568,
+        "wall": 0.18992846799994823,
+        "samples": [
+          [
+            -2251799813685248,
+            72057594037927935
+          ],
+          [
+            -129,
+            4503599627370497
+          ],
+          [
+            1152921505018544128,
+            2111062325329920
+          ],
+          [
+            -143,
+            137438953472
+          ],
+          [
+            -6727636073941130590,
+            -6899514594637627392
+          ],
+          [
+            -7668058320836127339,
+            65535
+          ],
+          [
+            137452060674,
+            16384
+          ],
+          [
+            -9223372036854775808,
+            33554304
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 7,
+            "work": 11568,
+            "frontier": [
+              2575,
+              2872
+            ],
+            "minimum_fit_length": 7,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.35853388400005315,
+        "spent_cpu": 0.21746439699999964,
+        "native_exec": 344946,
+        "reverse_vectors": 0,
+        "total_vector_work": 344946,
+        "proof_wall": 0.0,
+        "forward_wall": 0.358454155000004,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 344946,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.21695499999999956,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            -2251799813685248,
+            72057594037927935
+          ],
+          [
+            -129,
+            4503599627370497
+          ],
+          [
+            1152921505018544128,
+            2111062325329920
+          ],
+          [
+            -143,
+            137438953472
+          ],
+          [
+            -6727636073941130590,
+            -6899514594637627392
+          ],
+          [
+            -7668058320836127339,
+            65535
+          ],
+          [
+            137452060674,
+            16384
+          ],
+          [
+            -9223372036854775808,
+            33554304
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 462,
+        "backward_unique": 502,
+        "independent_vector_work": 2016
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-7-2",
+      "reference_length": 7,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 7,
+        "minimum_fit_length": 7,
+        "program": [
+          [
+            26,
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              2,
+              0
+            ]
+          ],
+          [
+            25,
+            [
+              3,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              0
+            ]
+          ],
+          [
+            26,
+            [
+              0,
+              5
+            ]
+          ],
+          [
+            23,
+            [
+              6,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              7,
+              1
+            ]
+          ]
+        ],
+        "program_text": "t0 = SUB(x0, x1); t1 = XOR(t0, x0); t2 = ADD(t1, x0); t3 = XOR(t2, x0); t4 = SUB(x0, t3); t5 = XOR(t4, x1); t6 = ADD(t5, x1)",
+        "path": [
+          [
+            "SUB",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "ADD",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "SUB",
+            0,
+            1
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            1,
+            0
+          ]
+        ],
+        "start_input": 0,
+        "work": 11568,
+        "wall": 0.5585399459999962,
+        "samples": [
+          [
+            1073741823,
+            512
+          ],
+          [
+            16383,
+            2305843009213693952
+          ],
+          [
+            72057594038060038,
+            17179869184
+          ],
+          [
+            524289,
+            281474976710655
+          ],
+          [
+            5,
+            6420140765134650743
+          ],
+          [
+            209,
+            9
+          ],
+          [
+            2287121758945280,
+            2459565876494606882
+          ],
+          [
+            -230,
+            1099511627775
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 7,
+            "work": 11568,
+            "frontier": [
+              2580,
+              2872
+            ],
+            "minimum_fit_length": 7,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.5547017300000334,
+        "spent_cpu": 0.272282465,
+        "native_exec": 335446,
+        "reverse_vectors": 0,
+        "total_vector_work": 335446,
+        "proof_wall": 0.0,
+        "forward_wall": 0.5546255090000614,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 335446,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.2717469999999995,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            1073741823,
+            512
+          ],
+          [
+            16383,
+            2305843009213693952
+          ],
+          [
+            72057594038060038,
+            17179869184
+          ],
+          [
+            524289,
+            281474976710655
+          ],
+          [
+            5,
+            6420140765134650743
+          ],
+          [
+            209,
+            9
+          ],
+          [
+            2287121758945280,
+            2459565876494606882
+          ],
+          [
+            -230,
+            1099511627775
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 462,
+        "backward_unique": 502,
+        "independent_vector_work": 2016
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-7-3",
+      "reference_length": 7,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 7,
+        "minimum_fit_length": 7,
+        "program": [
+          [
+            25,
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              2,
+              0
+            ]
+          ],
+          [
+            26,
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              5,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              6,
+              1
+            ]
+          ],
+          [
+            26,
+            [
+              7,
+              0
+            ]
+          ]
+        ],
+        "program_text": "t0 = ADD(x0, x1); t1 = XOR(t0, x0); t2 = SUB(t1, x1); t3 = XOR(t2, x1); t4 = ADD(t3, x1); t5 = XOR(t4, x1); t6 = SUB(t5, x0)",
+        "path": [
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "SUB",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "SUB",
+            0,
+            0
+          ]
+        ],
+        "start_input": 0,
+        "work": 11568,
+        "wall": 0.19406264999997802,
+        "samples": [
+          [
+            -4774451407313060419,
+            4629771061636907072
+          ],
+          [
+            34359738367,
+            68719476735
+          ],
+          [
+            524288,
+            223461673683208173
+          ],
+          [
+            281474976710656,
+            63
+          ],
+          [
+            17594333659400,
+            4340410370284600380
+          ],
+          [
+            562949953421311,
+            68719476735
+          ],
+          [
+            4294967295,
+            -5658062570324507917
+          ],
+          [
+            2305843009213693952,
+            4128768
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 7,
+            "work": 11568,
+            "frontier": [
+              2577,
+              2863
+            ],
+            "minimum_fit_length": 7,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.4111301130000129,
+        "spent_cpu": 0.3404352590000004,
+        "native_exec": 346258,
+        "reverse_vectors": 0,
+        "total_vector_work": 346258,
+        "proof_wall": 0.0,
+        "forward_wall": 0.4110580389999541,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 346258,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.33999999999999986,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            -4774451407313060419,
+            4629771061636907072
+          ],
+          [
+            34359738367,
+            68719476735
+          ],
+          [
+            524288,
+            223461673683208173
+          ],
+          [
+            281474976710656,
+            63
+          ],
+          [
+            17594333659400,
+            4340410370284600380
+          ],
+          [
+            562949953421311,
+            68719476735
+          ],
+          [
+            4294967295,
+            -5658062570324507917
+          ],
+          [
+            2305843009213693952,
+            4128768
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 462,
+        "backward_unique": 502,
+        "independent_vector_work": 2016
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-7-4",
+      "reference_length": 7,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 5,
+        "minimum_fit_length": 5,
+        "program": [
+          [
+            23,
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            26,
+            [
+              0,
+              2
+            ]
+          ],
+          [
+            23,
+            [
+              3,
+              0
+            ]
+          ],
+          [
+            25,
+            [
+              4,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              5,
+              0
+            ]
+          ]
+        ],
+        "program_text": "t0 = XOR(x0, x1); t1 = SUB(x0, t0); t2 = XOR(t1, x0); t3 = ADD(t2, x1); t4 = XOR(t3, x0)",
+        "path": [
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "SUB",
+            0,
+            1
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ]
+        ],
+        "start_input": 0,
+        "work": 10836,
+        "wall": 0.15907259699997667,
+        "samples": [
+          [
+            8796093022207,
+            985799895321514672
+          ],
+          [
+            2016,
+            68719476736
+          ],
+          [
+            285873025319008,
+            8070450532247928832
+          ],
+          [
+            249,
+            -30
+          ],
+          [
+            -9223372036854775808,
+            547608330240
+          ],
+          [
+            33554432,
+            -43
+          ],
+          [
+            16777215,
+            4714418892958582358
+          ],
+          [
+            140600049401856,
+            262143
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 5,
+            "work": 10836,
+            "frontier": [
+              2558,
+              2462
+            ],
+            "minimum_fit_length": 5,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.8427067970000053,
+        "spent_cpu": 0.537243192,
+        "native_exec": 500000,
+        "reverse_vectors": 0,
+        "total_vector_work": 500000,
+        "proof_wall": 0.1295820629999298,
+        "forward_wall": 0.7127604249999422,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 83380,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 45075,
+            "native_cpu": 0.04730400000000046,
+            "candidate_lines": 5,
+            "proof": "counterexample"
+          },
+          {
+            "examples": 9,
+            "native_exec": 137346,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 70091,
+            "native_cpu": 0.10494599999999998,
+            "candidate_lines": 6,
+            "proof": "counterexample"
+          },
+          {
+            "examples": 10,
+            "native_exec": 279274,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 118942,
+            "native_cpu": 0.2644580000000012,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            8796093022207,
+            985799895321514672
+          ],
+          [
+            2016,
+            68719476736
+          ],
+          [
+            285873025319008,
+            8070450532247928832
+          ],
+          [
+            249,
+            -30
+          ],
+          [
+            -9223372036854775808,
+            547608330240
+          ],
+          [
+            33554432,
+            -43
+          ],
+          [
+            16777215,
+            4714418892958582358
+          ],
+          [
+            140600049401856,
+            262143
+          ],
+          [
+            262144,
+            4611686018427453446
+          ],
+          [
+            2305843009213759487,
+            6917529027645276096
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 83,
+        "backward_unique": 81,
+        "independent_vector_work": 360
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-7-5",
+      "reference_length": 7,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 7,
+        "minimum_fit_length": 7,
+        "program": [
+          [
+            26,
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              0
+            ]
+          ],
+          [
+            26,
+            [
+              0,
+              5
+            ]
+          ],
+          [
+            23,
+            [
+              6,
+              0
+            ]
+          ],
+          [
+            25,
+            [
+              7,
+              0
+            ]
+          ]
+        ],
+        "program_text": "t0 = SUB(x0, x1); t1 = XOR(t0, x1); t2 = ADD(t1, x1); t3 = XOR(t2, x0); t4 = SUB(x0, t3); t5 = XOR(t4, x0); t6 = ADD(t5, x0)",
+        "path": [
+          [
+            "SUB",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "SUB",
+            0,
+            1
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "ADD",
+            0,
+            0
+          ]
+        ],
+        "start_input": 0,
+        "work": 11568,
+        "wall": 0.2991743770000994,
+        "samples": [
+          [
+            153,
+            34359740418
+          ],
+          [
+            288230376202043392,
+            1145751038471944338
+          ],
+          [
+            57,
+            18014398509481983
+          ],
+          [
+            256,
+            262144
+          ],
+          [
+            65,
+            -5521159282136092368
+          ],
+          [
+            262144,
+            9007199254740992
+          ],
+          [
+            4629570860561988670,
+            2251799813685247
+          ],
+          [
+            -723401728380766731,
+            1125902121501696
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 7,
+            "work": 11568,
+            "frontier": [
+              2576,
+              2872
+            ],
+            "minimum_fit_length": 7,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.43598383200003354,
+        "spent_cpu": 0.3205678470000013,
+        "native_exec": 345177,
+        "reverse_vectors": 0,
+        "total_vector_work": 345177,
+        "proof_wall": 0.0,
+        "forward_wall": 0.43590050699992844,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 345177,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.31998699999999936,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            153,
+            34359740418
+          ],
+          [
+            288230376202043392,
+            1145751038471944338
+          ],
+          [
+            57,
+            18014398509481983
+          ],
+          [
+            256,
+            262144
+          ],
+          [
+            65,
+            -5521159282136092368
+          ],
+          [
+            262144,
+            9007199254740992
+          ],
+          [
+            4629570860561988670,
+            2251799813685247
+          ],
+          [
+            -723401728380766731,
+            1125902121501696
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 462,
+        "backward_unique": 502,
+        "independent_vector_work": 2016
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-7-6",
+      "reference_length": 7,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 7,
+        "minimum_fit_length": 7,
+        "program": [
+          [
+            25,
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              2,
+              0
+            ]
+          ],
+          [
+            26,
+            [
+              0,
+              3
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              5,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              6,
+              1
+            ]
+          ],
+          [
+            26,
+            [
+              0,
+              7
+            ]
+          ]
+        ],
+        "program_text": "t0 = ADD(x0, x1); t1 = XOR(t0, x0); t2 = SUB(x0, t1); t3 = XOR(t2, x1); t4 = ADD(t3, x1); t5 = XOR(t4, x1); t6 = SUB(x0, t5)",
+        "path": [
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "SUB",
+            0,
+            1
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "SUB",
+            0,
+            1
+          ]
+        ],
+        "start_input": 0,
+        "work": 11568,
+        "wall": 0.18435807499997736,
+        "samples": [
+          [
+            -5073475546083758706,
+            35321811173376
+          ],
+          [
+            4611687118207516680,
+            2965947086361143593
+          ],
+          [
+            8,
+            134217727
+          ],
+          [
+            230,
+            2306970008632164352
+          ],
+          [
+            -147,
+            144115188109410312
+          ],
+          [
+            211,
+            16383
+          ],
+          [
+            5208492444341520456,
+            1125899906842623
+          ],
+          [
+            -7161677110969590628,
+            -41
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 7,
+            "work": 11568,
+            "frontier": [
+              2572,
+              2867
+            ],
+            "minimum_fit_length": 7,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.41515410699992117,
+        "spent_cpu": 0.3132294850000008,
+        "native_exec": 346006,
+        "reverse_vectors": 0,
+        "total_vector_work": 346006,
+        "proof_wall": 0.0,
+        "forward_wall": 0.4151006369999095,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 346006,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.31287099999999946,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            -5073475546083758706,
+            35321811173376
+          ],
+          [
+            4611687118207516680,
+            2965947086361143593
+          ],
+          [
+            8,
+            134217727
+          ],
+          [
+            230,
+            2306970008632164352
+          ],
+          [
+            -147,
+            144115188109410312
+          ],
+          [
+            211,
+            16383
+          ],
+          [
+            5208492444341520456,
+            1125899906842623
+          ],
+          [
+            -7161677110969590628,
+            -41
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 462,
+        "backward_unique": 502,
+        "independent_vector_work": 2016
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-7-7",
+      "reference_length": 7,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 4,
+        "minimum_fit_length": 4,
+        "program": [
+          [
+            1,
+            [
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              2,
+              0
+            ]
+          ],
+          [
+            25,
+            [
+              3,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              0
+            ]
+          ]
+        ],
+        "program_text": "t0 = NEG(x1); t1 = XOR(t0, x0); t2 = ADD(t1, x0); t3 = XOR(t2, x0)",
+        "path": [
+          [
+            "NEG",
+            -1,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "ADD",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ]
+        ],
+        "start_input": 1,
+        "work": 11556,
+        "wall": 0.13831615300000522,
+        "samples": [
+          [
+            117,
+            5583611959241083900
+          ],
+          [
+            6944656592455360608,
+            281474976710655
+          ],
+          [
+            8589934591,
+            -50
+          ],
+          [
+            17592186044416,
+            7
+          ],
+          [
+            4611686018427387904,
+            8680820740569200760
+          ],
+          [
+            -2,
+            8388608
+          ],
+          [
+            -9223372036854775808,
+            1048575
+          ],
+          [
+            6655295901103053916,
+            -32768
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 1,
+            "lines": 4,
+            "work": 11556,
+            "frontier": [
+              2551,
+              2847
+            ],
+            "minimum_fit_length": 4,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "proved",
+        "program": [
+          [
+            1,
+            [
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              0,
+              2
+            ]
+          ],
+          [
+            25,
+            [
+              0,
+              3
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              0
+            ]
+          ]
+        ],
+        "lines": 4,
+        "program_text": "t0 = NEG(x1); t1 = XOR(x0, t0); t2 = ADD(x0, t1); t3 = XOR(t2, x0)",
+        "spent_wall": 0.11589715200000228,
+        "spent_cpu": 0.10508798200000058,
+        "native_exec": 131532,
+        "reverse_vectors": 0,
+        "total_vector_work": 131532,
+        "proof_wall": 0.014642490000028374,
+        "forward_wall": 0.1011114439999119,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 131532,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 71466,
+            "native_cpu": 0.08985900000000058,
+            "candidate_lines": 4,
+            "proof": "proved"
+          }
+        ],
+        "samples": [
+          [
+            117,
+            5583611959241083900
+          ],
+          [
+            6944656592455360608,
+            281474976710655
+          ],
+          [
+            8589934591,
+            -50
+          ],
+          [
+            17592186044416,
+            7
+          ],
+          [
+            4611686018427387904,
+            8680820740569200760
+          ],
+          [
+            -2,
+            8388608
+          ],
+          [
+            -9223372036854775808,
+            1048575
+          ],
+          [
+            6655295901103053916,
+            -32768
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 17,
+        "backward_unique": 85,
+        "independent_vector_work": 180
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-7-8",
+      "reference_length": 7,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 5,
+        "minimum_fit_length": 5,
+        "program": [
+          [
+            25,
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            26,
+            [
+              3,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              5,
+              0
+            ]
+          ]
+        ],
+        "program_text": "t0 = ADD(x0, x1); t1 = XOR(t0, x1); t2 = SUB(t1, x0); t3 = XOR(t2, x1); t4 = ADD(t3, x0)",
+        "path": [
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "SUB",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            0,
+            0
+          ]
+        ],
+        "start_input": 0,
+        "work": 11568,
+        "wall": 0.15273211999999603,
+        "samples": [
+          [
+            1295054731457034485,
+            79888896
+          ],
+          [
+            16252928,
+            34359738369
+          ],
+          [
+            -7851199073843862082,
+            4503599627370495
+          ],
+          [
+            70931694131085312,
+            18014398509481985
+          ],
+          [
+            -185,
+            239
+          ],
+          [
+            230,
+            576460477425516544
+          ],
+          [
+            9007199254740991,
+            16256
+          ],
+          [
+            65280,
+            4
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 5,
+            "work": 11568,
+            "frontier": [
+              2580,
+              2867
+            ],
+            "minimum_fit_length": 5,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.37423285499994563,
+        "spent_cpu": 0.3297675429999991,
+        "native_exec": 334182,
+        "reverse_vectors": 0,
+        "total_vector_work": 334182,
+        "proof_wall": 0.0,
+        "forward_wall": 0.3739886600000091,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 334182,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.3283240000000003,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            1295054731457034485,
+            79888896
+          ],
+          [
+            16252928,
+            34359738369
+          ],
+          [
+            -7851199073843862082,
+            4503599627370495
+          ],
+          [
+            70931694131085312,
+            18014398509481985
+          ],
+          [
+            -185,
+            239
+          ],
+          [
+            230,
+            576460477425516544
+          ],
+          [
+            9007199254740991,
+            16256
+          ],
+          [
+            65280,
+            4
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 83,
+        "backward_unique": 85,
+        "independent_vector_work": 360
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-7-9",
+      "reference_length": 7,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 7,
+        "minimum_fit_length": 7,
+        "program": [
+          [
+            25,
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              2,
+              0
+            ]
+          ],
+          [
+            26,
+            [
+              1,
+              3
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              5,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              6,
+              0
+            ]
+          ],
+          [
+            26,
+            [
+              0,
+              7
+            ]
+          ]
+        ],
+        "program_text": "t0 = ADD(x0, x0); t1 = XOR(t0, x0); t2 = SUB(x1, t1); t3 = XOR(t2, x1); t4 = ADD(t3, x1); t5 = XOR(t4, x0); t6 = SUB(x0, t5)",
+        "path": [
+          [
+            "ADD",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "SUB",
+            1,
+            1
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "SUB",
+            0,
+            1
+          ]
+        ],
+        "start_input": 0,
+        "work": 11568,
+        "wall": 0.27766143299993473,
+        "samples": [
+          [
+            49,
+            8796160131080
+          ],
+          [
+            86,
+            72057594037927937
+          ],
+          [
+            283726776524341248,
+            288230376151711743
+          ],
+          [
+            13510798882111488,
+            72198331593409536
+          ],
+          [
+            127,
+            219
+          ],
+          [
+            9306266417496064,
+            -4774451407313060419
+          ],
+          [
+            -243,
+            651061555542690057
+          ],
+          [
+            1125899906842624,
+            549755813888
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 7,
+            "work": 11568,
+            "frontier": [
+              2580,
+              2872
+            ],
+            "minimum_fit_length": 7,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.39714463600000727,
+        "spent_cpu": 0.36650036500000027,
+        "native_exec": 350419,
+        "reverse_vectors": 0,
+        "total_vector_work": 350419,
+        "proof_wall": 0.0,
+        "forward_wall": 0.3799922279999919,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 350419,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.3491900000000001,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            49,
+            8796160131080
+          ],
+          [
+            86,
+            72057594037927937
+          ],
+          [
+            283726776524341248,
+            288230376151711743
+          ],
+          [
+            13510798882111488,
+            72198331593409536
+          ],
+          [
+            127,
+            219
+          ],
+          [
+            9306266417496064,
+            -4774451407313060419
+          ],
+          [
+            -243,
+            651061555542690057
+          ],
+          [
+            1125899906842624,
+            549755813888
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 462,
+        "backward_unique": 502,
+        "independent_vector_work": 2016
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-7-10",
+      "reference_length": 7,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 5,
+        "minimum_fit_length": 5,
+        "program": [
+          [
+            23,
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            26,
+            [
+              2,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              3,
+              0
+            ]
+          ],
+          [
+            25,
+            [
+              4,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              5,
+              0
+            ]
+          ]
+        ],
+        "program_text": "t0 = XOR(x0, x1); t1 = SUB(t0, x0); t2 = XOR(t1, x0); t3 = ADD(t2, x1); t4 = XOR(t3, x0)",
+        "path": [
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "SUB",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ]
+        ],
+        "start_input": 0,
+        "work": 11556,
+        "wall": 0.14520838000009917,
+        "samples": [
+          [
+            2097151,
+            4611686018427387904
+          ],
+          [
+            252,
+            36028797018963967
+          ],
+          [
+            4051049678932293688,
+            255
+          ],
+          [
+            274877906945,
+            2097151
+          ],
+          [
+            524289,
+            17179869184
+          ],
+          [
+            1125920375046144,
+            8321499136
+          ],
+          [
+            4095,
+            9007199254740992
+          ],
+          [
+            70368744112128,
+            67108865
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 5,
+            "work": 11556,
+            "frontier": [
+              2543,
+              2845
+            ],
+            "minimum_fit_length": 5,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 2.6022077840000293,
+        "spent_cpu": 1.8395258840000004,
+        "native_exec": 365907,
+        "reverse_vectors": 0,
+        "total_vector_work": 365907,
+        "proof_wall": 1.0974865010000485,
+        "forward_wall": 1.5000544920000038,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 70099,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 37192,
+            "native_cpu": 0.03927499999999995,
+            "candidate_lines": 7,
+            "proof": "counterexample"
+          },
+          {
+            "examples": 9,
+            "native_exec": 121728,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 62843,
+            "native_cpu": 0.12965499999999963,
+            "candidate_lines": 7,
+            "proof": "counterexample"
+          },
+          {
+            "examples": 10,
+            "native_exec": 174080,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 95327,
+            "native_cpu": 0.7237600000000004,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            2097151,
+            4611686018427387904
+          ],
+          [
+            252,
+            36028797018963967
+          ],
+          [
+            4051049678932293688,
+            255
+          ],
+          [
+            274877906945,
+            2097151
+          ],
+          [
+            524289,
+            17179869184
+          ],
+          [
+            1125920375046144,
+            8321499136
+          ],
+          [
+            4095,
+            9007199254740992
+          ],
+          [
+            70368744112128,
+            67108865
+          ],
+          [
+            4294967295,
+            4294967293
+          ],
+          [
+            -9943386193943,
+            351843720888333
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 83,
+        "backward_unique": 85,
+        "independent_vector_work": 360
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-7-11",
+      "reference_length": 7,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 7,
+        "minimum_fit_length": 7,
+        "program": [
+          [
+            26,
+            [
+              1,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              2,
+              0
+            ]
+          ],
+          [
+            25,
+            [
+              3,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              1
+            ]
+          ],
+          [
+            26,
+            [
+              1,
+              5
+            ]
+          ],
+          [
+            23,
+            [
+              6,
+              0
+            ]
+          ],
+          [
+            25,
+            [
+              7,
+              1
+            ]
+          ]
+        ],
+        "program_text": "t0 = SUB(x1, x0); t1 = XOR(t0, x0); t2 = ADD(t1, x0); t3 = XOR(t2, x1); t4 = SUB(x1, t3); t5 = XOR(t4, x0); t6 = ADD(t5, x1)",
+        "path": [
+          [
+            "SUB",
+            1,
+            1
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "ADD",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "SUB",
+            1,
+            1
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "ADD",
+            1,
+            0
+          ]
+        ],
+        "start_input": 0,
+        "work": 11568,
+        "wall": 0.3691962439999088,
+        "samples": [
+          [
+            4398046511104,
+            137438953471
+          ],
+          [
+            7391284842892011874,
+            2323859606880649216
+          ],
+          [
+            4095,
+            4611686018964258816
+          ],
+          [
+            256,
+            5063812098665367110
+          ],
+          [
+            137,
+            255
+          ],
+          [
+            8796093005824,
+            -202
+          ],
+          [
+            268435455,
+            140737488355329
+          ],
+          [
+            53,
+            524287
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 7,
+            "work": 11568,
+            "frontier": [
+              2580,
+              2869
+            ],
+            "minimum_fit_length": 7,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.29880454999999984,
+        "spent_cpu": 0.2686090969999988,
+        "native_exec": 331762,
+        "reverse_vectors": 0,
+        "total_vector_work": 331762,
+        "proof_wall": 0.0,
+        "forward_wall": 0.29864392100000714,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 331762,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.2680290000000003,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            4398046511104,
+            137438953471
+          ],
+          [
+            7391284842892011874,
+            2323859606880649216
+          ],
+          [
+            4095,
+            4611686018964258816
+          ],
+          [
+            256,
+            5063812098665367110
+          ],
+          [
+            137,
+            255
+          ],
+          [
+            8796093005824,
+            -202
+          ],
+          [
+            268435455,
+            140737488355329
+          ],
+          [
+            53,
+            524287
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 462,
+        "backward_unique": 502,
+        "independent_vector_work": 2016
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-8-0",
+      "reference_length": 8,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 8,
+        "minimum_fit_length": 8,
+        "program": [
+          [
+            25,
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              2,
+              0
+            ]
+          ],
+          [
+            26,
+            [
+              3,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              0
+            ]
+          ],
+          [
+            25,
+            [
+              5,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              6,
+              1
+            ]
+          ],
+          [
+            26,
+            [
+              0,
+              7
+            ]
+          ],
+          [
+            23,
+            [
+              8,
+              0
+            ]
+          ]
+        ],
+        "program_text": "t0 = ADD(x1, x1); t1 = XOR(t0, x0); t2 = SUB(t1, x0); t3 = XOR(t2, x0); t4 = ADD(t3, x0); t5 = XOR(t4, x1); t6 = SUB(x0, t5); t7 = XOR(t6, x0)",
+        "path": [
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "SUB",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "ADD",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "SUB",
+            0,
+            1
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ]
+        ],
+        "start_input": 1,
+        "work": 11568,
+        "wall": 0.17153145899999345,
+        "samples": [
+          [
+            -6575527545160915129,
+            18014398509481984
+          ],
+          [
+            -146,
+            -8646770547062931454
+          ],
+          [
+            1048575,
+            79
+          ],
+          [
+            -2748926567846913575,
+            1073741823
+          ],
+          [
+            8212514573438898447,
+            137438429184
+          ],
+          [
+            -9223372036783471612,
+            4774451407313060418
+          ],
+          [
+            2251798739943424,
+            1125899906842625
+          ],
+          [
+            3,
+            8192
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 1,
+            "lines": 8,
+            "work": 11568,
+            "frontier": [
+              2579,
+              2868
+            ],
+            "minimum_fit_length": 8,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.4995201780000116,
+        "spent_cpu": 0.45188619500000016,
+        "native_exec": 347934,
+        "reverse_vectors": 0,
+        "total_vector_work": 347934,
+        "proof_wall": 0.0,
+        "forward_wall": 0.4994385659999807,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 347934,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.4469529999999988,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            -6575527545160915129,
+            18014398509481984
+          ],
+          [
+            -146,
+            -8646770547062931454
+          ],
+          [
+            1048575,
+            79
+          ],
+          [
+            -2748926567846913575,
+            1073741823
+          ],
+          [
+            8212514573438898447,
+            137438429184
+          ],
+          [
+            -9223372036783471612,
+            4774451407313060418
+          ],
+          [
+            2251798739943424,
+            1125899906842625
+          ],
+          [
+            3,
+            8192
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 462,
+        "backward_unique": 2868,
+        "independent_vector_work": 7020
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-8-1",
+      "reference_length": 8,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 8,
+        "minimum_fit_length": 8,
+        "program": [
+          [
+            23,
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              3,
+              0
+            ]
+          ],
+          [
+            26,
+            [
+              0,
+              4
+            ]
+          ],
+          [
+            23,
+            [
+              5,
+              0
+            ]
+          ],
+          [
+            25,
+            [
+              6,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              7,
+              1
+            ]
+          ],
+          [
+            26,
+            [
+              8,
+              1
+            ]
+          ]
+        ],
+        "program_text": "t0 = XOR(x0, x1); t1 = ADD(t0, x1); t2 = XOR(t1, x0); t3 = SUB(x0, t2); t4 = XOR(t3, x0); t5 = ADD(t4, x0); t6 = XOR(t5, x1); t7 = SUB(t6, x1)",
+        "path": [
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "SUB",
+            0,
+            1
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "ADD",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "SUB",
+            1,
+            0
+          ]
+        ],
+        "start_input": 0,
+        "work": 11568,
+        "wall": 0.12090653799998563,
+        "samples": [
+          [
+            4485090715960753726,
+            -550515156988104556
+          ],
+          [
+            3,
+            16777217
+          ],
+          [
+            -220,
+            524288
+          ],
+          [
+            28,
+            33554431
+          ],
+          [
+            -180430315143108416,
+            -2143181144127892661
+          ],
+          [
+            -3399988123389603632,
+            67108863
+          ],
+          [
+            4503599627370495,
+            -1590571341619513569
+          ],
+          [
+            4294967297,
+            25
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 8,
+            "work": 11568,
+            "frontier": [
+              2582,
+              2869
+            ],
+            "minimum_fit_length": 8,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.3517923360000168,
+        "spent_cpu": 0.3079754430000001,
+        "native_exec": 345347,
+        "reverse_vectors": 0,
+        "total_vector_work": 345347,
+        "proof_wall": 0.0,
+        "forward_wall": 0.35169625699995777,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 345347,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.30712399999999995,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            4485090715960753726,
+            -550515156988104556
+          ],
+          [
+            3,
+            16777217
+          ],
+          [
+            -220,
+            524288
+          ],
+          [
+            28,
+            33554431
+          ],
+          [
+            -180430315143108416,
+            -2143181144127892661
+          ],
+          [
+            -3399988123389603632,
+            67108863
+          ],
+          [
+            4503599627370495,
+            -1590571341619513569
+          ],
+          [
+            4294967297,
+            25
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 462,
+        "backward_unique": 2869,
+        "independent_vector_work": 7020
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-8-2",
+      "reference_length": 8,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 6,
+        "minimum_fit_length": 6,
+        "program": [
+          [
+            25,
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              2,
+              0
+            ]
+          ],
+          [
+            26,
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              0
+            ]
+          ],
+          [
+            25,
+            [
+              5,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              6,
+              0
+            ]
+          ]
+        ],
+        "program_text": "t0 = ADD(x0, x1); t1 = XOR(t0, x0); t2 = SUB(t1, x1); t3 = XOR(t2, x0); t4 = ADD(t3, x0); t5 = XOR(t4, x0)",
+        "path": [
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "SUB",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "ADD",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ]
+        ],
+        "start_input": 0,
+        "work": 11568,
+        "wall": 0.20718592600007923,
+        "samples": [
+          [
+            -8632906797707303673,
+            2199023255552
+          ],
+          [
+            2305838611167182848,
+            13510798882115584
+          ],
+          [
+            4398046511104,
+            -230
+          ],
+          [
+            209,
+            1152921504606846975
+          ],
+          [
+            1099511627775,
+            -217020518514230020
+          ],
+          [
+            131040,
+            2305843004918726656
+          ],
+          [
+            -6480784504542271260,
+            193
+          ],
+          [
+            1374391631905,
+            2199023255552
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 6,
+            "work": 11568,
+            "frontier": [
+              2576,
+              2861
+            ],
+            "minimum_fit_length": 6,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 1.0035621050000145,
+        "spent_cpu": 0.7218196340000009,
+        "native_exec": 364576,
+        "reverse_vectors": 0,
+        "total_vector_work": 364576,
+        "proof_wall": 0.5485748799999328,
+        "forward_wall": 0.4500679330000139,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 17350,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 12673,
+            "native_cpu": 0.018428999999999363,
+            "candidate_lines": 6,
+            "proof": "counterexample"
+          },
+          {
+            "examples": 9,
+            "native_exec": 347226,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.36566599999999916,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            -8632906797707303673,
+            2199023255552
+          ],
+          [
+            2305838611167182848,
+            13510798882115584
+          ],
+          [
+            4398046511104,
+            -230
+          ],
+          [
+            209,
+            1152921504606846975
+          ],
+          [
+            1099511627775,
+            -217020518514230020
+          ],
+          [
+            131040,
+            2305843004918726656
+          ],
+          [
+            -6480784504542271260,
+            193
+          ],
+          [
+            1374391631905,
+            2199023255552
+          ],
+          [
+            7733837231408788959,
+            693471636514575942
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 83,
+        "backward_unique": 502,
+        "independent_vector_work": 1224
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-8-3",
+      "reference_length": 8,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 8,
+        "minimum_fit_length": 8,
+        "program": [
+          [
+            25,
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              2,
+              0
+            ]
+          ],
+          [
+            26,
+            [
+              3,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              0
+            ]
+          ],
+          [
+            25,
+            [
+              5,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              6,
+              0
+            ]
+          ],
+          [
+            26,
+            [
+              0,
+              7
+            ]
+          ],
+          [
+            23,
+            [
+              8,
+              0
+            ]
+          ]
+        ],
+        "program_text": "t0 = ADD(x0, x1); t1 = XOR(t0, x0); t2 = SUB(t1, x0); t3 = XOR(t2, x0); t4 = ADD(t3, x1); t5 = XOR(t4, x0); t6 = SUB(x0, t5); t7 = XOR(t6, x0)",
+        "path": [
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "SUB",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "SUB",
+            0,
+            1
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ]
+        ],
+        "start_input": 0,
+        "work": 11568,
+        "wall": 0.14543774300000223,
+        "samples": [
+          [
+            3,
+            8589934591
+          ],
+          [
+            1023,
+            2146435072
+          ],
+          [
+            -84,
+            -5642533481369980495
+          ],
+          [
+            288230376151711743,
+            576460752303423487
+          ],
+          [
+            8192,
+            1
+          ],
+          [
+            2319673691564873092,
+            145
+          ],
+          [
+            -5150981959439363278,
+            225
+          ],
+          [
+            205,
+            5415818809072302631
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 8,
+            "work": 11568,
+            "frontier": [
+              2565,
+              2859
+            ],
+            "minimum_fit_length": 8,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.40069621399993594,
+        "spent_cpu": 0.3555494390000007,
+        "native_exec": 345281,
+        "reverse_vectors": 0,
+        "total_vector_work": 345281,
+        "proof_wall": 0.0,
+        "forward_wall": 0.4006028400000332,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 345281,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.3549199999999999,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            3,
+            8589934591
+          ],
+          [
+            1023,
+            2146435072
+          ],
+          [
+            -84,
+            -5642533481369980495
+          ],
+          [
+            288230376151711743,
+            576460752303423487
+          ],
+          [
+            8192,
+            1
+          ],
+          [
+            2319673691564873092,
+            145
+          ],
+          [
+            -5150981959439363278,
+            225
+          ],
+          [
+            205,
+            5415818809072302631
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 462,
+        "backward_unique": 2859,
+        "independent_vector_work": 7020
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-8-4",
+      "reference_length": 8,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 6,
+        "minimum_fit_length": 6,
+        "program": [
+          [
+            23,
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            26,
+            [
+              1,
+              2
+            ]
+          ],
+          [
+            23,
+            [
+              3,
+              0
+            ]
+          ],
+          [
+            25,
+            [
+              4,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              5,
+              0
+            ]
+          ],
+          [
+            26,
+            [
+              0,
+              6
+            ]
+          ]
+        ],
+        "program_text": "t0 = XOR(x0, x1); t1 = SUB(x1, t0); t2 = XOR(t1, x0); t3 = ADD(t2, x1); t4 = XOR(t3, x0); t5 = SUB(x0, t4)",
+        "path": [
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "SUB",
+            1,
+            1
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "SUB",
+            0,
+            1
+          ]
+        ],
+        "start_input": 0,
+        "work": 11544,
+        "wall": 0.17978505000007772,
+        "samples": [
+          [
+            144115188075855872,
+            2893606913523066920
+          ],
+          [
+            0,
+            4503599627370495
+          ],
+          [
+            4611686018427387904,
+            34359738368
+          ],
+          [
+            7161677110969590627,
+            292733977926567176
+          ],
+          [
+            1048576,
+            -286505090440112917
+          ],
+          [
+            268304384,
+            140737488355320
+          ],
+          [
+            197,
+            16
+          ],
+          [
+            -2748926567846913575,
+            -1953184666628070172
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 6,
+            "work": 11544,
+            "frontier": [
+              2523,
+              2847
+            ],
+            "minimum_fit_length": 6,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.4565781460000835,
+        "spent_cpu": 0.416389778000001,
+        "native_exec": 351791,
+        "reverse_vectors": 0,
+        "total_vector_work": 351791,
+        "proof_wall": 0.0,
+        "forward_wall": 0.4565006620000531,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 351791,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.4159360000000003,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            144115188075855872,
+            2893606913523066920
+          ],
+          [
+            0,
+            4503599627370495
+          ],
+          [
+            4611686018427387904,
+            34359738368
+          ],
+          [
+            7161677110969590627,
+            292733977926567176
+          ],
+          [
+            1048576,
+            -286505090440112917
+          ],
+          [
+            268304384,
+            140737488355320
+          ],
+          [
+            197,
+            16
+          ],
+          [
+            -2748926567846913575,
+            -1953184666628070172
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 83,
+        "backward_unique": 502,
+        "independent_vector_work": 1224
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-8-5",
+      "reference_length": 8,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 6,
+        "minimum_fit_length": 6,
+        "program": [
+          [
+            25,
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            26,
+            [
+              1,
+              3
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              0
+            ]
+          ],
+          [
+            25,
+            [
+              5,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              6,
+              1
+            ]
+          ]
+        ],
+        "program_text": "t0 = ADD(x0, x0); t1 = XOR(t0, x1); t2 = SUB(x1, t1); t3 = XOR(t2, x0); t4 = ADD(t3, x1); t5 = XOR(t4, x1)",
+        "path": [
+          [
+            "ADD",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "SUB",
+            1,
+            1
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ]
+        ],
+        "start_input": 0,
+        "work": 11568,
+        "wall": 0.14106355599994913,
+        "samples": [
+          [
+            -135,
+            66
+          ],
+          [
+            175,
+            -8734945460059700882
+          ],
+          [
+            262144,
+            -8319119876378817396
+          ],
+          [
+            4398046511103,
+            255
+          ],
+          [
+            27021597764239360,
+            -2167153099294338357
+          ],
+          [
+            2305843009213767936,
+            288230376151711743
+          ],
+          [
+            3544668469065756977,
+            2097151
+          ],
+          [
+            34359738369,
+            134
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 6,
+            "work": 11568,
+            "frontier": [
+              2577,
+              2872
+            ],
+            "minimum_fit_length": 6,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.26913448999994216,
+        "spent_cpu": 0.23896461000000002,
+        "native_exec": 341633,
+        "reverse_vectors": 0,
+        "total_vector_work": 341633,
+        "proof_wall": 0.0,
+        "forward_wall": 0.26905086300007497,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 341633,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.238506000000001,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            -135,
+            66
+          ],
+          [
+            175,
+            -8734945460059700882
+          ],
+          [
+            262144,
+            -8319119876378817396
+          ],
+          [
+            4398046511103,
+            255
+          ],
+          [
+            27021597764239360,
+            -2167153099294338357
+          ],
+          [
+            2305843009213767936,
+            288230376151711743
+          ],
+          [
+            3544668469065756977,
+            2097151
+          ],
+          [
+            34359738369,
+            134
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 83,
+        "backward_unique": 502,
+        "independent_vector_work": 1224
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-8-6",
+      "reference_length": 8,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 8,
+        "minimum_fit_length": 8,
+        "program": [
+          [
+            25,
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            26,
+            [
+              1,
+              3
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              5,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              6,
+              0
+            ]
+          ],
+          [
+            26,
+            [
+              0,
+              7
+            ]
+          ],
+          [
+            23,
+            [
+              8,
+              0
+            ]
+          ]
+        ],
+        "program_text": "t0 = ADD(x0, x1); t1 = XOR(t0, x1); t2 = SUB(x1, t1); t3 = XOR(t2, x1); t4 = ADD(t3, x1); t5 = XOR(t4, x0); t6 = SUB(x0, t5); t7 = XOR(t6, x0)",
+        "path": [
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "SUB",
+            1,
+            1
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "SUB",
+            0,
+            1
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ]
+        ],
+        "start_input": 0,
+        "work": 11520,
+        "wall": 0.1234775109999191,
+        "samples": [
+          [
+            1073741823,
+            144115188075855871
+          ],
+          [
+            212,
+            9
+          ],
+          [
+            524288,
+            134217729
+          ],
+          [
+            3038287259199220266,
+            -141
+          ],
+          [
+            4611686018427387904,
+            1591483802437686806
+          ],
+          [
+            4294967296,
+            -4195730024608447035
+          ],
+          [
+            132,
+            -2459565876494606883
+          ],
+          [
+            2097152,
+            36028797018963960
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 8,
+            "work": 11520,
+            "frontier": [
+              2505,
+              2858
+            ],
+            "minimum_fit_length": 8,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.6812689399999954,
+        "spent_cpu": 0.42035743599999975,
+        "native_exec": 335036,
+        "reverse_vectors": 0,
+        "total_vector_work": 335036,
+        "proof_wall": 0.0,
+        "forward_wall": 0.6811989400000584,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 335036,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.4193359999999977,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            1073741823,
+            144115188075855871
+          ],
+          [
+            212,
+            9
+          ],
+          [
+            524288,
+            134217729
+          ],
+          [
+            3038287259199220266,
+            -141
+          ],
+          [
+            4611686018427387904,
+            1591483802437686806
+          ],
+          [
+            4294967296,
+            -4195730024608447035
+          ],
+          [
+            132,
+            -2459565876494606883
+          ],
+          [
+            2097152,
+            36028797018963960
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 458,
+        "backward_unique": 2858,
+        "independent_vector_work": 7020
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-8-7",
+      "reference_length": 8,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 8,
+        "minimum_fit_length": 8,
+        "program": [
+          [
+            23,
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              2,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            26,
+            [
+              4,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              5,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              6,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              7,
+              1
+            ]
+          ],
+          [
+            26,
+            [
+              1,
+              8
+            ]
+          ]
+        ],
+        "program_text": "t0 = XOR(x0, x1); t1 = ADD(t0, x0); t2 = XOR(t1, x1); t3 = SUB(t2, x1); t4 = XOR(t3, x1); t5 = ADD(t4, x1); t6 = XOR(t5, x1); t7 = SUB(x1, t6)",
+        "path": [
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "SUB",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "SUB",
+            1,
+            1
+          ]
+        ],
+        "start_input": 0,
+        "work": 11568,
+        "wall": 0.14369694000004074,
+        "samples": [
+          [
+            133955584,
+            -214
+          ],
+          [
+            35184372088832,
+            35184372088832
+          ],
+          [
+            42,
+            32
+          ],
+          [
+            536870911,
+            290622913453817860
+          ],
+          [
+            288230376153808896,
+            3
+          ],
+          [
+            144115188075855873,
+            2459565876494606882
+          ],
+          [
+            131071,
+            -130
+          ],
+          [
+            5136152271503443783,
+            2047
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 8,
+            "work": 11568,
+            "frontier": [
+              2580,
+              2865
+            ],
+            "minimum_fit_length": 8,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.33705061700004535,
+        "spent_cpu": 0.3271459899999982,
+        "native_exec": 336750,
+        "reverse_vectors": 0,
+        "total_vector_work": 336750,
+        "proof_wall": 0.0,
+        "forward_wall": 0.33698925200008034,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 336750,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.3266409999999986,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            133955584,
+            -214
+          ],
+          [
+            35184372088832,
+            35184372088832
+          ],
+          [
+            42,
+            32
+          ],
+          [
+            536870911,
+            290622913453817860
+          ],
+          [
+            288230376153808896,
+            3
+          ],
+          [
+            144115188075855873,
+            2459565876494606882
+          ],
+          [
+            131071,
+            -130
+          ],
+          [
+            5136152271503443783,
+            2047
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 462,
+        "backward_unique": 2865,
+        "independent_vector_work": 7020
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-8-8",
+      "reference_length": 8,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 8,
+        "minimum_fit_length": 8,
+        "program": [
+          [
+            26,
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              0
+            ]
+          ],
+          [
+            26,
+            [
+              5,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              6,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              7,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              8,
+              1
+            ]
+          ]
+        ],
+        "program_text": "t0 = SUB(x0, x1); t1 = XOR(t0, x1); t2 = ADD(t1, x1); t3 = XOR(t2, x0); t4 = SUB(t3, x1); t5 = XOR(t4, x1); t6 = ADD(t5, x0); t7 = XOR(t6, x1)",
+        "path": [
+          [
+            "SUB",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "SUB",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ]
+        ],
+        "start_input": 0,
+        "work": 11568,
+        "wall": 0.20944646399993871,
+        "samples": [
+          [
+            -6799976246779207263,
+            1153765930073849888
+          ],
+          [
+            9007199254740991,
+            -2282378394896606922
+          ],
+          [
+            17179869184,
+            7523377975159973992
+          ],
+          [
+            17596497788928,
+            210
+          ],
+          [
+            -5570193308531903822,
+            -4553588581106085610
+          ],
+          [
+            33554432,
+            8796093022207
+          ],
+          [
+            137438953471,
+            4611686018427322368
+          ],
+          [
+            -9112934577938470570,
+            1073741824
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 8,
+            "work": 11568,
+            "frontier": [
+              2580,
+              2869
+            ],
+            "minimum_fit_length": 8,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.34464563200003795,
+        "spent_cpu": 0.315521425,
+        "native_exec": 347371,
+        "reverse_vectors": 0,
+        "total_vector_work": 347371,
+        "proof_wall": 0.0,
+        "forward_wall": 0.34457175399995776,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 347371,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.31507799999999975,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            -6799976246779207263,
+            1153765930073849888
+          ],
+          [
+            9007199254740991,
+            -2282378394896606922
+          ],
+          [
+            17179869184,
+            7523377975159973992
+          ],
+          [
+            17596497788928,
+            210
+          ],
+          [
+            -5570193308531903822,
+            -4553588581106085610
+          ],
+          [
+            33554432,
+            8796093022207
+          ],
+          [
+            137438953471,
+            4611686018427322368
+          ],
+          [
+            -9112934577938470570,
+            1073741824
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 462,
+        "backward_unique": 2869,
+        "independent_vector_work": 7020
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-8-9",
+      "reference_length": 8,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 8,
+        "minimum_fit_length": 8,
+        "program": [
+          [
+            25,
+            [
+              1,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            26,
+            [
+              3,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              5,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              6,
+              1
+            ]
+          ],
+          [
+            26,
+            [
+              1,
+              7
+            ]
+          ],
+          [
+            23,
+            [
+              8,
+              1
+            ]
+          ]
+        ],
+        "program_text": "t0 = ADD(x1, x1); t1 = XOR(t0, x1); t2 = SUB(t1, x0); t3 = XOR(t2, x1); t4 = ADD(t3, x1); t5 = XOR(t4, x1); t6 = SUB(x1, t5); t7 = XOR(t6, x1)",
+        "path": [
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "SUB",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "SUB",
+            1,
+            1
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ]
+        ],
+        "start_input": 1,
+        "work": 11568,
+        "wall": 0.13414249299989933,
+        "samples": [
+          [
+            6004234345560363859,
+            524288
+          ],
+          [
+            -233,
+            33554432
+          ],
+          [
+            2251799813685248,
+            4295147520
+          ],
+          [
+            3,
+            9290873254740032
+          ],
+          [
+            2199023255551,
+            274877906943
+          ],
+          [
+            -5714873654208057168,
+            3617008641903833650
+          ],
+          [
+            26396877389824,
+            -225
+          ],
+          [
+            182,
+            124
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 1,
+            "lines": 8,
+            "work": 11568,
+            "frontier": [
+              2570,
+              2853
+            ],
+            "minimum_fit_length": 8,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.29962322099993344,
+        "spent_cpu": 0.2665994660000024,
+        "native_exec": 347908,
+        "reverse_vectors": 0,
+        "total_vector_work": 347908,
+        "proof_wall": 0.0,
+        "forward_wall": 0.2995401960000663,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 347908,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.2661420000000021,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            6004234345560363859,
+            524288
+          ],
+          [
+            -233,
+            33554432
+          ],
+          [
+            2251799813685248,
+            4295147520
+          ],
+          [
+            3,
+            9290873254740032
+          ],
+          [
+            2199023255551,
+            274877906943
+          ],
+          [
+            -5714873654208057168,
+            3617008641903833650
+          ],
+          [
+            26396877389824,
+            -225
+          ],
+          [
+            182,
+            124
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 462,
+        "backward_unique": 2853,
+        "independent_vector_work": 7020
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-8-10",
+      "reference_length": 8,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 8,
+        "minimum_fit_length": 8,
+        "program": [
+          [
+            23,
+            [
+              0,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              3,
+              1
+            ]
+          ],
+          [
+            26,
+            [
+              0,
+              4
+            ]
+          ],
+          [
+            23,
+            [
+              5,
+              0
+            ]
+          ],
+          [
+            25,
+            [
+              6,
+              1
+            ]
+          ],
+          [
+            23,
+            [
+              7,
+              1
+            ]
+          ],
+          [
+            26,
+            [
+              0,
+              8
+            ]
+          ]
+        ],
+        "program_text": "t0 = XOR(x0, x1); t1 = ADD(t0, x1); t2 = XOR(t1, x1); t3 = SUB(x0, t2); t4 = XOR(t3, x0); t5 = ADD(t4, x1); t6 = XOR(t5, x1); t7 = SUB(x0, t6)",
+        "path": [
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "SUB",
+            0,
+            1
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "ADD",
+            1,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "SUB",
+            0,
+            1
+          ]
+        ],
+        "start_input": 0,
+        "work": 11568,
+        "wall": 0.22467606499992598,
+        "samples": [
+          [
+            181,
+            211
+          ],
+          [
+            540431955284459520,
+            549755813887
+          ],
+          [
+            4412750543122677053,
+            83
+          ],
+          [
+            1099511627776,
+            194
+          ],
+          [
+            6799976246779207262,
+            9223372036854775807
+          ],
+          [
+            -1631796868022785013,
+            16384
+          ],
+          [
+            16383,
+            -3255307777713450286
+          ],
+          [
+            67553994410557440,
+            -2380763598024053954
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 8,
+            "work": 11568,
+            "frontier": [
+              2581,
+              2871
+            ],
+            "minimum_fit_length": 8,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.5075703700000531,
+        "spent_cpu": 0.4269442760000004,
+        "native_exec": 344871,
+        "reverse_vectors": 0,
+        "total_vector_work": 344871,
+        "proof_wall": 0.0,
+        "forward_wall": 0.5073433770000975,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 344871,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.42433400000000177,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            181,
+            211
+          ],
+          [
+            540431955284459520,
+            549755813887
+          ],
+          [
+            4412750543122677053,
+            83
+          ],
+          [
+            1099511627776,
+            194
+          ],
+          [
+            6799976246779207262,
+            9223372036854775807
+          ],
+          [
+            -1631796868022785013,
+            16384
+          ],
+          [
+            16383,
+            -3255307777713450286
+          ],
+          [
+            67553994410557440,
+            -2380763598024053954
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 462,
+        "backward_unique": 2871,
+        "independent_vector_work": 7020
+      },
+      "fresh_evaluations": 256
+    },
+    {
+      "id": "chain-8-11",
+      "reference_length": 8,
+      "chain": {
+        "status": "proved",
+        "minimum_chain_length": 6,
+        "minimum_fit_length": 6,
+        "program": [
+          [
+            25,
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              2,
+              0
+            ]
+          ],
+          [
+            26,
+            [
+              1,
+              3
+            ]
+          ],
+          [
+            23,
+            [
+              4,
+              1
+            ]
+          ],
+          [
+            25,
+            [
+              5,
+              0
+            ]
+          ],
+          [
+            23,
+            [
+              6,
+              1
+            ]
+          ]
+        ],
+        "program_text": "t0 = ADD(x0, x0); t1 = XOR(t0, x0); t2 = SUB(x1, t1); t3 = XOR(t2, x1); t4 = ADD(t3, x0); t5 = XOR(t4, x1)",
+        "path": [
+          [
+            "ADD",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            0,
+            0
+          ],
+          [
+            "SUB",
+            1,
+            1
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ],
+          [
+            "ADD",
+            0,
+            0
+          ],
+          [
+            "XOR",
+            1,
+            0
+          ]
+        ],
+        "start_input": 0,
+        "work": 11568,
+        "wall": 0.21321585200007576,
+        "samples": [
+          [
+            -8461470183626259574,
+            2147483648
+          ],
+          [
+            -10,
+            9007199254740992
+          ],
+          [
+            1291919914263138704,
+            129
+          ],
+          [
+            2621696,
+            8589934591
+          ],
+          [
+            7451037802321897319,
+            1099511627775
+          ],
+          [
+            -205,
+            18014398509481983
+          ],
+          [
+            -2821266740684990248,
+            -180
+          ],
+          [
+            140737488355328,
+            8970181431921507452
+          ]
+        ],
+        "rounds": [
+          {
+            "status": "fit",
+            "start": 0,
+            "lines": 6,
+            "work": 11568,
+            "frontier": [
+              2572,
+              2864
+            ],
+            "minimum_fit_length": 6,
+            "complete": true
+          }
+        ]
+      },
+      "native_long": {
+        "mode": "long_direct",
+        "status": "no_fit_within_budget",
+        "program": null,
+        "lines": null,
+        "spent_wall": 0.3094346880000103,
+        "spent_cpu": 0.2739585449999993,
+        "native_exec": 347489,
+        "reverse_vectors": 0,
+        "total_vector_work": 347489,
+        "proof_wall": 0.0,
+        "forward_wall": 0.3093617219999487,
+        "backward_wall": 0.0,
+        "rounds": [
+          {
+            "examples": 8,
+            "native_exec": 347489,
+            "reverse_vectors": 0,
+            "frontier_size": 0,
+            "native_values": 160000,
+            "native_cpu": 0.2735510000000012,
+            "candidate_lines": null
+          }
+        ],
+        "samples": [
+          [
+            -8461470183626259574,
+            2147483648
+          ],
+          [
+            -10,
+            9007199254740992
+          ],
+          [
+            1291919914263138704,
+            129
+          ],
+          [
+            2621696,
+            8589934591
+          ],
+          [
+            7451037802321897319,
+            1099511627775
+          ],
+          [
+            -205,
+            18014398509481983
+          ],
+          [
+            -2821266740684990248,
+            -180
+          ],
+          [
+            140737488355328,
+            8970181431921507452
+          ]
+        ]
+      },
+      "independent_minimality": {
+        "no_shorter_fit": true,
+        "forward_unique": 83,
+        "backward_unique": 502,
+        "independent_vector_work": 1224
+      },
+      "fresh_evaluations": 256
+    }
+  ]
+}

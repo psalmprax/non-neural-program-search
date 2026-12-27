@@ -77,7 +77,11 @@ static void *xr(void *p) {
  * every cell is aligned (with one-byte cells, as in the DeepCoder vocabulary, OFF is 1 and records are as before) */
 #define OFF ((size_t)_Alignof(cell))
 #define CRASH (-2)
-#define MAXV 8           /* inputs (at most 2) + lines (at most 6) */
+#ifdef XE_LONG
+#define MAXV 10          /* opt-in: at most two inputs + eight lines */
+#else
+#define MAXV 8
+#endif
 
 #define DOM_PART 1
 #include DOM
@@ -277,6 +281,9 @@ typedef struct {
     uint32_t VARS[MAXV];
     int8_t VT[MAXV];
     int NV;
+    const cell *MT_CELLS;   /* caller-owned sorted, unique target cell tuples */
+    const int *MT_LENS;     /* additional suffix lines */
+    int MT_COUNT, MT_NEX, MT_TOTAL, MT_HIT;
 } xg6_t;
 static const xg6_t xg6_init = { .TARGET = NULL, .REC = NULL };
 XGROUP(xg6_t, xg6, { .TARGET = NULL, .REC = NULL })
@@ -288,6 +295,41 @@ XGROUP(xg6_t, xg6, { .TARGET = NULL, .REC = NULL })
 #define VARS (XG(xg6).VARS)
 #define VT (XG(xg6).VT)
 #define NV (XG(xg6).NV)
+#define MT_CELLS (XG(xg6).MT_CELLS)
+#define MT_LENS (XG(xg6).MT_LENS)
+#define MT_COUNT (XG(xg6).MT_COUNT)
+#define MT_NEX (XG(xg6).MT_NEX)
+#define MT_TOTAL (XG(xg6).MT_TOTAL)
+#define MT_HIT (XG(xg6).MT_HIT)
+
+/* Optional prefix target index. Caller retains both arrays until the search
+ * returns and resets immediately after it. Stable native-cell byte ordering,
+ * exact memcmp equality, no hash-collision acceptance. */
+int xe_set_multitarget(const cell *targets, const int *lengths, int count, int nex, int total) { XE_ENSURE();
+    MT_CELLS = NULL; MT_LENS = NULL; MT_COUNT = 0; MT_HIT = -1;
+    if (count == 0) return 1;
+    if (!targets || !lengths || count < 0 || count > 32768 || nex < 1 || nex > MAXEX || total < 1 || total > 8) return 0;
+    size_t stride = (size_t)nex * sizeof(cell);
+    for (int i = 0; i < count; i++) {
+        if (lengths[i] < 0 || lengths[i] >= total) return 0;
+        if (i && memcmp(targets + (size_t)(i - 1) * nex, targets + (size_t)i * nex, stride) >= 0) return 0;
+    }
+    MT_CELLS = targets; MT_LENS = lengths; MT_COUNT = count; MT_NEX = nex; MT_TOTAL = total;
+    return 1;
+}
+static int mt_match(const uint8_t *rec, int lines) {
+    if (!MT_COUNT || rec[0] != (uint8_t)TT) return -1;
+    size_t stride = (size_t)NEX * sizeof(cell);
+    int lo = 0, hi = MT_COUNT;
+    while (lo < hi) {
+        int mid = lo + (hi - lo) / 2;
+        int c = memcmp(rec + OFF, MT_CELLS + (size_t)mid * NEX, stride);
+        if (c < 0) hi = mid;
+        else if (c > 0) lo = mid + 1;
+        else return lines + MT_LENS[mid] <= MT_TOTAL ? mid : -1;
+    }
+    return -1;
+}
 
 static int exec_line(int f, uint32_t a, uint32_t b, uint8_t *rec, int last) {
     rec[0] = (uint8_t)RT[f];
@@ -320,7 +362,7 @@ static void load(int nin, const int8_t *in_types, const cell *in_cells, int ttyp
 }
 
 /* ------------------------------------------------------------------------------------------- mode B / C (oe.c) */
-typedef struct { uint8_t n, unused; uint32_t ids[6]; } skey;
+typedef struct { uint8_t n, unused; uint32_t ids[MAXV - 2]; } skey;
 /* globals, group 7: ST, stcap, nst */
 typedef struct {
     skey *ST;
@@ -429,7 +471,7 @@ static int dfs(int k, int d, unsigned unused) {
     int last = (k == d - 1);
     int need[2], nneed = 0;
     if (last) {
-        for (int i = 0; i < NV - NIN; i++) if (unused >> i & 1) need[nneed++] = NIN + i;
+        for (int i = 0; i < NV - NIN; i++) if (unused >> i & 1) { if (nneed == 2) return 0; need[nneed++] = NIN + i; }
         if (nneed > 2) return 0;
     }
     for (int pi = 0; pi < NFUN; pi++) {
@@ -486,8 +528,13 @@ int xe_exact(int nin, const int8_t *in_types, const cell *in_cells, int ttype, c
 }
 
 /* ------------------------------------------------------------------------------------------- the search of oeg.c */
+#ifdef XE_LONG
+#define GL 8
+#define GA 7
+#else
 #define GL 6
 #define GA 5
+#endif
 #define MAXB 512
 #define MAXSLOT (2 + NFUN)
 #define NKS 14                                      /* comparisons of a sequence slot */
@@ -1075,8 +1122,12 @@ static int g_try(int f, uint32_t a, uint32_t b, int binary, int reuse) {
     NEXEC++;
     if (over()) return -1;
     int last = lines == MAXL;
-    if (!exec_line(f, a, b, REC, last)) return 0;
-    if (last) { GFOUND = 1; GFF = f; GFA = a; GFB = b; GLINES = lines; return 1; }
+    if (!exec_line(f, a, b, REC, last && !MT_COUNT)) return 0;
+    if (MT_COUNT) {
+        int hit = mt_match(REC, lines);
+        if (hit >= 0) { MT_HIT = hit; GFOUND = 1; GFF = f; GFA = a; GFB = b; GLINES = lines; return 1; }
+        if (last) return 0;
+    } else if (last) { GFOUND = 1; GFF = f; GFA = a; GFB = b; GLINES = lines; return 1; }
     if (MAXVALS && (long long)nval >= MAXVALS) { CAPHIT = 1; STOP = 1; return -1; }
     int isnew;
     uint32_t id = vs_intern(REC, &isnew);
@@ -1104,7 +1155,7 @@ static int g_try(int f, uint32_t a, uint32_t b, int binary, int reuse) {
     int base = GCOST[f] + (reuse == 2 ? GBA[b] : GBA[a]) + (binary && !reuse ? GBA[b] : 0);
     if (base > 65000) base = 65000;
     GBA[id] = (uint16_t)base;
-    if (!memcmp(REC, TARGET, OFF + (size_t)NFIT * sizeof(cell))) { GFOUND = 2; GFA = id; GLINES = nu; return 1; }
+    if (!MT_COUNT && !memcmp(REC, TARGET, OFF + (size_t)NFIT * sizeof(cell))) { GFOUND = 2; GFA = id; GLINES = nu; return 1; }
     int pen = 0;
     float x[NFTMAX];
     int width = 0;
@@ -1325,7 +1376,8 @@ int xe_search(int nin, const int8_t *in_types, const cell *in_cells, int ttype, 
               long long *out, double *cpu_out) { XE_ENSURE();
     memset(out, 0, 64 * sizeof(long long));
     *cpu_out = 0.0;
-    if (nin < 0 || nin > 2 || nex < 1 || nex > MAXEX || maxl < 1) { out[56] = 2; return -3; }
+    if (nin < 0 || nin > 2 || nex < 1 || nex > MAXEX || maxl < 1 || (MT_COUNT && (MT_NEX != nex || maxl > MT_TOTAL))) { out[56] = 2; return -3; }
+    MT_HIT = -1;
     jmp_buf jb;
     if (setjmp(jb)) { XJ = NULL; free_growing(); memset(out, 0, 64 * sizeof(long long)); out[56] = 1; return -2; }
     XJ = &jb;
@@ -1403,6 +1455,7 @@ int xe_search(int nin, const int8_t *in_types, const cell *in_cells, int ttype, 
     }
 #endif
     if (r == 1) { prog_out(out); out[2] = NEXEC; }
+    if (MT_COUNT) out[61] = MT_HIT + 1;
     *cpu_out = cpu() - T0CPU;
     XJ = NULL;
     return (int)out[0];

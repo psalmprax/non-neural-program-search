@@ -1,0 +1,6 @@
+{
+  "arbitrary_rational_coefficients_cases": 12,
+  "including_zero_and_polynomial_controls": 2,
+  "unseen_exact_predictions": 96,
+  "contradictory_repeated_measurements_rejected": 12
+}
