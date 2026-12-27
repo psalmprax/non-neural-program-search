@@ -159,4 +159,3 @@ def test_sealed_policy_routes_fresh_only_and_refuses_fallback(monkeypatch):
         discover(train, DiscoveryBudget(), evidence, sealed_worker=True)
     with pytest.raises(ValueError, match="sealed worker"):
         discover(train, budget, evidence, sealed_worker=1)
-

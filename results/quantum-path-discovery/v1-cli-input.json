@@ -1,0 +1,1 @@
+{"n":3,"gates":[["H",0],["CX",0,1],["CX",1,2],["T",2]],"queries":[{"mode":"amplitude","index":7},{"mode":"marginal","assignments":[[0,0],[2,0]]},{"mode":"pauli","paulis":[[0,"X"],[1,"X"],[2,"X"]]},{"mode":"samples","shots":8,"seed":919}]}
