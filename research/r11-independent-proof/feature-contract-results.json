@@ -1,0 +1,7 @@
+{
+  "source_sha256": "624edf34c76a93afa97352964280a943c550b291546a487c8d1af2dfb738a49f",
+  "fixture_sha256": "ae419ec926e02b10b0ec42e64598c95811397b5229fe9b9b1f6e06a7fa1285fb",
+  "feature_vectors_exactly_equal": 2031,
+  "features_per_vector": 59,
+  "scope": "pure source definition extraction for exact feature contract; no Torch dependency or model execution"
+}

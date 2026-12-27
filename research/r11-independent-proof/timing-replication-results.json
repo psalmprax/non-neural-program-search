@@ -1,0 +1,609 @@
+{
+  "scope": "three interleaved single-core repetitions; model setup excluded, fresh bounded per-run caches; exact node/count invariance, process RSS includes all models",
+  "fixture_sha256": "c8e3ccaea07b8186f6f194478fc1ca69e8d05e525277a12c957d2cd8eee75e09",
+  "runs": {
+    "128_classical_261265_frozen": [
+      {
+        "proved": 105,
+        "positive_nodes": 3545,
+        "total_nodes": 4085,
+        "model_rows": 3559,
+        "geometry_rows": 3559,
+        "compiled_proofs": 0,
+        "seconds": 0.8956249879993265
+      },
+      {
+        "proved": 105,
+        "positive_nodes": 3545,
+        "total_nodes": 4085,
+        "model_rows": 3559,
+        "geometry_rows": 3559,
+        "compiled_proofs": 0,
+        "seconds": 0.70006454400027
+      },
+      {
+        "proved": 105,
+        "positive_nodes": 3545,
+        "total_nodes": 4085,
+        "model_rows": 3559,
+        "geometry_rows": 3559,
+        "compiled_proofs": 0,
+        "seconds": 0.7400691069997265
+      }
+    ],
+    "128_structural_None_frozen": [
+      {
+        "proved": 104,
+        "positive_nodes": 3997,
+        "total_nodes": 4537,
+        "model_rows": 0,
+        "geometry_rows": 0,
+        "compiled_proofs": 0,
+        "seconds": 0.191154760000245
+      },
+      {
+        "proved": 104,
+        "positive_nodes": 3997,
+        "total_nodes": 4537,
+        "model_rows": 0,
+        "geometry_rows": 0,
+        "compiled_proofs": 0,
+        "seconds": 0.12254815899996174
+      },
+      {
+        "proved": 104,
+        "positive_nodes": 3997,
+        "total_nodes": 4537,
+        "model_rows": 0,
+        "geometry_rows": 0,
+        "compiled_proofs": 0,
+        "seconds": 0.15176811600031215
+      }
+    ],
+    "32_classical_261265_compiler": [
+      {
+        "proved": 107,
+        "positive_nodes": 2363,
+        "total_nodes": 2990,
+        "model_rows": 1835,
+        "geometry_rows": 1835,
+        "compiled_proofs": 59,
+        "seconds": 0.4264259810006479
+      },
+      {
+        "proved": 107,
+        "positive_nodes": 2363,
+        "total_nodes": 2990,
+        "model_rows": 1835,
+        "geometry_rows": 1835,
+        "compiled_proofs": 59,
+        "seconds": 0.4252426499997455
+      },
+      {
+        "proved": 107,
+        "positive_nodes": 2363,
+        "total_nodes": 2990,
+        "model_rows": 1835,
+        "geometry_rows": 1835,
+        "compiled_proofs": 59,
+        "seconds": 0.3648380430004181
+      }
+    ],
+    "128_hybrid_261264_compiler": [
+      {
+        "proved": 120,
+        "positive_nodes": 2563,
+        "total_nodes": 3326,
+        "model_rows": 2095,
+        "geometry_rows": 2095,
+        "compiled_proofs": 60,
+        "seconds": 0.5037646150003638
+      },
+      {
+        "proved": 120,
+        "positive_nodes": 2563,
+        "total_nodes": 3326,
+        "model_rows": 2095,
+        "geometry_rows": 2095,
+        "compiled_proofs": 60,
+        "seconds": 0.42198252199978015
+      },
+      {
+        "proved": 120,
+        "positive_nodes": 2563,
+        "total_nodes": 3326,
+        "model_rows": 2095,
+        "geometry_rows": 2095,
+        "compiled_proofs": 60,
+        "seconds": 0.527697337999598
+      }
+    ],
+    "32_classical_261264_compiler": [
+      {
+        "proved": 104,
+        "positive_nodes": 2370,
+        "total_nodes": 2997,
+        "model_rows": 1777,
+        "geometry_rows": 1777,
+        "compiled_proofs": 59,
+        "seconds": 0.25505371400049626
+      },
+      {
+        "proved": 104,
+        "positive_nodes": 2370,
+        "total_nodes": 2997,
+        "model_rows": 1777,
+        "geometry_rows": 1777,
+        "compiled_proofs": 59,
+        "seconds": 0.2977935209992211
+      },
+      {
+        "proved": 104,
+        "positive_nodes": 2370,
+        "total_nodes": 2997,
+        "model_rows": 1777,
+        "geometry_rows": 1777,
+        "compiled_proofs": 59,
+        "seconds": 0.41407164500014915
+      }
+    ],
+    "128_structural_None_compiler": [
+      {
+        "proved": 119,
+        "positive_nodes": 2907,
+        "total_nodes": 3670,
+        "model_rows": 0,
+        "geometry_rows": 0,
+        "compiled_proofs": 60,
+        "seconds": 0.15283867200014356
+      },
+      {
+        "proved": 119,
+        "positive_nodes": 2907,
+        "total_nodes": 3670,
+        "model_rows": 0,
+        "geometry_rows": 0,
+        "compiled_proofs": 60,
+        "seconds": 0.103331913999682
+      },
+      {
+        "proved": 119,
+        "positive_nodes": 2907,
+        "total_nodes": 3670,
+        "model_rows": 0,
+        "geometry_rows": 0,
+        "compiled_proofs": 60,
+        "seconds": 0.10750183799973456
+      }
+    ],
+    "32_hybrid_261264_frozen": [
+      {
+        "proved": 100,
+        "positive_nodes": 2278,
+        "total_nodes": 2706,
+        "model_rows": 2786,
+        "geometry_rows": 2786,
+        "compiled_proofs": 0,
+        "seconds": 0.4592913199994655
+      },
+      {
+        "proved": 100,
+        "positive_nodes": 2278,
+        "total_nodes": 2706,
+        "model_rows": 2786,
+        "geometry_rows": 2786,
+        "compiled_proofs": 0,
+        "seconds": 0.740052084999661
+      },
+      {
+        "proved": 100,
+        "positive_nodes": 2278,
+        "total_nodes": 2706,
+        "model_rows": 2786,
+        "geometry_rows": 2786,
+        "compiled_proofs": 0,
+        "seconds": 0.7112420589992325
+      }
+    ],
+    "128_classical_261264_frozen": [
+      {
+        "proved": 105,
+        "positive_nodes": 3824,
+        "total_nodes": 4364,
+        "model_rows": 3666,
+        "geometry_rows": 3666,
+        "compiled_proofs": 0,
+        "seconds": 0.6414442909999707
+      },
+      {
+        "proved": 105,
+        "positive_nodes": 3824,
+        "total_nodes": 4364,
+        "model_rows": 3666,
+        "geometry_rows": 3666,
+        "compiled_proofs": 0,
+        "seconds": 0.6891110990000016
+      },
+      {
+        "proved": 105,
+        "positive_nodes": 3824,
+        "total_nodes": 4364,
+        "model_rows": 3666,
+        "geometry_rows": 3666,
+        "compiled_proofs": 0,
+        "seconds": 1.0751486389999627
+      }
+    ],
+    "32_classical_261265_frozen": [
+      {
+        "proved": 100,
+        "positive_nodes": 2281,
+        "total_nodes": 2709,
+        "model_rows": 2774,
+        "geometry_rows": 2774,
+        "compiled_proofs": 0,
+        "seconds": 0.517788097000448
+      },
+      {
+        "proved": 100,
+        "positive_nodes": 2281,
+        "total_nodes": 2709,
+        "model_rows": 2774,
+        "geometry_rows": 2774,
+        "compiled_proofs": 0,
+        "seconds": 0.6323978050004371
+      },
+      {
+        "proved": 100,
+        "positive_nodes": 2281,
+        "total_nodes": 2709,
+        "model_rows": 2774,
+        "geometry_rows": 2774,
+        "compiled_proofs": 0,
+        "seconds": 0.5912677010001062
+      }
+    ],
+    "32_hybrid_261265_compiler": [
+      {
+        "proved": 106,
+        "positive_nodes": 2370,
+        "total_nodes": 2997,
+        "model_rows": 1790,
+        "geometry_rows": 1790,
+        "compiled_proofs": 59,
+        "seconds": 0.3044281350003075
+      },
+      {
+        "proved": 106,
+        "positive_nodes": 2370,
+        "total_nodes": 2997,
+        "model_rows": 1790,
+        "geometry_rows": 1790,
+        "compiled_proofs": 59,
+        "seconds": 0.3665090530002999
+      },
+      {
+        "proved": 106,
+        "positive_nodes": 2370,
+        "total_nodes": 2997,
+        "model_rows": 1790,
+        "geometry_rows": 1790,
+        "compiled_proofs": 59,
+        "seconds": 0.35230885000055423
+      }
+    ],
+    "32_hybrid_261264_compiler": [
+      {
+        "proved": 108,
+        "positive_nodes": 2364,
+        "total_nodes": 2991,
+        "model_rows": 1859,
+        "geometry_rows": 1859,
+        "compiled_proofs": 59,
+        "seconds": 0.3777827610001623
+      },
+      {
+        "proved": 108,
+        "positive_nodes": 2364,
+        "total_nodes": 2991,
+        "model_rows": 1859,
+        "geometry_rows": 1859,
+        "compiled_proofs": 59,
+        "seconds": 0.47235595300026034
+      },
+      {
+        "proved": 108,
+        "positive_nodes": 2364,
+        "total_nodes": 2991,
+        "model_rows": 1859,
+        "geometry_rows": 1859,
+        "compiled_proofs": 59,
+        "seconds": 0.3212042350005504
+      }
+    ],
+    "128_hybrid_261264_frozen": [
+      {
+        "proved": 105,
+        "positive_nodes": 3618,
+        "total_nodes": 4158,
+        "model_rows": 3614,
+        "geometry_rows": 3614,
+        "compiled_proofs": 0,
+        "seconds": 0.703438763000122
+      },
+      {
+        "proved": 105,
+        "positive_nodes": 3618,
+        "total_nodes": 4158,
+        "model_rows": 3614,
+        "geometry_rows": 3614,
+        "compiled_proofs": 0,
+        "seconds": 0.5906041190000906
+      },
+      {
+        "proved": 105,
+        "positive_nodes": 3618,
+        "total_nodes": 4158,
+        "model_rows": 3614,
+        "geometry_rows": 3614,
+        "compiled_proofs": 0,
+        "seconds": 1.2919314740001937
+      }
+    ],
+    "128_classical_261265_compiler": [
+      {
+        "proved": 120,
+        "positive_nodes": 2490,
+        "total_nodes": 3253,
+        "model_rows": 2040,
+        "geometry_rows": 2040,
+        "compiled_proofs": 60,
+        "seconds": 0.3111657829995238
+      },
+      {
+        "proved": 120,
+        "positive_nodes": 2490,
+        "total_nodes": 3253,
+        "model_rows": 2040,
+        "geometry_rows": 2040,
+        "compiled_proofs": 60,
+        "seconds": 0.33999430799940455
+      },
+      {
+        "proved": 120,
+        "positive_nodes": 2490,
+        "total_nodes": 3253,
+        "model_rows": 2040,
+        "geometry_rows": 2040,
+        "compiled_proofs": 60,
+        "seconds": 0.40364047899947764
+      }
+    ],
+    "32_structural_None_compiler": [
+      {
+        "proved": 94,
+        "positive_nodes": 2411,
+        "total_nodes": 2839,
+        "model_rows": 0,
+        "geometry_rows": 0,
+        "compiled_proofs": 0,
+        "seconds": 0.09063485499973467
+      },
+      {
+        "proved": 94,
+        "positive_nodes": 2411,
+        "total_nodes": 2839,
+        "model_rows": 0,
+        "geometry_rows": 0,
+        "compiled_proofs": 0,
+        "seconds": 0.10963365099996736
+      },
+      {
+        "proved": 94,
+        "positive_nodes": 2411,
+        "total_nodes": 2839,
+        "model_rows": 0,
+        "geometry_rows": 0,
+        "compiled_proofs": 0,
+        "seconds": 0.11849593199985975
+      }
+    ],
+    "128_hybrid_261265_compiler": [
+      {
+        "proved": 120,
+        "positive_nodes": 2590,
+        "total_nodes": 3353,
+        "model_rows": 2114,
+        "geometry_rows": 2114,
+        "compiled_proofs": 60,
+        "seconds": 0.40901504599969485
+      },
+      {
+        "proved": 120,
+        "positive_nodes": 2590,
+        "total_nodes": 3353,
+        "model_rows": 2114,
+        "geometry_rows": 2114,
+        "compiled_proofs": 60,
+        "seconds": 0.4519338809996043
+      },
+      {
+        "proved": 120,
+        "positive_nodes": 2590,
+        "total_nodes": 3353,
+        "model_rows": 2114,
+        "geometry_rows": 2114,
+        "compiled_proofs": 60,
+        "seconds": 0.38630328300041583
+      }
+    ],
+    "128_hybrid_261265_frozen": [
+      {
+        "proved": 105,
+        "positive_nodes": 3645,
+        "total_nodes": 4185,
+        "model_rows": 3633,
+        "geometry_rows": 3633,
+        "compiled_proofs": 0,
+        "seconds": 0.5953019990001849
+      },
+      {
+        "proved": 105,
+        "positive_nodes": 3645,
+        "total_nodes": 4185,
+        "model_rows": 3633,
+        "geometry_rows": 3633,
+        "compiled_proofs": 0,
+        "seconds": 0.6043332279996321
+      },
+      {
+        "proved": 105,
+        "positive_nodes": 3645,
+        "total_nodes": 4185,
+        "model_rows": 3633,
+        "geometry_rows": 3633,
+        "compiled_proofs": 0,
+        "seconds": 0.707049222999558
+      }
+    ],
+    "128_classical_261264_compiler": [
+      {
+        "proved": 120,
+        "positive_nodes": 2769,
+        "total_nodes": 3532,
+        "model_rows": 2147,
+        "geometry_rows": 2147,
+        "compiled_proofs": 60,
+        "seconds": 0.3387784259994078
+      },
+      {
+        "proved": 120,
+        "positive_nodes": 2769,
+        "total_nodes": 3532,
+        "model_rows": 2147,
+        "geometry_rows": 2147,
+        "compiled_proofs": 60,
+        "seconds": 0.3952874349997728
+      },
+      {
+        "proved": 120,
+        "positive_nodes": 2769,
+        "total_nodes": 3532,
+        "model_rows": 2147,
+        "geometry_rows": 2147,
+        "compiled_proofs": 60,
+        "seconds": 0.4667493310007558
+      }
+    ],
+    "32_classical_261264_frozen": [
+      {
+        "proved": 95,
+        "positive_nodes": 2318,
+        "total_nodes": 2746,
+        "model_rows": 2697,
+        "geometry_rows": 2697,
+        "compiled_proofs": 0,
+        "seconds": 0.5268157649998102
+      },
+      {
+        "proved": 95,
+        "positive_nodes": 2318,
+        "total_nodes": 2746,
+        "model_rows": 2697,
+        "geometry_rows": 2697,
+        "compiled_proofs": 0,
+        "seconds": 0.4690377790002458
+      },
+      {
+        "proved": 95,
+        "positive_nodes": 2318,
+        "total_nodes": 2746,
+        "model_rows": 2697,
+        "geometry_rows": 2697,
+        "compiled_proofs": 0,
+        "seconds": 0.5760989209993568
+      }
+    ],
+    "32_hybrid_261265_frozen": [
+      {
+        "proved": 99,
+        "positive_nodes": 2294,
+        "total_nodes": 2722,
+        "model_rows": 2743,
+        "geometry_rows": 2743,
+        "compiled_proofs": 0,
+        "seconds": 0.465381035000064
+      },
+      {
+        "proved": 99,
+        "positive_nodes": 2294,
+        "total_nodes": 2722,
+        "model_rows": 2743,
+        "geometry_rows": 2743,
+        "compiled_proofs": 0,
+        "seconds": 0.5510682960002669
+      },
+      {
+        "proved": 99,
+        "positive_nodes": 2294,
+        "total_nodes": 2722,
+        "model_rows": 2743,
+        "geometry_rows": 2743,
+        "compiled_proofs": 0,
+        "seconds": 0.6484614609998971
+      }
+    ],
+    "32_structural_None_frozen": [
+      {
+        "proved": 94,
+        "positive_nodes": 2411,
+        "total_nodes": 2839,
+        "model_rows": 0,
+        "geometry_rows": 0,
+        "compiled_proofs": 0,
+        "seconds": 0.09602673399967898
+      },
+      {
+        "proved": 94,
+        "positive_nodes": 2411,
+        "total_nodes": 2839,
+        "model_rows": 0,
+        "geometry_rows": 0,
+        "compiled_proofs": 0,
+        "seconds": 0.09708424200016452
+      },
+      {
+        "proved": 94,
+        "positive_nodes": 2411,
+        "total_nodes": 2839,
+        "model_rows": 0,
+        "geometry_rows": 0,
+        "compiled_proofs": 0,
+        "seconds": 0.11268019099952653
+      }
+    ]
+  },
+  "median_seconds": {
+    "128_classical_261265_frozen": 0.7400691069997265,
+    "128_structural_None_frozen": 0.15176811600031215,
+    "32_classical_261265_compiler": 0.4252426499997455,
+    "128_hybrid_261264_compiler": 0.5037646150003638,
+    "32_classical_261264_compiler": 0.2977935209992211,
+    "128_structural_None_compiler": 0.10750183799973456,
+    "32_hybrid_261264_frozen": 0.7112420589992325,
+    "128_classical_261264_frozen": 0.6891110990000016,
+    "32_classical_261265_frozen": 0.5912677010001062,
+    "32_hybrid_261265_compiler": 0.35230885000055423,
+    "32_hybrid_261264_compiler": 0.3777827610001623,
+    "128_hybrid_261264_frozen": 0.703438763000122,
+    "128_classical_261265_compiler": 0.33999430799940455,
+    "32_structural_None_compiler": 0.10963365099996736,
+    "128_hybrid_261265_compiler": 0.40901504599969485,
+    "128_hybrid_261265_frozen": 0.6043332279996321,
+    "128_classical_261264_compiler": 0.3952874349997728,
+    "32_classical_261264_frozen": 0.5268157649998102,
+    "32_hybrid_261265_frozen": 0.5510682960002669,
+    "32_structural_None_frozen": 0.09708424200016452
+  },
+  "peak_rss_kib": 90144
+}
