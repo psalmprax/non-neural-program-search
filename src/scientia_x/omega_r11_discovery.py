@@ -3,6 +3,7 @@ No production routing. Evaluation is external to these proposers.
 """
 from random import Random
 import math
+from time import process_time_ns
 import numpy as np
 
 def binary_chain(n):
@@ -14,13 +15,20 @@ def binary_chain(n):
             j=len(seq)-1;steps.append((j,0));seq.append(seq[j]+1)
     return tuple(steps)
 
-def chain_search(n,budget,*,seed,policy='adaptive',initial='star',block=64):
-    """Online revision at exactly budget tested pairs, including failures."""
+def chain_search(n,budget,*,seed,policy='adaptive',initial='star',block=64,cpu_budget_ns=None):
+    """Pair-capped online revision; optional process CPU deadline includes setup.
+
+    Clock checks occur before each attempted pair, so one attempted pair and
+    return bookkeeping may overshoot the deadline. None preserves fixed-pair mode.
+    """
+    started=process_time_ns() if cpu_budget_ns is not None else None
+    if cpu_budget_ns is not None and (type(cpu_budget_ns) is not int or not 1<=cpu_budget_ns<=1_000_000_000):raise ValueError('CPU budget')
     base=binary_chain(n)
     if type(budget) is not int or not 1<=budget<=100000 or type(block) is not int or not 1<=block<=budget or policy not in ('star','general','adaptive') or initial not in ('star','general'):raise ValueError('search bounds')
     rng=Random(seed);best=base;arms=('star','general');scores={a:[0,0] for a in arms};selected=initial if policy=='adaptive' else policy
     chain=[1];steps=[];restarts=0;changes=[];stall=0;count=0;arm_counts={a:0 for a in arms}
     for t in range(budget):
+        if started is not None and process_time_ns()-started>=cpu_budget_ns:break
         if t and t%block==0 and policy=='adaptive':
             def priority(a):
                 success,visits=scores[a];return (success+1)/(visits+2)+math.sqrt(math.log(t+1)/(visits+1))

@@ -16,3 +16,9 @@ def test_rational_fit_missing_rows():
     np.testing.assert_allclose(predict(x,saturation),5*x/(2+x),rtol=1e-4)
     assert saturation['observations']==9
     with pytest.raises(ValueError):predict([-1],saturation)
+
+def test_cpu_deadline_still_returns_a_valid_baseline():
+    from scientia_x.omega_r11_discovery import chain_search,binary_chain
+    r=chain_search(37,100000,seed=12,cpu_budget_ns=1)
+    assert r['pair_proposals']<=1 and r['steps']==binary_chain(37)
+    assert chain_search(37,64,seed=12)['pair_proposals']==64
