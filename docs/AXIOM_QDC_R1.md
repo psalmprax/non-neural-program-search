@@ -1,0 +1,2 @@
+# AXIOM-QDC R1 — mathematical discovery front end (experimental)
+The new front end accepts bounded Boolean truth-table problems, recovers exact algebraic normal forms, searches multiple Shannon orders and locally adaptive common-factor polynomial DAGs, and proposes sparse invertible output-coordinate transformations. It does not choose resource winners or admit certificates. AXIOM-LOOP combines the mathematical proposals with reversible lowering, resource accounting and independent APEDP verification. No general quantum algorithm optimality or RSI is claimed.
