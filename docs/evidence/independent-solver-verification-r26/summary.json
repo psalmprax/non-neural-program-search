@@ -1,0 +1,99 @@
+{
+  "B64": {
+    "artifacts": 280,
+    "backends": {
+      "bitwuzla": {
+        "direct": 280
+      },
+      "cvc5": {
+        "commutative_composition": 3,
+        "cutpoint_composition": 1,
+        "direct": 276
+      },
+      "z3": {
+        "cutpoint_composition": 4,
+        "direct": 276
+      }
+    },
+    "native_opcode_vectors_checked": 1088,
+    "negative_counterexamples_checked": 840,
+    "nonproved_arms_excluded": {
+      "long_chain": 33,
+      "long_programs": 67
+    },
+    "opcode_vectors_per_independent_backend": 1088
+  },
+  "MBA": {
+    "bitwuzla_direct": 100,
+    "composed_local_edges": 10,
+    "cvc5_composed": 4,
+    "cvc5_direct": 96,
+    "historical_spec_bytes_bound": false,
+    "reconstructed_specs": 100
+  },
+  "evidence": {
+    "bv-cutpoints": {
+      "gzip_bytes": 1461,
+      "gzip_sha256": "aae1668ab486653edec2d831befb58dc2c450e2221ec916ea10335a3a8984d02",
+      "raw_bytes": 9066,
+      "raw_sha256": "4fad096c96780def63b37599c220532b6d1eb6b3dafaffd78be81b95ced9ef3d"
+    },
+    "bv-first": {
+      "gzip_bytes": 35014,
+      "gzip_sha256": "ca3aed4cacf72c9591c0b85fbae28b347e097175240595c18cb2da42b226330c",
+      "raw_bytes": 378614,
+      "raw_sha256": "8a64a8513021354ed33d2b41a84dab2f257b89fc9159854e696c708f121d06c1"
+    },
+    "bv-retry": {
+      "gzip_bytes": 1046,
+      "gzip_sha256": "e6a6819c4ea61e87d9b32733dd919cb03e47b6adc7ea5297fabba591595e5308",
+      "raw_bytes": 6129,
+      "raw_sha256": "1d3cc7663d177efe8568843cdbd07e048b7f859de46fe4e98edbc7d203f735d2"
+    },
+    "mba": {
+      "gzip_bytes": 7575,
+      "gzip_sha256": "6b5a4815813d3f0c69fb5fe5450fabc4fe45c217f7ee54e2d45ebfc1b968dfe2",
+      "raw_bytes": 50153,
+      "raw_sha256": "8d80a427906f80062a5edfab728c71e36e639d2a63719dc2f870de43676422dd"
+    },
+    "mba-composition": {
+      "gzip_bytes": 1782,
+      "gzip_sha256": "d61b3cd248ed1620a78c1e5d5aedb584a2cde9ad47f67656e291567f92b42f28",
+      "raw_bytes": 29231,
+      "raw_sha256": "f91808ef3b8d6811d7c74e04049078d74540dd1e5df34dda07993e9925d7f48d"
+    },
+    "phase": {
+      "gzip_bytes": 5435,
+      "gzip_sha256": "07a3fa528bf10abb348bb199979d4f69a2b701028c73e080cb3f2c22dda67f6b",
+      "raw_bytes": 74657,
+      "raw_sha256": "03eb26af592f009817a74e97a4d5461348e15641f90bc755ea5b3f944f07daf2"
+    }
+  },
+  "local_regression": {
+    "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 NNPS_BUILD=absolute-path python -m pytest -q -p no:cacheprovider tests/test_independent_solver_verification.py tests/test_quantum_phase_synthesis.py src/test_long_superopt.py src/test_mba_tasks.py",
+    "elapsed_s": 38.08,
+    "tests_failed": 0,
+    "tests_passed": 42
+  },
+  "phase": {
+    "circuits": 92,
+    "exact_basis_checks": 4528,
+    "independent_SMT_unsat": 184,
+    "negative_SAT_checked": 184
+  },
+  "scope": "independent semantic encodings and solver decisions, including sound proof composition; not separately checkable solver UNSAT proof objects, general circuit or program optimality, or all historic domains.",
+  "source_sha256": {
+    "requirements-independent-verification.txt": "52b3261c3dda8f0d86854f0c4d2323302fd9853f3c87a8b426adbdce4865b07e",
+    "scripts/replay_independent_bv.py": "4d88cf827b5ed7d823cd82988dfdc6d95272ab08d3bd3f98115672f6f7dfef05",
+    "scripts/replay_independent_bv_cutpoints.py": "7388bae49e4d2e7bc637e3740c954a94d6a51c04cf5b4f785ba4fd2af8cbd935",
+    "scripts/replay_independent_bv_retries.py": "07e247872832e7b8aeee27d0c350db98a8274ac09d397f87e843db7452c21d18",
+    "scripts/replay_independent_mba.py": "af1216c07a29bc9ecb45cf7b4bb2d1985a3f865df7c2eace7cce48e7caca9148",
+    "scripts/replay_independent_mba_composition.py": "dbac84aed89009bba457b2f2423872931ab02a76fffeadfd71fdfe4a24e7a408",
+    "scripts/replay_independent_phase.py": "ab5071cd8b592d3fda4d245753ecd56b61cc60fe7fa16ba30abb8bb89172a46d",
+    "src/scientia_x/independent_bv_verify.py": "53d947a4576356b57924c91f23ba1c36893b331dc65102b3f6e1b33fb5bcad49",
+    "src/scientia_x/independent_phase_verify.py": "99eeaa5e6aea08d4831f29bb0843e4164e766a4a1b7bf0cf73ce6908719a23bd",
+    "tests/test_independent_solver_verification.py": "7f45871ce0c92b9363c876a6acbec654529c95e1a56b78ebeae13a32e3c66299"
+  },
+  "stage_base": "5b9abef129d5c23a7486e297bc234e1f56e746d7",
+  "stage_base_tree": "956d97ee6340c1cce65d5e3e52c7cadfbb447ede"
+}

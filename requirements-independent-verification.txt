@@ -1,0 +1,4 @@
+# Independent audit only. Not required by the production proposer/runtime.
+bitwuzla==0.11.1
+cvc5==1.5.0
+z3-solver==5.4.1.0
