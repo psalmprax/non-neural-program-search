@@ -1,0 +1,1 @@
+{'fixture_sha256': 'b2e3dba5ed7e71ff35f671e3e38046fa8bdb73794ac6b5c9b4874654bfb52430', 'positive': {'externally_verified_unsat': 48}, 'negative': {'sat': 48}}

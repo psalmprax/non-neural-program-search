@@ -1,0 +1,72 @@
+{
+  "archived_b64_proof_modes": {
+    "direct": 157,
+    "universal_common_subexpression": 123
+  },
+  "archived_proof_lines": 1294825,
+  "base": "0b8a74859c016222be3e105b3ab8bb385684b973",
+  "base_tree": "cbd1e6dab079d916bbe62346b1419c798e202854",
+  "checker_binary_sha256": "d82df7f3a9a701b02f3f8f33834e67616131f830c5df46878e03770064ece7a0",
+  "checker_source_commit": "2e3b2dc0ecf938addbd779d42877b6ed69d9a985",
+  "evidence_hashes": {
+    "checker-only-original-gzip.json": "e461096a75ba0b6392ce7128e1ad7982bb7c849d4425145aa789425f690d59c0",
+    "checker-only.json": "9eaf55b434f8d0033bb6ffad516b40aef20cc19bb25857dc4b58844b8497980b",
+    "local-tests.txt": "fa23394b90d42f173ff9fa13f5068a028cd50e8af2b26cf08f19e4a1f4c6a3b5",
+    "proof-objects-index.json": "22eff704b82cb4809e66c64021ad792c37e9bbb7199627cc691cd5245a199956",
+    "proof-objects.part000.xz": "fc8ea98c58903818e4442dae6b1a0df336768ed53b64fd9786caeb807fc843b9",
+    "proof-objects.part001.xz": "35030ad4c2fc14f0c42b2195b18bdff2b0e1ff1d2ff44f818d0f4c012354a820",
+    "proof-objects.part002.xz": "01ae7e08fca6333f1a3101f676fe034a8ead13fbbfa1ab6b39e55f692eae1c74",
+    "proof-objects.part003.xz": "794d1fdf8f1120232e9394ff0baeeb6f5b4da82aedf918424db30bce550ac119",
+    "proof-objects.part004.xz": "a3beffab1134864240e1a117dc5294a912ac98917e78f74ac01d16360dab4c57",
+    "proof-objects.part005.xz": "ae050974b5c4c2fd19c9ca6b4a69cfb4e539e923b7b8ea6e6b82d74ead6d3857",
+    "proof-objects.part006.xz": "b09bea0870c8d6a92ceeb735ab3ad6aa67410cde36cc3b53c9447a5babbb7992",
+    "proof-objects.part007.xz": "869c34336ed30e1fc602ce6ba51d09a8f0d4e3bdd24f23be6938d173db7eae0f",
+    "proof-objects.part008.xz": "75dfe987afb1cf5ebea7df143440234f4f9349477b7343493cc1bae42c3d1107",
+    "proof-objects.part009.xz": "dddb0787f03b1a0a04625ba8758526d300a66c1d7e39885e534d8ee96de01b7e",
+    "proof-objects.part010.xz": "6df562502b72881a5f5586dd889410a4d3003894dbd52b411d4da32d60763edf",
+    "proof-objects.part011.xz": "289f0abd11bd28bc34c6d99e259dfb926fd8467b095c7efab3c639af15fea108",
+    "proof-objects.part012.xz": "5266c6a29778d9881ec52281bae187ea6e9b201dceb2b9dc8da8426ba15c58f3",
+    "proof-objects.part013.xz": "be5fbabf32ba3c1462579c5c562aefe44adf969cd6a03b9857df2a195a3a16ad",
+    "receipt.json": "3bf5826b95e97a5d2b5a3ad970c4a0e1c56863638e8dd4c6d02f9986313cbe94",
+    "unseen-receipt.json": "4c802b5996e8365d6e71c9482b72af968d72821ad7bc1f69638f42bc1b933df5",
+    "unseen-run.txt": "8ce97f5c019b567d9ecf8c5d1cb4df319bc5608147e71208c87211606b23aecd",
+    "unseen-spec-fixture.json": "b2e3dba5ed7e71ff35f671e3e38046fa8bdb73794ac6b5c9b4874654bfb52430"
+  },
+  "external_checker_only_replay": {
+    "checker_sha256": "d82df7f3a9a701b02f3f8f33834e67616131f830c5df46878e03770064ece7a0",
+    "externally_checked_archived_objects": {
+      "bv": 280,
+      "phase": 92,
+      "unseen": 48
+    },
+    "package": "solid-xz",
+    "proof_bytes": 85350497
+  },
+  "final_panel_seconds": 20.77763134999998,
+  "negative_witnesses": 420,
+  "new_proof_lines": 196706,
+  "proof_generator": "Glucose4",
+  "proof_packaging": {
+    "chunks": 14,
+    "compressed_bytes": 13567604,
+    "compressed_sha256": "9d0c8ed9d1360398b8e0c3b4d33ebf73fbee36ee2e07cab020c10067a0122162",
+    "max_chunk_bytes": 1000000,
+    "original_proof_gzip_bytes": 22494625,
+    "proof_occurrences": 420,
+    "raw_sha256": "3742c0582d68cd513aa70d251ce6bd75a7ca08329dd2b9308b2dd5a50ac10f21",
+    "unique_raw_bytes": 67258071,
+    "unique_raw_objects": 170
+  },
+  "python_sat_version": "1.8.dev24",
+  "source_hashes": {
+    "requirements-independent-drat.txt": "dd327f4323f0aca2ccb2243aca1adf0115315ab7779c987d124892a36975df02",
+    "scripts/check_independent_drat_archive.py": "8b63e56105273053159d083e31d8899a7c06d11e4e7af1d7eaacb0f9751499b9",
+    "scripts/pack_independent_drat_archive.py": "e08cdf9326842c5f2d60a191d848210d8e732228a0ac6c3f9db46e24295bb13c",
+    "scripts/replay_independent_drat.py": "c0d221358eac2e3a5898259c6ad064706e47c1eee728f1d014d9711734ae20a0",
+    "scripts/replay_independent_drat_unseen.py": "7a128b21f14cfd8dc4e642deb813e17d8b9e0fa5c50da1b381958d194b632454",
+    "src/scientia_x/independent_drat_verify.py": "2671e83c0cbeeb3ea009fa40e00c5f7e5ff69d70ae2a1c8f8071a981fdb3f638",
+    "tests/test_independent_drat_verify.py": "364d3ae0ca19664cd87f07a2e0d0227f0018c91d9f704ed37543c4ff4ff6181b"
+  },
+  "test_count": 50,
+  "test_seconds": 41.55
+}
