@@ -3,6 +3,10 @@
 2. Tasks of the new format respect it, and their reference programs pass the fresh-input check.
 3. A program that only fits the examples by accident is caught by the fresh-input check.
 """
+import subprocess
+import sys
+from pathlib import Path
+
 import deepcoder as DC
 import run24 as Q
 
@@ -32,8 +36,8 @@ def test_new_format_and_fresh_inputs():
     print(f"   one-line programs that fit the 3 examples of some task and fail on fresh inputs: {n_wrong}")
 
 
-def test_benchmark_interpreter():
-    """Last, because the switch is for the whole process. Take and Drop as slices, the value bound of 50, and,
+def _benchmark_interpreter_checks():
+    """Take and Drop as slices, the value bound of 50, and,
     when the converted benchmark files are present, all 6,000 reference programs giving the files' outputs."""
     import os
     Q.bench()
@@ -49,6 +53,22 @@ def test_benchmark_interpreter():
         ts = Q.bench_tasks()
         assert len(ts) == 6000 and all(len(x["ins"]) == 3 and len(x["prog"]) <= DC.MAXT and DC.check(x, x["prog"]) for x in ts)
         print(f"   {len(ts)} reference programs of the benchmark agree with the switched interpreter")
+
+
+def test_benchmark_interpreter():
+    """Run the process-global historical interpreter switch in a child."""
+    import deepcoder_benchmark as benchmark
+
+    def snapshot():
+        return (benchmark.BENCH, DC.CAP, DC.FUNCS[DC.NAMES.index("TAKE")],
+                DC.FUNCS[DC.NAMES.index("DROP")])
+
+    before = snapshot()
+    subprocess.run([sys.executable, "-c",
+                    "from test_run24 import _benchmark_interpreter_checks; "
+                    "_benchmark_interpreter_checks()"],
+                   cwd=Path(__file__).resolve().parent, check=True, timeout=120)
+    assert snapshot() == before
 
 
 if __name__ == "__main__":
