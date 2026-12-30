@@ -82,7 +82,8 @@ class EngineeringAuditTests(unittest.TestCase):
 
     def test_every_required_smoke_is_enforced(self):
         compile(SMOKE, '<installed-smoke>', 'exec')
-        self.assertEqual(len(REQUIRED_SMOKES), 15)
+        self.assertEqual(len(REQUIRED_SMOKES), 16)
+        self.assertIn('umsd.axiom_proposer_v3', REQUIRED_SMOKES)
         self.assertEqual(len(set(REQUIRED_SMOKES)), len(REQUIRED_SMOKES))
         for name in REQUIRED_SMOKES:
             report = {'builds': {k:{'status':'PASS'} for k in ('wheel','sdist')},
