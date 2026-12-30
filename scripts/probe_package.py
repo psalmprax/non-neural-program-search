@@ -110,7 +110,7 @@ elif sys.argv[1] in ('sx', 'cmx'):
 """
 
 
-REQUIRED_SMOKES = ('nnps','scientia_x','umsd','qphase_n','xe','sx','cmx','voc_dc',
+REQUIRED_SMOKES = ('nnps','scientia_x','umsd','umsd.axiom_proposer_v3','qphase_n','xe','sx','cmx','voc_dc',
                    'deepcoder','nnps.chain','nnps.strings','nnps.sequence','distsearch','genrel','nnps.regress')
 
 
