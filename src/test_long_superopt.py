@@ -55,3 +55,23 @@ def test_live_native_inverse_suffix_task():
     ref=[(a,tuple(b)) for a,b in c['reference']]
     r=search_task(ref,2,'inverse_suffix',seed=c['seed']+50000,wall=5.,max_exec=300000,max_values=160000)
     assert r['status']=='proved' and 6<=r['lines']<=8
+
+
+def test_partner_options_do_not_leak_between_engines():
+    task = vocab.make_task(V, random.Random(166005), 2)
+    fast = xe.Engine(V)
+    fast.set_partner(True)
+    fast.set_partner_projection(False)
+    plain = xe.Engine(V)
+    long = xe.Engine(V, long_programs=True)
+    reference = long.search(task, maxl=3, max_exec=30000)
+    for _ in range(2):
+        hit = fast.search(task, maxl=3, max_exec=30000)
+        assert hit["partner_hits"] and not hit["projection_checks"]
+        actual = plain.search(task, maxl=3, max_exec=30000)
+        assert not actual["partner_hits"]
+        for key in ("prog", "exec", "values"):
+            assert actual[key] == reference[key]
+    plain.set_partner(True)
+    assert plain.search(task, maxl=3, max_exec=30000)["projection_checks"] > 0
+    assert fast.search(task, maxl=3, max_exec=30000)["projection_checks"] == 0

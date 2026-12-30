@@ -50,6 +50,8 @@ class Engine:
         self.V, self.reentrant = V, reentrant
         self.long_programs = bool(long_programs)
         self._multi_active = False
+        self._partner = False
+        self._partner_projection = True
         E, M = V.ELEM, V.MAXLEN
 
         class Cell(ctypes.Structure):
@@ -175,6 +177,7 @@ class Engine:
             raise ValueError("opt-in long search supports 1–8 lines")
         nin, types, cells, tt, tgt, nex = self.arrays(task)
         out, cpu = (ctypes.c_longlong * 64)(), ctypes.c_double()
+        self._restore_partner_options()
         self.lib.xe_search(nin, types, cells, tt, tgt, nex, maxl, self._costs(cost), int(model), float(wpen), float(zref), int(pmax), int(max_exec),
                            float(time_limit), self._perm(perm), 0, None, None, None, None, 0, 0, 1, out, ctypes.byref(cpu))
         r = self._result(out, cpu.value)
@@ -262,6 +265,7 @@ class Engine:
             rs = off + nex * ctypes.sizeof(self.Cell)
             buf = (ctypes.c_uint8 * (cap * rs))()
             self.lib.xe_set_trace_cells(buf)
+        self._restore_partner_options()
         self.lib.xe_search(nin, types, cells, tt, tgt, nex, maxl, self._costs(None), int(model), float(wpen), float(zref), int(pmax), int(max_exec), 0.0,
                            self._perm(perm), len(pos), pc, pt, X, Y, cap, capneg, stride, out, ctypes.byref(cpu))
         n = int(out[41])
@@ -314,6 +318,7 @@ class Engine:
     def rel(self, value, typ, task, fn=-1):
         """Every relation and the universal features of a value (its values on the task's examples), for checks."""
         nin, types, cells, tt, tgt, nex = self.arrays(task)
+        self._restore_partner_options()
         self.lib.xe_search(nin, types, cells, tt, tgt, nex, 6, None, 0, 0.0, 0.0, 0, 1, 0.0, self._perm(None),
                            0, None, None, None, None, 0, 0, 1, (ctypes.c_longlong * 64)(), ctypes.byref(ctypes.c_double()))
         v = (self.Cell * nex)(*[self.cell(x, typ) for x in value])
@@ -325,6 +330,7 @@ class Engine:
         """The universal features of several values (each a pair: its values on the examples, its type), with one
         setup of the task (study 29's t0 model)."""
         nin, types, cells, tt, tgt, nex = self.arrays(task)
+        self._restore_partner_options()
         self.lib.xe_search(nin, types, cells, tt, tgt, nex, 6, None, 0, 0.0, 0.0, 0, 1, 0.0, self._perm(None),
                            0, None, None, None, None, 0, 0, 1, (ctypes.c_longlong * 64)(), ctypes.byref(ctypes.c_double()))
         out = []
@@ -354,12 +360,21 @@ class Engine:
     def free_context(self, c):
         self.lib.xe_free(c)
 
+    def _restore_partner_options(self):
+        # CDLL shares globals between ordinary Engines using the same build.
+        # Reentrant builds instead own these settings in each native context.
+        if not self.reentrant:
+            self.lib.xe_set_partner(int(self._partner))
+            self.lib.xe_set_partner_projection(int(self._partner_projection))
+
     def set_partner(self, on):
         """Enable exact inverse lookup in bit-vector searches (off by default)."""
+        self._partner = bool(on)
         self.lib.xe_set_partner(int(on))
 
     def set_partner_projection(self, on):
         """Filter impossible b64 partners before exact lookup (on by default)."""
+        self._partner_projection = bool(on)
         self.lib.xe_set_partner_projection(int(on))
 
     def set_dupl(self, on):
