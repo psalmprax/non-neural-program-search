@@ -128,7 +128,7 @@ class PeepholeSuperopt:
 
     def __init__(self, partner=True, max_values=10_000_000, max_bytes=1_500_000_000):
         self.E = xe.Engine(V)
-        self.E.lib.xe_set_partner(int(partner))
+        self.E.set_partner(int(partner))
         self.max_values = max_values
         self.max_bytes = max_bytes
         self.partner = partner
@@ -143,13 +143,13 @@ class PeepholeSuperopt:
         # Partner lookup can occasionally combine two subexpressions into a program longer than maxl;
         # fall back to plain line-order search if that happens so shorter replacements are never missed.
         if self.partner and prog is not None and len(prog) > maxl and time_limit - r["cpu"] > 1e-3:
-            self.E.lib.xe_set_partner(0)
+            self.E.set_partner(0)
             try:
                 r2 = self.E.search(task, maxl=maxl, time_limit=time_limit - r["cpu"])
                 if not r2.get("error") and r2["prog"] is not None:
                     prog = r2["prog"]
             finally:
-                self.E.lib.xe_set_partner(1)
+                self.E.set_partner(1)
         return prog
 
     def optimize(self, prog, nin, max_win=6, time_per_window=1.0, max_passes=5, seed=0, require_z3=True, z3_ms=15000):

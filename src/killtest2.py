@@ -36,9 +36,9 @@ def main():
                     model = arm.startswith("gen")
                     if model:
                         A.scorer("gen")
-                    E.lib.xe_set_partner(int(arm.endswith("_p")))
+                    E.set_partner(int(arm.endswith("_p")))
                     r = E.search(t, model=model, zref=-3, maxl=L, time_limit=3.0, perm=vocab.order(V, k))
-                    E.lib.xe_set_partner(0)
+                    E.set_partner(0)
                     ok = r["prog"] is not None and vocab.check(V, t, r["prog"]) and vocab.right_on(V, t, r["prog"], fr)
                     rows.setdefault((L, arm, i), []).append((ok, r["cpu"], r["partner_hits"]))
             print(L, arm, "done", flush=True)

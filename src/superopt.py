@@ -131,7 +131,7 @@ class Superopt:
     def __init__(self, partner=False, max_values=30_000_000, max_bytes=3_000_000_000):
         import xe
         self.E = xe.Engine(V)
-        self.E.lib.xe_set_partner(int(partner))
+        self.E.set_partner(int(partner))
         self.max_values, self.max_bytes = max_values, max_bytes
         self.partner = partner
 
@@ -177,7 +177,7 @@ class Superopt:
             r["shortest"] = "line order" if not self.partner else "not checked"
             return r
         best = r
-        self.E.lib.xe_set_partner(0)
+        self.E.set_partner(0)
         try:
             while best["lines"] > 1:
                 r2 = self._cegis(t, st, best["lines"] - 1, time_limit, max_ex, z3_ms, n_cex)
@@ -190,7 +190,7 @@ class Superopt:
             else:
                 best["shortest"] = "fewer exhausted"
         finally:
-            self.E.lib.xe_set_partner(int(self.partner))
+            self.E.set_partner(int(self.partner))
         best.update({"rounds": st["rounds"], "spent": st["spent"], "examples": len(st["ins"]), "log": st["log"]})
         return best
 
