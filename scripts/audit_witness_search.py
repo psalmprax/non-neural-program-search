@@ -29,7 +29,7 @@ def check_replay(saved, fresh, report, expected_work, expected_survivors):
         for arm, before in old["arms"].items():
             after = new["arms"][arm]
             check(before["checks"] == after["checks"], f"{label} {arm} work drift")
-            check(tuple(before["prefix"]) == tuple(after["prefix"]), f"{label} {arm} order drift")
+            check(tuple(before["prefix"]) == tuple(after["prefix"]), f"{label} {arm} order drift: expected {before['prefix']!r}, actual {after['prefix']!r}")
     check(report["result_sha256"] == expected_work, "fresh work digest")
     check(report["survivors_sha256"] == expected_survivors, "fresh survivor identities")
 
