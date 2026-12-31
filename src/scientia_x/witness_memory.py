@@ -124,6 +124,19 @@ class Memory:
         # first occurrence throughout each exact-coordinate equivalence class;
         # np.argmax then implements the documented input-order tie break. Do
         # not quantize scores or coalesce merely close feature vectors.
+        if batch.dtype == np.dtype("float64"):
+            # keys() produces float64. Normalize signed zero (equal by
+            # coordinate comparison), then use exact row bytes as dictionary
+            # keys. Python's dictionary resolves hash collisions by byte
+            # equality; there is no approximate hash or score rounding.
+            canonical = np.array(batch, copy=True, order="C")
+            canonical[canonical == 0.] = 0.
+            first = {}
+            indices = [first.setdefault(row.tobytes(), i)
+                       for i, row in enumerate(canonical)]
+            return scores[indices]
+        # Preserve numeric equality for other supported array dtypes without
+        # depending on padding bytes or converting to a narrower float.
         _, first, inverse = np.unique(batch, axis=0, return_index=True,
                                        return_inverse=True)
         return scores[first[inverse]]

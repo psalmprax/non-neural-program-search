@@ -127,6 +127,7 @@ class SearchTests(unittest.TestCase):
         m = Memory.empty()
         batch = np.zeros((4, 96))
         batch[0, 0] = batch[2, 0] = 1.
+        batch[2, 1] = -0.  # Equal coordinates, different IEEE-754 sign bit.
         batch[1, 1] = 1.
         batch[3, 0] = np.nextafter(1., 2.)
         scores = np.array([1., 0.5, np.nextafter(1., 2.), np.nextafter(1., 2.)])

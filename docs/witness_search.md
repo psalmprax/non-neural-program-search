@@ -83,7 +83,10 @@ lane rounding had manufactured a preference between the same mathematical
 forecast. All 8,208 recorded guided choices across the 432 archived tasks
 were independently checked and choose the first input-order member of
 an exact-feature class. The scorer now assigns the first member's score to
-all members of each exactly equal feature class before `argmax`. It does
+all members of each exactly equal feature class before `argmax`. The
+float64 path uses exact row bytes after canonicalizing signed zero, rather
+than an expensive structured sort; other dtypes preserve numeric equality.
+It does
 not change scores of distinct feature vectors (even epsilon-close ones),
 collapse candidates or weaken the exact receipt verifier. A regression
 injects the one-ULP discrepancy and a distinct-feature one-ULP advantage.
