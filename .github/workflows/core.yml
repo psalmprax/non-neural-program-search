@@ -20,6 +20,9 @@ on:
       - "scripts/umsd_holdout/**"
       - "scripts/run_umsd_hidden001_development_pipeline.py"
       - "scripts/run_umsd_hidden001_axiom_minimality.py"
+      - "scripts/audit_witness_search.py"
+      - "scripts/bench_witness*.py"
+      - "results/witness_search/**"
       - ".github/workflows/core.yml"
   pull_request:
     branches: [stage, research/umsd-018-frozen-cross-domain-fixtures]
@@ -33,6 +36,9 @@ on:
       - "scripts/umsd_holdout/**"
       - "scripts/run_umsd_hidden001_development_pipeline.py"
       - "scripts/run_umsd_hidden001_axiom_minimality.py"
+      - "scripts/audit_witness_search.py"
+      - "scripts/bench_witness*.py"
+      - "results/witness_search/**"
       - ".github/workflows/core.yml"
 
 permissions:
@@ -234,6 +240,17 @@ jobs:
         with:
           name: scientia-x-continuous-rejuvenation-benchmark-002
           path: scientia-x-continuous-rejuvenation-benchmark-002.json
+      - name: Strict historical witness replay (all 432 tasks)
+        env:
+          # Original study recorded single-thread BLAS timings and work. A
+          # duplicate-feature tie fix makes the semantic order independent of
+          # lane rounding; thread pinning prevents oversubscription here.
+          OPENBLAS_NUM_THREADS: "1"
+          OMP_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+          BLIS_NUM_THREADS: "1"
+        run: PYTHONPATH=src python scripts/audit_witness_search.py --replay
+
       - name: Earlier study code
         working-directory: src
         run: python -m pytest test_distsearch.py test_engine3.py test_oe.py test_oeg.py test_run24.py test_side.py test_study23.py test_deepcoder_benchmark.py -q -rs

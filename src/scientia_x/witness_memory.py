@@ -118,4 +118,12 @@ class Memory:
             scores = scores + explore * radius
         if not np.isfinite(scores).all():
             raise ArithmeticError("nonfinite forecast")
-        return scores
+        # Equal feature vectors represent the very same scoring function.
+        # BLAS may nevertheless produce distinct last bits for identical rows
+        # occupying different matrix-kernel lanes. Preserve the score of the
+        # first occurrence throughout each exact-coordinate equivalence class;
+        # np.argmax then implements the documented input-order tie break. Do
+        # not quantize scores or coalesce merely close feature vectors.
+        _, first, inverse = np.unique(batch, axis=0, return_index=True,
+                                       return_inverse=True)
+        return scores[first[inverse]]

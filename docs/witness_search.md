@@ -74,6 +74,26 @@ even if aggregate work is close. Timings are excluded. The old
 `--strict-blas` option remains accepted. Replay makes no assumption about
 why two hosts disagree.
 
+The December 30 corrective diagnostic exposed a case on the same recorded
+Python/NumPy versions where adaptive task 12262027 selected prefix
+`(1, 23, 6)` instead of `[1, 6, 9]`. Rows 6 and 23 have identical complete
+96-coordinate features but their scores on OpenBLAS 0.3.30/Haswell differed
+by one ULP (`-3.6337803237641775` and `-3.633780323764177`). Matrix-kernel
+lane rounding had manufactured a preference between the same mathematical
+forecast. All 8,208 recorded guided choices across the 432 archived tasks
+were independently checked and choose the first input-order member of
+an exact-feature class. The scorer now assigns the first member's score to
+all members of each exactly equal feature class before `argmax`. It does
+not change scores of distinct feature vectors (even epsilon-close ones),
+collapse candidates or weaken the exact receipt verifier. A regression
+injects the one-ULP discrepancy and a distinct-feature one-ULP advantage.
+This addresses that duplicate-feature mechanism, not every possible
+floating-point disagreement between different feature vectors or arbitrary
+future library versions. The existing recorded artifact bytes and strict
+acceptance comparisons are unchanged. Core CI now enforces the full 432
+row replay, not just individual witness tests; the original single-thread
+configuration is retained to avoid oversubscription.
+
 The historical rows only stored survivor counts. The new
 [reference digests](../results/witness_search/survivor_sets.json) were
 computed separately from the original 432 inputs at d67aeaa by testing
