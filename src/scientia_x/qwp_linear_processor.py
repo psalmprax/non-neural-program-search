@@ -2,8 +2,19 @@
 from collections import Counter
 from itertools import combinations
 
-def compile_rows(width, rows, max_temporaries=512):
+def compile_rows(width, rows, max_temporaries=512, *, max_total_temporaries=None):
+    """Compile an exact GF(2) linear map to a shared-XOR program.
+
+    ``max_temporaries`` is the legacy shared-expression search budget: it
+    limits XOR intermediates chosen for reuse across output rows, not the
+    output-fold register count. ``max_total_temporaries`` is an optional hard
+    budget on *all* generated registers (one per emitted XOR, excluding the
+    input registers). Refuse with ValueError if the bounded compiler cannot
+    fit the requested total; this is not a proof of global impossibility.
+    With no total budget, the legacy program and output ABI are unchanged.
+    """
     if type(width)is not int or not 1<=width<=16384 or type(max_temporaries)is not int or not 0<=max_temporaries<=4096:raise ValueError("budget")
+    if max_total_temporaries is not None and (type(max_total_temporaries)is not int or max_total_temporaries<0):raise ValueError("total temporary budget")
     rows=list(rows)
     if not rows or len(rows)>4096 or any(type(v)is not int or not 0<=v<1<<width for v in rows):raise ValueError("matrix")
     sets=[{i for i in range(width) if v>>i&1} for v in rows]
@@ -11,7 +22,8 @@ def compile_rows(width, rows, max_temporaries=512):
     ops=[]
     # Enumerating all pairs in dense rows is unnecessary: use identical output
     # incidence signatures to share maximal groups, then bounded local search.
-    while len(ops)<max_temporaries:
+    shared_budget=max_temporaries if max_total_temporaries is None else min(max_temporaries,max_total_temporaries)
+    while len(ops)<shared_budget:
         incidence={}
         for i,s in enumerate(sets):
             for v in s:incidence[v]=incidence.get(v,0)|(1<<i)
@@ -34,6 +46,11 @@ def compile_rows(width, rows, max_temporaries=512):
         t=width+len(ops);ops.append((a,b))
         for s in sets:
             if a in s and b in s:s.difference_update((a,b));s.add(t)
+    # Each remaining row needs max(0, |row|-1) output-fold XOR registers.
+    # Check before emitting them, so an over-budget program never escapes.
+    required=len(ops)+sum(max(0,len(s)-1)for s in sets)
+    if max_total_temporaries is not None and required>max_total_temporaries:
+        raise ValueError(f"total temporary budget exceeded: need {required}, cap {max_total_temporaries}")
     outputs=[]
     for s in sets:
         if not s:outputs.append(-1);continue
@@ -42,6 +59,7 @@ def compile_rows(width, rows, max_temporaries=512):
             t=width+len(ops);ops.append((a,b));a=t
         outputs.append(a)
     if len(ops)>naive:raise AssertionError("non-regression")
+    if len(ops)!=required:raise AssertionError("temporary accounting mismatch")
     return dict(width=width,ops=ops,outputs=outputs,naive=naive)
 
 def run(program,word):

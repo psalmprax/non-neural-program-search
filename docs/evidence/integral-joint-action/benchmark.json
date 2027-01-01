@@ -1,0 +1,112 @@
+{
+  "fixture_sha256": "2666160fc8d45349ce6ea6e929a1d394a35fc4162cefbfcbbb613837ce244b22",
+  "generate_seconds": 0.9964488689956852,
+  "independent_oracle_seconds": 0.022305083999981434,
+  "matched": 1906,
+  "maximum_receipt_bytes": 814,
+  "median_generate_ms": 0.5936515001394582,
+  "median_receipt_bytes": 675.0,
+  "median_verify_ms": 0.41272300018135866,
+  "naive_nonzero": 78,
+  "panels": [
+    {
+      "dimension": 2,
+      "k": 1,
+      "naive_nonzero": 1,
+      "p": 2,
+      "primitive_admitted": 1,
+      "tuples": 8,
+      "weight": "24"
+    },
+    {
+      "dimension": 2,
+      "k": 2,
+      "naive_nonzero": 8,
+      "p": 2,
+      "primitive_admitted": 1,
+      "tuples": 64,
+      "weight": "24"
+    },
+    {
+      "dimension": 2,
+      "k": 1,
+      "naive_nonzero": 1,
+      "p": 3,
+      "primitive_admitted": 1,
+      "tuples": 27,
+      "weight": "24"
+    },
+    {
+      "dimension": 2,
+      "k": 2,
+      "naive_nonzero": 27,
+      "p": 3,
+      "primitive_admitted": 3,
+      "tuples": 729,
+      "weight": "24"
+    },
+    {
+      "dimension": 2,
+      "k": 1,
+      "naive_nonzero": 2,
+      "p": 5,
+      "primitive_admitted": 2,
+      "tuples": 125,
+      "weight": "24"
+    },
+    {
+      "dimension": 3,
+      "k": 1,
+      "naive_nonzero": 1,
+      "p": 2,
+      "primitive_admitted": 1,
+      "tuples": 8,
+      "weight": "36"
+    },
+    {
+      "dimension": 3,
+      "k": 2,
+      "naive_nonzero": 8,
+      "p": 2,
+      "primitive_admitted": 2,
+      "tuples": 64,
+      "weight": "36"
+    },
+    {
+      "dimension": 3,
+      "k": 1,
+      "naive_nonzero": 1,
+      "p": 3,
+      "primitive_admitted": 1,
+      "tuples": 27,
+      "weight": "36"
+    },
+    {
+      "dimension": 3,
+      "k": 2,
+      "naive_nonzero": 27,
+      "p": 3,
+      "primitive_admitted": 3,
+      "tuples": 729,
+      "weight": "36"
+    },
+    {
+      "dimension": 3,
+      "k": 1,
+      "naive_nonzero": 2,
+      "p": 5,
+      "primitive_admitted": 2,
+      "tuples": 125,
+      "weight": "36"
+    }
+  ],
+  "primitive_admitted": 17,
+  "primitive_vectors_across_queries": 186,
+  "queries": 1906,
+  "schema": "scientia-x.integral-joint-action-benchmark.v1",
+  "scope": "finite corpus software timing; no asymptotic, hardware, or global Langlands claim",
+  "source_commit": "25a1977edcc5ad41327ab5d501f57f12b7c4b278",
+  "source_sha256": "42afcf263aa8a4c75bffcf5de353693cf6d3c456ff5efeef891ba0e8fdbb7c49",
+  "torsion_only_excluded": 61,
+  "verify_seconds": 0.6759477719892857
+}

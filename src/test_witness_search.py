@@ -120,6 +120,28 @@ class SearchTests(unittest.TestCase):
                 design_probe(identity(), search(identity()).receipt, allowed=bad)
         self.assertEqual(len(list(_grid(tuple("abcdefgh")))), 165)
 
+    def test_exact_duplicate_features_have_input_order_score_ties(self):
+        # Simulate the ULP discrepancy seen between matrix-kernel lanes on
+        # different BLAS hosts. Equality of feature vectors, NOT an arbitrary
+        # score tolerance, determines which rows have the same forecast.
+        m = Memory.empty()
+        batch = np.zeros((4, 96))
+        batch[0, 0] = batch[2, 0] = 1.
+        batch[2, 1] = -0.  # Equal coordinates, different IEEE-754 sign bit.
+        batch[1, 1] = 1.
+        batch[3, 0] = np.nextafter(1., 2.)
+        scores = np.array([1., 0.5, np.nextafter(1., 2.), np.nextafter(1., 2.)])
+        predictions = np.zeros((4, 5))
+        predictions[:, 4] = scores
+        with patch.object(m, "predict", return_value=predictions):
+            result = m.scores(batch, np.ones(4), bandit=True)
+        self.assertEqual(result[0], result[2])
+        self.assertEqual(int(np.argmax(result[:3])), 0)
+        # Even a one-ULP score advantage belongs to a distinct feature row.
+        self.assertEqual(result[3], scores[3])
+        self.assertGreater(result[3], result[0])
+        self.assertEqual(int(np.argmax(result)), 3)
+
     def test_fixed_memory_matches_batch_ridge(self):
         rng = np.random.default_rng(42)
         X = rng.normal(size=(125, 96))

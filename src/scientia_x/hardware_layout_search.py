@@ -18,8 +18,11 @@ def score(mapping, interactions, costs):
 
 def search(interactions, costs, physical_ids, logical_count, seed, budget, initial=None):
     """Fixed proposal budget; pair exchanges or move onto unused physical site.
-    Integer objective and independently replayed accepted witness. No extrapolation.
+    Integer objective and independently replayed accepted witness. Costs may be
+    directed: each (a, b, w) charges costs[mapping[a]][mapping[b]] * w,
+    preserving endpoint order even when a pair is exchanged. No extrapolation.
     """
+    interactions=tuple(interactions)
     ids=tuple(sorted(set(physical_ids)))
     if not 1<=logical_count<=len(ids) or budget<1 or type(budget)is not int:
         raise ValueError("invalid bounded search")
@@ -33,19 +36,25 @@ def search(interactions, costs, physical_ids, logical_count, seed, budget, initi
     value=score(inc,interactions,costs)
     best=Placement(inc,value);accepted=0
     neighbors=[[] for _ in range(logical_count)]
-    for a,b,w in interactions:
-        neighbors[a].append((b,w));neighbors[b].append((a,w))
+    for edge,(a,b,w) in enumerate(interactions):
+        neighbors[a].append(edge);neighbors[b].append(edge)
     p=list(inc);reverse={x:i for i,x in enumerate(p)}
     # Exact edge-score difference, including shared edge under pair exchange.
     for step in range(budget):
         i=rng.randrange(logical_count);new=rng.choice(ids);old=p[i]
         if new==old:continue
         j=reverse.get(new)
-        delta=sum(w*(int(costs[new][p[k]])-int(costs[old][p[k]]))
-                  for k,w in neighbors[i] if k!=j)
-        if j is not None:
-            delta+=sum(w*(int(costs[old][p[k]])-int(costs[new][p[k]]))
-                       for k,w in neighbors[j] if k!=i)
+        # Re-evaluate only incident interactions; preserve direction and count
+        # every input interaction once, including a directed edge between i
+        # and j whose endpoints are swapped. Edge IDs preserve multiplicity.
+        affected=set(neighbors[i])
+        if j is not None:affected.update(neighbors[j])
+        def after(k):
+            return new if k==i else old if k==j else p[k]
+        delta=0
+        for edge in affected:
+            a,b,w=interactions[edge]
+            delta+=w*(int(costs[after(a)][after(b)])-int(costs[p[a]][p[b]]))
         temp=max(1.,(max(1.,best.cost/max(1,len(interactions)))*.30)*(1-step/budget)**2)
         if delta<=0 or rng.random()<math.exp(-delta/temp):
             if j is not None:p[j]=old;reverse[old]=j

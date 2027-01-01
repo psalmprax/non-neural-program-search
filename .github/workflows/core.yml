@@ -20,6 +20,20 @@ on:
       - "scripts/umsd_holdout/**"
       - "scripts/run_umsd_hidden001_development_pipeline.py"
       - "scripts/run_umsd_hidden001_axiom_minimality.py"
+      - "scripts/audit_witness_search.py"
+      - "scripts/bench_witness*.py"
+      - "results/witness_search/**"
+      - "tests/test_hardware*.py"
+      - "tests/test_qwp_scientia_r14.py"
+      - "tests/test_independent_*.py"
+      - "tests/test_integral_joint_action.py"
+      - "tests/fixtures/integral_joint_action_level_one.json"
+      - "scripts/bench_integral_joint_action.py"
+      - "tests/test_b64_minimality_audit.py"
+      - "tests/test_recursive_b64_improvement.py"
+      - "requirements-independent-verification.txt"
+      - "requirements-independent-drat.txt"
+      - "research/nexus-qec/**"
       - ".github/workflows/core.yml"
   pull_request:
     branches: [stage, research/umsd-018-frozen-cross-domain-fixtures]
@@ -33,6 +47,20 @@ on:
       - "scripts/umsd_holdout/**"
       - "scripts/run_umsd_hidden001_development_pipeline.py"
       - "scripts/run_umsd_hidden001_axiom_minimality.py"
+      - "scripts/audit_witness_search.py"
+      - "scripts/bench_witness*.py"
+      - "results/witness_search/**"
+      - "tests/test_hardware*.py"
+      - "tests/test_qwp_scientia_r14.py"
+      - "tests/test_independent_*.py"
+      - "tests/test_integral_joint_action.py"
+      - "tests/fixtures/integral_joint_action_level_one.json"
+      - "scripts/bench_integral_joint_action.py"
+      - "tests/test_b64_minimality_audit.py"
+      - "tests/test_recursive_b64_improvement.py"
+      - "requirements-independent-verification.txt"
+      - "requirements-independent-drat.txt"
+      - "research/nexus-qec/**"
       - ".github/workflows/core.yml"
 
 permissions:
@@ -234,6 +262,53 @@ jobs:
         with:
           name: scientia-x-continuous-rejuvenation-benchmark-002
           path: scientia-x-continuous-rejuvenation-benchmark-002.json
+      - name: Strict historical witness replay (all 432 tasks)
+        env:
+          # Original study recorded single-thread BLAS timings and work. A
+          # duplicate-feature tie fix makes the semantic order independent of
+          # lane rounding; thread pinning prevents oversubscription here.
+          OPENBLAS_NUM_THREADS: "1"
+          OMP_NUM_THREADS: "1"
+          MKL_NUM_THREADS: "1"
+          BLIS_NUM_THREADS: "1"
+        run: PYTHONPATH=src python scripts/audit_witness_search.py --replay
+
       - name: Earlier study code
         working-directory: src
         run: python -m pytest test_distsearch.py test_engine3.py test_oe.py test_oeg.py test_run24.py test_side.py test_study23.py test_deepcoder_benchmark.py -q -rs
+
+  independent-research:
+    # Keep pinned solver dependencies isolated from the core runtime. A green
+    # full-suite run can skip these optional backends; this job actually runs
+    # them and checks the bounded geometry and directed-layout contracts.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install exact audit backends and geometry simulator
+        run: |
+          python -m pip install -e ".[core-tests]" -r requirements-independent-verification.txt -r requirements-independent-drat.txt "stim==1.16.0"
+          python -c "import bitwuzla, cvc5, pysat.solvers, stim; assert stim.__version__ == '1.16.0'"
+      - name: Replay directed hardware, XOR compiler and independent proofs
+        run: |
+          export NNPS_BUILD="$RUNNER_TEMP/nnps-independent-native"
+          python -m pytest -q -rs tests/test_hardware_layout_search.py tests/test_hardware_parity_r13.py tests/test_hardware_search_r11.py tests/test_qwp_scientia_r14.py tests/test_independent_solver_verification.py tests/test_independent_drat_verify.py tests/test_b64_minimality_audit.py tests/test_recursive_b64_improvement.py
+      - name: Verify finite integral joint-action and primitive-eigenvector admissions
+        run: |
+          python -m pytest -q tests/test_integral_joint_action.py
+          python scripts/bench_integral_joint_action.py --output joint-action-benchmark.json
+      - name: Upload finite integral joint-action benchmark
+        uses: actions/upload-artifact@v4
+        with:
+          name: integral-joint-action-benchmark
+          path: joint-action-benchmark.json
+          if-no-files-found: error
+      - name: Verify R6 tilted lattice ranks, distance and circuit bases
+        working-directory: research/nexus-qec
+        run: python check.py
