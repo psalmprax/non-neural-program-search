@@ -280,7 +280,6 @@ jobs:
     env:
       OPENBLAS_NUM_THREADS: "1"
       OMP_NUM_THREADS: "1"
-      NNPS_BUILD: ${{ runner.temp }}/nnps-independent-native
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -292,6 +291,7 @@ jobs:
           python -c "import bitwuzla, cvc5, pysat.solvers, stim; assert stim.__version__ == '1.16.0'"
       - name: Replay directed hardware, XOR compiler and independent proofs
         run: |
+          export NNPS_BUILD="$RUNNER_TEMP/nnps-independent-native"
           python -m pytest -q -rs tests/test_hardware_layout_search.py tests/test_hardware_parity_r13.py tests/test_hardware_search_r11.py tests/test_qwp_scientia_r14.py tests/test_independent_solver_verification.py tests/test_independent_drat_verify.py tests/test_b64_minimality_audit.py tests/test_recursive_b64_improvement.py
       - name: Verify R6 tilted lattice ranks, distance and circuit bases
         working-directory: research/nexus-qec
