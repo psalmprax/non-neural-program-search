@@ -444,3 +444,40 @@ jobs:
           name: raw-weak-challenger-replay
           path: raw-weak-gated-replay.json
           if-no-files-found: warn
+
+  raw-multiscale-challenger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 scipy==1.17.0 pytest==9.2.0
+      - run: python -m pytest -q tests/test_raw_weak_discovery.py tests/test_raw_multiscale_discovery.py src/test_umsd_pde_discovery.py
+      - name: Replay frozen fresh and unseen-equation panels
+        run: |
+          python scripts/bench_raw_multiscale_discovery.py --out multiscale-fresh-replay.json --start 20270901 --seeds 12 --mode local
+          python scripts/bench_raw_multiscale_ood.py --out multiscale-ood-replay.json
+          python - <<'PY'
+          import json
+          for name,expected in [("fresh",(47,65,133,40,2)),("ood",(34,45,92,23,0))]:
+              s=json.load(open(f"multiscale-{name}-replay.json"))["summary"]
+              v=(s["strong"]["success"],s["weak_gated"]["success"],s["local"]["success"],s["local"]["panels"]["correlated"],s["local"]["wrong_admissions"])
+              assert v==expected,(name,v,expected)
+              assert all(x["negative_admissions"]==0 for x in s.values())
+              assert s["local"]["correlated_delta_ci"][0]>0
+              assert s["local"]["panels"]["clean"]>=s["strong"]["panels"]["clean"]
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raw-multiscale-challenger-replay
+          path: multiscale-*-replay.json
+          if-no-files-found: warn
