@@ -481,3 +481,38 @@ jobs:
           name: raw-multiscale-challenger-replay
           path: multiscale-*-replay.json
           if-no-files-found: warn
+
+  raw-openbasis-challenger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 scipy==1.17.0 pytest==9.2.0
+      - run: python -m pytest -q tests/test_raw_weak_discovery.py tests/test_raw_multiscale_discovery.py tests/test_raw_openbasis_discovery.py src/test_umsd_pde_discovery.py
+      - run: |
+          python scripts/bench_raw_openbasis.py --out openbasis-fresh-replay.json --start 20280301 --seeds 8
+          python - <<'PY'
+          import json
+          s=json.load(open("openbasis-fresh-replay.json"))["summary"]
+          assert (s["strong"]["success"],s["weak_gated"]["success"],s["multiscale"]["success"],s["openbasis"]["success"])==(22,30,47,130)
+          assert s["openbasis"]["panels"]["nonpolynomial"]==[88,96]
+          assert s["openbasis"]["panels"]["rational"]==[18,48]
+          assert s["openbasis"]["negative_admissions"]==0 and s["openbasis"]["wrong_admissions"]==24
+          # Original cost and polynomial non-regression gates prevent default promotion.
+          assert s["openbasis"]["panels"]["polynomial"][0]<s["multiscale"]["panels"]["polynomial"][0]
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raw-openbasis-challenger-replay
+          path: openbasis-fresh-replay.json
+          if-no-files-found: warn
