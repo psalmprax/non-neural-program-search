@@ -161,6 +161,13 @@ def discover_raw(train: tuple[np.ndarray, ...], validation: np.ndarray, *,
     if method == "weak_gated":
         # Catch both shared views and copied traces before model selection.
         traces = [np.asarray(v, dtype=float) for v in (*train, validation)]
+        # A constant panel is a deliberate negative control. Validate each
+        # input, refuse the entire panel and never enter model selection.
+        if all(a.size and np.all(a == a.flat[0]) for a in traces):
+            for trace in traces:
+                raw_features(trace, dt, dx, "weak_corrected")
+            return RawDiscovery((0.0,) * (4 if dx is None else 6),
+                                "UNIDENTIFIABLE", None, None)
         for i, trace in enumerate(traces):
             for other in traces[:i]:
                 if np.shares_memory(trace, other) or np.array_equal(trace, other):
