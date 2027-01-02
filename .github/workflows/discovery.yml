@@ -410,3 +410,37 @@ jobs:
             discovery-scorecard.*
           if-no-files-found: warn
           retention-days: 30
+
+  raw-weak-challenger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 scipy==1.17.0 pytest==9.2.0
+      - run: python -m pytest -q tests/test_raw_weak_discovery.py src/test_umsd_pde_discovery.py
+      - name: Replay optional challenger on the frozen fresh panel
+        run: |
+          python scripts/bench_raw_weak_discovery.py --out raw-weak-gated-replay.json --start 20270501 --challenger weak_gated
+          python - <<'PY'
+          import json
+          s=json.load(open("raw-weak-gated-replay.json"))["summary"]
+          assert s["methods"]["strong"]["success"]==48
+          assert s["methods"]["weak_gated"]["success"]==68
+          assert all(m["negative_admissions"]==0 and m["positive_count"]==144 and m["negative_count"]==36 for m in s["methods"].values())
+          assert s["default_promoted"] is False
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raw-weak-challenger-replay
+          path: raw-weak-gated-replay.json
+          if-no-files-found: warn
