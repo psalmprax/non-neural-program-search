@@ -158,6 +158,13 @@ def discover_raw(train: tuple[np.ndarray, ...], validation: np.ndarray, *,
     """Three training trajectories; no threshold choice from validation."""
     if len(train) != 3:
         raise ValueError("exactly three independent training traces required")
+    if method == "weak_gated":
+        # Catch both shared views and copied traces before model selection.
+        traces = [np.asarray(v, dtype=float) for v in (*train, validation)]
+        for i, trace in enumerate(traces):
+            for other in traces[:i]:
+                if np.shares_memory(trace, other) or np.array_equal(trace, other):
+                    raise ValueError("training and validation traces must be independent")
     gated = method=="weak_gated"
     if gated:
         method="weak_corrected"
