@@ -516,3 +516,37 @@ jobs:
           name: raw-openbasis-challenger-replay
           path: openbasis-fresh-replay.json
           if-no-files-found: warn
+
+  raw-routing-challenger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 scipy==1.17.0 pytest==9.2.0
+      - run: python -m pytest -q tests/test_raw_weak_discovery.py tests/test_raw_multiscale_discovery.py tests/test_raw_openbasis_discovery.py tests/test_raw_equation_router.py src/test_umsd_pde_discovery.py
+      - run: |
+          python scripts/bench_raw_equation_router.py --out router-replay.json --start 20280701 --seeds 8 --mode router
+          python - <<'PY'
+          import json
+          s=json.load(open("router-replay.json"))["summary"]
+          assert (s["multiscale"]["success"],s["openbasis"]["success"],s["router"]["success"])==(92,159,185)
+          assert s["router"]["panels"]["polynomial"]==[79,96]
+          assert s["router"]["wrong_admissions"]==24
+          assert s["router"]["negative_admissions"]==8
+          # Replay includes known unsupported false admissions; this is not promotion.
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: raw-router-replay
+          path: router-replay.json
+          if-no-files-found: warn
